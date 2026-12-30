@@ -1,0 +1,14 @@
+{
+  "sheet": "monami-helfer.png",
+  "frameWidth": 84,
+  "frameHeight": 84,
+  "frames": 16,
+  "frameMs": 70,
+  "loop": true,
+  "layout": "horizontal",
+  "reihen": [
+    "flug"
+  ],
+  "hero": "Cute Ditz Monami",
+  "ansicht": "hinten"
+}

@@ -1,0 +1,21 @@
+{
+  "sheet": "cute-cat-nacht.png",
+  "frameWidth": 28,
+  "frameHeight": 20,
+  "frames": 8,
+  "frameMs": 45,
+  "loop": true,
+  "layout": "horizontal",
+  "reihen": [
+    "r0",
+    "r1",
+    "r2",
+    "r3",
+    "r4",
+    "r5",
+    "r6",
+    "r7"
+  ],
+  "creature": "Cute Cat (night, fast + spread)",
+  "richtungen": 8
+}

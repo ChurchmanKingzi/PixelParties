@@ -1,0 +1,12 @@
+{
+ "sheet": "explosion.png",
+ "frameWidth": 64,
+ "frameHeight": 64,
+ "frames": 9,
+ "frameMs": 55,
+ "loop": false,
+ "layout": "horizontal",
+ "reihen": [
+  "feuer"
+ ]
+}

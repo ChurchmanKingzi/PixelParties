@@ -33,12 +33,12 @@ export function* ablauf(s, ab = 0) {
     s.starteWellen(st.wellen);
     yield { bis: () => s.wellenFertig && (s.gegner.length === 0 || s.wellen.uhr > st.dauer + 9) };
     s.wellen = null;
-    const b = yield* auftritt(s, st.boss, st.boss === 'mary' ? 78 : 80, 'vor_' + st.boss);
+    const b = yield* auftritt(s, st.boss, ['mary', 'monami'].includes(st.boss) ? 102 : 86, 'vor_' + st.boss);
     if (st.boss === 'mary') {
       yield { bis: () => b.lp <= b.lpMax * .5 };
       if (!b.besiegt) {                        // bedrängt: Mini und Magenta kommen dazu
         s.raeume(); b.wach = false; b.unverwundbar = b.harmlos = true;
-        const mi = s.boss('mini', { gast: true, x: -40, y: 90 }), ma = s.boss('magenta', { gast: true, x: B + 40, y: 90 });
+        const mi = s.boss('mini', { gast: true, x: -40, y: 100 }), ma = s.boss('magenta', { gast: true, x: B + 40, y: 100 });
         yield { ruhe: 1.3, je: (t) => { const k = 1 - (1 - Math.min(1, t / 1.2)) ** 3; mi.x = -40 + 150 * k; ma.x = B + 40 - 150 * k; b.x += (B / 2 - b.x) * DT * 3; mi.t += DT; ma.t += DT; b.t += DT; } };
         yield { dialog: 'hilfe_mary' };
         s.gegner = []; mi.wecke(); ma.wecke(); b.wecke();

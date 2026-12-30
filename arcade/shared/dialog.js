@@ -1,6 +1,6 @@
 // ARCADE, gemeinsam: Dialogfenster auf der Leinwand (Tafel mit Porträt aus dem Kartenbild, Name, Text im Schreibmaschinentakt).
 // Eine Szene ist eine Liste von Zeilen { wer, text } und liegt als Daten im Spielordner; `figuren` bildet `wer` auf { name, bild, farbe, seite } ab
-// (bild = Pfad eines 76×51-Kartenbilds, seite 'l' | 'r'). Weiter: Leertaste, Enter, Pfeil rechts oder Klick; Escape überspringt die ganze Szene.
+// (bild = Kartenbild, größere werden 1:1 auf 76×51 beschnitten, `mitte` = [x, y] des Ausschnitts; seite 'l' | 'r'). Weiter: Leertaste, Enter, Pfeil rechts oder Klick; Escape überspringt die ganze Szene.
 import { text, umbruch } from './schrift.js';
 import { ladeBild } from './sprites.js';
 import { rahmen } from './kasten.js';
@@ -29,7 +29,7 @@ export class Dialog {
     const h = 71, x = 40, y = H - h - 14, w = B - 80, rechts = f.seite === 'r';
     rahmen(g, x, y, w, h, f.farbe);
     const px = rechts ? x + w - 86 : x + 10;
-    if (b) { g.fillStyle = f.farbe || '#a89370'; g.fillRect(px - 2, y + 8, 80, 55); g.fillStyle = '#12101f'; g.fillRect(px - 1, y + 9, 78, 53); g.drawImage(b, px, y + 10); }
+    if (b) { g.fillStyle = f.farbe || '#a89370'; g.fillRect(px - 2, y + 8, 80, 55); g.fillStyle = '#12101f'; g.fillRect(px - 1, y + 9, 78, 53); const w0 = Math.min(76, b.width), h0 = Math.min(51, b.height), [mx, my] = f.mitte || [b.width / 2, b.height / 2]; g.drawImage(b, Math.max(0, Math.min(b.width - w0, Math.round(mx - w0 / 2))), Math.max(0, Math.min(b.height - h0, Math.round(my - h0 / 2))), w0, h0, px, y + 10, 76, 51); }
     const tx = b && !rechts ? x + 100 : x + 14, tw = w - (b ? 116 : 28);
     text(g, f.name, tx, y + 11, { farbe: f.farbe || '#fbc86a' });
     let rest = Math.floor(this.zeit * 45);

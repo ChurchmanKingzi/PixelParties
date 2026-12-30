@@ -1,0 +1,21 @@
+{
+  "sheet": "cute-dog-flug.png",
+  "frameWidth": 48,
+  "frameHeight": 34,
+  "frames": 8,
+  "frameMs": 60,
+  "loop": true,
+  "layout": "horizontal",
+  "reihen": [
+    "r0",
+    "r1",
+    "r2",
+    "r3",
+    "r4",
+    "r5",
+    "r6",
+    "r7"
+  ],
+  "creature": "Cute Dog",
+  "richtungen": 8
+}

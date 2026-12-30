@@ -1,0 +1,21 @@
+{
+  "sheet": "cute-bunny-flug.png",
+  "frameWidth": 40,
+  "frameHeight": 24,
+  "frames": 8,
+  "frameMs": 55,
+  "loop": true,
+  "layout": "horizontal",
+  "reihen": [
+    "r0",
+    "r1",
+    "r2",
+    "r3",
+    "r4",
+    "r5",
+    "r6",
+    "r7"
+  ],
+  "creature": "Cute Bunny",
+  "richtungen": 8
+}

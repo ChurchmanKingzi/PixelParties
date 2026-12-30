@@ -1,0 +1,17 @@
+{
+ "sheet": "symbole.png",
+ "frameWidth": 48,
+ "frameHeight": 40,
+ "frames": 1,
+ "frameMs": 0,
+ "layout": "horizontal",
+ "reihen": [
+  "herz",
+  "schuss",
+  "fluegel",
+  "doppelt",
+  "gross",
+  "bombe",
+  "schutz"
+ ]
+}

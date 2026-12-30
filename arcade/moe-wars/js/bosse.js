@@ -17,7 +17,7 @@ function* melissa(s, b) {
   for (;;) {
     const wut = 1 - anteil(b), zuege = 2 + Math.floor(s.zufall() * 3);
     for (let i = 0; i < zuege; i++) {
-      let x, y; do { x = s.zwischen(60, B - 60); y = s.zwischen(48, 195); } while (Math.hypot(x - b.x, y - b.y) < 110);
+      let x, y; do { x = s.zwischen(60, B - 60); y = s.zwischen(76, 205); } while (Math.hypot(x - b.x, y - b.y) < 110);
       let n = 0;
       yield* flug(b, x, y, Math.hypot(x - b.x, y - b.y) / (330 + 150 * wut), () => { if (++n % 14 === 0) { s.strahl(b.x, b.y + 6, s.zuSpieler(b) + s.zwischen(-.5, .5), 165, { farbe: 'tiefrot', gr: 2 }); s.melde('schussGegner'); } });
       yield .12;
@@ -37,7 +37,7 @@ function* melissa(s, b) {
 function* monami(s, b) {
   for (let runde = 0; ; runde++) {
     const wut = 1 - anteil(b);
-    yield* flug(b, klemm(b.x + s.zwischen(-190, 190), 90, B - 90), s.zwischen(62, 118), 1.0);
+    yield* flug(b, klemm(b.x + s.zwischen(-190, 190), 90, B - 90), s.zwischen(94, 140), 1.0);
     const n = 9 + Math.round(5 * wut), art = runde % 3;
     s.melde('schwarm');
     for (let i = 0; i < n; i++) {
@@ -68,7 +68,7 @@ export function vogelstoss(s, seite, pos) {
 function* mini(s, b) {
   for (let runde = 0; ; runde++) {
     const wut = 1 - anteil(b), da = () => s.gegner.filter(g => !g.flieht).length, max = b.gast ? 7 : 15;
-    yield* flug(b, klemm(s.zwischen(80, B - 80), 80, B - 80), s.zwischen(50, 105), .95);
+    yield* flug(b, klemm(s.zwischen(80, B - 80), 80, B - 80), s.zwischen(74, 122), .95);
     const topf = ['katze', 'katze', 'katze']; if (runde > 0 || b.gast) topf.push('katzeRot', 'katzeRot'); if (wut > .25) topf.push('katzeGold', 'katzeGold'); if (wut > .55) topf.push('katzeNacht');
     s.melde('katzen');
     const n = Math.min(max - da(), b.gast ? 3 : 5 + Math.round(3 * wut));
@@ -122,7 +122,7 @@ function* magenta(s, b) {
   const folge = b.gast ? ['ringe', 'herzform', 'bluete'] : ['herzform', 'spirale', 'vorhang', 'bluete', 'ringe'];
   for (let i = 0; ; i++) {
     const wut = 1 - anteil(b);
-    yield* flug(b, klemm(s.zwischen(110, B - 110), 110, B - 110), s.zwischen(58, 110), 1.0);
+    yield* flug(b, klemm(s.zwischen(110, B - 110), 110, B - 110), s.zwischen(78, 124), 1.0);
     const m = folge[i % folge.length], mehr = b.gast ? {} : { spirale: { arme: wut > .5 ? 5 : 4 }, herzform: { mal: wut > .5 ? 4 : 3 }, ringe: { mal: wut > .5 ? 7 : 5 } }[m];
     yield* MUSTER[m](s, b, 'violett', b.gast ? { mal: 2 } : mehr);
     yield (b.gast ? 2.2 : 1.1) - .4 * wut;
@@ -156,7 +156,7 @@ function* mary(s, b) {
   for (let i = 0; ; i++) {
     const wut = 1 - anteil(b), hilfe = s.bosse.length > 1;
     if (s.gegner.filter(g => g.typ === 'phoenix').length < (hilfe ? 1 : wut > .5 ? 3 : 2)) { const l = s.zufall() < .5 ? -1 : 1; s.spawn('phoenix', { x: b.x + l * 70, y: b.y + 24, dir: 2 }); s.melde('phoenixRuf'); }
-    yield* flug(b, klemm(s.zwischen(150, B - 150), 150, B - 150), s.zwischen(64, 92), 1.5);
+    yield* flug(b, klemm(s.zwischen(150, B - 150), 150, B - 150), s.zwischen(96, 122), 1.5);
     const m = folge[i % folge.length];
     yield* MUSTER[m](s, b, 'pink', hilfe ? { mal: 2, dauer: 1.8, arme: 3 } : { spirale: { arme: 5, takt: .15 }, herzform: { mal: 3, tempo: 84 }, ringe: { mal: 5, n: 18 } }[m]);
     yield (hilfe ? 2 : 1.25) - .4 * wut;
@@ -165,8 +165,8 @@ function* mary(s, b) {
 
 export const BOSSE = {
   melissa: { name: 'Cute Meanie Melissa', blatt: 'hero:cute-meanie-melissa', lp: 26, kreise: [[0, 2, 14], [-12, -3, 8], [12, -3, 8]], farben: ['#ff6666', '#c80000', '#780000'], herz: 'tiefrot', lauf: melissa, musik: 'theme_lunatic' },
-  monami: { name: 'Cute Ditz Monami', blatt: 'hero:cute-ditz-monami', lp: 28, kreise: [[0, 14, 11], [-24, -6, 14], [24, -6, 14]], farben: ['#ffffff', '#d6b3f9', '#7e41ba'], herz: 'weiss', lauf: monami, musik: 'theme_harpyformers' },
-  mini: { name: 'Cute Annoyance Mini', blatt: 'hero:cute-annoyance-mini', lp: 32, kreise: [[0, 2, 14]], farben: ['#f8b4df', '#fc69c6', '#c80480'], herz: 'rosa', lauf: mini, musik: 'mini' },
+  monami: { name: 'Cute Ditz Monami', blatt: 'hero:cute-ditz-monami', lp: 24, kreise: [[0, 14, 11], [-24, -6, 14], [24, -6, 14]], farben: ['#ffffff', '#d6b3f9', '#7e41ba'], herz: 'weiss', lauf: monami, musik: 'theme_harpyformers' },
+  mini: { name: 'Cute Annoyance Mini', blatt: 'hero:cute-annoyance-mini', lp: 28, kreise: [[0, 2, 14]], farben: ['#f8b4df', '#fc69c6', '#c80480'], herz: 'rosa', lauf: mini, musik: 'mini' },
   magenta: { name: 'Cute Nerd Magenta', blatt: 'hero:cute-nerd-magenta', lp: 60, kreise: [[0, 3, 12], [-19, 0, 7], [19, 0, 7]], farben: ['#c98aff', '#7a2bd0', '#401a66'], herz: 'violett', lauf: magenta, musik: 'theme_dreamlanders' },
   monia: { name: 'Cool Rescuer Monia', blatt: 'hero:cool-rescuer-monia', ramme: 'arcade:moe-wars/monia-ramme', lp: 48, kreise: [[0, 0, 15]], farben: ['#ffd61a', '#ff7d00', '#b62600'], herz: 'feuer', lauf: monia, musik: 'monia' },
   mary: { name: 'Cute Princess Mary', blatt: 'hero:cute-princess-mary', lp: 140, kreise: [[0, 18, 15], [0, 0, 15], [-20, 2, 15], [20, 2, 15], [-33, -12, 13], [33, -12, 13]], farben: ['#ffe469', '#ff8b1a', '#cc2b00'], herz: 'pink', lauf: mary, musik: 'mary' },

@@ -7,7 +7,7 @@ export const FIGUREN = {
   monami: { name: 'Monami', bild: karte('Cute_Ditz_Monami'), farbe: '#d6b3f9', seite: 'r', stimme: 1.9 },
   mini: { name: 'Mini', bild: karte('Cute_Annoyance_Mini'), farbe: '#fc69c6', seite: 'r', stimme: 2.4 },
   magenta: { name: 'Magenta', bild: karte('Cute_Nerd_Magenta'), farbe: '#b278ed', seite: 'r', stimme: 1.4 },
-  monia: { name: 'Monia', bild: karte('Cool_Rescuer_Monia'), farbe: '#ff8b1a', seite: 'r', stimme: 1.2 },
+  monia: { name: 'Monia', bild: karte('Cool_Rescuer_Monia'), mitte: [48, 46], farbe: '#ff8b1a', seite: 'r', stimme: 1.2 },
   mary: { name: 'Mary', bild: karte('Cute_Princess_Mary'), farbe: '#fad54a', seite: 'r', stimme: 1.7 },
 };
 const z = (wer, text) => ({ wer, text });

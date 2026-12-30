@@ -114,7 +114,7 @@ export function hud(g, s) {
 }
 export function einblendung(g, e, zeit) {
   const k = Math.min(1, zeit * 4, (e.dauer - zeit) * 4); if (k <= 0) return;
-  const h = e.unter ? 54 : 38, y = 128;
+  const h = e.unter ? 54 : 38, y = 176;
   g.fillStyle = raster(g, '#12101f', 12 * k); g.fillRect(0, y, B, h); g.fillStyle = raster(g, '#fe6794', 16 * k); g.fillRect(0, y - 2, B, 2); g.fillRect(0, y + h, B, 2);
   if (k < .7) return;
   text(g, e.titel, B / 2, y + 12, { gross: 2, an: 'm', farbe: ['#ffffff', '#f8b4df', '#fc69c6'], kontur: '#4b1021' });
