@@ -264,6 +264,7 @@ function* schluss() {
 // ═══ 8 · Das Duell ═══ Georgie redet mit ihren Karten wie mit Plüschtieren und entschuldigt sich; Branden kündigt alles an. Alle Zahlen kommen aus der aufgezeichneten Partie (partie.js)
 // Roter Faden: Brandens große Züge treffen fast nichts, weil Rubin (Resistance, dann Black-Thorn Dragon) und die Drachen keine Spells spüren. Georgie sagt „Okay.“ und „Response.“, mehr nicht
 // Kamera: Jede Bewegung wird begleitet. Über den Zielen stehen nie Rest-HP. Jeder Auslöser wird gezeigt, auch der zweite und dritte
+film.sperre.add('cpu_bark');   // schon beim Laden: das Spiel begrüßt sonst mit Brandens Sprechblase
 function filmHaken() {
   hooks(); arena(); spielerLeiste(); D.body.classList.add('film-gegnerhand'); cam.v.oben = 0;
   on('summon_effect', a => { const s = slot(a.owner, a.heroIdx, a.zoneSlot), r = a.cardName === BLK ? RAMP.chaos : seitenRamp(a.owner), g = a.cardName === BLK ? 1.7 : 1; pillar(s.x, s.y + 8, { w: 24 * g, dur: 560 * g, ramp: r, h: 300 }); shock(s.x, s.y + 8, { r: 60 * g, ramp: r, th: 8 * g }); burst(s.x, s.y, { n: 46 * g, ramp: r, up: 90, g: 260, s: [2, 5], floor: s.y + 10 }); cam.shake(9 * g * g, 260 * g); snd('booster_umpf', .5, 1); if (g > 1) { snd('explosion_big', .6, .7); smoke(s.x, s.y + 8, { n: 14 }); } });
