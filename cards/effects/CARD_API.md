@@ -30054,7 +30054,8 @@ Entscheidungen des Spielgestalters; sie gehen allen früheren Stellen dieser Dat
 ## Tiered Spells (PP MBS1, `_tier-shared.js`)
 
 * **Boni gelten für BEIDE Spieler, stapeln und gelten erst nach gelungener Auflösung:** `gs.tierBoni` = `{ flare, inferno, touch, reviv, sickness, plague }` (Schlüssel = verstärkte Karte), `T.gibBonus(engine, pi, schluessel, quelle)`.
-* **Benutzt** (Tier-3-Bedingung, „erster Tier-Spell"): `ps._tierSpells`, gezählt zentral in `zaehleAlsArt` — auch ein negierter Spell zählt.
+* **Benutzt** (Tier-3-Zusatzaktion, „erster Tier-Spell"): `ps._tierSpells`, gezählt zentral in `zaehleAlsArt` — auch ein negierter Spell zählt.
+* **Tier 3 ist immer spielbar;** zusätzliche Action nur nach Tier 1 und 2 und als erster Tier-Spell dieses Zuges (`T.zusatzTier3`).
 * **„can never be used as an additional Action (except by its own effect)":** Skript-Flag `nurEigeneZusatzaktion` — keine Gewährungen, kein Bonus-Platz, keine Hand-/Helden-Vorteile, kein Silence-Bonus, nicht in den Zusatzaktions-Güssen (`getHeroEligibleActionCards`).
 * **Grüne Werte im Kartentext:** `public/tier-text.js` markiert mit `{+ … +}`; Kartenmaler (`card-render.js`), Bild-Zwischenspeicher (`card-image-shim.js`, Variante `|b=n`) und Tooltips (`ttQuoted`) färben. Ändert sich der Wortlaut in `cards.json`/`de-cards.json`, dort die Ersetzung mitziehen (`test/tiered-spells.test.js`).
 * **Flare:** `ps._keinSchaden` = gar kein Schaden mehr in diesem Zug (auch an eigene Ziele).

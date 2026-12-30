@@ -39127,11 +39127,13 @@ function StatusSelectPrompt({ ep, onRespond }) {
 function DamageSplitPrompt({ ep, onRespond }) {
   const [alloc, setAlloc] = useState({});
   const schritt = ep.step || 10;
+  const total = ep.total || 0;
   const verteilt = Object.values(alloc).reduce((s, n) => s + n, 0);
-  const rest = (ep.total || 0) - verteilt;
-  const aendere = (id, um) => setAlloc(prev => {
-    const frei = (ep.total || 0) - Object.values(prev).reduce((s, n) => s + n, 0);
-    const neu = Math.max(0, (prev[id] || 0) + Math.min(um, frei));
+  const rest = total - verteilt;
+  // Ein Ziel auf einen Wert setzen: in ganzen Stufen und nie über das hinaus, was die anderen Ziele übrig lassen.
+  const setze = (id, wert) => setAlloc(prev => {
+    const andere = Object.entries(prev).reduce((s, [k, n]) => s + (k === id ? 0 : n), 0);
+    const neu = Math.max(0, Math.min(Math.round((typeof wert === 'function' ? wert(prev[id] || 0) : wert) / schritt) * schritt, total - andere));
     const out = { ...prev, [id]: neu };
     if (!neu) delete out[id];
     return out;
@@ -39140,20 +39142,28 @@ function DamageSplitPrompt({ ep, onRespond }) {
     const n = alloc[t.id] || 0;
     const toedlich = n > 0 && t.hp > 0 && n >= t.hp;
     return (
-      <div key={t.id} style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '4px 8px',
+      <div key={t.id} style={{ display: 'flex', flexDirection: 'column', gap: 2, padding: '4px 8px',
         background: n ? 'rgba(255,155,58,.14)' : 'rgba(255,255,255,.03)', border: n ? '1px solid rgba(255,155,58,.55)' : '1px solid rgba(255,255,255,.08)' }}>
-        <span style={{ fontSize: 10, width: 34, color: t.seite === 'own' ? '#1ca9fd' : '#ff6666' }}>{t.seite === 'own' ? 'You' : 'Opp'}</span>
-        <span style={{ fontSize: 12, flex: 1, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{t.cardName}</span>
-        <span style={{ fontSize: 11, color: toedlich ? '#ff6666' : 'var(--text2)' }}>♥ {t.hp}</span>
-        <button className="btn" style={{ padding: '2px 9px', fontSize: 12 }} disabled={!n} onClick={() => aendere(t.id, -schritt)}>-</button>
-        <span style={{ fontSize: 13, width: 34, textAlign: 'center', color: n ? '#ff9b3a' : 'var(--text2)' }}>{n}</span>
-        <button className="btn" style={{ padding: '2px 8px', fontSize: 12 }} disabled={!rest} onClick={() => aendere(t.id, schritt)}>+</button>
-        <button className="btn" style={{ padding: '2px 6px', fontSize: 10 }} disabled={!rest} onClick={() => aendere(t.id, rest)}>All</button>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+          <span style={{ fontSize: 10, width: 34, color: t.seite === 'own' ? '#1ca9fd' : '#ff6666' }}>{t.seite === 'own' ? 'You' : 'Opp'}</span>
+          <span style={{ fontSize: 12, flex: 1, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{t.cardName}</span>
+          <span style={{ fontSize: 11, color: toedlich ? '#ff6666' : 'var(--text2)' }}>♥ {t.hp}</span>
+          <span style={{ fontSize: 13, width: 34, textAlign: 'right', color: n ? '#ff9b3a' : 'var(--text2)' }}>{n}</span>
+        </div>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+          <button className="btn" style={{ padding: '2px 9px', fontSize: 12 }} disabled={!n} onClick={() => setze(t.id, (alt) => alt - schritt)}>-</button>
+          {/* Alle Regler haben dieselbe Skala (0 bis Gesamtschaden), damit sich die Ziele vergleichen lassen. */}
+          <input type="range" min={0} max={total} step={schritt} value={n} aria-label={`Damage to ${t.cardName}`}
+            onChange={e => setze(t.id, Number(e.target.value))}
+            style={{ flex: 1, minWidth: 0, '--p': total ? n / total : 0, '--accent': '#ff9b3a' }} />
+          <button className="btn" style={{ padding: '2px 8px', fontSize: 12 }} disabled={!rest} onClick={() => setze(t.id, (alt) => alt + schritt)}>+</button>
+          <button className="btn" style={{ padding: '2px 6px', fontSize: 10 }} disabled={!rest} onClick={() => setze(t.id, total)}>All</button>
+        </div>
       </div>
     );
   };
   return (
-    <DraggablePanel className="first-choice-panel fcp-begrenzt animate-in" style={{ borderColor: '#ff9b3a', minWidth: 340, display: 'flex', flexDirection: 'column' }}>
+    <DraggablePanel className="first-choice-panel fcp-begrenzt effect-slider animate-in" style={{ borderColor: '#ff9b3a', width: 'min(440px, 94vw)', display: 'flex', flexDirection: 'column' }}>
       <div className="orbit-font" style={{ fontSize: 13, color: '#ff9b3a', marginBottom: 4 }}>{ep.title}</div>
       <div className="fcp-text" style={{ fontSize: 12, color: 'var(--text2)', marginBottom: 8 }}>{ep.description}</div>
       <div style={{ fontSize: 13, marginBottom: 8, color: rest ? '#ff9b3a' : '#3ddc57' }}>{rest ? `${rest} damage left to assign` : 'All damage assigned'}</div>

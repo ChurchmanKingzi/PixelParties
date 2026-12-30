@@ -2,10 +2,10 @@
 //  CARD EFFECT: "Tier 3 - Inferno"
 //  Spell (Destruction Magic / Magic Arts Lv3, Normal) — „Tiered Spells" (PP MBS1), Regeln: `_tier-shared.js`
 //
-//  "You cannot use this Spell unless you have already used at least 1 "Tier 1" and 1 "Tier 2" Spell this game. Deal
-//  150 damage, split in any way you want between any number of targets on the board. This Spell must deal damage in
-//  multiples of 10 to each affected target. If this is the first Spell you use this turn, this counts as an
-//  additional Action. This Spell cannot be used as an additional Action, except by its own effect."
+//  "Deal 150 damage, split in any way you want between any number of targets on the board. This Spell must deal
+//  damage in multiples of 10 to each affected target. If you have already used at least 1 "Tier 1" and 1 "Tier 2"
+//  Spell this game and this is the first "Tier" Spell you use this turn, this counts as an additional Action. This
+//  Spell cannot be used as an additional Action, except by its own effect."
 //
 //  Der Flare-Bonus erhöht den Gesamtschaden um 50 je Flare (für beide Spieler). Verteilt wird im Fenster
 //  `damageSplit` (app-board.jsx), in Zehnern, auf beliebig viele Ziele.
@@ -31,9 +31,9 @@ module.exports = {
 
   requiresTarget: true,
   nurEigeneZusatzaktion: true,
-  inherentAction: (gs, pi) => T.erstesMalImZug(gs, pi),
+  inherentAction: (gs, pi) => T.zusatzTier3(gs, pi),
 
-  spellPlayCondition: (gs, pi) => T.darfTier3(gs, pi) && !gs.players[pi]?._keinSchaden,
+  spellPlayCondition: (gs, pi) => !gs.players[pi]?._keinSchaden,
 
   hooks: {
     onPlay: async (ctx) => {

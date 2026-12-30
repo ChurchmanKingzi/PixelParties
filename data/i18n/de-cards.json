@@ -5957,7 +5957,7 @@
 },
 "Tier 3 - Inferno": {
 "name": "Stufe 3 - Inferno",
-"effect": "Du kannst diesen Zauber nur benutzen, wenn du in diesem Spiel schon mindestens 1 \"Stufe 1\"- und 1 \"Stufe 2\"-Zauber benutzt hast. Füge 150 Schaden zu, beliebig auf beliebig viele Ziele auf dem Spielfeld verteilt. Jedes getroffene Ziel muss ein Vielfaches von 10 Schaden erhalten. Ist dies der erste Zauber, den du in diesem Zug benutzt, zählt er als zusätzliche Aktion. Dieser Zauber kann nicht als zusätzliche Aktion benutzt werden, außer durch seinen eigenen Effekt."
+"effect": "Füge 150 Schaden zu, beliebig auf beliebig viele Ziele auf dem Spielfeld verteilt. Jedes getroffene Ziel muss ein Vielfaches von 10 Schaden erhalten. Hast du in diesem Spiel schon mindestens 1 \"Stufe 1\"- und 1 \"Stufe 2\"-Zauber benutzt und ist dies der erste \"Stufe\"-Zauber, den du in diesem Zug benutzt, zählt er als zusätzliche Aktion. Dieser Zauber kann nicht als zusätzliche Aktion benutzt werden, außer durch seinen eigenen Effekt."
 },
 "Tier 1 - Mend": {
 "name": "Stufe 1 - Linderung",
@@ -5969,7 +5969,7 @@
 },
 "Tier 3 - Revivification": {
 "name": "Stufe 3 - Wiederbelebung",
-"effect": "Du kannst diesen Zauber nur benutzen, wenn du in diesem Spiel schon mindestens 1 \"Stufe 1\"- und 1 \"Stufe 2\"-Zauber benutzt hast. Dein Gegner muss einen deiner besiegten Helden wählen. Dieser Held wird mit 150 aktuellen und maximalen LP wiederbelebt. Wenn er das nächste Mal besiegt wird, werden er und alle Karten in seinen Fähigkeitszonen gelöscht. Ist dies der erste Zauber, den du in diesem Zug benutzt, zählt er als zusätzliche Aktion. Dieser Zauber kann nicht als zusätzliche Aktion benutzt werden, außer durch seinen eigenen Effekt."
+"effect": "Dein Gegner muss einen deiner besiegten Helden wählen. Dieser Held wird mit 150 aktuellen und maximalen LP wiederbelebt. Wenn er das nächste Mal besiegt wird, werden er und alle Karten in seinen Fähigkeitszonen gelöscht. Hast du in diesem Spiel schon mindestens 1 \"Stufe 1\"- und 1 \"Stufe 2\"-Zauber benutzt und ist dies der erste \"Stufe\"-Zauber, den du in diesem Zug benutzt, zählt er als zusätzliche Aktion. Dieser Zauber kann nicht als zusätzliche Aktion benutzt werden, außer durch seinen eigenen Effekt."
 },
 "Tier 1 - Virus": {
 "name": "Stufe 1 - Virus",
@@ -5981,7 +5981,7 @@
 },
 "Tier 3 - Plague": {
 "name": "Stufe 3 - Seuche",
-"effect": "Du kannst diesen Zauber nur benutzen, wenn du in diesem Spiel schon mindestens 1 \"Stufe 1\"- und 1 \"Stufe 2\"-Zauber benutzt hast. Alle Ziele, die dein Gegner kontrolliert, erleiden Schaden durch ihre negativen Statuseffekte, als wäre es die Startphase deines Gegners. Ist dies der erste Zauber, den du in diesem Zug benutzt, zählt er als zusätzliche Aktion. Dieser Zauber kann nicht als zusätzliche Aktion benutzt werden, außer durch seinen eigenen Effekt."
+"effect": "Alle Ziele, die dein Gegner kontrolliert, erleiden Schaden durch ihre negativen Statuseffekte, als wäre es die Startphase deines Gegners. Hast du in diesem Spiel schon mindestens 1 \"Stufe 1\"- und 1 \"Stufe 2\"-Zauber benutzt und ist dies der erste \"Stufe\"-Zauber, den du in diesem Zug benutzt, zählt er als zusätzliche Aktion. Dieser Zauber kann nicht als zusätzliche Aktion benutzt werden, außer durch seinen eigenen Effekt."
 },
 "_archetypes": {
 "Tiered Spells": "Stufenzauber",

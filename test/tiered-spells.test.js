@@ -84,16 +84,21 @@ test('Grün im Kartentext: jede Verstärkung greift in Englisch und Deutsch und 
   Text.setzeBoni(null);
 });
 
-test('Zusätzliche Action nur durch den eigenen Effekt: erster Tier-Spell, erster Spell im Zug, nie durch Gewährungen', () => {
+test('Zusätzliche Action nur durch den eigenen Effekt: Tier 1 als erster Tier-Spell, Tier 3 nach Tier 1 und 2, nie durch Gewährungen', () => {
   const t = neu();
   const frei = (n, pi = 0) => t.e.cardHasInherentAction(pi, 0, karte(n));
   assert.equal(frei(SPARK), true);
   assert.equal(frei(FLARE), false, 'Tier 2 nie');
-  assert.equal(frei(INFERNO), true, 'erster Spell des Zuges');
+  assert.equal(frei(INFERNO), false, 'ohne Tier 1 und 2 keine zusätzliche Action');
   T.merke(t.e, 0, SPARK); t.ich.spellsPlayedThisTurn = 1;
   assert.equal(frei(MEND), false, 'nicht mehr der erste Tier-Spell');
-  assert.equal(frei(INFERNO), false);
   assert.equal(frei(SPARK, 1), true, 'der Gegner zählt für sich');
+  t.gs.turn = 7; T.merke(t.e, 0, TOUCH); t.gs.turn = 9; t.ich.spellsPlayedThisTurn = 0;
+  for (const n of [INFERNO, REVIV, PLAGUE]) assert.equal(frei(n), true, n);
+  t.ich.spellsPlayedThisTurn = 1;   // ein anderer Spell davor zählt nicht
+  assert.equal(frei(INFERNO), true);
+  T.merke(t.e, 0, VIRUS);
+  assert.equal(frei(INFERNO), false, 'schon ein Tier-Spell in diesem Zug');
   t.ich.heroes[0].statuses = {}; t.ich._silenceBonusSpell = t.gs.turn; t.ich._spellLockTurn = t.gs.turn;
   assert.equal(t.e.zusatzaktionVonAussen(0, 0, karte(SPARK)), false);
   for (const n of NAMEN) assert.equal(t.e.findAdditionalActionForCard(0, n, 0), null, n);
@@ -128,13 +133,11 @@ test('Flare: nur mit 4 Zielen; +30 je Spark nur gegen Gegnerziele; danach kein S
   assert.equal(t.ich.heroes[0].hp + t.gegner.heroes[0].hp, vorher, 'weder eigene noch gegnerische Ziele');
 });
 
-test('Inferno: erst nach Tier 1 und 2; Schaden verteilt in Zehnern, +50 je Flare', async () => {
+test('Inferno: immer spielbar; Schaden verteilt in Zehnern, +50 je Flare', async () => {
   let alloc = null;
   const t = neu({ antwort: (p) => (p.type === 'damageSplit' ? { alloc: alloc(p) } : null) });
   const s = loadCardEffect(INFERNO);
-  assert.equal(s.spellPlayCondition(t.gs, 0), false);
-  T.merke(t.e, 0, VIRUS); T.merke(t.e, 0, TOUCH);
-  assert.equal(s.spellPlayCondition(t.gs, 0), true, 'beliebige Reihen');
+  assert.equal(s.spellPlayCondition(t.gs, 0), true, 'auch ohne Tier 1 und 2');
   t.gs.tierBoni = { inferno: 1 };
   alloc = (p) => { assert.equal(p.total, 200); return { [p.targets[0].id]: 95, [p.targets[1].id]: 105 }; };
   await t.wirke(INFERNO);
@@ -164,7 +167,15 @@ test('Mend und Healing Touch: Statusentfernung beider Seiten, je Mend 80 Heilung
 });
 
 test('Revivification: der Gegner wählt, 150 + 40 je Touch; beim nächsten Besiegen samt Abilities gelöscht', async () => {
-  const t = neu({ ziel: (z, cfg, pi) => { assert.equal(pi, 1, 'der Gegner wählt'); return [z[1].id]; } });
+  let gesperrt = null;
+  const t = neu({ ziel: (z, cfg, pi) => {
+    assert.equal(pi, 1, 'der Gegner wählt');
+    // so, wie der Server die offene Frage sieht: `cancel_potion` fragt `_abbruchGesperrt`
+    t.gs.potionTargeting = { ownerIdx: pi, config: cfg };
+    gesperrt = t.e._abbruchGesperrt(pi) && cfg.minRequired === 1;
+    t.gs.potionTargeting = null;
+    return [z[1].id];
+  } });
   for (const hi of [0, 1]) { t.ich.heroes[hi].hp = 0; t.ich.heroes[hi]._koProcessed = true; }
   t.ich.heroes.push();
   t.ich.heroes[2] = { name: 'H2', hp: 400, maxHp: 400, atk: 40, baseAtk: 40, statuses: {} };
@@ -178,6 +189,8 @@ test('Revivification: der Gegner wählt, 150 + 40 je Touch; beim nächsten Besie
   const inst = t.e._trackCard(REVIV, 0, 'hand', 2);
   await s.hooks.onPlay(t.e._createContext(inst, {}));
   const h = t.ich.heroes[1];
+  assert.equal(gesperrt, true, 'Pflichtwahl: kein Abbruch');
+  assert.equal(t.e._zwangGilt(1), false, 'der Zwang endet mit der Wahl');
   assert.deepEqual([h.hp, h.maxHp, h._tierDoomed], [190, 190, true]);
   await t.e.actionDealDamage({ name: 'Fireball', owner: 1 }, h, 999, 'destruction_spell');
   assert.equal(t.ich.heroes[1].name, null, 'gelöscht');

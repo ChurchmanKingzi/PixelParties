@@ -28,15 +28,21 @@ function merke(engine, pi, name) {
   if (!t || !ps) return;
   const z = ps._tierSpells || (ps._tierSpells = { 1: 0, 2: 0, 3: 0, gesamt: 0 });
   z[t] += 1; z.gesamt += 1;
+  if (z.zug !== engine.gs.turn) { z.zug = engine.gs.turn; z.imZug = 0; }
+  z.imZug += 1;
 }
 
 const benutzt = (gs, pi) => gs.players?.[pi]?._tierSpells || { 1: 0, 2: 0, 3: 0, gesamt: 0 };
 /** „the first „Tier" Spell you use since the beginning of the game" */
 const erstesMalTier = (gs, pi) => !(benutzt(gs, pi).gesamt > 0);
-/** Tier 3: „unless you have already used at least 1 „Tier 1" and 1 „Tier 2" Spell this game" */
-const darfTier3 = (gs, pi) => benutzt(gs, pi)[1] > 0 && benutzt(gs, pi)[2] > 0;
-/** „the first Spell you use this turn" */
-const erstesMalImZug = (gs, pi) => (gs.players?.[pi]?.spellsPlayedThisTurn || 0) === 0;
+/**
+ * Tier 3 ist immer spielbar, aber nur dann eine zusätzliche Action (Spielgestalter 30.12.2026): „If you have already
+ * used at least 1 „Tier 1" and 1 „Tier 2" Spell this game and this is the first „Tier" Spell you use this turn".
+ */
+const zusatzTier3 = (gs, pi) => {
+  const z = benutzt(gs, pi);
+  return z[1] > 0 && z[2] > 0 && (z.zug !== gs.turn || !z.imZug);
+};
 
 const bonus = (gs, schluessel) => gs?.tierBoni?.[schluessel] || 0;
 
@@ -66,4 +72,4 @@ async function zeige(engine, typ, daten = {}, ms = 700) {
 const ortHeld = (owner, heroIdx) => ({ owner, heroIdx, zoneSlot: -1 });
 const ortZiel = (t) => ({ owner: t.owner, heroIdx: t.heroIdx, zoneSlot: t.type === 'hero' ? -1 : t.slotIdx });
 
-module.exports = { tierVon, merke, benutzt, erstesMalTier, darfTier3, erstesMalImZug, bonus, gibBonus, abgebrochen, zeige, ortHeld, ortZiel, KARTE };
+module.exports = { tierVon, merke, benutzt, erstesMalTier, zusatzTier3, bonus, gibBonus, abgebrochen, zeige, ortHeld, ortZiel, KARTE };
