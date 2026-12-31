@@ -76,7 +76,7 @@ export function kulisse(g, s, T) {
   if (s.tiefe) s.tiefe(g);                             // wer abstürzt, verschwindet hinter den nahen Inseln
   for (const i of s.inseln) {
     stueck(g, h.inselnB, h.inseln[i.v % h.inseln.length], i.x, i.y);
-    for (const l of i.leute || []) { const b = blatt[l.wer], q = s.wo(i, l); if (b && q) b.zeichne(g, 0, b.frame(s.zeit + l.t), q[0], q[1] - b.h / 2 + 2, l.blitz > 0 ? '#ffffff/2' : null); }      // Zuschauer: ihre Idle aus Pixel Parties, unverändert (Spielgestalter 31.12.2026: nichts dazuerfinden)
+    for (const l of i.leute || []) { const b = blatt[l.wer], q = s.wo(i, l); if (!b || !q) continue; const k = b.m.kern, [kx, ky] = k ? [b.w / 2 - k.x - k.w / 2, b.h - 2 - k.y - k.h] : [0, 0]; b.zeichne(g, 0, b.frame(s.zeit + l.t), q[0] + kx, q[1] - b.h / 2 + 2 + ky, l.blitz > 0 ? '#ffffff/2' : null); }      // Zuschauer: ihre Idle aus Pixel Parties, unverändert (Spielgestalter 31.12.2026: nichts dazuerfinden); mit `kern` (Bewegungsraum größer als die Figur, Sky Archeologist) steht die Ruhefigur auf dem Platz
   }
   teilchen(g, h, s);
 }
