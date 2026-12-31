@@ -16,7 +16,7 @@
 // statt wirkungslos zu feuern. Auslegung in `_gold-block-shared.js`.
 const { goldGainWouldBeBlocked } = require('./_gold-block-shared');
 
-const { harpyformerInherentAction, harpyformerDiscardCost, sucheGesperrt } = require('./_harpyformer-shared');
+const { harpyformerInherentAction, harpyformerDiscardCost, kostenTragbar, sucheGesperrt } = require('./_harpyformer-shared');
 
 const CARD_NAME  = 'Country Harpyformer';
 const ABILITY_NAME = 'Adventurousness';
@@ -56,7 +56,7 @@ module.exports = {
     // nicht am Gold.
     if (goldGainWouldBeBlocked(ctx._engine, ctx.cardOwner)) return false;
     const ps = ctx.players[ctx.cardOwner];
-    return (ps?.hand || []).includes(ABILITY_NAME);
+    return kostenTragbar(ctx._engine, ctx.cardOwner, ABILITY_NAME);
   },
 
   async onCreatureEffect(ctx) {

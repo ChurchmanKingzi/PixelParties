@@ -47,6 +47,7 @@ const { PHASES } = require('./_hooks');
 
 const CARD_NAME = 'Coreling';
 const BASE_LEVEL = 3;
+const { hatName } = require('./_alias-name');
 const SPIRIT = 'Spirit of the Ultimate Gun';
 const HASTE_SPIRIT = 'spirit';   // Wert von `counters._hasHaste`, wenn die Marke vom Spirit kommt (andere Karten setzen true)
 const DAMAGE = 50;
@@ -76,11 +77,14 @@ function areaLiegt(gs) {
   return (gs.areaZones || []).some(z => (z || []).length > 0);
 }
 
+/** Auch über einen Zusatznamen (Shroomasaur). */
+const istSpirit = (c) => (c.counters?._effectOverride || c.name) === SPIRIT || hatName(c, SPIRIT);
+
 function kontrolliertSpirit(engine, pi, ausserId = null) {
   return (engine.cardInstances || []).some(c =>
     c.zone === 'support' && !c.faceDown
     && c.id !== ausserId
-    && (c.counters?._effectOverride || c.name) === SPIRIT
+    && istSpirit(c)
     && (c.controller ?? c.owner) === pi);
 }
 
@@ -210,7 +214,7 @@ module.exports = {
     onHeroKO: async (ctx) => { handLevelAbgleichen(ctx._engine); },
     onCreatureDeath: async (ctx) => {
       handLevelAbgleichen(ctx._engine);
-      if (ctx.creature?.name === SPIRIT) hasteAbgleichen(ctx._engine, ctx.card, ctx.creature.instId);   // W16d (C01-09): stirbt der Spirit, fällt die Haste sofort
+      if (ctx.creature?.name === SPIRIT || (ctx.creature?.instId != null && ctx.card.counters?._hasHaste === HASTE_SPIRIT)) hasteAbgleichen(ctx._engine, ctx.card, ctx.creature.instId);   // W16d (C01-09): stirbt der Spirit, fällt die Haste sofort
     },
 
     // ── Handlevel und Haste aktuell halten ───────────────────────
@@ -237,11 +241,13 @@ module.exports = {
       hasteAbgleichen(engine, ctx.card);
     },
 
+    onNameChanged: async (ctx) => { hasteAbgleichen(ctx._engine, ctx.card); },   // Shroomasaur bekommt oder verliert den Zusatznamen
+
     onCardLeaveZone: async (ctx) => {
       handLevelAbgleichen(ctx._engine);
       // W16d (C01-09): verlässt der Spirit das Brett (Zerstörung, Diebstahl), fällt die Haste sofort - nicht erst zum nächsten Phasenstart.
       const geht = ctx.leavingCard || ctx.card;
-      if (geht && geht.id !== ctx.card?.id && (geht.counters?._effectOverride || geht.name) === SPIRIT) hasteAbgleichen(ctx._engine, ctx.card, geht.id);
+      if (geht && geht.id !== ctx.card?.id && istSpirit(geht)) hasteAbgleichen(ctx._engine, ctx.card, geht.id);
     },
 
     // Weitere Auffrischpunkte: eine frisch gezogene Kopie und das Ende

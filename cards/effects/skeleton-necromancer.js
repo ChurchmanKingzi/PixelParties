@@ -61,7 +61,7 @@ module.exports = {
     if (!ps) return false;
     // Must have a card to discard, an eligible Skeleton in discard,
     // and a free Support Zone on some living Hero.
-    if ((ps.hand || []).length === 0) return false;
+    if (!engine.abwurfKostenTragbar(pi)) return false;
     // Kontrolle statt Seite (Styx 28.9.); W62a: Zone je Karte.
     // Ohne Ziel in der Ablage geht es mit einem Skeleton auf der Hand: es wird abgeworfen und dann platziert (Spielgestalter 31.12.2026).
     return eligibleTutorTargets(ps, engine).some(c => zielZonen(engine, pi, c.name).length > 0)

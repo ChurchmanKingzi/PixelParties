@@ -33,6 +33,9 @@ function kandidaten(engine, pi, feld, heroIdx, genie) {
   const db = engine._getCardDB();
   const gesehen = new Set();
   const out = [];
+  // Liegt noch etwas mit im Platz (geteilte Zone von Alice, Monster Nest darunter), leert das Opfer ihn nicht: dann passt nur, was die Zone mit dem Rest teilt.
+  const insassen = (engine.gs.players[feld]?.supportZones?.[heroIdx]?.[genie?.zoneSlot] || []).slice();
+  if (genie) insassen.splice(insassen.indexOf(genie.name), 1);
   for (const name of (engine.gs.players[pi]?.discardPile || [])) {
     if (gesehen.has(name)) continue;
     const cd = db[name];
@@ -40,6 +43,7 @@ function kandidaten(engine, pi, feld, heroIdx, genie) {
     if (!isOwnSideSummonableCreature(cd, name)) continue;
     if (!engine.darfAusAblageAufsFeld(name)) continue;
     if (engine.effectiveCardLevel(cd, pi, { pileSide: 'discard' }) > MAX_LEVEL) continue;
+    if (insassen.some(n => n !== name)) continue;
     if (engine.isSupportZoneLocked(feld, heroIdx, { source: CARD_NAME, cardName: name, via: 'place' })) continue;
     if (!engine.platzierbar(name, pi, { seite: feld, heroIdx, quelle: 'discard', abgang: genie })) continue;
     gesehen.add(name);

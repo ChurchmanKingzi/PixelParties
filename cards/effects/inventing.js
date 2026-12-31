@@ -29,16 +29,15 @@ module.exports = {
 
   canFreeActivate(ctx, level) {
     const ps = ctx.players[ctx.cardOwner];
-    if ((ps?.hand || []).length === 0) return false;
+    const engine = ctx._engine, pi = ctx.cardOwner;
+    if ((ps?.hand || []).length === 0 && (level === 2 || !engine.discardCostWaived(pi))) return false;   // Stufe 2 zieht so viele, wie abgeworfen wurden: ohne Handkarte wären es 0
     // Lv3 also needs at least 1 eligible card in deck
     if (level >= 3) {
-      const engine = ctx._engine;
-      const pi     = ctx.cardOwner;
       if (searchBlocked(engine, pi) || require('./_pfad-shared').deckAusgangGesperrt(engine, pi)) return false;   // Such-Template ②: unter der Deck-Such-Sperre nicht anbieten (der Abwurf waere umsonst)
       // W16f (M01-09): es muss eine Handkarte H (die abgeworfen wird) und eine Deckkarte D mit anderem Namen geben (D != H) -
       // vorher verlangte der Test eine Deckkarte, deren Name auf KEINER Handkarte steht (`|| cn !== cn` war immer falsch).
       const handNames = [...new Set(ps.hand)];
-      return (ps.mainDeck || []).some(cn => handNames.some(h => !sameCardName(h, cn))); // any different-named card
+      return (ps.mainDeck || []).some(cn => handNames.length === 0 || handNames.some(h => !sameCardName(h, cn))); // any different-named card
     }
     return true;
   },
@@ -49,7 +48,9 @@ module.exports = {
     const pi      = ctx.cardOwner;
     const heroIdx = ctx.cardHeroIdx;
     const ps      = gs.players[pi];
-    if (!ps || (ps.hand || []).length === 0) return false;
+    if (!ps) return false;
+    const leer = (ps.hand || []).length === 0;   // nichts zum Abwerfen: nur Boris macht den Weg frei
+    if (leer && (level === 2 || !engine.discardCostWaived(pi))) return false;
 
     // ── Lv1 / Lv2: discard N → draw N ───────────────────────────────────
 
@@ -66,8 +67,8 @@ module.exports = {
       const count = await engine.withDiscardBatch(pi, { source: CARD_NAME }, async () => {
         let n = 0;
         for (let i = 0; i < maxDiscard; i++) {
-          if ((ps.hand || []).length === 0) break;
-          const result = await engine.promptGeneric(pi, {
+          if ((ps.hand || []).length === 0 && !leer) break;
+          const result = leer ? { cardName: '', handIndex: -1 } : await engine.promptGeneric(pi, {
             type:        'forceDiscardCancellable',
             costFor:     CARD_NAME,   // ★ v1041: Kosten-Abwurf-Lernkanal
             costKind:    'draw',
@@ -88,6 +89,7 @@ module.exports = {
             if (maxDiscard === 1) n++;
             break;
           }
+          if (leer) break;
           const ok = await engine.actionDiscardHandCard(pi, cardName, handIndex, {
             source: CARD_NAME,
           });
@@ -112,7 +114,7 @@ module.exports = {
     if (searchBlocked(engine, pi)) return false;   // Such-Template ②: Kosten erst, wenn die Suche moeglich ist
 
     // Pick 1 card to discard (cancellable)
-    const discardResult = await engine.promptGeneric(pi, {
+    const discardResult = leer ? { cardName: '', handIndex: -1 } : await engine.promptGeneric(pi, {
       type:        'forceDiscardCancellable',
       title:       `${CARD_NAME} Lv3`,
       description: 'Discard 1 card to search your deck for a card with a different name.',
@@ -127,7 +129,7 @@ module.exports = {
     // Instanz, Stapel-Besitzer) statt Splice + Hand-Hook.
     // ★ W74c: Lv3 hatte kein Boris-Fenster. Boris macht die festen Kosten gratis — die Suche läuft weiter (die Karte bleibt auf der Hand).
     if (!(await engine.borisVerzicht(pi, 1, { source: CARD_NAME }))
-        && !(await engine.actionDiscardHandCard(pi, discardName, handIndex, { source: 'Inventing', _noGlow: true }))) return false;
+        && (leer || !(await engine.actionDiscardHandCard(pi, discardName, handIndex, { source: 'Inventing', _noGlow: true })))) return false;
 
     // Build gallery: deck cards whose name differs from the discarded card
     const cardDB = engine._getCardDB();
@@ -152,7 +154,7 @@ module.exports = {
       type:          'cardGallery',
       cards:         gallery,
       title:         `${CARD_NAME} Lv3`,
-      description:   `Choose a card with a different name than "${discardName}" to add to your hand.`,
+      description:   leer ? 'Choose a card to add to your hand.' : `Choose a card with a different name than "${discardName}" to add to your hand.`,
       confirmLabel:  '⚙️ Take it!',
       confirmClass:  'btn-success',
       cancellable:   false, // Discard already paid

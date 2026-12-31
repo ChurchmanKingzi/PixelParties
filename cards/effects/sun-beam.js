@@ -45,6 +45,7 @@ function sammleZiele(engine, pi) {
   let ownSupportAvailable = 0;
   for (const inst of engine.cardInstances) {
     if (seenInstIds.has(inst.id)) continue;
+    if (inst.counters?._gainedEffectOnly) continue;   // unsichtbarer Träger eines gewonnenen Heldeneffekts: keine Karte
     if (inst.zone === 'support' && engine.zaehltAlsHeld && engine.zaehltAlsHeld(inst)) continue;   // W79 (White Sacrificial Bull): zählt auch als Hero
     if (engine.puppetVerwaist(inst)) continue;   // Puppet eines besiegten Heroes (Entscheidung 154)
     if (inst.counters?.immovable) continue; // can't be destroyed → don't offer

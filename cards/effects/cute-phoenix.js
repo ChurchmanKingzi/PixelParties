@@ -276,7 +276,8 @@ module.exports = {
       const feld = engine.physicalSide(ctx.card);
 
       // „the same Support Zone it occupied before": wird die Zone gerade entfernt (Flying Island), gibt es nichts, wofuer sie zahlen koennte.
-      if (engine.zoneWirdEntfernt(feld, ctx.card.heroIdx, ctx.card.zoneSlot)) return;
+      // Liegt dort schon wieder etwas (Monster Nest, geteilte Zone), ebenso.
+      if (engine.zoneWirdEntfernt(feld, ctx.card.heroIdx, ctx.card.zoneSlot) || engine.supportSlotBelegt(feld, ctx.card.heroIdx, ctx.card.zoneSlot)) return;
 
       // „You can only control 1": steht inzwischen eine andere da (im selben Schlag hat Cute Bird schon eine geholt), kehrt sie nicht zurück — nicht anbieten.
       if (engine.nurEinerSchonKontrolliert(pi, CARD_NAME, ctx.card)) return;

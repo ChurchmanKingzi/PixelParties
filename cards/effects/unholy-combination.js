@@ -105,6 +105,7 @@ async function bezahle(ctx) {
     title: CARD_NAME, source: CARD_NAME, skipSourceGlow: true,
     description: 'Discard a Potion from your hand to play Unholy Combination.',
     eligibleIndices: () => potionIdx(engine, ps),
+    unbezahlbar: potionIdx(engine, ps).length === 0,   // kein Trank: nur Boris erlässt ihn
   });
   return kosten.bezahlt ? 'ok' : 'fehl';
 }
@@ -123,7 +124,7 @@ module.exports = {
   spellPlayCondition(gs, playerIdx, engine) {
     if (!engine) return true;
     const ps = gs.players[playerIdx];
-    if (!ps || potionIdx(engine, ps).length === 0) return false;
+    if (!ps || (potionIdx(engine, ps).length === 0 && !engine.discardCostWaived(playerIdx))) return false;
     return engine.canSatisfySacrifice(playerIdx, opferSpec(engine, playerIdx, {}), null);
   },
 

@@ -257,6 +257,7 @@ function anlegenOhneEinsatz(engine, seite, heroIdx, name) {
  * Die Karte `name` aus `pile` ('hand' | 'deck') auf den Helden legen. Zählt als Platzierung (= Beschwörung im Sinne der Zähler): Flug zur Heldenzone, Einsatz-Hook
  * (`onPlay`, „When you summon this Creature"), Beschwörungszähler, Eintritts-Limit. Die Karte darf sofort ihren aktiven Effekt benutzen („Haste": der Held selbst
  * war nicht beschwörungsmüde).
+ * `opts.maxStufe`: welche Handkopie passt (die mit der niedrigsten Stufe bis dorthin).
  * `opts.beimAuflegen()`: läuft, sobald das Auflegen feststeht (Verwandlungsbild).
  * @returns {Promise<object|null>} die Überlagerung, `{ negiert: true }` (vom Gegner negiert, Karte ist weggeräumt) oder null
  */
@@ -283,12 +284,16 @@ async function platzieren(engine, pi, seite, heroIdx, name, pile, opts = {}) {
     }
   }
   if (typeof opts.beimAuflegen === 'function') opts.beimAuflegen();
-  const taken = await engine.takeFromPile(pi, pile, name, { source: opts.source, shuffle: pile === 'deck' });
+  // aus der Hand die Kopie, die das Level erfüllt (Divine Gift of Magic & Co. senken genau eine), sonst die erste
+  const platz = pile === 'hand' ? engine.handkopieMitStufe(pi, name, { maxStufe: opts.maxStufe ?? Infinity }) : -1;
+  const taken = await engine.takeFromPile(pi, pile, platz >= 0 ? platz : name, { source: opts.source, shuffle: pile === 'deck' });
   if (!taken) return null;
   engine._pileFlight(pi, taken.name, pile, 'hero', {
     toHeroIdx: heroIdx, ...(seite !== pi ? { toOwner: seite } : {}), ...(pile === 'hand' ? { fromHandIdx: taken.idx } : {}),
   });
+  const herkunft = pile === 'hand' ? engine._takeRemovedHandOrigin(pi, taken.name).owner : null;
   const inst = erzeugen(engine, pi, seite, heroIdx, taken.name, gs.turn || 0);
+  if (herkunft != null && herkunft !== pi) { inst.originalOwner = herkunft; engine._nimmFremdAbgang(pi, taken.name); }   // gestohlene Karte: gelöscht wird sie in den Stapel ihres Besitzers
   engine.zaehleBeschwoerung(pi, taken.name);
   engine.log('hero_creature_placed', { player: ps.username, hero: hero.name, creature: taken.name, from: pile });
   engine.sync();

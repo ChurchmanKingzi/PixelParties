@@ -70,6 +70,8 @@ const { spyZugriff } = require('./cards/effects/_spy-shared');   // Spy in the E
 // ★ v1186: „This Hero gains the effects of X" — dieselbe Aufloesung wie
 // in der Engine, ohne Engine-Referenz (siehe _gained-effects-shared).
 const { heroScriptOf, eigenesHeldenSkript } = require('./cards/effects/_gained-effects-shared');   // v1286
+const { kapitaenAktiv } = require('./cards/effects/_race-boat-shared');
+const { selfRevealEffectsSuppressed } = require('./cards/effects/_crystals-shared');
 const { BUFF_EFFECTS, heroCanBeEquipped, hasSpellSchool, baseCardName, hasCardType, frostStumm } = require('./cards/effects/_hooks');
 const { biomancyTokenCounters } = require('./cards/effects/_biomancy-shared');
 const { potionCreatureCounters } = require('./cards/effects/_potion-creature-shared');
@@ -7081,6 +7083,24 @@ function sendGameState(room, playerIdx, extra) {
         }
         return out;
       })() : {},
+      // Aktuelle Stufe je Handkopie, wo sie vom Druck abweicht (Index → Stufe) — fertig gerechnet von der Engine: gesetzte Stufe, Senkungen, Mana Absorbing Crystal, Talismans, samt dem an
+      // einen Hero gebundenen Rabatt (Sid, Sparkfly Queen; der Tooltip nennt den Hero). Nur der Besitzer.
+      handStufen: pi === playerIdx && room.engine ? (() => {
+        const out = {};
+        const cardDB = getCardDB();
+        for (let i = 0; i < (ps.hand || []).length; i++) {
+          const cd = cardDB[ps.hand[i]];
+          if (!cd || cd.level == null) continue;
+          try {
+            const stufe = room.engine.effectiveCardLevel(cd, pi, { handIdx: i, gebunden: true });
+            if (Number.isFinite(stufe) && stufe !== cd.level) out[i] = stufe;
+          } catch { /* ohne Anzeige weiter */ }
+        }
+        return out;
+      })() : {},
+      // Wirken die Karten gerade, die Preise und Stufen auf der Hand verschieben (nicht gefroren, negiert, gestohlen)? Der Client rechnet damit statt die Namen auf dem Brett zu suchen.
+      raceBoatCaptainAktiv: pi === playerIdx && !!room.engine && kapitaenAktiv(room.engine, pi),
+      aufgedeckteEffekteRuhen: pi === playerIdx && !!room.engine && selfRevealEffectsSuppressed(room.engine, pi),
       // 23.10.: absolut gesetzte Stufe je Handkopie (Index → Stufe; Puzzle-Creator, Inconspicuous Lawn Gnome). Nur der Besitzer; der Client malt sie als Basis,
       // auf die die Senkungen darüber weiterwirken.
       handLevelSet: pi === playerIdx && room.engine ? (() => {
@@ -7119,38 +7139,6 @@ function sendGameState(room, playerIdx, extra) {
       handLevelOffsetHeroFilter: pi === playerIdx ? { ...(ps._handLevelOffsetHeroFilter || {}) } : {},
       handLevelOffsetHeroBetrag: pi === playerIdx ? { ...(ps._handLevelOffsetHeroBetrag || {}) } : {},   // gebundener Anteil (fehlt = der ganze Rabatt)
       handLevelOffsetHeroSide: pi === playerIdx ? { ...(ps._handLevelOffsetHeroSide || {}) } : {},   // Brettseite dieses Heroes (fehlt = die eigene)
-      // Dynamic-reduction sibling — populated by the same client-side
-      // badge logic that already merges `handLevelOffsets` /
-      // `handLevelOffsetsTransient`. Sources level reductions from
-      // cards that compute their own offset on the fly via the
-      // `reduceCardLevel` hook (The Bonegrinder counting Skeletons in
-      // discard, plus any future card with similar text), instead of
-      // stamping a stored offset onto a specific hand slot. Computed
-      // here per sendGameState so the badge stays in sync with the
-      // engine's actual gate-check (`_applyCardLevelReductions`) — no
-      // separate client-side reproduction of every reduceCardLevel
-      // implementation needed. Owner-only: the opponent doesn't see
-      // hand contents, so the map is irrelevant to them.
-      handLevelOffsetsDynamic: pi === playerIdx ? (() => {
-        const out = {};
-        if (!room.engine) return out;
-        const cardDB = getCardDB();
-        for (let i = 0; i < (ps.hand || []).length; i++) {
-          const cd = cardDB[ps.hand[i]];
-          if (!cd || !cd.level) continue;
-          // Als Ruling (Al 26.10.): Hand-Abzüge ADDIEREN sich — die Senker-Hooks (`reduceCardLevel`) rechnen wie in der Engine AUF der Stufe nach dem
-          // dauerhaften + transienten Handabzug dieser Kopie (Rocky Slime, Bear Rider …); der Client addiert die drei Maps nur noch.
-          const _gesetzt = room.engine._handLevelSetFor?.(pi, ps.hand[i], i);
-          const _basis = typeof _gesetzt === 'number' ? _gesetzt : cd.level;
-          const _vorher = Math.max(0, _basis + Math.min(0, ((ps._handLevelOffsets || {})[i] || 0) + ((ps._handLevelOffsetsTransient || {})[i] || 0)));
-          if (_vorher <= 0) continue;
-          let reduced;
-          try { reduced = room.engine._applyCardLevelReductions(cd, _vorher, pi); }
-          catch { continue; }
-          if (reduced < _vorher) out[i] = reduced - _vorher; // negative offset
-        }
-        return out;
-      })() : {},
       // Per-instance Artifact cost reductions (Play Money). Owner-only:
       // the opponent shouldn't see which copies are discounted. The
       // client renders an effective-cost badge on each tagged hand
@@ -8164,7 +8152,7 @@ function sendSpectatorGameState(room) {
       handLevelOffsetsTransient: {},
       handZusatzaktion: {},
       handLevelOffsetHeroFilter: {},
-      handLevelOffsetsDynamic: {},
+      handStufen: {},
       creationLevels: {},
       handCostReductions: {},
       comboLockHeroIdx: ps.comboLockHeroIdx ?? null,
@@ -8215,7 +8203,7 @@ function sendSpectatorGameState(room) {
     oppBgm: (room.type === 'singleplayer' || gs.isSkillTest) ? null : (gs.players?.[0]?.battleTrack || null),
     isSkillTest: !!gs.isSkillTest, bgmSet: gs.bgmSet || (gs.isSkillTest ? 'skilltest' : null),
     setScore: room.setScore || [0, 0], format: room.format || 1, winsNeeded: room.winsNeeded || 1,
-    summonBlocked: gs.summonBlocked || [],
+    summonBlocked: [],   // Namen von Handkarten — nur für den, der sie hält
     abilitySupportHeroes: [],
     abilitySupportHeroesBySeat: [],
     customPlacementCards: [],
@@ -10223,7 +10211,6 @@ function isShuffleIntoDeckBlockedByDistractingCrystal(gs, pi, cardName, engine) 
   // Big Gwen Guard's aura suppresses every self-reveal Crystal's
   // in-hand effect for its controller (see _crystals-shared.js).
   if (engine) {
-    const { selfRevealEffectsSuppressed } = require('./cards/effects/_crystals-shared');
     if (selfRevealEffectsSuppressed(engine, pi)) return false;
   }
   const sc = loadCardEffect(cardName);
@@ -14653,7 +14640,7 @@ async function doPlaySurprise(room, pi, { cardName, handIndex, heroIdx, bakhmSlo
     if (!heroScript?.isBakhmHero) return false;
     if (cardData.cardType !== 'Creature') return false;
     if (!ps.supportZones[heroIdx]) ps.supportZones[heroIdx] = [[], [], []];
-    if ((ps.supportZones[heroIdx][bakhmSlot] || []).length > 0) return false;
+    if (!bakhmPlaetze(room.engine, pi, heroIdx).includes(bakhmSlot)) return false;   // nur freie Zonen, die es gibt
 
     const abzug = fromCreation ? 0 : room.engine.surpriseAbzugLesen(pi, handIndex, heroIdx);   // Sparkfly Queen
     ps.supportZones[heroIdx][bakhmSlot] = [cardName];
@@ -18706,18 +18693,19 @@ io.on('connection', (socket) => {
       }
       if (ok) validMap = indexMap;
     }
+    // Ohne gültige Zuordnung (veralteter Client, Wettlauf): der Reihe nach über die Namen — keine Marke (Herkunft, dauerhaft aufgedeckt, Stufe) geht durch Umsortieren verloren.
+    if (!validMap) {
+      const frei = new Set(current.keys());
+      validMap = hand.map(n => { for (const i of frei) if (current[i] === n) { frei.delete(i); return i; } return -1; });
+    }
     // Per-copy hand-indexed state (Luna Kiai's per-turn reveal flags,
     // Bamboo Shield's permanent reveals, Rocky Slime's level offsets,
     // and any future card-feature that registers via the engine's
     // `_handIndexedFields` registry) gets remapped through the
     // indexMap so each entry follows its physical copy. Both boolean
-    // and numeric value-types are preserved by copying through. With
-    // no permutation provided, we drop the maps rather than risk
-    // misattributing entries — the alternative would silently bind
-    // state to the wrong physical copy.
+    // and numeric value-types are preserved by copying through.
     const remapValueMap = (oldMap, istHeldenplatz = false) => {
       if (!oldMap) return oldMap;
-      if (!validMap) return {}; // Drop on no-permutation; safer than misattribution.
       const out = {};
       for (let newIdx = 0; newIdx < hand.length; newIdx++) {
         const v = oldMap[validMap[newIdx]];
@@ -18725,19 +18713,16 @@ io.on('connection', (socket) => {
       }
       return out;
     };
-    // W63c: Die HERKUNFT gestohlener Karten (`_handOriginals`) darf nie still verloren gehen — ohne gueltige Permutation (veralteter Client,
-    // Wettlauf mit einem Diebstahl) verteilt sie sich stattdessen NACH NAMEN auf die Plaetze der neuen Reihenfolge, statt gestrichen zu werden
-    // (sonst landete die Karte beim Abwerfen/Loeschen/Mischen in den Stapeln des Diebs).
-    const alteHerkunft = ps._handOriginals;
     if (room.engine?._handIndexedFields) {
       for (const [fieldName] of room.engine._handIndexedFields) {
         if (ps[fieldName] != null) {
-          ps[fieldName] = (fieldName === '_handOriginals' && !validMap) ? room.engine.herkunftNachNamenVerteilen(alteHerkunft, current, hand) : remapValueMap(ps[fieldName], /HeroFilter|HeroSide/.test(fieldName));
+          ps[fieldName] = remapValueMap(ps[fieldName], /HeroFilter|HeroSide/.test(fieldName));
         }
       }
     }
-    if (validMap) Stufenmarken.umsortieren(room.engine, pi, validMap);   // Rocky Slime: die Marke folgt der Kopie
-    if (validMap) RarityTrack.permute(room.gameState, pi, 'hand', validMap);   // Rarity je Kopie: folgt der Kopie durch das Umsortieren
+    room.engine?.handInstanzenUmordnen(pi, validMap);
+    Stufenmarken.umsortieren(room.engine, pi, validMap);   // Rocky Slime: die Marke folgt der Kopie
+    RarityTrack.permute(room.gameState, pi, 'hand', validMap);   // Rarity je Kopie: folgt der Kopie durch das Umsortieren
     ps.hand = hand;
     // Array reassignment wiped the splice interceptor — re-install.
     if (room.engine) room.engine._installHandRevealInterceptor(pi);

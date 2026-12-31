@@ -15,7 +15,7 @@
 // Die Auslegung steht in `_draw-block-shared.js`.
 const { drawWouldBeBlocked } = require('./_draw-block-shared');
 
-const { harpyformerInherentAction, harpyformerDiscardCost, sucheGesperrt } = require('./_harpyformer-shared');
+const { harpyformerInherentAction, harpyformerDiscardCost, kostenTragbar, sucheGesperrt } = require('./_harpyformer-shared');
 
 const CARD_NAME    = 'Techno Harpyformer';
 const ABILITY_NAME = 'Inventing';
@@ -53,7 +53,7 @@ module.exports = {
     // Once-per-turn nicht.
     if (drawWouldBeBlocked(ctx._engine, ctx.cardOwner, 2)) return false;
     const ps = ctx.players[ctx.cardOwner];
-    return (ps?.hand || []).includes(ABILITY_NAME);
+    return kostenTragbar(ctx._engine, ctx.cardOwner, ABILITY_NAME);
   },
 
   async onCreatureEffect(ctx) {

@@ -102,11 +102,23 @@ async function ruf(engine, self, tod) {
   if (ablageAusgangGesperrt(engine, stapelBesitzer, { sourceOwner: pi })) return;
   // Derselbe Platz muss frei sein.
   if (engine.supportSlotBelegt(seite, heroIdx, slotIdx)) return;
-  const karten = kandidaten(engine, pi, heroIdx, tod.name, seite);
-  if (karten.length === 0) return;
+  if (kandidaten(engine, pi, heroIdx, tod.name, seite).length === 0) return;
 
   const muss = await engine.gerrymanderMay(pi, CARD_NAME, `${tod.name} was defeated. Delete it and summon a Creature with a different name into the same Support Zone?`);
   if (muss === false) return;
+  await beschwoere(engine, self, tod, { muss, pi, heroIdx, slotIdx, seite, stapelBesitzer, platzHeld }, new Map());
+}
+
+/**
+ * Wahl und Beschwörung. `gescheitert`: Karten, deren Kostenwahl abgebrochen wurde (Anzahl). Hat Gerrymander mit „Ja" entschieden, ist ein solcher Abbruch kein Ausweg — es wird neu gewählt;
+ * eine immer wieder abgebrochene Karte (Automat: sofort) fällt heraus.
+ */
+async function beschwoere(engine, self, tod, lage, gescheitert) {
+  const { muss, pi, heroIdx, slotIdx, seite, stapelBesitzer, platzHeld } = lage;
+  const gs = engine.gs, ps = gs.players[pi];
+  const grenze = engine.isCpuPlayer(pi) || engine._inMctsSim || engine._fastMode ? 1 : 24;
+  const karten = kandidaten(engine, pi, heroIdx, tod.name, seite).filter(k => (gescheitert.get(`${k.source}:${k.name}`) || 0) < grenze);
+  if (karten.length === 0) return;
   const wahl = await engine.promptGeneric(pi, {
     type: 'cardGallery', title: CARD_NAME, source: CARD_NAME,
     description: `${tod.name} was defeated. Delete it and summon a Creature with a different name from your hand or discard pile into the same Support Zone as an additional Action?`,
@@ -158,8 +170,12 @@ async function ruf(engine, self, tod) {
       await engine.zeigeFizzle(CARD_NAME, { playerIdx: pi, grund: 'zone_taken' });
       return;
     }
-    // Kostenwahl abgebrochen / gesperrt (vor dem Commit): nichts verbraucht, nichts gezeigt — „you may" abgelehnt.
-    if (!gs.hoptUsed || gs.hoptUsed[`${hoptKey(self)}:${pi}`] !== gs.turn) return;
+    // Kostenwahl abgebrochen / gesperrt (vor dem Commit): nichts verbraucht, nichts gezeigt — „you may" abgelehnt (unter Gerrymanders „Ja" geht das nicht).
+    if (!gs.hoptUsed || gs.hoptUsed[`${hoptKey(self)}:${pi}`] !== gs.turn) {
+      if (muss !== true) return;
+      gescheitert.set(`${quelle}:${name}`, (gescheitert.get(`${quelle}:${name}`) || 0) + 1);
+      return beschwoere(engine, self, tod, lage, gescheitert);
+    }
     engine.log('call_of_the_deepsea_fizzle', { player: ps.username, card: name });
     await engine.zeigeFizzle(CARD_NAME, { playerIdx: pi, grund: 'summon_refused' });
     return;

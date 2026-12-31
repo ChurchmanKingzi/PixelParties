@@ -21,7 +21,7 @@
 // ═══════════════════════════════════════════
 
 const { gleichnamige } = require('./_hooks');
-const { harpyformerInherentAction, harpyformerDiscardCost, sucheGesperrt } = require('./_harpyformer-shared');
+const { harpyformerInherentAction, harpyformerDiscardCost, kostenTragbar, sucheGesperrt } = require('./_harpyformer-shared');
 
 const CARD_NAME = 'Shanty Harpyformer';
 const ABILITY_NAME = 'Navigation';
@@ -72,7 +72,7 @@ module.exports = {
     if (sucheGesperrt(ctx._engine, ctx.cardOwner)) return false;
     // W5b-Z6 (Al, Welle 5: "Shanty braucht die zweite Karte unbedingt"): nach dem Abwurf der Navigation muss noch mindestens
     // eine Handkarte zum Aufdecken da sein - sonst nicht aktivierbar, nichts verbraucht.
-    return (ps?.hand || []).includes(ABILITY_NAME) && (ps.hand || []).length >= 2;
+    return kostenTragbar(ctx._engine, ctx.cardOwner, ABILITY_NAME) && (ps.hand || []).length >= ((ps.hand || []).includes(ABILITY_NAME) ? 2 : 1);
   },
 
   async onCreatureEffect(ctx) {

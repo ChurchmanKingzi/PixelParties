@@ -62,7 +62,8 @@ async function _abwurf(engine, pi, abilityName, opts, dunkel) {
   for (let i = 0; i < (ps.hand || []).length; i++) {
     if (ps.hand[i] === abilityName) eligibleIndices.push(i);
   }
-  if (eligibleIndices.length === 0) return false;
+  // Keine Ability zum Abwerfen: Boris erlässt die Kosten — nicht bei „and if you do" (Choir), dort hängt die Wirkung am Abwurf.
+  if (eligibleIndices.length === 0) return !opts.nurWennAbgeworfen && !!(await engine.borisVerzicht(pi, 1, { source: opts.source || abilityName, unbezahlbar: true }));
 
   const result = await engine.promptGeneric(pi, {
     type: 'forceDiscardCancellable',
@@ -106,4 +107,7 @@ async function _abwurf(engine, pi, abilityName, opts, dunkel) {
   return true;
 }
 
-module.exports = { harpyformerInherentAction, harpyformerDiscardCost, sucheGesperrt };
+/** Lassen sich die Kosten zahlen: die Ability liegt auf der Hand, oder Boris erlässt sie? */
+const kostenTragbar = (engine, pi, abilityName) => (engine.gs.players[pi]?.hand || []).includes(abilityName) || engine.discardCostWaived(pi);
+
+module.exports = { harpyformerInherentAction, kostenTragbar, harpyformerDiscardCost, sucheGesperrt };

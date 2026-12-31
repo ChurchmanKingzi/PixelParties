@@ -81,6 +81,9 @@ module.exports = {
     if (targetController !== ownerIdx) return false;
     // Kehrt sie schon zurück (erste Kopie, Extra Life) oder darf sie die Ablage nicht verlassen, kann (noch) ein Bone Dog nichts tun: keine Frage, die Karte bleibt auf der Hand.
     if (creatureInst._reviveAfterDeath || !engine.darfAusAblageAufsFeld(creatureInst.name)) return false;
+    // „into the same Support Zone": was dort mit ihr liegt, hält den Platz besetzt (Monster Nest unter ihr) — nur gleichnamige Creatures einer geteilten Zone (Alice) stören nicht.
+    const seite = engine.physicalSide(creatureInst), { heroIdx, zoneSlot } = creatureInst;
+    if ((gs.players[seite]?.supportZones?.[heroIdx]?.[zoneSlot] || []).some(n => n !== creatureInst.name)) return false;
     // Loyal OR Skeleton — Bone Dog is excluded from the dying-self
     // case implicitly: a Bone Dog only fires from HAND, so a Bone Dog
     // on the board dying could only be saved by ANOTHER Bone Dog in

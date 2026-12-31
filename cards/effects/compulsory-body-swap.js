@@ -123,6 +123,8 @@ function bestePaare(engine, pi, casterHeroIdx, okFn) {
   });
 }
 
+const { tauscheStempel, ABILITY_STEMPEL } = require('./teleport');
+
 module.exports = {
   // Spielgestalter-Entscheidung 16.11.2026: trifft nur die Gegnerseite. Der Erste-Runden-Schutz des Gegners sperrt die Karte NICHT mehr (aktivierbar, die Wirkung verpufft) — die Markierung dient nur noch der CPU (`engine.nutzlosErsteRunde`: sie aktiviert sie nicht gegen den Geschuetzten).
   blockedByFirstTurnProtection: true,
@@ -267,9 +269,9 @@ module.exports = {
       const wirkerImTausch = () => [a, b].some(x => x.owner === userSeite && x.heroIdx === userHeroId);
       const zusatzaktionDesWirkers = async () => {
         if (!wirkerImTausch()) return;
-        if (await engine.gerrymanderMay(pi, CARD_NAME, `Perform an additional Action with ${gs.players[userSeite]?.heroes?.[userHeroId]?.name || 'the user'}?`) === false) return;
         await engine.performImmediateAction(pi, userHeroId, {
           title: CARD_NAME, ...(userSeite !== pi ? { heroOwner: userSeite } : {}),
+          frage: () => engine.gerrymanderMay(pi, CARD_NAME, `Perform an additional Action with ${gs.players[userSeite]?.heroes?.[userHeroId]?.name || 'the user'}?`),
           description: `You may perform an additional Action with ${gs.players[userSeite]?.heroes?.[userHeroId]?.name || 'the user'}!`,
         });
       };
@@ -384,6 +386,8 @@ module.exports = {
       }
       for (const inst of toFlipToB) repoint(inst, b.owner, b.heroIdx);
       for (const inst of toFlipToA) repoint(inst, a.owner, a.heroIdx);
+      // „Once per turn" gehört zur Ability, nicht zum Hero: der Stempel wandert mit ihr (wie die Aktivierungssperre an der Karte) — sonst wirkte Creativity & Co. nach dem Tausch noch einmal.
+      tauscheStempel(gs, a, b, ABILITY_STEMPEL);
       // Die Stapel in den Support Zones: in die Support Zones des anderen Helden (Slot, Instanzen, Seite).
       const verlagert = SM.fuehreVerlagerungAus(engine, supPlan);
 

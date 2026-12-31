@@ -91,6 +91,7 @@ function collectTargets(engine, controllerIdx) {
   for (const inst of engine.cardInstances) {
     if (inst.zone === 'hand' || inst.zone === 'discard' || inst.zone === 'deleted'
         || inst.zone === 'hero' || inst.zone === 'deck') continue;
+    if (inst.counters?._gainedEffectOnly) continue;   // unsichtbarer Träger eines gewonnenen Heldeneffekts: keine Karte
     if (inst.counters?.immovable) continue;
     if (seen.has(inst.id)) continue;
     seen.add(inst.id);

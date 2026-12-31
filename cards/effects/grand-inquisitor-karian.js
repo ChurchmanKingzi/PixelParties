@@ -86,6 +86,35 @@ function _karianHero(ctx) {
 }
 
 /**
+ * Freeze/Stun/Negation hindern sie nie (`bypassStatusFilter`) — aber ein Mummy Token ERSETZT ihren Effekt, und unter „Piggyfied Hero" ist er negiert, ohne dass das ein Status ist.
+ * Dann ruht alles: der Haken bekommt `null`, die eigenen Stempel sind weg; `abgleichen` holt sie danach zurück.
+ */
+function _wirktGerade(ctx) {
+  const e = ctx._engine, seite = ctx.cardOriginalOwner, hi = ctx.cardHeroIdx;
+  return !e._isHeroMummified(seite, hi) && !e._isHeroPiggyfied(seite, hi);
+}
+const _aktiveKarian = (ctx) => (_wirktGerade(ctx) ? _karianHero(ctx) : null);
+
+function _stempelAblegen(hero) {
+  _restoreParalysis(hero);
+  for (const name of getNegativeStatuses()) {
+    const key = STATUS_EFFECTS[name]?.immuneKey;
+    if (key && hero.statuses?.[key] === 1) delete hero.statuses[key];   // engine-direkt-ok: Gestalt verloren bzw. Effekt ersetzt, eigene Stempel fallen
+  }
+  delete hero._karianRuht;
+}
+
+function abgleichen(ctx) {
+  const hero = _karianHero(ctx);
+  if (!hero?.name) return;
+  if (!_wirktGerade(ctx)) { if (!hero._karianRuht) { _stempelAblegen(hero); hero._karianRuht = true; } return; }
+  if (!hero._karianRuht) return;
+  delete hero._karianRuht;
+  _applyImmunities(hero);
+  _suspendParalysis(hero, true);
+}
+
+/**
  * Stamp Bucket-3 immunities (every negative status that's neither
  * paralysisLike nor dealsTickDamage) onto Karian's `hero.statuses`
  * via each status's `immuneKey`. Idempotent — re-applied on
@@ -187,16 +216,21 @@ module.exports = {
 
   hooks: {
     // ─── Bucket 3 — block "other" negatives ─────────────────────
-    onGameStart: (ctx) => _applyImmunities(_karianHero(ctx)),
-    onPlay:      (ctx) => _applyImmunities(_karianHero(ctx)),
-    onTurnStart: (ctx) => _applyImmunities(_karianHero(ctx)),
+    onGameStart: (ctx) => _applyImmunities(_aktiveKarian(ctx)),
+    onPlay:      (ctx) => _applyImmunities(_aktiveKarian(ctx)),
+    onTurnStart: (ctx) => { abgleichen(ctx); _applyImmunities(_aktiveKarian(ctx)); },
+    onCardEnterZone: (ctx) => abgleichen(ctx),
+    onCardLeaveZone: (ctx) => {
+      const geht = ctx.leavingCard || ctx.card;
+      if (_karianHero(ctx)?._karianRuht && geht?.zone === 'support') ctx._engine.nachAbgangEinmal(geht, `karian:${ctx.card.id}`, () => abgleichen(ctx));
+    },
     onHeroRevive: (ctx) => {
       // Revival clears hero.statuses (engine.js:4346) — re-stamp every
       // immune key the moment Karian wakes up. Filter to Karian's own
       // slot since this hook fires for every revive on the board.
       if (ctx.playerIdx !== ctx.cardOriginalOwner) return;
       if (ctx.heroIdx !== ctx.cardHeroIdx) return;
-      _applyImmunities(_karianHero(ctx));
+      _applyImmunities(_aktiveKarian(ctx));
     },
 
     // Geliehen (??? the Shapeshifter): die Immunitaeten (Bucket 3) und ein
@@ -204,12 +238,7 @@ module.exports = {
     // (H01-heroes-14). Nur die von uns gestempelten Marken (Wert 1).
     onIdentityLost: (ctx) => {
       const hero = _karianHero(ctx);
-      if (!hero) return;
-      _restoreParalysis(hero);
-      for (const name of getNegativeStatuses()) {
-        const key = STATUS_EFFECTS[name]?.immuneKey;
-        if (key && hero.statuses?.[key] === 1) delete hero.statuses[key];   // engine-direkt-ok: Aufräumen — Gestalt verloren, eigene Stempel fallen
-      }
+      if (hero) _stempelAblegen(hero);
     },
 
     // ─── Bucket 2 — paralysisLike: act despite + bonus Action ───
@@ -233,7 +262,8 @@ module.exports = {
     // nie ab.
     onPhaseStart: async (ctx) => {
       const engine = ctx._engine;
-      const hero = _karianHero(ctx);
+      abgleichen(ctx);
+      const hero = _aktiveKarian(ctx);
       if (!hero?.name || hero.hp <= 0) return;
       // ★ W12 (Al, Q114): Frost/Betaeubung liegen DAUERND still (jede Phase, auch im Gegnerzug) — hier das Netz fuer Status, die ohne
       // `onStatusApplied` auf den Helden kamen. AUSNAHME: Beginn der END-Phase IHRER Seite — dort zaehlt `processStatusExpiry('END')` die
@@ -325,7 +355,7 @@ module.exports = {
     onStatusApplied: async (ctx) => {
       if (!IMMER_AUSGESETZT.has(ctx.statusName)) return;
       const engine = ctx._engine;
-      const hero = _karianHero(ctx);
+      const hero = _aktiveKarian(ctx);
       if (!hero || hero !== ctx.target) return;
       const eigeneActionPhase = engine.gs.currentPhase === PHASES.ACTION && engine.gs.activePlayer === ctx.cardController;
       const touched = _suspendParalysis(hero, true);
@@ -339,7 +369,7 @@ module.exports = {
 
     // ─── Bucket 1 — redirect status-tick damage to healing ──────
     beforeDamage: async (ctx) => {
-      const hero = _karianHero(ctx);
+      const hero = _aktiveKarian(ctx);
       if (!hero || ctx.target !== hero) return;
       const sourceName = ctx.source?.name;
       if (!sourceName) return;
