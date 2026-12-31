@@ -248,6 +248,13 @@ export function titelbild(g, s, zeit) {
   text(g, 'MOE WARS', B / 2, y, { gross: 6, an: 'm', farbe: ['#ffffff', '#fae5eb', '#f8b4df', '#fc69c6', '#ea2f80', '#ec2d62', '#a60f39'], kontur: '#12101f' });
 }
 /** Stufenwahl: eine Tafel je Stufe mit ihrer Karte, umrandet in der Farbe des Bosses; gesperrte sind grau. */
+/** Zwischenruf mitten im Kampf: kleines Fenster oben, schreibt sich selbst und verschwindet; das Spiel läuft weiter. */
+export function spruch(g, z, figuren, bilder, t, umbruch) {
+  const dauer = z.text.length / 34 + 2.6; if (t > dauer) return;
+  const f = figuren[z.wer], b = bilder[z.wer], w = 330, h = 43, x = Math.round((B - w) / 2), y = Math.round(28 - Math.max(0, .15 - t, t - dauer + .15) / .15 * 74); let rest = Math.floor(t * 34);
+  rahmen(g, x, y, w, h, f.farbe); if (b) { const [mx, my] = f.mitte || [b.width / 2, b.height / 2]; g.drawImage(b, Math.round(mx - 24), Math.round(my - 16), 48, 33, x + 5, y + 5, 48, 33); }
+  umbruch(z.text, w - 70).slice(0, 3).forEach((l, i) => { if (rest > 0) text(g, l.slice(0, rest), x + 60, y + 9 + i * 11, { farbe: '#ffffff', kontur: null }); rest -= l.length + 1; });
+}
 /** upg: { Stufe: Kennung } der gespeicherten Verbesserungen; ihr Symbol steht unter der Stufe, der Text zur gewählten darunter. */
 export function stufenwahl(g, STUFEN, frei, nr, upg = {}) {
   g.fillStyle = raster(g, '#12101f', 9); g.fillRect(0, 0, B, H);

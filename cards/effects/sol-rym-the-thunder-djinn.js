@@ -21,6 +21,9 @@ module.exports = {
       if (ctx.heroIdx !== ctx.cardHeroIdx || (ctx.heroOwner ?? ctx.playerIdx) !== feld) return;   // Brettseite + Platz (wie Friedhelm)
       hero._actionsThisTurn = Math.max(hero._actionsThisTurn || 0, 1);
     },
+    // Auch eine Reaction ist seine eine Action (Spielgestalter 31.12.2026), auch negiert.
+    onReactionResolved: (ctx) => module.exports.hooks.onAnyActionResolved(ctx),
+    onActionPrevented: (ctx) => { if (ctx.isReaction) module.exports.hooks.onAnyActionResolved(ctx); },
     // Beschwörungen „as an additional Action", die nur diesen Haken melden (Necromancy), zählen genauso.
     onAdditionalActionUsed: (ctx) => module.exports.hooks.onAnyActionResolved(ctx),
 

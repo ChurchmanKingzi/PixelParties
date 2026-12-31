@@ -17,6 +17,10 @@ test('der Hilfsprozess liefert ein Ergebnis ohne Fehler', async () => {
 });
 gleich('eine Reaction ist eine Action ihres Heroes, auch im Reaktionsfenster [HP nach Bleed, Crescent Moon, Zugzähler]', 'reaktion', [350, 1, 1]);
 gleich('Flashbang: auch eine Reaction ist die „first Action“ [Phase ohne Flashbang, Zug beendet]', 'flashbang', [3, true]);
+gleich('wer keine Action ausführen darf, spielt auch keine Reaction [gefragt, Handkarten danach, Potion beim Gegner]; Surprises bleiben frei', 'sperre', {
+  frei: [1, 0, false], 'Spieler gesperrt': [0, 1, false], Bound: [0, 1, false], 'Plant Golem': [0, 1, false], 'Kent mit Schulden': [0, 1, false], 'Nicolas ohne Potion': [0, 1, false], 'Nicolas mit Potion': [1, 0, true],
+  'Sol Rym nach seiner Action': [0, 1, false], 'Town Guard, Surprise': [true, true], 'Town Guard, Surprise gesperrt': [false, true],
+});
 gleich('eine Creature wirkt einen Spell: keine Action ihres Heroes [HP, Crescent Moon], aber eine ihres Spielers [Guillotine, Spells]', 'kreatur', { "Demon's Gate": [400, 0, 1, 1], 'Skeleton Wizard': [400, 0, 1, 1], 'Skeleton Priest': [400, 0, 1, 1] });
 gleich('Madame Guillotine reagiert auf beide Inventing-Nutzungen mit Secret Lab Entrance', 'lab', [1, 2]);
 gleich('Learning wirkt nach REVENGE!!! nicht mehr [mit, ohne]', 'learning', [false, true]);

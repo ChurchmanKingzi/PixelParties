@@ -10,7 +10,7 @@ import { Spiel, B, H, DT } from './spiel.js';
 import { ablauf } from './ablauf.js';
 import { STUFEN } from './level.js';
 import { UPGRADES, POOLS, sauber } from './upgrades.js';
-import { FIGUREN, SZENEN } from './story.js';
+import { FIGUREN, SZENEN, SPRUECHE } from './story.js';
 import { ladebild } from '../../shared/ladebild.js';
 import { Vorspann } from './vorspann.js';
 import * as Z from './zeichnen.js';
@@ -47,6 +47,7 @@ const TON = {
 };
 const TOD = { katze: ['tod_katze', 1], katzeRot: ['tod_katze', 1, 1.15], katzeGold: ['tod_katze', 1.1, .9], katzeNacht: ['tod_katze', 1.2, .72], hund: ['tod_hund', 1.1], hase: ['tod_hase', 1], vogel: ['tod_vogel', .9], phoenix: ['tod_phoenix', 1.3], fan: ['tod_fan', 1.6] };
 const vorspann = new Vorspann(FIGUREN, dialog, (n, o) => bank.spiele(n, o));
+const wutTon = () => { bank.spiele('explosion', { laut: 1.3, rate: .7 }); bank.spiele('ramme', { laut: 1, rate: .8 }); };
 function spieleToene(s) {
   for (const e of s.ereignisse) {
     const t = e.name === 'besiegt' ? TOD[e.typ] : TON[e.name]; if (!t) continue;
@@ -160,7 +161,9 @@ function male() {
     const b = best().punkte; if (b) Z.text(g, 'Best ' + String(b).padStart(7, '0'), B - 10, 11, { an: 'r', farbe: '#fbe181' });
     return;
   }
-  Z.szene(g, s, zeit); Z.hud(g, s);
+  const [bx, by] = zustand === 'dialog' ? dialog.beben : [0, 0]; if (bx || by) { g.save(); g.translate(bx, by); }
+  Z.szene(g, s, zeit); if (bx || by) g.restore(); Z.hud(g, s);
+  if (s.spruch && zustand === 'spiel') Z.spruch(g, SPRUECHE[s.spruch.id], FIGUREN, dialog.bilder, s.spruch.alter, umbruch);
   if (einbl) Z.einblendung(g, einbl, einblUhr);
   if (zustand === 'dialog') dialog.zeichne(g, B, H);
   if (zustand === 'wahl') knoepfe = Z.wahltafel(g, UPGRADES, wunsch, nr, umbruch, STUFEN);
@@ -181,7 +184,7 @@ function bildtakt(jetzt) {
   if (zustand === 'spiel' && ein.neu('Space', 'KeyQ')) bombeGewuenscht = true;
   sperre = Math.max(0, sperre - rest);
   if (zustand === 'vorspann') vorspann.schritt(rest, ein.neu('Space', 'Enter') || klickWeiter, ein.neu('Escape'));
-  else if (zustand === 'dialog') dialog.schritt(rest, ein.neu('Space', 'Enter') || klickWeiter, ein.neu('Escape'));
+  else if (zustand === 'dialog') { const v = dialog.zeile; dialog.schritt(rest, ein.neu('Space', 'Enter') || klickWeiter, ein.neu('Escape')); const n = dialog.zeile; if (n && n !== v && n.wut) wutTon(); }
   else if (zustand === 'spiel' && ein.neu('Escape', 'KeyP')) { pauseVon = zustand; zustand = 'pause'; nr = 0; klang('ui_click', { volume: 1 }); }
   else if (zustand === 'pause' && ein.neu('Escape', 'KeyP')) zustand = pauseVon;
   else if (zustand !== 'spiel') menueTakt();

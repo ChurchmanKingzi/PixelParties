@@ -44,7 +44,7 @@ const SZENEN = {
   // Plant Golem beim Gegner: beschworen hat ihn der Spielende — Epic Entrance bekommt der Gegner angeboten, Layns Bonus gibt der Layn des Beschwörers
   beschwoererFenster: async () => {
     const r = [], n = (g, pi, re) => g.find(re).filter(p => p.pi === pi).length;
-    for (const [a, b] of [[0, 1], [1, 0]]) { const L = 'Layn, Defender of Deri', g = await game({ hand: ['Plant Golem', 'Epic Entrance'], heroes: [{ ...(a ? {} : { name: L }), abil: [SM, KF] }] }, { hand: ['Epic Entrance'], heroes: [{ ...(b ? {} : { name: L }), abil: [KF, SM] }, {}] }, { phase: 3, def: 'no' });
+    for (const [a, b] of [[0, 1], [1, 0]]) { const L = 'Layn, Defender of Deri', g = await game({ hand: ['Plant Golem', 'Epic Entrance'], heroes: [{ ...(a ? {} : { name: L }), abil: [SM, KF] }] }, { hand: ['Epic Entrance'], heroes: [{ ...(b ? {} : { name: L }), abil: [KF, SM] }, { abil: [KF] }] }, { phase: 3, def: 'no' });   // der Hero unter dem Golem darf keine Action ausführen, also auch keine Reaction
       await g.play(0, 'Plant Golem', { hero: 0, slot: 1 }); const i = g.e.cardInstances.find(c => c.name === 'Plant Golem' && c.zone === 'support'); r.push([g.e.physicalSide(i), i.counters.maxHp ?? 0, n(g, 0, /Epic Entrance/), n(g, 1, /Epic Entrance/)]); }
     return r;
   },
