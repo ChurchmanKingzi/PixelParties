@@ -112,9 +112,9 @@ export function* ablauf(s, ab = 0, vorwahl = false, fehlt = []) {
       yield { ruhe: 1.6, je: (t) => { m.y = -60 + 178 * (1 - (1 - Math.min(1, t / 1.4)) ** 3); } };
       yield { dialog: 'vor_megu' }; yield* abgang(s, m, 0, -110, 1.2);
     }
-    s.starteWellen(st.wellen);
+    s.starteWellen(st.wellen); s.haerte = st.haerte;
     yield { bis: () => s.wellenFertig && !s.spots.length && !s.laeufer.length && !s.bosse.length && (s.gegner.length === 0 || s.wellen.uhr > st.dauer + 9) };
-    s.wellen = null;
+    s.wellen = null; s.haerte = 0;               // Bosse und ihre Helfer bleiben immer gleich stark
     const b = yield* auftritt(s, st.boss, { mary: 102, monami: 102, megu: 122 }[st.boss] || 86, st.boss === 'megu' ? 'finale_megu' : 'vor_' + st.boss);
     if (st.boss === 'mary') {
       yield { bis: () => b.lp <= b.lpMax * .62 };
