@@ -87,8 +87,8 @@ MOLINDA = ('chibi angel heroine without wings, big round head with very long glo
            'on top, pink lips, strapless light blue ruffled dress, light blue wrist cuffs, arms held slightly out to the sides, white socks, black shoes')
 # Bosse: Körper ohne Flügel Pixel für Pixel aus dem Idle gelöst (Mary: /edit-image-pixen „Remove both … wings completely“), `drehen` mit Blick
 # south, mehrere Saaten, die besten Ansichten gemischt, Gesichter von Hand nachgezogen. Monia ohne Jetpack (das setzt figuren.py starr an).
-# Monias Two-Finger-Salute (linker Arm): Ansicht w = /edit-image-pixen auf ihr fertiges Profil („Raise her near arm in a cool two-finger salute:
-# black sleeve, elbow bent, forearm up, index and middle finger touching her forehead … Keep her face, hair, suit unchanged“, Saat 1); Ansicht nw =
+# Monias linker Arm: Gerade nach links zeigt sie mit zwei Fingern nach vorn (Spielgestalter 31.12.2026). PixelLab machte dabei die Jacke flach und den
+# Arm zu lang; darum bleibt ihr schattiertes Profil, der kurze Arm ist aus den Jackentönen des Originals gesetzt. Schräg links oben (nw) salutiert sie:
 # eigene Drehung mit „giving a two-finger salute with her left hand raised to her temple, elbow bent“ in der Beschreibung (Saat 37).
 BOSSE = {
     'melissa': ('chibi gothic girl boss without wings, long blonde hair with straight bangs, two tall red demon horns, red eyes, black '
