@@ -90,13 +90,13 @@ global.__film = {
       ST: (k, a) => step(t() + `stack.${k}`, a, () => engine.actionPlayTopOfCoolnessStack(pi)),
       AUF: (hi, k, a) => step(t() + 'aufstieg', a, async () => { const r = await engine.performAscension(pi, hi, k, H(pi, k), { heroOwner: pi }); if (r?.success) engine._trackTerrorResolvedEffect(pi, k); return !!r?.success; }),
       PH: ph => step(t() + `phase.${ph}`, null, () => gs.currentPhase < ph ? engine.advanceToPhase(pi, ph, { manual: true }) : null, 300),
-      ENDE: () => { const n = gs.turn; return step(`t${n}.ende`, null, async () => { for (let k = 0; k < 8 && gs.turn === n && !gs.result; k++) { engine.advancePhase(pi).catch(e => console.log(e)); await wait(600); } }, 200); },
+      ENDE: (n = gs.turn) => { /* hat ein Effekt den Zug schon beendet (Cooldin), bleibt der Schritt leer, heißt aber nach dem Zug, zu dem er gehört */ return step(`t${n}.ende`, null, async () => { for (let k = 0; k < 8 && gs.turn === n && !gs.result; k++) { engine.advancePhase(pi).catch(e => console.log(e)); await wait(600); } }, 200); },
       // „zufälliger“ Abwurf (Tryse): der Zufall trifft innerhalb von fn immer die letzte Handkarte
       async letzteKarte(fn) { const r = Math.random; Math.random = () => .999; try { await fn(); } finally { Math.random = r; } } }; };
     engine._cpuDriver = async () => {};   // die eingebaute CPU ruht
     if (process.env.FILM_HAST) engine._delay = () => wait(2);   // zum Entwerfen: ohne die Wartezeiten der Animationen
     (async () => {
-      for (let t = 1; PARTIE.zuege[t] && !gs.result && t <= +(process.env.FILM_BIS || 99) /* zum Entwerfen: nur die ersten Züge */; t++) { while (!(gs.turn === t && gs.currentPhase === 2)) await wait(60); await wait(700); const pi = t % 2 ? PARTIE.beginnt : 1 - PARTIE.beginnt, z = Z(pi); await PARTIE.zuege[t](z, gs); if (!gs.result) await z.ENDE(); }
+      for (let t = 1; PARTIE.zuege[t] && !gs.result && t <= +(process.env.FILM_BIS || 99) /* zum Entwerfen: nur die ersten Züge */; t++) { while (!(gs.turn === t && gs.currentPhase === 2)) await wait(60); await wait(700); const pi = t % 2 ? PARTIE.beginnt : 1 - PARTIE.beginnt, z = Z(pi); await PARTIE.zuege[t](z, gs); if (!gs.result) await z.ENDE(t); }
       await wait(process.env.FILM_BIS ? 300 : 9000); send('film_beat', { id: 'fin' }); fs.writeFileSync(path.join(O.ARBEIT, 'protokoll.json'), JSON.stringify(LOG), { encoding: 'utf-8' }); console.log('[film] FERTIG Ergebnis', JSON.stringify(gs.result && { sieger: gs.result.winnerName, grund: gs.result.reason }));
     })().catch(e => console.log('[film] ABBRUCH', e.stack));
   },
