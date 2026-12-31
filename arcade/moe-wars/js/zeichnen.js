@@ -19,21 +19,21 @@ export async function lade() {
     ...['tag', 'pink'].flatMap(a => ['erde-' + a, 'wolken-nah-' + a, 'wolken-fern-' + a, 'inseln-nah-' + a, 'inseln-fern-' + a]).map(async n => { bild[n] = await ladeBild(S + n + '.png'); }),
     ...STUFEN.map(async st => { bild[st.boss] = await ladeBild('/data/card-art/native/' + st.bild + '.png'); }),
     ladeBild(S + 'logo.png').then(b => { bild.logo = b; }, () => {}),
-    ...['wolken', 'inseln'].map(async n => { teile[n] = (await fetch(S + n + '.json').then(r => r.json())).teile; }),
+    ...['wolken', 'inseln'].map(async n => { const j = await fetch(S + n + '.json').then(r => r.json()); teile[n] = j.teile; if (j.fern) teile[n + 'Fern'] = j.fern; }),
   ]);
 }
 
 // ── Kulisse: Erde tief unten, ferne Inseln und Wolken, dann nahe Wolken und Inseln, jede Schicht mit eigenem Tempo ──
-const FERN = [[1, 90, 40], [4, 540, 130], [3, 330, 250], [5, 200, 330], [2, 470, 420], [0, 130, 520]];
-const WOLK_F = [[0, 60, 20], [3, 420, 110], [1, 250, 200], [4, 590, 260], [2, 130, 330], [5, 480, 400]];
-const WOLK_N = [[5, 520, 60], [1, 90, 300], [2, 330, 520], [0, 600, 700]];
+const FERN = [[2, 95, 40], [5, 545, 120], [7, 320, 215], [0, 150, 320], [3, 490, 400], [1, 250, 500], [6, 590, 560]];
+const WOLK_F = [[2, 70, 30], [5, 440, 130], [1, 200, 250], [4, 580, 330], [3, 90, 440], [6, 400, 480]];
+const WOLK_N = [[4, 560, 60], [6, 230, 170], [1, 80, 330], [2, 420, 520], [0, 600, 720]];
 function stueck(g, b, t, x, y) { g.drawImage(b, t[0], t[1], t[2], t[3], Math.round(x - t[2] / 2), Math.round(y - t[3] / 2), t[2], t[3]); }
 function schicht(g, b, ts, liste, scroll, tempo, runde) { for (const [v, x, y] of liste) { const t = ts[v % ts.length], yy = (y + scroll * tempo) % runde - 130; if (yy - t[3] < H) stueck(g, b, t, x, yy); } }
 function kulisse(g, s, art) {
   const o = Math.floor(s.scroll * 6) % 720, e = bild['erde-' + art];
   g.drawImage(e, 0, o - 720); if (o < H) g.drawImage(e, 0, o);
   schicht(g, bild['wolken-fern-' + art], teile.wolken, WOLK_F, s.scroll, 9, 560);
-  schicht(g, bild['inseln-fern-' + art], teile.inseln, FERN, s.scroll, 13, 620);
+  schicht(g, bild['inseln-fern-' + art], teile.inselnFern, FERN, s.scroll, 13, 640);
   schicht(g, bild['wolken-nah-' + art], teile.wolken, WOLK_N, s.scroll, 19, 820);
   for (const i of s.inseln) stueck(g, bild['inseln-nah-' + art], teile.inseln[i.v % teile.inseln.length], i.x, i.y);
 }
