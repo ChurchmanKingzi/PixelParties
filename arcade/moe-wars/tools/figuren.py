@@ -1073,6 +1073,12 @@ def monia_boss():
                     if sp[y, 3]:
                         o[ky + 12 + y + hub, x] = sp[y]
         leg(hand, o, 0, 0)
+        for _ in range(2):                             # wo der schwingende Zopf vom Kopf abreißt, das Haar schließen
+            haar = farbmaske(hand, ['001a33', '003667', '002e5a', '014483', '083d76', '002546', '1e39ff', '7e92ff'])
+            for y in range(ky + 14, ky + 30):
+                for x in range(kx + 18, kx + 46):
+                    if not hand[y, x, 3] and ((haar[y, x - 2:x].any() and haar[y, x + 1:x + 3].any()) or (haar[y - 2:y, x].any() and haar[y + 1:y + 3, x].any())):
+                        hand[y, x] = (*rgb('001a33'), 255)
         return hand
     an = {v: [] for v in BOSS_SEITEN}
     for k, (f, (dx, dy)) in enumerate(zip(idle, versatz)):
