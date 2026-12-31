@@ -46,7 +46,7 @@ function freiePlaetze(engine, pi, hostIdx) {
 /** Lebende Helden, die `pi` KONTROLLIERT und die sich ausrüsten lassen (auch übernommene Gegnerhelden; `seite` = Brettseite), bei denen Fern sich anlegen kann. */
 function moeglicheWirte(engine, pi, heimIdx, heimSeite = pi) {
   const out = [];
-  if (engine.artifactAnlegenGesperrt(pi)) return out;   // „equip this Hero … as an Artifact": nicht nach Boomerang (Entscheidung 169)
+  if (engine.artifactAnlegenGesperrt(pi) || engine.namenGesperrt(pi, CARD_NAME)) return out;   // „equip this Hero … as an Artifact": nicht nach Boomerang (Entscheidung 169)
   for (const { owner: seite, heroIdx: hi, cardName } of engine.getControlledHeroTargets(pi)) {   // „Hero you control"
     if (seite === heimSeite && hi === heimIdx) continue;
     if (engine.heldUnwaehlbar(seite, hi)) continue;   // Jack nach einem Hero-Kill

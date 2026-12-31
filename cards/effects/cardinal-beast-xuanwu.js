@@ -41,7 +41,7 @@ module.exports = {
     // so Whoolmoth-style reducers / Phatnir's Cool-Stack rebate count;
     // `pileSide: 'discard'` picks up Lethe's per-pile +1 stamps too).
     const eligibleNames = [...new Set((ps.discardPile || []).filter(cn => {
-      if (!engine.darfAusAblageAufsFeld(cn)) return false;   // v1389
+      if (!engine.darfAusAblageAufsFeld(cn) || engine.getSummonBlockedFor(pi, cn)) return false;   // v1389
       const cd = cardDB[cn];
       return cd && cd.cardType === 'Creature'
           && engine.effectiveCardLevel(cd, pi, { pileSide: 'discard' }) <= 3
@@ -63,7 +63,7 @@ module.exports = {
     const seen = new Set();
     const galleryCards = [];
     for (const cn of (ps.discardPile || [])) {
-      if (!engine.darfAusAblageAufsFeld(cn)) continue;   // v1389: Gigantisaur, Ifrit
+      if (!engine.darfAusAblageAufsFeld(cn) || engine.getSummonBlockedFor(pi, cn)) continue;   // v1389: Gigantisaur, Ifrit
       if (seen.has(cn)) continue;
       const cd = cardDB[cn];
       if (!cd || cd.cardType !== 'Creature') continue;

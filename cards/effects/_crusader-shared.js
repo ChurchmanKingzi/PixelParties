@@ -168,10 +168,10 @@ async function zugEndeKreislauf(ctx, selbstName) {
   if (engine.artifactAnlegenGesperrt(pi)) return;   // Boomerang: das alte Artifact geht in die Ablage, ein neues darf in diesem Zug nicht mehr angelegt werden (Entscheidung 169)
 
   const ausDeck = [...new Set((ps.mainDeck || []).filter(
-    n => istCrusaderArtefakt(n) && n !== selbstName))];
+    n => istCrusaderArtefakt(n) && n !== selbstName && !engine.namenGesperrt(pi, n)))];
   // ★ 12.11. (Al: „Effekte, die Karten aus der Hand benutzen, auch aus der Extra-Hand“): Hand + Crestinas Vorrat.
   const ausHand = [...new Set(engine.handUndVorratListe(pi).filter(
-    n => istCrusaderArtefakt(n) && n !== selbstName))];
+    n => istCrusaderArtefakt(n) && n !== selbstName && !engine.namenGesperrt(pi, n)))];
   if (ausDeck.length === 0 && ausHand.length === 0) return;
 
   const galerie = [

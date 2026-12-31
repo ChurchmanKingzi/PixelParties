@@ -198,7 +198,7 @@ module.exports = {
     for (const name of (ps.mainDeck || [])) {
       if (gesehen.has(baseCardName(name))) continue;
       gesehen.add(baseCardName(name));
-      if (!istSurpriseCreature(cardDB[name])) continue;
+      if (!istSurpriseCreature(cardDB[name]) || engine.namenGesperrt(pi, name)) continue;
       kandidaten.push(name);
     }
     if (kandidaten.length === 0) return;

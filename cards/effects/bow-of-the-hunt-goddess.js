@@ -69,7 +69,7 @@ function kandidaten(engine, pi, chainCtx) {
   const out = new Map();
   for (const name of (ps.mainDeck || [])) {
     if (out.has(name)) { out.get(name).count++; continue; }
-    if (!/Arrow/.test(name)) continue;
+    if (!/Arrow/.test(name) || engine.namenGesperrt(pi, name)) continue;
     const cd = db[name];
     if (!cd || !hasCardType(cd, 'Artifact') || hasCardType(cd, 'Creature')) continue;
     const sc = loadCardEffect(name);
