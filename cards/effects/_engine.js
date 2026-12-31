@@ -15057,7 +15057,7 @@ class GameEngine {
 
     const script = loadCardEffect(creatureInst.name);
     const accepted = script?.attachableHeroes;
-    if (!Array.isArray(accepted) || !accepted.includes(heroName)) return false;
+    if (!Array.isArray(accepted) || !accepted.includes(heroName) || this.namenGesperrt(playerIdx, heroName)) return false;
 
     // ★ 12.11. (Vorgabe: Effekte, die Karten aus der Hand BENUTZEN, greifen auch auf Crestinas Extra-Hand zu): „from your hand“ = Hand zuerst, dann benutzbarer Vorrat.
     const heroQuelle = this._rxQuelleFuer(ps, heroName);
@@ -22674,6 +22674,11 @@ this._deathWatch = (this._deathWatchStack || []).length
       this.log('summon_blocked', { card: cardName, reason: 'hand_only' });
       return false;
     }
+    // Namenssperre: gilt auch unter `_ignoreSummonLock`; eine Wiederbelebung ist keine Beschwörung.
+    if (!opts.wiederbelebung && this.namenGesperrt(isSeat(this, opts.hookExtras?._summonedByPlayer) ? opts.hookExtras._summonedByPlayer : (opts.controller ?? playerIdx), cardName)) {
+      this.log('summon_blocked', { card: cardName, reason: 'name_locked', heroIdx });
+      return false;
+    }
     if (this.isSupportZoneLocked(playerIdx, heroIdx, { source: opts.source, cardName, via: 'summon' })) {
       this.log('summon_blocked', { card: cardName, reason: 'support_zones_locked', heroIdx });
       return false;
@@ -23532,7 +23537,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     if (this.getSummonBlockedFor(pi, cardName)) return false;
     // Spielgestalter 22.12.2026: „place" umgeht auch keine KARTEN-Sperre („you cannot play them or cards with those names for the rest of the turn": Tamed Hell Fox,
     // Divine Gift of Creation, Inventing …).
-    if (this.gs.players[pi]?._creationLockedNames?.has(baseCardName(cardName))) return false;
+    if (this.namenGesperrt(pi, cardName)) return false;
     if (this.nurEinerSchonKontrolliert(pi, cardName, abgang) || this._eintrittsLimitErreicht(cardName, pi)) return false;
     if (heroIdx >= 0 && this.isSupportZoneLocked(seite, heroIdx, { cardName, via: 'place', instId: abgang?.id })) return false;   // Tri Fecta, Bonded Companion …: diese Spalte nimmt die Karte nicht auf
     const frage = () => this.isCreatureSummonable(cardName, seite, heroIdx, { _festeZone: true, beschwoerer: pi });
@@ -23571,6 +23576,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     {
       const _h = heroIdx >= 0 ? this.gs.players[playerIdx]?.heroes?.[heroIdx] : null;
       const _b = ctxExtras.beschwoerer ?? (_h?.name ? this.heroSideOf(playerIdx, _h) : playerIdx);
+      if (!ctxExtras.wiederbelebung && this.namenGesperrt(_b, cardName)) return false;
       if (this.zusatzNameSperrt(_b, cardName)) return false;   // W73c: ein Zusatzname (Shroomasaur) belegt das „only 1"
       // Spielgestalter-Entscheidung 17.11.2026: die Helden-Voraussetzung der Beschwörung („can only be summoned by a Hero equipped with …", Spirits) gilt auf JEDEM Weg,
       // nicht nur beim Spielen aus der Hand — mit Held: dieser Held; ohne Held (`heroIdx < 0`, Kartenfrage): mindestens ein kontrollierter Held erfüllt sie.
@@ -29296,6 +29302,7 @@ this._deathWatch = (this._deathWatchStack || []).length
   /** Darf `pi` in diesem Zug kein Artifact anlegen (s. o.)? `cardName` weglassen, wenn etwas „als Artifact" angelegt wird (Fern). Umhängen: `umhaengenGesperrt`. */
   artifactAnlegenGesperrt(pi, cardName) {
     const ps = this.gs.players?.[pi];
+    if (cardName && this.namenGesperrt(pi, cardName)) return true;
     if (!ps || ps._artifactLockTurn !== this.gs.turn) return false;
     const cd = cardName ? this._getCardDB()[cardName] : null;
     return !cd || !hasCardType(cd, 'Spell');   // Anhängsel (Spells) sind keine Artifacts; Heroes liegen nur „as an Artifact" in einer Support Zone
@@ -29511,7 +29518,11 @@ this._deathWatch = (this._deathWatchStack || []).length
     return gegen === 'vereitler' ? (!cardName || require('./_negation-shared').vereiteltAttackSpell(cardName)) : gegen === pi;
   }
 
-  /** „you cannot play them or cards with those names for the rest of the turn" (Tamed Hell Fox, Divine Gift of Creation, Inventing …): `ps._creationLockedNames`, Vergleich über den Basisnamen. */
+  /**
+   * „you cannot play them or cards with those names for the rest of the turn" (Tamed Hell Fox, Divine Gift of Creation, Inventing …): `ps._creationLockedNames`, Vergleich über den Basisnamen.
+   * Gilt für JEDEN Weg ins Spiel (Spielgestalter 31.12.2026): spielen, beschwören, platzieren, anlegen, „bring into play", auch durch Effekte (`getSummonBlockedFor`, `anlegenGesperrt`,
+   * `canPlaceAnotherArea`, `canAttachAbilityToHero`). Nur eine Sperre, die ausdrücklich die Hand nennt, bleibt auf die Hand beschränkt (`_handPlayLock`).
+   */
   namenGesperrt(pi, cardName) {
     return !!this.gs.players?.[pi]?._creationLockedNames?.has(baseCardName(cardName));
   }
@@ -29586,7 +29597,7 @@ this._deathWatch = (this._deathWatchStack || []).length
   }
 
   handEinsatzGesperrt(pi, cardName) {
-    return this._handSperreAktiv(this.gs?.players?.[pi], cardName);
+    return this._handSperreAktiv(this.gs?.players?.[pi], cardName) || (!!cardName && this.namenGesperrt(pi, cardName));
   }
 
   isHandPlayLocked(pi, cardName) {
@@ -37191,7 +37202,7 @@ this._deathWatch = (this._deathWatchStack || []).length
   getSummonBlockedFor(playerIdx, cardName) {
     const ps = this.gs.players[playerIdx];
     if (!ps || !cardName) return false;
-    if (ps.summonLocked) return true;
+    if (ps.summonLocked || this.namenGesperrt(playerIdx, cardName)) return true;
     if (ps.summonLockExceptGreatmaw) {
       const { isGreatmawCreature } = require('./_greatmaw-shared');
       if (!isGreatmawCreature(cardName, this)) return true;
@@ -43100,7 +43111,7 @@ this._deathWatch = (this._deathWatchStack || []).length
   canPlaceAnotherArea(playerIdx, cardName = null) {
     const namen = this.gs.areaZones?.[playerIdx] || [];
     if (namen.length >= this.areaLimitFor(playerIdx)) return false;
-    if (cardName && namen.includes(cardName)) return false;
+    if (cardName && (namen.includes(cardName) || this.namenGesperrt(playerIdx, cardName))) return false;
     return true;
   }
 
@@ -43110,6 +43121,7 @@ this._deathWatch = (this._deathWatchStack || []).length
    * Fuer Wege, die VOR dem Abraeumen auswaehlen (Angebot/Galerie); wer erst abraeumt und dann waehlt (Reality Crack, Dante), fragt danach einfach `canPlaceAnotherArea`.
    */
   areaPlatzNachAbraeumen(playerIdx, cardName = null) {
+    if (cardName && this.namenGesperrt(playerIdx, cardName)) return false;
     const rest = (this.gs.areaZones?.[playerIdx] || []).filter(n => loadCardEffect(n)?.areaUnremovable);
     if (rest.length === 0) return true;
     let limit = 1;

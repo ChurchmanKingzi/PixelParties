@@ -150,7 +150,7 @@ function waehlbareGestalten(engine, pi, hero) {
     // Ruling ③: NUR Basis-Helden. `hasCardType` wuerde bei
     // „Ascended Hero" ebenfalls auf „Hero" anschlagen, deshalb der
     // strikte Vergleich statt des Helfers.
-    if (cd.cardType !== 'Hero') return false;
+    if (cd.cardType !== 'Hero' || engine.namenGesperrt(pi, name)) return false;
     if (vergeben.has(baseCardName(name))) return false;
     if (schonBenutzt.has(baseCardName(name))) return false;
     return true;

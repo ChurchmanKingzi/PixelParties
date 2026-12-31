@@ -194,6 +194,7 @@ function equipPlaetze(engine, pi, name, sk) {
   const seite = engine.opponentOf(pi);
   const ps = gs.players[seite];
   const out = [];
+  if (engine.anlegenGesperrt(pi, name)) return out;
   for (let hi = 0; hi < (ps?.heroes || []).length; hi++) {
     if (!heroCanBeEquipped(ps.heroes[hi]) || !offen(seite, hi) || engine.heldUnwaehlbar(seite, hi)) continue;
     if (!engine.canEquipCardToHero(name, seite, hi, { kartenBesitzer: pi, kontrolleur: engine.heroSideOf(seite, ps.heroes[hi]) })) continue;
