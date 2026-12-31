@@ -44,12 +44,12 @@ function* rammflug(s, mini) {
   m.zielt = null; s.melde('ramme');
   yield { ruhe: .28, je: () => { m.y += (p.y + 20 - m.y) * DT * 14; } };
   s.melde('aufprall'); s.effekte.push({ art: 'einschlag', x: p.x, y: p.y + 8, alter: 0, dauer: .4 }); p.taumelt = true;
-  const ohne = s.helferin; let spur = 0;
+  const ohne = s.helferin; let spur = 0; if (ohne) ohne.zurueck = 60;
   yield { ruhe: 3.6, je: (t) => {
     s.fahrt = t < 2.9 ? Math.min(90, 1 + t * 70) : Math.max(1, 90 - (t - 2.9) * 130);
     if (t > .8) s.wechsle('blau');
     p.x += (B / 2 - p.x) * DT * 2 + Math.sin(t * 47) * 1.2; p.y += (170 - p.y) * DT * 3; p.blick = p.ziel = Math.floor(t * 11) % 8;
-    m.x = p.x + Math.sin(t * 31); m.y = p.y + 21; m.t += DT; if (ohne) ohne.y += 260 * DT;
+    m.x = p.x + Math.sin(t * 31); m.y = p.y + 21; m.t += DT;
     spur -= DT; if (spur <= 0) { spur = .05; s.flamme(m.x + s.zwischen(-5, 5), m.y + 16 + s.zwischen(0, 40), .5); }
   } };
   s.fahrt = 1; s.helferin = null; let v = -170;

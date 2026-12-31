@@ -162,6 +162,7 @@ export class Spiel {
 
   _helferin(ruhe) {
     const m = this.helferin, p = this.spieler;
+    if (m.zurueck) { m.y += m.zurueck * DT; m.zurueck = Math.min(520, m.zurueck + 500 * DT); return; }      // abgehängt (Rammflug)
     const s = p.x > B - 110 ? -1 : p.x < 110 ? 1 : m.seite; m.seite = s;
     const zx = p.x + s * 62, zy = klemm(p.y + 16, 40, H - 26);
     m.x += (zx - m.x) * Math.min(1, DT * 2.6); m.y += (zy - m.y) * Math.min(1, DT * 2.6);
