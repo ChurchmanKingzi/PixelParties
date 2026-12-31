@@ -50,7 +50,7 @@ function spieleToene(s) {
 let bombeGewuenscht = false, sperre = 0;      // sperre: Sekunden, in denen ein frisch geöffnetes Fenster noch keine Eingabe nimmt
 let zustand = 'titel', spiel = null, faden = null, wunsch = null, uhr = 0, einbl = null, einblUhr = 0, stand = null, nr = 0, zeit = 0, knoepfe = [], start = 0, pauseVon = null, ende = null, endeUhr = 0;
 const buehne = new Spiel({ saat: 9 });     // Kulisse des Titelbilds; Molinda fliegt darin frei herum
-buehne.spieler.y = 160; buehne.titel = true;
+buehne.spieler.y = 160; buehne.spieler.blick = buehne.spieler.ziel = 2; buehne.titel = true;      // im Titel schaut sie zum Betrachter
 
 function neuesSpiel(ab, st, vorwahl) {
   const w = st ? { ...st.werte } : startwerte();

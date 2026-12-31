@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""MOE Wars: Figuren-Sheets backen (Molinda und Monami von hinten, die „Cute“-Creatures in acht Flugrichtungen, Monia als Ramme, MOE Bomb).
+"""MOE Wars: Figuren-Sheets backen (Molinda und die „Cute“-Creatures in acht Flugrichtungen, Monami von hinten, Monia als Ramme, MOE Bomb).
 
     python3 arcade/moe-wars/tools/figuren.py [name …]      → arcade/moe-wars/sprites/*.png + *.json
     (name = katzen, hunde, hasen, voegel, phoenix, monia, molinda, monami, bombe; ohne Namen alle)
@@ -265,10 +265,10 @@ def katzen():
         kopf = [y for y in range(20) if farbmaske(idle[k], ['297b00'])[y].any()][0]
         leg(o, idle[k], 16, 21 + augen - kopf)         # die Idle wippt selbst: Augenhöhe festhalten, das Auf und Ab kommt nur aus h
         an['se'].append(np.roll(o, h, axis=0))
-        an['s'].append(aufbauen(leib['s'], [(li, 27, 35), (re, 35, 35)], [], h))
+        an['s'].append(aufbauen(leib['s'], [(li, 28, 35), (re, 34, 35)], [], h))
         an['w'].append(aufbauen(leib['w'], [(dunkler(re, KATZE_FERN), 30, 29)], [(re, 33, 31)], h))
-        an['nw'].append(aufbauen(leib['nw'], [(re, 36, 34)], [(li, 29, 36)], h))
-        an['n'].append(aufbauen(leib['n'], [], [(li, 27, 36), (re, 35, 36)], h, (30, 32, 4, 6)))
+        an['nw'].append(aufbauen(leib['nw'], [(re, 36, 32)], [(li, 29, 34)], h))
+        an['n'].append(aufbauen(leib['n'], [], [(li, 28, 33), (re, 34, 33)], h, (30, 32, 4, 6)))
     reihen = richtungen('cute-cat-flug', an, 60, {'creature': 'Cute Cat'})
     # Minis stärkere Katzen: Fell, Ohren und Flügel umgefärbt
     VAR = {
@@ -529,43 +529,9 @@ def monia():
     richtungen('monia-ramme', an, 60, {'hero': 'Cool Rescuer Monia'})
 
 
-# ── Molinda von hinten ────────────────────────────────────────────────
-# Die Figur ist ihr Idle-Körper von vorn (views/cute-angel-molinda/front_spread/body: Umriss, Haarsträhne, Haarumriss, Arme, Hände, Kleid,
-# Beine, Socken, Schuhe Pixel für Pixel), gespiegelt und von hinten gesehen: Gesicht, Hals und Ausschnitt sind durch Hinterkopfhaar
-# ersetzt (ihre vier Haarfarben, zweiter Glanzbogen und Strähnen bis zur Taille wie in der originalen Rückenansicht L321), das Kuss-Herz
-# fehlt. Flügel: der Schlag der überarbeiteten Idle (animations/cute-angel-molinda/idle.png), Pixel für Pixel, ohne die gefalteten Phasen.
-# Sie sitzen am Rücken, also VOR Haar und Kleid und hinter dem Kopf; die Wurzeln liegen 2 px neben der Mitte.
-MOL = {'A': '303030', 'B': '525252', 'C': '1b1b1b', 'D': '060501', 'E': '000000', 'F': '292929', 'G': 'f6bd98', 'I': 'f6cbaf',
-       'O': '301800', 'P': '404040', 'Q': 'b4f6ff', 'R': '8bd5ff', 'S': 'f6ffff', 'T': '2994f6', 'U': '3686c9', 'V': '311800',
-       'W': '9966ff', 'X': '4aacff'}
-MOL_RUECKEN = '''
-..............AB............
-.............C..............
-...........DDCEED...........
-..........DEEDCEED..........
-.........CACEDDEDAD.........
-.......FDABBAEEECBADF.......
-........DCABBAADAACD........
-........DECCABBDCCED........
-........BDDDCCCCADED........
-........ABDDDCAABCDD........
-........CAABDCABBADD........
-........DCCDDECAACDD........
-........DDDDCEDCCEDD........
-........CDDECEDDCEDD........
-........EPFCDECDCFPE........
-.......EPFCDECDDECFPE.......
-.......EFCCEDCEDECCFE.......
-...F..E.CCDRDECDRDCC.E..F...
-....FETR.EUSQDCQSUE.RTEF....
-.....VIGEWXUUQQUUXWEGIV.....
-.....VVV..XRQRRQRX..VVV.....
-..........OXROORXO..........
-.........FOGXOOXGOF.........
-.........FOGIOOIGOF.........
-..........EQSEESQE..........
-..........EFBEEBFE..........
-...........EE..EE...........'''
+# ── Molinda ───────────────────────────────────────────────────────────
+# Flügel: der Schlag der überarbeiteten Idle (animations/cute-angel-molinda/idle.png), Pixel für Pixel, ohne die gefalteten Phasen.
+# In den Rückansichten sitzen sie am Rücken, also VOR Haar und Kleid und hinter dem Kopf; die Wurzeln liegen 2 px neben der Mitte.
 MOL_FLUEGEL = ['f6ffff', 'ccccff', '9999ff', '9966ff']
 
 
@@ -618,65 +584,62 @@ def molinda_paar(fl, rein=4, mitte=27, frei=2):
     return o
 
 
-def scheren(a, f, mitte):
-    """Spalten senkrecht um round((x - mitte) * f) verschieben: Schräglage der Flügel, jeder Pixel bleibt erhalten."""
-    h, w = a.shape[:2]
-    o = leer(h + 8, w)
-    for x in range(w):
-        d = int(round((x - mitte) * f))
-        ys = np.nonzero(a[:, x, 3])[0]
-        o[ys + 4 + d, x] = a[ys, x]
-    return o[4:-4]
-
-
-def neigen(a, f, mitte):
-    """Zeilen waagerecht um round((y - mitte) * f) verschieben: die Figur lehnt sich in die Flugrichtung, jeder Pixel bleibt erhalten."""
-    h, w = a.shape[:2]
-    o = leer(h, w + 16)
-    for y in range(h):
-        d = int(round((y - mitte) * f))
-        xs = np.nonzero(a[y, :, 3])[0]
-        o[y, xs + 8 + d] = a[y, xs]
-    return o[:, 8:-8]
-
-
-def schraeg(a, lehnen, kippen, mx, my):
-    """Diagonale Flugrichtung aus einer geraden Ansicht: lehnen (Zeilen) und in die Kurve legen (Spalten)."""
-    return scheren(neigen(a, lehnen, my), kippen, mx)
-
-
 def molinda():
+    """Molinda in acht Flugrichtungen. Von vorn (r2) ist der Körper das Original-Idle ohne Flügel und Herzchen; die übrigen Ansichten hat
+    PixelLab daraus gedreht (quellen/pixellab/molinda_koerper.png). Links und rechts sind verschieden gezeichnet, weil ihr Pony nur ein Auge
+    verdeckt; allein das Profil ist gespiegelt. Die Flügel sind in allen Richtungen die Originalflügel der Idle."""
     idle = quelle('molinda_idle75')
     # Schlag ohne Zusammenklappen: waagerecht (2) → hoch (6) → weit (9) → halb unten (11, 12) → zurück
     FOLGE = (2, 3, 4, 5, 6, 6, 7, 8, 9, 10, 11, 11)
     HUB = (1, 0, 0, 0, 0, 0, -1, -1, -1, -1, 0, 1)      # der Abschlag hebt den Körper
-    paare = [molinda_paar(molinda_fluegel(idle[:, k * 54:(k + 1) * 54])[0]) for k in FOLGE]
-    k0 = spiegel(raster(MOL_RUECKEN, MOL))             # 28×27, Mitte bei x = 13,5
-    kopf, mitte_, beine = k0.copy(), k0.copy(), k0.copy()
-    kopf[14:] = 0                                      # Kopf mit Haar bis zum Nacken: liegt VOR den Flügeln
-    mitte_[:14] = 0                                    # langes Haar, Arme, Kleid: hinter den Flügeln, schwingt 1 Bild nach
-    mitte_[21:] = 0
-    beine[:21] = 0                                     # Beine: 2 Bilder nach
     n = len(FOLGE)
-    W, H = 64, 52
-    reihen = []
-    for name, neig in (('flug', 0), ('links', -1), ('rechts', 1)):
-        fr = []
+    leib = koerper('molinda', ('s', 'sw', 'w', 'nw', 'n', 'ne', 'se'))
+
+    def haelften(f):                                   # Flügelpaar (54×40, Mitte 27) auf die 64er-Leinwand, getrennt in links und rechts
+        o = leer(64, 64)
+        leg(o, f, 5, 11)
+        li, re = o.copy(), o.copy()
+        li[:, 32:] = 0
+        re[:, :32] = 0
+        return {'l': li, 'r': re}
+    vorn, eng = [], []                                 # Flügel hinter dem Körper wie im Original / mit geschlossener Wurzel für den Rücken
+    for k in FOLGE:
+        fl = molinda_fluegel(idle[:, k * 54:(k + 1) * 54])[0]
+        vorn.append(haelften(fl))
+        eng.append(haelften(molinda_paar(fl)))
+    fern = {'f6ffff': 'ccccff', 'ccccff': '9999ff', '9999ff': '9966ff'}
+    # je Ansicht: Flügel hinter dem Körper, Flügel davor (aber hinter dem Kopf) als (Seite, dx, dy, fern?)
+    LAGE = {'s': ([('l', 0, 0, 0), ('r', 0, 0, 0)], []),
+            'sw': ([('l', 3, 0, 0), ('r', 1, 0, 0)], []),
+            'w': ([('r', 0, -3, 1)], [('r', 3, 0, 0)]),
+            'nw': ([], [('r', 1, 0, 0), ('l', 2, 0, 0)]),
+            'n': ([], [('l', 0, 0, 0), ('r', 0, 0, 0)]),
+            'ne': ([], [('l', -1, 0, 0), ('r', -2, 0, 0)]),
+            'se': ([('l', -1, 0, 0), ('r', -3, 0, 0)], [])}
+    an = {}
+    for v, (hinten, davor) in LAGE.items():
+        kopf, mitte_, beine = leib[v].copy(), leib[v].copy(), leib[v].copy()
+        kopf[32:] = 0                                  # Kopf mit Haar bis zum Nacken: liegt VOR den Flügeln
+        mitte_[:32] = 0                                # langes Haar, Arme, Kleid: schwingt 1 Bild nach
+        mitte_[39:] = 0
+        beine[:39] = 0                                 # Beine: 2 Bilder nach
+        an[v] = []
         for k in range(n):
-            o = leer(H, W)
+            o = leer(64, 64)
             hk, hr, hb = HUB[k], HUB[(k - 1) % n], HUB[(k - 2) % n]
-            x0, y0 = W // 2 - 14, H // 2 - 14           # Körper (28×27) mittig
-            leg(o, beine, x0, y0 + hb - 1)             # jedes Teil auch eine Zeile höher: beim Nachschwingen geht keine Lücke auf
-            leg(o, beine, x0, y0 + hb)
-            leg(o, mitte_, x0, y0 + hr - 1)
-            leg(o, mitte_, x0, y0 + hr)
-            leg(o, paare[k], x0 - 13, y0 - 3 - 4 + hk)
-            leg(o, kopf, x0, y0 + hk)
-            if neig:                                    # seitlich: ganze Figur lehnt sich (Zeilen) und legt sich in die Kurve (Spalten)
-                o = schraeg(o, .09 * neig, .07 * neig, W // 2, H // 2)
-            fr.append(o)
-        reihen.append((name, fr))
-    speichern('molinda-flug', reihen, 50, {'hero': 'Cute Angel Molinda', 'ansicht': 'hinten'})
+            paar = vorn[k] if v == 's' else eng[k]
+
+            def fluegel(liste):
+                for s, dx, dy, f in liste:
+                    leg(o, dunkler(paar[s], fern) if f else paar[s], dx, dy + hk)
+            fluegel(hinten)
+            for teil, h in ((beine, hb), (mitte_, hr)):  # jedes Teil auch eine Zeile höher: beim Nachschwingen geht keine Lücke auf
+                leg(o, teil, 0, h - 1)
+                leg(o, teil, 0, h)
+            fluegel(davor)
+            leg(o, kopf, 0, hk)
+            an[v].append(np.roll(o, -4, axis=0))       # Bildmitte = Trefferstelle: das kleine Herz liegt auf der Brust, nicht auf dem Gesicht
+    richtungen('molinda-flug', an, 50, {'hero': 'Cute Angel Molinda'})
 
 
 # ── Monami von hinten ─────────────────────────────────────────────────

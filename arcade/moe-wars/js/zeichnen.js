@@ -67,7 +67,7 @@ function boss(g, s, b) {
   q.zeichne(g, T.ramme && b.ramme ? b.dir : 0, q.frame(b.t * (b.ruht ? .6 : 1.3)), b.x, b.y, w);
 }
 
-export function molinda(g, s) { const p = s.spieler, m = blatt.molinda; m.zeichne(g, p.neig < 0 ? 'links' : p.neig > 0 ? 'rechts' : 'flug', m.frame(s.zeit * (p.vy < 0 ? 1.35 : 1)), p.x, p.y, null); }
+export function molinda(g, s) { const p = s.spieler, m = blatt.molinda; m.zeichne(g, 'r' + p.blick, m.frame(s.zeit * (p.vy < 0 ? 1.35 : 1)), p.x, p.y, null); }
 export function szene(g, s, zeit) {
   g.imageSmoothingEnabled = false;
   himmel(g, s);

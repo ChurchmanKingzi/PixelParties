@@ -24,7 +24,7 @@ export class Spiel {
   constructor({ saat = 1, werte = startwerte(), punkte = 0, helferin = false, unverwundbar = false } = {}) {
     this.zufall = wuerfel(saat); this.werte = werte; this.punkte = punkte; this.unverwundbar = unverwundbar;
     this.zeit = 0; this.scroll = 0; this.himmel = 0;                      // himmel: 0 = blau, 1 = pink
-    this.spieler = { x: B / 2, y: H - 70, vx: 0, vy: 0, r: 4, herzen: werte.herzen, bomben: werte.bomben, schussPause: 0, schutz: 0, neig: 0, tot: false, sichtbar: true };
+    this.spieler = { x: B / 2, y: H - 70, vx: 0, vy: 0, r: 4, herzen: werte.herzen, bomben: werte.bomben, schussPause: 0, schutz: 0, blick: 6, ziel: 6, dreh: 0, tot: false, sichtbar: true };
     this.schuesse = []; this.gegner = []; this.bosse = []; this.feind = []; this.flammen = []; this.beute = []; this.bomben = []; this.effekte = []; this.warnungen = [];
     this.inseln = []; this.inselUhr = 2; this.helferin = null; this.ereignisse = []; this.wellen = null; this.hitze = 0;
     if (helferin) this.holeHelferin();
@@ -54,7 +54,7 @@ export class Spiel {
   schritt(ein, ruhe = false) {
     this.zeit += DT; this.scroll += DT;
     this.ruhe = ruhe; this._kulisse(); this._effekte();
-    if (ruhe) { const p = this.spieler; p.neig = 0; if (p.y > 232 && !this.titel) p.y += (232 - p.y) * DT * 3;      // über dem Dialogfenster bleiben
+    if (ruhe) { const p = this.spieler; if (!this.titel) p.ziel = 6; this._drehen(p); if (p.y > 232 && !this.titel) p.y += (232 - p.y) * DT * 3;      // über dem Dialogfenster bleiben
       if (this.helferin) this._helferin(true);
       for (const g of this.gegner) if (!g.weg && g.flieht) TYPEN[g.typ].tick(this, g);
       this._geschosse(); this._bomben(); this._aufraeumen(); return; }
@@ -83,13 +83,19 @@ export class Spiel {
     this.hitze = Math.max(0, this.hitze - DT);
   }
 
+  /** Molindas Blick wandert Achtel für Achtel zum Ziel (Schussrichtung, sonst Flugrichtung), auf dem kürzeren Weg. */
+  _drehen(p) {
+    p.dreh -= DT; const d = (p.ziel - p.blick + 8) % 8;
+    if (d && p.dreh <= 0) { p.blick = (p.blick + (d <= 4 ? 1 : 7)) % 8; p.dreh = .035; }
+  }
+
   _spieler(ein) {
     const p = this.spieler, w = this.werte;
     if (p.tot) return;
     const l = Math.hypot(ein.x, ein.y) || 1, f = Math.max(1, l);
     p.vx = ein.x / f * w.tempo; p.vy = ein.y / f * w.tempo;
     p.x = klemm(p.x + p.vx * DT, 14, B - 14); p.y = klemm(p.y + p.vy * DT, 30, H - 20);
-    p.neig = Math.sign(ein.x); p.schutz = Math.max(0, p.schutz - DT); p.schussPause -= DT;
+    p.ziel = ein.schuss ?? (ein.x || ein.y ? richtung(ein.x, ein.y) : p.ziel); this._drehen(p); p.schutz = Math.max(0, p.schutz - DT); p.schussPause -= DT;
     if (ein.schuss != null && p.schussPause <= 0) {
       p.schussPause = 1 / w.frequenz;
       const [dx, dy] = EINHEIT[ein.schuss], n = w.herzenProSchuss;
