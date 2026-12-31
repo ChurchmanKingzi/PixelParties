@@ -17217,7 +17217,7 @@ class GameEngine {
       ps.hand.push(cardName);
       const inst = this._trackCard(cardName, playerIdx, ZONES.HAND);
       drawn.push(cardName);
-      this.log('potion_draw', { player: ps.username, card: cardName });
+      this.log('potion_draw', { player: ps.username, card: cardName, _geheim: ['card'] });   // gezogen, nicht aufgedeckt
       // Fire ON_DRAW so cards that react to "your opponent draws or
       // adds cards to their hand via an effect" (Analyzer / Gatherer
       // from the Cosmic Depths) trigger off Potion Deck draws too.
@@ -17714,7 +17714,7 @@ class GameEngine {
       catch (err) { console.error(`[beimRueckgangInHand] ${cardName} threw:`, err.message); }
     }
     // `opts.geheim` (Create Secret Room, „an keiner Stelle revealed"): die Logzeile geht an BEIDE Spieler — ohne Kartennamen.
-    this.log('card_added_to_hand', { player: ps.username, ...(opts.geheim ? {} : { card: cardName }), by: opts.source || null, from: opts.von || null });
+    this.log('card_added_to_hand', { player: ps.username, ...(opts.geheim ? {} : { card: cardName }), by: opts.source || null, from: opts.von || null, ...(opts.von === 'fremdesDeck' ? { _geheim: ['card'] } : {}) });   // aus dem Gegnerdeck: der Bestohlene erfährt nicht, was fehlt
     this.sync();
     return inst;
   }
@@ -27639,7 +27639,9 @@ this._deathWatch = (this._deathWatchStack || []).length
           if (!inst.counters.buffs) inst.counters.buffs = {};
           const ctrl = inst.controller ?? inst.owner;
           inst.counters.buffs.cc_immune_post = {
-            expiresAtTurn: currentTurn + 1,
+            // Endete die Negierung zu Beginn des EIGENEN Zuges (Null Zone, Crown, Sparky Slime), ist der nächste eigene Zug erst der übernächste: +1 gehörte dem Gegner,
+            // die Frist wurde nie fällig und die Creature blieb für den Rest der Partie immun.
+            expiresAtTurn: currentTurn + (ctrl === activePlayer ? 2 : 1),
             expiresForPlayer: ctrl,
             fristBeginn: true,   // W68a: „at the start of the bearer's controller's next turn" — ein übersprungener Zug beendet die Immunität nicht
             clearCountersOnExpire: ['cc_immune'],
@@ -29769,7 +29771,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     if (pile === 'deck' && opts.shuffle) this._shuffleKostenVorlauf(pi, 'main', opts._kostenVorlauf);
     if (pile === 'potionDeck' && opts.shuffle) this._shuffleKostenVorlauf(pi, 'potion', opts._kostenVorlauf);   // v1361
     // `opts.geheim`: verdeckte Zuege (Create Secret Room) schreiben den Kartennamen NICHT ins Log, das an beide Spieler geht.
-    this.log('pile_take', { player: ps.username, pile, ...(opts.geheim ? {} : { card: name }), by: opts.source || null });
+    this.log('pile_take', { player: ps.username, pile, ...(opts.geheim ? {} : { card: name }), by: opts.source || null, ...(opts.verdecktFuerBesitzer ? { _geheim: ['card'] } : {}) });
     // ★ W72a (Control Monitors): `toHand: true` sagt „diese Karte geht auf die Hand" — die Eigenbau-Tutoren (`takeFromPile` + `handZugangSync`/`hand.push` + eigener Hook) haben kein
     // gemeinsames Hand-Zugangs-Tor. Die Entnahme aus dem EIGENEN Deck/der EIGENEN Ablage wird deshalb hier vorgemerkt (`_handZugangUnterwegs`) und mit dem Fenster-Sammler
     // (`noteHandZugangAusStapel`) verrechnet: meldet ein Primitiv dieselbe Karte, zählt sie nur einmal; `returnToPile` nimmt die Vormerkung zurück.
@@ -77733,12 +77735,15 @@ this._deathWatch = (this._deathWatchStack || []).length
       require('./_hero-effect-seen-shared').note(this, type, data);
     }
     if (this._fastMode) return; // Skip logging during simulations — huge perf win.
+    // `_geheim: ['card', …]`: diese Felder behält nur das serverseitige Protokoll — die Zeile geht an BEIDE Spieler (Karten aus dem Gegnerdeck, gezogene Potions …).
+    let geheim = null;
+    if (data?._geheim) { const { _geheim, ...rest } = data; geheim = _geheim; data = rest; }
     const entry = { id: ++this.eventId, type, turn: this.gs.turn, phase: PHASE_NAMES[this.gs.currentPhase || 0], ...data };
     this.actionLog.push(entry);
     // Der Name einer GEZOGENEN Karte ist geheim: das serverseitige Protokoll behält ihn (Demos, Diagnose), auf die Leitung geht er nicht — sonst läse der Gegner (Netzwerkkonsole) die ganze Hand mit. Der Client zeigt
     // ohnehin nur die Anzahl („drew 2 cards").
     if (type === 'draw' && entry.card !== undefined) { const { card, ...ohneKarte } = entry; this._broadcastEvent('action_log', ohneKarte); return; }
-    this._broadcastEvent('action_log', entry);
+    this._broadcastEvent('action_log', geheim ? Object.fromEntries(Object.entries(entry).filter(([k]) => !geheim.includes(k))) : entry);
   }
 
   /** Get the full action log. */

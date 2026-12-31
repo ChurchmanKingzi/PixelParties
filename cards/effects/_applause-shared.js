@@ -90,7 +90,7 @@ function istCircus(engine, name) {
 /** Fun-Fun-Circus-Creatures auf dem Brett (beide Seiten), optional ohne `ausser`. */
 function circusCreatures(engine, ausser = null) {
   return engine.creaturesMitHeld().filter(i =>
-    i !== ausser && istBrettCreature(engine, i) && anyName(i, (n) => istCircus(engine, n)));   // Shroomasaur: Zusatzname zählt
+    i.id !== ausser?.id && istBrettCreature(engine, i) && anyName(i, (n) => istCircus(engine, n)));   // Shroomasaur: Zusatzname zählt
 }
 
 /**
