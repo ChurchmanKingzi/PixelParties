@@ -232,12 +232,32 @@ async function zurueckgeben(engine, e) {
   engine.sync();
 }
 
+/** Ist der bestohlene Hero gerade durch Teleportation Powder aus dem Spiel? */
+const opferEntrueckt = (gs, e) => (gs._teleportPending || []).some(a => a.hero?._zweiOpfer?.includes(e.id));
+
+/**
+ * Ein entrückter Hero ist wieder da (Teleportation Powder): Leihen, deren Rückgabe inzwischen fällig war, gehen jetzt an ihn zurück (Spielgestalter 31.12.2026: er war weder besiegt
+ * noch auf Level 3). `hero` = der zurückgekehrte Hero.
+ */
+async function nachRueckkehr(engine, hero) {
+  const gs = engine.gs, ids = hero?._zweiOpfer || [];
+  const dran = liste(gs).filter(e => ids.includes(e.id) && e.wartet);
+  if (!dran.length) return;
+  gs[KEY] = liste(gs).filter(e => !dran.includes(e));
+  for (const e of dran) {
+    try { await zurueckgeben(engine, e); }
+    catch (err) { console.error(`[Zwei] Rückgabe ${e.name}:`, err.message); }
+  }
+}
+
 /** Am Zugende aufrufen (`_switchTurnInner`, nur bei einem echten Zug). */
 async function faelligAbarbeiten(engine) {
   const gs = engine.gs;
   if (gs.result) return;
   const alle = liste(gs);
-  const dran = alle.filter(e => e.zugspieler === gs.activePlayer && gs.turn > e.armedOnTurn);
+  const faellig = alle.filter(e => e.zugspieler === gs.activePlayer && gs.turn > e.armedOnTurn);
+  for (const e of faellig) if (opferEntrueckt(gs, e)) e.wartet = true;
+  const dran = faellig.filter(e => !e.wartet);   // der bestohlene Hero ist gerade aus dem Spiel (Teleportation Powder): die Rückgabe wartet auf ihn (`nachRueckkehr`)
   if (!dran.length) return;
   gs[KEY] = alle.filter(e => !dran.includes(e));   // verbrauchen, bevor etwas passiert
   for (const e of dran) {
@@ -297,5 +317,5 @@ async function vomBrett(engine, inst, ziel, { source = CARD_NAME, sourceOwner, o
 }
 
 module.exports = {
-  vomBrett, CARD_NAME, KEY, TRAEGER, liste, istTraeger, obersteKopie, raubbar, eigeneStapel, ausleihen, faelligAbarbeiten, zurueckgeben, traegerAbgang,
+  vomBrett, CARD_NAME, KEY, TRAEGER, liste, istTraeger, obersteKopie, raubbar, eigeneStapel, ausleihen, faelligAbarbeiten, nachRueckkehr, zurueckgeben, traegerAbgang,
 };

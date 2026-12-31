@@ -46,7 +46,7 @@ function isLoyalCreature(cardName, engine /*, inst = null */) {
  */
 function countLoyalCreatures(engine, playerIdx) {
   let n = 0;
-  for (const inst of engine.cardInstances) {
+  for (const inst of engine.creaturesMitHeld()) {
     // Kontrolle statt Seite (Styx 28.9.): „Loyal Creatures you control".
     if ((inst.controller ?? inst.owner) !== playerIdx) continue;
     if (inst.zone !== 'support') continue;

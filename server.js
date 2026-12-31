@@ -7193,7 +7193,6 @@ function sendGameState(room, playerIdx, extra) {
         (ps.hand || []).forEach((n, i) => {
           const fest = room.engine._festpreisRabatt(ps, i, n);   // New Moon („becomes 4") unter Rusting Crystal
           if (fest > 0) merged[i] = (merged[i] || 0) + fest;
-          if (ps._waageLeihe?.[i]?.name === n && db[n]?.cost) merged[i] = (merged[i] || 0) - db[n].cost;   // Scales of Justice: Kosten doppelt
           if (frei[n]) merged[i] = Math.max(merged[i] || 0, db[n]?.cost || 0);
           // v656: scharfgestellter Gratis-Kauf — jedes Artefakt zeigt 0.
           if (armed && db[n]?.cardType === 'Artifact' && room.engine.hatFestenPreis(n)) merged[i] = Math.max(merged[i] || 0, db[n]?.cost || 0);
@@ -7215,6 +7214,8 @@ function sendGameState(room, playerIdx, extra) {
             const r = sk.selfCostReduction(gs, pi, db[n], room.engine) || 0;
             if (r > 0) merged[i] = (merged[i] || 0) + r;
           }
+          // Scales of Justice: der aktuelle Preis (nach allen Rabatten) doppelt
+          if (ps._waageLeihe?.[i]?.name === n && db[n]?.cost) merged[i] = db[n].cost - 2 * Math.max(0, db[n].cost - (merged[i] || 0));
         });
         return merged;
       })() : {},
@@ -11797,7 +11798,7 @@ async function doActivateCreatureEffect(room, pi, { heroIdx, zoneSlot, charmedOw
     // Aufloesung selbst an.
     const prevAktiv = room.engine._activeCreatureEffect;
     room.engine._activeCreatureEffect = {
-      instId: inst.id, cardName: inst.name, owner: _umgelenkt ?? pi,
+      instId: inst.id, cardName: inst.name, owner: _umgelenkt ?? pi, vorher: prevAktiv,
     };
     // v347: Karten-Auftritt links — generelle Regel fuer JEDEN aktiven
     // Effekt (siehe engine.announceActiveEffect).

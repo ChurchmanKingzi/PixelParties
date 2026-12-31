@@ -77,7 +77,7 @@ function hostOpts(engine) {
 
 /** Creatures (ohne Puppets und Pollution Tokens), die `oi` kontrolliert, aufgedeckt, in Support Zonen. */
 function kontrollierteKreaturen(engine, oi) {
-  return engine.cardInstances.filter(inst =>
+  return engine.creaturesMitHeld().filter(inst =>
     inst.zone === 'support' && !inst.faceDown && !inst.counters?.treatAsEquip
     && engine.kontrolleurVon(inst) === oi && engine.zaehltAlsCreature(inst));
 }

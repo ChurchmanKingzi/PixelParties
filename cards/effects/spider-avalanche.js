@@ -34,7 +34,7 @@ module.exports = {
     const cardDB = engine._getCardDB();
     // Dieselbe Zaehlung wie `onSurpriseActivate`: nur OFFENE Creatures (eine verdeckte Surprise-Creature ist keine „Creature you control").
     // Vorher zaehlte die Telekinesis-Pruefung verdeckte mit — sie bot die Avalanche an, die dann mit 0 Schaden verpuffte (Pool-Befund Viktor).
-    for (const inst of engine.cardInstances) {
+    for (const inst of engine.creaturesMitHeld()) {
       if (inst.controller !== ownerIdx || inst.zone !== 'support' || inst.faceDown) continue;
       const cd = inst.counters?._cardDataOverride || cardDB[inst.name]; // token-override-aware (Biomancy Token — Als AoE-Report)
       if (cd && hasCardType(cd, 'Creature')) return true;
@@ -76,7 +76,7 @@ module.exports = {
 
     // Count creatures the activating player controls
     let creatureCount = 0;
-    for (const inst of engine.cardInstances) {
+    for (const inst of engine.creaturesMitHeld()) {
       if (inst.controller !== pi || inst.zone !== 'support') continue;
       const cd = inst.counters?._cardDataOverride || cardDB[inst.name]; // token-override-aware (Biomancy Token — Als AoE-Report)
       if (cd && hasCardType(cd, 'Creature') && !inst.faceDown) creatureCount++;

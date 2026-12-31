@@ -44,7 +44,7 @@ const FAMILY_MS = 900;    // Dauer der gemeinsamen Schlussszene (Lebensdauer der
 /** `true`, wenn `pi` keine Creature kontrolliert (Support-Zonen-Karten, aufgedeckt; auch Tokens, die Creatures sind). */
 function controlsNoCreatures(engine, pi) {
   const cardDB = engine._getCardDB();
-  for (const c of (engine.cardInstances || [])) {
+  for (const c of engine.creaturesMitHeld()) {
     if (!c || c.zone !== 'support' || c.faceDown) continue;
     if (engine.kontrolleurVon(c) !== pi) continue;
     const cd = engine.getEffectiveCardData?.(c) || cardDB[c.name];

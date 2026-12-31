@@ -76,7 +76,7 @@ function zaehler(inst) { return Math.max(0, inst?.counters?.[KEY] || 0); }
 /** Alle Applause Counter auf dem Brett (beide Seiten). */
 function boardTotal(engine) {
   let sum = 0;
-  for (const inst of engine.cardInstances) {
+  for (const inst of engine.creaturesMitHeld()) {
     if (istBrettCreature(engine, inst)) sum += zaehler(inst);
   }
   return sum;
@@ -89,7 +89,7 @@ function istCircus(engine, name) {
 
 /** Fun-Fun-Circus-Creatures auf dem Brett (beide Seiten), optional ohne `ausser`. */
 function circusCreatures(engine, ausser = null) {
-  return engine.cardInstances.filter(i =>
+  return engine.creaturesMitHeld().filter(i =>
     i !== ausser && istBrettCreature(engine, i) && anyName(i, (n) => istCircus(engine, n)));   // Shroomasaur: Zusatzname zählt
 }
 

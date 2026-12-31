@@ -54,6 +54,7 @@ const KARTE = {
 /** „For the rest of the game, all … Spells …" — erst NACH einer gelungenen (nicht negierten) Auflösung. */
 function gibBonus(engine, pi, schluessel, quelle) {
   const gs = engine.gs;
+  if (gs._zweitzielWurf) return;   // Bartas/Grisgar: das zweite Ziel ist kein zweiter Spell — der Bonus zählt je Spell einmal (Spielgestalter 31.12.2026)
   const b = gs.tierBoni || (gs.tierBoni = {});
   b[schluessel] = (b[schluessel] || 0) + 1;
   engine.log('tier_bonus', { player: gs.players[pi]?.username, card: quelle, improves: KARTE[schluessel], times: b[schluessel] });

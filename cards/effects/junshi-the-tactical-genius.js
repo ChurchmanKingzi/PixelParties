@@ -41,7 +41,7 @@ function istMagicArtsSpell(engine, name) {
 
 function eigeneKreaturen(engine, pi) {
   let n = 0;
-  for (const inst of engine.cardInstances) {
+  for (const inst of engine.creaturesMitHeld()) {
     if (inst.zone !== 'support' || inst.faceDown) continue;
     if ((inst.controller ?? inst.owner) !== pi) continue;
     const cd = engine.getEffectiveCardData(inst) || engine._getCardDB()[inst.name];

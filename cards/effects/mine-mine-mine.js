@@ -197,8 +197,8 @@ module.exports = {
       const frei = freieBasisZonen(sps, heroIdx, engine, heroSeite, name);   // Darion: mit dem Kartennamen — der Equip-Stapel ist der einzige Platz (keine Zonenwahl, keine freie Zone noetig)
       if (frei.length === 0) { engine.sync(); return; }
       let slot = frei[0];
-      if (frei.length > 1 && heroSeite === pi) {
-        const platz = await waehleAusruestPlatz(engine, pi, name, { nurHelden: [heroIdx], cancellable: false, title: CARD_NAME });
+      if (frei.length > 1) {   // auch am übernommenen Hero selbst wählen (Spielgestalter 31.12.2026)
+        const platz = await waehleAusruestPlatz(engine, pi, name, { filter: (seite, hi) => seite === heroSeite && hi === heroIdx, cancellable: false, title: CARD_NAME });
         if (platz && platz.heroIdx === heroIdx && frei.includes(platz.slot)) slot = platz.slot;
       }
       // Die Hand kann sich in der Wahl bewegt haben: Platz erneut suchen (letzte Kopie dieses Namens).

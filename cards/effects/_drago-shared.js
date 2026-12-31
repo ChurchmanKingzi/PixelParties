@@ -65,7 +65,7 @@ function isControlledDragoCreature(engine, inst, pi) {
 
 /** Andere "Drago"-Kreaturen, die `pi` kontrolliert (`selfId` zaehlt nicht). */
 function countOtherDragoCreatures(engine, pi, selfId) {
-  return (engine.cardInstances || []).filter(
+  return engine.creaturesMitHeld().filter(
     (inst) => (selfId == null || inst.id !== selfId) && isControlledDragoCreature(engine, inst, pi),
   ).length;
 }

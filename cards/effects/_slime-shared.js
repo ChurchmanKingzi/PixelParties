@@ -34,7 +34,8 @@ function levelNullNamen(engine, pi) {
   const { hasCardType, isArtifactCreature, hasNumericCreatureLevel, baseCardName } = require('./_hooks');
   const cardDB = engine._getCardDB();
   const namen = new Set();
-  for (const t of engine.getCreatureTargets(pi)) {
+  const ziele = [...engine.getCreatureTargets(pi), ...engine.heldCreatures().filter(i => i.controller === pi).map(i => ({ cardInstance: i, cardName: i.name }))];   // samt Hulijing in Creature-Gestalt
+  for (const t of ziele) {
     const c = (t.cardInstance ? engine.getEffectiveCardData(t.cardInstance) : null) || cardDB[t.cardName];
     if (c && hasCardType(c, 'Creature') && !isArtifactCreature(c) && hasNumericCreatureLevel(c) && engine.originalStufe(c) === 0) namen.add(baseCardName(t.cardName)); // stufe-ok: Kreatur, kein Spell
   }

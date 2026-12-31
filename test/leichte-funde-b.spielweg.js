@@ -73,7 +73,7 @@ const SZENEN = {
   // Scales of Justice: die gewählte Karte zählt nicht mehr als Ablagekarte; Shield of Wisdom lässt sich setzen
   scales: async () => {
     const r = [];
-    for (const [ab, gold] of [[['Relic in the Sky'], 60], [Array(2).fill('Future Tech Laser Cannon'), 89], [Array(2).fill('Future Tech Laser Cannon'), 110], [['Shield of Wisdom'], 60]]) {
+    for (const [ab, gold] of [[['Relic in the Sky'], 60], [Array(2).fill('Future Tech Laser Cannon'), 75], [Array(2).fill('Future Tech Laser Cannon'), 76], [['Shield of Wisdom'], 60]]) {
       const g = await game({ hand: ['Heal', 'Fighting'], discard: ab, gold, heroes: [{ sup: [SC], abil: [x3('Summoning Magic'), DM] }, {}, {}] }, { hand: ['Heal', 'Heal', 'Heal'] }, { phase: 2 });
       r.push([!!g.e.getActivatableEquips(0).find(e => e.cardName === SC)?.canActivate, await g.equip(0, 0, 0), g.ps[0].surpriseZones.flat()]);
     }

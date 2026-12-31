@@ -101,7 +101,7 @@ module.exports = {
       : hatEffekt(hero, CARD_NAME);
     if (!traegtEffekt || hero.hp <= 0) return 0;
     if (engine._isHeroEffectSilenced(seite, platz)) return 0;
-    return ifritsOf(engine, ownerIdx).length;
+    return ifritsOf(engine, ownerIdx).length + engine.heldCreatures().filter(i => i.controller === ownerIdx && hatName(i, IFRIT)).length;   // samt Hulijing als Ifrit
   },
 
   /**

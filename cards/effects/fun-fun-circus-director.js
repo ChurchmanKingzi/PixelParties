@@ -17,9 +17,9 @@
 //  • ② „another 'Fun-Fun Circus' Creature": JEDE, auch eine des Gegners
 //    (Spielgestalter 22.12.2026) — sie kommt auf die Hand des Director-
 //    Spielers und gehört weiter ihrem wahren Besitzer. Haben beide Spieler
-//    einen Director, wird der aktuelle Zugspieler zuerst gefragt; aktiviert
-//    er, bekommt sein Director die Counter und der andere wird gar nicht
-//    gefragt.
+//    einen Director, wird der Kontrolleur der besiegten Creature zuerst
+//    gefragt; nimmt er sie auf die Hand, wird der andere gar nicht gefragt
+//    (Spielgestalter 31.12.2026).
 //  • Zweistufig, jede Stufe optional und nacheinander — jede Stufe wirft ihre
 //    Karte SOFORT ab (Als Vorgabe 29.9.), ohne 500-ms-Glow davor:
 //      1. Abwurf 1 Karte → ALLE Applause Counter der sterbenden Creature
@@ -128,19 +128,19 @@ module.exports = {
       if (!toteInst || toteInst._deathClaim) return;           // Anspruch schon vergeben
       tot._directorGefragt = true;
 
-      // Alle Directors in EINER Runde, der Zugspieler zuerst: aktiviert ein Spieler, wird der andere nicht mehr gefragt.
+      // Alle Directors in EINER Runde: zuerst fragt der Spieler, der die besiegte Creature kontrollierte. Nimmt er sie auf die Hand, bekommt der andere keine Gelegenheit
+      // mehr (Spielgestalter 31.12.2026); lehnt er ab oder nimmt nur die Counter, darf der andere noch.
       const seite = (c) => (c.id === director.id ? ctx.cardController : null) ?? c.controller ?? c.owner;
       const directors = engine.cardInstances.filter(c => c.id === director.id
         || (c.name === CARD_NAME && c.zone === 'support' && !c.faceDown && c.id !== tot.instId && !engine.istTodgeweiht(c) && engine.isCardEffectActive(c)));
-      const zugspieler = engine.gs.activePlayer;
-      const reihe = [...new Set(directors.map(seite))].sort((a, b) => (b === zugspieler) - (a === zugspieler));
+      const zuerst = tot.controller ?? tot.owner;
+      const reihe = [...new Set(directors.map(seite))].sort((a, b) => (b === zuerst) - (a === zuerst));
       for (const pi of reihe) {
-        let aktiviert = false;
         for (const d of directors) {
           if (seite(d) !== pi || d.zone !== 'support' || toteInst._deathClaim) continue;
-          if (await reagieren(engine, d, pi, tot, toteInst)) aktiviert = true;
+          await reagieren(engine, d, pi, tot, toteInst);
         }
-        if (aktiviert) return;
+        if (toteInst._deathClaim) return;
       }
     },
   },

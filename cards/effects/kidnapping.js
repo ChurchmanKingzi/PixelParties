@@ -41,7 +41,7 @@ const SACK_VOR_MS = 1150;        // bis der Sack sich aufgelöst hat und der Flu
 
 /** Creatures, die `oi` kontrolliert (`zaehltAlsCreature`: ohne Puppets und Pollution Tokens), aufgedeckt, in Support Zonen. */
 function kontrollierteKreaturen(engine, oi) {
-  return engine.cardInstances.filter(inst =>
+  return engine.creaturesMitHeld().filter(inst =>
     inst.zone === 'support' && !inst.faceDown && !inst.counters?.treatAsEquip
     && engine.kontrolleurVon(inst) === oi && engine.zaehltAlsCreature(inst));
 }
