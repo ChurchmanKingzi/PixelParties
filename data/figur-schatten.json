@@ -657,7 +657,7 @@
 "creature:skeleton-reaper": {"teile":[[18.5,56.5,15.0,4.0]],"schwebt":1,"hub":"33333333333333333333000000110000013333333333333333333333","stand":"cdb8293291"},
 "creature:skeleton-skull-bat": {"teile":[[14.0,25.5,12.0,4.0]],"schwebt":1,"hub":"000000000000000000000010000000000000000000000010","stand":"4b3880f874"},
 "creature:skeleton-wizard": {"teile":[[15.0,31.5,16.0,4.0]],"stand":"3c51f7c92c"},
-"creature:sky-archeologist": {"teile":[[8.0,30.5,14.0,4.0]],"stand":"033be2b0ea"},
+"creature:sky-archeologist": {"teile":[[13.0,33.5,14.0,4.0]],"stand":"2d4f6d242c"},
 "creature:sky-shaman": {"teile":[[11.0,26.5,14.0,4.0]],"stand":"1cc5affd10"},
 "creature:slave-trader": {"teile":[[19.0,25.5,14.0,4.0]],"stand":"2f08c875b6"},
 "creature:sleeping-beauty": {"teile":[[28.0,49.0,50.0,14.0]],"stand":"8373b0e568"},
