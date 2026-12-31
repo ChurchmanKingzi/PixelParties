@@ -586,14 +586,14 @@ def molinda_paar(fl, rein=4, mitte=27, frei=2):
 
 def molinda():
     """Molinda in acht Flugrichtungen. Von vorn (r2) ist der Körper das Original-Idle ohne Flügel und Herzchen; die übrigen Ansichten hat
-    PixelLab daraus gedreht (quellen/pixellab/molinda_koerper.png). Links und rechts sind verschieden gezeichnet, weil ihr Pony nur ein Auge
-    verdeckt; allein das Profil ist gespiegelt. Die Flügel sind in allen Richtungen die Originalflügel der Idle."""
+    PixelLab daraus gedreht (quellen/pixellab/molinda_koerper.png). Links und rechts sind verschieden gezeichnet: Ihr Pony verdeckt
+    das rechte Auge, nach rechts (r0) ist das Gesicht deshalb fast ganz unter Haar. Die Flügel sind in allen Richtungen die Originalflügel der Idle."""
     idle = quelle('molinda_idle75')
     # Schlag ohne Zusammenklappen: waagerecht (2) → hoch (6) → weit (9) → halb unten (11, 12) → zurück
     FOLGE = (2, 3, 4, 5, 6, 6, 7, 8, 9, 10, 11, 11)
     HUB = (1, 0, 0, 0, 0, 0, -1, -1, -1, -1, 0, 1)      # der Abschlag hebt den Körper
     n = len(FOLGE)
-    leib = koerper('molinda', ('s', 'sw', 'w', 'nw', 'n', 'ne', 'se'))
+    leib = koerper('molinda', ('s', 'sw', 'w', 'nw', 'n', 'ne', 'se', 'e'))
 
     def haelften(f):                                   # Flügelpaar (54×40, Mitte 27) auf die 64er-Leinwand, getrennt in links und rechts
         o = leer(64, 64)
@@ -613,6 +613,7 @@ def molinda():
     LAGE = {'s': ([('l', 0, 0, 0), ('r', 0, 0, 0)], []),
             'sw': ([('l', 3, 0, 0), ('r', 1, 0, 0)], []),
             'w': ([('r', -1, -3, 1)], [('r', 0, 0, 0)]),
+            'e': ([('l', 1, -3, 1)], [('l', 0, 0, 0)]),
             'nw': ([('r', 1, -1, 0)], [('l', 3, 1, 0)]),
             'n': ([], [('l', 0, 0, 0), ('r', 0, 0, 0)]),
             'ne': ([('l', -1, -1, 0)], [('r', -3, 1, 0)]),
