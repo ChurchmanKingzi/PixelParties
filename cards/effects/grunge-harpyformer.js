@@ -12,7 +12,7 @@
 //    permanently. Only unbured targets are valid.
 // ═══════════════════════════════════════════
 
-const { harpyformerInherentAction, harpyformerDiscardCost, sucheGesperrt } = require('./_harpyformer-shared');
+const { harpyformerInherentAction, harpyformerDiscardCost, kostenTragbar, sucheGesperrt } = require('./_harpyformer-shared');
 const { hasCardType } = require('./_hooks');
 
 const CARD_NAME    = 'Grunge Harpyformer';
@@ -56,7 +56,7 @@ module.exports = {
 
   canActivateCreatureEffect(ctx) {
     const ps = ctx.players[ctx.cardOwner];
-    if (!(ps?.hand || []).includes(ABILITY_NAME)) return false;
+    if (!kostenTragbar(ctx._engine, ctx.cardOwner, ABILITY_NAME)) return false;
     // Ohne ein noch nicht brennendes Ziel würde die Karte umsonst abgeworfen.
     const engine = ctx._engine;
     return engine.gs.players.some(p => (p?.heroes || []).some(h => h?.name && h.hp > 0 && !h.statuses?.burned))

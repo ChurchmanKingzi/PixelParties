@@ -155,7 +155,7 @@ module.exports = {
 
     // ★ Spielgestalter 14.12.2026 („schon am Start verbuchen"): unter Mission of the Light Brigade geht die Ladung dieses Gusses JETZT (vor Kette und Wirkung); ein Abbruch gibt sie zurück.
     const _ladung = engine.zusatzaktionVorbuchen(pi);
-    let castError = null, limitBleibt = false;
+    let castError = null, limitBleibt = false, negiert = false;
     try {
       const script = loadCardEffect(spellName);
       // ★ Spielgestalter-Entscheidung 17.11.2026 („performs/casts" = „plays", `engine.performKettenfenster`): der von der KREATUR gewirkte Spell öffnet dasselbe Kettenfenster wie ein normal gespielter
@@ -165,6 +165,7 @@ module.exports = {
         await script.hooks.onPlay(spellCtx);
       }
       limitBleibt = !!_pk.kette?.negatedLimitBleibt;
+      negiert = !!_pk.negated;
       if (gs._spellCancelled !== true) await rahmen.negiertMelden({ kette: _pk });
     } catch (err) {
       castError = err;
@@ -213,6 +214,7 @@ module.exports = {
 
     // ★ 14.12.2026: der Spell ist ein benutzter Spell als Zusatzaktion (wie Chaorc Friendly Fireballer, W36a): Einmal pro Spiel/Thalia verbraucht, gezaehlt und als Aktion gemeldet.
     if (!limitBleibt) engine.effektGussVerbuchen(pi, spellName);
+    if (!negiert && !castError) engine._trackTerrorResolvedEffect(pi, spellName);   // Terror: der direkte `onPlay`-Aufruf feuert kein `afterSpellResolved`
     await engine.zaehleAlsArt('spell', { pi, heroIdx, heroOwner: feld, name: spellName, karte: true });
     await engine.meldeGussAlsAktion(pi, heroIdx, spellName, { ...(feld !== pi ? { heroOwner: feld } : {}), ladung: _ladung });
 

@@ -289,6 +289,20 @@ function aufstiegGefestigt(engine, pi, heroIdx) {
   }
 }
 
+/** Die unter True Form liegende Gestalt `name`, wenn ihre Karte noch an ihm liegt und ihre Frist trägt. */
+function gestaltDarunter(engine, pi, heroIdx, name) {
+  return angelegteGestalten(engine, pi, heroIdx).find(c => c.name === name && Number.isInteger(c.counters._identityExpiresTurn)) || null;
+}
+
+/** Gegenstück zu `aufstiegGefestigt`, wenn True Form entfernt wird: die Frist wandert von der angelegten Karte zurück zum Helden, er ist wieder verwandelt. */
+function gestaltZurueck(hero, inst, karte, basis) {
+  hero._shapeshiftBase = basis;
+  if (!inst) return;
+  Object.assign(inst.counters || (inst.counters = {}), { _identityExpiresTurn: karte.counters._identityExpiresTurn, _identityCleanupCard: CARD_NAME, _identityAnchorInst: karte.id });
+  delete karte.counters._identityExpiresTurn;
+  delete karte.counters._identityCleanupCard;
+}
+
 /** Eine angelegte Gestalt in die Ablage legen. Marken ZUERST loesen: sonst liefe der Abgang noch ueber die Hooks der angelegten Karte (Copy-Device-Lehre). */
 async function gestaltAblegen(engine, eq) {
   delete eq.counters.treatAsEquip;
@@ -309,7 +323,7 @@ function angelegteGestalten(engine, pi, heroIdx) {
 // ─── MODULE EXPORTS ──────────────────────
 
 module.exports = {
-  aufstiegGefestigt,
+  aufstiegGefestigt, gestaltDarunter, gestaltZurueck,
   activeIn: ['hero'],
   heroEffect: true,
 

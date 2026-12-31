@@ -282,7 +282,7 @@ module.exports = {
     const pi = ctx._activator ?? ctx.cardOwner;
     const ps = engine.gs.players[pi];
     if (!ps) return false;
-    if ((ps.hand || []).length === 0) return false;        // Abwurf ist Pflichtkosten
+    if (!engine.abwurfKostenTragbar(pi)) return false;        // Abwurf ist Pflichtkosten
     // Hand-Sperre und Stapel-Sperre (Knight of Kings [B]) schliessen nur den Pflanz-Weg (`kannPflanzen`); der Umzug bleibt (Spielgestalter-Entscheidung 18.11.2026).
     return kannPflanzen(engine, pi) || kannUmziehen(engine);
   },

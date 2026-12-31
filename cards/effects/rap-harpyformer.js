@@ -13,7 +13,7 @@
 //    Poisoned, adds 1 more stack instead.
 // ═══════════════════════════════════════════
 
-const { harpyformerInherentAction, harpyformerDiscardCost, sucheGesperrt } = require('./_harpyformer-shared');
+const { harpyformerInherentAction, harpyformerDiscardCost, kostenTragbar, sucheGesperrt } = require('./_harpyformer-shared');
 
 const CARD_NAME    = 'Rap Harpyformer';
 const ABILITY_NAME = 'Decay Magic';
@@ -57,7 +57,7 @@ module.exports = {
 
   canActivateCreatureEffect(ctx) {
     const ps = ctx.players[ctx.cardOwner];
-    return (ps?.hand || []).includes(ABILITY_NAME);
+    return kostenTragbar(ctx._engine, ctx.cardOwner, ABILITY_NAME);
   },
 
   async onCreatureEffect(ctx) {

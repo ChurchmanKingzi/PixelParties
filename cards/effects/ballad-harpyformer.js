@@ -12,7 +12,7 @@
 //    target by 100 HP.
 // ═══════════════════════════════════════════
 
-const { harpyformerInherentAction, harpyformerDiscardCost, sucheGesperrt } = require('./_harpyformer-shared');
+const { harpyformerInherentAction, harpyformerDiscardCost, kostenTragbar, sucheGesperrt } = require('./_harpyformer-shared');
 
 const CARD_NAME    = 'Ballad Harpyformer';
 const ABILITY_NAME = 'Support Magic';
@@ -55,7 +55,7 @@ module.exports = {
 
   canActivateCreatureEffect(ctx) {
     const ps = ctx.players[ctx.cardOwner];
-    return (ps?.hand || []).includes(ABILITY_NAME) && ctx._engine.hatHeilZiel(ctx.card, { seite: ctx.cardOwner });   // nur mit legalem Heilziel (Entscheidung 178)
+    return kostenTragbar(ctx._engine, ctx.cardOwner, ABILITY_NAME) && ctx._engine.hatHeilZiel(ctx.card, { seite: ctx.cardOwner });   // nur mit legalem Heilziel (Entscheidung 178)
   },
 
   async onCreatureEffect(ctx) {

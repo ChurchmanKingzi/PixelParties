@@ -292,9 +292,10 @@ async function doDeckSearch(engine, playerIdx, heroIdx, level, trainingOrt, feld
 
   // Level 2: require a discard first (cancellable)
   if (level === 2) {
-    if ((ps.hand || []).length === 0) return false;
+    if (!engine.abwurfKostenTragbar(playerIdx)) return false;
+    const leer = (ps.hand || []).length === 0;   // nichts zum Abwerfen: nur Boris macht den Weg frei
 
-    const discardResult = await engine.promptGeneric(playerIdx, {
+    const discardResult = leer ? { cardName: '', handIndex: -1 } : await engine.promptGeneric(playerIdx, {
       type: 'forceDiscardCancellable',
       costFor: 'Training',          // ★ v1041: Kosten-Abwurf-Lernkanal
       costKind: 'tutor',
@@ -308,11 +309,11 @@ async function doDeckSearch(engine, playerIdx, heroIdx, level, trainingOrt, feld
     // Execute the discard
     const { cardName: discardName, handIndex } = discardResult;
     if (discardName === undefined || handIndex === undefined) return false;
-    if (handIndex < 0 || handIndex >= ps.hand.length || ps.hand[handIndex] !== discardName) return false;
+    if (!leer && (handIndex < 0 || handIndex >= ps.hand.length || ps.hand[handIndex] !== discardName)) return false;
 
     // v1394: Abwurf über die zentrale Funktion. ★ W74c: Boris darf diese Abwurf-Kosten ignorieren — die Karte bleibt, der Effekt läuft weiter.
     if (!(await engine.borisVerzicht(playerIdx, 1, { source: 'Training' }))
-        && !(await engine.actionDiscardHandCard(playerIdx, discardName, handIndex, { source: 'Training', _noGlow: true }))) return false;
+        && (leer || !(await engine.actionDiscardHandCard(playerIdx, discardName, handIndex, { source: 'Training', _noGlow: true })))) return false;
 
     // Lv2: Training resolves when discard cost is paid → flash Training zone now
     engine._broadcastEvent('ability_activated', {
@@ -481,7 +482,7 @@ module.exports = {
     const hasHandAbilities = getEligibleHandAbilities(engine, pi, heroIdx, feld).length > 0;
     const hasDeckAbilities = getEligibleDeckAbilities(engine, pi, heroIdx, feld).length > 0;
     const ps = ctx.players[pi];
-    const hasCardsInHand = (ps.hand || []).length > 0;
+    const hasCardsInHand = engine.abwurfKostenTragbar(pi);
     const anlegenVerbraucht = feld === pi
       ? !engine.kannAbilityAnlegen(pi, heroIdx)   // Standard-Anlegen ODER ein Bonus-Platz (Divine Gift of Skill) — Spielgestalter-Entscheidung 17.11.2026
       : !engine.darfFremdAbilityAnlegen(pi, feld, heroIdx);
@@ -530,7 +531,7 @@ module.exports = {
     const maxHandAttach = level === 2 ? 2 : 3;
     const hasHandAbilities = getEligibleHandAbilities(engine, pi, heroIdx, feld).length > 0;
     const hasDeckAbilities = getEligibleDeckAbilities(engine, pi, heroIdx, feld).length > 0;
-    const hasCardsInHand = (ps.hand || []).length > 0;
+    const hasCardsInHand = engine.abwurfKostenTragbar(pi);
     const abilityGivenBlocked = feld === pi
       ? !engine.kannAbilityAnlegen(pi, heroIdx)   // Standard-Anlegen ODER ein Bonus-Platz (Divine Gift of Skill) — Spielgestalter-Entscheidung 17.11.2026
       : !engine.darfFremdAbilityAnlegen(pi, feld, heroIdx);

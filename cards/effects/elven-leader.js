@@ -39,7 +39,7 @@ const DAMAGE    = 50;
 function countOtherCreatures(engine, ownerIdx, exceptInstId) {
   const cardDB = engine._getCardDB();
   let n = 0;
-  for (const inst of engine.cardInstances) {
+  for (const inst of engine.creaturesMitHeld()) {
     if (inst.id === exceptInstId) continue;
     if (inst.controller !== ownerIdx) continue;
     if (inst.zone !== 'support' || inst.faceDown) continue;
