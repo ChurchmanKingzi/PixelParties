@@ -112,7 +112,7 @@ const AREA_OVERLAYS = {
   'Light Brigade Conference':     { tier: 'opaque',      C: () => <LightBrigadeConferenceOverlay /> },   // 16.12.: mittelalterlicher Saal, roter Teppich, runde Tafel mit neun Helden, flackernde Fackeln
   'Gwen\'s Altar':                 { tier: 'opaque',      C: () => <GwensAltarOverlay /> },   // 31.12.: Blutkapelle mit Rosettenfenster, gekröntem Schädel und Blutlachen
   'Ancestral Ruins':              { tier: 'opaque',      C: () => <AncestralRuinsOverlay /> },   // 31.12.: überwuchertes Ahnenheiligtum bei Nacht (Mond, Tor mit Jademaske, zwei Ahnenkolosse, Irrlichter, Runenglut, Erscheinungen)
-  'The Salt Dunes':               { tier: 'opaque',      C: () => <TheSaltDunesOverlay /> },   // 14.12.: weiße Salzwüste mit Salzstürmen, Dünen, Salzkruste, treibende Schleier   // 6.12.: umgedrehte Ziegelpyramide in der Wüste, Lichtstrahl mit Mumie, Kaktus
+  'The Salt Dunes':               { tier: 'opaque',      C: () => <TheSaltDunesOverlay /> },   // 31.12.: das Kartenbild auf Brettbreite: weich fließende Salzdünen mit weißer S-Kammlinie (PixelLab)
 };
 
 /** Faserige Diagonale: Punkte von links oben nach rechts unten, leicht gezackt. */
@@ -6446,67 +6446,70 @@ const PyramidOfSchemersOverlay = React.memo(function PyramidOfSchemersOverlay() 
 });
 
 // ═════════════════════════════════════════════════════════════════
-//  THE SALT DUNES — weiße Salzwüste mit Salzstürmen (14.12.2026)
+//  THE SALT DUNES — weich fließende Salzdünen (14.12.2026, neu 31.12.2026)
 //
-//  Kartenmotiv: wellige, wehende Salzdünen in Weiß/Grau. Kunsthöhe 100, Töne der Karte (Weiß bis Blaugrau, ein Hauch warmer Eisenflecken), Licht von oben rechts. Ebenen
-//  (public/areas/the-salt-dunes/, Generatoren scratchpad gen/salt-dunes.py + gen/salt-storm.py, nicht im Projekt):
-//   • salz.png     Kachel 128 × 100, nahtlos: asymmetrische Dünenkämme (steile Leeseite im Schatten), Windrippen, Salzkruste aus Voronoi-Platten (erhabene Ränder, Spalten,
-//                  je Platte eigene Neigung), Quarz-Splitter, warme Eisenflecken.
-//   • sturm-a.png  ferne Schleier + feine Windstriche, sturm-b.png nahe, gröbere (dunklere) Schleier mit Köpfen: je 128 × 300 = DREI Dichte-Bilder übereinander (locker / mittel / dicht).
-//   • boe.png      drei Böen-Schleier à 120 × 30 (übereinander), glitzer.png drei Funkel-Bilder à 5 × 5 (nebeneinander).
-//  Bewegung (alles Periode 12 s, ganze Kunstpixel): die zwei Sturmebenen treiben nach rechts (A: 128 px je Umlauf, B: 256 px = zwei Kacheln) und wechseln ihre Dichte
-//  (A: 0 → 25 → 50 → 75 %, B: um ein Drittel versetzt) — der Sturm schwillt an und flaut ab; dazu ziehen Böen-Schleier quer über das Brett, Salzkörner fliegen im Wind und
-//  einzelne Kristalle blitzen auf. Ohne Animationen (Play Animations: aus) bleibt die ruhige Salzwüste stehen.
+//  Motiv: genau das Kartenbild, auf Brettbreite gezogen und zu den Seiten fortgesetzt — Dünen aus weißem Salz und reinem Grau, eine scharfe weiße Kammlinie windet sich als S von unten links nach
+//  hinten, daneben gerippte Hänge, rechts unten die dunkle Leeseite; dazu Salzkristalle. Vorlage von PixelLab, gebacken von scripts/grafik/salt_dunes.py (Ebenenliste dort; Palettenfarben, nie
+//  von Hand ändern). Kunsthöhe 100, Szene 320 breit; `rand` setzt sie auf noch breiteren Brettern fort.
+//  Bewegung nur in ganzen Kunstpixeln und harten Bildwechseln (Wind nach rechts): Windstriche folgen den Formen der Hänge, Salzfahnen wehen von vier Kämmen, zwei lockere Schleier treiben vorbei,
+//  einzelne Körner fliegen, Kämme und Kristalle glitzern, und ab und zu zieht die Rückenflosse eines Salt Shark durch die dunkle Senke.
 // ═════════════════════════════════════════════════════════════════
 const SD = '/areas/the-salt-dunes/';
-const SD_KRISTALLE = [[101, 86], [75, 16], [15, 26], [51, 12], [43, 28], [68, 65], [56, 41], [124, 28], [78, 53], [3, 13], [121, 67], [71, 78]];   // Glanzpunkte auf den Kristallplatten (x, y)
+const SD_W = 320;
+const SD_FAHNEN = [[202, 25, 1.5, 0], [283, 20, 1.7, -0.6], [101, 1, 1.6, -1.1], [38, 17, 1.8, -0.3]];      // linke obere Ecke (44×20; die Fahne beginnt links auf halber Höhe am Kamm), Dauer, Versatz
+const SD_GLITZER = [[261, 82], [254, 88], [267, 87], [198, 37], [180, 38], [120, 57], [88, 70], [60, 84], [105, 9], [281, 33], [250, 5], [34, 28], [142, 34], [230, 46], [16, 92], [292, 44]];
 const TheSaltDunesOverlay = React.memo(function TheSaltDunesOverlay() {
-  const koerner = useMemo(() => ppZufall(ppAreaN(44), (i) => ({
-    y: 3 + ((i * 37) % 94), x: -20 + ((i * 53) % 200), dx: 90 + (i % 5) * 38, dy: 4 + (i % 4) * 3,
-    dur: [1.5, 2.0, 2.6, 3.4][i % 4], delay: -((i * 7) % 17) / 3, k: i % 3,
+  const koerner = useMemo(() => ppZufall(ppAreaN(20), (i) => ({
+    y: 4 + ((i * 37) % 90), x: ((i * 53) % 230) - 130, dx: 90 + (i % 5) * 26, dy: 4 + (i % 4) * 3, dur: [2.4, 3.2, 4.0, 2.8][i % 4], delay: -((i * 7) % 17) / 3, k: i % 3,
   })), []);
-  const boen = useMemo(() => ppZufall(ppAreaN(6), (i) => ({
-    y: 4 + ((i * 29) % 62), dur: [7, 9, 11, 8, 10, 12][i % 6], delay: -((i * 5) % 12), v: i % 3,
-  })), []);
-  const glitzer = useMemo(() => ppDuennVon(SD_KRISTALLE.flatMap(([x, y]) => [-1, 0, 1].map(t => ({ x: x - 64 + t * 128, y: y - 1 }))), (k, i) => ({
-    ...k, dur: [3.6, 4.8, 6.0, 4.2][i % 4], delay: -((i * 11) % 29) / 5,
-  })), []);
+  const glitzer = useMemo(() => ppDuennVon(SD_GLITZER, ([x, y], i) => ({ x, y, dur: [3.6, 4.8, 6.0, 4.2][i % 4], delay: -((i * 11) % 29) / 5 })), []);
+  const kasten = (x, y, w, h) => ({ left: ppArtX(x, SD_W), top: ppArt(y), width: ppArt(w), height: ppArt(h) });
   return (
     <PixelScene artH={100} bg="#b9b9b9" className="the-salt-dunes-overlay">
-      <PixelBand src={SD + 'salz.png'} />
-      <div className="pp-pixel-layer pp-area-dyn sd-sturm sd-sturm-a" />
-      <div className="pp-pixel-layer pp-area-dyn sd-sturm sd-sturm-b" />
-      {boen.map((b, i) => (
-        <div key={'b' + i} className="pp-area-dyn sd-boe" style={{ top: ppArt(b.y), backgroundPosition: `0 ${b.v * 50}%`, animation: `sdBoe ${b.dur}s steps(120) ${b.delay}s infinite` }} />
+      <PixelPiece src={SD + 'rand.png'} w={98} x={-(SD_W + 98) / 2} style={{ backgroundSize: '200% 100%', backgroundPosition: '0 0' }} />
+      <PixelPiece src={SD + 'rand.png'} w={98} x={(SD_W + 98) / 2} style={{ backgroundSize: '200% 100%', backgroundPosition: '100% 0' }} />
+      <PixelPiece src={SD + 'szene.png'} w={SD_W} />
+      <i className="pp-area-dyn sd-wehen" style={kasten(0, 0, SD_W, 100)} />
+      <i className="pp-area-dyn sd-flosse" style={kasten(184, 62, 22, 14)} />
+      {SD_FAHNEN.map(([x, y, dur, delay], i) => (
+        <i key={'f' + i} className="pp-area-dyn sd-fahne" style={{ ...kasten(x, y, 44, 20), animationDuration: `${dur}s`, animationDelay: `${delay}s` }} />
       ))}
+      <div className="pp-pixel-layer pp-area-dyn sd-schleier sd-schleier-a" />
+      <div className="pp-pixel-layer pp-area-dyn sd-schleier sd-schleier-b" />
       {koerner.map((k, i) => (
-        <i key={'k' + i} className={'pp-area-dyn sd-korn sd-korn' + k.k} style={{ left: ppArtX(k.x - 40, 0), top: ppArt(k.y), '--dx': ppArt(k.dx), '--dy': ppArt(k.dy), animation: `sdKorn ${k.dur}s steps(${Math.round(k.dur * 20)}) ${k.delay}s infinite` }} />
+        <i key={'k' + i} className={'pp-area-dyn sd-korn sd-korn' + k.k} style={{ left: ppArtX(k.x, 0), top: ppArt(k.y), '--dx': ppArt(k.dx), '--dy': ppArt(k.dy), animation: `sdKorn ${k.dur}s steps(${Math.round(k.dur * 20)}) ${k.delay}s infinite` }} />
       ))}
       {glitzer.map((g, i) => (
-        <i key={'g' + i} className="pp-area-dyn sd-glitz" style={{ left: ppArtX(g.x - 2, 0), top: ppArt(g.y - 2), animation: `sdGlitz ${g.dur}s steps(1) ${g.delay}s infinite` }} />
+        <i key={'g' + i} className="pp-area-dyn sd-glitz" style={{ left: ppArtX(g.x - 2, SD_W), top: ppArt(g.y - 2), animation: `sdGlitz ${g.dur}s steps(1) ${g.delay}s infinite` }} />
       ))}
       <style>{`
-        .sd-sturm { background-repeat: repeat-x; background-size: calc(128 * var(--px)) 300%; background-position: 0 0; }
-        .sd-sturm-a { background-image: url(${SD}sturm-a.png); animation: sdDriftA 12s steps(128) infinite, sdDichte 12s steps(1) infinite; }
-        .sd-sturm-b { background-image: url(${SD}sturm-b.png); animation: sdDriftB 12s steps(128) infinite, sdDichte 12s steps(1) -4s infinite; }
-        @keyframes sdDriftA { from { background-position-x: 0; } to { background-position-x: calc(128 * var(--px)); } }
-        @keyframes sdDriftB { from { background-position-x: 0; } to { background-position-x: calc(256 * var(--px)); } }
-        @keyframes sdDichte { 0% { background-position-y: 0%; } 25% { background-position-y: 50%; } 50% { background-position-y: 100%; } 75% { background-position-y: 50%; } }
-        .sd-boe { position: absolute; left: 0; width: calc(120 * var(--px)); height: calc(30 * var(--px)); background-image: url(${SD}boe.png); background-repeat: no-repeat; background-size: 100% 300%; }
-        @keyframes sdBoe { from { translate: calc(-130 * var(--px)) 0; } to { translate: calc(100cqw + 10 * var(--px)) 0; } }
-        .sd-korn { position: absolute; width: var(--px); height: var(--px); }
-        .sd-korn0 { background: #ffffff; box-shadow: calc(-1 * var(--px)) 0 0 #e6e6e6; }
-        .sd-korn1 { background: #a5b0c0; }
-        .sd-korn2 { background: #e6e6e6; box-shadow: calc(-2 * var(--px)) 0 0 #b9b9b9; }
-        @keyframes sdKorn { from { translate: 0 0; } to { translate: var(--dx) var(--dy); } }
-        .sd-glitz { position: absolute; width: calc(5 * var(--px)); height: calc(5 * var(--px)); background-image: url(${SD}glitzer.png); background-repeat: no-repeat; background-size: 300% 100%; opacity: 0; }
-        @keyframes sdGlitz {
-          0%, 62% { opacity: 0; background-position: 0 0; }
-          64% { opacity: 1; background-position: 0 0; }
-          68% { opacity: 1; background-position: 50% 0; }
-          76% { opacity: 1; background-position: 100% 0; }
-          84%, 100% { opacity: 0; background-position: 100% 0; }
+        .sd-wehen { position: absolute; background: url(${SD}wehen.png) 0 0 / 100% 400% no-repeat; animation: sdWehen 1.9s steps(1) infinite; }
+        @keyframes sdWehen { 0% { background-position: 0 0%; } 25% { background-position: 0 33.3333%; } 50% { background-position: 0 66.6667%; } 75% { background-position: 0 100%; } }
+        /* Salzfahne: acht Bilder nebeneinander, Bild n liegt bei n/7 */
+        .sd-fahne { position: absolute; background: url(${SD}fahne.png) 0 0 / 800% 100% no-repeat; animation: sdFahne 1.6s steps(1) infinite; }
+        @keyframes sdFahne { 0% { background-position: 0% 0; } 12.5% { background-position: 14.2857% 0; } 25% { background-position: 28.5714% 0; } 37.5% { background-position: 42.8571% 0; } 50% { background-position: 57.1429% 0; } 62.5% { background-position: 71.4286% 0; } 75% { background-position: 85.7143% 0; } 87.5% { background-position: 100% 0; } }
+        .sd-schleier { position: absolute; left: 0; right: 0; height: calc(26 * var(--px)); background: url(${SD}schleier.png) repeat-x; background-size: calc(160 * var(--px)) calc(26 * var(--px)); }
+        .sd-schleier-a { top: calc(8 * var(--px)); animation: sdSchleier 22s steps(160) infinite; }
+        .sd-schleier-b { top: calc(66 * var(--px)); animation: sdSchleier 15s steps(160) -6s infinite; }
+        @keyframes sdSchleier { from { background-position-x: 0; } to { background-position-x: calc(160 * var(--px)); } }
+        /* Flosse (Salt Shark): taucht auf (Bilder 0–2), zieht durch die Senke (3–5), taucht ab; danach lange Ruhe. Bild n liegt bei n/5 */
+        .sd-flosse { position: absolute; visibility: hidden; background: url(${SD}flosse.png) 0 0 / 600% 100% no-repeat; animation: sdFlosseBild 27s steps(1) infinite, sdFlosseWeg 27s steps(1) infinite; }
+        @keyframes sdFlosseBild {
+          0% { visibility: hidden; background-position: 0% 0; } 40% { visibility: visible; background-position: 0% 0; } 41% { visibility: visible; background-position: 20% 0; } 42% { visibility: visible; background-position: 40% 0; }
+          ${Array.from({ length: 24 }, (_, i) => `${43 + i}% { visibility: visible; background-position: ${60 + (i % 3) * 20}% 0; }`).join(' ')}
+          67% { visibility: visible; background-position: 40% 0; } 68% { visibility: visible; background-position: 20% 0; } 69% { visibility: visible; background-position: 0% 0; } 70%, 100% { visibility: hidden; background-position: 0% 0; }
         }
+        @keyframes sdFlosseWeg {
+          0%, 40% { translate: 0 0; }
+          ${Array.from({ length: 60 }, (_, i) => `${(40 + (i + 1) * 0.5).toFixed(1)}% { translate: calc(${i + 1} * var(--px)) calc(${Math.round((i + 1) * 0.2)} * var(--px)); }`).join(' ')}
+        }
+        .sd-korn { position: absolute; width: var(--px); height: var(--px); }
+        .sd-korn0 { background: #ffffff; width: calc(2 * var(--px)); }
+        .sd-korn1 { background: #929292; }
+        .sd-korn2 { background: #e6e6e6; }
+        @keyframes sdKorn { from { translate: 0 0; } to { translate: var(--dx) var(--dy); } }
+        .sd-glitz { position: absolute; width: calc(5 * var(--px)); height: calc(5 * var(--px)); background: url(${SD}glitzer.png) 0 0 / 300% 100% no-repeat; visibility: hidden; }
+        @keyframes sdGlitz { 0%, 70% { visibility: hidden; background-position: 0 0; } 71% { visibility: visible; background-position: 0 0; } 75% { visibility: visible; background-position: 50% 0; } 82% { visibility: visible; background-position: 100% 0; } 88%, 100% { visibility: hidden; } }
       `}</style>
     </PixelScene>
   );
