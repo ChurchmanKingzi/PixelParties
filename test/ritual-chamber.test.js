@@ -67,7 +67,7 @@ test('Abbrechen kostet nichts (Marker bleiben, Sperre frei); beide Spieler dürf
 test('Client: Area-Hintergrund, Zonen-Animationen, Klänge, Einbindung', () => {
   const areas = lies('public/app-areas.jsx');
   assert.match(areas, /'Ritual Chamber':\s*\{ tier: 'opaque',\s*C: \(\) => <RitualChamberOverlay \/> \}/); assert.match(areas, /const RitualChamberOverlay = React\.memo/);
-  for (const f of ['raum', 'rand', 'flamme', 'kerze', 'licht-l', 'licht-r', 'blut']) assert.ok(fs.existsSync(path.join(__dirname, '..', 'public', 'areas', 'ritual-chamber', f + '.png')), f);
+  for (const f of ['raum', 'rand', 'flamme', 'kerze', 'licht', 'puls', 'augen']) assert.ok(fs.existsSync(path.join(__dirname, '..', 'public', 'areas', 'ritual-chamber', f + '.png')), f);
   const fx = lies('public/app-fx-124.jsx');
   for (const t of ['ritual_counter', 'ritual_cuts', 'ritual_blood_summon']) { assert.ok(fx.includes(`ppFxUeberschreiben('${t}'`), t); assert.match(lies('public/app-shared.jsx'), new RegExp(`\\n  ${t}: \\[`), 'Klang ' + t); }
   assert.ok(lies('scripts/build.js').includes("'app-fx-124'")); assert.ok(lies('public/index.html').includes('/dist/app-fx-124.js'));
