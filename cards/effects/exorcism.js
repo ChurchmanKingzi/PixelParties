@@ -140,7 +140,7 @@ module.exports = {
   spellPlayCondition(gs, pi, engine) {
     const eng = engine || gs._engineRef;
     if (!eng) return true;
-    return eng.heroesControlledBy(pi).some(({ hero, heroIdx }) => hero?.name && hero.hp > 0 && ziele(eng, pi, heroIdx).length > 0);
+    return eng.irgendeinHeld(pi, (hi, seite, h) => h.hp > 0 && ziele(eng, pi, hi).length > 0);   // setzt je Hero seinen Kontext: ein geliehener Hero zählt mit SEINER Support-Magic-Stufe
   },
 
   /** Für DIESEN Wirker: sein Support-Level entscheidet, ob Status-Ziele zählen. */

@@ -65,7 +65,7 @@ module.exports = {
       if (ctx.fromZone !== 'support') return;
       // Teleport tauscht nur die Plätze der Helden (Xalibur bleibt in seiner Spalte): nicht abräumen — Teleport prüft die Erlaubnis NACH dem Tausch
       // und schickt die Abilities des Helden, der sie nicht mehr tragen darf, dann selbst in die Ablage.
-      if (ctx._teleportBewegung) return;
+      if (ctx._teleportBewegung || ctx._kroneRuhe) return;   // Crown of The Emperor negiert nur: Xalibur bleibt liegen
 
       const pi = ctx.fromOwner ?? weg.owner;
       const heroIdx = ctx.fromHeroIdx ?? weg.heroIdx;

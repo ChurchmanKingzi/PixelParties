@@ -60,6 +60,7 @@ function destinationsFor(engine, pi, inst, opts = {}) {
   if (!ps) return [];
   const out = [];
   for (const hi of adjacentHeroIndices(inst.heroIdx)) {
+    if (!engine.spalteGibtEs(hi)) continue;   // Single Hero: keine äußeren Spalten
     // Zonensperre der Spalte (Tri Fecta/Tri Ad, Bonded Companion): dorthin darf nichts gelegt werden — sonst rutscht die Kreatur hinein und die Engine nimmt sie
     // danach (`_enforceSupportZoneLock`) auf die Hand zurück (wie in `slippery-ice.js`).
     if (engine.isSupportZoneLocked?.(seite, hi, { source: 'Slippery', cardName: inst.name, via: 'move', instId: inst.id })) continue;

@@ -202,8 +202,6 @@ module.exports = {
         engine._broadcastEvent('card_reveal', { cardName: CARD_NAME });
         await engine._delay(300);
 
-        if (!ps._handLevelOffsetsTransient) ps._handLevelOffsetsTransient = {};
-        if (!ps._handLevelOffsetHeroFilter) ps._handLevelOffsetHeroFilter = {};
         if (!ps._permanentlyRevealedHandIndices) ps._permanentlyRevealedHandIndices = {};
 
         for (const name of chosen) {
@@ -228,9 +226,7 @@ module.exports = {
           const _sidStufe = (cd && cd.cardType === 'Spell') ? engine.aktuelleStufe(cd, pi, { handIdx: newHandIdx }) : _sidGedruckt;
           if (cd && (cd.cardType === 'Attack' || cd.cardType === 'Spell' || cd.cardType === 'Creature')
               && _sidGedruckt !== null && _sidGedruckt >= 1 && _sidStufe <= 3) {
-            ps._handLevelOffsetsTransient[newHandIdx] = -cd.level;   // stufe-ok: Abzug bis auf 0 (klemmt bei 0), unabhängig von Senkungen
-            ps._handLevelOffsetHeroFilter[newHandIdx] = sidHeroIdx;
-            (ps._handLevelOffsetHeroSide || (ps._handLevelOffsetHeroSide = {}))[newHandIdx] = ctx.cardHeroOwner ?? ctx.cardOwner;
+            engine.handRabattFuerHero(ps, newHandIdx, cd.level, sidHeroIdx, ctx.cardHeroOwner ?? ctx.cardOwner);   // stufe-ok: Abzug bis auf 0 (klemmt bei 0), unabhängig von Senkungen
           }
 
           // "Openly added" — both players see the card name in Sid's

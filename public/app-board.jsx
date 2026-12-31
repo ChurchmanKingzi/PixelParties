@@ -39131,7 +39131,9 @@ function DamageSplitPrompt({ ep, onRespond }) {
   const verteilt = Object.values(alloc).reduce((s, n) => s + n, 0);
   const rest = total - verteilt;
   // Ein Ziel auf einen Wert setzen: in ganzen Stufen und nie über das hinaus, was die anderen Ziele übrig lassen.
+  const nurEins = ep.maxTargets === 1;   // Ida: genau 1 Ziel bekommt alles
   const setze = (id, wert) => setAlloc(prev => {
+    if (nurEins) return (typeof wert === 'function' ? wert(prev[id] || 0) : wert) > 0 ? { [id]: total } : {};
     const andere = Object.entries(prev).reduce((s, [k, n]) => s + (k === id ? 0 : n), 0);
     const neu = Math.max(0, Math.min(Math.round((typeof wert === 'function' ? wert(prev[id] || 0) : wert) / schritt) * schritt, total - andere));
     const out = { ...prev, [id]: neu };
@@ -39151,13 +39153,13 @@ function DamageSplitPrompt({ ep, onRespond }) {
           <span style={{ fontSize: 13, width: 34, textAlign: 'right', color: n ? '#ff9b3a' : 'var(--text2)' }}>{n}</span>
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-          <button className="btn" style={{ padding: '2px 9px', fontSize: 12 }} disabled={!n} onClick={() => setze(t.id, (alt) => alt - schritt)}>-</button>
+          <button className="btn" style={{ padding: '2px 9px', fontSize: 12 }} disabled={!n} onClick={() => setze(t.id, (alt) => nurEins ? 0 : alt - schritt)}>-</button>
           {/* Alle Regler haben dieselbe Skala (0 bis Gesamtschaden), damit sich die Ziele vergleichen lassen. */}
           <input type="range" min={0} max={total} step={schritt} value={n} aria-label={`Damage to ${t.cardName}`}
             onChange={e => setze(t.id, Number(e.target.value))}
             style={{ flex: 1, minWidth: 0, '--p': total ? n / total : 0, '--accent': '#ff9b3a' }} />
-          <button className="btn" style={{ padding: '2px 8px', fontSize: 12 }} disabled={!rest} onClick={() => setze(t.id, (alt) => alt + schritt)}>+</button>
-          <button className="btn" style={{ padding: '2px 6px', fontSize: 10 }} disabled={!rest} onClick={() => setze(t.id, total)}>All</button>
+          <button className="btn" style={{ padding: '2px 8px', fontSize: 12 }} disabled={!rest && !(nurEins && !n)} onClick={() => setze(t.id, (alt) => alt + schritt)}>+</button>
+          <button className="btn" style={{ padding: '2px 6px', fontSize: 10 }} disabled={!rest && !(nurEins && !n)} onClick={() => setze(t.id, total)}>All</button>
         </div>
       </div>
     );
@@ -44156,6 +44158,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
       const transient  = me.handLevelOffsetsTransient || {};
       const filter     = me.handLevelOffsetHeroFilter || {};
       const filterSeite = me.handLevelOffsetHeroSide || {};
+      const filterBetrag = me.handLevelOffsetHeroBetrag || {};   // nur dieser Anteil hängt am Hero
       const handArr = me.hand || [];
       let bestOffset = 0;
       // Als Ruling (Al 26.10.): dauerhafter + transienter Abzug EINER Kopie ADDIEREN sich (Spiegel von `_spielRohStufe`); über die Kopien gilt die am stärksten gesenkte.
@@ -44163,7 +44166,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
         if (handArr[+k] !== card.name) continue;
         if (nurKopie != null && +k !== nurKopie) continue;   // Als Ruling (Al 26.10.): nur die Abzüge DIESER Kopie (Rocky Slime reduziert nur eine einzelne Kopie)
         // Der Heldenfilter (Sparkfly Queen, Sid) bindet nur den transienten Rabatt; ein dauerhafter Abzug (Rocky Slime, Tobi) gilt für jeden Helden.
-        const v = (offsets[k] || 0) + ((filter[k] != null && (filter[k] !== heroIdx || (filterSeite[k] ?? myIdx) !== seite)) ? 0 : (transient[k] || 0));
+        const v = (offsets[k] || 0) + ((filter[k] != null && (filter[k] !== heroIdx || (filterSeite[k] ?? myIdx) !== seite)) ? (transient[k] || 0) - (filterBetrag[k] ?? (transient[k] || 0)) : (transient[k] || 0));
         if (v < bestOffset) bestOffset = v;
       }
       if (bestOffset < 0) level = Math.max(0, level + bestOffset);

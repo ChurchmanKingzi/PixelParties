@@ -127,6 +127,15 @@ function heroEffectSource(hero) {
   return null;
 }
 
+/** Dasselbe für eine HERO-REAKTION (`isHeroReaction`, Key, the Cursed Thief): der Name der Karte, deren Effekt am Kettenfenster teilnimmt. */
+function heroReaktionsQuelle(hero) {
+  if (!hero?.name) return null;
+  for (const name of [hero.name, ...gainedNames(hero)]) {
+    if (typeof loadCardEffect(name)?.heroReactionCondition === 'function') return name;
+  }
+  return hero.name;
+}
+
 /**
  * ★ v1286 — NUR der gedruckte Aktiveffekt des Helden selbst.
  *
@@ -222,6 +231,7 @@ module.exports = {
   hatEffekt,
   istHeldenTraeger,
   heroEffectSource,
+  heroReaktionsQuelle,
   eigenesHeldenSkript,
   heroScriptsOf,
   heroScriptOf,

@@ -84,7 +84,8 @@ function kreaturWege(engine, pi, name, cd, idx) {
     if (!(held.hero.hp > 0) || !engine.isCreatureSummonable(name, physOwner, heroIdx, { beschwoerer: pi })) continue;
     const zonen = gs.players[physOwner].supportZones?.[heroIdx] || [];
     for (let z = 0; z < zonen.length; z++) {
-      if ((zonen[z] || []).length) continue;
+      // Auch der Platz eines Bewohners, wenn die Karte ihn aus der Hand nehmen dürfte (Deepsea-Tausch, Archer of Teocuilatl, 500 Piranhas, Alices geteilte Zone).
+      if (!engine._platzStufeOk(pi, name, heroIdx, physOwner, engine.handPlatzArt(pi, name, heroIdx, z, physOwner))) continue;
       const w = aktionsWeg(engine, pi, name, cd, idx, held, z);
       if (w) out.push({ art: 'creature', heroIdx, zoneSlot: z, seite: physOwner, ...w });
     }

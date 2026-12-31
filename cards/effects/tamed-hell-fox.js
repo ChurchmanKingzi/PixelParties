@@ -31,7 +31,7 @@ const CARD_NAME = 'Tamed Hell Fox';
 
 function isEffectSummon(ctx) {
   return ctx.playedCard?.id === ctx.card.id && ctx.card.zone === 'support'
-    && !ctx._isNormalSummon;   // v832: Platzieren (Barker) zaehlt als Effekt-Beschwoerung (Al 8.9.)
+    && (!ctx._isNormalSummon || ctx._effektBeschwoerung);   // v832: Platzieren (Barker) zaehlt als Effekt-Beschwoerung (Al 8.9.)
 }
 
 async function pickOne(engine, pi, deck, exclude) {
