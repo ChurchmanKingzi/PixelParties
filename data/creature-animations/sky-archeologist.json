@@ -1,10 +1,10 @@
 {
   "creature": "Sky Archeologist",
   "sheet": "sky-archeologist.png",
-  "frameWidth": 43,
-  "frameHeight": 41,
-  "frames": 40,
-  "frameMs": 80,
+  "frameWidth": 44,
+  "frameHeight": 42,
+  "frames": 36,
+  "frameMs": 60,
   "loop": true,
   "layout": "horizontal",
   "padTop": 2,
@@ -14,7 +14,7 @@
   "faceX": 18.5,
   "kern": {
     "x": 7,
-    "y": 5,
+    "y": 6,
     "w": 23,
     "h": 28
   }
