@@ -76,6 +76,7 @@ function _eligibleCostCards(engine, pi) {
  */
 function _findFreeSupportSlot(engine, pi) {
   const frei = eligibleSummonZones(engine, pi, CARD_NAME, { nachKontrolle: true, alsAktion: false })
+    .filter(z => !engine.reactionAktionGesperrt(pi, z.owner ?? pi, z.heroIdx))   // eine Reaction ist eine Action
     .map(z => ({ owner: z.owner ?? pi, heroIdx: z.heroIdx, slotIdx: z.slotIdx, ...(z.shared ? { shared: true } : {}) }));
   const rang = (z) => (z.shared ? 0 : 2) + (z.owner === pi ? 0 : 1);
   return frei.sort((x, y) => rang(x) - rang(y))[0] || null;   // stabil: innerhalb eines Rangs bleibt die Reihenfolge der Helden/Zonen
