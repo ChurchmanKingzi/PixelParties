@@ -327,9 +327,6 @@ function kontrolliertSchonEine(engine, pi, name, ausser = null) {
 /** Die beiden Skript-Verträge für „only control 1" (Hand-Ausrüsten und jeder andere Ausrüst-Weg). */
 function nurEinmal(name) {
   return {
-    canPlayWithHero(gs, pi, heroIdx, cardData, engine) {
-      return !engine || !kontrolliertSchonEine(engine, pi, name);
-    },
     canEquipToHero(gs, playerIdx, heroIdx, engine, opts = {}) {
       return !engine || !kontrolliertSchonEine(engine, heroIdx != null ? engine.kontrolleurVonHeld(playerIdx, heroIdx) : playerIdx, name, opts.ausser);
     },
