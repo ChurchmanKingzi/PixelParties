@@ -110,6 +110,7 @@ const AREA_OVERLAYS = {
   'Ritual Chamber':               { tier: 'opaque',      C: () => <RitualChamberOverlay /> },   // 16.12.: dunkler Kellerraum, zwei Wandfackeln, blutiges Pentagramm mit fünf Kerzen
   'Skulltop Castle':              { tier: 'opaque',      C: () => <SkulltopCastleOverlay /> },   // 31.12.: das Kartenbild in doppelter Auflösung: Schloss auf dem Plateau zwischen Schneebergen (PixelLab)
   'Light Brigade Conference':     { tier: 'opaque',      C: () => <LightBrigadeConferenceOverlay /> },   // 16.12.: mittelalterlicher Saal, roter Teppich, runde Tafel mit neun Helden, flackernde Fackeln
+  'Gwen\'s Altar':                 { tier: 'opaque',      C: () => <GwensAltarOverlay /> },   // 31.12.: Blutkapelle mit Rosettenfenster, gekröntem Schädel und Blutlachen
   'Ancestral Ruins':              { tier: 'opaque',      C: () => <AncestralRuinsOverlay /> },   // 31.12.: überwuchertes Ahnenheiligtum bei Nacht (Mond, Tor mit Jademaske, zwei Ahnenkolosse, Irrlichter, Runenglut, Erscheinungen)
   'The Salt Dunes':               { tier: 'opaque',      C: () => <TheSaltDunesOverlay /> },   // 14.12.: weiße Salzwüste mit Salzstürmen, Dünen, Salzkruste, treibende Schleier   // 6.12.: umgedrehte Ziegelpyramide in der Wüste, Lichtstrahl mit Mumie, Kaktus
 };
@@ -6302,7 +6303,7 @@ const GigalopolisOverlay = React.memo(function GigalopolisOverlay() {
 // ═════════════════════════════════════════════════════════════════
 const BRH = '/areas/barrel-home/';
 const BRH_W = 320, BRH_RAND = 84;
-const BRH_BEWEGT = [['krates', [142, 62, 35, 34], 3.6], ['hund', [80, 63, 52, 28], 3.8], ['laterne', [195, 64, 8, 8], 0.9], ['olivenbaum', [233, 3, 31, 28], 2.6]];   // Blatt, Kasten x/y/Breite/Höhe (druckt das Backskript), Dauer s
+const BRH_BEWEGT = [['krates', [140, 61, 40, 38], 3.6], ['hund', [84, 60, 34, 16], 3.8], ['laterne', [192, 58, 16, 17], 0.9], ['olivenbaum', [230, 2, 36, 32], 2.6]];   // Blatt, Kasten x/y/Breite/Höhe (wie KAESTEN im Backskript), Dauer s
 const BRH_SCHEIN = [167, 54, 64, 40];
 const BRH_SCHATTEN = [62, 62, 81];                                                        // Randabdunklung im Fugenton des Pflasters statt Schwarz
 const BarrelHomeOverlay = React.memo(function BarrelHomeOverlay() {
@@ -6841,6 +6842,72 @@ const SkulltopCastleOverlay = React.memo(function SkulltopCastleOverlay() {
 //  irrlicht (9×9, 3 Bilder × 2 Farben), ahne (15×26, 7 Bilder: Rasterdichte steigt und fällt), nebel (128×12).
 //  Bewegung nur in ganzen Kunstpixeln und harten Bildwechseln: treibende Irrlichter (Jade und Altgold), schwingende Ranken, pulsierende Runen und Jadeaugen, zwei langsame Nebelbänder,
 //  aufsteigende Jadefunken, funkelnde Sterne und ab und zu eine Ahnenerscheinung, die im Raster auftaucht, aufsteigt und wieder zerfällt.
+// ═══════════════════════════════════════════════════════════════════
+//  GWEN'S ALTAR (PP MBS1) — Blutkapelle: Rosettenfenster über dem Stufenaltar, Blutrinnen, zwei Lachen.
+//  Grafik: scripts/grafik/gwens_altar.py → public/areas/gwens-altar/.
+// ═══════════════════════════════════════════════════════════════════
+const GAL = '/areas/gwens-altar/';
+const GAL_W = 240;
+const GAL_KERZEN = [[103, 45], [110, 47], [130, 47], [137, 45], [84, 47], [80, 50], [88, 50], [156, 47], [152, 50], [160, 50]];   // Dochte wie im Skript
+const GAL_TROPFEN = [[52, 0, 89, 4.6, 0], [192, 0, 90, 5.8, -2.1], [101, 58, 66, 2.9, -0.7], [133, 60, 66, 3.7, -1.9]];   // [x, von y, bis y, Dauer s, Versatz s]
+const GwensAltarOverlay = React.memo(function GwensAltarOverlay() {
+  const funken = useMemo(() => ppZufall(ppAreaN(16), (i) => ({
+    x: [50, 62, 190, 200, 96, 144, 112, 128, 40, 208, 58, 184, 104, 136, 120, 46][i % 16], y: [88, 84, 88, 86, 60, 60, 36, 36, 92, 92, 90, 90, 66, 66, 30, 86][i % 16],
+    dx: -4 + ((i * 5) % 9), dy: 12 + (i % 4) * 6, dur: [6, 8, 7, 9][i % 4], delay: -((i * 7) % 19) / 2, k: i % 3,
+  })), []);
+  const stueck = { position: 'absolute', top: 0, bottom: 0, left: `calc(50% - ${GAL_W / 2} * var(--px))`, width: ppArt(GAL_W) };
+  return (
+    <PixelScene artH={100} bg="#12101f" className="gwens-altar-overlay">
+      <PixelBand src={GAL + 'rand.png'} />
+      <PixelPiece src={GAL + 'szene.png'} w={GAL_W} />
+      <div className="pp-pixel-layer pp-area-dyn ga-glut" style={{ ...stueck, backgroundImage: `url(${GAL}glut.png)` }} />
+      {[[24, 9, 21, 0], [200, 16, 27, -11]].map(([x, y, dur, delay], i) => (
+        <i key={'fl' + i} className="pp-area-dyn ga-fleder" style={{ left: ppArtX(x, GAL_W), top: ppArt(y), animation: `gaFlug${i} ${dur}s ${delay}s steps(60) infinite, gaFluegel .36s steps(1) infinite` }} />
+      ))}
+      {GAL_KERZEN.map(([x, y], i) => (
+        <i key={'ke' + i} className="pp-area-dyn ga-flamme" style={{ left: ppArtX(x - 2, GAL_W), top: ppArt(y - 6), animationDuration: `${0.5 + (i % 4) * 0.11}s`, animationDelay: `${-i * 0.17}s` }} />
+      ))}
+      {GAL_TROPFEN.map(([x, von, bis, dur, delay], i) => (
+        <React.Fragment key={'tr' + i}>
+          <i className="pp-area-dyn ga-tropfen" style={{ left: ppArtX(x - 1, GAL_W), top: ppArt(von), '--fall': ppArt(bis - von - 4), animationDuration: `${dur}s`, animationDelay: `${delay}s` }} />
+          <i className="pp-area-dyn ga-welle" style={{ left: ppArtX(x - 4, GAL_W), top: ppArt(bis - 3), animationDuration: `${dur}s`, animationDelay: `${delay}s` }} />
+        </React.Fragment>
+      ))}
+      {funken.map((a, i) => (
+        <i key={'fu' + i} className={'pp-area-dyn ga-funke ga-funke' + a.k} style={{ left: ppArtX(a.x, GAL_W), top: ppArt(a.y), '--dx': ppArt(a.dx), '--dy': ppArt(-a.dy), animation: `gaFunke ${a.dur}s ${a.delay}s steps(16) infinite` }} />
+      ))}
+      <div className="pp-pixel-layer pp-area-dyn ga-nebel ga-nebel-a" />
+      <div className="pp-pixel-layer pp-area-dyn ga-nebel ga-nebel-b" />
+      <PpRandDim />
+      <style>{`
+        /* Fensterglut: an, aus, an — harte Wechsel wie Kerzenlicht hinter rotem Glas */
+        .ga-glut { background-repeat: no-repeat; background-size: 100% 100%; visibility: hidden; animation: gaGlut 6.4s steps(1) infinite; }
+        @keyframes gaGlut { 0%, 30% { visibility: hidden; } 31%, 55% { visibility: visible; } 56%, 60% { visibility: hidden; } 61%, 80% { visibility: visible; } 81%, 100% { visibility: hidden; } }
+        .ga-flamme { position: absolute; width: calc(5 * var(--px)); height: calc(7 * var(--px)); background: url(${GAL}flamme.png) 0 0 / 300% 100% no-repeat; animation: gaFlamme .6s steps(1) infinite; }
+        @keyframes gaFlamme { 0% { background-position: 0 0; } 33% { background-position: 50% 0; } 66% { background-position: 100% 0; } }
+        .ga-tropfen { position: absolute; width: calc(3 * var(--px)); height: calc(5 * var(--px)); background: url(${GAL}tropfen.png) 0 0 / 100% 100% no-repeat; visibility: hidden; animation: gaTropfen 4s steps(20) infinite; }
+        @keyframes gaTropfen { 0% { visibility: visible; translate: 0 0; } 45% { visibility: visible; translate: 0 var(--fall); } 45.1%, 100% { visibility: hidden; translate: 0 var(--fall); } }
+        .ga-welle { position: absolute; width: calc(9 * var(--px)); height: calc(5 * var(--px)); background: url(${GAL}welle.png) 0 0 / 400% 100% no-repeat; visibility: hidden; animation: gaWelle 4s steps(1) infinite; }
+        @keyframes gaWelle { 0%, 44% { visibility: hidden; } 45% { visibility: visible; background-position: 0 0; } 49% { visibility: visible; background-position: 33.333% 0; } 53% { visibility: visible; background-position: 66.667% 0; } 57% { visibility: visible; background-position: 100% 0; } 61%, 100% { visibility: hidden; } }
+        .ga-fleder { position: absolute; width: calc(9 * var(--px)); height: calc(5 * var(--px)); background: url(${GAL}fleder.png) 0 0 / 200% 100% no-repeat; }
+        @keyframes gaFluegel { 0% { background-position: 0 0; } 50% { background-position: 100% 0; } }
+        @keyframes gaFlug0 { 0% { translate: 0 0; visibility: visible; } 22% { translate: calc(70 * var(--px)) calc(8 * var(--px)); visibility: visible; } 40% { translate: calc(140 * var(--px)) calc(-4 * var(--px)); visibility: visible; } 41%, 100% { translate: 0 0; visibility: hidden; } }
+        @keyframes gaFlug1 { 0% { translate: 0 0; visibility: visible; } 20% { translate: calc(-60 * var(--px)) calc(7 * var(--px)); visibility: visible; } 36% { translate: calc(-130 * var(--px)) calc(-6 * var(--px)); visibility: visible; } 37%, 100% { translate: 0 0; visibility: hidden; } }
+        .ga-nebel { position: absolute; left: 0; right: 0; height: calc(10 * var(--px)); background: url(${GAL}nebel.png) repeat-x; background-size: calc(128 * var(--px)) calc(10 * var(--px)); }
+        .ga-nebel-a { top: calc(63 * var(--px)); animation: gaNebelR 140s steps(128) infinite; }
+        .ga-nebel-b { top: calc(90 * var(--px)); animation: gaNebelL 100s steps(128) infinite; }
+        @keyframes gaNebelR { from { background-position-x: 0; } to { background-position-x: calc(128 * var(--px)); } }
+        @keyframes gaNebelL { from { background-position-x: calc(128 * var(--px)); } to { background-position-x: 0; } }
+        .ga-funke { position: absolute; width: var(--px); height: var(--px); }
+        .ga-funke0 { background: #ff491a; }
+        .ga-funke1 { background: #c80000; }
+        .ga-funke2 { background: #fad54a; }
+        @keyframes gaFunke { from { translate: 0 0; visibility: visible; } 80% { visibility: visible; } 81%, to { translate: var(--dx) var(--dy); visibility: hidden; } }
+      `}</style>
+    </PixelScene>
+  );
+});
+
 // ═════════════════════════════════════════════════════════════════
 const ANR = '/areas/ancestral-ruins/';
 const ANR_W = 240;

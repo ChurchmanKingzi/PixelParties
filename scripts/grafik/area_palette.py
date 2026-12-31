@@ -68,19 +68,25 @@ def speichern(ordner, name, a):
     return a
 
 
-def bewegt(szene_roh, bilder, ab, mische, schwelle=48, maske=None):
+def bewegt(szene_roh, bilder, ab, mische, schwelle=48, maske=None, kasten=None):
     """PixelLab-Animation (/animate-with-text-v3 auf einen Ausschnitt der Szene) auf die wirklich bewegten Pixel eindampfen.
 
     bilder: Einzelbilder (Bild 0 = Ruhelage), ab: linke obere Ecke des Ausschnitts, maske(x, y): welche Szenenpixel sich ueberhaupt bewegen duerfen.
-    Rueckgabe: Kasten [x, y, Breite, Hoehe] und Blatt (Bilder nebeneinander). Stehende Pixel kommen exakt aus der Szene, damit am Rand nichts springt.
+    Rueckgabe: Kasten [x, y, Breite, Hoehe] und Blatt (Bilder nebeneinander). Pixel, die sich in keinem Bild bewegen, kommen exakt aus der Szene, damit am Rand nichts
+    springt; alle anderen in JEDEM Bild ganz aus der Animation (nie je Bild mischen: sonst fehlen einzelne Konturpixel). kasten: fester Kasten statt des kleinsten.
+    Trotzdem jedes Einzelbild ansehen: PixelLab verschluckt gern im letzten Bild eine Kontur.
     """
     F = [np.asarray(b.convert('RGB'), int) for b in bilder]; h, w = F[0].shape[:2]; x0, y0 = ab
     basis = np.asarray(szene_roh.convert('RGB').crop((x0, y0, x0 + w, y0 + h)), int); yy, xx = np.mgrid[:h, :w]
     darf = np.ones((h, w), bool) if maske is None else maske(xx + x0, yy + y0)
     anders = [(np.abs(f - basis).sum(-1) > schwelle) & darf for f in F]; U = np.any(anders, 0); ys, xs = np.where(U)
-    a, b, c, d = xs.min(), xs.max() + 1, ys.min(), ys.max() + 1; n = b - a; blatt = leer(n * len(F), d - c)
+    a, b, c, d = xs.min(), xs.max() + 1, ys.min(), ys.max() + 1
+    if kasten:
+        kx, ky, kw, kh = kasten; assert kx <= x0 + a and ky <= y0 + c and kx + kw >= x0 + b and ky + kh >= y0 + d, ('Kasten zu klein', x0 + a, y0 + c, b - a, d - c)
+        a, b, c, d = kx - x0, kx + kw - x0, ky - y0, ky + kh - y0
+    n = b - a; blatt = leer(n * len(F), d - c)
     for i, f in enumerate(F):
-        p = mische(Image.fromarray(np.where(anders[i][..., None], f, basis).astype('uint8')), x0, y0)
+        p = mische(Image.fromarray(np.where(U[..., None], f, basis).astype('uint8')), x0, y0)
         blatt[:, i * n:(i + 1) * n] = np.dstack([p, np.where(U, 255, 0)]).astype('uint8')[c:d, a:b]
     return [int(x0 + a), int(y0 + c), int(n), int(d - c)], blatt
 

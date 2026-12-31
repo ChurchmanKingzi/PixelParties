@@ -200,6 +200,7 @@ const ENTRIES = [
   'app-fx-152',         // Tiered Spells: neun Zauberbilder
   'app-fx-153',         // Opfer-Auftritt: Comic-Tafel vor Beschwörungen, für die geopfert wurde
   'app-fx-154',         // Ancestral: Zauberbilder der Ahnen (Pinsel aus app-fx-152)
+  'app-fx-155',         // Blut-Karten: Opfer, Blutrausch, Trank, Ritualzeichen, Altar
   'app-fx-145',         // Mut-Ants: Ei, Kokon, Geburt Formikaels, Geschosse (Galle, Harz, Stachel …), Ei-Risse
   'app-campaign',
   'app-academy-tutorial', // Tutorial-Duell der Academy: Rowans Gedanken, Merkzeile, Zielmarken

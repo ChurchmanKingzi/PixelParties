@@ -6128,5 +6128,9 @@
   "Ancestral Murder Spell": { "id": "Ancestral_Murder_Spell", "kind": "a", "platzhalter": true },
   "Ancestral Damage Spell": { "id": "Ancestral_Damage_Spell", "kind": "a", "platzhalter": true },
   "Ancestral Healing Spell": { "id": "Ancestral_Healing_Spell", "kind": "a", "platzhalter": true },
-  "Ancestral Maleficium": { "id": "Ancestral_Maleficium", "kind": "a", "platzhalter": true }
+  "Ancestral Maleficium": { "id": "Ancestral_Maleficium", "kind": "a", "platzhalter": true },
+  "Saint Gwen, the Blood Fanatic": { "id": "Saint_Gwen_the_Blood_Fanatic", "kind": "a", "platzhalter": true },
+  "Blood Potion": { "id": "Blood_Potion", "kind": "a", "platzhalter": true },
+  "Ritual Animal": { "id": "Ritual_Animal", "kind": "a", "platzhalter": true },
+  "Gwen's Altar": { "id": "Gwens_Altar", "kind": "a", "platzhalter": true }
 }
