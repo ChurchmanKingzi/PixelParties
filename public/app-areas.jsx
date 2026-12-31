@@ -101,7 +101,7 @@ const AREA_OVERLAYS = {
   'Tearing Mountain':             { tier: 'opaque',      C: () => <TearingMountainOverlay /> },   // 23.10.: Lavaberg mit Wasserfall und Lavafluss
   'The Golden Gate':              { tier: 'opaque',      C: () => <GoldenGateOverlay /> },   // W76: goldenes Tor im Abendlicht
   'Tree of Golden Apples':        { tier: 'opaque',      C: () => <TreeOfGoldenApplesOverlay /> },   // W79: goldener Baum voller glitzernder Äpfel, im Wind schwankend
-  'Gigalopolis, the Mega-City':   { tier: 'opaque',      C: () => <GigalopolisOverlay /> },   // Welle 6b: antike Riesenstadt aus großer Höhe, winzige Menschen
+  'Gigalopolis, the Mega-City':   { tier: 'opaque',      C: () => <GigalopolisOverlay /> },   // 31.12.: das Kartenbild in doppelter Auflösung: antike Riesenstadt mit Hafen, winzige Menschen (PixelLab)
   'Barrel Home':                  { tier: 'opaque',      C: () => <BarrelHomeOverlay /> },   // 31.12.: das Kartenbild in doppelter Auflösung: Krates liegt kopfüber in seinem Fass vor Mauer und Säulen (PixelLab)
   'Bottomless Sand Hole':         { tier: 'opaque',      C: () => <BottomlessSandHoleOverlay /> },   // 6.12.: Wüste mit riesigem, kreisendem Sandtrichter
   'Pyramid of Schemers':          { tier: 'opaque',      C: () => <PyramidOfSchemersOverlay /> },
@@ -6216,76 +6216,67 @@ const TreeOfGoldenApplesOverlay = React.memo(function TreeOfGoldenApplesOverlay(
 });
 
 // ═════════════════════════════════════════════════════════════════
-//  GIGALOPOLIS, THE MEGA-CITY — antike griechische Riesenstadt aus großer Höhe (Welle 6b, 26.10.)
+//  GIGALOPOLIS, THE MEGA-CITY — antike griechische Riesenstadt (Welle 6b, 26.10.; neu 31.12.2026)
 //
-//  Al: „eine riesige antike griechische Stadt, die man aus großer Höhe sieht; winzige Menschen als sich bewegende Punkte." Kunsthöhe 100, Blick senkrecht von oben.
-//  Ebenen (public/areas/gigalopolis/, Generator scratchpad gen/gigalopolis.py, nicht im Projekt): tile.png — Kachel 128, nahtlos (Strassenraster mit Häuserblöcken: Terrakotta-,
-//  Marmor- und Lehmdächer, Innenhöfe, Haine, kleine Plätze); acropolis.png — Burgbezirk 160 breit, mittig, mit Alpha (Mauerring mit Türmen, Parthenon-artiger Tempel mit
-//  Säulenkranz, Altar, Theater, Agora mit Stoa, Rundtempel, Prozessionsweg); clouds.png — Wolken (gedithert, nahtlos, treiben); smoke.png — Altarrauch (4 Bilder).
-//  Bewegung (CSS, ganze Pixel, `steps()`): winzige Menschen (1 Kunstpixel, weiß/rot/blau/dunkel) wandern auf den Strassen der Kachel und den Prozessionsweg hinauf; Rauch steigt
-//  vom Altar; Wolken ziehen über die Stadt.
+//  Al: „eine riesige antike griechische Stadt, die man aus großer Höhe sieht; winzige Menschen als sich bewegende Punkte." Motiv: genau das Kartenbild in doppelter Auflösung, zu den Seiten
+//  fortgesetzt — Häuschen mit terrakottaroten Dächern dicht an dicht, Tempel hinter dem Felsgrat, Säulenallee, Hafen mit Segelschiffen am Holzsteg, grüne Kuppe mit Brunnen, helles Pflaster.
+//  Vorlage von PixelLab, gebacken von scripts/grafik/gigalopolis.py (Ebenenliste dort; Palettenfarben, nie von Hand ändern). Kunsthöhe 100, Szene 320 breit; `rand` setzt sie fort.
+//  Bewegung nur in ganzen Kunstpixeln und harten Bildwechseln: Menschen (1×2 Kunstpixel) gehen auf freien Pflasterstrecken hin und her, Schiffe schaukeln, Wellen im Hafen, der Brunnen
+//  plätschert, Rauch über Tempel und drei Dächern, Funkeln auf dem Wasser, drei Möwen mit Schatten.
 // ═════════════════════════════════════════════════════════════════
 const GIG = '/areas/gigalopolis/';
-const GIG_W = 160;                       // Burgbezirk (Versatzstück)
-const GIG_ALTAR_Y = 40;                  // Altar im Burgbezirk (Kunstpixel von oben); x = Mitte
-const GIG_ZEILEN = [1, 26, 51, 76];      // Strassenmitten der Kachel (y)
-const GIG_SPALTEN = [1, 33, 65, 97];     // Strassenmitten der Kachel (x; Kachelmitte = 64)
-const GIG_FARBEN = ['#ffffff', '#e94e53', '#4e77ca', '#323232', '#fff196', '#4ceb70'];
-/** Liegt der Punkt (x neben der Mitte, y von oben) AUSSERHALB des Burgbezirks (Ellipse 77 × 47 um die Mitte)? */
-const gigAusserhalb = (x, y) => (x / 80) ** 2 + ((y - 50) / 49) ** 2 > 1.12;
+const GIG_W = 320;
+const GIG_HAFEN = [205, 0, 115, 34];
+// Laufwege [x, y, Länge, waagerecht]: gerade Strecken über freiem Pflaster, vom Backskript ausgedruckt (zuerst die in der Brettmitte)
+const GIG_WEGE = [[189,57,46,1], [184,3,34,0], [144,63,46,1], [205,52,32,1], [180,66,33,1], [167,59,31,1], [271,61,28,0], [240,35,31,1], [139,67,35,1], [222,62,24,1], [136,71,26,0], [203,48,23,1], [252,35,24,0], [61,85,24,1], [239,70,19,0], [204,44,21,1], [176,53,18,1], [55,77,18,1], [253,71,17,0], [147,71,19,1], [171,3,16,0], [149,71,15,0], [226,94,13,1], [175,49,20,1], [155,49,12,1], [111,83,14,0], [212,61,16,0], [57,81,16,1], [170,28,11,0], [256,85,12,0], [125,97,15,1], [165,29,12,0], [117,73,12,0], [42,58,24,0], [13,71,26,0], [281,35,23,0], [275,35,26,1], [10,47,21,0], [289,70,18,0], [43,84,13,0], [23,57,15,1], [281,57,14,1], [9,67,16,1], [9,71,16,1], [317,85,12,0]];
+const GIG_TUCH = ['#0351c9', '#9d342f', '#3a5a25', '#8066b2', '#5a341a', '#c79e05'];
+const GIG_RAUCH = [[104, 6, 2.0], [68, 38, 2.4], [152, 26, 2.2], [262, 41, 2.6]];              // linke obere Ecke des 12×20-Sprites, Dauer s
+const GIG_FUNKEL = [[246, 5], [252, 20], [241, 13], [289, 9], [286, 22], [312, 28], [233, 26]];
 const GigalopolisOverlay = React.memo(function GigalopolisOverlay() {
-  const leute = useMemo(() => {
-    const r = tmtZufall(2610);
-    const aus = [];
-    const N = ppAreaN(46);
-    for (let versuch = 0; aus.length < N && versuch < 600; versuch++) {
-      const waag = r() < 0.5;
-      const farbe = GIG_FARBEN[Math.floor(r() * GIG_FARBEN.length)];
-      if (waag) {
-        const y = GIG_ZEILEN[Math.floor(r() * GIG_ZEILEN.length)], len = 14 + Math.round(r() * 40), x = Math.round(-190 + r() * 380 - len / 2);
-        if (![x, x + len / 2, x + len].every(px => gigAusserhalb(px, y))) continue;
-        const tempo = 2.5 + r() * 3, dur = len / tempo;
-        aus.push({ waag, x, y, len, dur, delay: -r() * dur * 2, farbe });
-      } else {
-        const sp = GIG_SPALTEN[Math.floor(r() * GIG_SPALTEN.length)], x = sp - 64 + 128 * (Math.floor(r() * 4) - 2), len = 12 + Math.round(r() * 30), y = Math.round(r() * (98 - len));
-        if (![y, y + len / 2, y + len].every(py => gigAusserhalb(x, py))) continue;
-        const tempo = 2.5 + r() * 3, dur = len / tempo;
-        aus.push({ waag, x, y, len, dur, delay: -r() * dur * 2, farbe });
-      }
-    }
-    // Pilger auf dem Prozessionsweg (Burgbezirk): gehen langsam zum Tempel hinauf
-    ppZufall(ppAreaN(6), (i) => {
-      const len = 38 + (i % 3) * 3, dur = 16 + i * 2.5;
-      aus.push({ waag: false, x: -3 + (i % 4) * 2, y: 94 - len, len, dur, delay: -(i * 3.1), farbe: GIG_FARBEN[(i + 1) % GIG_FARBEN.length], rueck: i % 2 === 1 });
-    });
-    return aus;
-  }, []);
-  const rauch = useMemo(() => ppZufall(ppAreaN(3), (i) => ({ delay: -i * 3 })), []);
+  const leute = useMemo(() => ppDuennVon(GIG_WEGE, ([x, y, len, waag], i) => {
+    const dur = len / (2.2 + (i * 7 % 5) * 0.45);
+    return { x, y, len, waag, dur, delay: -((i * 13) % 17) / 17 * dur * 2, tuch: GIG_TUCH[i % 6], haar: ['#5a341a', '#1f0f04', '#6b4a2a'][i % 3] };
+  }), []);
+  const kasten = (x, y, w, h) => ({ left: ppArtX(x, GIG_W), top: ppArt(y), width: ppArt(w), height: ppArt(h) });
   return (
-    <PixelScene artH={100} bg="#b29466" className="gigalopolis-overlay">
-      <PixelBand src={GIG + 'tile.png'} />
-      <PixelPiece src={GIG + 'acropolis.png'} w={GIG_W} />
+    <PixelScene artH={100} bg="#d2d2db" className="gigalopolis-overlay">
+      <PixelPiece src={GIG + 'rand.png'} w={98} x={-(GIG_W + 98) / 2} style={{ backgroundSize: '200% 100%', backgroundPosition: '0 0' }} />
+      <PixelPiece src={GIG + 'rand.png'} w={98} x={(GIG_W + 98) / 2} style={{ backgroundSize: '200% 100%', backgroundPosition: '100% 0' }} />
+      <PixelPiece src={GIG + 'szene.png'} w={GIG_W} />
+      <i className="pp-area-dyn gig-wellen" style={kasten(...GIG_HAFEN)} />
+      <i className="pp-area-dyn gig-schiffe" style={kasten(...GIG_HAFEN)} />
+      <i className="pp-area-dyn gig-brunnen" style={kasten(183, 67, 11, 9)} />
       {leute.map((m, i) => (
-        <i key={'m' + i} className="pp-area-dyn gig-mensch" style={{
-          left: ppArtX(m.x, 0), top: ppArt(m.y), background: m.farbe, '--len': ppArt(m.len),
-          animation: `${m.waag ? 'gigGehH' : 'gigGehV'} ${m.dur}s steps(${m.len}) ${m.delay}s infinite alternate${m.rueck ? '-reverse' : ''}`,
-        }} />
+        <i key={'m' + i} className="pp-area-dyn gig-mensch" style={{ ...kasten(m.x, m.y - 1, 1, 2), background: m.haar, borderBottomColor: m.tuch, '--len': ppArt(m.len - 1),
+          animation: `${m.waag ? 'gigGehH' : 'gigGehV'} ${m.dur}s steps(${m.len - 1}) ${m.delay}s infinite alternate` }} />
       ))}
-      {rauch.map((r, i) => (
-        <i key={'r' + i} className="pp-area-dyn gig-rauch" style={{ left: ppArtX(-4.5, 0), top: ppArt(GIG_ALTAR_Y - 11), animation: `gigRauch 9s steps(24) ${r.delay}s infinite, gigRauchBild 9s steps(1) ${r.delay}s infinite` }} />
+      {GIG_RAUCH.map(([x, y, dur], i) => (
+        <i key={'r' + i} className="pp-area-dyn gig-rauch" style={{ ...kasten(x, y, 12, 20), animationDuration: `${dur}s`, animationDelay: `${-i * 0.8}s` }} />
       ))}
-      <PixelBand src={GIG + 'clouds.png'} className="pp-area-dyn gig-wolken" />
-      <PpRandDim />
+      {GIG_FUNKEL.map(([x, y], i) => (
+        <i key={'g' + i} className="pp-area-dyn gig-funkel" style={{ ...kasten(x - 2, y - 2, 5, 5), animationDuration: `${3.4 + (i % 4) * 0.9}s`, animationDelay: `${-((i * 7) % 11) / 2}s` }} />
+      ))}
+      {[[16, 0], [26, 3], [7, 5]].map(([y, d], i) => (
+        <i key={'v' + i} className="pp-area-dyn gig-moewe" style={{ top: ppArt(y), animation: `gigFluegel ${0.7 + i * 0.12}s steps(1) infinite, gigFlug 36s ${-13 + d / 4}s steps(360) infinite` }} />
+      ))}
       <style>{`
-        .gig-mensch { position: absolute; width: var(--px); height: var(--px); }
+        .gig-wellen { position: absolute; background: url(${GIG}wellen.png) 0 0 / 100% 400% no-repeat; animation: gigWellen 2.4s steps(1) infinite; }
+        @keyframes gigWellen { 0% { background-position: 0 0%; } 25% { background-position: 0 33.3333%; } 50% { background-position: 0 66.6667%; } 75% { background-position: 0 100%; } }
+        .gig-schiffe { position: absolute; background: url(${GIG}schiffe.png) 0 0 / 100% 200% no-repeat; animation: gigSchiffe 3.4s steps(1) infinite; }
+        @keyframes gigSchiffe { 0% { background-position: 0 0%; } 50% { background-position: 0 100%; } }
+        .gig-brunnen { position: absolute; background: url(${GIG}brunnen.png) 0 0 / 400% 100% no-repeat; animation: gigVier .72s steps(1) infinite; }
+        @keyframes gigVier { 0% { background-position: 0% 0; } 25% { background-position: 33.3333% 0; } 50% { background-position: 66.6667% 0; } 75% { background-position: 100% 0; } }
+        /* Mensch: ein Kunstpixel Haar, darunter einer Gewand */
+        .gig-mensch { position: absolute; box-sizing: border-box; border-bottom: var(--px) solid #0351c9; }
         @keyframes gigGehH { from { translate: 0 0; } to { translate: var(--len) 0; } }
         @keyframes gigGehV { from { translate: 0 0; } to { translate: 0 var(--len); } }
-        .gig-rauch { position: absolute; width: calc(9 * var(--px)); height: calc(11 * var(--px)); background: url(${GIG}smoke.png) 0 0 / 400% 100% no-repeat; }
-        @keyframes gigRauch { from { transform: translate(0, 0); } to { transform: translate(calc(10 * var(--px)), calc(-16 * var(--px))); } }
-        @keyframes gigRauchBild { 0% { background-position: 0 0; } 20% { background-position: 33.33% 0; } 55% { background-position: 66.67% 0; } 82% { background-position: 100% 0; } }
-        /* Wolken: eine Kachel (128 Kunstpixel) pro Umlauf, ganze Pixel */
-        .gig-wolken { animation: gigWolken 220s steps(128) infinite; }
-        @keyframes gigWolken { from { background-position: 0 0; } to { background-position: calc(128 * var(--px)) 0; } }
+        .gig-rauch { position: absolute; background: url(${GIG}rauch.png) 0 0 / 800% 100% no-repeat; animation: gigRauch 2s steps(1) infinite; }
+        @keyframes gigRauch { 0% { background-position: 0% 0; } 12.5% { background-position: 14.2857% 0; } 25% { background-position: 28.5714% 0; } 37.5% { background-position: 42.8571% 0; } 50% { background-position: 57.1429% 0; } 62.5% { background-position: 71.4286% 0; } 75% { background-position: 85.7143% 0; } 87.5% { background-position: 100% 0; } }
+        .gig-funkel { position: absolute; background: url(${GIG}funkel.png) 0 0 / 300% 100% no-repeat; animation: gigFunkel 4s steps(1) infinite; visibility: hidden; }
+        @keyframes gigFunkel { 0%, 74% { visibility: hidden; background-position: 0 0; } 75% { visibility: visible; background-position: 0 0; } 80% { visibility: visible; background-position: 50% 0; } 87% { visibility: visible; background-position: 100% 0; } 93%, 100% { visibility: hidden; } }
+        .gig-moewe { position: absolute; left: 0; width: calc(9 * var(--px)); height: calc(20 * var(--px)); background: url(${GIG}moewe.png) 0 0 / 400% 100% no-repeat; }
+        @keyframes gigFluegel { 0% { background-position: 0% 0; } 25% { background-position: 33.3333% 0; } 50% { background-position: 66.6667% 0; } 75% { background-position: 100% 0; } }
+        @keyframes gigFlug { from { translate: calc(-30 * var(--px)) calc(34 * var(--px)); } to { translate: calc(100cqw + 240 * var(--px)) calc(-14 * var(--px)); } }
       `}</style>
     </PixelScene>
   );
