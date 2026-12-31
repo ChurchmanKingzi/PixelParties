@@ -34,20 +34,25 @@ const { hasCardType } = require('./_hooks');
 
 const CARD_NAME = 'Sett, the Adept of Necromancy';
 
-/** Alle Kreatur-Instanzen in Setts Support Zones (Brettseite `feld`). */
-function kreaturenAmHelden(engine, feld, heroIdx) {
+/** Alle Kreatur-Instanzen auf dem Brett. */
+function alleKreaturen(engine) {
   const cardDB = engine._getCardDB();
   return engine.cardInstances.filter(inst => {
-    if (inst.zone !== 'support' || inst.faceDown || inst.heroIdx !== heroIdx) return false;
-    if (engine.physicalSide(inst) !== feld) return false;
+    if (inst.zone !== 'support' || inst.faceDown) return false;
     const cd = engine.getEffectiveCardData?.(inst) || cardDB[inst.name];
     return !!cd && hasCardType(cd, 'Creature');
   });
 }
 
+/** Alle Kreatur-Instanzen in Setts Support Zones (Brettseite `feld`). */
+function kreaturenAmHelden(engine, feld, heroIdx) {
+  return alleKreaturen(engine).filter(inst => inst.heroIdx === heroIdx && engine.physicalSide(inst) === feld);
+}
+
 /** Necromancy-Kreaturen DIESES Helden (Klick-Effekt). */
 function necromancyOpfer(engine, feld, heroIdx) {
-  return kreaturenAmHelden(engine, feld, heroIdx).filter(inst => {
+  // Satz 2 nennt keinen Ort: auch Creatures, die inzwischen bei einem anderen Hero liegen (Slippery Ice, Teleport …).
+  return alleKreaturen(engine).filter(inst => {
     const h = inst.counters?._necromancyHost;
     return inst.counters?._summonedByNecromancy && h && h.side === feld && h.heroIdx === heroIdx;
   });
@@ -108,7 +113,7 @@ module.exports = {
     if (opfer.length === 0) return false;
 
     const zonen = opfer.map(i => ({
-      owner: feld, heroIdx: i.heroIdx, slotIdx: i.zoneSlot,
+      owner: engine.physicalSide(i), heroIdx: i.heroIdx, slotIdx: i.zoneSlot,
       label: `${i.name} — Support ${i.zoneSlot + 1}`,
     }));
     let ziel = opfer[0];
@@ -122,7 +127,7 @@ module.exports = {
         heroShortcut: false,
       });
       if (!pick) return false;   // abgebrochen: nichts verbraucht
-      ziel = opfer.find(i => i.zoneSlot === pick.slotIdx && i.heroIdx === (pick.heroIdx ?? hi));
+      ziel = opfer.find(i => i.zoneSlot === pick.slotIdx && i.heroIdx === (pick.heroIdx ?? hi) && engine.physicalSide(i) === (pick.owner ?? engine.physicalSide(i)));
       if (!ziel) return false;
     }
     // Nach der Wahl noch da? (Kettenreaktionen waehrend des Prompts)

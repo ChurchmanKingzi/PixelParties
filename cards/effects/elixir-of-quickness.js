@@ -70,6 +70,7 @@ module.exports = {
     if (handIdx < 0 && !vomStapel) handIdx = quelle.lastIndexOf(CARD_NAME);
 
     if (handIdx >= 0) {
+      engine.notePlayedFromHand(pi);   // wer sich selbst aus der Hand räumt, zählt sich selbst
       engine._broadcastEvent('play_pile_transfer', {
         owner: pi, cardName: CARD_NAME,
         from: ausVorrat ? 'creation' : 'hand', to: 'deleted',

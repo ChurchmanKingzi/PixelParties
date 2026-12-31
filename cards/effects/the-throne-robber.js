@@ -159,10 +159,11 @@ async function abstieg(engine, feld, heroIdx) {
 }
 
 /** Zugende-Sweep der Engine: Fristen, deren Marke an der Heldeninstanz eine später aufgelegte Form (Open Invitation) überschrieben hat. */
-async function fristAblauf(engine) {
+async function fristAblauf(engine, { nurUeberfaellig = false } = {}) {
+  const zug = engine.gs.turn - (nurUeberfaellig ? 1 : 0);
   for (const [feld, ps] of engine.gs.players.entries()) {
     for (const [hi, h] of (ps?.heroes || []).entries()) {
-      if ((h?._fernVakant?.snap || h)?._thronForm?.bis === engine.gs.turn) await abstieg(engine, feld, hi);
+      if ((h?._fernVakant?.snap || h)?._thronForm?.bis <= zug) await abstieg(engine, feld, hi);
     }
   }
 }

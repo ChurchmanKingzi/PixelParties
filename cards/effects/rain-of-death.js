@@ -155,8 +155,8 @@ module.exports = {
           if (nameIdx >= 0) slotArr.splice(nameIdx, 1);
         }
         // W64c: Loeschstapel des permanenten BESITZERS der Ability-Karte (z. B. eine zeitweise angelegte Ability des Gegners), nicht der Brettseite
-        const loeschPs = gs.players[engine.kartenBesitzerVon(inst)] || ps;
-        engine.legeInStapel(loeschPs, 'deleted', inst._sparrowTrank || inst.name);   // Sparrow: die Trank-Kopie wird als Potion gelöscht
+        const echt = engine.echteKarte(inst);   // Sparrow: die Trank-Kopie wird als Potion gelöscht; Zwei: die geborgte Ability als sie selbst
+        engine.legeInStapel(gs.players[echt?.besitzer ?? engine.kartenBesitzerVon(inst)] || ps, 'deleted', echt?.name ?? inst.name);
         inst.zone = 'deleted';
         engine.log('ability_deleted', {
           player: ps.username, ability: inst.name,

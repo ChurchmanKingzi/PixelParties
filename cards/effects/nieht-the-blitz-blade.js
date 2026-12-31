@@ -280,6 +280,7 @@ module.exports = {
           _skipReactionCheck: true,
         });
         // v1364: „as an additional Action" — als ausgefuehrte Aktion melden.
+        if (!kettenNegiert && !gs._spellNegatedByEffect && !gs._spellCancelled) await engine._meldeAusfuehrung(bonusName, bonusCardData, pi, feld, heroIdx);   // Nasty Prank: „performs an Attack"
         if (!gs._spellCancelled) {
           await rahmen.negiertMelden({ kette: _pk, ausHand: true });
           if (!_pk.kette?.negatedLimitBleibt) engine.effektGussVerbuchen(pi, bonusName);

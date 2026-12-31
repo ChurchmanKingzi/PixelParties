@@ -57,6 +57,13 @@ function heldUmbenannt(engine, hero, altName) {
   }
 }
 
+/** Ist der gewählte Hero nur gerade nicht auf seinem Platz (Teleportation Powder; Fern, the Liberated Fairy als Artifact)? Dann bleibt der Plan bestehen, bis er wieder da steht. */
+function heldEntrueckt(engine, plan) {
+  if (plan?.kind !== 'hero') return false;
+  if (engine.gs.players?.[plan.owner]?.heroes?.[plan.heroIdx]?._fernVakant?.snap?.name === plan.cardName) return true;
+  return (engine.gs._teleportPending || []).some(a => a.hero?.name === plan.cardName && a.besitzer === plan.owner && a.heroIdx === plan.heroIdx);
+}
+
 /** Ist diese Instanz eine Pythia auf dem Brett? */
 function istPythia(inst) {
   return !!inst && inst.name === CARD_NAME && inst.zone === 'support' && !inst.faceDown;
@@ -83,6 +90,7 @@ function abgleichen(engine) {
   for (const p of insts) {
     if (p.name !== CARD_NAME || !p.counters || !p.counters[PLAN]) continue;
     const ziel = istPythia(p) ? zielVon(engine, p.counters[PLAN], { auchTot: true }) : null;
+    if (!ziel && istPythia(p) && heldEntrueckt(engine, p.counters[PLAN])) continue;
     if (!ziel) { delete p.counters[PLAN]; continue; }   // Pythia weg bzw. Ziel weg: der Plan verfällt (Pythia zählt weiter)
     const key = ziel.kind === 'hero' ? `h:${ziel.owner}:${ziel.heroIdx}` : `c:${ziel.inst.id}`;
     const e = wunsch.get(key) || { n: 0, counters: 0 };

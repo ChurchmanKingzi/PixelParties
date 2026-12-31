@@ -197,7 +197,7 @@ module.exports = {
     // W7b (A07-18, Al 15.10.): Zahlung geleistet, Bestie gewaehlt → der Effekt ist UNABBRECHBAR (Pflichtwahl wie Cold Coffin/Cataclysm):
     // Zielwahlen und Abfragen in der Bestie haben keinen Abbruch-Knopf (`zwangBeginnen`), die 5 Karten werden nie zurueckgegeben.
     try {
-      await engine.reactivateCreatureEffect(inst, pi);
+      await engine.kreaturErneutAktivieren(inst, pi);   // der Gegner darf auf diesen Creature-Effekt reagieren (Spearman, Dark Deal …)
     } catch (err) {
       console.error(`[Mao] re-fire of ${inst.name} threw:`, err.message);
     }

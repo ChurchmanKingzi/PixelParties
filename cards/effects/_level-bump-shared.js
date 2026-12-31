@@ -14,6 +14,7 @@
 //  `link` = das betroffene Kettenglied. Wer danach eine Zusatzaktion gewaehrt, entscheidet der Aufrufer.
 // ═══════════════════════════════════════════
 
+const { getResolvingHandIndex } = require('./_hand-resolve');
 const { loadCardEffect } = require('./_loader');
 
 /**
@@ -56,14 +57,16 @@ function kostenNachErhoehung(engine, targetLink) {
   // Zauber gerade WIRKLICH trägt, wird um 1 erhöht (Wisdom-Sweep 26.10.: der frühere Stempel „gedruckte Stufe + 1" sah weder Hand-Rabatte noch Chosen-One-Senkung noch den Kristall und
   // wurde von der Handkopie-Setzung überschrieben). Hand und Ermäßigungen kommen vom Kontrolleur `oppIdx`, der Held von seiner Brettseite `heroSeite`.
   const levelQuelle = heroSeite !== oppIdx ? oppIdx : undefined;
+  // Zwei gleiche Spells auf der Hand: es zählt die Stufe der Kopie, die gerade wirkt, nicht die der stärker gesenkten.
+  const ri = getResolvingHandIndex(oppPs), handIdx = ri >= 0 && oppPs.hand?.[ri] === spellName ? ri : undefined;
   let newCost;
   const zuschlag = { pi: oppIdx, heroIdx: castingHi, amount: 1, filter: (cd) => cd?.name === spellName };
   if (!engine._levelZuschlaege) engine._levelZuschlaege = [];
   engine._levelZuschlaege.push(zuschlag);
-  try { newCost = engine.getWisdomDiscardCost(heroSeite, castingHi, spellCd, undefined, levelQuelle); }
+  try { newCost = engine.getWisdomDiscardCost(heroSeite, castingHi, spellCd, handIdx, levelQuelle); }
   finally { engine._levelZuschlaege = engine._levelZuschlaege.filter(z => z !== zuschlag); }
   // W5b-B9 (Al, Welle 5): der erhöhte Level kostet bei Wisdom-Helden den Zusatz-Abwurf TATSÄCHLICH.
-  const oldCost = Math.max(0, engine.getWisdomDiscardCost(heroSeite, castingHi, spellCd, undefined, levelQuelle));
+  const oldCost = Math.max(0, engine.getWisdomDiscardCost(heroSeite, castingHi, spellCd, handIdx, levelQuelle));
 
   // newCost: -1 means uncoverable (no Wisdom path exists), otherwise the
   // required extra discards. Spell survives iff the caster CAN cover it

@@ -101,9 +101,9 @@ module.exports = {
       const bind = card.counters?.doomedHero;
       if (!bind) return;
       // Der Held trägt die Sperre bei sich (`hero.atkSperren`): dort suchen, nicht am gemerkten Platz — Teleport kann ihn verschoben haben.
-      engine.gs.players.forEach((p, seite) => (p?.heroes || []).forEach((hero, heroIdx) => {
-        if (hero?.atkSperren?.includes(card.id)) engine.atkSperreLoesen(hero, seite, heroIdx, card.id);
-      }));
+      const loesen = (hero, seite, heroIdx) => { if (hero?.atkSperren?.includes(card.id)) engine.atkSperreLoesen(hero, seite, heroIdx, card.id); };
+      engine.gs.players.forEach((p, seite) => (p?.heroes || []).forEach((hero, heroIdx) => loesen(hero?._fernVakant?.snap || hero, seite, heroIdx)));   // Fern als Artifact: ihr Abbild
+      for (const a of engine.gs._teleportPending || []) loesen(a.hero, a.besitzer, a.heroIdx);   // gerade aus dem Spiel (Teleportation Powder)
       delete card.counters.doomedHero;
       engine.sync();
     },
