@@ -1,7 +1,7 @@
 {
   "sheet": "monia-flug.png",
   "frameWidth": 34,
-  "frameHeight": 36,
+  "frameHeight": 38,
   "frames": 32,
   "frameMs": 70,
   "loop": true,
