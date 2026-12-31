@@ -50,7 +50,7 @@ test('Server: /arcade ist öffentlich, die Bauwerkzeuge nicht', () => {
 
 test('Sprites: Blattmaße stimmen, Alpha nur 0/255, acht Richtungen vollständig, Kulisse und Effekte in Palettenfarben', () => {
   const D = path.join(M, 'sprites'), pal = new Set(JSON.parse(lies('data/palette.json')).farben.map(f => parseInt(f.hex.slice(1), 16)));
-  const FIGUR = /^(cute-|molinda|monami|monia|melissa|mini|magenta|mary|megu|mirjam|moe-bomb|himmel.*-inseln)/;       // Figuren und die fliegenden Inseln (Originale des Spielgestalters) tragen die Originalfarben der Karten
+  const FIGUR = /^(cute-|molinda|monami|monia|melissa|mini|magenta|mary|megu|mirjam|moe-bomb|himmel.*-inseln|himmel.titel-start)/;       // Figuren und die fliegenden Inseln (Originale des Spielgestalters) tragen die Originalfarben der Karten
   for (const d of [...fs.readdirSync(D), ...fs.readdirSync(path.join(D, 'himmel')).map(f => 'himmel/' + f)].filter(f => f.endsWith('.png'))) {
     const n = d.slice(0, -4), b = png(path.join(D, d)), j = path.join(D, n + '.json');
     if (fs.existsSync(j)) {
@@ -163,9 +163,11 @@ test('Vorspann: wartet auf den Spieler, blättert per Tastendruck, Molindas Abfl
   lauf(20); assert.strictEqual(v.geht, null); v.schritt(1 / 30, true, false); lauf(1); assert.ok(v.geht > .9 && v.offen, 'sie fliegt los'); lauf(5); assert.ok(!v.offen && fertig === 1);
   assert.deepStrictEqual([blick(0, 0, 9, 0), blick(0, 0, 0, 9), blick(0, 0, -9, 0), blick(0, 0, 0, -9)], [0, 2, 4, 6]);
 });
-test('Beim Laden kein heller Bildschirm: Leinwand so dunkel wie die Seite, Ladebild von Anfang an', () => {
-  const h = lies('arcade/moe-wars/index.html'), f = [...h.matchAll(/background: (#[0-9a-f]{6})/g)].map(m => m[1]); assert.ok(f.length >= 2 && f.every(c => c === '#12101f'), f.join());
-  const m = lies('arcade/moe-wars/js/main.js'); assert.ok(m.indexOf('ladebild(g, B, H)') < m.indexOf('Promise.all([Z.lade()')); assert.match(m, /laden\.fertig\(\); leinwand\.focus/);
+test('Kein Ladebildschirm: Titel-Hintergrund steht vor dem Spiel da, richtige Größe von Anfang an, Startbild aktuell, alle Module vorgeladen', async () => {
+  const h = lies('arcade/moe-wars/index.html'), sp = JSON.parse(lies('arcade/spiele.json')).spiele.find(q => q.id === 'moe-wars'); assert.ok(h.includes('<img id="start" src="sprites/himmel/titel-start.png"')); assert.ok(fs.existsSync(path.join(R, sp.start)));
+  assert.ok(h.indexOf('masse();') < h.indexOf('js/main.js"></script>')); assert.match(h, /#feld \{ visibility: hidden/); const formel = /Math\.min\((?:window\.)?innerWidth \* d \/ 640, (?:window\.)?innerHeight \* d \/ 360\), ganz = Math\.floor\(voll\), f = \(ganz >= 1 && ganz \/ voll > \.95 \? ganz : voll\) \/ d/; assert.match(h, formel); assert.match(lies('public/app-arcade.jsx'), formel); assert.match(lies('public/app-arcade.jsx'), /replaceChildren\(ppArcadeStart\[spiel\]\)/, 'das geladene Bild selbst einhängen, sonst bleibt es kurz dunkel');
+  const { stand } = require('../arcade/moe-wars/tools/titelstart.cjs'); assert.strictEqual(JSON.parse(lies('arcade/moe-wars/sprites/himmel/titel-start.json')).stand, await stand(), 'neu backen: node arcade/moe-wars/tools/titelstart.cjs');
+  for (const [dir, pre] of [['arcade/moe-wars/js', 'js/'], ['arcade/shared', '../shared/']]) for (const f of fs.readdirSync(path.join(R, dir)).filter(f => f.endsWith('.js'))) assert.ok(h.includes('modulepreload" href="' + pre + f + '"'), 'nicht vorgeladen: ' + f);
 });
 test('Verbesserungen: jede Stufe hat ihren eigenen Pool, die Wahl gilt überall und ersetzt die alte dieser Stufe', async () => {
   const { UPGRADES, POOLS, werteAus, startwerte, sauber } = await lade('upgrades.js'), { STUFEN } = await lade('level.js'), { Spiel } = await lade('spiel.js'), { ablauf } = await lade('ablauf.js');
