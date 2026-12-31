@@ -82,6 +82,9 @@ def aendern(bilder, text, saat=1):
 #          dann `drehen` mit Blick south-east. Hase: Idle ohne Flügel, `drehen` mit Blick south. Beide behalten die Originalflügel (figuren.py).
 #   Vogel: `drehen` mit Idle-Bild 6 (Blick south, view "high top-down", direction_images north = Rückansicht), dann `bewegen` je Ansicht.
 #   Phönix: PixelLab war nicht besser als das gedrehte Original, deshalb unverändert.
+#   Molinda: Originalkörper der Idle ohne Flügel und Herzchen, `drehen` mit Blick south; Flügel aus der Idle (figuren.py).
+MOLINDA = ('chibi angel heroine without wings, big round head with very long glossy black hair down to her waist, bangs over one eye, small ahoge '
+           'on top, pink lips, strapless light blue ruffled dress, light blue wrist cuffs, arms held slightly out to the sides, white socks, black shoes')
 KATZE = ('cute small white kitten, big square head with two pointed ears with pink insides, large green eyes, tiny pink cheeks, white fur with lilac '
          'shading, dark maroon outline, four short legs, curled tail')
 HASE = ('cute round white bunny with two upright floppy ears with pink insides, happy closed eyes, small black mouth, pink cheeks, tiny feet, '

@@ -93,6 +93,13 @@ test('Spielregeln: 3 Herzen, 5 Schuss je Sekunde, Bomben 3 bis 9, Bombe räumt G
   for (let i = 0; i < 1.4 / DT; i++) s.schritt(leer);
   assert.strictEqual(s.gegner.length, 0); assert.strictEqual(b.lpMax - b.lp, 8 * s.werte.schaden);
 });
+test('Molinda schaut in Schussrichtung, sonst in Flugrichtung, und dreht sich Achtel für Achtel auf dem kürzeren Weg', async () => {
+  const { Spiel } = await lade('spiel.js'), s = new Spiel({}), p = s.spieler, lauf = (ein) => { const w = [p.blick]; for (let i = 0; i < 30; i++) { s.schritt({ ...leer, ...ein }); if (w.at(-1) !== p.blick) w.push(p.blick); } return w; };
+  assert.deepStrictEqual(lauf({ x: 1 }), [6, 7, 0]);
+  assert.deepStrictEqual(lauf({ x: 1, schuss: 6 }), [0, 7, 6]);
+  assert.deepStrictEqual(lauf({}), [6]);
+  assert.strictEqual(lauf({ x: -1, y: 1 }).at(-1), 3);
+});
 test('Schaden: jeder Kontakt kostet genau ein Herz, danach kurzer Schutz', async () => {
   const { Spiel } = await lade('spiel.js');
   const s = new Spiel({}), p = s.spieler;
