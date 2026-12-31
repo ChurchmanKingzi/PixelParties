@@ -126,7 +126,8 @@ module.exports = {
     onIdentityLost: (ctx) => {
       const hero = ctx.gameState.players[ctx.cardOriginalOwner]?.heroes?.[ctx.cardHeroIdx];
       if (!hero) return;
-      delete hero.bypassLevelReq;
+      if (require('./_gained-effects-shared').hatEffekt(hero, ASCENSION_TARGET)) hero.bypassLevelReq = { maxLevel: 99, types: ['Spell', 'Creature'] };   // die größere Freiheit bleibt
+      else delete hero.bypassLevelReq;
       delete hero.ascensionOrbs;
       if (hero.ascensionTarget === ASCENSION_TARGET) {
         delete hero.ascensionTarget;

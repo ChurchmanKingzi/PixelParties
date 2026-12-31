@@ -3656,10 +3656,10 @@ async function playPotions(engine, helpers, { nurKartenvorteil = false } = {}) {
       if (nurKartenvorteil && !(loadCardEffect(cardName)?.cpuMeta?.handValueAsCardDraw > 1)) continue;
       // Deck-Leitplanke: „jetzt nicht" (z. B. Zieh-Tränke, wenn das eigene Deck schon dünn ist). Nicht in `tried`.
       if (Leitplanken.veto(engine, cpuIdx, { art: 'trank', cardName })) continue;
-      if (isPotionPlayable(engine, cpuIdx, cardName)) {
-        pick = { cardName, handIdx };
-        break;
-      }
+      if (!isPotionPlayable(engine, cpuIdx, cardName)) continue;
+      // Deck-Leitplanke: `vorrang` > 0 sortiert (nach zwei Potions ist für den Zug Schluss) und hebt das Wert-Gate auf; ohne Vorrang gilt die Reihenfolge der Hand.
+      const rang = Leitplanken.vorrang(engine, cpuIdx, { art: 'trank', cardName });
+      if (!pick || rang > pick.rang) pick = { cardName, handIdx, rang };
     }
     if (!pick) return;
 
@@ -3689,7 +3689,7 @@ async function playPotions(engine, helpers, { nurKartenvorteil = false } = {}) {
       : !!pickScript?.cpuMeta?.alwaysCommit);
     const committed = await mctsGatedActivation(engine, helpers, `potion ${pick.cardName}`, actionFn,
       {
-        alwaysCommit: pickIsDrawOnly || pickAlwaysCommit,
+        alwaysCommit: pickIsDrawOnly || pickAlwaysCommit || pick.rang > 0,
         evaluateThroughTurnEnd: pickEvalThroughTurnEnd,
       });
     // Erfolg = diese Potion-Kopie wurde verbraucht. NICHT hand.length —

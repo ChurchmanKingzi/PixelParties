@@ -5983,7 +5983,44 @@
 "name": "Stufe 3 - Seuche",
 "effect": "Alle Ziele, die dein Gegner kontrolliert, erleiden Schaden durch ihre negativen Statuseffekte, als wäre es die Startphase deines Gegners. Hast du in diesem Spiel schon mindestens 1 \"Stufe 1\"- und 1 \"Stufe 2\"-Zauber benutzt und ist dies der erste \"Stufe\"-Zauber, den du in diesem Zug benutzt, zählt er als zusätzliche Aktion. Dieser Zauber kann nicht als zusätzliche Aktion benutzt werden, außer durch seinen eigenen Effekt."
 },
+"Asar, the Ancestral Mentor": {
+"name": "Asar, Mentor der Ahnen",
+"effect": "Du kannst an diesen Helden keine Fähigkeiten anlegen, außer Zauberschul-Fähigkeiten, Lernen und Training. Du kannst keine Karten aus deinem Deck auf deine Hand nehmen, außer durch Ziehen oder durch den Effekt von \"Ahnen\"-Karten. Immer wenn dieser Held einen Zauber wirkt, darfst du sofort eine Fähigkeit aus deinem Deck als zusätzliches Anlegen an einen anderen Helden anlegen, den du kontrollierst."
+},
+"Balta, the Ancestral Student": {
+"name": "Balta, Schüler der Ahnen",
+"effect": "Du kannst an diesen Helden keine Fähigkeiten anlegen, außer Zauberschul-Fähigkeiten und Lernen. Einmal pro Zug, wenn dieser Held Schaden erleiden würde, darfst du eine an ihm angelegte Fähigkeit löschen, um diesen Schaden zu negieren. Ist dies einer deiner Starthelden, musst du auch \"Asar, Mentor der Ahnen\" als einen deiner Starthelden spielen."
+},
+"Balta, the Ancestral Master": {
+"name": "Balta, Meister der Ahnen",
+"effect": "Du musst diesen Helden aus deiner Hand auf einen \"Balta, Schüler der Ahnen\" legen, den du kontrollierst und an dem 3 Fähigkeiten der Stufe 3 angelegt sind. Diese Aufstiegsbedingung kann weder ignoriert noch ersetzt werden. Dieser Held kann alle Zauber der Stufe 3 und niedriger ungeachtet ihrer Stufe benutzen. Einmal pro Zug darfst du genau 3 Zauber mit verschiedenen Namen aus deinem Deck offen auf deine Hand nehmen."
+},
+"Ancestral Scroll": {
+"name": "Schriftrolle der Ahnen",
+"effect": "Ziehe so viele Karten, wie du in diesem Zug Zauber verschiedener Stufen aktiviert hast (höchstens 3). Hast du so weniger als 3 Karten gezogen, wirf danach 2 Karten ab."
+},
+"Ancestral Ruins": {
+"name": "Ruinen der Ahnen",
+"effect": "Ist der Anwender \"Balta, Schüler der Ahnen\" oder \"Balta, Meister der Ahnen\", zählt dieser Zauber als zusätzliche Aktion. Immer wenn ein Spieler einen Zauber der Stufe 2 oder höher zieht, außer durch diesen Effekt, darf er diesen Zauber in seiner Hand dauerhaft aufdecken, um eine zusätzliche Karte zu ziehen."
+},
+"Ancestral Murder Spell": {
+"name": "Mordzauber der Ahnen",
+"effect": "Vergifte ein Ziel mit 1 Stapel Gift. Wählst du einen Helden, den du kontrollierst, ziehe 1 Karte. Ist dies die dritte Karte, die du in deinem Zug aus der Hand spielst, zählt sie als zusätzliche Aktion."
+},
+"Ancestral Damage Spell": {
+"name": "Schadenszauber der Ahnen",
+"effect": "Füge einem Ziel 50 Schaden zu. Wählst du einen Helden, den du kontrollierst, ziehe 1 Karte. Ist dies die zweite Karte, die du in deinem Zug aus der Hand spielst, zählt sie als zusätzliche Aktion."
+},
+"Ancestral Healing Spell": {
+"name": "Heilzauber der Ahnen",
+"effect": "Wähle ein Ziel und heile es um 50 LP. Wählst du einen gegnerischen Helden, ziehe 1 Karte. Ist dies die erste Karte, die du in deinem Zug aus der Hand spielst, zählt sie als zusätzliche Aktion."
+},
+"Ancestral Maleficium": {
+"name": "Fluchwerk der Ahnen",
+"effect": "Dieser Zauber kann nur von einem Helden benutzt werden, der Verfallszauber der Stufe 3 und Zerstörungszauber der Stufe 3 wirken kann. Füge einem Ziel Schaden in Höhe des 30-fachen der Anzahl aller Fähigkeiten zu, die an unbesiegten Helden angelegt sind, die du kontrollierst (höchstens 450). Besiegt dieser Zauber ein Ziel, darfst du sofort eine Kopie von \"Fluchwerk der Ahnen\" aus deinem Deck auf deine Hand nehmen. Andernfalls darfst du sofort ein zweites Ziel wählen und ihm Schaden in Höhe der Hälfte des Schadens zufügen, den das erste Ziel erlitten hat (aufgerundet)."
+},
 "_archetypes": {
+"Ancestral": "Ahnen",
 "Tiered Spells": "Stufenzauber",
 "Talismans of Fate": "Talismane des Schicksals",
 "Mut-Ants": "Mutameisen",
@@ -6046,6 +6083,15 @@
 "War Counselors": "Kriegsberater"
 },
 "_gender": {
+"Asar, the Ancestral Mentor": "m",
+"Balta, the Ancestral Student": "m",
+"Balta, the Ancestral Master": "m",
+"Ancestral Scroll": "f",
+"Ancestral Ruins": "p",
+"Ancestral Murder Spell": "m",
+"Ancestral Damage Spell": "m",
+"Ancestral Healing Spell": "m",
+"Ancestral Maleficium": "n",
 "Tier 1 - Spark": "m",
 "Tier 2 - Flare": "n",
 "Tier 3 - Inferno": "n",

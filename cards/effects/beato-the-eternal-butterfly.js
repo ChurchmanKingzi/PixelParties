@@ -128,6 +128,14 @@ module.exports = {
   },
 
   hooks: {
+    /** Der Effekt geht (Initiation Ritual: die angelegte Karte verlässt den Träger; Abstieg von dieser Form): die Level-Freiheit mit ihm. Bleibt die Witch, gilt wieder ihre kleinere. */
+    onIdentityLost: (ctx) => {
+      const hero = ctx.gameState.players[ctx.cardOriginalOwner]?.heroes?.[ctx.cardHeroIdx];
+      if (!hero) return;
+      if (hatEffekt(hero, 'Beato, the Butterfly Witch')) hero.bypassLevelReq = { maxLevel: 1, types: ['Spell', 'Creature'] };
+      else delete hero.bypassLevelReq;
+    },
+
     /**
      * If Eternal Butterfly enters play via a non-ascension method (e.g. game
      * start in testing), still set up her passive.

@@ -43845,6 +43845,11 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
       if (heroData?.cardType !== 'Ascended Hero') return false;
     }
 
+    // „You cannot attach Abilities to this Hero, except …" (Asar, Balta): `abilityNur` je Held kommt vom Server.
+    const nur = playerData.abilityNur?.[heroIdx];
+    if (nur && !nur.includes(abilityName) && !((gameState.customPlacementCards || []).includes(abilityName)
+      && (playerData.abilityZones?.[heroIdx] || []).some(slot => (slot || []).length > 0 && slot.length < 3 && nur.includes(slot[0])))) return false;
+
     // Restricted-attachment abilities (Divinity, etc.) are never
     // playable from hand — only specific cards that name them can
     // attach. The card stays grayed-out in hand exactly like any
@@ -48308,6 +48313,18 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
       window.ppTierFx(d, { zone, hand });
     };
     socket.on('play_tier_fx', onTierFx);
+    const onAncestralFx = (d) => {
+      if (window._playAnimations === false || !window.ppAncestralFx) return;
+      const zone = (o) => {
+        const lbl = ownerLbl(o.owner, myIdx);
+        if (o.zoneSlot >= 0) return document.querySelector(`[data-support-zone][data-support-owner="${lbl}"][data-support-hero="${o.heroIdx}"][data-support-slot="${o.zoneSlot}"]`);
+        return document.querySelector(`[data-hero-zone][data-hero-owner="${lbl}"][data-hero-idx="${o.heroIdx}"]`);
+      };
+      const hand = (sitz) => document.querySelector(ownerLbl(sitz, myIdx) === 'me' ? '.game-hand-me' : '.game-hand-opp');
+      window.ppAncestralFx(d, { zone, hand });
+    };
+    socket.on('play_ancestral_fx', onAncestralFx);
+
 
     // ── GROSSER KARTEN-AUFTRITT (1.8.) ──────────────────────────────
     // Der Server meldet `play_card_showcase`, wenn eine Karte einen
@@ -56768,7 +56785,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
       socket.off('reaction_chain_link_negated', onChainLinkNegated); socket.off('reaction_chain_done', onChainDone);
       socket.off('camera_flash', onCameraFlash); socket.off('toughness_hp_change', onToughnessHp); socket.off('kiai_hp_split', onKiaiHpSplit); socket.off('creature_zone_move', onCreatureZoneMove); socket.off('fighting_atk_change', onFightingAtk); socket.off('zhu_skip_turn_animation', onZhuSkipTurn);
       socket.off('summon_effect', onSummon); socket.off('play_sacrifice_summon', onOpferAuftritt); socket.off('burn_tick', onBurnTick); socket.off('bleed_tick', onBleedTick);
-      socket.off('play_zone_animation', onZoneAnim); socket.off('play_talisman_fx', onTalismanFx); socket.off('play_tier_fx', onTierFx); socket.off('level_change', onLevelChange); socket.off('applause_gain', onApplauseGain);
+      socket.off('play_zone_animation', onZoneAnim); socket.off('play_talisman_fx', onTalismanFx); socket.off('play_tier_fx', onTierFx); socket.off('play_ancestral_fx', onAncestralFx); socket.off('level_change', onLevelChange); socket.off('applause_gain', onApplauseGain);
       socket.off('play_card_showcase', onCardShowcase);
       socket.off('deepsea_spores_activated', onDeepseaSporesActivated);
       socket.off('rain_of_spores_activated', onRainOfSporesActivated);
@@ -62869,8 +62886,10 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
                 text: `${anzeigeName(opp)} cannot activate any Ability effects either — the lock hits both players!`,
                 color: '#c68206' });
             }
-            if (me.searchLocked && !me.handLocked) debuffs.push({ key: 'search-me', icon: '🔒', text: `You cannot search or add cards to your hand this turn${me.searchLockedIncludesDiscard ? ', not even from your discard pile' : ' (your discard pile still works)'} — but you can still draw!`, color: '#e92f38' });
-            if (opp.searchLocked && !opp.handLocked) debuffs.push({ key: 'search-opp', icon: '🔒', text: `${anzeigeName(opp)} cannot search or add cards to their hand this turn${opp.searchLockedIncludesDiscard ? ', not even from their discard pile' : ''} (they can still draw)!`, color: '#c68206' });
+            if (me.searchLocked && !me.handLocked && me.searchLockNurAncestral) debuffs.push({ key: 'search-me', icon: '🔒', text: 'You cannot add cards from your deck to your hand, except by drawing them or with "Ancestral" cards.', color: '#e92f38' });
+            else if (me.searchLocked && !me.handLocked) debuffs.push({ key: 'search-me', icon: '🔒', text: `You cannot search or add cards to your hand this turn${me.searchLockedIncludesDiscard ? ', not even from your discard pile' : ' (your discard pile still works)'} — but you can still draw!`, color: '#e92f38' });
+            if (opp.searchLocked && !opp.handLocked && opp.searchLockNurAncestral) debuffs.push({ key: 'search-opp', icon: '🔒', text: `${anzeigeName(opp)} cannot add cards from their deck to their hand, except by drawing them or with "Ancestral" cards.`, color: '#c68206' });
+            else if (opp.searchLocked && !opp.handLocked) debuffs.push({ key: 'search-opp', icon: '🔒', text: `${anzeigeName(opp)} cannot search or add cards to their hand this turn${opp.searchLockedIncludesDiscard ? ', not even from their discard pile' : ''} (they can still draw)!`, color: '#c68206' });
             // v828: Hand-Spielsperre (Knight of Kings [W]) — zwei Modi.
             if (me.handPlayLock === 'all') debuffs.push({ key: 'handplay-me', icon: '♞', text: 'You cannot play any more cards from your hand this turn!', color: '#e92f38' });
             if (me.handPlayLock === 'of-kings') debuffs.push({ key: 'handplay-me', icon: '♞', text: 'You cannot play any more cards from your hand this turn — except "of Kings" cards (Board of Kings)!', color: '#ff9b3a' });
