@@ -132,19 +132,20 @@ function* verstaerkung(s, b, gaeste, szene) {
   yield { dialog: szene }; s.kampfbeginn(); for (const o of s.bosse) o.wecke();
 }
 
-/** vorwahl: Start aus der Stufenwahl (mit Vorspann). */
-export function* ablauf(s, ab = 0, vorwahl = false) {
+/** vorwahl: Start aus der Stufenwahl (mit Vorspann). nochmal: Stufe neu versucht, dann ohne ihre Eröffnungsszene. */
+export function* ablauf(s, ab = 0, vorwahl = false, nochmal = false) {
   s.wechsle(STUFEN[ab].farbe, true); if (ab === 0 && vorwahl) yield { vorspann: true };
   for (let n = ab; n < STUFEN.length; n++) {
     const st = STUFEN[n];
-    s.wechsle(st.farbe); s.zugabe = s.werte.zugabe; yield { stand: n }; yield musik(s, st.musik);
+    s.wechsle(st.farbe); s.zugabe = s.werte.zugabe; s.haltein(); yield { stand: n }; yield musik(s, st.musik);
     yield { titel: 'Stage ' + (n + 1), unter: st.name }; yield 1.4;
-    if (st.boss === 'megu') {                  // die Gastgeberin eröffnet ihre Show selbst und singt dann aus dem Off
+    const szene = !(nochmal && n === ab);
+    if (st.boss === 'megu' && szene) {                  // die Gastgeberin eröffnet ihre Show selbst und singt dann aus dem Off
       const m = s.boss('megu', { tanzt: true });
       yield { ruhe: 1.6, je: (t) => { m.y = -60 + 178 * (1 - (1 - Math.min(1, t / 1.4)) ** 3); } };
       yield { dialog: 'vor_megu' }; yield* abgang(s, m, 0, -110, 1.2);
     }
-    if (st.boss === 'monami') yield* empfang(s); else if (st.boss === 'mini') yield* ueberfall(s);
+    if (szene) { if (st.boss === 'monami') yield* empfang(s); else if (st.boss === 'mini') yield* ueberfall(s); }
     s.starteWellen(st.wellen); s.haerte = st.haerte;
     yield { bis: () => s.wellenFertig && !s.spots.length && !s.laeufer.length && !s.bosse.length && (s.gegner.length === 0 || s.wellen.uhr > st.dauer + 9) };
     s.wellen = null; s.haerte = 0;               // Bosse und ihre Helfer bleiben immer gleich stark
