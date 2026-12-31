@@ -38,8 +38,7 @@ const HOPT_KEY = 'burned-contract';
  *  the hood, so Artifact-Creature hybrids (Powder Keg etc.) qualify. */
 function _allCreatureTargets(engine) {
   return [
-    ...engine.getCreatureTargets(0),
-    ...engine.getCreatureTargets(1),
+    ...engine.gs.players.flatMap((_, seite) => engine.getCreatureTargets(seite)),   // „any Creature on the board": alle Sitze (Skill Test)
     ...zielEintraegeAlle(engine, null, CARD_NAME),
   ];
 }

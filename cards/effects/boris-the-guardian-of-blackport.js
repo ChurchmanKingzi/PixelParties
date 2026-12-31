@@ -50,7 +50,6 @@
 
 const CARD_NAME = 'Boris, the Guardian of Blackport';
 const { hatEffekt } = require('./_gained-effects-shared');   // eigener Name ODER gewonnener Effekt (Night, Pseudonia …)
-const { frostStumm } = require('./_hooks');   // Frost unter Chilly Dog negiert nicht
 const HOPT = 'boris-discard';
 
 /** Hat `pi` den Einmal-pro-Zug-Verzicht in diesem Zug schon benutzt? */
@@ -81,10 +80,8 @@ function borisActive(engine, pi) {
 function wirksamerBoris(engine, pi) {
   const liste = engine?.heroesControlledBy ? engine.heroesControlledBy(pi) : null;
   if (!liste) return null;
-  const f = liste.find(({ hero: h }) =>
-    h && hatEffekt(h, CARD_NAME) && h.hp > 0
-    && !frostStumm(engine, h) && !h.statuses?.stunned
-    && !h.statuses?.webbed && !h.statuses?.negated);
+  const f = liste.find(({ hero: h, physOwner, heroIdx }) =>
+    h && hatEffekt(h, CARD_NAME) && h.hp > 0 && !engine._isHeroEffectSilenced(physOwner, heroIdx));   // auch Mummy Token und Piggyfied Hero
   return f ? { physOwner: f.physOwner, heroIdx: f.heroIdx } : null;
 }
 

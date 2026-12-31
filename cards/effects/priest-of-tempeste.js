@@ -110,8 +110,8 @@ module.exports = {
       if (treffer.length > 1) {
         // Mehrere eigene Ziele im selben Schlag: der Spieler waehlt EINES.
         const ziele = treffer.map(t => ({
-          id: `creature-${t.inst.owner}-${t.inst.heroIdx}-${t.inst.zoneSlot}`, type: 'creature',
-          owner: t.inst.owner, heroIdx: t.inst.heroIdx, slotIdx: t.inst.zoneSlot,
+          id: `equip-${engine.physicalSide(t.inst)}-${t.inst.heroIdx}-${t.inst.zoneSlot}`, type: 'equip',   // die Kennung, die der Client am Brett kennt
+          owner: engine.physicalSide(t.inst), heroIdx: t.inst.heroIdx, slotIdx: t.inst.zoneSlot,
           cardName: t.inst.name, cardInstance: t.inst,
         }));
         const wahl = await engine.promptEffectTarget(pi, ziele, {

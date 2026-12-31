@@ -73,7 +73,11 @@ module.exports = {
     let firedAtLeastOnce = false;
 
     while (true) {
+      // „If this damage defeats that Creature, you MAY immediately use this effect again."
+      const muss = firedAtLeastOnce && !ctx._infighting ? await engine.gerrymanderMay(pi, CARD_NAME, `Immediately use this effect again (${DAMAGE} damage to a Creature)?`) : null;
+      if (muss === false) break;
       const target = await ctx.promptDamageTarget({
+        _mayGeprueft: true,
         side: 'enemy',
         types: ['creature'],
         damageType: 'creature',
@@ -82,7 +86,7 @@ module.exports = {
         description: `Deal ${DAMAGE} damage to an opposing Creature. Killing it lets you fire again.`,
         confirmLabel: `🪦 Reap! (${DAMAGE})`,
         confirmClass: 'btn-danger',
-        cancellable: true,
+        cancellable: !muss,
       });
       if (!target) break;
       const inst = target.cardInstance || engine.cardInstances.find(c =>

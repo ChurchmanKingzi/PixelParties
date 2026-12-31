@@ -75,7 +75,6 @@ module.exports = {
       const pi = ctx.cardOwner;
       const heroIdx = ctx.cardHeroIdx;
       const ps = gs.players[pi];
-      const oppIdx = engine.opponentOf(pi);
       const hero = ctx.attachedHero || ps?.heroes?.[heroIdx];   // v1364: geliehener Held (Love Shot, Charme) — physische Seite
       if (!hero?.name || hero.hp <= 0) return;
 
@@ -153,6 +152,7 @@ module.exports = {
 
       // Force opponent to discard (1 normally, 2 if 2nd Attack)
       const discardCount = is2nd ? 2 : 1;
+      const oppIdx = engine.opponentOf(pi);   // erst nach der Zielwahl: im Skill Test ist „your opponent" der Besitzer des Ziels
       const oppPs = gs.players[oppIdx];
       if (oppPs && (oppPs.hand || []).length > 0 && einmalJeAttack(ctx, 'abwurf')) {
         await engine.actionPromptForceDiscard(oppIdx, discardCount, {

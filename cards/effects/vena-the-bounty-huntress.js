@@ -107,6 +107,7 @@ function supportKarten(engine, bounty) {
  * entfaellt die Abfrage — eine Wahl ohne Alternative ist keine.
  */
 async function bountyWaehlen(engine, pi, beschreibung) {
+  if (engine.gs.skillTest && engine._stChooseOpponent) await engine._stChooseOpponent(pi, CARD_NAME, 'Choose the player whose Hero you want to hunt.');   // Skill Test: gegen wen?
   const ziele = zieleSammeln(engine, pi);
   if (ziele.length === 0) return false;
 

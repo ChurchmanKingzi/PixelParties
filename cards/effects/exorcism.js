@@ -278,11 +278,13 @@ module.exports = {
           const frageKopf = {
             targetName: ziel.cardName,
             title: `${CARD_NAME} — ${ziel.cardName}`,
+            _mayGeprueft: true,
             cancellable: true,
             cpuDispatch: CARD_NAME,        // der Titel trägt den Zielnamen — die CPU-Weiche findet die Karte darüber
             _exorcismPi: pi,               // der gefragte Spieler (die Weiche gibt ihn nicht mit)
           };
-          const r = einzeln
+          const muss = await engine.gerrymanderMay(pi, CARD_NAME, `Also remove negative status effects from ${ziel.cardName}?`);   // „you MAY also remove …"
+          const r = muss === false ? { optionId: 'keep', selectedStatuses: [] } : (muss && einzeln) ? { optionId: 'remove' } : einzeln
             ? await engine.promptGeneric(pi, {
               ...frageKopf,
               type: 'optionPicker',
@@ -296,6 +298,7 @@ module.exports = {
               ...frageKopf,
               type: 'statusSelect',
               statuses: eintraege,
+              ...(muss ? { cancellable: false } : {}),
               description: `Choose any number of negative status effects to remove from ${ziel.cardName} (or none).`,
               confirmLabel: '✨ Cleanse!',
             });

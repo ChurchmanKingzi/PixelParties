@@ -150,13 +150,15 @@ module.exports = {
         return;
       }
 
-      const wahl = await engine.promptGeneric(pi, {
+      const muss = await engine.gerrymanderMay(pi, CARD_NAME, 'Choose an Area from your deck and openly add it to your hand?');   // „You may then …"
+      const wahl = muss === false ? null : await engine.promptGeneric(pi, {
+        _mayGeprueft: true,
         type: 'cardGallery',
         searchToHand: true,   // v1118: Suche AUF DIE HAND
         title: CARD_NAME,
         description: 'Choose an Area from your deck.',
         cards: areas,
-        cancellable: true, cancelLabel: 'No Area',   // „may": auch nach einem abgelehnten Reaktionsfenster ablehnbar
+        cancellable: !muss, cancelLabel: 'No Area',   // „may": auch nach einem abgelehnten Reaktionsfenster ablehnbar
       });
       let name = wahl?.cardName;
       // Abbruch ist erlaubt („you MAY"), der Guss bleibt gueltig: das
@@ -193,9 +195,9 @@ module.exports = {
         message: `Immediately use ${name} as an additional Action?`,
         confirmLabel: '🔥 Use it!',
         cancelLabel: 'Keep it in hand',
-        cancellable: true,
+        cancellable: true, gerrymanderEligible: true,   // „you may immediately use it"
       });
-      if (!ja) {
+      if (!engine._confirmSaidYes(ja)) {
         engine.log('cleansing_of_the_land', { player: ps.username, card: name, used: false });
         engine.sync();
         return;

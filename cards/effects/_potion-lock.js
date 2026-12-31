@@ -23,7 +23,10 @@ function checkPotionLock(ps, gs, pi) {
   const spieler = (gs && gs.players) || [ps];
   for (let seite = 0; seite < spieler.length; seite++) {
     for (const hero of (spieler[seite]?.heroes || [])) {
-      if (gs?._engineRef?._isHeroPiggyfied?.(seite, (spieler[seite].heroes || []).indexOf(hero))) continue;   // Piggyfied Hero: Heldeneffekt negiert (ohne Status)
+      {   // Piggyfied Hero negiert den Heldeneffekt, Mummy Token ersetzt ihn (beides ohne Status)
+        const hi = (spieler[seite].heroes || []).indexOf(hero), eng = gs?._engineRef;
+        if (eng?._isHeroPiggyfied?.(seite, hi) || eng?._isHeroMummified?.(seite, hi)) continue;
+      }
       // ★ W7a (H03-heroes-16, Al): die Sperre ist ein laufender Heldenpassiv — ruht bei Negation, Frost, Betäubung (wie `_isHeroEffectSilenced`).
       // ★ Welle 13 (Al, Q124): „(even if this Hero gets defeated before then)" — ein in DIESEM Zug gefallener Held (Stempel `_potionLockDiedTurn`
       // aus dem Heldentod, nur wenn sein Effekt beim Fall wirkte) sperrt trotzdem; ein lebender prüft wie bisher.

@@ -35,6 +35,7 @@ const FOLGE_MS = 240;    // Hit 2, 3 …: 100 ms Versatz (der Rückprall der Kar
 const HEIM_MS = 440;     // nach dem letzten Hit: die Helden gehen heim (380 ms) + Puffer
 const BILD_MS = 960;     // Lebensdauer der Pixelart-Animation je Hit (Aufprall + Nachglühen); NICHT die Wartezeit der Engine — `playAnimation` räumt sie danach ab
 
+const { loadCardEffect } = require('./_loader');
 const { clearArmedArrows } = require('./_arrows-shared');
 
 const held = (engine, x) => engine.gs.players[x.side]?.heroes?.[x.heroIdx] || null;
@@ -172,6 +173,11 @@ async function duell(engine, cfg) {
       if (cfg.meldeAttacken && !gs.result) {
         if (aSchlug) await meldeSchlag(a, b);
         if (bSchlug && !gs.result) await meldeSchlag(b, a);
+      }
+
+      // Elixir of Immortality belebt „instead": eingelöst, bevor feststeht, wer gefallen ist (wie Cheat Chair, Guardian Angel & Co., die schon im Treffer greifen).
+      if (!gs.result && (!lebt(held(engine, a)) || !lebt(held(engine, b)))) {
+        for (const inst of engine.cardInstances.filter(c => c.zone === 'permanent')) await loadCardEffect(inst.name)?.vorgemerkteEinloesen?.(engine, inst);
       }
 
       const A2 = held(engine, a), B2 = held(engine, b);

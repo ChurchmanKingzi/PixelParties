@@ -273,18 +273,20 @@ module.exports = {
       const mx = maxHp(nutzer, ziel);
       // Engine-Tor (1.12.2026): an einem übernommenen Nutzer, den die Kontrolle gegen die Karten seines Kontrolleurs schützt (Golden Apple & Co.), ist der HP-Verlust nicht zahlbar.
       if (mx > 0 && nutzer.hero.hp > 1 && ziel.hero.hp > 0 && !engine.heldHpKostenGesperrt(nutzer.hero, pi, ctx.card)) {
+        const muss = await engine.gerrymanderMay(pi, CARD_NAME, `Decrease ${nutzer.hero.name}'s HP to heal ${ziel.hero.name} by the same amount?`);   // „Then, you may …"
+        const min = muss ? 1 : 0;
         const optionen = [];
-        for (let n = 0; n <= Math.min(mx, 60); n++) optionen.push({ id: String(n), label: n === 0 ? 'Transfer nothing' : `${n} HP` });
-        const wahl = await engine.promptGeneric(pi, {
+        for (let n = min; n <= Math.min(mx, 60); n++) optionen.push({ id: String(n), label: n === 0 ? 'Transfer nothing' : `${n} HP` });
+        const wahl = muss === false ? null : await engine.promptGeneric(pi, {
           type: 'optionPicker',
-          title: CARD_NAME,
+          title: CARD_NAME, _mayGeprueft: true,
           _icPhase: 'hp',
           description: `Decrease ${nutzer.hero.name}'s HP by any amount to heal ${ziel.hero.name} by the same amount? (max ${mx}; ${nutzer.hero.name} keeps at least 1 HP)`,
-          renderAs: 'slider', sliderMin: 0, sliderMax: mx, sliderDefault: 0, sliderUnit: 'HP',
-          confirmLabel: '🕊️ Transfer!', cancelLabel: 'Skip', cancellable: true,
+          renderAs: 'slider', sliderMin: min, sliderMax: mx, sliderDefault: min, sliderUnit: 'HP',
+          confirmLabel: '🕊️ Transfer!', cancelLabel: 'Skip', cancellable: !muss,
           options: optionen,
         });
-        const betrag = Math.max(0, Math.min(mx, parseInt(wahl?.optionId, 10) || 0));
+        const betrag = Math.max(muss === false ? 0 : min, Math.min(mx, parseInt(wahl?.optionId, 10) || 0));
         // Zwischen Frage und Antwort kann sich etwas geändert haben.
         const amt = Math.min(betrag, maxHp(nutzer, ziel));
         if (amt > 0) {

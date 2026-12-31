@@ -99,6 +99,8 @@ module.exports = {
   oncePerGameKey: 'elixirOfImmortality',
   // W64b: kein `deferBroadcast` mehr — der Auftritt kommt zentral (`commitAppearance()` im resolve).
   activeIn: ['permanent'],
+  /** Vorgemerkte Tote JETZT einlösen (Duel, Clash of Champions: nach jeder Runde — „instead" gilt, bevor jemand als gefallen zählt). */
+  vorgemerkteEinloesen: (engine, inst) => loeseAusstehende({ card: inst, _engine: engine, cardOwner: inst.owner }),
   /** Vorgemerkte Tote dieses Schlags verwerfen (Quetzahuitl ist gekommen): das Elixir löst nicht aus und bleibt liegen. */
   vormerkungLeeren(perm) { delete perm._pendingHeroes; delete perm._pendingCreatures; },
   // Engine-level opt-in honoured by `checkAllHeroesDead()`. While this

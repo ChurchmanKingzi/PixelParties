@@ -149,6 +149,7 @@ function installTargetWatch(engine) {
       const ids = Array.isArray(picked) ? picked : (picked && picked.selectedIds) || [];
       const first = ids.length ? (validTargets || []).find(t => t && ids.includes(t.id)) : null;
       const owner = first && Number.isInteger(first.owner) ? first.owner : null;
+      if (owner != null) require('./gegner-wahl').merkeZiel(this, playerIdx, owner);   // „your opponent" dieser Karte ist der Besitzer des Ziels
       const wait = owner != null ? announceWatch(this, playerIdx, owner) : null;
       if (wait) await wait;
     } catch { /* reine Anzeigehilfe */ }

@@ -114,12 +114,15 @@ module.exports = {
 
     if (healTargets.length === 0) return;
 
+    const muss = await engine.gerrymanderMay(oi, 'Holy Cheese', 'Choose a target you control and heal it for 100 HP?');   // „Your opponent may …"
+    if (muss === false) { engine.log('holy_cheese_skip', { player: engine.gs.players[oi]?.username }); return; }
     const picked = await engine.promptEffectTarget(oi, healTargets, {
+      _mayGeprueft: true,
       title: 'Holy Cheese',
-      description: 'Choose a target you control to heal for 100 HP — or cancel to skip.',
+      description: `Choose a target you control to heal for 100 HP${muss ? '' : ' — or cancel to skip'}.`,
       confirmLabel: '💚 Heal (100)',
       confirmClass: 'btn-success',
-      cancellable: true,
+      cancellable: !muss,
       isHealing: true,
       greenSelect: true,
       exclusiveTypes: true,

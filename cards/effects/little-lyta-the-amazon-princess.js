@@ -65,6 +65,7 @@ module.exports = {
       const pi = ctx.cardOwner;
       const a = aktiv(engine, ctx, pi);
       if (!a) return;
+      if (gs.skillTest && engine._stChooseOpponent) await engine._stChooseOpponent(pi, CARD_NAME, 'Choose the player one of whose Heroes you want.');   // Skill Test: gegen wen?
       const oi = engine.opponentOf(pi);
       const liste = engine.getControlledHeroTargets(oi).filter(t => (gs.players[t.owner]?.heroes?.[t.heroIdx]?.hp || 0) > 0);
       if (liste.length === 0) return;

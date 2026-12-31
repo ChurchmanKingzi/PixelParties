@@ -86,6 +86,12 @@ function beschwoerungZahlbar(engine, seite, heroIdx, abzug) {
   return !t?.v.beschwoerung || t.v.zahlbar(engine, engine.kontrolleurVonHeld(seite, heroIdx), abzug);
 }
 
+/** So viele Handkarten hat `pi` für laufende Karten schon ausgesucht, aber noch nicht übergeben (Vertrag `name`): sie sind keine Reserve mehr. */
+function versprochen(engine, pi, name) {
+  return (engine._gewirktBelege || []).filter(b => !b.aktion && b.pi === pi && b.name === name && b.zustand === 'gewaehlt' && imLauf(engine, b) && Array.isArray(b.wahl))
+    .reduce((n, b) => n + b.wahl.length, 0);
+}
+
 /** Ab jetzt löst die Karte auf: der nächste Schritt löst die Zahlung aus. */
 function bereit(b) { if (b) b.bereit = true; }
 
@@ -235,4 +241,4 @@ async function aktionZurueck(engine, seite, heroIdx) {
 /** Ende des Wirkwegs (immer, auch nach Fehler oder Abbruch): nichts bleibt stehen. */
 function ende(engine, b) { if (b) streichen(engine, b); }
 
-module.exports = { beschwoerungZahlbar, zahlen, beginnen, bereit, sofort, jetzt, vorFrage, ereignis, nachOnPlay, einloesen, ende, laufende, aktionsBeleg, aktionBeginnen, aktionVorab, aktionFertig, aktionZurueck };
+module.exports = { versprochen, beschwoerungZahlbar, zahlen, beginnen, bereit, sofort, jetzt, vorFrage, ereignis, nachOnPlay, einloesen, ende, laufende, aktionsBeleg, aktionBeginnen, aktionVorab, aktionFertig, aktionZurueck };

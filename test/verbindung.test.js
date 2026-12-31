@@ -20,5 +20,8 @@ gleich('Neuladen zwischen zwei Spielen: Sitze, Side-Deck-Phase und Startspieler-
 gleich('wer nach der Frist nicht zurück ist, verliert den Satz; der andere behält sein Ergebnis, danach verschwindet der Raum', 'weg', [[1, 'disconnect_timeout', 'finished', false, false], true, [1, 'disconnect_timeout', 'finished', false, false], true]);
 gleich('der Gastgeber als Zuschauer geht: die Partie läuft weiter [Raum, room_closed, Zuschauer, neuer Gastgeber, Ergebnis]', 'zuschauer', [true, false, 0, true, false]);
 gleich('Tab auf dem Ergebnis eines CPU-Duells zu: der Raum wird nach der Frist abgebaut, bei Rückkehr bleibt er', 'solo', [true, true, false, true, true, true]);
-gleich('Skill Test: wer mit offener Zielwahl geht oder nach dem Ausscheiden LEAVE klickt, hält niemanden auf [Zielwahl offen, weiter, Nächster greift an, ausgeschieden]', 'skilltest',
-  { surrender_game: [true, true, true, 1], leave_game: [true, true, true, 1], weg: [true, true, true, 0], ausgeschieden: [[1], [1], true] });
+gleich('Skill Test: wer mit offener Zielwahl geht oder nach dem Ausscheiden LEAVE klickt, hält niemanden auf [Zielwahl offen, weiter, Nächster greift an, ausgeschieden]; „your opponent" ist der gewählte Gegner', 'skilltest',
+  { surrender_game: [true, true, true, 1], leave_game: [true, true, true, 1], weg: [true, true, true, 0], gegnerwahl: ['playerPicker', 0, 0, 3], ausgeschieden: [[1], [1], true] });
+gleich('„Start" doppelt oder mitten im Spiel, Zuschauen und Raum verlassen mitten im Spiel [Hände, gleiche Engine, Sitze, Sieger, Grund, room_closed]', 'riegel', [[5, 5], true, 2, 1, 'surrender', false]);
+gleich('Doppelklick auf „Confirm" beantwortet die nächste Zielwahl nicht [mit Nummer, ohne Nummer]', 'doppelklick', ['offen', 'beantwortet']);
+gleich('Single Hero: ein gebannter äußerer Hero kommt nicht ins Side Deck [gebannt, erlaubt]', 'singlehero', [false, true]);

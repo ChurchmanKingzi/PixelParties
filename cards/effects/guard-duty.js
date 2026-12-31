@@ -95,7 +95,8 @@ module.exports = {
       // Step 2: prompt opponent (yes/no). Fizzle silently if opp's
       // discard is empty — no choice to offer.
       if (ops?.discardPile?.length > 0 && await ablageMischenErlaubt(engine, oi)) {
-        const choice = await engine.promptGeneric(oi, {
+        const muss = await engine.gerrymanderMay(oi, CARD_NAME, 'Shuffle your entire discard pile back into your deck?');   // „Your opponent may then …"
+        const choice = muss !== null ? { optionId: muss ? 'yes' : 'no' } : await engine.promptGeneric(oi, {
           type: 'optionPicker',
           title: CARD_NAME,
           description: `${ps.username} played Guard Duty — you may shuffle your entire discard pile back into your deck. Accept?`,

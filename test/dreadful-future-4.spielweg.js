@@ -177,10 +177,8 @@ const SZENEN = {
       let k = 0;
       const t = brett({ phase: 3, abilA: { 0: ['Fighting'] }, handA: ['Quick Attack'], handB: [TROOP], supB: [['Cybug ANTS', 'Bird'], ['Bird']],
         regeln: [['zonePick', /Troop/, (cfg) => { const h = [2, 1][k++]; const z = cfg.zones.find(q => q.heroIdx === h) || cfg.zones[0]; return { owner: z.owner, heroIdx: z.heroIdx, slotIdx: 0 }; }],
-          ['ziel', /Troop/, null], ['ziel', /./, ['equip-1-0-0']]] });
+          ['cardGalleryMulti', /Troop/, (cfg) => ({ selectedCards: cfg.cards.slice(0, cfg.selectCount).map(c => c.name) })], ['ziel', /./, ['equip-1-0-0']]] });
       t.pb.mainDeck = ['Cybug BEE', 'Cybug LOCUST', 'Bird'];
-      t.regeln[1][2] = () => t.troopIds; t.troopIds = null;
-      const kern = t.e._promptEffectTargetKern; t.e._promptEffectTargetKern = async (pi, valid, cfg) => { if (/Troop/.test(cfg?.title || '')) return valid.slice(0, 2).map(v => v.id); return kern(pi, valid, cfg); };
       if (o.eine) for (const h of [0, 1]) t.surprise('Booby Trap', h);
       await spell(t, 'Quick Attack');
       const fragen = t.alle.filter(c => c.type === 'zonePick');

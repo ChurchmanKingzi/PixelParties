@@ -126,13 +126,15 @@ module.exports = {
     if (targets.length === 0 && borisGeschuetzt > 0) await engine.borisGreiftEin(pi, { art: 'hand', quelle: CARD_NAME });
 
     if (targets.length > 0) {
-      const picked = await engine.promptEffectTarget(pi, targets, {
+      const muss = await engine.gerrymanderMay(pi, CARD_NAME, 'Choose any Creature on the board and add it to your hand?');   // „Then, you may …"
+      const picked = muss === false ? null : await engine.promptEffectTarget(pi, targets, {
+        _mayGeprueft: true,
         maxTotal: 1,   // Einfachauswahl: ein Klick TAUSCHT das Ziel
         title: CARD_NAME,
         description: 'You may add 1 Creature on the board to your hand.',
         confirmLabel: '🪙 Take Creature!',
         confirmClass: 'btn-info',
-        cancellable: true,
+        cancellable: !muss,
         exclusiveTypes: true,
         maxPerType: { equip: 1 },
       });

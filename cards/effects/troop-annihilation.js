@@ -203,49 +203,42 @@ module.exports = {
     }
     if (kandidaten.length === 0) return;
 
-    // „up to" — der Spieler darf weniger nehmen. Abbrechbar, und die
-    // Auswahl läuft über den normalen Ziel-Picker, damit sie im
-    // Puzzle-Modus und für die CPU gleich funktioniert.
-    const ziele = kandidaten.map((name, i) => ({
-      id: `troopannihilation-${i}`,
-      type: 'card', cardName: name, owner: pi,
-    }));
-    const gewaehlt = await engine.promptEffectTarget(pi, ziele, {
+    // „up to" — der Spieler darf weniger nehmen. Karten aus dem Deck liegen nicht auf dem Brett: Galerie, keine Brett-Zielwahl.
+    const gewaehlt = await engine.promptGeneric(pi, {
+      type: 'cardGalleryMulti',
       title: CARD_NAME,
       source: CARD_NAME,
+      cards: kandidaten.map(name => ({ name, source: 'deck' })),
       description: `Choose up to ${maximal} Surprise Creature${maximal === 1 ? '' : 's'} `
         + 'with different names to set face-down from your deck.',
       confirmLabel: '🂠 Set!',
       confirmClass: 'btn-info',
-      minRequired: 0,
-      maxTotal: maximal,
-      alwaysConfirmable: true,
+      selectCount: maximal, minSelect: 0, distinctNames: true,
       cancellable: true,
     });
-    const ids = Array.isArray(gewaehlt) ? gewaehlt.slice(0, maximal) : [];
-    if (ids.length === 0) { engine.sync(); return; }
+    const namen = (gewaehlt && !gewaehlt.cancelled && Array.isArray(gewaehlt.selectedCards) ? gewaehlt.selectedCards : [])
+      .filter(n => kandidaten.includes(n)).slice(0, maximal);
+    if (namen.length === 0) { engine.sync(); return; }
 
     let gesetzt = 0;
     const benutzteNamen = new Set();
-    for (const id of ids) {
-      const eintrag = ziele.find(z => z.id === id);
-      if (!eintrag) continue;
-      if (benutzteNamen.has(baseCardName(eintrag.cardName))) continue;   // Namensregel (Basisname)
+    for (const cardName of namen) {
+      if (benutzteNamen.has(baseCardName(cardName))) continue;   // Namensregel (Basisname)
       // Zonen neu bestimmen: jede Setzung belegt eine.
-      const platz = await engine.promptSurpriseZone(pi, eintrag.cardName, engine.freieSurpriseZonen(pi), {
+      const platz = await engine.promptSurpriseZone(pi, cardName, engine.freieSurpriseZonen(pi), {
         title: CARD_NAME,
-        description: `Choose the Surprise Zone where ${eintrag.cardName} is placed face-down.`,
+        description: `Choose the Surprise Zone where ${cardName} is placed face-down.`,
       });
       if (!platz) break;
       const inst = await engine.actionSetSurpriseFromDeck(
-        pi, eintrag.cardName, platz.heroIdx, { sourceName: CARD_NAME, seite: platz.seite },
+        pi, cardName, platz.heroIdx, { sourceName: CARD_NAME, seite: platz.seite },
       );
       if (!inst) continue;
-      benutzteNamen.add(eintrag.cardName);
+      benutzteNamen.add(baseCardName(cardName));
       gesetzt++;
       // Als Vorgabe 19.8.: nacheinander mit kurzem Delay aufs Feld,
       // wie beim Ziehen. Nach dem LETZTEN nicht mehr warten.
-      if (gesetzt < ids.length) await engine._delay(SETZ_TAKT_MS);
+      if (gesetzt < namen.length) await engine._delay(SETZ_TAKT_MS);
     }
 
     // Aus dem Deck gesucht → einmal mischen, nachdem alles gesetzt ist.
@@ -267,11 +260,7 @@ module.exports = {
       const z = payload.zones.find(x => cd && engine.heroMeetsLevelReq(x.owner, x.heroIdx, cd)) || payload.zones[0];
       return { owner: z.owner, heroIdx: z.heroIdx, slotIdx: z.slotIdx };
     }
-    if (kind !== 'effectTarget') return undefined;
-    const cfg = payload?.config;
-    if (!cfg || (cfg.source || cfg.title) !== CARD_NAME) return undefined;
-    const ziele = payload.validTargets || [];
-    const max = Number(cfg.maxTotal) || 1;
-    return ziele.slice(0, max).map(z => z.id);
+    if (kind !== 'generic' || payload?.type !== 'cardGalleryMulti' || payload.title !== CARD_NAME) return undefined;
+    return { selectedCards: (payload.cards || []).slice(0, Number(payload.selectCount) || 1).map(c => c.name) };
   },
 };

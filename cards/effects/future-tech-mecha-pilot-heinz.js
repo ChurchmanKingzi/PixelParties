@@ -131,6 +131,12 @@ function bonusKandidaten(engine, pi) {
   return out;
 }
 
+/** Mummy Token ersetzt seinen Effekt, Piggyfied Hero negiert ihn — beides ohne Status. */
+function effektErsetzt(engine, hero) {
+  const seite = engine._findHeroOwner(hero), hi = seite >= 0 ? engine.gs.players[seite].heroes.indexOf(hero) : -1;
+  return hi >= 0 && (engine._isHeroMummified(seite, hi) || engine._isHeroPiggyfied(seite, hi));
+}
+
 module.exports = {
   activeIn: ['hero'],
   bypassStatusFilterHooks: ['onCardLeaveZone', 'onEquipLost'],   // abgelegte Artifacts nehmen ihren Zuschlag auch dann mit
@@ -244,7 +250,7 @@ module.exports = {
    */
   async zweiterEquipLauf(p) {
     const { engine, pi, hero, heroIdx, brett, inst, script } = p;
-    if (!engine || !hatEffekt(hero, CARD_NAME) || hero.hp <= 0 || hero.statuses?.negated) return false;
+    if (!engine || !hatEffekt(hero, CARD_NAME) || hero.hp <= 0 || hero.statuses?.negated || effektErsetzt(engine, hero)) return false;
     if (!inst || inst.zone !== ZONES.SUPPORT || typeof script?.onEquipEffect !== 'function') return false;
     if (engine.countsAsAbilityInZone(inst.name, inst)) return false;   // Cloak of Edge zählt auf dem Brett NUR als Ability (Spielgestalter 22.12.2026): kein Zuschlag, kein zweiter Lauf
     if (inst.counters?._effectLockedTurn === engine.gs.turn) return false;   // hart gesperrt (Grimoire): auch ein zweites Mal geht nicht
@@ -263,7 +269,7 @@ module.exports = {
   /** Verdoppelt Heinz diese Ausrüstung gerade? (`_zweitlauf-shared.js`: von selbst auslösende Ausrüstungs-Effekte) */
   verdoppeltAusruestung(engine, inst) {
     const hero = engine.gs.players[engine.physicalSide(inst)]?.heroes?.[inst.heroIdx];
-    if (!hatEffekt(hero, CARD_NAME) || hero.hp <= 0 || hero.statuses?.negated) return false;
+    if (!hatEffekt(hero, CARD_NAME) || hero.hp <= 0 || hero.statuses?.negated || effektErsetzt(engine, hero)) return false;
     const cd = engine._getCardDB()[inst.name];
     return !!cd && hasCardType(cd, 'Artifact') && String(cd.subtype || '').toLowerCase() === 'equipment' && !engine.countsAsAbilityInZone(inst.name, inst);
   },
