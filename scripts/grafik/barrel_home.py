@@ -8,7 +8,9 @@ Motiv: das Kartenbild (data/card-art/native/Barrel_Home.png) in doppelter Aufloe
 in seinem Fass auf dem Ruecken, der Kopf haengt heraus: Kinn oben, das wilde weisse Haar unten auf dem Pflaster (ein JUNGE, kein alter Mann; die Karte zeigt genau
 seinen auf den Kopf gestellten Sprite). Dahinter Steinmauer und Saeulenreihe, davor fliederfarbenes Kopfsteinpflaster (Kachel der Karte 16x16, Mauer 8x8). Dazugekommen sind Hund,
 Laterne, Stab, Schale, Amphoren und Olivenbaum. Vorlagen quellen/barrel-home/ von PixelLab, Rezept im Kopf von skulltop_castle.py: Entwurf aus Kartenteilen,
-zweimal /edit-images-v2 (zuerst Neuzeichnung, dann nur Requisiten), Bewegung mit /animate-with-text-v3 auf Ausschnitte (gross genug: hier taugt sie).
+zweimal /edit-images-v2 (zuerst Neuzeichnung, dann nur Requisiten), danach ein
+Vereinfachungsdurchgang (Spielgestalter 31.12.2026: der Detailgrad war zu hoch; MASSSTAB fuer Area-Hintergruende: grosse ruhige Flaechen, etwa drei Toene je Material,
+keine Sprenkel und Maserung, Figuren trotzdem schattiert und gerastert; „Simplify this pixel art strongly to the low level of detail of a Game Boy Advance overworld map …"), Bewegung mit /animate-with-text-v3 auf Ausschnitte (gross genug: hier taugt sie).
 Kopfstehende Figuren richtet PixelLab eigenmaechtig auf: Krates darum im um 180 Grad gedrehten Ausschnitt gezeichnet und animiert, dann zurueckgedreht.
 
 Ebenen (Komponente `BarrelHomeOverlay` in public/app-areas.jsx, Kunsthoehe 100):
@@ -27,14 +29,14 @@ import area_palette
 HIER = os.path.dirname(os.path.abspath(__file__))
 QUELLE = os.path.join(HIER, 'quellen', 'barrel-home')
 ZIEL = os.path.join(HIER, '..', '..', 'public', 'areas', 'barrel-home')
-GRAU = ['#141414', '#222222', '#323232', '#535353', '#686868', '#7f7f7f', '#929292', '#a8a8a8', '#b9b9b9', '#d2d2db', '#e6e6e6', '#ffffff']
-FLIEDER = ['#1a1a2e', '#291f3d', '#282834', '#3e3e51', '#59606e', '#808898', '#7e7d9b', '#9ba3ca', '#b38ed7', '#d6bbf1', '#c5b7a0', '#e2d8cb']
+GRAU = ['#141414', '#222222', '#323232', '#535353', '#686868', '#7f7f7f', '#929292', '#b9b9b9', '#d2d2db', '#e6e6e6', '#ffffff']
+FLIEDER = ['#1a1a2e', '#291f3d', '#282834', '#3e3e51', '#59606e', '#808898', '#7e7d9b', '#d6bbf1', '#c5b7a0', '#e2d8cb']
 WARM = ['#1f0f04', '#27180c', '#3a2412', '#5a341a', '#6b4a2a', '#6e4421', '#72541d', '#784437', '#8e503a', '#9d612f', '#886c44', '#b06746', '#c7855b', '#ca874e', '#a89370',
         '#b29466', '#c5b7a0', '#e2d8cb', '#ffe469', '#fbe181', '#141414', '#393123']
 HAUT = ['#9d612f', '#ca874e', '#f4ae64', '#f7e0b5']                       # Krates' Haut, dunkel -> hell
 GRUEN = ['#0f2412', '#18300a', '#1a4128', '#2f4e1d', '#3a5a25', '#5b9438']
 def satt(s): return lambda a: a.mean(-1, keepdims=True) + (a - a.mean(-1, keepdims=True)) * s
-stein = Mischer(GRAU + FLIEDER, 0.3, lambda a: satt(1.3)(a) + np.array([5, -3, 0]))      # Schuss Rot: das Pflaster der Karte ist flieder, nicht blau
+stein = Mischer(GRAU + FLIEDER, 0.9, lambda a: satt(1.3)(a) + np.array([5, -3, 0]))      # Schuss Rot: das Pflaster der Karte ist flieder, nicht blau
 warm = Mischer(WARM, 0.6, satt(1.05))
 laub = Mischer(GRUEN + ['#80bf59', '#5a341a'], 0.5, satt(1.15))
 
