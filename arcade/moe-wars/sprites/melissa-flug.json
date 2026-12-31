@@ -1,7 +1,7 @@
 {
   "sheet": "melissa-flug.png",
-  "frameWidth": 48,
-  "frameHeight": 42,
+  "frameWidth": 38,
+  "frameHeight": 38,
   "frames": 36,
   "frameMs": 80,
   "loop": true,
