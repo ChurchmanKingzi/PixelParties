@@ -638,7 +638,7 @@ def molinda():
                 leg(o, teil, 0, h)
             fluegel(davor)
             leg(o, kopf, 0, hk)
-            an[v].append(o)
+            an[v].append(np.roll(o, -4, axis=0))       # Bildmitte = Trefferstelle: das kleine Herz liegt auf der Brust, nicht auf dem Gesicht
     richtungen('molinda-flug', an, 50, {'hero': 'Cute Angel Molinda'})
 
 

@@ -1,7 +1,7 @@
 {
   "sheet": "molinda-flug.png",
   "frameWidth": 50,
-  "frameHeight": 40,
+  "frameHeight": 48,
   "frames": 12,
   "frameMs": 50,
   "loop": true,
