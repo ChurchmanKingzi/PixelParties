@@ -26,7 +26,7 @@ module.exports = {
   cpuResponse(engine, art, daten) {
     if (art !== 'effectTarget') return undefined;
     if (!daten.config?.toedlich) return [];
-    const kleinste = [...(daten.validTargets || [])].filter(t => !t.ineligible).sort((a, b) => a.level - b.level)[0];
+    const kleinste = [...(daten.validTargets || [])].filter(t => !t.ineligible).sort((a, b) => a.level - b.level)[0];   // stufe-ok: Ability-Stapelhöhe, keine Kartenstufe
     return kleinste ? [kleinste.id] : [];
   },
 
