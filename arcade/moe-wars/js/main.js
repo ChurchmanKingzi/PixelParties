@@ -187,19 +187,23 @@ function bildtakt(jetzt) {
   { const t = musikZeit(); musikUhr = t; }
   while (rest >= DT * .5) {
     rest -= DT; zeit += DT;
-    if (zustand === 'spiel') spielTakt();
-    else if (zustand === 'dialog' || (zustand === 'ende' && ende === 'sieg')) { for (const b of spiel.bosse) { b.t += DT; b.blitz = 0; } spiel.schritt({ x: 0, y: 0, schuss: null }, true); }
-    else if (zustand === 'titel' || zustand === 'stufen') { const e = zustand === 'titel' ? steuerung() : { x: 0, y: 0 }; buehne.schritt({ x: 0, y: 0, schuss: null }, true); buehne._spieler({ x: e.x, y: e.y, schuss: null }); }
+    weltTakt();
   }
   if (spiel) spieleToene(spiel);
   buehne.ereignisse.length = 0;
   male();
+}
+/** Ein Takt der Welt, in jedem Zustand außer der Pause: In Gesprächen, bei der Wahl und am Ende ruht nur der Kampf, alles andere lebt weiter. */
+function weltTakt() {
+    if (zustand === 'spiel') spielTakt();
+    else if (zustand === 'dialog' || zustand === 'wahl' || zustand === 'ende') spiel.schritt({ x: 0, y: 0, schuss: null }, true);
+    else if (zustand === 'titel' || zustand === 'stufen') { const e = zustand === 'titel' ? steuerung() : { x: 0, y: 0 }; buehne.schritt({ x: 0, y: 0, schuss: null }, true); buehne._spieler({ x: e.x, y: e.y, schuss: null }); }
 }
 
 Promise.all([Z.lade(), ladeSchrift(), dialog.lade(), bank.lade().catch(e => console.warn('Klänge:', e.message)), adr.get('stage') && STUFEN[adr.get('stage') - 1] ? Z.ladeHimmel(STUFEN[adr.get('stage') - 1].farbe) : 0]).then(() => {
   leinwand.focus(); musik('theme_cute');
   (async () => { const n = best().frei || 0; for (const st of [...STUFEN.slice(n), ...STUFEN.slice(0, n)]) await Z.ladeHimmel(st.farbe); })();      // die übrigen Himmel im Hintergrund, der wahrscheinlichste zuerst
   const st = Number(adr.get('stage')); if (st >= 1 && st <= STUFEN.length) neuesSpiel(st - 1);
-  window.__moe = { bank, get spiel() { return spiel; }, get zustand() { return zustand; }, dialog, vorspann, waehle, schnell: (n) => { for (let i = 0; i < n; i++) if (zustand === 'spiel') spielTakt(); }, takt: (n) => { for (let i = 0; i < n; i++) { if (zustand === 'spiel') spielTakt(); } male(); } };     // Testzugang
+  window.__moe = { bank, get spiel() { return spiel; }, get zustand() { return zustand; }, dialog, vorspann, waehle, schnell: (n) => { for (let i = 0; i < n; i++) if (zustand === 'spiel') spielTakt(); }, takt: (n) => { for (let i = 0; i < n; i++) { zeit += DT; weltTakt(); } male(); } };     // Testzugang
   requestAnimationFrame((t) => { letzte = t; bildtakt(t); });
 }).catch(e => { console.error(e); g.fillStyle = '#12101f'; g.fillRect(0, 0, B, H); document.title = 'MOE Wars: ' + e.message; });

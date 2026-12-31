@@ -59,6 +59,7 @@ export function kulisse(g, s, T) {
   schicht(g, h.wolkenB, h.wolkenFern, WOLK_F, s.scroll, 9, 560);
   schicht(g, h.inselnB, h.inselnFern, FERN, s.scroll, 13, 640);
   schicht(g, h.wolkenB, h.wolken, WOLK_N, s.scroll, 19, 820);
+  if (s.tiefe) s.tiefe(g);                             // wer abstürzt, verschwindet hinter den nahen Inseln
   for (const i of s.inseln) stueck(g, h.inselnB, h.inseln[i.v % h.inseln.length], i.x, i.y);
   teilchen(g, h, s);
 }
@@ -97,13 +98,39 @@ function scheinwerfer(g, s) {
   }
 }
 
+/** Figur oder Effekt in der Ferne: `mal` verkleinert (in festen Stufen, jedes Pixel bleibt eine Farbe des Originals), `deckung` löst sie im Raster auf. */
+const _fern = new Map();
+function fern(g, b, reihe, frame, x, y, mal, deckung = 1) {
+  const r = typeof reihe === 'number' ? reihe : Math.max(0, b.reihen.indexOf(reihe)), f = frame % b.n, w = Math.max(3, Math.round(b.w * mal / 2) * 2), h = Math.max(3, Math.round(b.h * w / b.w)), k = [b.m.sheet, r, f, w].join('|');
+  let c = _fern.get(k);
+  if (!c) {
+    if (_fern.size > 900) _fern.clear();
+    const roh = leinwand(b.w, b.h), q = roh.getContext('2d', { willReadFrequently: true }); q.drawImage(b.bild, f * b.w, r * b.h, b.w, b.h, 0, 0, b.w, b.h);
+    const d = q.getImageData(0, 0, b.w, b.h).data; c = leinwand(w, h); const o = c.getContext('2d'), bild = o.createImageData(w, h);
+    for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
+      const x0 = Math.floor(i * b.w / w), x1 = Math.max(x0 + 1, Math.floor((i + 1) * b.w / w)), y0 = Math.floor(j * b.h / h), y1 = Math.max(y0 + 1, Math.floor((j + 1) * b.h / h)); let n = 0; const m = [0, 0, 0], da = [];
+      for (let v = y0; v < y1; v++) for (let u = x0; u < x1; u++) { const p = (v * b.w + u) * 4; if (d[p + 3] > 127) { da.push(p); n++; m[0] += d[p]; m[1] += d[p + 1]; m[2] += d[p + 2]; } }
+      if (n * 2.6 < (x1 - x0) * (y1 - y0)) continue;
+      let best = da[0], ab = 1e9; for (const p of da) { const e = (d[p] - m[0] / n) ** 2 + (d[p + 1] - m[1] / n) ** 2 + (d[p + 2] - m[2] / n) ** 2; if (e < ab) { ab = e; best = p; } }
+      const z = (j * w + i) * 4; bild.data[z] = d[best]; bild.data[z + 1] = d[best + 1]; bild.data[z + 2] = d[best + 2]; bild.data[z + 3] = 255;
+    }
+    o.putImageData(bild, 0, 0); _fern.set(k, c);
+  }
+  if (deckung < 1) {
+    const s = Math.round(deckung * 16), kk = k + '#' + s; let e = _fern.get(kk);
+    if (!e) { e = leinwand(w, h); const q = e.getContext('2d'); q.drawImage(c, 0, 0); q.globalCompositeOperation = 'destination-in'; q.fillStyle = raster(q, '#ffffff', s); q.fillRect(0, 0, w, h); _fern.set(kk, e); }
+    c = e;
+  }
+  g.drawImage(c, Math.round(x - w / 2), Math.round(y - h / 2));
+}
+
 /** Effekt als Bildfolge über seine Dauer; die Herz-Explosion der MOE Bomb füllt den Schirm, am Zündpunkt blitzt es. */
 function effekt(g, e) {
   if (e.alter < 0) return;
-  const hz = blatt.herzen, k = e.alter / e.dauer, folge = (b, x, y, q = k) => { if (q < 1) b.zeichne(g, 0, Math.min(b.n - 1, Math.floor(q * b.n)), x, y); };
+  const hz = blatt.herzen, k = e.alter / e.dauer, folge = (b, x, y, q = k) => { if (q >= 1) return; const f = Math.min(b.n - 1, Math.floor(q * b.n)); if (e.mal < 1) fern(g, b, 0, f, x, y, e.mal); else b.zeichne(g, 0, f, x, y); };
   if (e.art === 'herz') { const [ab, n] = hz.m.bluehen; hz.zeichne(g, e.farbe, ab + Math.min(n - 1, Math.floor(k * n)), e.x, e.y); }
   else if (e.art === 'moe') { folge(blatt.moe, B / 2, H / 2); folge(blatt.blitz, e.x, e.y, k * 3.2); }
-  else if (e.art === 'rauch') { const b = blatt.rauch; b.zeichne(g, e.form, Math.min(b.n - 1, Math.floor(k * b.n)), e.x, e.y); }
+  else if (e.art === 'rauch') { const b = blatt.rauch, f = Math.min(b.n - 1, Math.floor(k * b.n)); if (e.mal < 1) fern(g, b, e.form, f, e.x, e.y, e.mal); else b.zeichne(g, e.form, f, e.x, e.y); }
   else if (e.art === 'punkte') text(g, e.text, e.x, e.y - Math.round(aufwaerts(k) * 22), { an: 'm', gross: 2, farbe: Math.floor(e.alter * 12) % 2 ? '#ffffff' : ['#fff196', '#ffdd00', '#ff9b3a'], kontur: '#4b1021' });
   else folge(blatt[e.art], e.x, e.y);
 }
@@ -131,12 +158,14 @@ function boss(g, s, b) {
     for (let i = 2; i < 40; i++) { const x = Math.round(b.x + Math.cos(b.zielt.a) * i * 16), y = Math.round(b.y + Math.sin(b.zielt.a) * i * 16); if (x < 0 || x > B || y < 0 || y > H) break; q.zeichne(g, 'spur', (an + 40 - i) % q.n, x, y); }
   }
   const q = blatt[T.ramme && b.ramme ? T.ramme : T.blatt];
+  if (b.stuerzt) { fern(g, q, 'r' + b.blick, q.frame(b.t * 1.6), b.x, b.y, b.mal, b.deckung); return; }
   q.zeichne(g, 'r' + (T.ramme && b.ramme ? b.dir : b.blick), q.frame(b.t * (b.ruht ? .6 : 1.3)), b.x + (b.hopp ? b.hopp[0] : 0), b.y + (b.hopp ? b.hopp[1] : 0), w);
 }
 
 export function molinda(g, s) { const p = s.spieler, m = blatt.molinda; m.zeichne(g, 'r' + p.blick, m.frame(s.zeit * (p.vy < 0 ? 1.35 : 1)), p.x, p.y, null); }
 export function szene(g, s, zeit) {
   g.imageSmoothingEnabled = false;
+  s.tiefe = s.effekte.some(e => e.tief) || s.bosse.some(b => b.tief) ? (q) => { for (const e of s.effekte) if (e.tief && e.art === 'rauch') effekt(q, e); for (const b of s.bosse) if (b.tief) boss(q, s, b); for (const e of s.effekte) if (e.tief && e.art !== 'rauch') effekt(q, e); } : null;
   himmel(g, s); scheinwerfer(g, s);
   const hz = blatt.herzen, fl = blatt.flammen, p = s.spieler;
   for (const f of s.flammen) {
@@ -145,8 +174,8 @@ export function szene(g, s, zeit) {
   }
   for (const b of s.beute) { const q = b.buch ? blatt.buch : b.herz ? blatt.herzBeute : blatt.bombe; q.zeichne(g, 0, q.frame(b.alter), b.x, b.y); }
   for (const x of s.gegner) if (!x.faellt || x.y > -30) { const q = blatt[TYPEN[x.typ].blatt]; q.zeichne(g, q.m.richtungen ? x.dir : 0, q.frame(x.steht ? x.t * .7 : x.t), x.x, x.y, x.blitz > 0 ? '#ffffff/2' : null); }
-  for (const e of s.effekte) if (e.art === 'rauch') effekt(g, e);          // Rauchfahne hinter der Stürzenden
-  for (const b of s.bosse) boss(g, s, b);
+  for (const e of s.effekte) if (e.art === 'rauch' && !e.tief) effekt(g, e);          // Rauchfahne hinter der Stürzenden
+  for (const b of s.bosse) if (!b.tief) boss(g, s, b);
   if (s.helferin) { const m = blatt.monami; m.zeichne(g, 'r' + s.helferin.blick, m.frame(s.zeit), s.helferin.x, s.helferin.y); }
   if (!p.tot && p.sichtbar && !(p.schutz > 0 && Math.floor(p.schutz * 12) % 2)) {
     molinda(g, s);
@@ -157,7 +186,7 @@ export function szene(g, s, zeit) {
     if (h.vogel) blatt.helfer.zeichne(g, h.dir, blatt.helfer.frame(s.zeit), h.x, h.y);
     else hz.zeichne(g, h.farbe, h.gr, h.x, h.y);
   }
-  for (const e of s.effekte) if (e.art !== 'moe' && e.art !== 'rauch' && e.art !== 'punkte') effekt(g, e);
+  for (const e of s.effekte) if (e.art !== 'moe' && e.art !== 'rauch' && e.art !== 'punkte' && !e.tief) effekt(g, e);
   for (const h of s.feind) {
     let gr = h.gr;
     if (h.glut != null) { const k = 1 - h.glut / GLUT_WARNUNG; gr = Math.floor(k * 14) % 2 ? 5 : 4; hz.zeichne(g, 'feuer', gr, h.x, h.y, Math.floor(k * 14) % 2 ? '#ffffff' : null); } else hz.zeichne(g, h.farbe, gr, h.x, h.y, h.neutral && Math.floor(h.alter * 14 + h.x) % 3 === 0 ? '#ffffff' : null);

@@ -17,7 +17,7 @@ const musik = (s, id) => { s.bpm = BPM[id] || 120; return { musik: id }; };
 function* auftritt(s, id, y, szene) {
   s.raeume(); yield { musik: null }; yield 1.6;
   const b = s.boss(id); const y0 = b.y;
-  yield { ruhe: 1.5, je: (t) => { b.y = y0 + (y - y0) * (1 - (1 - Math.min(1, t / 1.4)) ** 3); b.t += DT; } };
+  yield { ruhe: 1.5, je: (t) => { b.y = y0 + (y - y0) * (1 - (1 - Math.min(1, t / 1.4)) ** 3); } };
   yield { dialog: szene }; yield musik(s, BOSSE[id].musik);
   yield { titel: b.name, unter: null, boss: true }; s.kampfbeginn(); b.wecke();
   return b;
@@ -27,7 +27,7 @@ function* sturzHerzen(s, b, dauer = 1.6) {     // besiegt: Herzen blühen übera
   yield { ruhe: dauer, je: () => { if (++n % 6 === 0) { const [dx, dy, r] = b.kreise[n / 6 % b.kreise.length]; s.bluehen(b.x + dx + s.zwischen(-r, r), b.y + dy + s.zwischen(-r, r), b.herz); s.melde('bluete'); } b.blitz = n % 10 < 5 ? .05 : 0; } };
   b.blitz = 0;
 }
-function* abgang(s, b, vx, vy, dauer = 1.3) { yield { ruhe: dauer, je: () => { vx *= 1.04; vy *= 1.04; b.x += vx * DT; b.y += vy * DT; b.t += DT; } }; b.weg = true; s.bosse = s.bosse.filter(o => o !== b); }
+function* abgang(s, b, vx, vy, dauer = 1.3) { yield { ruhe: dauer, je: () => { vx *= 1.04; vy *= 1.04; b.x += vx * DT; b.y += vy * DT; } }; b.weg = true; s.bosse = s.bosse.filter(o => o !== b); }
 function* verbesserung(s, von) { const w = ziehe(s); if (!w.length) return; const id = yield { wahl: w, von }; UPGRADES[id].tu(s.werte, s.spieler); s.melde('upgrade'); }
 
 
@@ -36,11 +36,11 @@ function* verbesserung(s, von) { const w = ziehe(s); if (!w.length) return; cons
 function* rammflug(s, mini) {
   const p = s.spieler, m = s.boss('monia', { x: -50, y: 210, ramme: true, dir: 0 }); s.melde('ramme');
   let naechste = 0;
-  yield { ruhe: 1.1, je: (t) => { m.x += (B / 2 - 110 - m.x) * DT * 5; m.y += (150 - m.y) * DT * 5; m.t += DT; if (t > naechste && t < .8) { naechste = t + .06; s.flamme(m.x - 14, m.y, .9); } } };
+  yield { ruhe: 1.1, je: (t) => { m.x += (B / 2 - 110 - m.x) * DT * 5; m.y += (150 - m.y) * DT * 5; if (t > naechste && t < .8) { naechste = t + .06; s.flamme(m.x - 14, m.y, .9); } } };
   m.ramme = false; yield { dialog: 'monia_kommt' }; yield* abgang(s, mini, 90, -70, 1);
   // Anlauf von unten, dann mitten hinein
   const x0 = p.x;
-  yield { ruhe: .9, je: () => { m.x += (x0 - m.x) * DT * 6; m.y += (H + 40 - m.y) * DT * 5; m.t += DT; } };
+  yield { ruhe: .9, je: () => { m.x += (x0 - m.x) * DT * 6; m.y += (H + 40 - m.y) * DT * 5; } };
   m.ramme = true; m.dir = 6; m.y = H + 30; m.x = p.x; m.zielt = { a: -Math.PI / 2 }; s.melde('anlauf'); yield { ruhe: .7, je: () => { m.x = p.x; } };
   m.zielt = null; s.melde('ramme');
   yield { ruhe: .28, je: () => { m.y += (p.y + 20 - m.y) * DT * 14; } };
@@ -50,11 +50,11 @@ function* rammflug(s, mini) {
     s.fahrt = t < 2.9 ? Math.min(90, 1 + t * 70) : Math.max(1, 90 - (t - 2.9) * 130);
     if (t > .8) s.wechsle('blau');
     p.x += (B / 2 - p.x) * DT * 2 + Math.sin(t * 47) * 1.2; p.y += (170 - p.y) * DT * 3; p.blick = p.ziel = Math.floor(t * 11) % 8;
-    m.x = p.x + Math.sin(t * 31); m.y = p.y + 21; m.t += DT;
+    m.x = p.x + Math.sin(t * 31); m.y = p.y + 21;
     spur -= DT; if (spur <= 0) { spur = .05; s.flamme(m.x + s.zwischen(-5, 5), m.y + 16 + s.zwischen(0, 40), .5); }
   } };
   s.fahrt = 1; s.helferin = null; let v = -170;
-  yield { ruhe: 1.3, je: (t) => { v += 260 * DT; p.y = Math.min(250, Math.max(60, p.y + v * DT)); p.blick = p.ziel = t < 1 ? Math.floor(t * 9) % 8 : 6; m.y += (110 - m.y) * DT * 4; m.x += (B / 2 + 90 - m.x) * DT * 4; m.t += DT; if (t > .4) m.ramme = false; } };
+  yield { ruhe: 1.3, je: (t) => { v += 260 * DT; p.y = Math.min(250, Math.max(60, p.y + v * DT)); p.blick = p.ziel = t < 1 ? Math.floor(t * 9) % 8 : 6; m.y += (110 - m.y) * DT * 4; m.x += (B / 2 + 90 - m.x) * DT * 4; if (t > .4) m.ramme = false; } };
   p.taumelt = false; yield { dialog: 'monia_fort' };
   m.ramme = true; m.dir = 7; s.melde('ramme'); yield* abgang(s, m, 260, -190, 1);
   if (ohne) { s.holeHelferin(); s.helferin.y = H + 40; yield { ruhe: 1.8 }; }
@@ -63,38 +63,38 @@ function* rammflug(s, mini) {
 /** Monias „cooler Abgang“: sie trudelt aus dem Himmel, in den sie nie gehörte. */
 function* absturz(s, m) {
   m.ramme = false; yield* sturzHerzen(s, m, .9);
-  yield { ruhe: .8, je: () => { m.x += (B / 2 - m.x) * DT * 4; m.y += (120 - m.y) * DT * 4; m.t += DT; } };
+  yield { ruhe: .8, je: () => { m.x += (B / 2 - m.x) * DT * 4; m.y += (120 - m.y) * DT * 4; } };
   yield { dialog: 'nach_monia' };
   let v = -150, spur = 0; m.ramme = true; s.melde('sturz');
-  yield { ruhe: 2.1, je: (t) => { v += 330 * DT; m.y += v * DT; m.x += 26 * DT; m.dir = Math.floor(t * 9) % 8; m.t += DT; spur -= DT; if (spur <= 0 && m.y < H) { spur = .07; s.flamme(m.x, m.y, .7); } } };
+  yield { ruhe: 2.1, je: (t) => { v += 330 * DT; m.y += v * DT; m.x += 26 * DT; m.dir = Math.floor(t * 9) % 8; spur -= DT; if (spur <= 0 && m.y < H) { spur = .07; s.flamme(m.x, m.y, .7); } } };
   s.bosse = []; s.melde('aufprallFern'); yield .6;
 }
-/** Melissa: Rauch und Fehlzündungen, dann stürzt sie wie ein abgeschossenes Flugzeug aus dem Himmel. */
-function* qualmt(s, b, dauer = 1.7) {
-  const x0 = b.x, y0 = b.y; let rauch = 0, peng = .2;
-  yield { ruhe: dauer, je: () => {
-    b.t += DT; b.x = x0 + s.zwischen(-1, 1); b.y = y0 + s.zwischen(-1, 1); rauch -= DT; peng -= DT;
-    if (rauch <= 0) { rauch = .07; s.rauch(b.x + s.zwischen(-16, 16), b.y - 4, s.zwischen(-10, 10), -46); }
-    if (peng <= 0) { peng = .42; b.blitz = .09; s.effekte.push({ art: 'einschlag', x: b.x + s.zwischen(-14, 14), y: b.y, alter: 0, dauer: .35 }); s.melde('stottern', { x: b.x }); }
+/** Melissa brennt: Ab jetzt qualmt und stottert sie ununterbrochen, auch während die beiden reden (Spiel._qualm). Dann stürzt sie in die Tiefe: kreiselt,
+    wird kleiner und ganz langsam durchsichtig (`mal`, `deckung`, gemalt hinter den nahen Inseln), zieht ihre Rauchfahne hinter sich her und schlägt unten auf. */
+function* qualmt(s, b, dauer = 1.7) { b.qualmt = { rauch: 0, peng: .2 }; yield { ruhe: dauer }; }
+function* abschuss(s, b, dauer = 7) {
+  const x0 = b.x, y0 = b.y, r = b.x < B / 2 ? 1 : -1; let ziel = null, weit = -1, rauch = 0, feuer = .4, dreh = 0;
+  for (let x = 90; x <= B - 90; x += 46) for (let y = 175; y <= 265; y += 30) {      // freie Stelle zwischen den nahen Inseln, wie sie am Ende des Sturzes stehen
+    const d = Math.min(150, ...s.inseln.map(i => Math.hypot(i.x - x, i.y + i.tempo * dauer - y) - 120)) - Math.abs(x - x0 - r * 110) * .25; if (d > weit || !ziel) { weit = d; ziel = [x, y]; }
+  }
+  b.qualmt = null; b.stuerzt = true; b.hopp = null; s.melde('absturz', { x: b.x });
+  yield { ruhe: dauer, je: (t) => {
+    const k = Math.min(1, t / dauer), w = k * k * (3 - 2 * k), m = b.mal = 1 / (1 + 6 * k ** 2.2);                       // Fall ins Bild hinein: Größe wie bei echter Entfernung
+    b.tief = b.tief || m < .4 || (m < .85 && s.inseln.every(i => Math.hypot(i.x - b.x, i.y - b.y) > 135));      // erst wenn sie frei fällt, rutscht sie hinter die Inseln
+    b.deckung = 1 - .8 * Math.max(0, (k - .12) / .88);
+    b.x = x0 + (ziel[0] - x0) * w + Math.sin(t * 2.6) * 30 * m * Math.min(1, t) * r; b.y = y0 + (ziel[1] - y0) * w - Math.sin(Math.min(1, t / .9) * Math.PI) * 20 + Math.cos(t * 2.6) * 8 * m * Math.min(1, t);
+    dreh += DT * (3 + k * 8); b.blick = b.ziel = (Math.floor(dreh) * r + 8000) % 8; rauch -= DT; feuer -= DT;
+    if (rauch <= 0) { rauch = .035; s.rauch(b.x + s.zwischen(-7, 7) * m, b.y + s.zwischen(-7, 7) * m, s.zwischen(-12, 12) * m, s.zwischen(-34, -14) * m, 2.4, m, b.tief); }
+    if (feuer <= 0) { feuer = .7; s.effekte.push({ art: 'explosion', x: b.x + s.zwischen(-10, 10) * m, y: b.y + s.zwischen(-10, 10) * m, alter: 0, dauer: .4, mal: m, tief: b.tief }); s.melde('stottern', { x: b.x }); }
   } };
-  b.x = x0; b.y = y0; b.blitz = 0;
-}
-function* abschuss(s, b) {
-  const r = b.x < B / 2 ? 1 : -1; let vx = r * 30, vy = -70, rauch = 0, feuer = .3; b.stuerzt = true; s.melde('absturz', { x: b.x });
-  yield { ruhe: 3, je: (t) => {
-    vx += r * 55 * DT; vy += 105 * DT; b.x += vx * DT; b.y += vy * DT; b.t += DT; b.blick = b.ziel = (Math.floor(t * (3 + t * 3)) * r + 80) % 8; rauch -= DT; feuer -= DT;
-    if (b.y > H + 60) return;
-    if (rauch <= 0) { rauch = .028; s.rauch(b.x - vx * .05 + s.zwischen(-7, 7), b.y - vy * .05 + s.zwischen(-7, 7), s.zwischen(-14, 14), s.zwischen(-26, -8), 1.9); }
-    if (feuer <= 0) { feuer = .5; s.effekte.push({ art: 'explosion', x: b.x + s.zwischen(-10, 10), y: b.y + s.zwischen(-10, 10), alter: 0, dauer: .4 }); s.melde('stottern', { x: b.x }); }
-  } };
-  s.bosse = s.bosse.filter(o => o !== b); s.melde('aufprallFern'); yield { ruhe: .9 };
+  s.effekte.push({ art: 'puff', x: b.x, y: b.y, alter: 0, dauer: .7, mal: .3, tief: true }); s.bosse = s.bosse.filter(o => o !== b); s.melde('aufprallFern'); yield { ruhe: 1.4 };
 }
 /** Zwei Helferinnen oder eine kommen Mary zu Hilfe: gaeste = [[id, x, y], …], x < Mitte kommt von links. */
 function* verstaerkung(s, b, gaeste, szene) {
   s.raeume(); b.wach = false; b.unverwundbar = b.harmlos = true;
   for (const o of s.bosse) if (o !== b) { o.wach = false; o.unverwundbar = o.harmlos = true; }
   const neu = gaeste.map(([id, x, y]) => [s.boss(id, { gast: true, x: x < B / 2 ? -40 : B + 40, y }), x, x < B / 2 ? -40 : B + 40]);
-  yield { ruhe: 1.3, je: (t) => { const k = 1 - (1 - Math.min(1, t / 1.2)) ** 3; for (const [o, x, x0] of neu) { o.x = x0 + (x - x0) * k; } for (const o of s.bosse) o.t += DT; b.x += (B / 2 - b.x) * DT * 3; } };
+  yield { ruhe: 1.3, je: (t) => { const k = 1 - (1 - Math.min(1, t / 1.2)) ** 3; for (const [o, x, x0] of neu) { o.x = x0 + (x - x0) * k; } b.x += (B / 2 - b.x) * DT * 3; } };
   yield { dialog: szene }; s.kampfbeginn(); for (const o of s.bosse) o.wecke();
 }
 
@@ -108,7 +108,7 @@ export function* ablauf(s, ab = 0, vorwahl = false) {
     yield { titel: 'Stage ' + (n + 1), unter: st.name }; yield 1.4;
     if (st.boss === 'megu') {                  // die Gastgeberin eröffnet ihre Show selbst und singt dann aus dem Off
       const m = s.boss('megu', { tanzt: true });
-      yield { ruhe: 1.6, je: (t) => { m.y = -60 + 178 * (1 - (1 - Math.min(1, t / 1.4)) ** 3); m.t += DT; } };
+      yield { ruhe: 1.6, je: (t) => { m.y = -60 + 178 * (1 - (1 - Math.min(1, t / 1.4)) ** 3); } };
       yield { dialog: 'vor_megu' }; yield* abgang(s, m, 0, -110, 1.2);
     }
     s.starteWellen(st.wellen);

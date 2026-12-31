@@ -160,6 +160,12 @@ test('Texte passen in ihre Fenster: Vorspann höchstens 3 Zeilen, Dialoge höchs
   for (const b of BILDER) for (const x of b.texte) assert.ok(zeilen(typeof x === 'string' ? x : x[1], typeof x === 'string' ? 296 : 256) <= 3, 'zu lang: ' + x);
   for (const [k, s] of Object.entries(SZENEN)) for (const z of s) { assert.ok(zeilen(z.text, 444) <= 4, k + ': ' + z.text); assert.ok([...z.text].every(c => c === '♥' || c === ' ' || GL[c]), 'Zeichen fehlt: ' + z.text); }
 });
+test('In Zwischenszenen ruht nur der Kampf: Flügel schlagen weiter, die brennende Melissa qualmt weiter', async () => {
+  const { Spiel, DT } = await lade('spiel.js'), s = new Spiel({ saat: 4 }), b = s.boss('melissa', { x: 320, y: 100 }), k = s.spawn('katze', { x: 100, y: 100, dir: 2 }); b.qualmt = { rauch: 0, peng: .2 };
+  const t0 = [s.zeit, b.t, k.t]; for (let i = 0; i < 5 / DT; i++) { s.schritt(leer, true); if (i > 10) assert.ok(s.effekte.some(e => e.art === 'rauch' && e.alter < .15), 'frischer Rauch'); }
+  [s.zeit, b.t, k.t].forEach((t, i) => assert.ok(Math.abs(t - t0[i] - 5) < .05, 'Uhr ' + i + ' läuft in Echtzeit')); assert.strictEqual(b.lp, b.lpMax);
+  assert.match(lies('arcade/moe-wars/js/main.js'), /zustand === 'dialog' \|\| zustand === 'wahl' \|\| zustand === 'ende'\) spiel\.schritt/);
+});
 test('Superfan: steht auf seiner Insel, wirft Herzen, bringt viele Punkte und platzt in Herzen, die auch Gegner und Bosse treffen', async () => {
   const { Spiel, DT, FAN_PLATZ } = await lade('spiel.js'), { TYPEN } = await lade('gegner.js'), s = new Spiel({ unverwundbar: true, saat: 2 });
   s.fanWartet = 1; for (let i = 0; i < 25 / DT && !s.feind.length; i++) s.schritt(leer);

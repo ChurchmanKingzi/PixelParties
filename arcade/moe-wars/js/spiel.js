@@ -60,7 +60,7 @@ export class Spiel {
   herz(x, y, vx, vy, o = {}) { const h = { x, y, vx, vy, gr: 2, farbe: 'rosa', leben: 12, alter: 0, ...o }; h.r = HERZ_R[h.gr]; this.feind.push(h); return h; }
   strahl(x, y, winkel, tempo, o) { return this.herz(x, y, Math.cos(winkel) * tempo, Math.sin(winkel) * tempo, o); }
   zuSpieler(o) { return Math.atan2(this.spieler.y - o.y, this.spieler.x - o.x); }
-  rauch(x, y, vx = 0, vy = -20, dauer = .95) { this.effekte.push({ art: 'rauch', x, y, vx, vy, form: Math.floor(this.zufall() * 3), alter: 0, dauer }); }
+  rauch(x, y, vx = 0, vy = -20, dauer = .95, mal = 1, tief = false) { this.effekte.push({ art: 'rauch', x, y, vx, vy, form: Math.floor(this.zufall() * 3), alter: 0, dauer, mal, tief }); }
   buch(x, y) { this.beute.push({ x, y, alter: 0, buch: true }); }
   flamme(x, y, leben = 2.4) { this.flammen.push({ x, y, alter: 0, leben, r: 6 }); }
   bluehen(x, y, farbe) { this.effekte.push({ art: 'herz', x, y, farbe, alter: 0, dauer: .31 }); }
@@ -116,9 +116,9 @@ export class Spiel {
   schritt(ein, ruhe = false) {
     this.zeit += DT; this.scroll += DT * this.fahrt;
     this.ruhe = ruhe; this._takt(); this._kulisse(); this._effekte(); this._licht(ruhe);
-    if (ruhe) { const p = this.spieler; if (!this.titel && !p.taumelt) p.ziel = 6; wende(p); for (const b of this.bosse) { if (b.stuerzt) continue; b.ziel = 2; wende(b, .06); } if (p.y > 232 && !this.titel) p.y += (232 - p.y) * DT * 3;      // über dem Dialogfenster bleiben
+    if (ruhe) { const p = this.spieler; if (!this.titel && !p.taumelt) p.ziel = 6; wende(p); for (const b of this.bosse) { b.t += DT; b.blitz = Math.max(0, b.blitz - DT); if (b.qualmt) this._qualm(b); if (b.stuerzt) continue; b.ziel = 2; wende(b, .06); } if (p.y > 232 && !this.titel) p.y += (232 - p.y) * DT * 3;      // über dem Dialogfenster bleiben
       if (this.helferin) this._helferin(true);
-      for (const g of this.gegner) if (!g.weg && g.flieht) TYPEN[g.typ].tick(this, g);
+      for (const g of this.gegner) if (!g.weg) { if (g.flieht) TYPEN[g.typ].tick(this, g); else { g.t += DT; if (g.insel) { g.x = g.insel.x + g.platz[0]; g.y = g.insel.y + g.platz[1]; } } }
       this._geschosse(); this._bomben(); this._aufraeumen(); return; }
     this._spieler(ein);
     if (this.wellen) this._wellen();
@@ -140,6 +140,12 @@ export class Spiel {
     this.inseln = this.inseln.filter(i => i.y < H + 190);
     this.inselUhr -= DT * Math.min(this.fahrt, 26);
     if (this.inselUhr <= 0) { this.inselUhr = this.zwischen(5.5, 8.5); this._insel(-190); }
+  }
+  /** Eine angeschossene Figur: Rauch steigt auf, der Antrieb setzt aus, sie zittert. */
+  _qualm(b) {
+    const q = b.qualmt; q.rauch -= DT; q.peng -= DT; b.hopp = [Math.round(this.zwischen(-1, 1)), Math.round(Math.sin(b.t * 3) * 2 + this.zwischen(-.6, .6))];
+    if (q.rauch <= 0) { q.rauch = .07; this.rauch(b.x + this.zwischen(-16, 16), b.y - 4, this.zwischen(-10, 10), -46); }
+    if (q.peng <= 0) { q.peng = this.zwischen(.45, 1.1); b.blitz = .09; this.effekte.push({ art: 'einschlag', x: b.x + this.zwischen(-14, 14), y: b.y, alter: 0, dauer: .35 }); this.melde('stottern', { x: b.x }); }
   }
   _effekte() {
     for (const e of this.effekte) { e.alter += DT; if (e.vx) { e.x += e.vx * DT; e.y += e.vy * DT; } }

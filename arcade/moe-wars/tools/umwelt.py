@@ -829,16 +829,50 @@ def rauch():
     meta('rauch', {'sheet': 'rauch.png', 'frameWidth': Z, 'frameHeight': Z, 'frames': N, 'frameMs': 90, 'loop': False, 'layout': 'horizontal', 'reihen': ['a', 'b', 'c']})
 
 
+def doppelt(a):
+    """Scale2x: doppelte Größe im selben Pixelraster, Kanten bleiben glatt statt treppig, keine neuen Farben."""
+    v = a[..., 0] << 16 | a[..., 1] << 8 | a[..., 2]
+    v = np.where(a[..., 3] > 127, v, -1)
+    r = np.pad(v, 1, mode='edge')
+    oben, unten, links, rechts = r[:-2, 1:-1], r[2:, 1:-1], r[1:-1, :-2], r[1:-1, 2:]
+    ok = (oben != unten) & (links != rechts)
+    o = np.repeat(np.repeat(v, 2, 0), 2, 1)
+    for y, x, p, q in ((0, 0, oben, links), (0, 1, oben, rechts), (1, 0, unten, links), (1, 1, unten, rechts)):
+        o[y::2, x::2] = np.where(ok & (p == q), p, v)
+    return o
+
+
+HERZTOENE = {'rosa': ['710122', 'ae264c', 'ec2d62', 'fe6794', 'f8b4c8', 'fae5eb'], 'rot': ['4b1021', '7f0a0a', 'be0e0e', 'ff1a1a', 'ff5050']}
+
+
 def grosse_herzen():
-    """Die Herzen hinter den Figuren auf den Karten des Spielgestalters (Originalebenen), für den Vorspann"""
-    a = [quelle('herz_' + n) for n in ('rosa', 'rot')]
-    H, W = max(b.shape[0] for b in a), max(b.shape[1] for b in a)
+    """Die Herzen hinter den Figuren auf den Karten des Spielgestalters (Originalebenen), für den Vorspann verdoppelt; Wölbung und Licht im Raster."""
+    H, W = 108, 140
     o = np.zeros((H * 2, W, 4), np.uint8)
-    for k, b in enumerate(a):
-        m = b[..., 3] > 127
-        z = o[k * H:k * H + b.shape[0], :b.shape[1]]
-        z[m, :3] = raste(b[m][:, :3])
-        z[m, 3] = 255
+    for k, n in enumerate(('rosa', 'rot')):
+        v = doppelt(quelle('herz_' + n))
+        v = v[:H, :W]
+        m = v >= 0
+        stufen = {'rosa': {0x710122: .5, 0xfe6794: 2.9, 0xe58092: 3.5, 0xf8b4c8: 4.2}, 'rot': {0xbe0e0e: 1.8, 0xc80000: 2.3, 0xff1a1a: 3.2}}[n]
+        roh = np.where(m, v, 0)
+        bild = np.stack([roh >> 16, roh >> 8 & 255, roh & 255], -1)
+        bild = raste(bild)
+        w = bild[..., 0] << 16 | bild[..., 1] << 8 | bild[..., 2]
+        f = np.zeros(v.shape)
+        for farbe, s in stufen.items():
+            f[w == farbe] = s
+        g, z = np.where(m, f, 0), m.astype(float)
+        for _ in range(3):                                      # Übergänge weich, aber nur innerhalb des Herzens
+            for ax in (0, 1):
+                g = (np.roll(g, 1, ax) + g + np.roll(g, -1, ax)) / 3
+                z = (np.roll(z, 1, ax) + z + np.roll(z, -1, ax)) / 3
+        f = np.where(m, g / np.maximum(z, 1e-6), 0)
+        yy, xx = np.mgrid[0:v.shape[0], 0:v.shape[1]]
+        dx, dy = (xx - W / 2) / 56, (yy - H / 2) / 48
+        f = f + np.where((dx * dx + dy * dy) < 1.7, .35 - .55 * np.clip(dx * .7 + dy * .9, -1, 1) - .5 * np.clip(dx * dx + dy * dy - .45, 0, 1), 0)
+        s = o[k * H:k * H + v.shape[0], :v.shape[1]]
+        s[m, :3] = verlauf(f, [('%02x%02x%02x' % tuple(c)) for c in raste(np.array([[int(q[i:i + 2], 16) for i in (0, 2, 4)] for q in HERZTOENE[n]]))], B4)[m]
+        s[m, 3] = 255
     png('grosse-herzen', o)
     meta('grosse-herzen', {'sheet': 'grosse-herzen.png', 'frameWidth': W, 'frameHeight': H, 'frames': 1, 'frameMs': 100, 'reihen': ['rosa', 'rot']})
 
