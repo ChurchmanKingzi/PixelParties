@@ -40,7 +40,7 @@ const TON = {
   treffer: ['treffer', .55], trefferBoss: ['treffer', .55, .9, 50], einschlag: ['einschlag', 1, 1, 80], bluete: ['bluete', .7, 1, 50], bossBesiegt: ['tod_boss', 1.5],
   verletzt: ['verletzt', 1.4], tot: ['tod_boss', 1.2, 1.2], beute: ['bombe_beute', .8], heilen: ['heilen', 1.1], beuteFaellt: ['beute_faellt', .7], bombeLos: ['bombe_los', .8], moe: ['moe_explosion', 1.7], upgrade: ['upgrade', 1.1],
   licht: ['licht', 1], lichtAus: ['licht', .6, .7], dunkel: ['dunkel', .8], showHerz: ['show', .5, 1, 90], showKanone: ['kanone', .9, 1, 90], megu: ['show', .6, .84, 90], buch: ['buch', .9],
-  zugabe: ['tod_fan', 1.5, 1.1],
+  zugabe: ['tod_fan', 1.5, 1.1], knall: ['kanone', .4, 1.7, 80], teilt: ['bluete', .4, 1.5, 70], taenzer: ['bluete', 1, .8, 60],
   schussFan: ['schuss_fan', .7, 1, 80], fanPlatzt: ['kanone', 1.1, .8], stottern: ['stottern', 1, 1, 90], absturz: ['absturz', 1.5],
   anlauf: ['anlauf', .8], ramme: ['ramme', 1.2], aufprall: ['aufprall', 1.1], sturz: ['vogel', 1.6, .45], aufprallFern: ['aufprall', .7, .6],
   phoenixRuf: { spiel: 'phoenix_cry', volume: 1, rate: 1.15 },      // Klang des Hauptspiels
