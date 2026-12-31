@@ -50,7 +50,7 @@ test('Server: /arcade ist öffentlich, die Bauwerkzeuge nicht', () => {
 
 test('Sprites: Blattmaße stimmen, Alpha nur 0/255, acht Richtungen vollständig, Kulisse und Effekte in Palettenfarben', () => {
   const D = path.join(M, 'sprites'), pal = new Set(JSON.parse(lies('data/palette.json')).farben.map(f => parseInt(f.hex.slice(1), 16)));
-  const FIGUR = /^(cute-|molinda|monami|monia|melissa|mini|magenta|mary|moe-bomb)/;       // Figuren tragen die Originalfarben der Karten
+  const FIGUR = /^(cute-|molinda|monami|monia|melissa|mini|magenta|mary|megu|mirjam|moe-bomb)/;       // Figuren tragen die Originalfarben der Karten
   for (const d of fs.readdirSync(D).filter(f => f.endsWith('.png'))) {
     const n = d.slice(0, -4), b = png(path.join(D, d)), j = path.join(D, n + '.json');
     if (fs.existsSync(j)) {
