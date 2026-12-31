@@ -90,6 +90,20 @@ function* abschuss(s, b, dauer = 7) {
   } };
   s.effekte.push({ art: 'puff', x: b.x, y: b.y, alter: 0, dauer: .7, mal: .3, tief: true }); s.bosse = s.bosse.filter(o => o !== b); s.melde('aufprallFern'); yield { ruhe: 1.4 };
 }
+/** Stufe 2: Fünf Katzen kommen als „Empfangskomitee“ angeflogen und schießen auf Molinda. Sie bleiben da und eröffnen danach die Etappe. */
+function* empfang(s) {
+  yield { musik: 'score_strand_ruhig_tag' }; yield { ruhe: .5 }; const p = s.spieler, x0 = p.x, y0 = p.y;
+  const da = Array.from({ length: 5 }, (_, i) => s.spawn('katze', { x: B / 2 + (i - 2) * 72, y: -24 - Math.abs(i - 2) * 14, dir: 2 })), y = da.map(g => g.y);
+  const flug = (t) => { const k = 1 - (1 - Math.min(1, t / 1.8)) ** 3; p.x = x0 + (B / 2 - x0) * k; p.y = y0 + (226 - y0) * k; da.forEach((g, i) => { g.y = y[i] + (112 + (i % 2) * 14) * k; }); };
+  yield { ruhe: 1.2, je: flug }; const p1 = [p.x, p.y], y1 = da.map(g => g.y); yield { dialog: 'heimkehr' };
+  yield { ruhe: .7, je: (t) => { da.forEach((g, i) => { g.y = y1[i] + 26 * Math.min(1, t / .6); }); } };
+  yield { musik: null }; let n = 0;
+  yield { ruhe: 2.1, je: (t) => {                       // drei Salven; Molinda weicht zurück und zappelt
+    if (n < 3 && t > n * .55) { n++; for (const g of da) s.strahl(g.x, g.y + 10, s.zuSpieler(g) + s.zwischen(-.09, .09), 210, { farbe: 'rosa', gr: 2, harmlos: true }); s.melde('schussKatze', { x: B / 2 }); }
+    if (t > .5) { p.x = p1[0] + Math.sin(t * 13) * 16; p.y = p1[1] + Math.min(20, (t - .5) * 60); for (const h of s.feind) if (Math.hypot(h.x - p.x, h.y - p.y) < 13) { h.weg = true; s.bluehen(h.x, h.y, h.farbe); s.melde('verletzt'); } s.feind = s.feind.filter(h => !h.weg); }
+  } };
+  yield { dialog: 'verrat' }; s.kampfbeginn(); yield musik(s, STUFEN[1].musik);
+}
 /** Zwei Helferinnen oder eine kommen Mary zu Hilfe: gaeste = [[id, x, y], …], x < Mitte kommt von links. */
 function* verstaerkung(s, b, gaeste, szene) {
   s.raeume(); b.wach = false; b.unverwundbar = b.harmlos = true;
@@ -112,6 +126,7 @@ export function* ablauf(s, ab = 0, vorwahl = false, fehlt = []) {
       yield { ruhe: 1.6, je: (t) => { m.y = -60 + 178 * (1 - (1 - Math.min(1, t / 1.4)) ** 3); } };
       yield { dialog: 'vor_megu' }; yield* abgang(s, m, 0, -110, 1.2);
     }
+    if (st.boss === 'monami') yield* empfang(s);
     s.starteWellen(st.wellen); s.haerte = st.haerte;
     yield { bis: () => s.wellenFertig && !s.spots.length && !s.laeufer.length && !s.bosse.length && (s.gegner.length === 0 || s.wellen.uhr > st.dauer + 9) };
     s.wellen = null; s.haerte = 0;               // Bosse und ihre Helfer bleiben immer gleich stark

@@ -71,6 +71,8 @@ export class Spiel {
   herz(x, y, vx, vy, o = {}) { const h = { x, y, vx, vy, gr: 2, farbe: 'rosa', leben: 12, alter: 0, ...o }; h.r = HERZ_R[h.gr]; this.feind.push(h); return h; }
   strahl(x, y, winkel, tempo, o) { return this.herz(x, y, Math.cos(winkel) * tempo, Math.sin(winkel) * tempo, o); }
   zuSpieler(o) { return Math.atan2(this.spieler.y - o.y, this.spieler.x - o.x); }
+  /** Zwischenruf im Kampf: Kennung aus SPRUECHE (story.js); main.js zeigt ihn an. */
+  sprich(id) { this.spruch = { id, alter: 0 }; }
   rauch(x, y, vx = 0, vy = -20, dauer = .95, mal = 1, tief = false) { this.effekte.push({ art: 'rauch', x, y, vx, vy, form: Math.floor(this.zufall() * 3), alter: 0, dauer, mal, tief }); }
   buch(x, y) { this.beute.push({ x, y, alter: 0, buch: true }); }
   flamme(x, y, leben = 2.4) { this.flammen.push({ x, y, alter: 0, leben, r: 6 }); }
@@ -169,7 +171,7 @@ export class Spiel {
   _effekte() {
     for (const e of this.effekte) { e.alter += DT; if (e.vx) { e.x += e.vx * DT; e.y += e.vy * DT; } }
     this.effekte = this.effekte.filter(e => e.alter < e.dauer);
-    this.hitze = Math.max(0, this.hitze - DT);
+    this.hitze = Math.max(0, this.hitze - DT); if (this.spruch) this.spruch.alter += DT;
   }
 
   _spieler(ein) {
@@ -370,7 +372,7 @@ export class Spiel {
 
   /** Kampfpause (vor und nach Bossen): Gegner fliehen, Geschosse und Flammen bleiben in der Luft, treffen aber nicht mehr. */
   raeume() {
-    this.warnungen = []; this.laeufer = []; this.lichtAus();
+    this.spruch = null; this.warnungen = []; this.laeufer = []; this.lichtAus();
     this.bosse = this.bosse.filter(b => !b.stoer);
     for (const h of this.feind) h.harmlos = true;
     for (const f of this.flammen) f.harmlos = true;
