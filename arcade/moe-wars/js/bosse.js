@@ -48,7 +48,7 @@ function* monami(s, b) {
         t += DT; const r = Math.min(66, t * 150), a = a0 + t * 2.6; g.x = b.x + Math.cos(a) * r; g.y = b.y + 8 + Math.sin(a) * r * .72; g.dir = richtung(-Math.sin(a), Math.cos(a));
         if (g.halt <= 0) {
           const w = art === 0 ? a : art === 1 ? sp.zuSpieler(g) : Math.PI / 2 + (i - (n - 1) / 2) * .16;
-          const tempo = 330 + 70 * wut; g.vx = Math.cos(w) * tempo; g.vy = Math.sin(w) * tempo; g.dir = richtung(g.vx, g.vy); sp.melde('vogel');
+          const tempo = 330 + 70 * wut; g.vx = Math.cos(w) * tempo; g.vy = Math.sin(w) * tempo; g.dir = richtung(g.vx, g.vy); sp.melde('vogel', { x: g.x });
         }
       };
     }
@@ -61,7 +61,8 @@ function* monami(s, b) {
 export function vogelstoss(s, seite, pos) {
   const k = seite || ['l', 'r', 'o'][Math.floor(s.zufall() * 3)];
   const x = k === 'l' ? -24 : k === 'r' ? B + 24 : pos != null ? pos : s.zwischen(60, B - 60), y = k === 'o' ? -24 : k === 'u' ? H + 24 : pos != null ? pos : s.zwischen(40, H - 60);
-  s.warnungen.push({ x: klemm(x, 12, B - 12), y: klemm(y, 34, H - 12), rest: .75, dann: (sp) => { sp.spawn('vogel', { x, y, winkel: Math.atan2(sp.spieler.y - y, sp.spieler.x - x) }); sp.melde('vogel'); } });
+  s.melde('warnung', { x: klemm(x, 0, B) });
+  s.warnungen.push({ x: klemm(x, 12, B - 12), y: klemm(y, 34, H - 12), rest: .75, dann: (sp) => { sp.spawn('vogel', { x, y, winkel: Math.atan2(sp.spieler.y - y, sp.spieler.x - x) }); sp.melde('vogel', { x: klemm(x, 0, B) }); } });
 }
 
 // ── Mini: Katzenflut, auch die stärkeren Farben ──

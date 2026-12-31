@@ -66,15 +66,19 @@ test('Sprites: Blattmaße stimmen, Alpha nur 0/255, acht Richtungen vollständig
 
 test('Klänge, Musik und Bilder, die MOE Wars benutzt, gibt es', async () => {
   const main = lies('arcade/moe-wars/js/main.js');
-  const ton = main.slice(main.indexOf('const TON'), main.indexOf('function spieleToene'));
-  const namen = [...ton.matchAll(/\['([a-z0-9_]+)'/g), ...main.matchAll(/klang\('([a-z0-9_]+)'/g)].map(m => m[1]); assert.ok(namen.length > 25);
-  for (const n of namen) assert.ok(fs.existsSync(path.join(R, 'public/sounds', n + '.ogg')), 'Klang ' + n);
+  const ton = main.slice(main.indexOf('const TON'), main.indexOf('function spieleToene')), eigene = JSON.parse(lies('arcade/moe-wars/klaenge/liste.json'));
+  const namen = [...ton.matchAll(/\['([a-z0-9_]+)'/g)].map(m => m[1]); assert.ok(namen.length > 30);
+  for (const n of new Set([...namen, ...eigene])) { assert.ok(eigene.includes(n), 'nicht in liste.json: ' + n); assert.ok(fs.existsSync(path.join(M, 'klaenge', n + '.ogg')), 'Klang ' + n); }
+  for (const m of [...ton.matchAll(/spiel: '([a-z0-9_]+)'/g), ...main.matchAll(/klang\('([a-z0-9_]+)'/g)]) assert.ok(fs.existsSync(path.join(R, 'public/sounds', m[1] + '.ogg')), 'Klang ' + m[1]);
+  const { TYPEN } = await lade('gegner.js'); for (const k of Object.keys(TYPEN)) assert.match(ton, new RegExp('\\b' + k + ': \\[\'tod_'), 'kein Todesklang: ' + k);
   const { BOSSE } = await lade('bosse.js'), { STUFEN } = await lade('level.js'), { FIGUREN } = await lade('story.js');
   for (const m of [...Object.values(BOSSE).map(b => b.musik), ...STUFEN.map(s => s.musik), 'win', 'defeat', 'score_rare']) assert.ok(fs.existsSync(path.join(R, 'public/music/bgm_' + m + '.ogg')), 'Musik ' + m);
   for (const f of Object.values(FIGUREN)) assert.ok(fs.existsSync(path.join(R, f.bild.slice(1))), f.bild);
   assert.deepStrictEqual(STUFEN.map(s => s.boss), ['melissa', 'monami', 'mini', 'magenta', 'mary']);
-  const erlaubt = new Set([...ton.matchAll(/(\w+): \[/g)].map(m => m[1]));
-  for (const d of ['spiel.js', 'gegner.js', 'bosse.js', 'level.js', 'ablauf.js']) for (const m of lies('arcade/moe-wars/js/' + d).matchAll(/melde\('(\w+)'/g)) assert.ok(erlaubt.has(m[1]), d + ': Ereignis ohne Klang: ' + m[1]);
+  assert.deepStrictEqual(STUFEN.map(s => s.name), ['Trial of Dominance', 'Trial of Loyalty', 'Trial of Annoyance', 'Trial of Knowledge', 'The Final Trial']);
+  for (const s of STUFEN) assert.ok(fs.existsSync(path.join(R, 'data/card-art/native', s.bild + '.png')), s.bild);
+  const erlaubt = new Set([...ton.matchAll(/(\w+): [[{]/g)].map(m => m[1]));
+  for (const d of ['spiel.js', 'gegner.js', 'bosse.js', 'level.js', 'ablauf.js']) for (const m of lies('arcade/moe-wars/js/' + d).matchAll(/melde\('(\w+)'/g)) assert.ok(m[1] === 'besiegt' || erlaubt.has(m[1]), d + ': Ereignis ohne Klang: ' + m[1]);
 });
 
 const leer = { x: 0, y: 0, schuss: null, bombe: false };
@@ -96,6 +100,18 @@ test('Schaden: jeder Kontakt kostet genau ein Herz, danach kurzer Schutz', async
   for (const tu of [() => s.spawn('vogel', { x: p.x, y: p.y, winkel: 0 }), () => { s.flamme(p.x, p.y); s.flammen[s.flammen.length - 1].alter = .2; }]) { p.schutz = 0; s.gegner = []; s.feind = []; tu(); s.schritt(leer); }
   assert.strictEqual(p.herzen, 0); assert.ok(p.tot);
 });
+test('Herzen: keine Obergrenze, Heil-Herzen kommen von besiegten Gegnern', async () => {
+  const { Spiel, HERZ_CHANCE } = await lade('spiel.js');
+  const s = new Spiel({ saat: 3 }), p = s.spieler;
+  for (let i = 0; i < 20; i++) s.beute.push({ x: p.x, y: p.y, alter: 0, herz: true }); s.schritt(leer); assert.strictEqual(p.herzen, 23);
+  let n = 0; for (let i = 0; i < 4000; i++) { s.besiege(s.spawn('katze', { x: 60, y: 60, dir: 0 })); n += s.beute.length; s.beute = []; s.effekte = []; } assert.ok(Math.abs(n / 4000 - HERZ_CHANCE) < .02, 'Quote ' + n / 4000);
+});
+test('Zwischenszene: Geschosse fliegen weiter, treffen aber nicht', async () => {
+  const { Spiel } = await lade('spiel.js');
+  const s = new Spiel({}), p = s.spieler; const h = s.herz(p.x, p.y - 40, 0, 120), h2 = s.herz(p.x, p.y, 0, 0);
+  s.raeume(); const y = h.y; for (let i = 0; i < 40; i++) s.schritt(leer, true); assert.ok(h.y > y + 70, 'fliegt weiter'); assert.strictEqual(p.herzen, 3);
+  s.schritt(leer); assert.ok(!h2.weg); assert.strictEqual(p.herzen, 3, 'auch danach harmlos'); s.kampfbeginn(); assert.strictEqual(s.feind.length, 0);
+});
 test('Gegner: Katze schießt nur in Flugrichtung, Hund 3× gerade und 3× schräg, Hase bleibt am Einschlagsort', async () => {
   const { Spiel, DT } = await lade('spiel.js');
   const s = new Spiel({ unverwundbar: true }), p = s.spieler; p.x = 400; p.y = 200;
@@ -106,6 +122,7 @@ test('Gegner: Katze schießt nur in Flugrichtung, Hund 3× gerade und 3× schrä
   for (let i = 0; i < 4.2 / DT; i++) s.schritt(leer);
   assert.strictEqual(schuesse.join(''), '+'.repeat(12) + 'x'.repeat(12));
   s.gegner = []; const h = s.spawn('hase', { x: 500, y: -20, zielY: 120 }); for (let i = 0; i < 6 / DT; i++) s.schritt(leer); assert.ok(h.x === 500 && h.y === 120);
+  p.x = 40; p.y = 330; s.feind = []; let lila = 0; for (let i = 0; i < 2 / DT; i++) { s.schritt(leer); lila = Math.max(lila, s.feind.length); } assert.ok(lila >= 3, 'Hase schießt auch aus der Ferne');
 });
 test('Monia wird mit jedem Treffer schneller, nie langsamer, und zieht Flammen nach', async () => {
   const { Spiel, DT } = await lade('spiel.js'); let alt = 0;

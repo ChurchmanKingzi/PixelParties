@@ -11,10 +11,10 @@ import { UPGRADES, ziehe } from './upgrades.js';
 
 function* auftritt(s, id, y, szene) {
   s.raeume(); yield { musik: null }; yield 1.6;
-  s.gegner = []; const b = s.boss(id); const y0 = b.y;
+  const b = s.boss(id); const y0 = b.y;
   yield { ruhe: 1.5, je: (t) => { b.y = y0 + (y - y0) * (1 - (1 - Math.min(1, t / 1.4)) ** 3); b.t += DT; } };
   yield { dialog: szene }; yield { musik: BOSSE[id].musik };
-  yield { titel: b.name, unter: null, boss: true }; b.wecke();
+  yield { titel: b.name, unter: null, boss: true }; s.kampfbeginn(); b.wecke();
   return b;
 }
 function* sturzHerzen(s, b, dauer = 1.6) {     // besiegt: Herzen blühen überall an der Figur auf
@@ -44,7 +44,7 @@ export function* ablauf(s, ab = 0, vorwahl = false) {
         const mi = s.boss('mini', { gast: true, x: -40, y: 100 }), ma = s.boss('magenta', { gast: true, x: B + 40, y: 100 });
         yield { ruhe: 1.3, je: (t) => { const k = 1 - (1 - Math.min(1, t / 1.2)) ** 3; mi.x = -40 + 150 * k; ma.x = B + 40 - 150 * k; b.x += (B / 2 - b.x) * DT * 3; mi.t += DT; ma.t += DT; b.t += DT; } };
         yield { dialog: 'hilfe_mary' };
-        s.gegner = []; mi.wecke(); ma.wecke(); b.wecke();
+        s.kampfbeginn(); mi.wecke(); ma.wecke(); b.wecke();
       }
     }
     yield { bis: () => b.besiegt };
@@ -60,7 +60,7 @@ export function* ablauf(s, ab = 0, vorwahl = false) {
       yield { ruhe: 1.1, je: (t) => { m.x += (b.x - 58 - m.x) * DT * 5; m.y += (b.y + 14 - m.y) * DT * 5; m.t += DT; if (t > naechste && t < .8) { naechste = t + .06; s.flamme(m.x - 14, m.y, .9); } } };
       m.ramme = false;
       yield { dialog: 'vor_monia' }; yield* abgang(s, b, 130, -70, 1.1);
-      yield { musik: BOSSE.monia.musik }; yield { titel: m.name, unter: null, boss: true }; s.flammen = []; m.wecke();
+      yield { musik: BOSSE.monia.musik }; yield { titel: m.name, unter: null, boss: true }; s.kampfbeginn(); m.wecke();
       yield { bis: () => m.besiegt };
       yield { musik: null }; m.ramme = false; yield* sturzHerzen(s, m, .9);
       yield { ruhe: .8, je: () => { m.x += (B / 2 - m.x) * DT * 4; m.y += (120 - m.y) * DT * 4; m.t += DT; } };
@@ -73,7 +73,7 @@ export function* ablauf(s, ab = 0, vorwahl = false) {
       yield { dialog: 'himmel_pink' };
     } else if (st.boss !== 'mary') yield* abgang(s, b, b.x < B / 2 ? -90 : 90, -60);
     yield { geschafft: n };
-    if (n < STUFEN.length - 1) { s.spieler.herzen = Math.min(s.werte.herzen, s.spieler.herzen + 1); yield* verbesserung(s); }
+    if (n < STUFEN.length - 1) { s.spieler.herzen++; yield* verbesserung(s); }
     yield 1;
   }
   yield { musik: 'win' }; yield { sieg: true };
