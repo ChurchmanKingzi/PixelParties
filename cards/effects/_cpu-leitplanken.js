@@ -75,7 +75,7 @@
 //                     und am Wert-Gate vorbei
 //    'kreaturEffekt'  aktiver Effekt einer eigenen Kreatur (`inst`)
 //    'heldEffekt'     Helden-Effekt (`heroIdx`)
-//    'trank'          Trank aus der Hand (Main Phase)
+//    'trank'          Trank aus der Hand (Main Phase); `vorrang` > 0 sortiert die Reihenfolge und hebt das Wert-Gate auf
 //    'faehigkeit'     frei aktivierbare Fähigkeit (`heroIdx`, Main Phase); `vorrang` > 0 hebt das Wert-Gate auf
 //    'faehigkeitAnlegen'  Ability aus der Hand an Held `heroIdx` anlegen (Main Phase)
 //    'ueberraschung'  verdeckte Surprise bei Held `heroIdx` setzen (je Held; `placeSurprises`); `vorrang` > 0 legt sie auch zu einem Helden, der sie noch nicht benutzen kann
@@ -131,6 +131,7 @@ const LEITPLANKEN = [
   require('./_leitplanke-skeletons'),
   require('./_leitplanke-divinity'),
   require('./_leitplanke-spiders'),
+  require('./_leitplanke-hoellentor'),
 ];
 
 let _abschalter = null;
