@@ -590,6 +590,18 @@ def warnung():
     meta('warnung', {'sheet': 'warnung.png', 'frameWidth': ZW, 'frameHeight': ZH, 'frames': N, 'frameMs': 110, 'loop': True, 'layout': 'horizontal', 'reihen': ['ausruf', 'spur']})
 
 
+def kreuz():
+    """Rotes Kreuz über gesperrten MOE Bombs: zwei dicke Balken, Licht von oben links, dunkle Kontur."""
+    Z = 21
+    yy, xx = np.mgrid[0:Z, 0:Z] - Z // 2
+    m = ((np.abs(yy - xx) <= 2) | (np.abs(yy + xx) <= 2)) & (np.abs(xx) <= 7) & (np.abs(yy) <= 7)
+    a = np.zeros((Z, Z, 4), np.uint8)
+    a[..., :3] = verlauf(2.3 - (xx + yy) * .13 - np.where(np.abs(yy - xx) <= 2, yy - xx, yy + xx) * .35, ['710122', 'be0e0e', 'ff1a1a', 'ff6666', 'ffffff'], B4)
+    a[..., 3] = m * 255
+    png('kreuz', umriss(a, '270d0c'))
+    meta('kreuz', {'sheet': 'kreuz.png', 'frameWidth': Z, 'frameHeight': Z, 'frames': 1, 'frameMs': 100, 'layout': 'horizontal', 'reihen': ['kreuz']})
+
+
 # ── Symbole der Verbesserungen ────────────────────────────────────────
 def umriss(a, farbe, dick=1):
     """Dunkle Kontur um alles Deckende (außen)."""
@@ -1054,6 +1066,7 @@ if __name__ == '__main__':
     moe_explosion()
     moe_blitz()
     warnung()
+    kreuz()
     symbole()
     logo()
     herz_beute()

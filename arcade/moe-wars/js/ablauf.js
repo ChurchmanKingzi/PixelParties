@@ -18,7 +18,9 @@ function* auftritt(s, id, y, szene) {
   s.raeume(); yield { musik: null }; yield 1.6;
   const b = s.boss(id); const y0 = b.y;
   yield { ruhe: 1.5, je: (t) => { b.y = y0 + (y - y0) * (1 - (1 - Math.min(1, t / 1.4)) ** 3); } };
-  yield { dialog: szene }; yield musik(s, BOSSE[id].musik);
+  yield { dialog: szene };
+  if (id === 'mini') { s.sperreBomben(true); yield { ruhe: 1.5 }; yield { dialog: 'sperre' }; }      // Marys Zauber: In diesem Kampf gibt es keine MOE Bombs
+  yield musik(s, BOSSE[id].musik);
   yield { titel: b.name, unter: null, boss: true }; s.kampfbeginn(); b.wecke();
   return b;
 }
@@ -33,12 +35,12 @@ function* verbesserung(s, n) { const id = yield { wahl: POOLS[n], stufe: n, alt:
 
 
 // ── Zwischenszenen einzelner Stufen ──
-/** Nach Mini: Monia platzt herein, rammt Molinda und schleppt sie weit weg in einen anderen Himmel. Kein Kampf. */
-function* rammflug(s, mini) {
+/** Nach Mini (sie flieht zu Mary, Molinda will hinterher): Monia platzt herein, rammt Molinda und schleppt sie weit weg in einen anderen Himmel. Kein Kampf. */
+function* rammflug(s) {
   const p = s.spieler, m = s.boss('monia', { x: -50, y: 210, ramme: true, dir: 0 }); s.melde('ramme');
   let naechste = 0;
   yield { ruhe: 1.1, je: (t) => { m.x += (B / 2 - 110 - m.x) * DT * 5; m.y += (150 - m.y) * DT * 5; if (t > naechste && t < .8) { naechste = t + .06; s.flamme(m.x - 14, m.y, .9); } } };
-  m.ramme = false; yield { dialog: 'monia_kommt' }; yield* abgang(s, mini, 90, -70, 1);
+  m.ramme = false; yield { dialog: 'monia_kommt' };
   // Anlauf von unten, dann mitten hinein
   const x0 = p.x;
   yield { ruhe: .9, je: () => { m.x += (x0 - m.x) * DT * 6; m.y += (H + 40 - m.y) * DT * 5; } };
@@ -111,6 +113,16 @@ function* empfang(s) {
   for (const g of da) if (!g.weg) { g.weg = true; s.effekte.push({ art: 'puff', x: g.x, y: g.y, alter: 0, dauer: .45 }); } s.schuesse = [];
   yield { dialog: 'putsch' }; s.kampfbeginn(); yield musik(s, STUFEN[1].musik);
 }
+/** Stufe 3: Mini kesselt Molinda mit Katzen ein und prahlt; Molinda wirft eine MOE Bomb (die kostet nichts), Mini kreischt und flieht rauchend nach oben. */
+function* ueberfall(s) {
+  yield musik(s, 'mini'); const p = s.spieler, x0 = p.x, y0 = p.y, n = 16, b = s.boss('mini', { x: B / 2, y: -50 }); b.unverwundbar = true; s.melde('katzen');
+  const da = Array.from({ length: n }, (_, i) => { const a = i / n * Math.PI * 2, g = s.spawn('katze', { x: -99, y: -99, dir: 2 }); g.kreis = { x: B / 2, y: 172, rx: 390, ry: 255, a, v: .28 }; return g; });
+  yield { ruhe: 1.9, je: (t) => { const k = 1 - (1 - Math.min(1, t / 1.7)) ** 3; p.x = x0 + (B / 2 - x0) * k; p.y = y0 + (178 - y0) * k; for (const g of da) { g.kreis.rx = 390 - 214 * k; g.kreis.ry = 255 - 165 * k; } b.y = -50 + 96 * k; } };
+  yield { dialog: 'ueberfall' }; s.bomben.push({ x: p.x, y: p.y - 18, alter: 0 }); s.melde('bombeLos');
+  yield { ruhe: 1.5, je: (t) => { if (t > .5) b.blick = b.ziel = 2; } };                             // sie sieht sie kommen
+  b.qualmt = { rauch: 0, peng: .3 }; s.melde('kreischt'); yield { ruhe: .5 }; yield { dialog: 'kreischen' };
+  s.melde('ramme'); yield* abgang(s, b, 30, -120, 1.4); for (const g of da) g.weg = true; yield { dialog: 'hinterher' }; s.kampfbeginn(); yield musik(s, STUFEN[2].musik);
+}
 /** Zwei Helferinnen oder eine kommen Mary zu Hilfe: gaeste = [[id, x, y], …], x < Mitte kommt von links. */
 function* verstaerkung(s, b, gaeste, szene) {
   s.raeume(); b.wach = false; b.unverwundbar = b.harmlos = true;
@@ -132,7 +144,7 @@ export function* ablauf(s, ab = 0, vorwahl = false) {
       yield { ruhe: 1.6, je: (t) => { m.y = -60 + 178 * (1 - (1 - Math.min(1, t / 1.4)) ** 3); } };
       yield { dialog: 'vor_megu' }; yield* abgang(s, m, 0, -110, 1.2);
     }
-    if (st.boss === 'monami') yield* empfang(s);
+    if (st.boss === 'monami') yield* empfang(s); else if (st.boss === 'mini') yield* ueberfall(s);
     s.starteWellen(st.wellen); s.haerte = st.haerte;
     yield { bis: () => s.wellenFertig && !s.spots.length && !s.laeufer.length && !s.bosse.length && (s.gegner.length === 0 || s.wellen.uhr > st.dauer + 9) };
     s.wellen = null; s.haerte = 0;               // Bosse und ihre Helfer bleiben immer gleich stark
@@ -152,7 +164,7 @@ export function* ablauf(s, ab = 0, vorwahl = false) {
       if (st.boss === 'melissa') yield* qualmt(s, b);
       yield { dialog: 'nach_' + st.boss };
       if (st.boss === 'monami') { yield* abgang(s, b, 0, 60, 1.6); s.holeHelferin(); s.helferin.x = b.x; s.helferin.y = H + 40; yield { titel: 'Monami joins you!', unter: 'White hearts and Cute Birds fight at your side.' }; yield { ruhe: 1.6 }; }
-      else if (st.boss === 'mini') yield* rammflug(s, b);
+      else if (st.boss === 'mini') { s.melde('kreischt'); s.melde('ramme'); yield* abgang(s, b, 40, -150, 1.3); s.sperreBomben(false); yield { ruhe: .5 }; yield { dialog: 'mini_fort' }; yield* rammflug(s); }
       else if (st.boss === 'magenta') yield* abgang(s, b, 0, -120, 1.3);        // sie flieht zu Mary; Megu verschafft ihr die Zeit
       else if (st.boss === 'megu') { yield* abgang(s, b, 0, -70, 1.4); s.wechsle('orange'); yield { ruhe: 2.6 }; yield { dialog: 'himmel_pink' }; }
       else if (st.boss === 'melissa') { yield* abschuss(s, b); yield { dialog: 'sturz_melissa' }; }
