@@ -12,7 +12,7 @@ Elana, the Rocky Rebel
 4x Chain Lightning
 1x Compulsory Body Swap
 1x Corpse Explosion
-2x Critical Strike
+3x Critical Strike
 2x Dark Gear
 1x Divine Gift of Sacrifice
 2x Divine Punishment
@@ -32,7 +32,6 @@ Elana, the Rocky Rebel
 1x Quetzahuitl, Receiver of Sacrifices
 4x Quick Attack
 4x Ska Harpyformer
-1x Torchure
 
 == POTION DECK ==
 2x Elixir of Quickness

@@ -139,7 +139,33 @@ function stand(engine, pi) {
     .map(c => ({ art: 'creature', owner: c.owner, heroIdx: c.heroIdx, slotIdx: c.zoneSlot, id: c.id, hp: hp(engine, c), e: creatureErtrag(engine, c), nutzen }));
   return [...heroes, ...kreaturen];
 }
+/** `ziele` nach den Treffern `[[Index, Schaden], …]`: Wert und neuer Stand. */
+function schlage(ziele, treffer) {
+  const neu = ziele.map(z => ({ ...z }));
+  let w = 0;
+  for (const [i, s] of treffer) {
+    const z = neu[i];
+    if (!z || z.hp <= 0) continue;
+    w += wert(z, s, z.art === 'hero' && neu.filter(x => x.art === 'hero' && x.hp > 0).length === 1);
+    z.hp -= Math.min(s, z.hp);   // engine-direkt-ok: lokale Kopie für die Schadensrechnung, nicht der Spielzustand
+  }
+  return { w, ziele: neu };
+}
+/** Einzeltreffer: das beste Ziel. */
+function einzel(ziele, schaden) {
+  let best = null;
+  ziele.forEach((z, i) => { if (z.hp > 0) { const r = schlage(ziele, [[i, schaden]]); if (!best || r.w > best.w) best = { ...r, i }; } });
+  return best;
+}
+/** Chain Lightning: der Gegner verteilt 200/150/100, seine Heroes zuerst — er nimmt die für uns schlechteste Verteilung. */
+function kette(ziele) {
+  const h = ziele.map((z, i) => ({ z, i })).filter(x => x.z.hp > 0), reihe = [...h.filter(x => x.z.art === 'hero'), ...h.filter(x => x.z.art !== 'hero').sort((a, b) => wert(a.z, 100) - wert(b.z, 100))].slice(0, 3).map(x => x.i);
+  const plaetze = reihe.length < 3 || h.filter(x => x.z.art === 'hero').length === 3 ? [[0, 1, 2], [0, 2, 1], [1, 0, 2], [1, 2, 0], [2, 0, 1], [2, 1, 0]] : [[0, 1, 2]];
+  let min = null;
+  for (const p of plaetze) { const t = [200, 150, 100].map((s, k) => [reihe[p[k]], s]).filter(x => x[0] != null), r = schlage(ziele, t); if (!min || r.w < min.w) min = r; }
+  return min;
+}
 /** Gehört dieses wählbare Ziel zu diesem Eintrag aus `stand`? */
 const passt = (t, z) => t.owner === z.owner && t.heroIdx === z.heroIdx && (z.art === 'hero' ? t.type === 'hero' : t.type !== 'hero' && (t.slotIdx ?? t.zoneSlot) === z.slotIdx);
 
-module.exports = { plan, naechstes, nutzenJeCreature, creatureErtrag, heldGefahr, verringerung, wert, stand, passt };
+module.exports = { plan, naechstes, nutzenJeCreature, creatureErtrag, heldGefahr, verringerung, wert, stand, passt, schlage, einzel, kette };

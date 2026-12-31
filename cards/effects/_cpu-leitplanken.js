@@ -133,6 +133,7 @@ const LEITPLANKEN = [
   require('./_leitplanke-spiders'),
   require('./_leitplanke-hoellentor'),
   require('./_leitplanke-toras'),
+  require('./_leitplanke-idej'),
 ];
 
 let _abschalter = null;
