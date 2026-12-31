@@ -12,6 +12,7 @@
 // ═══════════════════════════════════════════
 
 const T = require('./_tier-shared');
+const { nurEinZiel } = require('./_einzelziel-shared');
 
 const CARD_NAME = 'Tier 3 - Inferno';
 const SCHADEN = 150, JE_FLARE = 50, SCHRITT = 10;
@@ -19,9 +20,9 @@ const SCHADEN = 150, JE_FLARE = 50, SCHRITT = 10;
 const gesamt = (gs) => SCHADEN + JE_FLARE * T.bonus(gs, 'inferno');
 
 /** Gültige Aufteilung? { id: betrag } — Zehner, > 0, Summe genau `total`. */
-function pruefe(aufteilung, ziele, total) {
+function pruefe(aufteilung, ziele, total, hoechstens = Infinity) {
   const eintraege = Object.entries(aufteilung || {}).map(([id, n]) => [ziele.find(t => t.id === id), Number(n)]);
-  if (!eintraege.length || eintraege.some(([t, n]) => !t || !Number.isInteger(n) || n <= 0 || n % SCHRITT !== 0)) return null;
+  if (!eintraege.length || eintraege.length > hoechstens || eintraege.some(([t, n]) => !t || !Number.isInteger(n) || n <= 0 || n % SCHRITT !== 0)) return null;
   return eintraege.reduce((s, [, n]) => s + n, 0) === total ? eintraege : null;
 }
 
@@ -46,12 +47,13 @@ module.exports = {
       const ziele = engine.waehlbareZiele(pi, roh, { title: CARD_NAME, source: CARD_NAME });
       if (!ziele.length) { gs._spellCancelled = true; return; }
       const hp = (t) => (t.type === 'hero' ? gs.players[t.owner]?.heroes?.[t.heroIdx]?.hp : (t.cardInstance?.counters?.currentHp ?? engine._getCardDB()[t.cardName]?.hp)) || 0;
+      const einzeln = nurEinZiel(engine, ctx.cardHeroOwner ?? pi, heroIdx);   // Ida: „can never hit more than 1 target with a Destruction Spell"
       const antwort = await engine.promptGeneric(pi, {
-        type: 'damageSplit', title: CARD_NAME, description: `Split ${total} damage between any number of targets, in steps of ${SCHRITT}.`,
-        total, step: SCHRITT, cancellable: true,
+        type: 'damageSplit', title: CARD_NAME, description: einzeln ? `Choose 1 target to take all ${total} damage (${hero.name} can't hit more).` : `Split ${total} damage between any number of targets, in steps of ${SCHRITT}.`,
+        total, step: SCHRITT, ...(einzeln ? { maxTargets: 1 } : {}), cancellable: true,
         targets: ziele.map(t => ({ id: t.id, type: t.type, owner: t.owner, heroIdx: t.heroIdx, slotIdx: t.slotIdx, cardName: t.cardName, hp: hp(t), seite: engine.zielSeite(t, t.owner) === pi ? 'own' : 'opp' })),
       });
-      const wahl = antwort && !antwort.cancelled ? pruefe(antwort.alloc, ziele, total) : null;
+      const wahl = antwort && !antwort.cancelled ? pruefe(antwort.alloc, ziele, total, einzeln ? 1 : Infinity) : null;
       if (!wahl) { gs._spellCancelled = true; return; }
       await T.zeige(engine, 'inferno', { from: T.ortHeld(ctx.cardHeroOwner, heroIdx), to: wahl.map(([t, n]) => ({ ...T.ortZiel(t), n })), total }, 1100);
       await engine.dealDamageToTargets(ctx.card, wahl.map(([t, n]) => ({
@@ -67,6 +69,7 @@ module.exports = {
     const feinde = (daten.targets || []).filter(t => t.seite === 'opp').sort((a, b) => a.hp - b.hp);
     if (!feinde.length) return { cancelled: true };
     let rest = daten.total;
+    if (daten.maxTargets === 1) return { alloc: { [(feinde.filter(t => t.hp <= rest).pop() || feinde[feinde.length - 1]).id]: rest } };
     const alloc = {};
     for (const t of feinde) {
       const n = Math.ceil(t.hp / SCHRITT) * SCHRITT;

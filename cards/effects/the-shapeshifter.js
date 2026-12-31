@@ -90,7 +90,7 @@ function aktuelleHeldennamen(engine, pi) {
   // Kontrolle statt Seite (Styx 28.9.): beide Spalten, nur kontrollierte.
   const namen = new Set();
   for (const { hero: h } of engine.heroesControlledBy(pi)) {
-    if (h?.name) namen.add(h.name);
+    if (h?.name) namen.add(baseCardName(h.name));   // Kasperov [B]/[W]: der Zusatz gehört nicht zum Namen
   }
   return namen;
 }
@@ -142,7 +142,7 @@ function waehlbareGestalten(engine, pi, hero) {
   if (engine.artifactAnlegenGesperrt(pi)) return [];   // „Heroes equipped this way count as Equipment Artifacts": nicht nach Boomerang (Entscheidungen 169, 242)
   const cardDB = engine._getCardDB();
   const vergeben = aktuelleHeldennamen(engine, pi);
-  const schonBenutzt = new Set(benutzteGestalten(hero));
+  const schonBenutzt = new Set(benutzteGestalten(hero).map(baseCardName));
 
   const zulaessig = (name) => {
     const cd = cardDB[name];
@@ -496,7 +496,7 @@ module.exports = {
 
     // Ruling ⑤: Name verbraucht, fuer den Rest des Spiels.
     const benutzt = benutzteGestalten(hero);
-    if (!benutzt.includes(gestaltName)) benutzt.push(gestaltName);
+    if (!benutzt.map(baseCardName).includes(baseCardName(gestaltName))) benutzt.push(gestaltName);
 
     // ── Gestaltwandel sichtbar machen (Als Vorgabe 28.8.) ─────────
     // Weisses Leuchten mit Partikeln, die nach INNEN laufen — das
@@ -571,13 +571,17 @@ module.exports = {
     }
     } finally { engine.endDestroyScope(); }
     // Eine gestohlene oder zu einem anderen eigenen Hero verschobene Gestalt bleibt bis zur selben Frist dort liegen.
+    const verirrt = [];
     const verankert = new Set(engine.cardInstances.map(c => c.counters?._identityAnchorInst).filter(id => id != null));
     for (const c of engine.cardInstances) {
       if (c.zone !== 'support' || !c.counters?._shapeshiftEquip || !Number.isInteger(ablauf)) continue;
       if (c.owner === pi ? c.heroIdx === heroIdx || verankert.has(c.id) : c.originalOwner !== pi) continue;
       c.counters._identityExpiresTurn = ablauf;
       c.counters._identityCleanupCard = CARD_NAME;
+      if (ablauf <= gs.turn) verirrt.push(c);
     }
+    // Läuft die Frist gerade ab (Teleport: die Karte blieb am alten Platz liegen), hat der Sweep seine Liste schon gebildet — sie muss jetzt gehen.
+    for (const c of verirrt) if (c.zone === 'support') await gestaltAblegen(engine, c);
 
     // Zurueck in der eigenen Gestalt: jetzt kann die Bereitschaft
     // wieder greifen — mit der inzwischen groesseren Gestaltenzahl.

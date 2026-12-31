@@ -96,6 +96,7 @@ function adjacentFreeUndefeatedZones(engine, pi, fromHeroIdx, inst = null) {
   if (!ps) return [];
   const out = [];
   for (const hi of adjacentHeroIndices(fromHeroIdx)) {
+    if (!engine.spalteGibtEs(hi)) continue;   // Single Hero: keine äußeren Spalten
     const hero = ps.heroes?.[hi];
     if (!hero?.name || hero.hp <= 0 || engine.heroSideOf(seite, hero) !== pi) continue;   // „your Heroes" nach Kontrolle
     // Zonensperre der Spalte (Tri Fecta/Tri Ad, Bonded Companion): dorthin darf nichts gelegt werden (sonst Rueckholung auf die Hand durch `_enforceSupportZoneLock`).

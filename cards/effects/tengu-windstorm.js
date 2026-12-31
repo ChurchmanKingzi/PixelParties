@@ -243,6 +243,8 @@ async function _bounceToDeck(engine, inst, position /* 'top' | 'bottom' */, sour
     engine.sync();
     return true;
   }
+  // Sparrows Trank-Kopie (wird gelöscht) und Zweis geborgte Ability (die echte Karte geht ins Deck ihres Besitzers).
+  if (inst._sparrowTrank || inst.counters?.zweiLeihe) return engine.sparrowKopieLoeschen(inst, { ziel: 'deck', oben: position === 'top', source: sourceName, sourceOwner: opts.sourceOwner });
   const fromZone = inst.zone;
   const fromHeroIdx = inst.heroIdx;
   const fromZoneSlot = inst.zoneSlot;

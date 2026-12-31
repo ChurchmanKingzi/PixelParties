@@ -7120,6 +7120,7 @@ function sendGameState(room, playerIdx, extra) {
       // the named hero; the client repaints that slot's level badge
       // dark green to mark the limitation.
       handLevelOffsetHeroFilter: pi === playerIdx ? { ...(ps._handLevelOffsetHeroFilter || {}) } : {},
+      handLevelOffsetHeroBetrag: pi === playerIdx ? { ...(ps._handLevelOffsetHeroBetrag || {}) } : {},   // gebundener Anteil (fehlt = der ganze Rabatt)
       handLevelOffsetHeroSide: pi === playerIdx ? { ...(ps._handLevelOffsetHeroSide || {}) } : {},   // Brettseite dieses Heroes (fehlt = die eigene)
       // Dynamic-reduction sibling — populated by the same client-side
       // badge logic that already merges `handLevelOffsets` /
@@ -9964,7 +9965,9 @@ async function doPlayArtifact(room, pi, { cardName, handIndex, heroIdx, zoneSlot
       if (finalSlot < 0) return false;
     }
     if (finalSlot < 0 || finalSlot >= _plaetze) return false;
-    if (room.engine.supportSlotBelegt(placementOwner, heroIdx, finalSlot)) return false;   // v1349: versiegelt = belegt
+    // v1349: versiegelt = belegt; Alice, the Transfer Student: ein Platz gleichnamiger Creatures nimmt sie auf (wie `doPlayCreature`)
+    const geteilt = (z) => require('./cards/effects/_alice-shared').canShareInto(room.engine, pi, heroIdx, z, cardName, placementOwner);
+    if (room.engine.supportSlotBelegt(placementOwner, heroIdx, finalSlot) && !geteilt(finalSlot)) return false;
 
     // ── ENTNAHME AUFGESCHOBEN (Als Report 16.8., v414) ──────────────
     // Vorher wurde die Karte HIER aus der Hand genommen — also VOR dem
@@ -14473,6 +14476,7 @@ async function doConfirmPotion(room, pi, { selectedIds }) {
   const keepInHand = !chainResult.negated && cardType === 'Artifact'
     && chainResult.resolveResult?.keepInHand === true;
   if (keepInHand) {
+    waageBehalten(ps, hi);
     // Play-Beleg für keepInHand-Gems im TARGETING-Pfad (Magic Amethyst
     // läuft über die potionTargeting-Session hierher — der andere
     // keepInHand-Zweig bei ~8250 deckt nur Nicht-Targeting-Artefakte).
@@ -15432,6 +15436,7 @@ async function doUseArtifactEffect(room, pi, { cardName, handIndex, fromCreation
       // it). Negated cards always go to discard regardless.
       const keepInHand = !chainResult.negated && chainResult.resolveResult?.keepInHand === true;
       if (keepInHand) {
+        waageBehalten(ps, currentIdx);
         room.engine.notePlayedFromHand(pi);
         // keepInHand-Gems erzeugen keinen ZoneEnter für die Karte selbst —
         // dieses Event ist die Play-Quelle für Recorder/Einsatz-Report
@@ -17619,7 +17624,10 @@ async function waageSpiel(room, w) {
   if (idx < 0) return;
   engine.sync();
   await engine._delay(450);
-  if (w.aktion && gs.currentPhase === 2) await engine.advanceToPhase(w.pi, 3);   // kostet die Action des Zuges
+  if (w.aktion && gs.currentPhase === 2) {   // kostet die Action des Zuges
+    await engine.advanceToPhase(w.pi, 3);
+    w.phaseBegonnen = gs.currentPhase === 3;
+  }
   const basis = { cardName: w.name, handIndex: idx, heroIdx: w.heroIdx };
   const fremd = w.seite != null && w.seite !== w.pi ? w.seite : undefined;
   if (w.art === 'creature') await doPlayCreature(room, w.pi, { ...basis, zoneSlot: w.zoneSlot, charmedOwner: fremd });
@@ -17632,6 +17640,11 @@ async function waageSpiel(room, w) {
   else if (w.art === 'ascend') await steigeAuf(room, w.pi, { heroIdx: w.heroIdx, cardName: w.name, handIndex: idx, heroOwner: w.seite });
 }
 
+/** Eine Leihgabe, die ihr Effekt auf der Hand behält (Magic Gems: „discard a card … to keep this card in your hand"), ist gespielt und jetzt eine gewöhnliche Handkarte. */
+function waageBehalten(ps, idx) {
+  if (ps?._waageLeihe && idx >= 0) delete ps._waageLeihe[idx];
+}
+
 /** Nach dem Spielversuch: eine liegengebliebene Leihgabe geht zurück — dann zählt auch die Aktivierung nicht. Wartet noch eine Zielwahl, bleibt alles. */
 function waageAbschluss(room) {
   const engine = room.engine, gs = room.gameState, offen = gs?._waageOffen;
@@ -17641,6 +17654,7 @@ function waageAbschluss(room) {
       .some(([i, l]) => gs.players[offen.pi].hand?.[+i] === l.name && !gs.players[offen.pi]._resolvingCard);
     require('./cards/effects/_talisman-shared').leiheZurueck(engine);
     if (liegt && offen.sperre) delete gs.hoptUsed?.[offen.sperre];
+    if (liegt && offen.phaseBegonnen) engine.actionPhaseZuruecknehmen(offen.pi);   // nichts gespielt: zurück in die Main Phase 1
   }
   delete gs._waageOffen;
 }

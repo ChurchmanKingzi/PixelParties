@@ -178,7 +178,7 @@ module.exports = {
     // Sparrow: die oberste Kopie ist ein Trank → er wird gelöscht (als Potion), nicht auf die Hand gegeben.
     {
       const _sparrowTk = engine.sparrowTrankInstanz(attachOwner, attachHeroIdx, selectedZoneIdx, bouncedCardName, selectedArt === 'support' ? 'support' : 'ability');
-      if (_sparrowTk) { await engine.sparrowKopieLoeschen(_sparrowTk, { source: 'Noble Mummy Guards', sourceOwner: pi }); await engine._delay(125); return null; }
+      if (_sparrowTk) { await engine.sparrowKopieLoeschen(_sparrowTk, { ziel: 'hand', source: 'Noble Mummy Guards', sourceOwner: pi }); await engine._delay(125); return null; }
     }
 
     // Fan animation on the ability zone

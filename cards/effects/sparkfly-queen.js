@@ -487,8 +487,6 @@ async function runMainEffect(ctx, engine, gs, pi, oi, inst) {
   //    "may use ... as if their levels were reduced by 3" only while
   //    held in hand). Pinned to the Queen's host hero via the parallel
   //    filter map — "the corresponding Hero" per card text.
-  if (!ps._handLevelOffsetsTransient) ps._handLevelOffsetsTransient = {};
-  if (!ps._handLevelOffsetHeroFilter) ps._handLevelOffsetHeroFilter = {};
   const queenHostHeroIdx = inst.heroIdx;
   const genommen = [];
   let entnommen = false;
@@ -513,9 +511,7 @@ async function runMainEffect(ctx, engine, gs, pi, oi, inst) {
     // by the rules text.
     const cd = cardDB[name];
     if (cd && (cd.cardType === 'Attack' || cd.cardType === 'Spell' || cd.cardType === 'Creature') && engine.aktuelleStufe(cd, pi, { handIdx: newHandIdx, heroIdx: queenHostHeroIdx }) > 0) {   // nur bei aktueller Stufe > 0 gibt es etwas abzuziehen (Abzug klemmt bei 0)
-      ps._handLevelOffsetsTransient[newHandIdx] = -3;
-      ps._handLevelOffsetHeroFilter[newHandIdx] = queenHostHeroIdx;
-      (ps._handLevelOffsetHeroSide || (ps._handLevelOffsetHeroSide = {}))[newHandIdx] = engine.physicalSide(inst);
+      engine.handRabattFuerHero(ps, newHandIdx, 3, queenHostHeroIdx, engine.physicalSide(inst));
     }
 
     // Cross-player flight animation: card flies from the OPPONENT'S

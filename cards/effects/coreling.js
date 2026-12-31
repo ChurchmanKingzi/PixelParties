@@ -94,14 +94,7 @@ function handLevelAbgleichen(engine) {
     const aktiv = hatGetoetet(gs, pi);
     for (let i = 0; i < (ps.hand || []).length; i++) {
       if (ps.hand[i] !== CARD_NAME) continue;
-      if (!ps._handLevelOffsetsTransient) ps._handLevelOffsetsTransient = {};
-      const alt = ps._handLevelOffsetsTransient[i];
-      if (aktiv) {
-        if (alt !== -BASE_LEVEL) { ps._handLevelOffsetsTransient[i] = -BASE_LEVEL; geaendert = true; }
-      } else if (alt !== undefined) {
-        delete ps._handLevelOffsetsTransient[i];
-        geaendert = true;
-      }
+      if (engine.handEigenAnteilSetzen(ps, i, aktiv ? -BASE_LEVEL : 0)) geaendert = true;
     }
     // Crestinas Vorrat zählt wie die Hand („as if they were part of your hand"): dort hängt die Senkung an der Instanz.
     for (const vi of engine.cardInstances) {

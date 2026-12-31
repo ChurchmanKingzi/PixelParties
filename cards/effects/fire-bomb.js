@@ -160,7 +160,7 @@ module.exports = {
           }
           // Sparrow: die oberste Kopie ist ein Trank → er wird gelöscht (als Potion), nicht abgelegt.
           const _sparrowTk = engine.sparrowTrankInstanz(t.owner, t.heroIdx, t.slotIdx, _kopf);
-          if (_sparrowTk) { await engine.sparrowKopieLoeschen(_sparrowTk, { source: 'Fire Bomb', sourceOwner: playerIdx }); engine.log('destroy', { card: _kopf, by: 'Fire Bomb' }); continue; }
+          if (_sparrowTk) { await engine.sparrowKopieLoeschen(_sparrowTk, { ziel: 'discard', source: 'Fire Bomb', sourceOwner: playerIdx }); engine.log('destroy', { card: _kopf, by: 'Fire Bomb' }); continue; }
           // Enhanced Guard Dog: diese eine Ability ginge in die Ablage (dieser Zweig entfernt sie von Hand, also hier fragen)
           if (_kopfInst && await engine._checkDestroyReactions(_kopfInst.controller ?? t.owner, _kopf, quelle, { sourceName: 'Fire Bomb', victimZone: 'ability', victimInst: _kopfInst })) continue;
           engine.zoneEntnehmen(ps, t.heroIdx, t.slotIdx, _kopf, { art: 'ability', letzte: true });   // Remove top copy

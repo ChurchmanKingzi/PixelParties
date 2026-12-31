@@ -172,6 +172,26 @@ function bezahlbar(hero) {
 
 const { ZONEN_CONFIG, zonenZiele, zonenWahl } = require('./_zonen-ziele-shared');
 
+/** Der Leger ist gefallen: alle noch liegenden Karten dieses Effekts löschen. */
+async function loescheGelegte(engine, gefallen) {
+  const liegend = platzierte(engine, gefallen);   // nur SEINE Karten, egal wer ihn gerade kontrolliert
+  if (liegend.length === 0) return;
+  const leger = liegend[0].counters[MARKE].by;
+
+  for (const inst of liegend) {
+    // Loeschung geht auf den Stapel des LEGERS (`originalOwner`),
+    // das macht `_addCardToState` von selbst.
+    await engine.actionMoveCard(inst, 'deleted', -1, -1, {
+      source: CARD_NAME, sourceOwner: inst.counters[MARKE]?.by ?? leger,
+    });
+    delete inst.counters[MARKE];   // erst nach dem Verlassen der Zone (Ruling 2.12.2026, s. Kopf)
+  }
+  engine.log('rhabi_wither', {
+    player: engine.gs.players[leger]?.username, cards: liegend.length,
+  });
+  engine.sync();
+}
+
 module.exports = {
   effektBrauchtStapel: 'deck',   // Knight of Kings [B]: nichts verlässt das Deck → ausgegraut
   // Spielgestalter-Entscheidung 16.11.2026: trifft nur die Gegnerseite. Der Erste-Runden-Schutz des Gegners sperrt die Karte NICHT mehr (aktivierbar, die Wirkung verpufft) — die Markierung dient nur noch der CPU (`engine.nutzlosErsteRunde`: sie aktiviert sie nicht gegen den Geschuetzten).
@@ -341,6 +361,10 @@ module.exports = {
     return true;
   },
 
+  // Zusage einer abgelegten Gestalt (???, the Shapeshifter; `_nachlauf-shared.js`)
+  nachlaufOffen: (engine, hero) => platzierte(engine, hero).length > 0,
+  nachlaufGefallen: (engine, hero) => loescheGelegte(engine, hero),
+
   hooks: {
     /**
      * „At the start of your next turn …" — laeuft auch, wenn Rha'Bi
@@ -470,22 +494,7 @@ module.exports = {
       if (!gefallen?.name || !hatEffekt(gefallen, CARD_NAME)) return;
       if (ctx.attachedHero && ctx.attachedHero !== gefallen) return;
 
-      const liegend = platzierte(engine, gefallen);   // nur SEINE Karten, egal wer ihn gerade kontrolliert
-      if (liegend.length === 0) return;
-      const leger = liegend[0].counters[MARKE].by;
-
-      for (const inst of liegend) {
-        // Loeschung geht auf den Stapel des LEGERS (`originalOwner`),
-        // das macht `_addCardToState` von selbst.
-        await engine.actionMoveCard(inst, 'deleted', -1, -1, {
-          source: CARD_NAME, sourceOwner: inst.counters[MARKE]?.by ?? leger,
-        });
-        delete inst.counters[MARKE];   // erst nach dem Verlassen der Zone (Ruling 2.12.2026, s. Kopf)
-      }
-      engine.log('rhabi_wither', {
-        player: engine.gs.players[leger]?.username, cards: liegend.length,
-      });
-      engine.sync();
+      await loescheGelegte(engine, gefallen);
     },
   },
 };

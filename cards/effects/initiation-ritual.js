@@ -213,9 +213,10 @@ module.exports = {
           c.owner === totSeite && c.zone === 'ability' && c.heroIdx === deadHeroIdx && c.zoneSlot === zi && c.name === cardName
         );
         // W16e (F02-17): Text "DELETING all cards in its Ability Zones" - in den Geloescht-Stapel des Kartenbesitzers, nicht in die Ablage.
-        const irDiscardPs = gs.players[inst?.originalOwner ?? totSeite];
+        const irEcht = engine.echteKarte(inst);   // Sparrow: die Trank-Kopie wird als Potion gelöscht; Zwei: die geborgte Ability als sie selbst
+        const irDiscardPs = gs.players[irEcht?.besitzer ?? inst?.originalOwner ?? totSeite];
         if (irDiscardPs) {
-          engine.legeInStapel(irDiscardPs, 'deleted', inst?._sparrowTrank || cardName);   // Sparrow: die Trank-Kopie wird als Potion gelöscht
+          engine.legeInStapel(irDiscardPs, 'deleted', irEcht?.name || cardName);
         }
         if (inst) {
           await engine.runHooks('onCardLeaveZone', { _onlyCard: inst, card: inst, fromZone: 'ability', fromHeroIdx: deadHeroIdx, _skipReactionCheck: true });
@@ -241,9 +242,10 @@ module.exports = {
         );
         // 24.10.: eine Ability in einer Support Zone ist eine Ability wie jede andere — „deleting all cards in its Ability Zones" gilt für sie genauso:
         // in den Gelöscht-Stapel des Kartenbesitzers, nicht in die Ablage.
-        const irSupDeletePs = gs.players[inst?.originalOwner ?? totSeite];
+        const irEcht = engine.echteKarte(inst);
+        const irSupDeletePs = gs.players[irEcht?.besitzer ?? inst?.originalOwner ?? totSeite];
         if (irSupDeletePs) {
-          engine.legeInStapel(irSupDeletePs, 'deleted', inst?._sparrowTrank || cardName);
+          engine.legeInStapel(irSupDeletePs, 'deleted', irEcht?.name || cardName);
         }
         if (inst) {
           await engine.runHooks('onCardLeaveZone', { _onlyCard: inst, card: inst, fromZone: 'support', fromHeroIdx: deadHeroIdx, _skipReactionCheck: true });

@@ -48,7 +48,6 @@ async function bezahlen(engine, inst, ctrl, was) {
   if (!ps || engine.handSizeWithoutResolving(ctrl) < DISCARD_COST) return false;
   // ★ Spielgestalter-Entscheidung 17.11.2026: „cannot be reacted to" (Surefire Shot, Midnight Assault: `engine._reaktionGesperrt`) — die Negation ist eine Reaktion, keine Abfrage.
   if (engine._reaktionGesperrt(ctrl)) return false;
-  const vorher = ps.hand.length;
   const kosten = await engine.zahleAbwurfKosten(ctrl, DISCARD_COST, {
     costFor: CARD_NAME, costKind: 'protect',
     title: CARD_NAME, source: CARD_NAME, cancellable: true,
@@ -56,7 +55,7 @@ async function bezahlen(engine, inst, ctrl, was) {
     description: `Discard ${DISCARD_COST} cards to negate ${was} on ${CARD_NAME}?`,
   });
   // ★ W74c: von Boris erlassene Kosten gelten als bezahlt — die Wirkung wird trotzdem negiert.
-  return kosten.erlassen || ps.hand.length === vorher - DISCARD_COST;
+  return kosten.erlassen || kosten.abgeworfen >= DISCARD_COST;
 }
 
 module.exports = {

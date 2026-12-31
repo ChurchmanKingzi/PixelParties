@@ -338,7 +338,7 @@ async function stealBoardCardToHand(engine, pi, targetInst, sourceName) {
   // Sparrow: eine Trank-Kopie (Ability Zone oder Support Zone) wird gelöscht (als Potion), nicht auf die Hand genommen.
   if (targetInst.zone === 'ability' || engine.istAbilityImSupport(targetInst)) {
     const _sparrowTk = engine.sparrowTrankInstanz(targetInst.owner, targetInst.heroIdx, targetInst.zoneSlot, targetInst.name, targetInst.zone);
-    if (_sparrowTk) return engine.sparrowKopieLoeschen(_sparrowTk, { source: sourceName, sourceOwner: pi });
+    if (_sparrowTk) return engine.sparrowKopieLoeschen(_sparrowTk, { ziel: 'hand', source: sourceName, sourceOwner: pi });
   }
   const _supAbility = engine.istAbilityImSupport(targetInst);
 

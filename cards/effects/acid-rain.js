@@ -109,6 +109,14 @@ module.exports = {
         return;
       }
 
+      // Dasselbe für die Spells AUSSEN HERUM (Cleansing of the Land, Call for Help, Love Shot, Mana Beacon → Acid Rain; Call for Help → Reality Crack → Acid Rain): sie wurden gespielt, bevor diese Kopie lag.
+      const aussen = ctx.card.counters?._laufendeBeimLegen;
+      if (aussen) {
+        const i = aussen.turn === gs.turn ? aussen.namen.indexOf(ctx.spellName) : -1;
+        if (aussen.turn !== gs.turn) delete ctx.card.counters._laufendeBeimLegen;
+        if (i >= 0) { aussen.namen.splice(i, 1); return; }
+      }
+
       // ★ W16b (A01-pollution-24, Text „plays a Spell from their hand"): Sofort-Güsse aus Deck/Ablage/Gelöscht-Stapel
       // (Circle-Replay, Chaos Diamond, Call for Help …) zählen nicht — `spellFromHand === false` markiert sie.
       if (ctx.spellFromHand === false) return;

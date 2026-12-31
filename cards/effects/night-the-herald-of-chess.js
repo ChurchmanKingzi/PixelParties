@@ -88,6 +88,12 @@ module.exports = {
     return undefined;
   },
 
+  /** Der Effekt geht (Gestalt des Shapeshifters, Initiation Ritual): „its current and max HP do not change" gilt nur, solange der Hero Night ist. */
+  stempelAbraeumen(hero) {
+    delete hero._hpBleibtBeiAufstieg;   // engine-direkt-ok: eigene Marke der Karte
+    delete hero._nightFirstTurn;
+  },
+
   hooks: {
     /** Der Startzug des Besitzers (wie Willy): „your first turn". */
     onGameStart: (ctx) => {

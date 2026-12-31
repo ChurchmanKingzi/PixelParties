@@ -108,7 +108,7 @@ module.exports = {
 
     creatureInst._reviveAfterDeath = {
       name: creatureInst.name,
-      owner: creatureInst.owner,
+      owner: engine.physicalSide(creatureInst), controller: engine.kontrolleurVon(creatureInst),   // sie gehorcht weiter dem, der sie kontrollierte (auch unter einem übernommenen Gegner-Hero)
       originalOwner: creatureInst.originalOwner,
       heroIdx: creatureInst.heroIdx,
       zoneSlot: creatureInst.zoneSlot,
