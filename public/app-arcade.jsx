@@ -13,6 +13,15 @@ const ppArcadeStart = {};
 function ppArcadeVorladen(liste) {
   for (const sp of liste) if (sp.id && sp.start && !ppArcadeStart[sp.id]) { const i = new Image(); i.decoding = 'sync'; i.alt = ''; i.draggable = false; i.src = sp.start; if (i.decode) i.decode().catch(() => {}); ppArcadeStart[sp.id] = i; }
 }
+// VORSTART: Sobald das Singleplayer-Fenster aufgeht, lädt das erste Arcade-Spiel schon in einem unsichtbaren iframe (`data-wartet`: ohne Musik und Bewegung, siehe
+// `freigabe` in arcade/shared/bruecke.js). ArcadeScreen zeigt genau diesen Rahmen; er hängt am body, weil ein iframe beim Umhängen im DOM neu laden würde.
+const ppArcadeRahmen = { el: null, id: null };
+function ppArcadeWeg() { if (ppArcadeRahmen.el) ppArcadeRahmen.el.remove(); ppArcadeRahmen.el = ppArcadeRahmen.id = null; }
+function ppArcadeVorstart(id) {
+  if (ppArcadeRahmen.id === id && ppArcadeRahmen.el && ppArcadeRahmen.el.isConnected) return ppArcadeRahmen.el;
+  ppArcadeWeg(); const el = document.createElement('iframe'); el.className = 'arcade-rahmen'; el.title = 'Arcade Game'; el.allow = 'autoplay'; el.dataset.wartet = '1'; el.tabIndex = -1; el.setAttribute('aria-hidden', 'true'); el.src = '/arcade/' + id + '/index.html';
+  document.body.appendChild(el); ppArcadeRahmen.el = el; ppArcadeRahmen.id = id; return el;
+}
 /** Größe der Spielfläche im Fenster; dieselbe Rechnung wie im Kopf von arcade/<spiel>/index.html. */
 function ppArcadeMasse() {
   const d = window.devicePixelRatio || 1, voll = Math.min(window.innerWidth * d / 640, window.innerHeight * d / 360), ganz = Math.floor(voll), f = (ganz >= 1 && ganz / voll > .95 ? ganz : voll) / d;
@@ -23,7 +32,7 @@ const PP_ARCADE_GEHEIM = [{ geheim: true }, { geheim: true }, { geheim: true }, 
 function SingleplayerModal({ onClose, setScreen }) {
   const [liste, setListe] = useState(null);      // null = Auswahl VS CPU / Arcade, sonst die Spiele
   const klick = () => { if (window.playSFX) window.playSFX('ui_click'); };
-  useEffect(() => { fetch('/arcade/spiele.json').then(r => r.json()).then(d => ppArcadeVorladen(d.spiele)).catch(() => { /* dann lädt es eben beim Start */ }); }, []);
+  useEffect(() => { let zu = false; fetch('/arcade/spiele.json').then(r => r.json()).then(d => { ppArcadeVorladen(d.spiele); const erstes = d.spiele.find(sp => sp.id); if (erstes && !zu) ppArcadeVorstart(erstes.id); }).catch(() => { /* dann lädt es eben beim Start */ }); return () => { zu = true; if (!window.__ppArcadeStartet) ppArcadeWeg(); window.__ppArcadeStartet = false; }; }, []);
   useEffect(() => {
     if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
     const onKey = (e) => { if (e.key !== 'Escape') return; e.stopImmediatePropagation(); if (liste) setListe(null); else onClose(); };
@@ -34,7 +43,7 @@ function SingleplayerModal({ onClose, setScreen }) {
     klick();
     fetch('/arcade/spiele.json').then(r => r.json()).then(d => { ppArcadeVorladen(d.spiele); setListe(d.spiele); }).catch(() => setListe([{ id: 'moe-wars', name: 'MOE Wars' }, ...PP_ARCADE_GEHEIM]));
   };
-  const starte = (sp) => { klick(); window.__ppArcadeSpiel = sp.id; setScreen('arcade'); };
+  const starte = (sp) => { klick(); window.__ppArcadeSpiel = sp.id; window.__ppArcadeStartet = true; setScreen('arcade'); };
   return (
     <div className="arcade-schleier" onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}>
       <div className="menu-popup-dither pp-fenster arcade-fenster" role="dialog" aria-label="Singleplayer">
@@ -82,6 +91,18 @@ function ArcadeScreen() {
   const [masse, setMasse] = useState(ppArcadeMasse);
   useEffect(() => { const f = () => setMasse(ppArcadeMasse()); window.addEventListener('resize', f); return () => window.removeEventListener('resize', f); }, []);
   useEffect(() => {
+    const el = frameRef.current = ppArcadeVorstart(spiel), fokus = () => { try { el.focus(); el.contentWindow.focus(); } catch (e) { /* Fokus ist Komfort */ } };
+    delete el.dataset.wartet; el.classList.add('arcade-rahmen--da'); el.removeAttribute('aria-hidden'); el.tabIndex = 0; el.addEventListener('load', fokus); fokus();
+    let bereit = false;                              // Liegt der Fokus noch im Hauptfenster, gehen die Tasten trotzdem ans Spiel; lädt es noch, führt Escape zurück ins Menü
+    const onTaste = (e) => {
+      if (e.type === 'keydown' && e.code === 'Escape' && !bereit) { setScreen('menu'); return; }
+      fokus(); try { el.contentWindow.dispatchEvent(new el.contentWindow.KeyboardEvent(e.type, { code: e.code, key: e.key, repeat: e.repeat })); } catch (err) { /* Seite noch nicht da */ }
+    };
+    const onDa = (e) => { if (e.source === el.contentWindow && e.data && e.data.pp === 'arcade-frame') bereit = true; };
+    window.addEventListener('keydown', onTaste); window.addEventListener('keyup', onTaste); window.addEventListener('message', onDa);
+    return () => { window.removeEventListener('keydown', onTaste); window.removeEventListener('keyup', onTaste); window.removeEventListener('message', onDa); ppArcadeWeg(); };
+  }, [spiel]);
+  useEffect(() => {
     const onMsg = (e) => {
       if (e.origin !== window.location.origin || !e.data || e.data.pp !== 'arcade-frame') return;
       if (!frameRef.current || e.source !== frameRef.current.contentWindow) return;
@@ -93,12 +114,11 @@ function ArcadeScreen() {
     return () => { window.removeEventListener('message', onMsg); setBgmMode('menu'); };
   }, []);
   return (
-    <div className="arcade-root">
+    <React.Fragment>
       {/* Der Regler ist immer eingehängt: Er schaltet Musik und Klänge stumm, solange der Tab im Hintergrund ist (sonst liefe die Musik weiter). */}
       <div className="arcade-regler" style={regler ? undefined : { display: 'none' }}><VolumeControl /></div>
-      {ppArcadeStart[spiel] && <div className="arcade-start" style={masse} ref={(el) => { if (el && el.firstChild !== ppArcadeStart[spiel]) el.replaceChildren(ppArcadeStart[spiel]); }} />}
-      <iframe ref={frameRef} src={'/arcade/' + spiel + '/index.html'} title="Arcade Game" allow="autoplay" onLoad={() => { try { frameRef.current.focus(); } catch (e) { /* Fokus ist Komfort */ } }} />
-    </div>
+      <div className="arcade-root">{ppArcadeStart[spiel] && <div className="arcade-start" style={masse} ref={(el) => { if (el && el.firstChild !== ppArcadeStart[spiel]) el.replaceChildren(ppArcadeStart[spiel]); }} />}</div>
+    </React.Fragment>
   );
 }
 window.ArcadeScreen = ArcadeScreen;

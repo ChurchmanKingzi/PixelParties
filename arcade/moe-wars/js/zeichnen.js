@@ -11,16 +11,23 @@ import { BOSSE } from './bosse.js';
 const S = '/arcade/moe-wars/sprites/', eigen = (n) => 'arcade:moe-wars/' + n;
 const blatt = {}, bild = {};
 const LEER = { n: 1, m: {}, w: 0, h: 0, frame: () => 0, zeichne() {} };
-export async function lade() {
+/** Alle Blätter des Spiels: Name → Quelle. */
+function alleBlaetter() {
   const blaetter = { molinda: eigen('molinda-flug'), monami: eigen('monami-helfer'), helfer: eigen('cute-bird-helfer'), bombe: eigen('moe-bomb'), herzen: eigen('herzen'), flammen: eigen('flammen'), explosion: eigen('explosion'), puff: eigen('puff'), einschlag: eigen('einschlag'), moe: eigen('moe-explosion'), blitz: eigen('moe-blitz'), warnung: eigen('warnung'), herzBeute: eigen('herz-beute'), symbole: eigen('symbole'), ...Object.fromEntries(LEUTE.map(n => [n, 'creature:' + n])), buch: eigen('buch'), rauch: eigen('rauch'), kreuz: eigen('kreuz'), grosseHerzen: eigen('grosse-herzen') };
   for (const T of Object.values(TYPEN)) blaetter[T.blatt] = T.blatt.includes(':') ? T.blatt : eigen(T.blatt);
   for (const T of Object.values(BOSSE)) { blaetter[T.blatt] = T.blatt; if (T.ramme) blaetter[T.ramme] = T.ramme; }
-  await Promise.all([
-    ...Object.entries(blaetter).map(async ([k, q]) => { try { blatt[k] = await ladeBlatt(q); } catch (e) { console.warn(e.message); blatt[k] = LEER; } }),       // ein fehlendes Bild hält das Spiel nicht an
-    ladeHimmel('titel'),
-    ...STUFEN.map(async st => { bild[st.boss] = await ladeBild('/data/card-art/native/' + st.bild + '.png'); }),
-    ladeBild(S + 'logo.png').then(b => { bild.logo = b; }, () => {}),
-  ]);
+  return blaetter;
+}
+const hole = async (k, q) => { try { blatt[k] = await ladeBlatt(q); } catch (e) { console.warn(e.message); blatt[k] = LEER; } };      // ein fehlendes Bild hält das Spiel nicht an
+/** Nur was der Titel zeigt (leute = die Zuschauer auf seinen Inseln). Alles andere kommt mit ladeRest, sonst wartet man auf 4 MB statt auf ein halbes. */
+export async function lade(leute = []) {
+  const alle = alleBlaetter(); for (const k of Object.keys(alle)) blatt[k] = blatt[k] || LEER;
+  await Promise.all([...new Set(['molinda', 'herzen', ...leute])].map(k => hole(k, alle[k])).concat(ladeHimmel('titel'), ladeBild(S + 'logo.png').then(b => { bild.logo = b; }, () => {})));
+}
+/** Alles Übrige; muss da sein, bevor eine Stufe beginnt. Zuerst die Kartenbilder der Stufenwahl. */
+export async function ladeRest() {
+  await Promise.all(STUFEN.map(async st => { bild[st.boss] = await ladeBild('/data/card-art/native/' + st.bild + '.png').catch(() => null); }));
+  await Promise.all(Object.entries(alleBlaetter()).filter(([k]) => blatt[k] === LEER || !blatt[k]).map(([k, q]) => hole(k, q)));
 }
 
 // ── Himmel: je Stufe ein Satz Bilder (tools/kulisse.py, THEMEN). Von hinten: Land und Meer, Schwebendes, ferne Wolken und Inseln, Teilchen, nahe Wolken
@@ -166,6 +173,7 @@ function boss(g, s, b) {
   q.zeichne(g, 'r' + (T.ramme && b.ramme ? b.dir : b.blick), q.frame(b.t * (b.ruht ? .6 : 1.3)), b.x + (b.hopp ? b.hopp[0] : 0), b.y + (b.hopp ? b.hopp[1] : 0), w);
 }
 
+const FEIND = '#ff1a1a';      // Umrandung aller gegnerischen Geschosse (Spielgestalter 31.12.2026)
 export function molinda(g, s) { const p = s.spieler, m = blatt.molinda; m.zeichne(g, 'r' + p.blick, m.frame(s.zeit * (p.vy < 0 ? 1.35 : 1)), p.x, p.y, null); }
 export function szene(g, s, zeit) {
   g.imageSmoothingEnabled = false;
@@ -177,7 +185,7 @@ export function szene(g, s, zeit) {
     fl.zeichne(g, 0, a + (rest < FLAMME_AUS ? Math.min(n - 1, Math.floor((1 - rest / FLAMME_AUS) * n)) : Math.floor(f.alter * 11 + f.x) % n), f.x, f.y - 3);
   }
   for (const b of s.beute) { const q = b.buch ? blatt.buch : b.herz ? blatt.herzBeute : blatt.bombe; q.zeichne(g, 0, q.frame(b.alter), b.x, b.y); }
-  for (const x of s.gegner) if (!x.faellt || x.y > -30) { const q = blatt[TYPEN[x.typ].blatt]; q.zeichne(g, q.m.richtungen ? x.dir : 0, q.frame(x.steht ? x.t * .7 : x.t), x.x, x.y, x.blitz > 0 ? '#ffffff/2' : null); }
+  for (const x of s.gegner) if (!x.faellt || x.y > -30) { const q = blatt[TYPEN[x.typ].blatt]; const f = q.frame(x.steht ? x.t * .7 : x.t), r = q.m.richtungen ? x.dir : 0, w = x.blitz > 0 ? '#ffffff/2' : null; if (x.typ === 'vogel' && !x.harmlos) q.zeichneRand(g, r, f, x.x, x.y, FEIND, w); else q.zeichne(g, r, f, x.x, x.y, w); }      // Vögel sind Geschosse: wie die Herzen rot umrandet, Molindas eigene nicht
   for (const e of s.effekte) if (e.art === 'rauch' && !e.tief) effekt(g, e);          // Rauchfahne hinter der Stürzenden
   for (const b of s.bosse) if (!b.tief) boss(g, s, b);
   if (s.helferin) { const m = blatt.monami; m.zeichne(g, 'r' + s.helferin.blick, m.frame(s.zeit), s.helferin.x, s.helferin.y); }
@@ -192,9 +200,9 @@ export function szene(g, s, zeit) {
     else hz.zeichne(g, h.farbe, h.gr, h.x, h.y, h.krit && Math.floor(s.zeit * 20) % 2 ? '#ffffff' : null);
   }
   for (const e of s.effekte) if (e.art !== 'moe' && e.art !== 'rauch' && e.art !== 'punkte' && !e.tief) effekt(g, e);
-  for (const h of s.feind) {
-    let gr = h.gr;
-    if (h.glut != null) { const k = 1 - h.glut / GLUT_WARNUNG; gr = Math.floor(k * 14) % 2 ? 5 : 4; hz.zeichne(g, 'feuer', gr, h.x, h.y, Math.floor(k * 14) % 2 ? '#ffffff' : null); } else hz.zeichne(g, h.farbe, gr, h.x, h.y, h.neutral && Math.floor(h.alter * 14 + h.x) % 3 === 0 ? '#ffffff' : null);
+  for (const h of s.feind) {                           // Alles, was Molinda schadet, trägt eine rote Umrandung (FEIND); eigene Herzen und Vögel nie
+    const glut = h.glut != null, k = glut ? 1 - h.glut / GLUT_WARNUNG : 0, gr = glut ? (Math.floor(k * 14) % 2 ? 5 : 4) : h.gr, art = glut ? 'feuer' : h.farbe, hell = (glut ? Math.floor(k * 14) % 2 : h.neutral && Math.floor(h.alter * 14 + h.x) % 3 === 0) ? '#ffffff' : null;
+    if (h.harmlos) hz.zeichne(g, art, gr, h.x, h.y, hell); else hz.zeichneRand(g, art, gr, h.x, h.y, FEIND, hell);
   }
   if (s.imDunkel > .12 && !p.tot && Math.floor(s.imDunkel * 9) % 2 === 0) blatt.warnung.zeichne(g, 'ausruf', 0, p.x, p.y - 34);      // raus aus dem Dunkeln!
   for (const w of s.warnungen) blatt.warnung.zeichne(g, 'ausruf', blatt.warnung.frame(s.zeit), w.x, w.y);
