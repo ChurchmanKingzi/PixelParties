@@ -11,6 +11,9 @@ REZEPT (so entstand der Cute Dog, rund 60 Generierungen samt Fehlversuchen):
    Reihenfolge der gelieferten Bilder nicht glauben, sondern ansehen.
 3. `aendern`: alle gewählten Ansichten in EINEM Auftrag bearbeiten (Flügel ansetzen), sonst passen die Ansichten nicht zusammen. 10 Generierungen.
 4. `bewegen`: je Ansicht 8 Bilder mit Anfang = Ende, das ergibt eine saubere Schleife. 2 Generierungen.
+5. Nicht die fertigen Bilder verwenden, sondern nur die FLÜGEL daraus: figuren.py legt sie vor bzw. hinter einen festen Körper je Ansicht
+   (quellen/pixellab/hund_koerper.png). So wackelt kein Gesicht, das Auf und Ab ist in allen Richtungen gleich, und der dem Betrachter nahe
+   Flügel liegt sicher vor dem Körper. Gesichter vorher bereinigen: von vorn gespiegelt, Augen im Muster des Originals (vorn dunkel, hinten weiß).
 """
 import base64
 import io

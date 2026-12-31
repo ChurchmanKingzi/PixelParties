@@ -382,8 +382,67 @@ HUND_FARBEN = ['665a3e', 'eee6b4', 'cdc594', '413100', '3a4557', 'ffffff', '1512
                '000000', '232323', '373737', '555555', '6f6f6f']
 
 
+def fluegel_ebenen(bild, koerper):
+    """Ein PixelLab-Bild in linken und rechten Flügel zerlegen und beide so verschieben, dass sie zum festen Körper passen.
+    Der Versatz ist die Lage des gezeichneten Körpers gegenüber dem festen (beste Deckung im Umkreis von 6 Pixeln)."""
+    f = farbtreu(bild, HUND_FARBEN)
+    grau = farbmaske(f, HUND_FEDERN)
+    leib = (f[..., 3] > 0) & ~grau
+    ziel = koerper[..., 3] > 0
+    _, dy, dx = max(((leib & np.roll(ziel, (y, x), (0, 1))).sum(), y, x) for y in range(-6, 7) for x in range(-3, 4))
+    # Nase, Pupillen und Umrisse sind auch schwarz: nur große zusammenhängende Flächen sind Flügel
+    marke, n = np.zeros(grau.shape, int), 0
+    groesse = {}
+    for y, x in zip(*np.nonzero(grau)):
+        if marke[y, x]:
+            continue
+        n += 1
+        stapel, marke[y, x], groesse[n] = [(y, x)], n, 0
+        while stapel:
+            q, r = stapel.pop()
+            groesse[n] += 1
+            for u in (-1, 0, 1):
+                for w in (-1, 0, 1):
+                    if 0 <= q + u < 64 and 0 <= r + w < 64 and grau[q + u, r + w] and not marke[q + u, r + w]:
+                        marke[q + u, r + w] = n
+                        stapel.append((q + u, r + w))
+    fl = np.isin(marke, [k for k, g in groesse.items() if g > 24])
+    mitte = int(np.round(np.nonzero(leib)[1].mean()))
+    aus = []
+    for seite in (slice(0, mitte), slice(mitte, 64)):
+        m = np.zeros_like(fl)
+        m[:, seite] = fl[:, seite]
+        aus.append(np.roll(nur(f, m), (-dy, -dx), (0, 1)))
+    return aus
+
+
+HUND_FEDERN = ['000000', '232323', '373737', '555555', '6f6f6f']
+HUND_VOR = {'s': '', 'sw': 'r', 'w': 'r', 'nw': 'l', 'n': 'lr'}     # welche Flügel VOR dem Körper liegen (der dem Betrachter nahe)
+HUND_ENGER = {'s': (2, 2), 'nw': (0, 3), 'n': (1, 1)}              # Flügel (links, rechts) so viele Pixel zur Mitte, damit keine Lücke bleibt
+HUND_HUB = (0, 1, 1, 0, -1, -2, -2, -1)                           # Auf und Ab: der Abschlag hebt den Hund, in allen Richtungen gleich
+
+
 def hunde():
-    an = {v: [farbtreu(f, HUND_FARBEN) for f in pixellab('hund', v)] for v in ('s', 'sw', 'w', 'nw', 'n')}
+    """Fester Körper je Ansicht + zwei Flügel-Ebenen: Gesicht und Umriss sind in jedem Bild identisch, nur Flügel und Höhe ändern sich."""
+    reihe = np.array(Image.open(os.path.join(HIER, 'quellen', 'pixellab', 'hund_koerper.png')).convert('RGBA'))
+    an = {}
+    for k, v in enumerate(('s', 'sw', 'w', 'nw', 'n')):
+        koerper = reihe[:, k * 64:(k + 1) * 64].copy()
+        an[v] = []
+        for p, f in enumerate(pixellab('hund', v)):
+            li, re = fluegel_ebenen(f, koerper)
+            eng = HUND_ENGER.get(v, (0, 0))
+            ebenen = {'l': np.roll(li, eng[0], axis=1), 'r': np.roll(re, -eng[1], axis=1)}
+            o = leer(64, 64)
+            for s in 'lr':
+                if s not in HUND_VOR[v]:
+                    leg(o, ebenen[s], 0, 0)
+            leg(o, koerper, 0, 0)
+            for s in HUND_VOR[v]:
+                leg(o, ebenen[s], 0, 0)
+            if v == 'n':                               # der Ringelschwanz steht vom Rücken ab, also vor den Flügelwurzeln
+                o[33:39, 30:35] = np.where(koerper[33:39, 30:35, 3:] > 0, koerper[33:39, 30:35], o[33:39, 30:35])
+            an[v].append(np.roll(o, HUND_HUB[p], axis=0))
     richtungen('cute-dog-flug', an, 60, {'creature': 'Cute Dog'})
 
 
