@@ -3,6 +3,7 @@
 //   { ruhe: s }     → Zwischenszene: Kulisse läuft, Steuerung nicht (je = Aufruf je Bild)
 //   { dialog: id }  → Szene aus story.js                       { titel, unter } → Einblendung, blockiert nicht
 //   { vorspann: true } → der Vorspann vor Stufe 1 (vorspann.js)
+//   { abschluss: true } → Mary ist besiegt, das Spiel ist durchgespielt (Belohnung in Pixel Parties)
 //   { geschafft: n } → Stufe n (ab 0) besiegt, die nächste wird frei
 //   { wahl: [ids], stufe, alt } → Verbesserung der Stufe wählen, Antwort = id        { stand }       → Speicherpunkt am Stufenanfang     { sieg: true } → Abspann
 import { B, H, DT, richtung } from './spiel.js';
@@ -178,6 +179,7 @@ export function* ablauf(s, ab = 0, vorwahl = false, nochmal = false, gesehen = n
       if (!b.besiegt) yield* verstaerkung(s, b, [['megu', s.spieler.x < B / 2 ? B - 84 : 84, 214]], 'hilfe_megu');
     }
     yield { bis: () => b.besiegt };
+    if (st.boss === 'mary') yield { abschluss: true };
     yield st.boss === 'mary' ? musik(s, 'theme_loyals') : { musik: null }; s.raeume();      // Mary ist am Boden: Triumph!
     if (st.boss === 'monia') yield* absturz(s, b);
     else if (st.boss === 'mary') yield* finale(s, b);

@@ -739,6 +739,7 @@ app.use('/api/auth/reset-password', rateLimit('reset', 10 * 60 * 1000, 30));
 app.use('/api/auth/verify-email', rateLimit('verify', 10 * 60 * 1000, 40));
 app.use('/api/auth/resend', rateLimit('resend', 10 * 60 * 1000, 20));
 app.use('/api/auth/guest', rateLimit('guest', 10 * 60 * 1000, 60));
+app.use('/api/arcade', rateLimit('arcade', 10 * 60 * 1000, 60));
 app.use('/api/auth/google', rateLimit('google', 10 * 60 * 1000, 60));
 app.use('/api/auth/login', rateLimit('login-ip', 10 * 60 * 1000, 60));
 app.use('/api/auth/remember', rateLimit('remember', 10 * 60 * 1000, 120));
@@ -1550,6 +1551,7 @@ async function initDatabase() {
     UNIQUE(user_id, item_type, item_id)
   )`);
   await db.execute('CREATE INDEX IF NOT EXISTS idx_shop_items_user ON user_shop_items(user_id)');
+  await db.execute(arcadeBelohnung.TABELLE);      // einmalige Belohnung je Arcade-Spiel
   // Kopien über das Original hinaus (Rahmen-Rang): 0 = keine, 1 = Silber … 8 = Obsidian (MAX_DUPES)
   try { await db.execute('ALTER TABLE user_shop_items ADD COLUMN dupes INTEGER DEFAULT 0'); } catch {}
   // Sleeves heißen nicht mehr "sleeveN", sondern tragen englische Namen
@@ -2070,7 +2072,7 @@ async function bootstrapNewAccount(userId, { starterDeckId, skipFirstDeck = fals
 // ═══════════════════════════════════════════════════════════════════
 const GAST_TABELLEN = ['decks', 'hero_stats', 'game_history', 'sc_streaks', 'sc_niederlagen', 'sc_log', 'npc_stats', 'unlocked_opponents', 'user_cardbacks',
   'user_card_rarities', 'user_emotes', 'user_titles', 'user_wheel_tickets', 'pending_booster', 'display_buys', 'user_shop_items', 'puzzle_completions',
-  'campaign_progress', 'academy_progress'];
+  'campaign_progress', 'academy_progress', 'arcade_completions'];
 const GAST_SPALTEN = ['wins', 'losses', 'sc', 'board', 'cardback', 'battle_track', 'hero_skins', 'display_heroes', 'dynamic_heroes', 'display_creatures',
   'gallery_rarity', 'daily_heroes', 'daily_start_ts', 'daily_claimed_big', 'opponents_initialized', 'opponents_regated', 'emote_slots', 'title',
   'default_sample_deck_id'];
@@ -5044,6 +5046,15 @@ async function rankUpCpuSkin(userId, skinName) {
   return { isNew: false, dupes: have + 1 };
 }
 
+// Arcade-Spiel geschafft (meldet ArcadeScreen in public/app-arcade.jsx): Skins freischalten bzw. im Rang erhöhen, je Konto und Spiel genau einmal
+app.post('/api/arcade/complete', authMiddleware, async (req, res) => {
+  try {
+    const r = await arcadeBelohnung.abschluss({ db, userId: req.user.userId, spielId: req.body && req.body.game, gibSkin: rankUpCpuSkin, heldVon: heroOfSkin });
+    if (!r) return res.status(404).json({ error: 'Unknown game' });
+    res.json(r);
+  } catch (err) { console.error('[Arcade] Abschluss:', err.message); res.status(500).json({ error: 'Could not save the completion' }); }
+});
+
 const SHOP_PRICES = { avatar: 50, sleeve: 50, board: 50, skin: 50 };
 const RANDOM_PRICES = { skin: 25, avatar: 25, sleeve: 25 };
 // Nur per Pull (Zufall) erhältlich, nicht gezielt kaufbar.
@@ -5083,6 +5094,7 @@ function scanSkinFiles() {
 // ===== FREISCHALTBARE SKINS =====
 // Bilder in `cards/skins/unlockable/`: nicht kaeuflich, nicht von CPUs/Bots traegbar, sondern nur ueber
 // Ereignisse freizuschalten (Regeln und reine Logik: unlockable-skins.js).
+const arcadeBelohnung = require('./arcade-belohnung');
 const unlockableSkins = require('./unlockable-skins');
 const { TUTORIAL_SKIN, HALLOWEEN_SKIN } = unlockableSkins;
 const unlockableSkinNames = () => unlockableSkins.unlockableSkinNames();
