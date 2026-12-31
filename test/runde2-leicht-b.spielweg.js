@@ -80,7 +80,7 @@ const SZENEN = {
     for (const n of [false, true]) { const g = await game({ heroes: [{ sup: ['Hockey Genie'] }, {}, {}], discard: ['Skeleton Mage'] }, {}, { phase: 2 }); if (n) g.ps[0].supportZones[0][0] = ['Hockey Genie', 'Hockey Genie']; (r.genie ||= []).push(await g.creature(0, 0, 0)); }
     return r;
   },
-  // „Once per turn" wandert mit der Ability: Creativity zieht nach Compulsory Body Swap nicht noch einmal
+  // „Once per turn" gilt pro Hero (Spielgestalter 31.12.2026): nach Compulsory Body Swap zieht Creativity am neu ausgestatteten Hero noch einmal
   tausch: async () => {
     const g = await game({ hand: ['Compulsory Body Swap', 'Fighting', 'Fighting'], heroes: [{ abil: [MA, x3('Creativity')] }, { abil: [['Leadership']] }, {}] }, {}, { phase: 2 }), n = () => g.ps[0].hand.length, r = []; let v = n();
     await g.play(0, 'Fighting', { hero: 0 }); r.push(n() - v); await g.phase(3); g.on(/Body Swap/, ['hero-0-0', 'hero-0-1'], { kind: 'target' }); await g.play(0, 'Compulsory Body Swap', { hero: 0 }); await g.phase(4); v = n(); await g.play(0, 'Fighting', { hero: 1 }); r.push(n() - v);

@@ -123,8 +123,6 @@ function bestePaare(engine, pi, casterHeroIdx, okFn) {
   });
 }
 
-const { tauscheStempel, ABILITY_STEMPEL } = require('./teleport');
-
 module.exports = {
   // Spielgestalter-Entscheidung 16.11.2026: trifft nur die Gegnerseite. Der Erste-Runden-Schutz des Gegners sperrt die Karte NICHT mehr (aktivierbar, die Wirkung verpufft) — die Markierung dient nur noch der CPU (`engine.nutzlosErsteRunde`: sie aktiviert sie nicht gegen den Geschuetzten).
   blockedByFirstTurnProtection: true,
@@ -386,8 +384,8 @@ module.exports = {
       }
       for (const inst of toFlipToB) repoint(inst, b.owner, b.heroIdx);
       for (const inst of toFlipToA) repoint(inst, a.owner, a.heroIdx);
-      // „Once per turn" gehört zur Ability, nicht zum Hero: der Stempel wandert mit ihr (wie die Aktivierungssperre an der Karte) — sonst wirkte Creativity & Co. nach dem Tausch noch einmal.
-      tauscheStempel(gs, a, b, ABILITY_STEMPEL);
+      // „Once per turn, when … this Hero" (Creativity, Hunting, Biomancy, Cannibalism, Learning) gilt pro HERO (Spielgestalter 31.12.2026): die Stempel bleiben beim Hero, der neu
+      // ausgestattete darf die Ability in diesem Zug noch einmal nutzen. (Teleport verschiebt dagegen den Hero selbst: dort ziehen sie mit ihm.)
       // Die Stapel in den Support Zones: in die Support Zones des anderen Helden (Slot, Instanzen, Seite).
       const verlagert = SM.fuehreVerlagerungAus(engine, supPlan);
 
