@@ -9,7 +9,8 @@ Vorlagen in `quellen/kulisse/`:
   * **Fliegende Inseln = Originale des Spielgestalters** (Ebenen aus MotiveMoe.xcf: „Ebene #168“ Tarleinns Insel, „Hausinsel“, „Relic-Insel“, „Kleine
     Insel“, „Ebene #37“, „Ebene #30“, Laub „Robird #3“). Im Titel unverändert; in den Stufen sind Wiese, Fels und Dach auf die Farbreihe der Stufe
     gesetzt (Körnung und Schattierung bleiben). Generierte Inseln passten nicht zu seinem Stil (31.12.2026: zu glatt, zu detailliert).
-  * **Requisiten `deko/` = Originale** aus seinen Motiv-Dateien (Repo PixelPartiesSprites, _effects), in seinen Farben.
+  * **Requisiten `deko/` = Originale** aus seinen Motiv-Dateien (Repo PixelPartiesSprites, _effects), in seinen Farben. Immer ganze
+    Dinge, die für sich stehen können (kein Bildrest, kein Banner ohne Mast).
   * Landmassen und Wolken: PixelLab /create-image-pixen (Landmassen 640×400: „aerial view from very high altitude straight down onto <Motiv>, open deep
     blue sea … along all image borders“; Wolken: „hand painted anime summer sky style, irregular billowing masses …“).
 Alles außer den Inseln steht in der Spielpalette, Übergänge im Bayer-Raster, keine Halbtransparenz.
@@ -85,7 +86,7 @@ THEMEN = {
         land=[('zwillinge', 210, 210), ('runde_b', 520, 420), ('runde_a', 110, 560), ('hafen', 480, 640)],
         nah=['55011a', '710122', '8c0014', 'ae264c', 'e58092'], fern=['55011a', '6a1c14', '8c0014', 'a60f39'], dunst=['270d0c', '3a0000', '5a0c1e', '780014', '8f0a1a', 'a60f39', 'e73b41'],
         gras=['2a0d14', '4b1021', '68332a', '7d3a32', '9d4a3a'], fels=['08060c', '1a1a2e', '282834', '3e3e51', '59606e'], dach=['3a0000', '780014', '8f0000', 'be0e0e', 'e94e53'],
-        inseln=[('platz', [('grab', 72, 78), ('grab', 136, 78), ('rubine', 104, 108), ('kreuz', 66, 112), ('kreuz', 142, 112), ('baum_rot', 194, 66), ('rosen', 28, 72)]), ('wiese', [('totenbaum', 104, 78), ('baum_rot', 62, 66), ('baum_rot', 150, 70), ('grab', 84, 104), ('grab', 126, 104), ('kreuz', 40, 58), ('rosen', 184, 74), ('kreuz', 106, 124)]),
+        inseln=[('platz', [('grab', 72, 78), ('grab', 136, 78), ('rubine', 104, 108), ('kreuz', 66, 112), ('kreuz', 142, 112), ('baum_rot', 216, 72), ('rosen', 184, 58)]), ('wiese', [('totenbaum', 104, 78), ('baum_rot', 62, 66), ('baum_rot', 150, 70), ('grab', 84, 104), ('grab', 126, 104), ('kreuz', 40, 58), ('rosen', 184, 74), ('kreuz', 106, 124)]),
                 ('klein', [('totenbaum', 52, 78), ('kreuz', 92, 62)]), ('klein_sp', [('baum_rot', 74, 62), ('totenbaum', 48, 82), ('grab', 92, 82)]), ('rund', [('herz_rot', 72, 118)]), ('haus', [('baum_rot', 48, 98), ('rosen', 78, 146), ('baum_rot', 62, 176), ('rubin', 98, 116)])],
         schwebt=[('herz_rot', 'dunst'), ('mond', ['270d0c', '55011a', '8c0014', 'c0141c', 'e73b41'])], teilchen=('blatt', ['780014', 'c0141c', 'e94e53'], 'fallen')),
     'gelb': dict(                                      # Monami: goldener Morgen
@@ -93,8 +94,8 @@ THEMEN = {
         land=[('gross', 200, 230), ('hafen', 520, 480), ('runde_a', 560, 130)],
         nah=['ffd966', 'ffe469', 'fbe181', 'fff196', 'fffbd2', 'ffffff'], fern=['7bbeea', 'b3d8f9', 'f7e0b5', 'fbe181'], dunst=['4e82cb', '66a1a1', 'b29466', 'd1a148', 'e0c085', 'fbe181', 'fffbd2'],
         gras=['7d5a11', 'a87c00', 'c79e05', 'd1a148', 'fbe181'], fels=None, dach=['8b5b04', 'c68206', 'f8ca21', 'ffdd00', 'fff196'],
-        inseln=[('platz', [('vogel_gold', 104, 96), ('baum_gold', 196, 74), ('banner', 30, 66)]), ('wiese', [('baum_gold', 104, 74), ('baum_gold', 62, 92), ('baum_gold', 160, 90), ('stroh', 126, 100), ('stroh', 38, 62), ('harfe', 100, 126), ('stroh', 196, 62)]),
-                ('klein', [('harfe', 60, 78), ('banner', 92, 60)]), ('klein_sp', [('baum_gold', 72, 76), ('stroh', 40, 80), ('stroh', 100, 82)]), ('rund', [('herz_gelb', 72, 118)]), ('haus', [('baum_gold', 52, 112), ('stroh', 84, 128), ('stroh', 98, 118), ('banner', 60, 164)])],
+        inseln=[('platz', [('vogel_gold', 104, 96), ('baum_gold', 196, 74), ('stroh', 28, 62)]), ('wiese', [('baum_gold', 104, 74), ('baum_gold', 62, 92), ('baum_gold', 160, 90), ('stroh', 126, 100), ('stroh', 38, 62), ('harfe', 100, 126), ('stroh', 196, 62)]),
+                ('klein', [('harfe', 60, 78), ('stroh', 92, 62)]), ('klein_sp', [('baum_gold', 72, 76), ('stroh', 40, 80), ('stroh', 100, 82)]), ('rund', [('herz_gelb', 72, 118)]), ('haus', [('baum_gold', 52, 112), ('stroh', 84, 128), ('stroh', 98, 118), ('stroh', 60, 164)])],
         schwebt=[('sonne', 'farbe'), ('herz_gelb', 'dunst')], teilchen=('blatt', ['c68206', 'ffdd00', 'fff196'], 'fallen')),
     'weiss': dict(                                     # Mini: Schnee über einem Wolkenmeer
         meer='9ba3ca', welle='b4cff8', wolkenmeer=['8792c0', '9ba3ca', '9ba3ca', '9ba3ca', 'b4cff8', 'b4cff8'], land=[],
@@ -132,8 +133,9 @@ THEMEN = {
         land=[('gross', 210, 190), ('zwillinge', 420, 500), ('runde_b', 600, 250)],
         nah=['f4ae64', 'fbc86a', 'f7e0b5', 'fae5eb', 'ffffff'], fern=['f3bad3', 'f9b3b3', 'fbc86a', 'f7e0b5'], dunst=['e58092', 'ec7f79', 'ff8566', 'f4ae64', 'fbc86a', 'f7e0b5', 'ffffff'],
         gras=['b06746', 'e37435', 'f29a3e', 'fbc86a', 'fff196'], fels=['4b1021', '7d3911', '9d612f', 'c7855b', 'f4ae64'], dach=['7a1900', 'bd440f', 'ff7d00', 'ff9b3a', 'ffe469'],
-        inseln=[('platz', [('schloss', 104, 76), ('altar', 104, 112), ('banner', 60, 104), ('banner', 148, 104), ('baum_rosa', 194, 66), ('fackel', 30, 60)]), ('wiese', [('baum_rosa', 104, 52), ('baum_rosa', 62, 80), ('kamin', 104, 96), ('baum_rosa', 166, 82), ('fackel', 78, 104), ('fackel', 132, 104), ('banner', 40, 66), ('baum_rosa', 112, 126), ('banner', 196, 62)]),
-                ('klein', [('schloss', 60, 78), ('fackel', 90, 66)]), ('klein_sp', [('baum_rosa', 74, 62), ('banner', 46, 84), ('fackel', 96, 78)]), ('rund', [('herz_orange', 72, 118)]), ('haus', [('baum_rosa', 46, 98), ('banner', 76, 126), ('fackel', 60, 140), ('baum_rosa', 60, 176), ('banner', 98, 118)])],
+        # Schlossgarten: Thronplatz, Goldtor mit Kirschallee, Rosenbeete. Nur ganze Dinge, spiegelgleich gesetzt, nichts angeschnitten (Spielgestalter 31.12.2026)
+        inseln=[('platz', [('thron', 104, 94), ('rosen_rosa', 184, 58), ('baum_rosa', 216, 72)]), ('wiese', [('tor_gold', 104, 90), ('baum_rosa', 48, 66), ('baum_rosa', 160, 66), ('rosen_rosa', 194, 66)]),
+                ('klein', [('baum_rosa', 60, 76)]), ('klein_sp', [('rosen_rosa', 58, 84)]), ('rund', [('herz_orange', 72, 118)]), ('haus', [('baum_rosa', 46, 98), ('rosen_rosa', 86, 124), ('baum_rosa', 60, 176)])],
         schwebt=[('herz_orange', 'dunst'), ('sonne', ['ff8b1a', 'ff9b3a', 'fbc86a', 'fff196'])], teilchen=('funke', ['ff7d00', 'ffdd00', 'ffffff'], 'steigen')),
 }
 
@@ -207,6 +209,7 @@ def grund(form):
 # Hier steht der Superfan (Fußpunkt in der Grundform). Requisiten, die dort stünden, entfallen; FAN_PLATZ in js/spiel.js sind dieselben Plätze.
 STAND = {'platz': (182, 82), 'wiese': (112, 112), 'klein': (36, 84), 'klein_sp': (92, 84), 'rund': (102, 128), 'haus': (84, 200)}
 # Fußpunkte der Zuschauer je Inselform, von der Mitte aus (LEUTE_PLATZ in js/spiel.js sind dieselben).
+# Dort keine Requisiten hinsetzen, sonst stehen sie davor.
 LEUTE = {'platz': [(-84, -46), (-20, 6)], 'relikt': [(-84, -46), (-20, 6)], 'wiese': [(-48, -12), (34, -30)], 'wald': [(-66, -40), (66, -48)], 'klein': [(16, -62)], 'klein_sp': [(-28, -56)], 'rund': [(-36, 28), (-2, 27)], 'haus': [(-14, 36), (80, 10)], 'tarleinn': [(30, 0), (96, 24)]}
 
 
@@ -244,6 +247,14 @@ def requisit(name):
     elif name == 'herz_orange':
         a = lies('deko/herz_rosa')
         reihe(a, a[..., 3] > 0, ['7a1900', 'cf5f00', 'ff7d00', 'ff9b3a', 'ffd966'])
+    elif name == 'rosen':                              # Beet aus einer ganzen Rose (die Vorlage bestand aus abgeschnittenen Ranken)
+        q = lies('deko/rose')
+        a = np.zeros((34, 44, 4), int)
+        for x, y in ((11, 16), (22, 16), (33, 16), (5, 25), (16, 25), (27, 25), (38, 25), (11, 34), (22, 34), (33, 34)):
+            setze(a, q, x, y)
+    elif name == 'rosen_rosa':
+        a = requisit('rosen')
+        reihe(a, a[..., 3] > 0, ['a5216c', 'dd4b76', 'fa6bed', 'f9a4b5', 'fae5eb'])
     elif name == 'buch_gross':
         a = np.repeat(np.repeat(lies('deko/buch_blau'), 2, 0), 2, 1)
     else:
