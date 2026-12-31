@@ -42,7 +42,7 @@ const BLIZZARD_AFTER_MS = 700;
 /** Gedruckte Stufen aller offenen Kreaturen auf dem Brett (beide Seiten), ohne „Embodiment of Biseria". */
 function brettStufen(engine) {
   let summe = 0;
-  for (const inst of engine.cardInstances) {
+  for (const inst of engine.creaturesMitHeld()) {   // auch Hulijing als Creature (Spielgestalter 31.12.2026)
     if (inst.zone !== 'support' || inst.faceDown || inst.name === CARD_NAME) continue;
     if (engine.isEquipInZone(inst.name, inst) && !inst.counters?._moanaCreature) continue;
     const cd = engine.getEffectiveCardData(inst);

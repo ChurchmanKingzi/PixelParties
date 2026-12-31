@@ -152,7 +152,7 @@ module.exports = {
           sourceOwner: pi,     // Engine-direkt (1.12.2026): Seite der Quelle — Sparkfly Attendant, Board of Kings, Negations-Wächter
           expiresAtTurn: gs.turn + (gs.activePlayer === pi ? 2 : 3),   // Beginn meines Zuges nach dem nächsten Gegnerzug
           expiresForPlayer: pi,
-          cleansable: true,   // „This counts as a negative status effect."
+          cleansable: true, heldStatus: 'bound',   // „This counts as a negative status effect."
         });
         // Stamp the "Silenced" cosmetic marker. The StatusBadges
         // renderer checks for `c._dkSilenced` and renders the

@@ -24578,7 +24578,7 @@
     "hp": null,
     "atk": null,
     "cost": null,
-    "effect": "1) Gain 4 additional Gold at the beginning of each of your turns.\n2) Gain 8 additional Gold at the beginning of each of your turns.\n3) Gain 12 additional Gold at the beginning of each of your turns.",
+    "effect": "1) Gain 4 additional Gold during each of your Resource Phases.\n2) Gain 8 additional Gold during each of your Resource Phases.\n3) Gain 12 additional Gold during each of your Resource Phases.",
     "archetype": "",
     "setID": "PP SET01",
     "banned": "",

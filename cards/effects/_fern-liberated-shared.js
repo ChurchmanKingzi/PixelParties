@@ -22,6 +22,8 @@
 //  • „would be sent to the discard pile": `_actionMoveCardKern` (Zerstören,
 //    Ablegen …) und `handleHeroDeathCleanup` (Wirt besiegt) fragen
 //    `zurueck`, bevor die Karte in die Ablage geht.
+//  • GEWONNENER Effekt (Pseudonia, Night, Dangerous Knowledge, Initiation Ritual; Spielgestalter 31.12.2026): der Erbe legt SICH SELBST an und
+//    nimmt sich wieder ab. In der Support Zone liegt SEINE Karte, die als Ausrüstung nur Ferns Effekt trägt (`counters._effectOverride`).
 // ═══════════════════════════════════════════
 
 const CARD_NAME = 'Fern, the Liberated Fairy';
@@ -32,9 +34,9 @@ function istAusgeruestet(inst) {
 }
 
 /** Freie Plätze, in die Fern bei Wirt `hostIdx` (Brettseite `pi`) passt (Darion: nur der Equip-Stapel). */
-function freiePlaetze(engine, pi, hostIdx) {
+function freiePlaetze(engine, pi, hostIdx, name = CARD_NAME) {
   const ps = engine.gs.players[pi];
-  const pflicht = engine.equipPflichtPlatz(pi, hostIdx, CARD_NAME);
+  const pflicht = engine.equipPflichtPlatz(pi, hostIdx, name);
   if (pflicht >= 0) return [pflicht];
   const out = [];
   for (let si = 0; si < require('./_hooks').grundZonen(ps, hostIdx); si++) {
@@ -43,15 +45,21 @@ function freiePlaetze(engine, pi, hostIdx) {
   return out;
 }
 
+/** Die Karte, die sich anlegt: Fern oder der Hero, der ihren Effekt gewonnen hat. */
+function kartenName(hero) {
+  if (!hero?.name || hero.name === CARD_NAME) return CARD_NAME;
+  return hero._shapeshiftBase || (hero._umbenannt?.name === hero.name && hero._umbenannt.karte) || hero.name;
+}
+
 /** Lebende Helden, die `pi` KONTROLLIERT und die sich ausrüsten lassen (auch übernommene Gegnerhelden; `seite` = Brettseite), bei denen Fern sich anlegen kann. */
 function moeglicheWirte(engine, pi, heimIdx, heimSeite = pi) {
-  const out = [];
-  if (engine.artifactAnlegenGesperrt(pi) || engine.namenGesperrt(pi, CARD_NAME)) return out;   // „equip this Hero … as an Artifact": nicht nach Boomerang (Entscheidung 169)
+  const out = [], name = kartenName(engine.gs.players[heimSeite]?.heroes?.[heimIdx]);
+  if (engine.artifactAnlegenGesperrt(pi) || engine.namenGesperrt(pi, name)) return out;   // „equip this Hero … as an Artifact": nicht nach Boomerang (Entscheidung 169)
   for (const { owner: seite, heroIdx: hi, cardName } of engine.getControlledHeroTargets(pi)) {   // „Hero you control"
     if (seite === heimSeite && hi === heimIdx) continue;
     if (engine.heldUnwaehlbar(seite, hi)) continue;   // Jack nach einem Hero-Kill
     if (seite !== pi && !engine.darfFremdAusruesten(pi, seite, hi)) continue;
-    const frei = freiePlaetze(engine, seite, hi);
+    const frei = freiePlaetze(engine, seite, hi, name);
     if (frei.length === 0) continue;
     out.push({ seite, heroIdx: hi, heroName: cardName, slot: frei[0], frei });
   }
@@ -69,6 +77,7 @@ async function ausruesten(engine, pi, heimIdx, hostIdx, slot, hostSeite = pi, he
   const hps = gs.players[hostSeite];
   const host = hps?.heroes?.[hostIdx];
   if (!fern?.name || fern.hp <= 0 || !host?.name || host.hp <= 0) return null;
+  const name = kartenName(fern);
 
   // Flug Heldenfeld → Support Zone des Wirts (Zustand ändert sich erst danach, wie bei Initiation Ritual).
   engine._broadcastEvent('play_card_transfer', {
@@ -78,7 +87,7 @@ async function ausruesten(engine, pi, heimIdx, hostIdx, slot, hostSeite = pi, he
   });
   await engine._delay(1200);
   if (!fern.name || fern.hp <= 0 || !host.name || host.hp <= 0) return null;   // während des Flugs besiegt/gelöscht
-  if (!freiePlaetze(engine, hostSeite, hostIdx).includes(slot)) return null;
+  if (!freiePlaetze(engine, hostSeite, hostIdx, name).includes(slot)) return null;
 
   // Abbild, dann den Heimat-Platz leeren (wie Initiation Ritual: der Platz bleibt verwaist, solange Fern Ausrüstung ist).
   const snap = Object.assign({}, fern);
@@ -91,10 +100,11 @@ async function ausruesten(engine, pi, heimIdx, hostIdx, slot, hostSeite = pi, he
   fern.buffs = {};
   fern._fernVakant = { snap, hostIdx };
 
-  engine.zoneEinsetzen(hps, hostIdx, slot, CARD_NAME);   // dazulegen: bei Darion liegen dort schon seine Artifacts
+  engine.zoneEinsetzen(hps, hostIdx, slot, name);   // dazulegen: bei Darion liegen dort schon seine Artifacts
   engine.sync();
-  const inst = engine._trackCard(CARD_NAME, hostSeite, 'support', hostIdx, slot);
+  const inst = engine._trackCard(name, hostSeite, 'support', hostIdx, slot);
   inst.counters = inst.counters || {};
+  if (name !== CARD_NAME) inst.counters._effectOverride = CARD_NAME;   // als Artifact wirkt der Erbe nur wie Fern
   inst.counters.treatAsEquip = true;   // Equipment-Artifact für die ganze Engine (zerstörbar) + Hooks aus der Support Zone
   inst.counters._fernAusgeruestet = true;
   inst.counters._fernHeimIdx = heimIdx;
@@ -183,7 +193,7 @@ async function zurueck(engine, inst, opts = {}) {
     engine._broadcastEvent('play_card_transfer', {
       sourceOwner: seite, sourceHeroIdx: hostIdx, sourceZoneSlot: slot,
       targetOwner: pi, targetHeroIdx: heimIdx, targetZoneSlot: -1,
-      cardName: CARD_NAME, duration: 1400, particles: 'holy_revival',
+      cardName: inst.name, duration: 1400, particles: 'holy_revival',
     });
     await engine._delay(1200);
     if (heim.name) return false;   // der Platz wurde im Flug belegt

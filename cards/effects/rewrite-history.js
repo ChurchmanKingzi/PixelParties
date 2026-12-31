@@ -14,8 +14,8 @@
 //  • „Defeated by an opponent's card or effect": der Engine-Hub fuer
 //    `onCreatureDeath` fuehrt `ps._rewriteLog` (Name, Zug, physische
 //    Brettseite, Held, Zone) fuer jede Kreatur, deren Verursacher dem
-//    Besitzer der Kreatur gegenueber gegnerisch ist. Statustode zaehlen
-//    (der Verursacher ist der, der den Status gesetzt hat); Selbsttode,
+//    Besitzer der Kreatur gegenueber gegnerisch ist. Statustode (Gift,
+//    Feuer, Bleed; Spielgestalter 31.12.2026: bei keiner Karte), Selbsttode,
 //    Todesfaelle ohne bekannten Verursacher und GELOESCHTE Kreaturen
 //    nicht (letztere liegen nicht in der Ablage).
 //  • „Since the end of your last turn": Tode in Zuegen NACH meinem

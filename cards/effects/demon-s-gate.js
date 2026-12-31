@@ -332,8 +332,8 @@ module.exports = {
     // ★ 14.12.2026: der Spell ist ein GESPIELTER Spell als Zusatzaktion (wie Chaorc Friendly Fireballer, W36a): Einmal pro Spiel/Thalia verbraucht, gezaehlt und als Aktion gemeldet.
     if (!limitBleibt) engine.effektGussVerbuchen(pi, spellName);
     if (!negiert && !castError) engine._trackTerrorResolvedEffect(pi, spellName);   // Terror: der direkte `onPlay`-Aufruf feuert kein `afterSpellResolved`
-    await engine.zaehleAlsArt('spell', { pi, heroIdx, heroOwner: feld, name: spellName, karte: true });
-    await engine.meldeGussAlsAktion(pi, heroIdx, spellName, { ...(feld !== pi ? { heroOwner: feld } : {}), ladung: _ladung });
+    await engine.zaehleAlsArt('spell', { pi, heroIdx: -1, heroOwner: feld, name: spellName, karte: true });   // die CREATURE wirkt ihn, nicht ihr Hero
+    await engine.meldeGussAlsAktion(pi, heroIdx, spellName, { kreatur: ctx.card, ladung: _ladung });
 
     engine.log('demons_gate_cast', {
       player: ps.username, spell: spellName, school,

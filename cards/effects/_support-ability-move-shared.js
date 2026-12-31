@@ -17,6 +17,7 @@
 //    art 'stapel'  Ability-Stapel (auch schlafende, die die Schlange hält); ganzer Slot
 //    art 'gilt'    Karte, die nur als Ability gilt (Cloak of Edge); bei Teleport nur, wenn drüben Platz ist
 //    art 'puppet'  Puppet-Token (Tri Fecta / Tri Ad), nur Teleport
+//    art 'surprise' verdeckte Surprise in einer Support Zone von Bakhm, nur Teleport
 // ═══════════════════════════════════════════════════════════════════
 
 'use strict';
