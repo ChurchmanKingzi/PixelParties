@@ -87,14 +87,6 @@ MOLINDA = ('chibi angel heroine without wings, big round head with very long glo
            'on top, pink lips, strapless light blue ruffled dress, light blue wrist cuffs, arms held slightly out to the sides, white socks, black shoes')
 # Bosse: Körper ohne Flügel Pixel für Pixel aus dem Idle gelöst (Mary: /edit-image-pixen „Remove both … wings completely“), `drehen` mit Blick
 # south, mehrere Saaten, die besten Ansichten gemischt, Gesichter von Hand nachgezogen. Monia ohne Jetpack (das setzt figuren.py starr an).
-# Flügel, von denen das Original nur einen schmalen Streifen zeigt (Mirjam; bei Melissa und Mini gefiel es nicht): Streifen freistellen → FLUEGEL_GANZ
-# (/edit-image-pixen) → auf Originalgröße verkleinern → FLUEGEL_SAUBER (/edit-image-pixen) → FLUEGEL_SCHLAG (`bewegen`), Wurzel ausrichten.
-FLUEGEL_GANZ = ('Complete this single wing: one whole left wing, the feathers run together into one narrow rounded root at the right end where it '
-                'attaches to a shoulder. Same colors, same outline, same pixel art style. Only the wing, nothing else.')
-FLUEGEL_SAUBER = ('Redraw this small wing as clean pixel art: crisp one pixel outline, clear feathers, rounded root at the right end. Keep size, shape, '
-                  'position and colors.')
-FLUEGEL_SCHLAG = ('single angel wing flaps: the feather tips on the left swing up and down in one smooth wingbeat, the wing keeps its shape, the small '
-                  'round root at the lower right end stays completely fixed')
 BOSSE = {
     'melissa': ('chibi gothic girl boss without wings, long blonde hair with straight bangs, two tall red demon horns, red eyes, black '
              'gothic dress with purple gem, arms slightly out, black shoes'),

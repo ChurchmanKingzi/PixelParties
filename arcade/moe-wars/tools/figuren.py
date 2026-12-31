@@ -651,18 +651,18 @@ def molinda():
 # mit (Spielgestalter 31.12.2026). Der Bildmittelpunkt ist der des Idle-Blatts: die Trefferkreise in bosse.js gelten weiter.
 #   blatt   Idle · mitte: Körpermitte im Idle-Bild (x = Spalte links der Mitte)
 #   anker   (Spalten neben der Mitte, Zeile im 64er-Feld, Verjüngung darüber, darunter; Megu): Jeder Flügel wächst aus einem festen Punkt am
-#           Schulterblatt; seine Innenkante läuft von dort bogenförmig nach außen (`kurve`: dasselbe für Flügel hinter der Figur). Ohne `anker`, `saum` und `fluegel`: gerade Innenkante.
+#           Schulterblatt; seine Innenkante läuft von dort bogenförmig nach außen (`kurve`: dasselbe für Flügel hinter der Figur). Ohne `anker`, `wurzel` und `fluegel`: gerade Innenkante.
 #   fluegel Zeile des Schulterblatts im 64er-Feld, `schlaege` = Flügelschläge je Schleife: eigene, vollständige Flügel, Wurzel auf (40, 32),
-#           in jeder Ansicht fest auf ihrem Punkt (BOSS_WURZEL). Mirjam: von PixelLab ergänzt (quellen/pixellab/fluegel_mirjam.png). Mini trägt
-#           je Seite mehrere kleine Flügel übereinander, dieselben wie die Cute Cat (gleiche Form und Farben): mini_fluegel
-#   saum    weiche Innenkante: oben und unten gerundet, mit Federspitzen in diesen Tönen statt einer geraden schwarzen Linie
-#   rein    Flügel vor der Figur so viele Pixel zur Mitte · frei: Abstand ihrer Wurzel von der Mitte · hinten: `rein` für Flügel dahinter
+#           in jeder Ansicht fest auf ihrem Punkt (BOSS_WURZEL). Nur Mini: Sie trägt je Seite mehrere kleine Flügel übereinander, dieselben wie die Cute Cat (gleiche Form und Farben): mini_fluegel
+#   wurzel  (Spalten neben der Mitte, Zeile des Schulterblatts, Bogen darüber, darunter, Zeile der Flügelspitze oder None): wurzelfluegel,
+#           `saum` = Ton der Innenkante
 #   aussen  Wurzeln der eigenen Flügel vor der Figur so viele Pixel weiter außen
+#   schraeg schräg von hinten sitzt der Flügel vor der Figur so viele Pixel weiter außen
 #   ab      im Profil so weit nach hinten · schmuck: Farben, die nie Flügel sind · funken: lose Stücke der Idle laufen mit
 #   blitz   (Farben, Kasten im 64er-Feld, Verschiebung je Ansicht)
 BOSS_SEITEN = ('s', 'sw', 'w', 'nw', 'n', 'ne', 'e', 'se')
 BOSS = {
-    'melissa': {'blatt': 'cute-meanie-melissa', 'mitte': (21, 21), 'rein': 4, 'frei': 3, 'hinten': 2, 'ab': 0, 'saum': ['232323', '373737'],
+    'melissa': {'blatt': 'cute-meanie-melissa', 'mitte': (21, 21), 'rein': 4, 'hinten': 2, 'ab': 0, 'wurzel': (3, 37, .3, .34, 20), 'saum': '232323',
                 'schmuck': ['ffb3e6', 'ff66cc', 'd13a9a']},
     'mini': {'blatt': 'cute-annoyance-mini', 'mitte': (21, 17), 'fluegel': 33, 'schlaege': 4, 'aussen': 3},
     'magenta': {'blatt': 'cute-nerd-magenta', 'mitte': (32, 22), 'rein': 3, 'frei': 2, 'hinten': 2, 'ab': 0,
@@ -672,7 +672,8 @@ BOSS = {
     'mary': {'blatt': 'cute-princess-mary', 'mitte': (45, 46), 'rein': 4, 'frei': 4, 'hinten': 1, 'ab': 2, 'funken': True,
              'blitz': (['ffffff', 'ffef93', 'ffd900'], (22, 6, 42, 24), {v: (0, 0) for v in BOSS_SEITEN})},
     'megu': {'blatt': 'cute-starlet-megu', 'mitte': (28, 21), 'anker': (2, 34, .24, .34), 'kurve': (.06, .1), 'rein': 6, 'hinten': 2, 'ab': 1, 'funken': True},
-    'mirjam': {'blatt': 'mirjam-the-fallen-cute-angel', 'mitte': (15, 17), 'fluegel': 33, 'schlaege': 2,
+    'mirjam': {'blatt': 'mirjam-the-fallen-cute-angel', 'mitte': (15, 17), 'rein': 3, 'hinten': 1, 'ab': 3, 'schraeg': 5,
+               'wurzel': (2, 31, .5, .5, None), 'ganz': True, 'saum': '0a081a',
                'schmuck': ['a15cff', '7a3cdc', 'd9a8ff', '5a2a9e', '3a1a70', 'ffffff'], 'schatten': 46},
 }
 BOSS_L = 160                                           # Kantenlänge der Arbeitsleinwand
@@ -750,12 +751,18 @@ def boss_fluegel(fl, leib, rein, frei):
     return haelften
 
 
-def saumfluegel(fl, leib, rein, frei, toene):
-    """Wie boss_fluegel, aber ohne gerade Schnittkante: Die Innenseite ist oben und unten gerundet und endet in Federspitzen. Lücken, wo im
-    Original Hörner oder Haar vor dem Flügel lagen, werden mit dem Gefieder daneben gefüllt."""
+def wurzelfluegel(fl, leib, rein, frei, ya, ueber, unter, oben, ton, ganz=False):
+    """Originalflügel, die am Körper festgewachsen aussehen. Drei Dinge: (1) `oben`: In der Idle gleiten die Flügel gegen den Körper; jedes Bild
+    wird so verschoben, dass ihr oberster Punkt in dieser Zeile bleibt (None = lassen). (2) Sie wachsen aus einem festen Punkt am Schulterblatt
+    (Zeile ya, `frei` Spalten neben der Mitte); die Innenkante läuft von dort im Bogen nach außen. (3) Was der Körper im Original verdeckt,
+    wird mit dem Gefieder daneben gefüllt; die Kante ist `ton` statt eines harten schwarzen Strichs. `ganz`: nichts abschneiden, nur bis zur
+    Wurzel ergänzen, rechts wie links (Mirjams kleine Flügel)."""
     m = BOSS_L // 2
     haelften = []
     for seite in (0, 1):
+        if ganz and seite == 1:                        # rechts verdeckt ihr erhobener Arm den Flügel: Spiegelbild des linken
+            haelften.append(spiegel(haelften[0]))
+            break
         h = fl.copy() if seite == 0 else spiegel(fl)
         b = leib if seite == 0 else spiegel(leib)
         h[:, m:] = 0
@@ -764,42 +771,46 @@ def saumfluegel(fl, leib, rein, frei, toene):
         if not len(ys):
             haelften.append(o)
             continue
-        oben, unten = int(ys.min()), int(ys.max())
-        for y in range(oben, unten + 1):
-            x = np.nonzero(h[y, :, 3])[0]
+        dy = 0 if oben is None else oben - int(ys.min())
+        letzte = None
+        for y in range(int(ys.min()) + dy, max(int(ys.max()) + dy, ya + 3) + 1):
+            weit = abs(y - ya)
+            kante = m - 1 - frei - int(round((ueber if y < ya else unter) * weit ** 1.12))
+            x = np.nonzero(h[y - dy, :, 3])[0]
             if not len(x):
+                if weit <= 4 and letzte is not None:   # zwischen zwei Lappen: die Wurzel hält sie zusammen
+                    o[y, kante - 1:kante + 1] = letzte
+                    o[y, kante] = (*rgb(ton), 255)
                 continue
-            t = (y - oben) / max(1, unten - oben)
-            bogen = 6 * max(0, 1 - t / .22) ** 2 + 6 * max(0, (t - .5) / .5) ** 1.6
-            kante = m - 1 - frei - int(round(bogen)) - (0, 1, 1, 2, 1)[(y - oben) % 5]
-            rand = np.nonzero(b[y, :, 3])[0]
-            ende = kante if len(rand) and x.max() >= rand.min() - 2 else min(kante, x.max() + rein)
-            letzte = h[y, x.min()]
+            rand = np.nonzero(b[y - dy, :, 3])[0]
+            am_koerper = weit <= 4 or (len(rand) and x.max() >= rand.min() - 2)
+            ende = kante if am_koerper else min(kante, x.max() + rein)
+            if ganz:
+                ende = max(x.max() + rein, kante if am_koerper else 0)
+            letzte = h[y - dy, x.min()]
             for q in range(x.min(), ende - rein + 1):
-                if h[y, q, 3]:
-                    letzte = h[y, q]
+                if h[y - dy, q, 3]:
+                    letzte = h[y - dy, q]
                 elif q > x.max():                      # verdeckter Teil: Gefieder spiegeln
                     s = max(x.min() + 1, 2 * x.max() - q)
-                    if h[y, s, 3] and h[y, s, :3].sum() > 90:
-                        letzte = h[y, s]
+                    if h[y - dy, s, 3] and h[y - dy, s, :3].sum() > rgb(ton)[0] * 3:
+                        letzte = h[y - dy, s]
                 o[y, q + rein] = letzte
-            if ende == kante and o[y, kante, 3]:       # Federspitze: außen dunkel, dahinter ein Ton heller
-                o[y, kante] = (*rgb(toene[0]), 255)
-                if (y - oben) % 5 in (0, 4) and o[y, kante - 1, 3]:
-                    o[y, kante - 1] = (*rgb(toene[1]), 255)
+            if (ende == kante and kante >= x.min() + rein) or ganz:
+                o[y, ende] = (*rgb(ton), 255)
         haelften.append(o if seite == 0 else spiegel(o))
     return haelften
 
 
-def mini_fluegel():
-    """Minis Flügelfächer, acht Bilder: drei kleine Katzenflügel (Idle der Cute Cat, samt Wurzel) übereinander am Rücken, jeder schlägt ein Bild
+def mini_fluegel(paare):
+    """Minis Flügelfächer, acht Bilder: `paare` kleine Katzenflügel (Idle der Cute Cat, samt Wurzel) übereinander am Rücken, jeder schlägt ein Bild
     später als der über ihm. Die Wurzeln bewegen sich nicht."""
     idle = sheet('creature', 'cute-cat')
     klein = [originalfluegel(idle[k], KATZE_FL, 14, (12, 12), (20, 12))[0] for k in SCHLAG8]
     aus = []
     for p in range(8):
         o = leer(64, 64)
-        for dx, dy, spaeter in ((2, 7, 2), (0, 1, 1), (-2, -5, 0)):
+        for dx, dy, spaeter in ((2, 7, 2), (0, 1, 1), (-2, -5, 0))[3 - paare:]:
             leg(o, klein[(p - spaeter) % 8], 8 + dx, dy)
         aus.append(o)
     return aus
@@ -880,7 +891,7 @@ MINI_MUND = {'sw': ([28, 29, 30], [29, 30]), 'se': ([32, 33, 34], [33, 34]), 'w'
 
 
 # Megus winkender Arm (ihr rechter): je Ansicht (dx, gespiegelt?, vor der Figur?), Spalten im 64er-Feld; gelöst aus der Idle
-MEGU_ARM = {'sw': (-1, False, True), 'se': (2, False, True), 'e': (4, False, True), 'w': (0, False, False), 'n': (2, True, False),
+MEGU_ARM = {'sw': (-1, False, True), 'se': (2, False, True), 'e': (1, False, True), 'w': (2, True, False), 'n': (2, True, False),
             'ne': (2, True, True), 'nw': (2, True, False)}
 
 
@@ -920,7 +931,7 @@ def boss(name, ziel=None, mit_schmuck=True):
     sx = BOSS_L // 2 - 1 - (kx + 31)                   # so weit liegt die Körpermitte neben der Bildmitte
     an = {v: [] for v in BOSS_SEITEN}
     lage = dict(B['blitz'][2]) if 'blitz' in B else {}
-    eigen = None if 'fluegel' not in B else mini_fluegel() if name == 'mini' else pixellab('fluegel', name)
+    eigen = {v: mini_fluegel(3 if v in ('sw', 'se') else 2) for v in BOSS_SEITEN} if 'fluegel' in B else None      # unterstes Paar nur schräg von vorn
     for k, (f, (dx, dy)) in enumerate(zip(idle, versatz)):
         ruhig = np.roll(f, (-dy, -dx), (0, 1))
         if 'schatten' in B:                            # Bodenschatten der Idle: im Flug gibt es keinen
@@ -945,7 +956,8 @@ def boss(name, ziel=None, mit_schmuck=True):
         bild = {}
         for ebene, rein, frei in () if eigen else (('hinten', B['hinten'], 2), ('davor', B['rein'], B.get('frei', 2))):
             if 'saum' in B:
-                li, re = saumfluegel(fl, mitte, rein, frei if ebene == 'davor' else 2, B['saum'])
+                a = B['wurzel']
+                li, re = wurzelfluegel(fl, mitte, rein, a[0] if ebene == 'davor' else 1, ky + a[1], a[2], a[3], a[4] and ky + a[4], B['saum'], 'ganz' in B)
             elif 'anker' in B:
                 a = B['anker']
                 li, re = ankerfluegel(fl, mitte, rein, a[0], ky + a[1], *(B['kurve'] if ebene == 'hinten' else a[2:]))
@@ -964,7 +976,7 @@ def boss(name, ziel=None, mit_schmuck=True):
             for ebene, liste in (('hinten', hinten), ('davor', davor)):
                 if eigen:
                     for seite, spalte, ay, fern in liste:
-                        q = eigen[k * 8 * B['schlaege'] // len(idle) % 8]
+                        q = eigen[v][k * 8 * B['schlaege'] // len(idle) % 8]
                         if fern:
                             q = q.copy()
                             q[..., :3] = (q[..., :3] * .8).astype(np.uint8)
@@ -976,10 +988,14 @@ def boss(name, ziel=None, mit_schmuck=True):
                     liste = ()
                 for seite, wer, ax, ay, fern in liste:
                     q = bild[('davor' if v in 'we' else ebene, seite, wer)]
+                    if v in ('nw', 'ne') and ebene == 'davor':
+                        ax -= B.get('schraeg', 0) * (1 if v == 'nw' else -1)
                     if v in 'we' and fern and 'anker' in B:
                         continue                       # der ferne Flügel läge deckungsgleich dahinter
                     if v in 'we':
                         ax += B['ab'] * (1 if v == 'w' else -1)
+                        if fern and 'wurzel' in B:
+                            ay = -1                    # beide Wurzeln sitzen am selben Rücken
                     if fern:                           # ferner Flügel: dunkler, aber nur in Farben der Figur
                         q = q.copy()
                         q[..., :3] = (q[..., :3] * .8).astype(np.uint8)
@@ -1013,7 +1029,9 @@ def boss(name, ziel=None, mit_schmuck=True):
 
 # Monia besteht aus Einzelteilen: Körper je Ansicht, Zopf und Beine (schwingen), Jetpack samt Flammen aus der Idle (sitzt STARR am Rücken).
 # Das Funkeln am Auge ist auf Wunsch des Spielgestalters (31.12.2026) aus allen Bildern entfernt, auch von vorn. Zopf je Ansicht: (Spalte am Haargummi, Richtung nach außen, unterste Zeile); Beine: 'orig' = die der Idle (dx, gespiegelt?).
-MONIA_ZOPF = {'s': (35, 1, 27), 'sw': (37, 1, 27), 'w': (36, 1, 27), 'nw': (38, 1, 27), 'n': (28, -1, 25), 'ne': (26, -1, 27), 'e': (27, -1, 27), 'se': (29, -1, 24)}
+MONIA_ZOPF = {'s': (35, 1, 27), 'sw': (37, 1, 27), 'w': (37, 1, 27), 'nw': (38, 1, 27), 'n': (28, -1, 25), 'ne': (26, -1, 27), 'e': (26, -1, 27), 'se': (29, -1, 24)}
+# Zwinkern (Bilder 20–24 der Idle, ihr linkes Auge): je Ansicht die zwei Augenspalten und die Zeile des Lids; nach rechts sieht man dieses Auge nicht
+MONIA_ZWINKERT = {'sw': ((31, 32), 28), 'se': ((35, 36), 28), 'w': ((29, 28), 29)}
 MONIA_BEINE = {'sw': (0, False), 'se': (2, False), 'n': (-1, True), 'ne': (-1, True)}
 MONIA_FEUER = ['ca2c29', 'f47b22', 'f6e70e', 'f7f5b8', 'ffa5a5']
 MONIA_RUECKEN = raster('''
@@ -1074,6 +1092,11 @@ def monia_boss():
         an['s'].append(np.roll(vorn, (dy, dx), (0, 1)))
         for v in BOSS_SEITEN[1:]:
             fig = zopf(leib[v], v, k)
+            if v in MONIA_ZWINKERT and tuple(ruhig[ky + 29, kx + 32, :3]) == (0, 0, 0):
+                sp, y = MONIA_ZWINKERT[v]
+                for x, c in zip(sp, ('000000', '1c1c1c')):
+                    fig[ky + y, kx + x] = (*rgb('f7bc97'), 255)
+                    fig[ky + y + 1, kx + x] = (*rgb(c), 255)
             if v in MONIA_BEINE:
                 hand = farbmaske(fig, ['311800', 'fce7d6', 'f5ce88', 'f8bc77'])
                 hand[:ky + 38] = False
