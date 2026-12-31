@@ -13537,10 +13537,11 @@ async function doActivateHeroEffect(room, pi, { heroIdx, charmedOwner, chosenEff
     // Gegenstueck zum Riegel in `getActiveHeroEffects` — sonst bietet
     // der Sammler eine Auswahl an, die dieser Zweig doppelt aufloest.
     if (ci.counters?._suppressEquipHooks) continue;
-    const eqScript = loadCardEffect(ci.name);
+    const effektName = ci.counters._effectOverride || ci.name;   // der angelegte Erbe von Ferns Effekt
+    const eqScript = loadCardEffect(effektName);
     if (!eqScript?.heroEffect || !eqScript?.onHeroEffect) continue;
     if (!room.engine.angelegterEffektGehoert(pi, ci, eqScript)) continue;
-    const hoptKey = room.engine.heroHoptKey(ci.name, pi);
+    const hoptKey = room.engine.heroHoptKey(effektName, pi);
     if (gs.hoptUsed?.[hoptKey] === gs.turn) continue;
     // Spielstart-Schutz: rein schaedliche Helden-Effekte sind gesperrt.
     let ok = !room.engine.isHeroEffectBlockedByGraceShield(eqScript, pi);
@@ -13550,8 +13551,8 @@ async function doActivateHeroEffect(room, pi, { heroIdx, charmedOwner, chosenEff
         ok = eqScript.canActivateHeroEffect(ctx);
       } catch { ok = false; }
     }
-    if (ok && room.engine.oncePerGameEffectUsed(pi, eqScript, ci.name)) ok = false;            // ★ v1030
-    if (ok) availableEffects.push({ name: ci.name, script: eqScript, inst: ci, hoptKey });
+    if (ok && room.engine.oncePerGameEffectUsed(pi, eqScript, effektName)) ok = false;            // ★ v1030
+    if (ok) availableEffects.push({ name: effektName, script: eqScript, inst: ci, hoptKey });
   }
 
   for (let i = availableEffects.length - 1; i >= 0; i--) if (room.engine.aktivierungGesperrt(pi, availableEffects[i].name)) availableEffects.splice(i, 1);   // Cosmic Malfunction

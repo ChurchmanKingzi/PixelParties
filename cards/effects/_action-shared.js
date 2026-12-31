@@ -15,8 +15,9 @@
 //  Beide liefern `playerIdx`, `heroIdx`, `actionType`, `playedCardName`;
 //  der Reaktionskanal zusaetzlich `isReaction: true`.
 //
-//  `onAnyActionResolved` selbst bleibt reaktionsfrei: Flashbang („first
-//  Action"), Bleed und die Aktions-Oekonomie haengen daran.
+//  `onAnyActionResolved` selbst bleibt reaktionsfrei: die Aktions-Oekonomie
+//  haengt daran. Bleed und der Zugzaehler zaehlen Reaktionen trotzdem
+//  (Spielgestalter 31.12.2026: jede Reaction eines Heroes ist eine Action).
 //
 //  Verwendung im Kartenskript:
 //    hooks: { ...handlungsHooks(async (ctx) => { … }) }

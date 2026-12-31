@@ -147,7 +147,7 @@ module.exports = {
             return;
           }
           if (!engine.canApplyCreatureStatus(inst, 'negated')) return;
-          await engine.actionNegateCreature(inst, CARD_NAME, { expiresAtTurn, expiresForPlayer, cleansable: true });   // „This counts as a negative status effect."
+          await engine.actionNegateCreature(inst, CARD_NAME, { expiresAtTurn, expiresForPlayer, cleansable: true, heldStatus: 'bound' });   // „This counts as a negative status effect."
         },
       });
       if (res?.cancelled) return;

@@ -617,6 +617,7 @@ module.exports = {
       // Spielgestalter-Entscheidung 18.11.2026 (Aktionssperre sperrt "as an additional Action", G-01/Cooldin): der Nachguss ist eine Zusatzaktion — unter der Aktionssperre (Overflowing Chalice,
       // Kents Negativ-Gold-Sperre, "Gather Intel" als Zusatzaktion: `areActionsBlocked`) wird er nicht angeboten; der Einmal-Stempel bleibt frei.
       if (engine.areActionsBlocked(pi)) return;
+      if (gs._terrorForceEndTurn === pi) return;   // REVENGE!!!, Terror …: der laufende Spell wird fertig, dann endet der Zug (Spielgestalter 31.12.2026)
 
       const hs = ctx.cardHeroOwner ?? pi;   // Als Befund 29.9.: Brettseite
       const eligibleIndices = getEligibleHandIndices(engine, ps, pi, heroIdx, level, triggeringName, sd, hs);

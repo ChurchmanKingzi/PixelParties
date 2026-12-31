@@ -218,13 +218,13 @@ module.exports = {
         }
         if (!kettenNegiert && !gs._spellNegatedByEffect) await engine.runHooks('afterSpellResolved', {
           spellName: FIREBALL, spellCardData: cardDB[FIREBALL],
-          heroIdx, casterIdx: pi, damageTargets: uniqueTargets,
+          heroIdx: -1, casterIdx: pi, damageTargets: uniqueTargets,   // die CREATURE wirkt ihn: kein „when this Hero uses a Spell"
           isSecondCast: false, _skipReactionCheck: true,
         });
         // v1364: „as an additional Action" — als ausgefuehrte Aktion melden (auch der in der Kette negierte Fireball ist gespielt).
         if (!gs._spellCancelled || kettenNegiert) {
-          await engine.zaehleAlsArt('spell', { pi, heroIdx, name: FIREBALL, karte: true });   // W36a (Al): der Fireball zaehlt als gespielter Spell
-          await engine.meldeGussAlsAktion(pi, heroIdx, FIREBALL, { ladung: _ladung });
+          await engine.zaehleAlsArt('spell', { pi, heroIdx: -1, name: FIREBALL, karte: true });   // W36a (Al): der Fireball zaehlt als gespielter Spell
+          await engine.meldeGussAlsAktion(pi, heroIdx, FIREBALL, { kreatur: ctx.card, ladung: _ladung });   // die CREATURE wirkt ihn, keine Action ihres Heroes
         }
       }
     } catch (err) {

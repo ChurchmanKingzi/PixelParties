@@ -7484,6 +7484,11 @@ function installCpuBrain(engine) {
   // Puzzle mode is unaffected — puzzles don't install the CPU brain.
   const origPromptGeneric = engine.promptGeneric.bind(engine);
   engine.promptGeneric = async function (playerIdx, promptData) {
+    if (engine._mayRahmen(playerIdx, promptData)) {   // Gerrymander: „you may" eines ausgelösten Effekts (wie in der Engine)
+      const m = await engine._mayVorab(playerIdx, promptData);
+      if (!m.cfg) return m.antwort;
+      promptData = m.cfg;
+    }
     // ── Gerrymander redirect (BEFORE the CPU/human dispatch below) ──
     // The original engine.promptGeneric also runs this redirect, but
     // the wrapper short-circuits CPU prompts and would otherwise skip
@@ -7613,6 +7618,11 @@ function installCpuBrain(engine) {
     // R-12 (Al 26.10.): Trockenlauf `config._waehlbarProbe` (Future Tech Fists „exakt N legale Ziele") fragt NICHTS und waehlt nichts — auch fuer die CPU geht er unveraendert an die Engine
     // (sonst lief hier eine echte CPU-Wahl samt MCTS-Aufzeichnung, und `probe.ids` blieb leer). Der Aufruf der Engine geschieht synchron, `probe.ids` steht danach sofort bereit.
     if (config && config._waehlbarProbe) return origPromptEffectTarget(playerIdx, validTargets, config);
+    if (engine._mayRahmen(playerIdx, config, validTargets)) {   // Gerrymander (wie in der Engine)
+      const m = await engine._mayVorab(playerIdx, config);
+      if (!m.cfg) return null;
+      config = m.cfg;
+    }
     if (!validTargets || validTargets.length === 0) return [];
     throwIfAborted(engine, 'promptEffectTarget');
 
