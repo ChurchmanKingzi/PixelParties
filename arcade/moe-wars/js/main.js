@@ -202,7 +202,7 @@ function weltTakt() {
 }
 
 const laden = ladebild(document.getElementById('start'), document.getElementById('laden'), leinwand);
-// Erst nur der Titel, dann der Rest. Im Hauptspiel läuft diese Seite schon unsichtbar vor, sobald das Singleplayer-Fenster aufgeht (public/app-arcade.jsx);
+// Erst nur der Titel, dann der Rest. Im Hauptspiel läuft diese Seite schon unsichtbar vor, sobald die Arcade-Liste aufgeht (public/app-arcade.jsx);
 // `freigabe` wartet, bis sie wirklich gezeigt wird, vorher gibt es weder Musik noch Bewegung.
 let alles = null; const st0 = Number(adr.get('stage')), direkt = st0 >= 1 && st0 <= STUFEN.length;
 const ladeAlles = () => alles = alles || Promise.all([Z.ladeRest(), dialog.lade(), bank.lade().catch(e => console.warn('Klänge:', e.message))]);

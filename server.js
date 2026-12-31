@@ -924,7 +924,7 @@ app.use((req, res, next) => {
 //  repeat visits are not regressed vs express.static.
 //  `/cards/effects/` ist durch den Riegel darueber ausgenommen.
 // ───────────────────────────────────────────────────────────────
-// Arcade-Spiele (`arcade/`, je Spiel ein Ordner; Menü: Singleplayer › Arcade Games): Seiten, Module und Sprites sind öffentlich, die Bauwerkzeuge
+// Arcade-Spiele (`arcade/`, je Spiel ein Ordner; Hauptmenü › ARCADE): Seiten, Module und Sprites sind öffentlich, die Bauwerkzeuge
 // (`arcade/<spiel>/tools/`) nicht. Riegel VOR den beiden Auslieferungsschichten, geprüft am aufgelösten Pfad (vgl. /data).
 app.use((req, res, next) => {
   if (!/^\/arcade(\/|$)/i.test(req.path)) return next();

@@ -37,8 +37,8 @@ test('Liste: fünf Einträge, oben MOE Wars, vier geheim; jedes Spiel hat seinen
   for (const s of l.filter(q => q.id)) { assert.ok(fs.existsSync(path.join(A, s.id, 'index.html')), s.id); assert.ok(fs.existsSync(path.join(R, s.bild.slice(1))), s.bild); }
 });
 
-test('Menü: Singleplayer öffnet VS CPU und Arcade; Daily hat überall die normale Schriftgröße außer im Deutschen', () => {
-  const m = lies('public/app-screens.jsx'); assert.match(m, /data-menu="singleplayer"/); assert.match(lies('public/app-arcade.jsx'), /<VolumeControl \/>/, 'der Regler schaltet im Hintergrund-Tab stumm'); assert.match(m, /<span className="menu-nav-label">SINGLEPLAYER</);
+test('Menü: VS CPU und Arcade teilen sich einen Platz, ohne Zwischenfenster; Daily hat überall die normale Schriftgröße außer im Deutschen', () => {
+  const m = lies('public/app-screens.jsx'); assert.match(m, /<div className="menu-nav-row">\s*<button data-menu="cpu"[^\n]*menu-nav-btn--half[^\n]*setScreen\('singleplayer'\)[\s\S]{0,120}VS CPU[\s\S]{0,60}<button data-menu="arcade"[^\n]*menu-nav-btn--half[^\n]*setArcadeOpen\(true\)/); assert.ok(!m.includes('SingleplayerModal')); assert.match(lies('public/app-arcade.jsx'), /<VolumeControl \/>/, 'der Regler schaltet im Hintergrund-Tab stumm');
   assert.match(lies('public/app-main.jsx'), /screen === 'arcade' \? <ArcadeScreen \/>/); assert.match(lies('public/index.html'), /dist\/app-arcade\.js/);
   for (const r of lies('public/style.css').matchAll(/^(.*)\.menu-nav-btn--daily \.menu-nav-label \{/gm)) assert.match(r[1], /html\[lang="de"\]/);
 });
