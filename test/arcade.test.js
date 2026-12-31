@@ -153,6 +153,13 @@ test('Gegner: Katze schießt nur in Flugrichtung, Hund 3× gerade und 3× schrä
   s.gegner = []; const h = s.spawn('hase', { x: 500, y: -20, zielY: 120 }); for (let i = 0; i < 6 / DT; i++) s.schritt(leer); assert.ok(h.x === 500 && h.y === 120);
   p.x = 40; p.y = 330; s.feind = []; let lila = 0; for (let i = 0; i < 2 / DT; i++) { s.schritt(leer); lila = Math.max(lila, s.feind.length); } assert.ok(lila >= 3, 'Hase schießt auch aus der Ferne');
 });
+test('Texte passen in ihre Fenster: Vorspann höchstens 3 Zeilen, Dialoge höchstens 4', async () => {
+  const GL = JSON.parse(lies('public/cardgen/glyphs.json')).glyphs, breit = (t) => [...t].reduce((w, c) => w + (c === '♥' ? 8 : (GL[c] || { a: 800 }).a / 200), 0);
+  const zeilen = (t, max) => { let n = 1, l = ''; for (const w of t.split(' ')) { const p = l ? l + ' ' + w : w; if (l && breit(p) > max) { n++; l = w; } else l = p; } return n; };
+  const { BILDER } = await lade('vorspann.js'), { SZENEN } = await lade('story.js');
+  for (const b of BILDER) for (const x of b.texte) assert.ok(zeilen(typeof x === 'string' ? x : x[1], typeof x === 'string' ? 296 : 256) <= 3, 'zu lang: ' + x);
+  for (const [k, s] of Object.entries(SZENEN)) for (const z of s) { assert.ok(zeilen(z.text, 444) <= 4, k + ': ' + z.text); assert.ok([...z.text].every(c => c === '♥' || c === ' ' || GL[c]), 'Zeichen fehlt: ' + z.text); }
+});
 test('Superfan: steht auf seiner Insel, wirft Herzen, bringt viele Punkte und platzt in Herzen, die auch Gegner und Bosse treffen', async () => {
   const { Spiel, DT, FAN_PLATZ } = await lade('spiel.js'), { TYPEN } = await lade('gegner.js'), s = new Spiel({ unverwundbar: true, saat: 2 });
   s.fanWartet = 1; for (let i = 0; i < 25 / DT && !s.feind.length; i++) s.schritt(leer);

@@ -55,7 +55,7 @@ export const BILDER = [
       for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2, k = sanft((t - .6 - i * .16) / 2), r = 210 - 118 * k, w = a + t * .3 * k; tier(g, ['cute-cat-flug', 'cute-dog-flug', 'cute-bunny-flug'][i % 3], (Math.round((w + Math.PI) / (Math.PI / 4)) + 8) % 8, t + i, M + Math.cos(w) * r, y + Math.sin(w) * r * .5); }
       if (nr === 0) riss(g, 'melissa-flug', t, M, y, '#f03232'); else { tier(g, 'melissa-flug', 2, t, M, y); for (let i = 0; i < 8; i++) { const k = (t * .7 + i / 8) % 1, a = i * .785 + .3; herz(g, 'tiefrot', 2 + i % 2, M + Math.cos(a) * k * 300, y + Math.sin(a) * k * 170); } }
     } },
-  { himmel: 'titel', fahrt: 8, nah: true, musik: 'theme_cute', toene: [], texte: [['molinda', 'Awww! Somebody parked her grumpy little tushy in MY sky? How precious! ♥'], ['molinda', 'Do not fret, my darling Fans! Your gorgeous, flawless, humble Molinda will be back before you can say "adorable"! ♥♥']],
+  { himmel: 'titel', fahrt: 8, nah: true, musik: 'theme_cute', toene: [], texte: [['molinda', 'Awww! Somebody parked her grumpy little tushy in MY sky? How precious! ♥'], ['molinda', 'Do not fret, Fans! Your flawless, humble Molinda will be back before you can say "adorable"! ♥♥']],
     male(g, t, nr, tz) { const weg = nr === 1 ? sanft((tz - 3.6) / 1.1) : 0; kreis(g, t, M, MITTE, 112, 44, 11); tier(g, 'molinda-flug', weg > 0 ? 6 : 2, t, M, MITTE - 6 - weg * 130 + Math.sin(t * 2) * 3); if (weg > 0) for (let i = 0; i < 7; i++) herz(g, 'molinda', i % 3, M + Math.sin(i * 2.1 + t * 4) * 7, MITTE + 14 - weg * 130 + i * 12); for (let i = 0; i < 4; i++) bluehe(g, 'molinda', (t + i * .3) % 1.3, M + Math.cos(i * 4 + 1) * 40, MITTE - 10 + Math.sin(i * 3) * 30); } },
 ];
 
