@@ -68,14 +68,13 @@ function* absturz(s, m) {
   m.ramme = false; m.blitz = 0;                          // keine Herzen, kein Drama: Sie hört einfach auf
   yield { ruhe: .8, je: () => { m.x += (B / 2 - m.x) * DT * 4; m.y += (120 - m.y) * DT * 4; } };
   yield { dialog: 'nach_monia' };
-  let v = -150, spur = 0; m.ramme = true; s.melde('sturz');
-  yield { ruhe: 2.1, je: (t) => { v += 330 * DT; m.y += v * DT; m.x += 26 * DT; m.dir = Math.floor(t * 9) % 8; spur -= DT; if (spur <= 0 && m.y < H) { spur = .07; s.flamme(m.x, m.y, .7); } } };
-  s.bosse = []; s.melde('aufprallFern'); yield .6; yield { dialog: 'sturz_monia' };
+  m.aus = true; m.ramme = false; s.melde('stottern', { x: m.x }); yield { ruhe: .5 }; yield* abschuss(s, m, 6, true); yield { dialog: 'sturz_monia' };
 }
 /** Melissa brennt: Ab jetzt qualmt und stottert sie ununterbrochen, auch während die beiden reden (Spiel._qualm). Dann stürzt sie in die Tiefe: kreiselt,
     wird kleiner und ganz langsam durchsichtig (`mal`, `deckung`, gemalt hinter den nahen Inseln), zieht ihre Rauchfahne hinter sich her und schlägt unten auf. */
 function* qualmt(s, b, dauer = 1.7) { b.qualmt = { rauch: 0, peng: .2 }; yield { ruhe: dauer }; }
-function* abschuss(s, b, dauer = 7) {
+/** kuehl: Monia. Kein Trudeln, keine Flammen: Sie hat nur den Motor ausgemacht und fällt seelenruhig, das Gesicht zum Betrachter, ein dünner Rauchfaden hinterher. */
+function* abschuss(s, b, dauer = 7, kuehl = false) {
   const x0 = b.x, y0 = b.y, r = b.x < B / 2 ? 1 : -1; let ziel = null, weit = -1, rauch = 0, feuer = .4, dreh = 0;
   for (let x = 90; x <= B - 90; x += 46) for (let y = 175; y <= 265; y += 30) {      // freie Stelle zwischen den nahen Inseln, wie sie am Ende des Sturzes stehen
     const d = Math.min(150, ...s.inseln.map(i => Math.hypot(i.x - x, i.y + i.tempo * dauer - y) - 120)) - Math.abs(x - x0 - r * 110) * .25; if (d > weit || !ziel) { weit = d; ziel = [x, y]; }
@@ -85,10 +84,10 @@ function* abschuss(s, b, dauer = 7) {
     const k = Math.min(1, t / dauer), w = k * k * (3 - 2 * k), m = b.mal = 1 / (1 + 6 * k ** 2.2);                       // Fall ins Bild hinein: Größe wie bei echter Entfernung
     b.tief = b.tief || m < .4 || (m < .85 && s.inseln.every(i => Math.hypot(i.x - b.x, i.y - b.y) > 135));      // erst wenn sie frei fällt, rutscht sie hinter die Inseln
     b.deckung = 1 - .8 * Math.max(0, (k - .12) / .88);
-    b.x = x0 + (ziel[0] - x0) * w + Math.sin(t * 2.6) * 30 * m * Math.min(1, t) * r; b.y = y0 + (ziel[1] - y0) * w - Math.sin(Math.min(1, t / .9) * Math.PI) * 20 + Math.cos(t * 2.6) * 8 * m * Math.min(1, t);
-    dreh += DT * (3 + k * 8); b.blick = b.ziel = (Math.floor(dreh) * r + 8000) % 8; rauch -= DT; feuer -= DT;
-    if (rauch <= 0) { rauch = .035; s.rauch(b.x + s.zwischen(-7, 7) * m, b.y + s.zwischen(-7, 7) * m, s.zwischen(-12, 12) * m, s.zwischen(-34, -14) * m, 2.4, m, b.tief); }
-    if (feuer <= 0) { feuer = .7; s.effekte.push({ art: 'explosion', x: b.x + s.zwischen(-10, 10) * m, y: b.y + s.zwischen(-10, 10) * m, alter: 0, dauer: .4, mal: m, tief: b.tief }); s.melde('stottern', { x: b.x }); }
+    b.x = x0 + (ziel[0] - x0) * w + Math.sin(t * (kuehl ? 1.1 : 2.6)) * (kuehl ? 14 : 30) * m * Math.min(1, t) * r; b.y = y0 + (ziel[1] - y0) * w - Math.sin(Math.min(1, t / .9) * Math.PI) * (kuehl ? 0 : 20) + Math.cos(t * 2.6) * 8 * m * Math.min(1, t);
+    dreh += DT * (3 + k * 8); b.blick = b.ziel = kuehl ? 2 : (Math.floor(dreh) * r + 8000) % 8; rauch -= DT; feuer -= DT;
+    if (rauch <= 0) { rauch = kuehl ? .16 : .035; s.rauch(b.x + s.zwischen(-7, 7) * m, b.y + (kuehl ? -24 : s.zwischen(-7, 7)) * m, s.zwischen(-12, 12) * m, s.zwischen(-34, -14) * m, 2.4, m, b.tief); }
+    if (feuer <= 0 && !kuehl) { feuer = .7; s.effekte.push({ art: 'explosion', x: b.x + s.zwischen(-10, 10) * m, y: b.y + s.zwischen(-10, 10) * m, alter: 0, dauer: .4, mal: m, tief: b.tief }); s.melde('stottern', { x: b.x }); }
   } };
   s.effekte.push({ art: 'puff', x: b.x, y: b.y, alter: 0, dauer: .7, mal: .3, tief: true }); s.bosse = s.bosse.filter(o => o !== b); s.melde('aufprallFern'); yield { ruhe: 1.4 };
 }
@@ -123,6 +122,17 @@ function* ueberfall(s) {
   b.qualmt = { rauch: 0, peng: .3 }; s.melde('kreischt'); yield { ruhe: .5 }; yield { dialog: 'kreischen' };
   s.melde('ramme'); yield* abgang(s, b, 30, -120, 1.4); for (const g of da) g.weg = true; yield { dialog: 'hinterher' }; s.kampfbeginn(); yield musik(s, STUFEN[2].musik);
 }
+/** Stufe 5: Molinda ertappt Magenta beim Lesen, umschwärmt von Fans, die sie gar nicht wollte. Magenta erschrickt, lässt ihre Bücher fallen, stammelt und flieht. */
+function* begegnung(s) {
+  yield musik(s, 'score_bibliothek'); const p = s.spieler, x0 = p.x, y0 = p.y, b = s.boss('magenta', { x: B / 2, y: -60 }), typen = ['katze', 'hund', 'katze', 'hase']; b.unverwundbar = b.harmlos = true; b.ruheblick = 6;
+  const da = Array.from({ length: 11 }, (_, i) => { const g = s.spawn(typen[i % 4], { x: -99, y: -99, dir: 2 }); g.faellt = false; g.kreis = { x: b.x, y: b.y, rx: 104, ry: 46, a: i / 11 * Math.PI * 2, v: .55 }; return g; }), folge = () => { for (const g of da) { g.kreis.x = b.x; g.kreis.y = b.y; } };
+  yield { ruhe: 1.9, je: (t) => { const k = 1 - (1 - Math.min(1, t / 1.8)) ** 3; b.y = -60 + 156 * k; p.x = x0 + (B / 2 - x0) * k; p.y = y0 + (214 - y0) * k; folge(); } };
+  yield { ruhe: .8 }; yield { dialog: 'ertappt' }; b.ruheblick = 2; s.melde('eep', { x: b.x }); for (let i = 0; i < 5; i++) s.buch(b.x + (i - 2) * 17, b.y + 10 + (i % 2) * 8);
+  yield { ruhe: .7, je: (t) => { b.hopp = [Math.round(Math.sin(t * 60)), -Math.round(Math.sin(Math.min(1, t / .45) * Math.PI) * 16)]; } }; b.hopp = null;
+  yield { dialog: 'gestammel' }; s.melde('ramme'); let v = -60;
+  yield { ruhe: 1.5, je: () => { v *= 1.05; b.y += v * DT; b.x += 26 * DT; folge(); } }; for (const g of da) g.weg = true; s.bosse = s.bosse.filter(o => o !== b);
+  yield { dialog: 'hat_nein' }; s.kampfbeginn(); yield musik(s, STUFEN[4].musik);
+}
 /** Zwei Helferinnen oder eine kommen Mary zu Hilfe: gaeste = [[id, x, y], …], x < Mitte kommt von links. */
 function* verstaerkung(s, b, gaeste, szene) {
   s.raeume(); b.wach = false; b.unverwundbar = b.harmlos = true;
@@ -146,7 +156,7 @@ export function* ablauf(s, ab = 0, vorwahl = false, nochmal = false, gesehen = n
       yield { ruhe: 1.6, je: (t) => { m.y = -60 + 178 * (1 - (1 - Math.min(1, t / 1.4)) ** 3); } };
       yield { dialog: 'vor_megu' }; yield* abgang(s, m, 0, -110, 1.2);
     }
-    if (szene) { if (st.boss === 'monami') yield* empfang(s); else if (st.boss === 'mini') yield* ueberfall(s); }
+    if (szene) { if (st.boss === 'monami') yield* empfang(s); else if (st.boss === 'mini') yield* ueberfall(s); else if (st.boss === 'magenta') yield* begegnung(s); }
     s.starteWellen(st.wellen); s.haerte = st.haerte;
     yield { bis: () => s.wellenFertig && !s.spots.length && !s.laeufer.length && !s.bosse.length && (s.gegner.length === 0 || s.wellen.uhr > st.dauer + 9) };
     s.wellen = null; s.haerte = 0;               // Bosse und ihre Helfer bleiben immer gleich stark
@@ -167,7 +177,7 @@ export function* ablauf(s, ab = 0, vorwahl = false, nochmal = false, gesehen = n
       yield { dialog: 'nach_' + st.boss };
       if (st.boss === 'monami') { yield* abgang(s, b, 0, 60, 1.6); s.holeHelferin(); s.helferin.x = b.x; s.helferin.y = H + 40; yield { titel: 'Monami joins you!', unter: 'White hearts and Cute Birds fight at your side.' }; yield { ruhe: 1.6 }; }
       else if (st.boss === 'mini') { s.melde('kreischt'); s.melde('ramme'); yield* abgang(s, b, 40, -150, 1.3); s.sperreBomben(false); yield { ruhe: .5 }; yield { dialog: 'mini_fort' }; yield* rammflug(s); }
-      else if (st.boss === 'magenta') yield* abgang(s, b, 0, -120, 1.3);        // sie flieht zu Mary; Megu verschafft ihr die Zeit
+      else if (st.boss === 'magenta') { s.melde('eep', { x: b.x }); yield* abgang(s, b, 0, -120, 1.3); yield { dialog: 'magenta_fort' }; }        // sie flieht zu Mary; Megu verschafft ihr die Zeit
       else if (st.boss === 'megu') { yield* abgang(s, b, 0, -70, 1.4); s.wechsle('orange'); yield { ruhe: 2.6 }; yield { dialog: 'himmel_pink' }; }
       else if (st.boss === 'melissa') { yield* abschuss(s, b); yield { dialog: 'sturz_melissa' }; }
     }

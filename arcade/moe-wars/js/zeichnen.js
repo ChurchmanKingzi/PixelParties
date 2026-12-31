@@ -142,6 +142,7 @@ function effekt(g, e) {
   if (e.art === 'herz') { const [ab, n] = hz.m.bluehen; hz.zeichne(g, e.farbe, ab + Math.min(n - 1, Math.floor(k * n)), e.x, e.y); }
   else if (e.art === 'moe') { folge(blatt.moe, B / 2, H / 2); folge(blatt.blitz, e.x, e.y, k * 3.2); }
   else if (e.art === 'rauch') { const b = blatt.rauch, f = Math.min(b.n - 1, Math.floor(k * b.n)); if (e.mal < 1) fern(g, b, e.form, f, e.x, e.y, e.mal); else b.zeichne(g, e.form, f, e.x, e.y); }
+  else if (e.art === 'punkte' && e.klein) text(g, e.text, e.x, e.y - Math.round(aufwaerts(k) * 14), { an: 'm', farbe: e.farbe || '#f1e5fa', kontur: '#401a66' });
   else if (e.art === 'punkte') text(g, e.text, e.x, e.y - Math.round(aufwaerts(k) * 22), { an: 'm', gross: 2, farbe: Math.floor(e.alter * 12) % 2 ? '#ffffff' : ['#fff196', '#ffdd00', '#ff9b3a'], kontur: '#4b1021' });
   else folge(blatt[e.art], e.x, e.y);
 }
@@ -162,6 +163,13 @@ export function strahl(g, farbe, x, y, a, o) { g.fillStyle = raster(g, farbe, 5)
   }
 }
 
+/** Monia mit abgeschaltetem Jetpack: dasselbe Blatt ohne die Flammenfarben. */
+let _aus = null;
+function triebwerkAus(b) {
+  if (_aus) return _aus; const c = leinwand(b.bild.width, b.bild.height), q = c.getContext('2d', { willReadFrequently: true }); q.drawImage(b.bild, 0, 0); const d = q.getImageData(0, 0, c.width, c.height), p = d.data;
+  for (let i = 0; i < p.length; i += 4) { const [r, gr, bl] = [p[i], p[i + 1], p[i + 2]]; if (p[i + 3] && r > 190 && ((gr < 70 && bl < 70) || (r > 235 && bl < 100) || (r > 240 && gr > 235 && bl > 150 && bl < 200) || (r === 255 && gr === bl && gr > 140 && gr < 175))) p[i + 3] = 0; }
+  q.putImageData(d, 0, 0); _aus = Object.assign(Object.create(Object.getPrototypeOf(b)), b, { bild: c, m: { ...b.m, sheet: b.m.sheet + '#aus' }, toene: {} }); return _aus;
+}
 function boss(g, s, b) {
   const T = BOSSE[b.id], w = b.blitz > 0 ? '#ffffff/2' : null;
   if (b.zielt) {        // Monias Anlauf: Pfeilkette in Stoßrichtung
@@ -169,7 +177,8 @@ function boss(g, s, b) {
     for (let i = 2; i < 40; i++) { const x = Math.round(b.x + Math.cos(b.zielt.a) * i * 16), y = Math.round(b.y + Math.sin(b.zielt.a) * i * 16); if (x < 0 || x > B || y < 0 || y > H) break; q.zeichne(g, 'spur', (an + 40 - i) % q.n, x, y); }
   }
   const q = blatt[T.ramme && b.ramme ? T.ramme : T.blatt];
-  if (b.stuerzt) { fern(g, q, 'r' + b.blick, q.frame(b.t * 1.6), b.x, b.y, b.mal, b.deckung); return; }
+  if (b.aus && !b.stuerzt) { triebwerkAus(q).zeichne(g, 'r' + b.blick, 0, b.x, b.y); return; }
+  if (b.stuerzt) { fern(g, b.aus ? triebwerkAus(q) : q, 'r' + b.blick, q.frame(b.t * 1.6), b.x, b.y, b.mal, b.deckung); return; }
   q.zeichne(g, 'r' + (T.ramme && b.ramme ? b.dir : b.blick), q.frame(b.t * (b.ruht ? .6 : 1.3)), b.x + (b.hopp ? b.hopp[0] : 0), b.y + (b.hopp ? b.hopp[1] : 0), w);
 }
 
@@ -191,6 +200,7 @@ export function szene(g, s, zeit) {
   if (s.helferin) { const m = blatt.monami; m.zeichne(g, 'r' + s.helferin.blick, m.frame(s.zeit), s.helferin.x, s.helferin.y); }
   if (!p.tot && p.sichtbar && !(p.schutz > 0 && !s.ruhe && Math.floor(p.schutz * 12) % 2)) {      // in Zwischenszenen blinkt sie nie
     molinda(g, s);
+    if (s.streifUhr > 0) for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2 + s.zeit * 4; punkt(g, i % 2 ? '#7fdfff' : '#ffffff', p.x + Math.cos(a) * 21 - 1, p.y + Math.sin(a) * 19 - 1, 2); }      // Too Cool to Care: läuft gerade
     hz.zeichne(g, 'molinda', 0, p.x, p.y);          // das kleine Herz zeigt die Trefferstelle
   }
   if (!p.tot && p.sichtbar) for (const q of s.taenzer) if (q.fehlt < 1.2) hz.zeichne(g, 'molinda', q.fehlt > 0 ? Math.floor((1.2 - q.fehlt) / .4) : 3 + Math.floor(s.zeit * 3) % 2, q.x, q.y);

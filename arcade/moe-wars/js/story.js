@@ -4,7 +4,10 @@
 // Monia: „cool“. Kurze, trockene Sätze, nie laut, nie aufgeregt, fast nie ein Ausrufezeichen. Bringt sich völlig unnötig in Gefahr, mischt sich in Streit ein,
 // der sie nichts angeht, und verliert am Ende mit Absicht, weil „immer gewinnen unfair wäre“. Hat keine Flügel, nur ein Jetpack. Monami himmelt sie an, das
 // treibt Molinda zur Weißglut.
-// STAND: Stufe 1 bis 4 sind nach den Vorgaben des Spielgestalters geschrieben (31.12.2026). Alles ab Magenta (Stufe 5) ist noch PLATZHALTER.
+// Magenta: extrem schüchtern, stammelt (Silben mit Bindestrich), bringt keinen ganzen Satz heraus, entschuldigt sich für alles, stichelt NIE. Eine Fußmatte, der
+// die Fans nur aus Versehen zulaufen, weil sie dabei so niedlich aussieht. Molinda schüchtert sie seit jeher ein und kann sie nicht leiden, weil sie ihr nebenbei
+// ständig Fans abzwackt. Mary hat ihr Mut gemacht, das reizt Molinda erst recht: Magenta sagt zum ersten Mal „N-no“.
+// STAND: Stufe 1 bis 5 sind nach den Vorgaben des Spielgestalters geschrieben (31.12.2026). Alles ab Megu (Stufe 6) ist noch PLATZHALTER.
 // STIMMEN: Molinda: maßlos arrogant, dabei übertrieben gekünstelt süß; Kosenamen für alle (sweetie-pie, pumpkin, snookums …), spricht von sich als der
 // Schönsten, verpackt jede Gemeinheit in Zuckerguss, oft ein ♥ am Satzende. Melissa: Emporkömmling, neu im Himmel, patzig und gehässig, kein bisschen süß.
 // Monami: Molindas „Assistentin“, nicht die Hellste, grenzenlos naiv und begeistert, hat sich ihr ganz selbstverständlich untergeordnet („Miss Molinda“),
@@ -18,7 +21,7 @@ export const FIGUREN = {
   melissa: { name: 'Melissa', bild: karte('Cute_Meanie_Melissa'), farbe: '#f03232', seite: 'r', stimme: 1.5 },
   monami: { name: 'Monami', bild: karte('Cute_Ditz_Monami'), farbe: '#ffdd00', seite: 'r', stimme: 1.9 },
   mini: { name: 'Mini', bild: karte('Cute_Annoyance_Mini'), farbe: '#e5edfa', seite: 'r', stimme: 2.4, tempo: 72 },
-  magenta: { name: 'Magenta', bild: karte('Cute_Nerd_Magenta'), farbe: '#b278ed', seite: 'r', stimme: 1.4 },
+  magenta: { name: 'Magenta', bild: karte('Cute_Nerd_Magenta'), farbe: '#b278ed', seite: 'r', stimme: 1.85, tempo: 26 },
   monia: { name: 'Monia', bild: karte('Cool_Rescuer_Monia'), mitte: [48, 46], farbe: '#4580f6', seite: 'r', stimme: 1.2 },
   megu: { name: 'Megu', bild: karte('Cute_Starlet_Megu'), farbe: '#20ac37', seite: 'r', stimme: 2.2 },
   mary: { name: 'Mary', bild: karte('Cute_Princess_Mary'), farbe: '#ff8b1a', seite: 'r', stimme: 1.7 },
@@ -101,8 +104,40 @@ export const SZENEN = {
     z('molinda', 'Who, by the way, must have the most HORRENDOUS taste in all of creation. Cheering for THAT? Get your eyes checked, kitties.'),
     z('mini', 'MY FANS HAVE EXCELLENT TASTE!! And you are MEAN, and you are OLD, and I am telling MARY!! EEEEEEEEEK!!', true)],
   mini_fort: [z('molinda', 'Running off to hide behind your precious Mary, are you?! Not THIS time, you shrieking little pimple!'), z('molinda', 'Monami, after her! We are following that screech straight to the so-called princess! ♥')],
-  vor_magenta: [z('magenta', 'I have calculated your odds of dodging this. Would you like to hear them?'), z('molinda', 'Numbers? Ew, sweetie! Numbers give me wrinkles! ♥')],
-  nach_magenta: [z('magenta', 'Statistically... this should not... have happened... I must inform the princess!')],
+  // Stufe 5: Magenta wird beim Lesen ertappt, umschwärmt von Fans, die sie nie wollte.
+  ertappt: [z('molinda', 'MAGENTA!!', true)],
+  gestammel: [
+    z('magenta', 'Eep! M-M-Molinda! I ... um ... h-hi ... s-sorry ...'),
+    z('molinda', 'Those are MY Fans fluttering around you, sweetie. ♥ Again.'),
+    z('magenta', 'I ... I d-did not ... they j-just ... I only s-sneezed, and then they all ... s-sorry ...'),
+    z('molinda', 'She SNEEZED. I spend HOURS on my hair, and she SNEEZES!', true),
+    z('monami', 'It was a REALLY cute sneeze, Miss Molinda!'),
+    an('magenta', z('molinda', 'Not helping, Monami. Now, Magenta, be a good little doormat, say sorry, and give them back. Like always. ♥')),
+    z('magenta', 'Y-yes, of c-course, I ... n-no. I m-mean ... M-Mary said that I ... that I c-can say n-no ... s-sometimes ...'),
+    z('molinda', '... What did you just say to me?'),
+    z('magenta', 'N-nothing! B-but also ... n-no! ... S-SORRY!')],
+  hat_nein: [
+    z('molinda', 'She said NO. To ME. Magenta does not say no! She apologizes to DOORS!'),
+    z('molinda', 'That so-called princess has put IDEAS into her head! After that doormat! ♥')],
+  vor_magenta: [
+    z('magenta', 'O-okay. Um. M-Mary wrote it d-down for me. "M-Molinda, you are a t-ty ... a t-tyr ..." I c-can not say that. That is s-so mean ...'),
+    z('molinda', 'You need a CARD to insult me?'),
+    z('magenta', 'Sh-she said that I am ... b-brave. N-nobody ever ... s-so I ... I have to t-try ...'),
+    z('molinda', 'Brave? YOU? Darling, you once apologized to a CLOUD.'),
+    z('magenta', 'It l-looked s-sad ...'),
+    z('monami', 'Awwwww!'),
+    an('monami', z('molinda', 'Do NOT "aww" her, Monami! That is exactly how she GETS them!')),
+    an('molinda', z('magenta', 'I ... I am n-not going to m-move ... p-please do not be m-mad ... h-here I g-go ... s-sorry ... s-sorry ... s-sorry ...'))],
+  nach_magenta: [
+    z('magenta', 'I ... I l-lost ... of c-course ... s-sorry for the t-trouble ...'),
+    z('molinda', 'There, there. ♥ Now hand over my Fans, and we shall forget that you ever used that ugly little word.'),
+    z('magenta', '... N-no.'),
+    z('molinda', 'EXCUSE ME?!', true),
+    z('magenta', 'M-Mary has to kn-know that you are c-coming! I p-promised! S-so ... n-no! ... S-SORRY! B-BYE!')],
+  magenta_fort: [
+    z('molinda', 'TWICE! She said it TWICE!'),
+    z('monami', 'She was so BRAVE, Miss Molinda!'),
+    z('molinda', 'When I am done with that princess, nobody will EVER say no to me again! ♥')],
   // Monia mischt sich ein: Der Streit geht sie nichts an, genau darum ist sie da.
   monia_kommt: [
     z('monia', 'Hey. Two against one. Not cool.'),
@@ -121,7 +156,7 @@ export const SZENEN = {
   weit_weg: [
     z('molinda', 'My HAIR! That wingless brute touched my HAIR! ... And where in all of my heaven ARE we?'),
     z('monami', 'Found you, Miss Molinda! And look, somebody lost a book! It says "Property of Magenta"!'),
-    z('molinda', 'Magenta? That insufferable know-it-all is in on this, too? Oh, she is going to wish she could not read! Follow those books! ♥')],
+    z('molinda', 'Magenta? That stuttering little doormat? Since when does SHE dare to be in on anything? Follow those books! ♥')],
   vor_monia: [
     z('monia', 'You are still following those books, huh.'),
     z('molinda', 'Out of my way, you flying toaster! This has NOTHING to do with you! ♥'),
@@ -148,7 +183,7 @@ export const SZENEN = {
   nach_megu: [z('megu', 'What a performance... but the nerd is with the princess by now.')],
   himmel_pink: [z('monami', 'Um, Molinda? Was the sky always pink?')],
   vor_mary: [z('mary', 'You came all this way to my sky. How sweet. Now kneel.')],
-  hilfe_mary: [z('mini', 'Hands off our princess!'), z('magenta', 'Recalculating. Three against two.')],
+  hilfe_mary: [z('mini', 'Hands off our princess!'), z('magenta', 'Y-yes! W-what M-Mini said! ... S-sorry!')],
   hilfe_megu: [z('megu', 'Did somebody say ENCORE?')],
   nach_mary: [z('mary', 'So this is what it feels like... to be out-cuted.'), z('molinda', 'Welcome to second place, princess! ♥ It is ever so cozy down there! ♥')],
 };
@@ -164,5 +199,9 @@ export const SPRUECHE = {
   einmischen: z('molinda', 'Would you PLEASE mind your own business?!'),
   umweg: z('monia', 'There was a way around. Looked too safe.'),
   schraube: z('monia', 'Lost another screw. Cool.'),
+  hunde: z('magenta', 'I am s-so sorry about the d-dogs ... they are n-nice, r-really ...'),
+  vonallein: z('magenta', 'I d-did not t-tell them to do this! They j-just ... um ... d-do ...'),
+  niedlich: z('molinda', 'Stop being ADORABLE at me!'),
+  heimgehen: z('magenta', 'Y-you could also m-maybe ... g-go home? ... N-no? O-okay ...'),
   vogelflut: z('molinda', 'Really, Monami? ONLY birds? How very you, sweetie! ♥'),
 };

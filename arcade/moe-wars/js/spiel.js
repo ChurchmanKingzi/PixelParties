@@ -60,7 +60,8 @@ export class Spiel {
     this.schuesse = []; this.gegner = []; this.bosse = []; this.feind = []; this.flammen = []; this.beute = []; this.bomben = []; this.effekte = []; this.warnungen = [];
     this.inseln = []; this.inselUhr = 2; this.helferin = null; this.ereignisse = []; this.wellen = null; this.hitze = 0;
     this.salve = 0; this.vogelUhr = 2; this.rampeUhr = 0; this.zugabe = werte.zugabe; this.taenzer = []; this.splitter = []; this._reigen();
-    if (helferin) this.holeHelferin();
+    this.streifUhr = 0;
+    if (helferin) { this.holeHelferin(); this.helferin.x = this.spieler.x + 62; this.helferin.y = this.spieler.y + 16; }      // zu Beginn ist Monami schon an Molindas Seite
     for (let i = 0; i < 2; i++) this._insel(60 + i * 170);
   }
   /** Verbesserung der Stufe n: ersetzt die bisherige dieser Stufe; was sie an Herzen und Bomben mehr bringt, gibt es sofort. */
@@ -156,7 +157,7 @@ export class Spiel {
     if (this.sperre) { const q = this.sperre, k = Math.floor(q.alter / KREUZ_TAKT); q.alter += DT; q.blink = Math.max(0, q.blink - DT); if (Math.floor(q.alter / KREUZ_TAKT) !== k && k < Math.max(3, this.spieler.bomben)) this.melde('kreuz'); }
     this.ruhe = ruhe; this._takt(); this._kulisse(); this._effekte(); this._licht(ruhe);
     for (const [i, q] of this.taenzer.entries()) { const a = this.zeit * 3.2 + i / this.taenzer.length * Math.PI * 2; q.x = this.spieler.x + Math.cos(a) * 31; q.y = this.spieler.y + Math.sin(a) * 31; q.fehlt = Math.max(0, q.fehlt - DT); }
-    if (ruhe) { const p = this.spieler; p.schutz = Math.max(0, p.schutz - DT); if (!this.titel && !p.taumelt) p.ziel = this._blick('molinda', p, 6); wende(p); for (const b of this.bosse) { b.t += DT; b.blitz = Math.max(0, b.blitz - DT); if (b.qualmt) this._qualm(b); if (b.stuerzt) continue; b.ziel = this._blick(b.id, b, 2); wende(b, .06); } if (p.y > 232 && !this.titel) p.y += (232 - p.y) * DT * 3;      // über dem Dialogfenster bleiben
+    if (ruhe) { const p = this.spieler; p.schutz = Math.max(0, p.schutz - DT); if (!this.titel && !p.taumelt) p.ziel = this._blick('molinda', p, 6); wende(p); for (const b of this.bosse) { b.t += DT; b.blitz = Math.max(0, b.blitz - DT); if (b.qualmt) this._qualm(b); if (b.stuerzt) continue; b.ziel = this._blick(b.id, b, b.ruheblick ?? 2); wende(b, .06); } if (p.y > 232 && !this.titel) p.y += (232 - p.y) * DT * 3;      // über dem Dialogfenster bleiben
       if (this.helferin) this._helferin(true);
       for (const g of this.gegner) if (!g.weg) { if (g.flieht) TYPEN[g.typ].tick(this, g); else { g.t += DT; if (g.kreis) this._kreis(g); if (g.insel) { g.x = g.insel.x + g.platz[0]; g.y = g.insel.y + g.platz[1]; } } }
       this._geschosse(); this._bomben(); this._aufraeumen(); return; }
@@ -204,7 +205,7 @@ export class Spiel {
     p.x = klemm(p.x + p.vx * DT, 14, B - 14); p.y = klemm(p.y + p.vy * DT, 30, H - 20);
     p.ziel = ein.schuss ?? (ein.x || ein.y ? richtung(ein.x, ein.y) : p.ziel); wende(p); p.schutz = Math.max(0, p.schutz - DT); p.schussPause -= DT;
     if (ein.schuss != null && p.schussPause <= 0) {
-      p.schussPause = Math.max(p.schussPause, -DT) + 1 / (w.frequenz * (this.rampeUhr > 0 ? 2 : 1));      // Rest mitnehmen, sonst frisst das Runden auf ganze Bilder Schüsse
+      p.schussPause = Math.max(p.schussPause, -DT) + 1 / (w.frequenz * (this.rampeUhr > 0 ? 2 : 1) * (this.streifUhr > 0 ? w.streif || 1 : 1));      // Rest mitnehmen, sonst frisst das Runden auf ganze Bilder Schüsse
       const krit = w.krit && ++this.salve % w.krit === 0, gr = Math.min(5, w.schussGroesse + (krit ? 2 : 0));
       const [dx, dy] = EINHEIT[ein.schuss], n = w.herzenProSchuss;
       const neu = (x, y, ex, ey, o) => this.schuesse.push({ x, y, vx: ex * w.schussTempo, vy: ey * w.schussTempo, gr: w.schussGroesse, r: HERZ_R[w.schussGroesse] + 2, schaden: w.schaden, durch: w.durch, lenk: w.lenk, sprung: w.sprung, wand: w.sprung, teil: w.teil, farbe: 'molinda', ...o });
@@ -213,7 +214,7 @@ export class Spiel {
       if (w.winkel) { const a = Math.atan2(dy, dx) + w.winkel * (this.seite = this.seite > 0 ? -1 : 1); neu(p.x + Math.cos(a) * 12, p.y + Math.sin(a) * 12, Math.cos(a), Math.sin(a)); }
       this.melde('schuss', { x: p.x });
     }
-    this.rampeUhr -= DT;
+    this.rampeUhr -= DT; this.streifUhr -= DT;
     if (w.vogel && (this.vogelUhr -= DT) <= 0) { const z = this.naechstes(p.x, p.y); if (z) { this.vogelUhr = w.vogel; const a = Math.atan2(z.y - p.y, z.x - p.x); this.schuesse.push({ x: p.x, y: p.y + 10, vx: Math.cos(a) * 260, vy: Math.sin(a) * 260, r: 11, schaden: 2, vogel: true, farbe: 'weiss', dir: richtung(Math.cos(a), Math.sin(a)) }); this.melde('vogel', { x: p.x }); } }
     if (this.friede) ein.bombe = false;
     if (ein.bombe && this.sperre) { this.sperre.blink = .4; this.melde('gesperrt'); ein.bombe = false; }
@@ -405,10 +406,14 @@ export class Spiel {
       if (g) { g.lp -= FAN_SCHADEN; g.blitz = .1; if (g.lp <= 0) this.besiege(g); else this.melde('treffer', { x: g.x }); } else if (o) o.treffer(this, FAN_SCHADEN); else continue;
       h.weg = true; this.bluehen(h.x, h.y, h.farbe);
     }
+    if (this.werte.streif && !p.tot) for (const h of this.feind) {      // Beinahe-Treffer: war ganz nah und ist nun vorbei
+      if (h.harmlos || h.gestreift) continue; const nah = quad(h.x - p.x) + quad(h.y - p.y) < quad(h.r + p.r + 13);
+      if (nah) h.nah = true; else if (h.nah) { h.gestreift = true; this.streifUhr = Math.min(4, Math.max(0, this.streifUhr) + 1); this.melde('streif', { x: p.x }); }
+    }
     if (p.tot || p.schutz > 0) return;
     for (const h of this.feind) if (!h.harmlos && quad(h.x - p.x) + quad(h.y - p.y) < quad(h.r + p.r)) { h.weg = true; this.bluehen(h.x, h.y, h.farbe); this.verletze(); return; }
-    for (const g of this.gegner) if (!g.weg && !g.harmlos && quad(g.x - p.x) + quad(g.y - p.y) < quad(g.r + p.r - 2)) { this.verletze(); g.lp--; if (g.lp <= 0) this.besiege(g); return; }
-    for (const o of this.bosse) if (!o.harmlos && o.beruehrt(p.x, p.y, p.r - 3)) { this.verletze(); return; }
+    for (const g of this.gegner) if (!g.weg && !g.harmlos && quad(g.x - p.x) + quad(g.y - p.y) < quad(g.r + p.r - 1)) { this.verletze(); g.lp--; if (g.lp <= 0) this.besiege(g); return; }
+    for (const o of this.bosse) if (!o.harmlos && o.beruehrt(p.x, p.y, 0)) { this.verletze(); return; }
     for (const f of this.flammen) if (!f.harmlos && f.alter < f.leben - FLAMME_AUS && f.alter > .08 && quad(f.x - p.x) + quad(f.y - p.y) < quad(f.r + p.r - 1)) { this.verletze(); return; }
   }
 

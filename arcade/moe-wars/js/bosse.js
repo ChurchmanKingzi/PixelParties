@@ -155,12 +155,14 @@ export const MUSTER = {
     for (let m = 0; m < mal; m++) { for (const k of [-1, 1]) for (let i = 0; i < 5; i++) s.strahl(b.x + k * 34, b.y - 8, Math.PI / 2 - k * (-.75 + i * .27 + m * .1), 92 + i * 13, { farbe: f, gr: i === 2 ? 3 : 2 }); s.melde('schussGegner'); yield .34; }
   },
 };
+const VERLEGEN = ['S-sorry!', 'E-excuse me!', 'P-please d-dodge!', 'I am s-so sorry!', 'W-watch out!', 'Eep!'];
 function* magenta(s, b) {
   const folge = b.gast ? ['ringe', 'herzform', 'bluete'] : ['herzform', 'spirale', 'vorhang', 'bluete', 'ringe'];
   for (let i = 0; ; i++) {
     const wut = 1 - anteil(b);
     yield* flug(b, klemm(s.zwischen(110, B - 110), 110, B - 110), s.zwischen(78, 124), 1.0);
     const m = folge[i % folge.length], mehr = b.gast ? {} : { spirale: { arme: wut > .5 ? 5 : 4 }, herzform: { mal: wut > .5 ? 4 : 3 }, ringe: { mal: wut > .5 ? 7 : 5 } }[m];
+    s.effekte.push({ art: 'punkte', klein: true, text: VERLEGEN[i % VERLEGEN.length], x: b.x, y: b.y - 32, alter: 0, dauer: 1.5 });      // sie entschuldigt sich für jeden Angriff
     yield* MUSTER[m](s, b, 'violett', b.gast ? { mal: 2 } : mehr);
     yield (b.gast ? 2.2 : 1.1) - .4 * wut;
   }
