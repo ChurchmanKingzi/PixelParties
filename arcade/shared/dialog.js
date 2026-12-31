@@ -15,7 +15,7 @@ export class Dialog {
   schritt(dt, weiter, ueberspringen) {
     if (!this.zeilen) return;
     const z = this.zeilen[this.nr], vor = Math.floor(this.zeit * 45); this.zeit += dt;
-    if (vor < z.text.length && Math.floor(this.zeit * 45 / 3) !== Math.floor(vor / 3)) klang('ui_click', { volume: .07, rate: (this.figuren[z.wer] || {}).stimme || 1.6, dedupe: 45 });
+    if (vor < z.text.length && Math.floor(this.zeit * 45 / 3) !== Math.floor(vor / 3)) klang('ui_click', { volume: .45, rate: (this.figuren[z.wer] || {}).stimme || 1.6, dedupe: 45 });
     if (this.sperre > 0) { this.sperre -= dt; return; }
     if (ueberspringen) { this._ende(); return; }
     if (weiter) {

@@ -1,0 +1,12 @@
+{
+ "sheet": "herz-beute.png",
+ "frameWidth": 36,
+ "frameHeight": 28,
+ "frames": 8,
+ "frameMs": 90,
+ "loop": true,
+ "layout": "horizontal",
+ "reihen": [
+  "schwebt"
+ ]
+}
