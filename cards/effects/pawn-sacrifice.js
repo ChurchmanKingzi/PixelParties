@@ -20,7 +20,7 @@
 //  Loeschen aus der Ablage: Stapel-Schicht `engine.deleteFromPile` (v820).
 // ═══════════════════════════════════════════
 const { anyName } = require('./_alias-name');   // Shroomasaur: Zusatzname zählt für Namensfamilien
-const { PAWN, isOfKingsName, ofKingsCreatures, ofKingsCpuAnswer } = require('./_of-kings-shared');
+const { PAWN, isOfKingsName, ofKingsCreatures, zahlOfKings, ofKingsCpuAnswer } = require('./_of-kings-shared');
 const { drawWouldBeBlocked } = require('./_draw-block-shared');
 const { ablageNamen, ablagePlatz } = require('./_future-tech-shared');
 const { waehlePfad, ablageAusgangGesperrt, ziehenGesperrt } = require('./_pfad-shared');
@@ -147,7 +147,7 @@ module.exports = {
       if (!drawWouldBeBlocked(engine, pi, draws)) await ctx.drawCards(pi, draws);
 
       // „If you control at least 1 "of Kings" Creature after this Spell resolves"
-      const holds = ofKingsCreatures(engine, pi).length >= 1;
+      const holds = zahlOfKings(engine, pi) >= 1;
       if (holds && !wasInherent) gs._spellFreeAction = true;
       if (!holds && engine.zahltEigeneZusatzaktion(pi, CARD_NAME)) gs._spellForcesActionConsume = true;
       engine.log('pawn_sacrifice', { player: ps.username, mode, draws, additional: holds });

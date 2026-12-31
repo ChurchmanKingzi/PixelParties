@@ -98,9 +98,19 @@ module.exports = {
   },
 
   hooks: {
+    // Holt der aktive Effekt einer Creature Pyraga erst aufs Brett (Monster Nest), wurde er aktiviert, BEVOR sie lag: auf ihn reagiert sie nicht (Spielgestalter 31.12.2026, wie Sandy Blob).
+    onCardEnterZone: (ctx) => {
+      if (ctx.enteringCard?.id !== ctx.card?.id || ctx.toZone !== 'support' || ctx._isMove) return;
+      ctx.card._vorMirAktiviert = { turn: ctx._engine.gs.turn, ids: ctx._engine.laufendeKreaturEffekte() };
+    },
+
     afterCreatureEffect: async (ctx) => {
       const engine = ctx._engine;
       const ich = ctx.card;
+      if (ich?._vorMirAktiviert?.turn === engine.gs.turn && ich._vorMirAktiviert.ids.includes(ctx.creature?.id)) {
+        ich._vorMirAktiviert.ids = ich._vorMirAktiviert.ids.filter(id => id !== ctx.creature.id);
+        return;
+      }
       // „while you control this Creature" — und zwar LEBEND (s.o.).
       if (!lebt(engine, ich)) return;
 

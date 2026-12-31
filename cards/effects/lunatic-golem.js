@@ -67,6 +67,7 @@ module.exports = {
   // Jungle Moat (`_jungle-shared.js`): das `onPlay` dieser Creature stempelt nur eine DAUERWIRKUNG und ist kein Einsatz-Effekt — Moat verschiebt es nicht auf den Tod.
   moatIgnoriert: true,
   activeIn: ['support'],
+  aktiverEffektDa: (engine) => countDistinctLunaticCycle(engine) >= 1,   // „gains the following effects": ohne Lunatic-Cycle-Karte hat er keinen (Taunting Elephant; Spielgestalter 31.12.2026)
   creatureEffect: true, // tier 1+ activated (free; engine HOPT = once/turn)
   requiresTarget: true, // Zielwahl-Effekt: Blinded sperrt ihn (siehe _hooks.js / getActivatableCreatures)
 

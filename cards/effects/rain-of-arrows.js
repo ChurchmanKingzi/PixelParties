@@ -76,7 +76,7 @@ module.exports = {
         const cd = inst.counters?._cardDataOverride || cardDB[inst.name]; // token-override-aware (Biomancy Token — Als AoE-Report)
         return cd && hasCardType(cd, 'Creature');
       };
-      const creatureCount = (engine.cardInstances || []).filter(inst =>
+      const creatureCount = engine.creaturesMitHeld().filter(inst =>
         inst.controller === pi && inst.zone === 'support' && !inst.faceDown && isCreature(inst)
       ).length;
       return {
@@ -104,7 +104,7 @@ module.exports = {
 
       // Count ALL creatures the player controls (Creature/Token types only)
       const cardDB = engine._getCardDB();
-      const helfer = engine.cardInstances.filter(inst => {
+      const helfer = engine.creaturesMitHeld().filter(inst => {
         if (inst.controller !== pi || inst.zone !== 'support') return false;
         if (inst.faceDown) return false;
         const cd = inst.counters?._cardDataOverride || cardDB[inst.name]; // token-override-aware (Biomancy Token — Als AoE-Report)

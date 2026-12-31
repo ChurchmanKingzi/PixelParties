@@ -147,6 +147,20 @@ function senken(engine, ziel, n = 1) {
   return true;
 }
 
+/** Die Marke EINER Kopie aufheben: ein neu gesetztes Level ersetzt frühere dauerhafte Senkungen (Inconspicuous Lawn Gnome, Spielgestalter 31.12.2026). `ziel` wie bei `senken`. */
+function aufheben(engine, ziel) {
+  const name = ziel.inst ? ziel.inst.name : engine.gs.players[ziel.pi]?.hand?.[ziel.handIdx];
+  if (!engine.gs?._stufenMarken?.namen?.[name]) return;
+  abgleich(engine);
+  const e = engine.gs._stufenMarken.namen[name];
+  if (ziel.inst?.zone === 'creationZone') {
+    const vorrat = engine.cardInstances.filter(c => c.zone === 'creationZone' && c.owner === ziel.inst.owner && c.name === name);
+    e.p[ziel.inst.owner].cz[vorrat.indexOf(ziel.inst)] = 0;
+  } else if (ziel.inst) e.brett[ziel.inst.id] = 0;
+  else e.p[ziel.pi].hand[rang(engine.gs.players[ziel.pi].hand, ziel.handIdx)] = 0;
+  abgleich(engine);
+}
+
 /** HINWEIS vor dem Entfernen: aus Zone `key` ('hand', 'dp', 'xp', 'md' …) von `pi` gehen gleich `count` Karten ab `start`. */
 function weg(engine, pi, key, start, count) {
   const m = engine.gs?._stufenMarken, feld = LISTEN.find(l => l[0] === key)?.[1];
@@ -211,4 +225,4 @@ function sicht(engine, pi, pileSide) {
   return out.some(Boolean) ? out : null;
 }
 
-module.exports = { abgleich, senken, weg, umsortieren, gemischt, obenauf, abzugImStapel, sicht };
+module.exports = { abgleich, senken, aufheben, weg, umsortieren, gemischt, obenauf, abzugImStapel, sicht };

@@ -51,7 +51,7 @@ const CARD_NAME = 'Big Gwen Guard';
  */
 function _controlsNoCreatures(engine, pi) {
   const cardDB = engine._getCardDB();
-  for (const inst of engine.cardInstances) {
+  for (const inst of engine.creaturesMitHeld()) {
     if (inst.zone !== 'support') continue;
     if ((inst.controller ?? inst.owner) !== pi) continue;
     if (inst.faceDown) continue;

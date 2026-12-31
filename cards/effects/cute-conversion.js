@@ -60,7 +60,7 @@ function beuteliste(engine, oi) {
 /** „Cute"-Kreaturen, die dieser Spieler kontrolliert. */
 function cuteKreaturen(engine, pi) {
   let n = 0;
-  for (const inst of engine.cardInstances) {
+  for (const inst of engine.creaturesMitHeld()) {
     if (inst.zone !== 'support' || inst.faceDown) continue;
     if ((inst.controller ?? inst.owner) !== pi) continue;
     const cd = engine.getEffectiveCardData(inst);

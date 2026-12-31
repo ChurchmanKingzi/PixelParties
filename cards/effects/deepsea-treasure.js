@@ -134,7 +134,11 @@ module.exports = {
       // ── ② Untermenue: welche Artefakte jetzt gratis spielen? ────
       const cardDB = engine._getCardDB();
       const offen = engine.artifactAnlegenGesperrt(pi) ? [] : gezeigt.filter(n => sofortSpielbar(cardDB[n]));   // Boomerang: in diesem Zug kein Artifact mehr
-      let schleifen = 0;
+      let schleifen = 0, muss = null;
+      if (offen.some(n => (ps.hand || []).includes(n) && !engine.handEinsatzGesperrt(pi, n))) {
+        muss = await engine.gerrymanderMay(pi, CARD_NAME, 'Play the revealed Artifacts immediately without paying their Cost?');
+        if (muss === false) return;
+      }
       while (offen.length > 0 && schleifen++ < 8) {
         // Nur, was noch auf der Hand liegt.
         const waehlbar = offen.filter(n => (ps.hand || []).includes(n) && !engine.handEinsatzGesperrt(pi, n));
@@ -149,7 +153,7 @@ module.exports = {
           confirmLabel: '🪙 Play for free',
           confirmClass: 'btn-info',
           cancelLabel: 'Keep the rest',
-          cancellable: true,
+          cancellable: muss !== true || schleifen > 1,   // Gerrymander sagt Ja: mindestens eines
         });
         if (!wahl || wahl.cancelled || !wahl.cardName) break;
         const name = wahl.cardName;

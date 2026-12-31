@@ -50,7 +50,7 @@ const SCHADEN = 999;
 function kreaturenVon(engine, p) {
   const db = engine._getCardDB();
   let n = 0;
-  for (const inst of (engine.cardInstances || [])) {
+  for (const inst of engine.creaturesMitHeld()) {
     if (inst.zone !== 'support' || inst.faceDown) continue;
     if ((inst.controller ?? inst.owner) !== p) continue;
     const cd = engine.getEffectiveCardData?.(inst) || db[inst.name];

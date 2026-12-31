@@ -113,7 +113,7 @@ module.exports = {
       if (zonen.length > 1) {
         const wahl = await engine.promptGeneric(pi, {
           type: 'optionPicker',
-          title: CARD_NAME,
+          title: CARD_NAME, gerrymanderEligible: true,   // „you may place it into your opponent's Area Zone instead"
           message: `Into which Area Zone? (Decay Magic ${decayLv})`,
           options: [
             { id: 'self', label: '🏠 My Area Zone', color: '#44aaff' },

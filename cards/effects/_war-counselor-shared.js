@@ -51,7 +51,7 @@ function isWarCounselorCreatureName(engine, cardName) {
  * im Support liegt.
  */
 function controlledWarCounselors(engine, pi) {
-  return (engine.cardInstances || []).filter((inst) => {
+  return engine.creaturesMitHeld().filter((inst) => {
     if (!inst || inst.zone !== 'support' || inst.faceDown) return false;
     if ((inst.controller ?? inst.owner) !== pi) return false;
     if (!anyName(inst, (n) => isWarCounselorName(n))) return false;

@@ -41,6 +41,12 @@ function istBetaeubt(hero) {
   return !!hero?.name && hero.hp > 0 && !!hero.statuses?.stunned && !hero.statuses?.frozen;   // Freeze verhindert das Wirken (Spielgestalter 22.12.2026)
 }
 
+/** Trägt ein Hero von `pi` Rings of The Lovers und ist ein anderer seiner Heroes betäubt? Dann durfte auch ein nicht betäubter Nutzer sie spielen (das Tor `ringeErlauben` stand davor). */
+function perRingePartner(engine, pi) {
+  const T = require('./_talisman-shared');
+  return T.liegende(engine, T.RINGS).some(i => T.herr(engine, i) === pi) && engine.heroesControlledBy(pi).some(({ hero }) => istBetaeubt(hero));
+}
+
 /** Eigene Helden, die diese Karte nutzen koennten (betaeubt + freier Platz). */
 function nutzer(gs, pi, engine) {
   const out = [];
@@ -83,7 +89,8 @@ module.exports = {
   // und wirkte trotzdem ueber den betaeubten.
   attachmentHosts(gs, pi, engine) {
     return attachmentHostsFor(gs, pi, engine)
-      .filter(h => istBetaeubt(gs.players[h.owner]?.heroes?.[h.heroIdx]));
+      .filter(h => istBetaeubt(gs.players[h.owner]?.heroes?.[h.heroIdx])
+        || !!engine && require('./_talisman-shared').ringeKartenBedingung(engine, h.owner, h.heroIdx, engine._getCardDB()[CARD_NAME]));
   },
 
   cpuShouldPlay(engine, pi) {
@@ -103,7 +110,7 @@ module.exports = {
       const seite = ctx.cardHeroOwner ?? pi;
       const heroIdx = ctx.cardHeroIdx;
       const user = ctx.attachedHero || gs.players[seite]?.heroes?.[heroIdx];
-      if (!istBetaeubt(user)) { gs._spellCancelled = true; return; }
+      if (!istBetaeubt(user) && !perRingePartner(engine, pi)) { gs._spellCancelled = true; return; }
       // Wurde auf einen ANDEREN Helden gezogen als den Nutzer, ist das kein
       // gueltiger Empfaenger („only the Stunned Hero itself").
       const hinweis = gs._attachmentHeroIdx;

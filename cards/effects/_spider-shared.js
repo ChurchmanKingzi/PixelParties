@@ -36,7 +36,7 @@ function isSpiderCreature(cardName, engine) {
  */
 function countSpiderCreaturesControlled(engine, playerIdx) {
   let n = 0;
-  for (const inst of engine.cardInstances) {
+  for (const inst of engine.creaturesMitHeld()) {
     if ((inst.controller ?? inst.owner) !== playerIdx) continue;
     if (inst.zone !== 'support') continue;
     if (inst.faceDown) continue;
@@ -53,7 +53,7 @@ function countSpiderCreaturesControlled(engine, playerIdx) {
  */
 function countSpiderCreaturesOnBoard(engine) {
   let n = 0;
-  for (const inst of engine.cardInstances) {
+  for (const inst of engine.creaturesMitHeld()) {
     if (inst.zone !== 'support') continue;
     if (inst.faceDown) continue;
     if (!anyName(inst, (n) => isSpiderCreature(n, engine))) continue;

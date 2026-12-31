@@ -90,7 +90,7 @@ async function tier5Grant(ctx) {
 /** Does player `pi` control NO Creatures (support-zone Creature insts)? */
 function controlsNoCreatures(engine, pi) {
   const cardDB = engine._getCardDB();
-  for (const c of (engine.cardInstances || [])) {
+  for (const c of engine.creaturesMitHeld()) {
     if (!c || c.zone !== 'support') continue;
     if ((c.controller ?? c.owner) !== pi) continue;
     if (c.faceDown) continue;

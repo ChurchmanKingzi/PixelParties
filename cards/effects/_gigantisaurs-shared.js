@@ -145,7 +145,7 @@ function countDistinctGigantisaursInPile(pile, engine) {
  */
 function countGigantisaursInSupport(pi, engine) {
   let n = 0;
-  for (const c of engine.cardInstances) {
+  for (const c of engine.creaturesMitHeld()) {
     if (c.zone !== 'support') continue;
     if ((c.controller ?? c.owner) !== pi) continue;
     if (anyName(c, (n) => isGigantisaurCreature(n, engine))) n++;

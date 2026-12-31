@@ -148,7 +148,7 @@ const SZENEN = {
     };
     return { damsel: await lauf({ name: 'Rescued Damsel Cecilia' }), engel: await lauf({ sup: ['Guardian Angel'] }), coin: await lauf({ sup: ['Smug Coin'] }) };
   },
-  // 58: beide haben einen Circus Director — nur der Zugspieler wird gefragt, wenn er annimmt.
+  // 58 (Spielgestalter 31.12.2026): beide haben einen Circus Director — zuerst fragt der Kontrolleur der besiegten Creature; nimmt er sie, wird der andere nicht gefragt.
   director: async () => {
     const D = 'Fun-Fun Circus Director', C = 'Fun-Fun Circus Clown'; const lauf = async (nein) => {
       const g = await game({ hand: ['Fireball', 'Bird', 'Bird'], heroes: [{ abil: [DM], sup: [D] }] }, { hand: ['Bird', 'Bird', 'Bird'], heroes: [{ sup: [C, D] }] }, { phase: 3 });

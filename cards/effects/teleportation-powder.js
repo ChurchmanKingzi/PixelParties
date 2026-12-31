@@ -389,7 +389,10 @@ async function rueckkehrAusfuehren(engine) {
   if (faellig.length === 0) return;
   gs._teleportPending = bleiben;               // zuerst verbrauchen: ein zweiter Aufruf (Engine-Netz) findet nichts mehr
   if (bleiben.length === 0) delete gs._teleportPending;
-  for (const auftrag of faellig) await zurueckstellen(engine, auftrag);
+  for (const auftrag of faellig) {
+    await zurueckstellen(engine, auftrag);
+    if (auftrag.hero?._zweiOpfer?.length) await require('./_zwei-shared').nachRueckkehr(engine, auftrag.hero);
+  }
 }
 
 /**

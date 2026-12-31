@@ -105,10 +105,12 @@ async function ruf(engine, self, tod) {
   const karten = kandidaten(engine, pi, heroIdx, tod.name, seite);
   if (karten.length === 0) return;
 
+  const muss = await engine.gerrymanderMay(pi, CARD_NAME, `${tod.name} was defeated. Delete it and summon a Creature with a different name into the same Support Zone?`);
+  if (muss === false) return;
   const wahl = await engine.promptGeneric(pi, {
     type: 'cardGallery', title: CARD_NAME, source: CARD_NAME,
     description: `${tod.name} was defeated. Delete it and summon a Creature with a different name from your hand or discard pile into the same Support Zone as an additional Action?`,
-    cards: karten, confirmLabel: '🌊 Summon!', cancellable: true, cancelLabel: 'No',
+    cards: karten, confirmLabel: '🌊 Summon!', cancellable: muss !== true, cancelLabel: 'No',
   });
   if (!wahl || wahl.cancelled || !wahl.cardName) return;
   const quelle = wahl.source === 'discard' ? 'discard' : 'hand';

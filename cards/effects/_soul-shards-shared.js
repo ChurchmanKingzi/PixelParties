@@ -137,7 +137,7 @@ function distinctCreatureNamesInDiscard(engine, pi) {
  */
 function distinctSoulShardsOnBoard(engine, ownerIdx) {
   const seen = new Set();
-  for (const inst of engine.cardInstances) {
+  for (const inst of engine.creaturesMitHeld()) {
     if (inst.zone !== 'support') continue;
     if (inst.faceDown) continue;
     if (!anyName(inst, (n) => isSoulShard(n))) continue;

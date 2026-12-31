@@ -53,13 +53,17 @@ module.exports = {
         total, step: SCHRITT, ...(einzeln ? { maxTargets: 1 } : {}), cancellable: true,
         targets: ziele.map(t => ({ id: t.id, type: t.type, owner: t.owner, heroIdx: t.heroIdx, slotIdx: t.slotIdx, cardName: t.cardName, hp: hp(t), seite: engine.zielSeite(t, t.owner) === pi ? 'own' : 'opp' })),
       });
-      const wahl = antwort && !antwort.cancelled ? pruefe(antwort.alloc, ziele, total, einzeln ? 1 : Infinity) : null;
+      let wahl = antwort && !antwort.cancelled ? pruefe(antwort.alloc, ziele, total, einzeln ? 1 : Infinity) : null;
       if (!wahl) { gs._spellCancelled = true; return; }
+      // Die Ziele der Aufteilung sind GEWÄHLT (Spielgestalter 31.12.2026): Umleitungen, „is chosen"-Surprises (Spike Trap) und Reaktionen öffnen wie bei jeder Zielwahl.
+      const nach = await engine.gewaehltFenster(ctx.card, wahl.map(([t]) => t), ziele, { damageType: 'destruction_spell', title: CARD_NAME });
+      if (!nach) return;   // negiert
+      wahl = wahl.map(([, n], i) => [nach[i], n]).filter(([t]) => t);
       await T.zeige(engine, 'inferno', { from: T.ortHeld(ctx.cardHeroOwner, heroIdx), to: wahl.map(([t, n]) => ({ ...T.ortZiel(t), n })), total }, 1100);
       await engine.dealDamageToTargets(ctx.card, wahl.map(([t, n]) => ({
         ...(t.type === 'hero' ? { type: 'hero', owner: t.owner, heroIdx: t.heroIdx } : { type: 'creature', inst: t.cardInstance || engine.kreaturAnBrett(t.owner, t.heroIdx, t.slotIdx) }),
         amount: n,
-      })), { damage: 0, damageType: 'destruction_spell', sourceName: CARD_NAME, animDelay: 0, hitDelay: 60, istFlaeche: wahl.length > 1 });
+      })), { damage: 0, damageType: 'destruction_spell', sourceName: CARD_NAME, animDelay: 0, hitDelay: 60, surpriseCheck: false, postTargetCheck: false });
     },
   },
 

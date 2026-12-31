@@ -100,10 +100,10 @@ function stufe(engine, playerIdx, cardData, handIdx, raw) {
   const zuschlag = aktiveGirlanden(engine).length;
   const fuer = (idx) => {
     let v = raw;
-    if (idx != null && istLeihe(engine, ps, idx)) v *= 2;   // „its level … is doubled for that activation"
     v += zuschlag;
     if (idx != null) v -= senkungen(engine, ps, idx);
-    return Math.max(0, v);
+    v = Math.max(0, v);
+    return idx != null && istLeihe(engine, ps, idx) ? v * 2 : v;   // Scales: „its level … is doubled for that activation" — der aktuelle Stand, wie beim Preis
   };
   if (handIdx != null) return fuer(ps.hand?.[handIdx] === name ? handIdx : null);
   const kopien = [];
@@ -120,8 +120,9 @@ function ringeAktiv(engine, pi) {
 }
 
 /** Kann der Partner-Held die Karte JETZT überhaupt ausführen (Zustände)? */
-function partnerHandlungsfaehig(hero, cardData) {
+function partnerHandlungsfaehig(hero, cardData, trotzStatus) {
   const s = hero.statuses || {};
+  if (hero.hp > 0 && trotzStatus()) return true;   // Petrification Break: der betäubte Partner könnte sie benutzen (Spielgestalter 31.12.2026)
   if (hero.hp <= 0 || s.frozen || s.stunned || s.webbed || s.bound || s.polymorphed) return false;
   if (cardData.cardType === 'Creature') return !s.berserked;
   if (cardData.cardType === 'Spell') return !(s.magic_silenced || s.frightened || s.nulled || s.berserked);
@@ -144,7 +145,8 @@ function ringeErlauben(engine, seite, heroIdx, cardData, opts = {}) {
   engine._ringeFragt = true;
   try {
     return engine.heroesControlledBy(pi).some(({ physOwner, heroIdx: hi, hero }) => {
-      if ((physOwner === seite && hi === heroIdx) || !hero?.name || !partnerHandlungsfaehig(hero, cardData)) return false;
+      if ((physOwner === seite && hi === heroIdx) || !hero?.name 
+        || !partnerHandlungsfaehig(hero, cardData, () => !!loadCardEffect(cardData.name)?.canPlayDespiteStatuses?.(engine.gs, pi, hi, cardData, engine))) return false;
       const lq = opts.levelSourcePi ?? (physOwner !== pi ? pi : undefined);
       if (!engine._heroMeetsLevelReqRoh(physOwner, hi, cardData, { ...opts, levelSourcePi: lq, _ohneRinge: true })) return false;
       const wisdom = cardData.cardType === 'Spell' ? engine.getWisdomDiscardCost(physOwner, hi, cardData, opts.handIdx, lq) : 0;
