@@ -3,26 +3,26 @@
 
 RUNDE 11 (Spielgestalter 31.12.2026: „mit PixelLab neubauen, er soll tatsächlich mit seiner Spitzhacke zuschlagen, weiterhin im Stil des Spiels“).
 
-Quellen (src/, alle Pixel nur in Farben der beiden Originalposen):
+Quellen (src/, alle Pixel nur in Farben der Originalfigur):
 * sky-archeologist.png (23×28): Originalfigur, Hacke erhoben = Ruhebild (Frame 0). PICK: [["MotiveMoe", 466, 1]].
-* sky-archeologist-schlag.png (17×29): ORIGINALPOSE des Spielgestalters beim Zuschlagen (MotiveMoe, Ebene 459 „Mine Mine Mine“) = Einschlag.
-* sky-archeologist-pixellab.png (10 Bilder à 64×64): Zwischenbilder von PixelLab (/animate-with-text-v3, Anfangs- und Endbild = die beiden Originalposen,
+* sky-archeologist-pixellab.png (10 Bilder à 64×64): Zwischenbilder von PixelLab (/animate-with-text-v3, Anfangs- und Endbild = die Originalposen dieser Karte und von „Mine Mine Mine“,
   Saaten 1–3 je Richtung, die besten Bilder gewählt), eingerastet auf die Originalfarben. PixelLab wird zum Bauen nicht gebraucht.
   Aufruf: `auftrag` aus arcade/moe-wars/tools/pixellab.py, 64×64, frame_count 8, 1 Generierung je Lauf. Text (Schlag): „small old archeologist with white hair and
   white beard, brown coat, holding a long pickaxe with a dark wooden handle and gray steel head. He swings the pickaxe forward and down in one fast powerful
   overhead strike … until the steel head hits the ground in front of his feet. Feet stay planted in place, facing right, static camera, the pickaxe keeps its
   length and shape.“ Heben ebenso („pulls the pickaxe out of the ground and lifts it back up …“).
 
-Was hier an den Zwischenbildern vereinheitlicht wird: Schwungschlieren weg, KOPF immer aus einer der beiden Originalposen (sonst wandern Auge und Bart),
+Was hier an den Zwischenbildern vereinheitlicht wird: Schwungschlieren weg, KOPF, Beine und Füße immer die der Originalfigur (nur das Kinn, das dort
+hinter der Hand liegt, ergänzt PixelLab),
 Mantel braun wie im Original, Stiel und Eisen in den Tönen des Originals; verwischte Hacken sind durch gespiegelte bzw. um 90° gedrehte saubere ersetzt
 (45° = Original, 67° und 90° = PixelLab). Nichts wird stufenlos gedreht.
 
 Leinwand 64×64 (Originalfigur bei (16,18), Sohle immer Zeile 45), am Ende auf den Bewegungsraum zugeschnitten. `kern` = Ruhefigur: Größe und Platz auf dem
 Brett bleiben wie beim alten Sheet, obwohl die Hacke über den Kopf und unter die Sohle schwingt.
 
-Ablauf (36 Frames à 60 ms = 2,16 s, nahtlos; Spielgestalter 31.12.2026: „verharrt zu lange bei den beiden vorgegebenen Frames, wirkt stiff“ → kein Bild steht
-länger als zwei Frames, in beiden Originalposen sackt der Oberkörper 1 px ein und federt 1 px hoch): Hacke oben setzen → Ausholen über 67°, 90°, 112° bis hinter
-den Kopf, strecken → Schlag in zwei Bildern → Einschlag mit Steinsplittern, nachfedern, Luft holen → Hacke in sechs Bildern wieder hochheben.
+Ablauf (39 Frames à 80 ms = 3,12 s, nahtlos; Spielgestalter 31.12.2026: erst „verharrt zu lange, wirkt stiff“, dann „zu hektisch; das nach vorn schauende Bild
+weglassen, nur aus dem ersten Bild ein reines Hacken bauen“ → die Pose von „Mine Mine Mine“ kommt nicht mehr vor): Atmen mit erhobener Hacke → ruhig ausholen über
+67°, 90°, 112° bis hinter den Kopf, strecken → Schlag in zwei Bildern, er lehnt sich hinein → Einschlag mit Steinsplittern, nachfedern → Hacke wieder hochheben.
 """
 import os
 import sys
@@ -32,8 +32,8 @@ import numpy as np
 import anim_lib as L
 import anim_textur as TX
 
-MS, G, OX, OY = 60, 64, 16, 18
-RUHE, TIEF, PL = L.lade('sky-archeologist'), L.lade('sky-archeologist-schlag'), L.lade('sky-archeologist-pixellab')
+MS, G, OX, OY = 80, 64, 16, 18
+RUHE, PL = L.lade('sky-archeologist'), L.lade('sky-archeologist-pixellab')
 W67, W90, W90B, W135, S30, S_20, S_45, H_45, H0, H40 = range(10)     # Bilder des PixelLab-Streifens (Winkel der Hacke; W = Ausholen, S = Schlag, H = Heben)
 
 BRAUN, STIEL, STIEL_L, EISEN_R = (49, 24, 0), (24, 16, 13), (47, 28, 24), (45, 45, 45)
@@ -45,7 +45,7 @@ def lege(spr, x, y):
     return L.platz(spr, G, G, x, y)
 
 
-ruhe, tief = lege(RUHE, OX, OY), lege(TIEF, OX, OY + 5)
+ruhe = lege(RUHE, OX, OY)
 
 
 def ueber(unten, oben):
@@ -98,7 +98,9 @@ def kopf(a, quelle, dx, dy, zeilen, x1=25):
 
 
 def bild(i):
-    return PL[:, i * G:(i + 1) * G].copy()
+    a = PL[:, i * G:(i + 1) * G].copy()
+    a[gleich(a, (49, 8, 0)), :3] = BRAUN                          # Sohlenton der anderen Pose
+    return a
 
 
 def abbilden(punkte, f):
@@ -148,7 +150,21 @@ H45, H67, H90 = hacke45(), hacke67(), hacke90()
 
 # --- Schlüsselbilder --------------------------------------------------------------------------------------------------------------------------
 def baue():
-    k = {'ruhe': ruhe, 'tief': tief}
+    k = {'ruhe': ruhe}
+
+    # Kopf der Originalfigur ohne Hand davor: Zeilen 24–29 Original, darunter Brille, Bart und Kinn von PixelLab (H40)
+    frei = L.leer(G, G)
+    frei[30:34, 16:26] = bild(H40)[30:34, 17:27]
+    frei[33, 25], frei[33, 19] = 0, (*BRAUN, 255)
+    frei = kopf(frei, ruhe, 0, 0, (24, 29))
+
+    def ohne_kopf(a, x1=27, y1=33):
+        return weg(a, (0, 0, x1, y1))
+
+    def beine(a, y0=40):
+        weg(a, (0, y0, 26, 63))
+        a[y0:, :27] = ruhe[y0:, :27]
+        return a
 
     a = eisen(weg(bild(W67), *SCHLIERE67), 26, 0, 30)
     a = eisen(a, 22, 0, 23)
@@ -168,31 +184,32 @@ def baue():
     for y in range(22, 29):
         for dx, c in ((-1, STIEL), (0, STIEL_L), (1, STIEL)):
             a[y, y - 3 + dx] = (*c, 255)
-    k['aus135'] = L.versetze(a, -1, 0)
+    k['aus135'] = beine(L.versetze(a, -1, 0), 39)
 
     a = eisen(bild(S30), 30)
     a = eisen(a, 27, 19, 31)
     a[35:37, 19][a[35:37, 19, 3] > 0] = (*BRAUN, 255)              # verirrte Ärmelfarbe im Rücken
-    k['hoch25'] = L.versetze(kopf(mantel(a), tief, -1, 1, (23, 32)), 1, 0)
-
-    a = weg(bild(S_20), (34, 0, 63, 63), (31, 46, 63, 63), (33, 0, 63, 63))
-    a = kopf(mantel(a, 25, 35, 38), tief, 4, 1, (23, 33))
-    k['ab20'] = ueber(abbilden(H67, lambda x, y: (32 - (y - 30), 39 + (x - 26))), a)
-
-    a = eisen(bild(S_45), 29)
-    k['ein45'] = kopf(mantel(a), tief, 1, 1, (23, 33))
-
-    a = weg(bild(H_45), (26, 40, 63, 63), (0, 46, 63, 63))
-    a = L.versetze(kopf(mantel(a), tief, 1, 0, (23, 33)), -1, 0)
-    k['heb45'] = ueber(a, abbilden({p: c for p, c in H45.items() if p[1] <= 29}, lambda x, y: (x - 5, 68 - y)))
-
-    a = weg(bild(H0), (28, 0, 63, 63))
-    a = kopf(mantel(a), tief, 0, 1, (23, 32))
-    k['heb20'] = ueber(abbilden(H67, lambda x, y: (28 - (y - 30), 34 + (x - 26))), a)
-    k['heb0'] = ueber(abbilden(H90, lambda x, y: (28 - (y - 29), 34 + (x - 23))), a)
+    k['hoch25'] = kopf(ohne_kopf(L.versetze(mantel(a), 1, 0), 24), frei, 0, 0, (24, 33))
 
     a = eisen(weg(bild(H40), (42, 0, 63, 24), (43, 25, 63, 63)), 28)
-    k['heb40'] = L.versetze(kopf(mantel(a), tief, 1, 1, (23, 32)), -1, 0)
+    k['heb40'] = kopf(ohne_kopf(L.versetze(mantel(a), -1, 0), 24), frei, 0, 0, (24, 33))
+
+    # waagerechte Arme (H0): Heben, und nach vorn gelehnt der Schlag
+    a = mantel(ohne_kopf(weg(bild(H0), (28, 0, 63, 63))))
+    k['heb0'] = ueber(abbilden(H90, lambda x, y: (28 - (y - 29), 34 + (x - 23))), kopf(a, frei, 0, 0, (24, 33)))
+    k['heb20'] = ueber(abbilden(H67, lambda x, y: (28 - (y - 30), 34 + (x - 26))), kopf(a, frei, 0, 0, (24, 33)))
+    v = a.copy()
+    v[34:38] = L.versetze(a, 1, 0)[34:38]
+    k['ab20'] = ueber(abbilden(H67, lambda x, y: (29 - (y - 30), 34 + (x - 26))), kopf(v, frei, 2, 0, (24, 33)))
+
+    # Einschlag (S_45): Arme schräg nach unten, Kopf einen Pixel tiefer und vorgebeugt
+    a = mantel(ohne_kopf(weg(bild(S_45), (29, 0, 63, 63)), 63, 34))
+    a = kopf(beine(a), frei, 2, 1, (24, 33))
+    h = abbilden({q: c for q, c in H45.items() if q[1] <= 28}, lambda x, y: (x + 3, 68 - y))
+    for y in range(37, 41):
+        for dx, c in ((-1, STIEL), (0, STIEL_L), (1, STIEL)):
+            h[y, y - 9 + dx] = (*c, 255)
+    k['ein45'] = ueber(h, a)
     return k
 
 
@@ -206,18 +223,18 @@ def tiefer(a, zeile, x1=G):
     return out
 
 
-R, T, A135 = K['ruhe'], K['tief'], K['aus135']
-R_AUF, R_AB = TX.streck_zeile(R, OY + 21, 1), tiefer(R, OY + 21)  # über der Gürteltasche 1 px höher/tiefer (Arm und Hacke starr)
-T_AUF, T_AB = TX.streck_zeile(T, 35, 1), tiefer(T, 36, 27)        # nur Kopf und Schultern, die Hacke bleibt im Boden
+R, E, A135 = K['ruhe'], K['ein45'], K['aus135']
+R_AUF = TX.streck_zeile(R, OY + 21, 1)                            # über der Gürteltasche 1 px höher (Arm und Hacke starr)
+E_AB, E_AUF = tiefer(E, 38, 28), np.where(np.arange(G)[None, :, None] < 28, TX.streck_zeile(weg(E.copy(), (28, 0, 63, 63)), 38, 1), E)   # Oberkörper federt, die Hacke bleibt im Boden
 A_AUF = TX.streck_zeile(A135, OY + 21, 1)                        # beim Ausholen strecken
 
-ABLAUF = [R, R_AB, R_AB, R, R_AUF, R_AUF] \
-    + [K['aus67'], K['aus67'], K['aus90'], K['aus112'], A135, A135, A_AUF, A_AUF, A135] \
-    + [K['hoch25'], K['ab20'], K['ein45'], K['ein45']] \
-    + [T_AB, T_AB, T, T_AUF, T_AUF, T] \
-    + [K['heb45'], K['heb45'], K['ein45'], K['heb20'], K['heb20'], K['heb0'], K['heb0'], K['hoch25'], K['hoch25'], K['heb40'], K['heb40']]
+ABLAUF = [R] * 2 + [R_AUF] * 4 + [R] * 2 \
+    + [K['aus67']] * 2 + [K['aus90']] * 2 + [K['aus112']] * 2 + [A135] * 2 + [A_AUF] * 3 + [A135] \
+    + [K['hoch25'], K['ab20']] \
+    + [E_AB] * 2 + [E] * 3 + [E_AUF] * 3 + [E] \
+    + [K['heb20']] * 2 + [K['heb0']] * 2 + [K['hoch25']] * 2 + [K['heb40']] * 2
 N = len(ABLAUF)
-EIN = next(i for i, a in enumerate(ABLAUF) if a is K['ein45'])    # Frame des Einschlags
+EIN = next(i for i, a in enumerate(ABLAUF) if a is E_AB)    # Frame des Einschlags
 
 # Steinsplitter: 2×2 mit Licht oben links, werfen im Bogen; (Start x, y, vx, vy je Frame, Lebensdauer). Schwerkraft 0,8 px/Frame².
 SPLITTER = [(33, 48, -1.5, -3.0, 8), (36, 48, 0.6, -3.7, 9), (39, 47, 1.4, -2.3, 7), (30, 48, -0.9, -2.0, 6)]
@@ -249,10 +266,10 @@ if __name__ == '__main__':
     x0, y0, x1, y1 = zuschnitt(alle)
     frames = [f[y0:y1, x0:x1] for f in alle]
     assert np.array_equal(alle[0], ruhe), 'Frame 0 muss das Original sein'
-    L.pruefe(frames, quelle=np.concatenate([RUHE.reshape(-1, 4), TIEF.reshape(-1, 4)])[None])
+    L.pruefe(frames, quelle=RUHE)
     kern = {'x': OX - x0, 'y': OY - y0, 'w': RUHE.shape[1], 'h': RUHE.shape[0]}
     L.speichern('sky-archeologist', 'Sky Archeologist', frames, MS, prev, face_x=OX - x0 + 11.5, extra={'kern': kern})
     if prev:
         os.makedirs(prev, exist_ok=True)
-        nr = [0, 1, 4, 6, 9, 10, 15, 16, 17, 19, 28, 30]
+        nr = [0, 3, 8, 10, 12, 14, 17, 20, 21, 22, 24, 27, 31, 33, 35, 37]
         L.streifen(prev + '/sky-archeologist-strip.png', [frames[i] for i in nr], spalten=4, scale=9)
