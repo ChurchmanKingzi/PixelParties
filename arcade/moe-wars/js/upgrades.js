@@ -36,7 +36,7 @@ export const UPGRADES = {
   // Monia
   rakete: { name: 'Rocket Hearts', text: 'Hearts fly 40% faster and pierce one enemy.', zeichen: 'rakete', tu: (w) => { w.schussTempo *= 1.4; w.durch++; } },
   klein: { name: 'Too Cool to Care', text: 'Only hits right on your heart count.', zeichen: 'klein', tu: (w) => { w.trefferR = 2.5; } },
-  nachbrenner: { name: 'Afterburner', text: 'MOE Bombs hit bosses twice as hard and shield you for 3 seconds.', zeichen: 'nachbrenner', tu: (w) => { w.bombeKraft = 2; w.bombeSchutz = 3; } },
+  nachbrenner: { name: 'Afterburner', text: 'MOE Bombs hit bosses twice as hard and shield you.', zeichen: 'nachbrenner', tu: (w) => { w.bombeKraft = 2; w.bombeSchutz = 3; } },
   // Magenta
   lenk: { name: 'Calculated Love', text: 'Your hearts curve toward enemies.', zeichen: 'lenk', tu: (w) => { w.lenk = 2.4; } },
   krit: { name: 'Critical Theory', text: 'Every 5th shot hits three times as hard.', zeichen: 'krit', tu: (w) => { w.krit = 5; } },
