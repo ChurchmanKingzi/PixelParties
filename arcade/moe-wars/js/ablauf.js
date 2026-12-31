@@ -9,18 +9,19 @@ import { B, H, DT, richtung } from './spiel.js';
 import { STUFEN } from './level.js';
 import { BOSSE } from './bosse.js';
 import { POOLS } from './upgrades.js';
+import { letzteHuerde, hofstaat, finale } from './schluss.js';
 
 /** Tempo der Musikstücke, auf deren Schlag etwas passiert (Schleifen beginnen auf Schlag 1). theme_cute hat 168, gezählt wird halb so schnell. */
 const BPM = { theme_cute: 84, elana: 94, mary: 156 };      // elana gemessen: 94 in jedem Abschnitt, die Schleife ist genau 160 Schläge lang
-const musik = (s, id) => { s.bpm = BPM[id] || 120; return { musik: id }; };
+export const musik = (s, id) => { s.bpm = BPM[id] || 120; return { musik: id }; };
 
 function* auftritt(s, id, y, szene, gesehen) {
   // Ab hier läuft die Szene, gesteuert wird nicht mehr (Spielgestalter 31.12.2026). Was noch an Beute liegt, fliegt Molinda zu, damit nichts verloren geht.
   s.raeume(); yield { musik: null }; const p = s.spieler;
   yield { ruhe: 1.6, je: (t) => { for (const q of s.beute) { const k = Math.min(1, t / 1.1) ** 2 * .3; q.x += (p.x - q.x) * k; q.y += (p.y - q.y) * k; } } };
-  const b = s.boss(id); const y0 = b.y;
-  yield { ruhe: 1.5, je: (t) => { b.y = y0 + (y - y0) * (1 - (1 - Math.min(1, t / 1.4)) ** 3); } };
-  const reden = !gesehen.has(szene); if (reden) yield { dialog: szene };
+  const reden = !gesehen.has(szene); let b;
+  if (id === 'mary' && reden) b = yield* hofstaat(s, y);
+  else { b = s.boss(id); const y0 = b.y; yield { ruhe: 1.5, je: (t) => { b.y = y0 + (y - y0) * (1 - (1 - Math.min(1, t / 1.4)) ** 3); } }; if (reden) yield { dialog: szene }; }
   if (id === 'mini') { s.sperreBomben(true); yield { ruhe: 1.5 }; if (reden) yield { dialog: 'sperre' }; }      // Marys Zauber: In diesem Kampf gibt es keine MOE Bombs
   yield musik(s, BOSSE[id].musik);
   yield { titel: b.name, unter: null, boss: true }; s.kampfbeginn(); b.wecke();
@@ -32,8 +33,8 @@ function* sturzHerzen(s, b, dauer = 1.6) {     // besiegt: Herzen blühen übera
   b.blitz = 0;
 }
 /** Umdrehen, ehe jemand davonfliegt: Wer nach oben verschwindet, zeigt den Rücken (Spielgestalter 31.12.2026); `geht` hat Vorrang vor dem Blick zum Gesprächspartner. */
-function* wendet(b, vx, vy) { b.geht = vy < 0 ? 6 : richtung(vx, vy); if (!b.ramme && b.blick !== b.geht) yield { ruhe: .35 }; }
-function* abgang(s, b, vx, vy, dauer = 1.3) { yield* wendet(b, vx, vy); yield { ruhe: dauer, je: () => { vx *= 1.04; vy *= 1.04; b.x += vx * DT; b.y += vy * DT; } }; b.weg = true; s.bosse = s.bosse.filter(o => o !== b); }
+export function* wendet(b, vx, vy) { b.geht = vy < 0 ? 6 : richtung(vx, vy); if (!b.ramme && b.blick !== b.geht) yield { ruhe: .35 }; }
+export function* abgang(s, b, vx, vy, dauer = 1.3) { yield* wendet(b, vx, vy); yield { ruhe: dauer, je: () => { vx *= 1.04; vy *= 1.04; b.x += vx * DT; b.y += vy * DT; } }; b.weg = true; s.bosse = s.bosse.filter(o => o !== b); }
 /** Verbesserung der Stufe n wählen, immer nur direkt nach dem Sieg über ihren Boss; sie gilt, bis man ihn wieder besiegt. */
 function* verbesserung(s, n) { const id = yield { wahl: POOLS[n], stufe: n, alt: s.upg[n] }; s.nimm(n, id); s.melde('upgrade'); }
 
@@ -77,12 +78,15 @@ function* absturz(s, m) {
 /** Melissa brennt: Ab jetzt qualmt und stottert sie ununterbrochen, auch während die beiden reden (Spiel._qualm). Dann stürzt sie in die Tiefe: kreiselt,
     wird kleiner und ganz langsam durchsichtig (`mal`, `deckung`, gemalt hinter den nahen Inseln), zieht ihre Rauchfahne hinter sich her und schlägt unten auf. */
 function* qualmt(s, b, dauer = 1.7) { b.qualmt = { rauch: 0, peng: .2 }; yield { ruhe: dauer }; }
+/** Freie Stelle zwischen den nahen Inseln, wie sie am Ende des Sturzes stehen. */
+export function freieStelle(s, b, dauer) {
+  const r = b.x < B / 2 ? 1 : -1; let ziel = null, weit = -1;
+  for (let x = 90; x <= B - 90; x += 46) for (let y = 175; y <= 265; y += 30) { const d = Math.min(150, ...s.inseln.map(i => Math.hypot(i.x - x, i.y + i.tempo * dauer - y) - 120)) - Math.abs(x - b.x - r * 110) * .25; if (d > weit || !ziel) { weit = d; ziel = [x, y]; } }
+  return ziel;
+}
 /** kuehl: Monia. Kein Trudeln, keine Flammen: Sie hat nur den Motor ausgemacht und fällt seelenruhig, das Gesicht zum Betrachter, ein dünner Rauchfaden hinterher. */
 function* abschuss(s, b, dauer = 7, kuehl = false) {
-  const x0 = b.x, y0 = b.y, r = b.x < B / 2 ? 1 : -1; let ziel = null, weit = -1, rauch = 0, feuer = .4, dreh = 0;
-  for (let x = 90; x <= B - 90; x += 46) for (let y = 175; y <= 265; y += 30) {      // freie Stelle zwischen den nahen Inseln, wie sie am Ende des Sturzes stehen
-    const d = Math.min(150, ...s.inseln.map(i => Math.hypot(i.x - x, i.y + i.tempo * dauer - y) - 120)) - Math.abs(x - x0 - r * 110) * .25; if (d > weit || !ziel) { weit = d; ziel = [x, y]; }
-  }
+  const x0 = b.x, y0 = b.y, r = b.x < B / 2 ? 1 : -1, ziel = freieStelle(s, b, dauer); let rauch = 0, feuer = .4, dreh = 0;
   b.qualmt = null; b.stuerzt = true; b.hopp = null; s.melde('absturz', { x: b.x });
   yield { ruhe: dauer, je: (t) => {
     const k = Math.min(1, t / dauer), w = k * k * (3 - 2 * k), m = b.mal = 1 / (1 + 6 * k ** 2.2);                       // Fall ins Bild hinein: Größe wie bei echter Entfernung
@@ -143,6 +147,7 @@ function* verstaerkung(s, b, gaeste, szene) {
   for (const o of s.bosse) if (o !== b) { o.wach = false; o.unverwundbar = o.harmlos = true; }
   const neu = gaeste.map(([id, x, y]) => [s.boss(id, { gast: true, x: x < B / 2 ? -40 : B + 40, y }), x, x < B / 2 ? -40 : B + 40]);
   yield { ruhe: 1.3, je: (t) => { const k = 1 - (1 - Math.min(1, t / 1.2)) ** 3; for (const [o, x, x0] of neu) { o.x = x0 + (x - x0) * k; } b.x += (B / 2 - b.x) * DT * 3; } };
+  for (const [o] of neu) if (s.restLp[o.id] != null) { o.lp = s.restLp[o.id]; o.spur = o.lp / o.lpMax; }      // was sie unterwegs eingesteckt haben, fehlt ihnen jetzt
   yield { dialog: szene }; s.kampfbeginn(); for (const o of s.bosse) o.wecke();
 }
 
@@ -153,14 +158,15 @@ export function* ablauf(s, ab = 0, vorwahl = false, nochmal = false, gesehen = n
   for (let n = ab; n < STUFEN.length; n++) {
     const st = STUFEN[n];
     s.wechsle(st.farbe); s.zugabe = s.werte.zugabe; s.haltein(); yield { stand: n }; yield musik(s, st.musik);
-    const szene = !(nochmal && n === ab) && ['monami', 'mini', 'magenta', 'megu'].includes(st.boss);      // diese Stufen beginnen mit einer Szene: vom ersten Bild an keine Steuerung
+    const szene = !(nochmal && n === ab) && ['monami', 'mini', 'magenta', 'megu', 'mary'].includes(st.boss);      // diese Stufen beginnen mit einer Szene: vom ersten Bild an keine Steuerung
     yield { titel: 'Stage ' + (n + 1), unter: st.name }; yield szene ? { ruhe: 1.4 } : 1.4;
     if (st.boss === 'megu' && szene) {                  // die Gastgeberin eröffnet ihre Show selbst und singt dann aus dem Off
       const m = s.boss('megu', { tanzt: true });
       yield { ruhe: 1.6, je: (t) => { m.y = -60 + 178 * (1 - (1 - Math.min(1, t / 1.4)) ** 3); } };
       yield { dialog: 'vor_megu' }; yield* abgang(s, m, 0, -110, 1.2);
     }
-    if (szene) { if (st.boss === 'monami') yield* empfang(s); else if (st.boss === 'mini') yield* ueberfall(s); else if (st.boss === 'magenta') yield* begegnung(s); }
+    if (szene) { if (st.boss === 'monami') yield* empfang(s); else if (st.boss === 'mini') yield* ueberfall(s); else if (st.boss === 'magenta') yield* begegnung(s); else if (st.boss === 'mary') yield* letzteHuerde(s); }
+    s.restLp = {};
     s.starteWellen(st.wellen); s.haerte = st.haerte;
     yield { bis: () => s.wellenFertig && !s.spots.length && !s.laeufer.length && !s.bosse.length && (s.gegner.length === 0 || s.wellen.uhr > st.dauer + 9) };
     s.wellen = null; s.haerte = 0;               // Bosse und ihre Helfer bleiben immer gleich stark
@@ -174,8 +180,9 @@ export function* ablauf(s, ab = 0, vorwahl = false, nochmal = false, gesehen = n
     yield { bis: () => b.besiegt };
     yield { musik: null }; s.raeume();
     if (st.boss === 'monia') yield* absturz(s, b);
+    else if (st.boss === 'mary') yield* finale(s, b);
     else {
-      yield* sturzHerzen(s, b, st.boss === 'mary' ? 3 : 1.6);
+      yield* sturzHerzen(s, b, 1.6);
       for (const o of s.bosse) if (o !== b) { o.besiegt = o.unverwundbar = o.harmlos = true; }
       if (st.boss === 'melissa') yield* qualmt(s, b);
       yield { dialog: 'nach_' + st.boss };

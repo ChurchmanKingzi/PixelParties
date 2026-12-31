@@ -1,7 +1,7 @@
 // MOE WARS: Stufen als Zeitpläne. `wellen(r)` liefert Zeilen { t (Sekunde), tu(spiel) }; die Helfer unten bauen sie. Seiten: l, r, o (oben), u (unten),
 // lo/ro = schräg von links/rechts nach unten. pos = y (seitlich) bzw. x (oben/unten).
 import { B, H } from './spiel.js';
-import { vogelstoss, moniaStoss, SHOW } from './bosse.js';
+import { vogelstoss, moniaStoss, stoerflug, SHOW } from './bosse.js';
 const START = { l: (p) => ({ x: -22, y: p, dir: 0 }), r: (p) => ({ x: B + 22, y: p, dir: 4 }), o: (p) => ({ x: p, y: -22, dir: 2 }), u: (p) => ({ x: p, y: H + 22, dir: 6 }), lo: (p) => ({ x: -22, y: p, dir: 1 }), ro: (p) => ({ x: B + 22, y: p, dir: 3 }) };
 const katzen = (t, seite, pos, n = 1, takt = .45, versatz = 0, typ = 'katze') => Array.from({ length: n }, (_, i) => ({ t: t + i * takt, tu: (s) => s.spawn(typ, START[seite](pos + i * versatz)) }));
 const hund = (t, seite, pos) => [{ t, tu: (s) => s.spawn('hund', START[seite](pos)) }];
@@ -19,6 +19,8 @@ const spur = (t, x, n = 5, bogen = 40) => Array.from({ length: n }, (_, i) => ({
 const fan = (...ts) => ts.map(t => ({ t, tu: (s) => { s.fanWartet++; } }));
 /** Zwischenruf, siehe SPRUECHE in story.js. */
 const sagt = (t, id) => [{ t, tu: (s) => s.sprich(id) }];
+/** Mini und Magenta pesten in der letzten Stufe; was sie dabei abbekommen, fehlt ihnen im Endkampf. */
+const stoert = (t, id, seite) => [{ t, tu: (s) => stoerflug(s, id, seite) }];
 const monia = (t, seite) => [{ t, tu: (s) => moniaStoss(s, seite) }];
 /** Scheinwerfer (Intermezzo): lichter = [[x, y, vx, vy, r], …] */
 const licht = (t, dauer, ...lichter) => [{ t, tu: (s) => s.scheinwerfer(lichter.map(([x, y, vx = 0, vy = 0, r = 50]) => ({ x, y, vx, vy, r })), dauer) }];
@@ -86,6 +88,6 @@ export const STUFEN = [
     licht(43, 9, [320, 230, 42, 16, 52]), voegel(46, 'o', 4, .5), show(48, 'laola', { mal: 1 }), show(54, 'ring'), hund(57, 'l', 80), hund(57.4, 'r', 80), show(61, 'tanz', { mal: 5, seite: -1 }), bombe(63, 180),
     licht(66, 10, [150, 160, 26, 12, 46], [490, 240, -26, -12, 46], [320, 270, 0, 0, 40]), katzen(68, 'lo', 0, 4, .5), show(70, 'kreuz', { mal: 5 }), voegel(74, null, 5, .3), show(78, 'kanonen', { mal: 6 }), show(80, 'herz', { mal: 1 }) ] },
   { farbe: 'orange', name: 'The Final Trial', bild: 'The_Final_Trial', boss: 'mary', musik: 'theme_cardinalbeasts', wellen: [
-    fan(2, 14, 26, 38), phoenix(1.5, 'o', 320), voegel(6, null, 4, .35), katzen(9, 'o', 90, 5, .25, 115, 'katzeRot'), hund(13, 'o', 200), hund(13.4, 'o', 440), phoenix(17, 'l', 80), hase(20, 460, 170), bombe(22, 320), voegel(24, null, 6, .26),
+    fan(2, 14, 26, 38), stoert(8, 'mini', 'l'), sagt(9, 'schildtest'), stoert(18, 'magenta', 'r'), sagt(19, 'buchwurm'), stoert(27, 'mini', 'r'), sagt(29, 'nichtzurueck'), stoert(36, 'magenta', 'l'), stoert(45, 'mini', 'l'), stoert(46, 'magenta', 'r'), sagt(47, 'weissman'), stoert(56, 'magenta', 'l'), stoert(62, 'mini', 'r'), sagt(63.5, 'kaputt'), phoenix(1.5, 'o', 320), voegel(6, null, 4, .35), katzen(9, 'o', 90, 5, .25, 115, 'katzeRot'), hund(13, 'o', 200), hund(13.4, 'o', 440), phoenix(17, 'l', 80), hase(20, 460, 170), bombe(22, 320), voegel(24, null, 6, .26),
     katzen(28, 'l', 90, 2, .8, 90, 'katzeGold'), phoenix(31, 'r', 80), hase(33, 180, 190), hase(33.4, 320, 130), katzen(37, 'lo', 0, 4, .35, 0, 'katzeRot'), katzen(37, 'ro', 0, 4, .35, 0, 'katzeRot'), bombe(41, 480), phoenix(42, 'o', 160), phoenix(42.5, 'o', 480), voegel(48, null, 8, .24), hund(52, 'o', 320), katzen(55, 'o', 320, 1, 1, 0, 'katzeNacht') ] },
 ].map((s) => { const wellen = [...s.wellen, ...MEHR[s.farbe].wellen].flat(2); return { ...s, haerte: MEHR[s.farbe].haerte, wellen, dauer: Math.max(...wellen.map(w => w.t)) }; });

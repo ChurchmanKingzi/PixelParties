@@ -424,6 +424,73 @@ def kreischt():                  # Mini, wie eine Katze, der jemand auf den Schw
     return miau(.8, 1120, .78, 3900, .1)
 
 
+# ── Schlussszene ──────────────────────────────────────────────────────
+@klang
+def aufladen():                  # Glut strömt zusammen: Grollen, das drei Sekunden lang steigt, dazu immer schnelleres Flackern
+    t = zeit(3.1)
+    an = kurve(t, (0, .05), (2.7, 1), (3.05, 1), (3.1, 0)) ** 1.6
+    flackern = .6 + .4 * np.sin(2 * np.pi * np.cumsum(kurve(t, (0, 5), (3, 26))) / SR)
+    return (1.2 * tief(rausch(t), kurve(t, (0, 260), (3, 3800))) * flackern + .7 * tief(ton(kurve(t, (0, 48), (3, 190)), 'saege'), 1200) + .35 * ton(kurve(t, (0, 220), (3, 1760)))) * an
+
+
+@klang
+def phoenix_gross():             # der Schrei des Riesenphönix über einer Stichflamme
+    t = zeit(2.0)
+    v = lambda *p: glatt(t, *p)
+    schrei = stimme(t, v((0, 520), (.22, 1180), (.9, 980), (1.7, 420), (2, 380)) * (1 + .03 * np.sin(2 * np.pi * 9 * t)), [(v((0, 900), (.3, 2100), (1.8, 1100)), 700, 1), (v((0, 2400), (.3, 3800), (1.8, 2600)), 900, .9)], v((0, 0), (.12, 1), (1.1, .8), (2, 0)), .6, .22, .02, .35)
+    return .9 * schrei + 1.1 * tief(rausch(t), kurve(t, (0, 5000), (.3, 2200), (2, 300))) * huell(t, .01, .5) + .9 * ton(kurve(t, (0, 150), (1, 38))) * huell(t, .01, .45)
+
+
+@klang
+def schild():                    # zartes, glasiges Aufspannen
+    t = zeit(1.5)
+    return sum(note(t, f, i * .05, .42, 'sinus') for i, f in enumerate((659, 988, 1319, 1661, 1976, 2637))) + .25 * tief(rausch(t), kurve(t, (0, 900), (.4, 7000))) * huell(t, .2, .2) + .4 * ton(kurve(t, (0, 330), (.4, 660))) * huell(t, .1, .35)
+
+
+@klang
+def zerschellt():                # Aufprall, dann brandet das Feuer lange ab; der Schild singt mit
+    t = zeit(3.0)
+    knall = 1.6 * tief(rausch(t), kurve(t, (0, 9000), (.1, 3500), (.6, 900))) * huell(t, .001, .13) + 1.7 * ton(kurve(t, (0, 170), (.7, 30))) * huell(t, .001, .3)
+    brand = 1.2 * tief(rausch(t), kurve(t, (0, 2600), (.5, 3800), (3, 260))) * (.75 + .25 * np.sin(2 * np.pi * 13 * t)) * huell(t, .08, .8)
+    return knall + brand + .3 * sum(note(t, f, .04 + i * .02, .7, 'sinus') for i, f in enumerate((1319, 1976, 2637)))
+
+
+@klang
+def keuchen():                   # zwei schwere Atemzüge
+    t = zeit(1.6)
+    zug = lambda s, d, a, b: band(rausch(t), kurve(t, (s, a), (s + d, b)), 1.6) * np.sin(np.pi * np.clip((t - s) / d, 0, 1)) ** 2
+    return zug(0, .32, 900, 2100) * .7 + zug(.36, .4, 1700, 700) + zug(.86, .28, 900, 2100) * .7 + zug(1.16, .4, 1700, 650)
+
+
+@klang
+def verwandlung():               # das Herz schließt sich, platzt, und es zwitschert
+    t = zeit(1.5)
+    auf = ton(kurve(t, (0, 300), (.42, 1250))) * kurve(t, (0, 0), (.05, .7), (.42, .8), (.46, 0))
+    return reihe((0, .8, auf), (.43, .7, plopp(zeit(.3))), (.5, .7, glitzer(zeit(.6), 0)), (.9, .55, zwitschern(4300, 4, .05, .06)))
+
+
+@klang
+def fluch():                     # tiefe Glocke, dunkler Chor, etwas saugt die Luft weg
+    t = zeit(2.6)
+    glocke = sum(a * np.sin(2 * np.pi * f * t) * np.exp(-t / d) for f, a, d in ((98, 1, 1.1), (147, .5, .8), (233, .5, .6), (311, .3, .45), (466, .2, .3)))
+    chor = tief(sum(ton(np.full_like(t, f) * (1 + .006 * np.sin(2 * np.pi * (4 + i) * t)), 'saege') for i, f in enumerate((110, 130.8, 164.8, 116.5))), 700) * kurve(t, (0, 0), (1, .45), (2.2, .6), (2.6, 0))
+    return glocke + .5 * chor + .7 * band(rausch(t), kurve(t, (0, 200), (2.3, 1500)), 2) * kurve(t, (0, 0), (2.2, 1), (2.45, 0), (2.6, 0)) ** 2
+
+
+@klang
+def altern():                    # Knistern und Knarren, alles sinkt ab
+    t = zeit(3.4)
+    knack = sum(tief(rausch(t), 2600) * huell(t, .001, .012, s) for s in np.sort(RNG.uniform(.05, 3.0, 34)))
+    knarrt = band(ton(kurve(t, (0, 74), (1.2, 52), (2, 66), (3.4, 34)), 'saege'), kurve(t, (0, 1100), (3.4, 380)), 5) * kurve(t, (0, 0), (.3, .5), (3, .4), (3.4, 0))
+    return .8 * knack + .6 * knarrt + .4 * ton(kurve(t, (0, 520), (3.2, 130)) * (1 + .02 * np.sin(2 * np.pi * 5 * t))) * kurve(t, (0, 0), (.2, .6), (2.8, .3), (3.4, 0))
+
+
+@klang
+def federn():                    # viele weiche Schläge, die weniger werden
+    t = zeit(1.9)
+    return sum(band(rausch(t), 1500 + 900 * RNG.random(), 1.4) * huell(t, .012, .035, s) * (1 - s / 2.2) for s in np.sort(RNG.uniform(0, 1.6, 22) ** 1.2 / 1.12)) + .15 * tief(rausch(t), 900) * huell(t, .2, .6)
+
+
 if __name__ == '__main__':
     os.makedirs(AUS, exist_ok=True)
     for name, f in K.items():

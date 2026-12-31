@@ -31,6 +31,7 @@ export const richtung = (dx, dy) => (Math.round(Math.atan2(dy, dx) / (Math.PI / 
 export const EINHEIT = Array.from({ length: 8 }, (_, d) => [Math.round(Math.cos(d * Math.PI / 4) * 1e6) / 1e6, Math.round(Math.sin(d * Math.PI / 4) * 1e6) / 1e6]);
 
 /** Eine Figur wendet ihren `blick` Achtel für Achtel zum `ziel`, auf dem kürzeren Weg (tempo = Sekunden je Achtel). */
+const ALIAS = { oma: 'mary', vogel: 'monami' };      // dieselbe Figur mit anderem Porträt
 export function wende(f, tempo = .035) {
   f.dreh -= DT; const d = (f.ziel - f.blick + 8) % 8;
   if (d && f.dreh <= 0) { f.blick = (f.blick + (d <= 4 ? 1 : 7)) % 8; f.dreh = tempo; }
@@ -52,6 +53,8 @@ export class Spiel {
     this.friede = false;                                                 // kein Kampf (Stufenanfang, Szenen): MOE Bombs lassen sich nicht werfen
     this.sperre = null;                                                  // MOE Bombs gesperrt (Minis Kampf): { alter, blink }
     this.spots = []; this.dunkel = 0; this.lichtUhr = 0; this.imDunkel = 0;      // Scheinwerfer (Intermezzo)
+    this.finale = null;                                                  // Bühne der Schlussszene (finale.js)
+    this.restLp = {};                                                    // Stufe 7: was Mini und Magenta nach ihren Störflügen noch an Leben haben
     this.haerte = 0;                                                     // Schießfreude der Fans auf den Etappen (level.js); im Bosskampf 0
     this.fanWartet = 0;                                                  // so viele der nächsten Inseln bringen einen Superfan mit
     this.laeufer = [];                                                   // Muster aus dem Off, unabhängig von Gegnern und Bossen
@@ -81,7 +84,7 @@ export class Spiel {
   strahl(x, y, winkel, tempo, o) { return this.herz(x, y, Math.cos(winkel) * tempo, Math.sin(winkel) * tempo, o); }
   zuSpieler(o) { return Math.atan2(this.spieler.y - o.y, this.spieler.x - o.x); }
   /** Wer gerade spricht (main.js, je Zeile): Alle wenden sich dem Sprecher zu, der Sprecher dem, der vor ihm dran war, sonst seinem Gegenüber. */
-  rede(wer, an) { const g = this.gespraech; if (!wer) this.gespraech = null; else if (!g || g.wer !== wer) this.gespraech = { wer, vorher: g ? g.wer : null }; if (wer) this.gespraech.an = an || null; }
+  rede(wer, an) { wer = ALIAS[wer] || wer; an = ALIAS[an] || an; const g = this.gespraech; if (!wer) this.gespraech = null; else if (!g || g.wer !== wer) this.gespraech = { wer, vorher: g ? g.wer : null }; if (wer) this.gespraech.an = an || null; }
   _figur(id) { return id === 'molinda' ? this.spieler : this.bosse.find(b => b.id === id && !b.stuerzt) || (id === 'monami' ? this.helferin : null); }
   _blick(id, f, sonst) {
     const g = this.gespraech; if (!g) return sonst;
@@ -157,7 +160,7 @@ export class Spiel {
     if (this.sperre) { const q = this.sperre, k = Math.floor(q.alter / KREUZ_TAKT); q.alter += DT; q.blink = Math.max(0, q.blink - DT); if (Math.floor(q.alter / KREUZ_TAKT) !== k && k < Math.max(3, this.spieler.bomben)) this.melde('kreuz'); }
     this.ruhe = ruhe; this._takt(); this._kulisse(); this._effekte(); this._licht(ruhe);
     for (const [i, q] of this.taenzer.entries()) { const a = this.zeit * 3.2 + i / this.taenzer.length * Math.PI * 2; q.x = this.spieler.x + Math.cos(a) * 31; q.y = this.spieler.y + Math.sin(a) * 31; q.fehlt = Math.max(0, q.fehlt - DT); }
-    if (ruhe) { const p = this.spieler; p.schutz = Math.max(0, p.schutz - DT); if (!this.titel && !p.taumelt) p.ziel = this._blick('molinda', p, 6); wende(p); for (const b of this.bosse) { b.t += DT; b.blitz = Math.max(0, b.blitz - DT); if (b.qualmt) this._qualm(b); if (b.stuerzt) continue; b.ziel = b.geht ?? this._blick(b.id, b, b.ruheblick ?? 2); wende(b, .06); } if (p.y > 232 && !this.titel) p.y += (232 - p.y) * DT * 3;      // über dem Dialogfenster bleiben
+    if (ruhe) { const p = this.spieler; p.schutz = Math.max(0, p.schutz - DT); if (!this.titel && !p.taumelt) p.ziel = this._blick('molinda', p, 6); wende(p); for (const b of this.bosse) { b.t += DT; b.blitz = Math.max(0, b.blitz - DT); if (b.qualmt) this._qualm(b); if (b.stuerzt) continue; b.ziel = b.geht ?? this._blick(b.id, b, b.ruheblick ?? 2); wende(b, .06); } if (p.y > 232 && !this.titel && !p.frei) p.y += (232 - p.y) * DT * 3;      // über dem Dialogfenster bleiben
       if (this.helferin) this._helferin(true);
       for (const g of this.gegner) if (!g.weg) { if (g.flieht) TYPEN[g.typ].tick(this, g); else { g.t += DT; if (g.kreis) this._kreis(g); if (g.insel) { g.x = g.insel.x + g.platz[0]; g.y = g.insel.y + g.platz[1]; } } }
       this._geschosse(); this._bomben(); this._aufraeumen(); return; }
@@ -194,6 +197,7 @@ export class Spiel {
   _effekte() {
     for (const e of this.effekte) { e.alter += DT; if (e.vx) { e.x += e.vx * DT; e.y += e.vy * DT; } }
     this.effekte = this.effekte.filter(e => e.alter < e.dauer);
+    if (this.finale) this.finale.schritt();
     this.hitze = Math.max(0, this.hitze - DT); if (this.spruch) this.spruch.alter += DT;
   }
 
@@ -223,6 +227,7 @@ export class Spiel {
 
   _helferin(ruhe) {
     const m = this.helferin, p = this.spieler;
+    if (m.frei) { m.ziel = m.geht ?? this._blick('monami', m, 6); wende(m, .05); return; }      // eine Szene führt sie
     if (m.zurueck) { m.y += m.zurueck * DT; m.zurueck = Math.min(520, m.zurueck + 500 * DT); return; }      // abgehängt (Rammflug)
     const s = p.x > B - 110 ? -1 : p.x < 110 ? 1 : m.seite; m.seite = s;
     const zx = p.x + s * 62, zy = klemm(p.y + 16, 40, H - 26);

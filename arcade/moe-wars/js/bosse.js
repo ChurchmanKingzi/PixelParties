@@ -210,6 +210,30 @@ export function moniaStoss(s, seite) {
   const b = s.boss('monia', { x, y, stoer: true }); b.wach = true; b.lauf = moniaStoert(s, b);
 }
 
+// ── Störflüge von Mini und Magenta (letzte Stufe): herein, zweimal angreifen, wieder weg. Man kann sie treffen, aber nicht besiegen (`stoer` in Boss.treffer) ──
+function* stoertGast(s, b, seite) {
+  const l = seite === 'l' ? 1 : -1;
+  yield* flug(b, B / 2 - l * s.zwischen(130, 200), s.zwischen(62, 104), 1);
+  for (let m = 0; m < 3 && !b.genug; m++) {
+    if (b.id === 'mini') {
+      if (m !== 1) for (const k of [-1, 1]) s.spawn('katze', { x: b.x + k * 26, y: b.y + 12, dir: 2 });
+      const a = s.zuSpieler(b); for (let i = -2; i <= 2; i++) s.strahl(b.x, b.y, a + i * .2, 138, { farbe: 'weiss', gr: 2 }); s.melde('schussKatze', { x: b.x });
+    } else {
+      s.effekte.push({ art: 'punkte', klein: true, text: VERLEGEN[(m + Math.floor(s.zeit)) % VERLEGEN.length], x: b.x, y: b.y - 32, alter: 0, dauer: 1.4 });
+      for (let i = 0; i < 14; i++) s.strahl(b.x, b.y, (i + m * .5) / 14 * TAU, 88, { farbe: 'violett', gr: 3 }); s.melde('muster', { x: b.x });
+    }
+    yield .7; if (!b.genug) yield* flug(b, klemm(b.x + l * s.zwischen(80, 130), 80, B - 80), s.zwischen(58, 124), 1.1);
+  }
+  b.unverwundbar = b.harmlos = true; b.geht = 6; if (b.genug) { s.melde(b.id === 'mini' ? 'kreischt' : 'eep', { x: b.x }); b.qualmt = { rauch: 0, peng: .3 }; }
+  yield .25; yield* flug(b, b.x + l * 60, -70, .9); b.weg = true;
+}
+export function stoerflug(s, id, seite) {
+  if (s.bosse.some(b => b.id === id)) return;
+  const b = s.boss(id, { x: seite === 'l' ? -40 : B + 40, y: 80, stoer: true, gast: true }); if (s.restLp[id] != null) { b.lp = s.restLp[id]; b.spur = anteil(b); }
+  b.wecke(); b.unverwundbar = b.lp <= b.lpMax * STOER_REST; b.lauf = stoertGast(s, b, seite);
+}
+const STOER_REST = .3;      // tiefer als bis hier geht es unterwegs nicht
+
 // ── Megu: Show im Takt der Musik. s.achtel zählt halbe Schläge ──
 /** Warten bis zum n-ten nächsten halben Schlag. */
 function* achtel(s, n = 1) { const z = s.achtel + n; while (s.achtel < z) yield 0; }
@@ -280,15 +304,23 @@ function* megu(s, b) {
 }
 
 // ── Mary: riesige Schwingen, Cute Phoenixe, knallpinke Muster; unter Druck kommen Mini und Magenta, dann Megu ──
+/** Mary: Am Anfang eine Dame (ruhige, schöne Muster, eins nach dem anderen). Je enger es wird, desto brutaler (schneller, zwei Muster zugleich) und
+    hinterhältiger: Herzen aus dem Rücken, von unten und von den Seiten, mit nur einem Augenblick Warnung. */
+const TUECKE = {
+  * unten(s, w) { const p = s.spieler, n = 4 + Math.round(3 * w), x0 = klemm(p.x, 110, B - 110); for (let i = 0; i < n; i++) s.warnungen.push({ x: klemm(x0 + (i - (n - 1) / 2) * 46, 14, B - 14), y: H - 16, rest: .7 }); yield .7; for (let r = 0; r < 3; r++) { for (let i = 0; i < n; i++) s.herz(klemm(x0 + (i - (n - 1) / 2) * 46, 14, B - 14), H + 8, 0, -(150 + 40 * w), { farbe: 'pink', gr: 2 + r % 2 }); s.melde('schussGegner'); yield .2; } },
+  * seiten(s, w) { const y = klemm(s.spieler.y, 70, H - 50); for (const x of [16, B - 16]) for (const k of [-1, 0, 1]) s.warnungen.push({ x, y: y + k * 26, rest: .7 }); yield .7; for (let r = 0; r < 4; r++) { for (const l of [-1, 1]) for (const k of [-1, 0, 1]) s.herz(l < 0 ? -8 : B + 8, y + k * 26, -l * (165 + 45 * w), 0, { farbe: 'pink', gr: 2 }); s.melde('schussGegner'); yield .24; } },
+  * peitsche(s, w, b) { for (let r = 0; r < 5 + Math.round(3 * w); r++) { const a = s.zuSpieler(b); for (let i = 0; i < 3; i++) s.strahl(b.x + (i - 1) * 26, b.y, a, 210 + 60 * w, { farbe: 'pink', gr: 1 + r % 3 }); s.melde('schussGegner'); yield .22; } },
+};
 function* mary(s, b) {
-  const folge = ['schwingen', 'herzform', 'spirale', 'ringe', 'bluete'];
+  const folge = ['schwingen', 'herzform', 'spirale', 'ringe', 'bluete'], tuecke = ['unten', 'peitsche', 'seiten'];
   for (let i = 0; ; i++) {
     const wut = 1 - anteil(b), hilfe = s.bosse.length > 1;
     if (s.gegner.filter(g => g.typ === 'phoenix').length < (hilfe ? 1 : wut > .5 ? 3 : 2)) { const l = s.zufall() < .5 ? -1 : 1; s.spawn('phoenix', { x: b.x + l * 70, y: b.y + 24, dir: 2 }); s.melde('phoenixRuf'); }
-    yield* flug(b, klemm(s.zwischen(150, B - 150), 150, B - 150), s.zwischen(96, 122), 1.5);
+    yield* flug(b, klemm(s.zwischen(150, B - 150), 150, B - 150), s.zwischen(96, 122), 1.5 - .6 * wut);
+    if (wut > .3) s.laufe(TUECKE[tuecke[i % 3]](s, wut, b));
     const m = folge[i % folge.length];
-    yield* MUSTER[m](s, b, 'pink', hilfe ? { mal: 2, dauer: 1.8, arme: 3 } : { spirale: { arme: 5, takt: .15 }, herzform: { mal: 3, tempo: 84 }, ringe: { mal: 5, n: 18 } }[m]);
-    yield (hilfe ? 2 : 1.25) - .4 * wut;
+    yield* MUSTER[m](s, b, 'pink', hilfe ? { mal: 2, dauer: 1.8, arme: 3 } : { spirale: { arme: wut > .6 ? 6 : 5, takt: .15 }, herzform: { mal: wut > .6 ? 4 : 3, tempo: 84 }, ringe: { mal: wut > .6 ? 7 : 5, n: 18 } }[m]);
+    yield (hilfe ? 1.8 : 1.3) - .9 * wut;
   }
 }
 
@@ -299,7 +331,8 @@ export const BOSSE = {
   magenta: { name: 'Cute Nerd Magenta', blatt: 'arcade:moe-wars/magenta-flug', lp: 190, kreise: [[0, 3, 12], [-19, 0, 7], [19, 0, 7]], farben: ['#c98aff', '#7a2bd0', '#401a66'], herz: 'violett', lauf: magenta, musik: 'theme_dreamlanders' },
   monia: { name: 'Cool Rescuer Monia', blatt: 'arcade:moe-wars/monia-flug', ramme: 'arcade:moe-wars/monia-ramme', lp: 115, gibtAuf: .1, kreise: [[0, 0, 15]], farben: ['#b4cff8', '#4580f6', '#0351c9'], herz: 'blau', lauf: monia, musik: 'monia' },
   megu: { name: 'Cute Starlet Megu', blatt: 'arcade:moe-wars/megu-flug', lp: 300, kreise: [[0, 6, 11], [-17, -4, 9], [17, -4, 9]], farben: ['#b3f9cf', '#20ac37', '#167927'], herz: 'gruen', lauf: megu, musik: 'elana' },
-  mary: { name: 'Cute Princess Mary', blatt: 'arcade:moe-wars/mary-flug', lp: 320, kreise: [[0, 18, 15], [0, 0, 15], [-20, 2, 15], [20, 2, 15], [-33, -12, 13], [33, -12, 13]], farben: ['#ffe469', '#ff8b1a', '#cc2b00'], herz: 'pink', lauf: mary, musik: 'mary' },
+  mary: { name: 'Cute Princess Mary', blatt: 'arcade:moe-wars/mary-flug', lp: 380, kreise: [[0, 18, 15], [0, 0, 15], [-20, 2, 15], [20, 2, 15], [-33, -12, 13], [33, -12, 13]], farben: ['#ffe469', '#ff8b1a', '#cc2b00'], herz: 'pink', lauf: mary, musik: 'mary',
+    sprueche: [[.93, 'maske1'], [.8, 'maske2'], [.68, 'maske3'], [.52, 'maske4'], [.42, 'maske5'], [.24, 'maske6'], [.14, 'maske7'], [.05, 'maske8']] },
 };
 
 class Boss {
@@ -311,7 +344,8 @@ class Boss {
   tick(s) {
     if (this.tanzt) { const k = s.achtel % 8; this.hopp = [k < 4 ? -1 : 1, -Math.round(3 * Math.sin(Math.PI * s.phase))]; }      // nur in der Anzeige: ihr Platz bleibt fest
     this.t += DT; this.blitz = Math.max(0, this.blitz - DT); this.spur += (anteil(this) - this.spur) * DT * 3;
-    if (this.wach && !this.besiegt) { schaue(this, s.spieler.x - this.x, s.spieler.y - this.y); dreh(this); } else this.ziel = 2;      // im Kampf schaut sie zu Molinda
+    if (this.qualmt) s._qualm(this);
+    if (this.geht != null) { this.ziel = this.geht; dreh(this); } else if (this.wach && !this.besiegt) { schaue(this, s.spieler.x - this.x, s.spieler.y - this.y); dreh(this); } else this.ziel = 2;      // im Kampf schaut sie zu Molinda
     wende(this, .06);
   }
   /** Kampf beginnt: verwundbar, gefährlich, Ablauf startet. */
@@ -320,7 +354,9 @@ class Boss {
   beruehrt(x, y, r) { const p = this.blick === 0 ? -1 : this.blick === 4 ? 1 : 0; return this.kreise.some(([dx, dy, q]) => (this.x + (p ? p * Math.abs(dx) : dx) - x) ** 2 + (this.y + dy - y) ** 2 < (q + r) ** 2); }
   treffer(s, n) {
     if (this.unverwundbar || this.besiegt) return;
-    this.lp = Math.max(0, this.lp - n); this.blitz = .09; s.melde('trefferBoss');
+    const vor = this.lp; this.lp = Math.max(0, this.lp - n); this.blitz = .09; s.melde('trefferBoss');
+    for (const [g, id] of BOSSE[this.id].sprueche || []) if (vor > g * this.lpMax && this.lp <= g * this.lpMax && this.lp > 0) s.sprich(id);
+    if (this.stoer) { const unten = this.lpMax * STOER_REST; if (this.lp <= unten) { this.lp = unten; this.genug = this.unverwundbar = true; } s.restLp[this.id] = this.lp; return; }      // Störflug: nie besiegt, aber es bleibt an ihr hängen
     if (this.lp <= (this.gast ? 0 : this.lpMax * (BOSSE[this.id].gibtAuf || 0))) {      // gibtAuf: Monia hört mit einem Rest auf, weil „immer gewinnen unfair wäre“
       this.besiegt = true; this.harmlos = this.unverwundbar = true; this.zielt = null; s.punkte += this.gast ? 2000 : 5000;
       s.melde('bossBesiegt', { id: this.id });

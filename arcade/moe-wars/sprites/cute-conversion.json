@@ -1,0 +1,13 @@
+{
+  "sheet": "cute-conversion.png",
+  "frameWidth": 70,
+  "frameHeight": 54,
+  "frames": 5,
+  "frameMs": 60,
+  "loop": true,
+  "layout": "horizontal",
+  "reihen": [
+    "waechst"
+  ],
+  "spell": "Cute Conversion"
+}

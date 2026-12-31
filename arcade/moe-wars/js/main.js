@@ -36,6 +36,7 @@ const TON = {
   zugabe: ['tod_fan', 1.5, 1.1], streif: ['licht', .45, 1.7, 90], eep: ['eep', 1.2, 1.5], kreuz: ['aufprall', .9, 1.5, 60], frei: ['bombe_beute', 1.2], kreischt: ['kreischt', 1.6], gesperrt: { spiel: 'ui_error', volume: 1 }, knall: ['kanone', .4, 1.7, 80], teilt: ['bluete', .4, 1.5, 70], taenzer: ['bluete', 1, .8, 60],
   schussFan: ['schuss_fan', .7, 1, 80], fanPlatzt: ['kanone', 1.1, .8], stottern: ['stottern', 1, 1, 90], absturz: ['absturz', 1.5],
   anlauf: ['anlauf', .8], ramme: ['ramme', 1.2], aufprall: ['aufprall', 1.1], sturz: ['zisch', 1.6, .45], aufprallFern: ['aufprall', .7, .6],
+  aufladen: ['aufladen', 1.5], phoenixGross: ['phoenix_gross', 1.7], schildAuf: ['schild', 1.3], sturzflug: ['ramme', 1.4, .6], zerschellt: ['zerschellt', 1.9], keucht: ['keuchen', 1], verwandelt: ['verwandlung', 1.3], zurueck: ['verwandlung', 1.2, 1.2], platzt: ['kanone', .9, 1.3], fluch: ['fluch', 1.6], altert: ['altern', 1.3], federn: ['federn', 1.1],
   phoenixRuf: { spiel: 'phoenix_cry', volume: 1, rate: 1.15 },      // Klang des Hauptspiels
 };
 const TOD = { katze: ['tod_katze', .85, 1, 90], katzeRot: ['tod_katze', .85, 1.08, 90], katzeGold: ['tod_katze', .9, .96, 90], katzeNacht: ['tod_katze', .95, .9, 90], hund: ['tod_hund', .95, 1, 90], hase: ['tod_hase', .8, 1, 90], vogel: ['tod_vogel', .6, 1, 90], phoenix: ['tod_phoenix', 1.3], zuschauer: ['tod_fan', .9, 1.3], fan: ['tod_fan', 1.6] };
@@ -72,7 +73,7 @@ function weiter(antwort) {
     if (r.done) return;
     const w = r.value;
     if (typeof w === 'object') {
-      if (w.titel) { einbl = { titel: w.titel, unter: w.unter, dauer: w.boss ? 1.8 : 2.6 }; einblUhr = 0; continue; }
+      if (w.titel) { einbl = { titel: w.titel, unter: w.unter, oben: w.oben, dauer: w.boss ? 1.8 : 2.6 }; einblUhr = 0; continue; }
       if (w.stand != null) { const p = spiel.spieler; stand = { n: w.stand, upg: { ...spiel.upg }, punkte: spiel.punkte, bomben: p.bomben, herzen: p.herzen, helferin: !!spiel.helferin }; continue; }
       if (w.geschafft != null) { const neu = w.geschafft + 1; if (neu < STUFEN.length && neu > (best().frei || 0)) { merke({ frei: neu }); einbl = { titel: 'Stage clear!', unter: 'Stage ' + (neu + 1) + ' unlocked', dauer: 2.2 }; einblUhr = 0; } continue; }
       if ('musik' in w) { musik(w.musik || 'score_rare'); continue; }
@@ -157,8 +158,9 @@ function male() {
     const b = best().punkte; if (b) Z.text(g, 'Best ' + String(b).padStart(7, '0'), B - 10, 11, { an: 'r', farbe: '#fbe181' });
     return;
   }
-  const [bx, by] = zustand === 'dialog' ? dialog.beben : [0, 0]; if (bx || by) { g.save(); g.translate(bx, by); }
-  Z.szene(g, s, zeit); if (bx || by) g.restore(); Z.hud(g, s);
+  const wackelt = s.finale ? Math.round(s.finale.beben) : 0, nw = Math.floor(zeit * 30), [bx, by] = zustand === 'dialog' && (dialog.beben[0] || dialog.beben[1]) ? dialog.beben : wackelt && zustand !== 'pause' ? [(nw * 7 % 3 - 1) * wackelt, (nw * 5 % 3 - 1) * wackelt] : [0, 0];   Z.szene(g, s, zeit); if (bx || by) g.drawImage(leinwand, bx, by);      // Beben: das fertige Bild rutscht über sich selbst, so bleibt am Rand nichts frei
+  { const q = s.finale && s.finale.zoom; if (q) { const w = B / q.n, h = H / q.n; g.drawImage(leinwand, Math.round(Math.max(0, Math.min(B - w, q.x - w / 2))), Math.round(Math.max(0, Math.min(H - h, q.y - h / 2))), w, h, 0, 0, B, H); } }
+  Z.hud(g, s);
   if (s.spruch && zustand === 'spiel') Z.spruch(g, SPRUECHE[s.spruch.id], FIGUREN, dialog.bilder, s.spruch.alter, umbruch);
   if (einbl) Z.einblendung(g, einbl, einblUhr);
   if (zustand === 'dialog') dialog.zeichne(g, B, H);
@@ -209,7 +211,7 @@ const ladeAlles = () => alles = alles || Promise.all([Z.ladeRest(), dialog.lade(
 const weckerDa = Promise.all([Z.lade(buehne.inseln.flatMap(i => i.leute.map(l => l.wer))), ladeSchrift()]).then(() => { ladeAlles(); });
 weckerDa.then(() => (direkt ? Promise.all([ladeAlles(), Z.ladeHimmel(STUFEN[st0 - 1].farbe)]) : 0)).then(freigabe).then(() => {
   male(); laden.schleier(g, 0); laden.fertig(); leinwand.focus(); musik('theme_cute');
-  alles.then(async () => { const n = best().frei || 0; for (const st of [...STUFEN.slice(n), ...STUFEN.slice(0, n)]) await Z.ladeHimmel(st.farbe); });      // die Himmel der Stufen zuletzt, der wahrscheinlichste zuerst
+  alles.then(Z.ladeFinale); alles.then(async () => { const n = best().frei || 0; for (const st of [...STUFEN.slice(n), ...STUFEN.slice(0, n)]) await Z.ladeHimmel(st.farbe); });      // die Himmel der Stufen zuletzt, der wahrscheinlichste zuerst
   if (direkt) neuesSpiel(st0 - 1);
   window.__moe = { bank, get spiel() { return spiel; }, get zustand() { return zustand; }, dialog, vorspann, waehle, alles, schnell: (n) => { for (let i = 0; i < n; i++) if (zustand === 'spiel') spielTakt(); }, takt: (n) => { for (let i = 0; i < n; i++) { zeit += DT; weltTakt(); } male(); } };     // Testzugang
   requestAnimationFrame((t) => { letzte = t; bildtakt(t); });
