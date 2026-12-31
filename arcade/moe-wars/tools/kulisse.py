@@ -3,9 +3,9 @@
 
     python3 arcade/moe-wars/tools/kulisse.py [erde wolken inseln]        → arcade/moe-wars/sprites/{erde,wolken-*,inseln-*}.png + wolken.json, inseln.json
 
-Vorlagen in `quellen/kulisse/` (Spielgestalter 31.12.2026: „richtig schön neu generieren“): PixelLab /create-image-pixen, Himmelsinseln 256 px breit
-(„one floating sky island with an irregular rounded organic shape seen from slightly above, <Motiv>, the underside is a rugged tapering cone of layered
-brown rock and earth with ledges, hanging roots and green ivy … SNES RPG pixel art“), Landmassen 640×400 („aerial view from very high altitude straight
+Vorlagen in `quellen/kulisse/`. **Fliegende Inseln = Originale des Spielgestalters** (Ebenen aus MotiveMoe.xcf: „Ebene #168“ Tarleinns Insel, „Hausinsel“,
+„Relic-Insel“, „Kleine Insel“, „Ebene #37“, „Ebene #30“, Laub „Robird #3“); generierte Inseln passten nicht zu seinem Stil (31.12.2026: zu glatt, zu
+detailliert, schwarze Konturen). Der Rest ist PixelLab /create-image-pixen: Landmassen 640×400 („aerial view from very high altitude straight
 down onto <Motiv>, open deep blue sea … along all image borders“), Wolken („hand painted anime summer sky style, irregular billowing masses …“).
 Hier werden sie nur zusammengesetzt und auf die Spielpalette gebracht: alle Übergänge im Bayer-Raster, keine Halbtransparenz.
 """
@@ -15,7 +15,7 @@ import sys
 import numpy as np
 from PIL import Image
 
-from umwelt import B4, HIER, gitter, h, meta, png, raste, verlauf
+from umwelt import B4, HIER, gitter, h, meta, png, raste, teile, verlauf
 
 Q = os.path.join(HIER, 'quellen', 'kulisse')
 SUCHE = {'tag': '0351c9', 'pink': 'f8b4df'}          # Himmel- bzw. Meerfarbe, in die alles Ferne verschwimmt
@@ -64,34 +64,83 @@ def packen(bilder, W):
 
 
 # ── Fliegende Inseln ──────────────────────────────────────────────────
-INSELN = ['tempel', 'wasserfall', 'kirsche', 'eiche', 'blumen', 'saeulen', 'herz', 'huette', 'wald', 'baum', 'klein_kirsche']      # Reihenfolge = Variante im Spiel
+# Reihenfolge = Variante im Spiel (Zahl = INSELN in js/spiel.js). Die ersten sechs sind die Originale des Spielgestalters, unverändert in seinen Farben;
+# „wald“ und „hain“ sind aus deren Teilen gesetzt (16er-Raster seiner Wiese, seine Bäume und Büsche).
+INSELN = ['tarleinn', 'haus', 'relikt', 'klein', 'rund_klein', 'rund_gross', 'wald', 'hain']
 # ferne Inseln stehen im Dunst: Helligkeit → wenige Töne der Himmelsfarbe
-LUFT = {'tag': .14, 'pink': .2}
-DUNST = {'tag': ['2f539d', '405f8c', '3d6bc0', '4e77ca', '4e82cb', '6f9fe0', '89abdc'], 'pink': ['c98ac8', 'd5a2d6', 'e0a5d0', 'eab5d8', 'f3bad3', 'f5cfe0', 'fae5eb']}
+DUNST = {'tag': ['1c4a9e', '2f539d', '3d6bc0', '4e77ca', '5a93d8', '89abdc', 'b4cff8'], 'pink': ['b48cd8', 'b48cd8', 'c4a0e6', 'd6b3f9', 'd9c0ec', 'f1e5fa', 'ffffff']}
+
+
+def pflanzen():
+    """Bäume und Büsche einzeln aus Tarleinns Insel: das Laub liegt als eigene Ebene vor, der Stamm sind die braunen Pixel darunter."""
+    voll, laub = lies('insel_tarleinn'), lies('laub_tarleinn')
+    r, g = voll[..., 0], voll[..., 1]
+    o = {'baum': [], 'tanne': [], 'busch': []}
+    for y, x, m in teile(laub[:165, :, 3] > 0):
+        hh, w = m.shape
+        art = 'baum' if w > 24 and hh > 22 else 'tanne' if w > 12 and hh > 22 else 'busch' if w > 11 and hh > 10 and m.mean() > .7 else None
+        if not art:
+            continue
+        a = voll[y:y + hh + 7, x:x + w].copy()
+        stamm = ((r > g + 14) & (r < 200) & (g > 34))[y:y + a.shape[0], x:x + w]
+        stamm[:hh - 6] = False
+        maske = np.zeros(a.shape[:2], bool)
+        maske[:hh] = m
+        maske |= stamm & (art != 'busch')
+        a[~maske] = 0
+        o[art].append(zuschnitt(a))
+    return o
+
+
+def setze(a, b, x, y):
+    """b mit dem Fuß (Mitte unten) auf x, y"""
+    hh, w = b.shape[:2]
+    y0, x0 = y - hh, x - w // 2
+    oben = max(0, -y0)
+    z = a[y0 + oben:y, x0:x0 + w]
+    m = b[oben:, :, 3] > 0
+    z[m] = b[oben:][m]
+
+
+def wald():
+    """Die Relikt-Insel ohne Pflaster und Säulen (bis auf zwei), dafür mit Bäumen"""
+    a = lies('insel_relikt')
+    wiese = a[48:64, 16:32].copy()                     # eine Kachel seiner Wiese
+    weg = np.zeros(a.shape[:2], bool)
+    weg[32:112, 48:160] = True
+    weg[112:128, 78:130] = True
+    weg[16:32, 64:144] = True
+    for x in (80, 112):                                # Säulen, die oben über den Rand ragen: Rand aus dem Nachbarfeld
+        a[0:32, x:x + 16] = a[0:32, 96:112]
+    weg[:48, 48:64] = weg[:48, 144:160] = False        # zwei Säulen bleiben stehen
+    weg &= a[..., 3] > 0
+    yy, xx = np.nonzero(weg)
+    a[yy, xx] = wiese[yy % 16, xx % 16]
+    return a
 
 
 def inseln():
-    bilder = []
-    for n in INSELN:
-        a = lies('insel_' + n)
-        if n == 'wasserfall':                          # der Fall endet im Nichts: unten zerstäubt er, statt in der Luft aufzuschlagen
-            yy, xx = np.mgrid[0:a.shape[0], 0:a.shape[1]]
-            wasser = (a[..., 2] > a[..., 0] + 25) & (a[..., 2] >= a[..., 1] - 12) & (yy > 120)
-            weiss = (a[..., :3].min(-1) > 200) & (yy > 180)
-            a[(wasser | weiss) & ((yy - 165) / 45 > gitter(*yy.shape, B4))] = 0
-            a[(yy > 196) & (xx > 150)] = 0
-        bilder.append(zuschnitt(a))
-    o, teil = packen(bilder, 660)
-    voll = o[..., 3] > 0
-    for art in ('tag', 'pink'):                        # ein Hauch Himmel darüber: Figuren und Herzen sollen davor herausstechen
-        q = o.copy()
-        q[voll, :3] = raste(np.round(o[voll][:, :3] * (1 - LUFT[art]) + h(SUCHE[art]) * LUFT[art]).astype(int))
-        png('inseln-nah-' + art, q)
+    P = pflanzen()
+    bilder = {n: lies('insel_' + n) for n in INSELN[:6]}
+    w = wald()
+    for art, k, x, y in (('baum', 0, 104, 46), ('tanne', 0, 136, 58), ('baum', 1, 70, 82), ('baum', 2, 168, 80), ('tanne', 1, 96, 88), ('busch', 0, 124, 88), ('baum', 3, 116, 122), ('busch', 1, 78, 112), ('tanne', 0, 146, 106), ('busch', 0, 40, 62)):
+        setze(w, P[art][k % len(P[art])], x, y)
+    bilder['wald'] = w
+    h_ = lies('insel_klein')[:, ::-1]
+    for art, k, x, y in (('baum', 1, 74, 62), ('tanne', 1, 48, 78), ('busch', 0, 96, 74)):
+        setze(h_, P[art][k % len(P[art])], x, y)
+    bilder['hain'] = h_
+    bilder = [zuschnitt(bilder[n]) for n in INSELN]
+    o, teil = packen(bilder, 620)
+    png('inseln-nah', o)
     klein, fern = packen([halb(b) for b in bilder], 330)          # weit weg: halb so groß und im Dunst
     voll = klein[..., 3] > 0
     for art in ('tag', 'pink'):
         q = klein.copy()
-        f = verlauf(np.clip(hell(klein.astype(int)) * 1.25, 0, 1) * (len(DUNST[art]) - 1), farben(DUNST[art]), B4)
+        k = klein.astype(int)
+        gras, fels = k[..., 1] > k[..., 0] + 14, k[..., 0] > k[..., 2] + 22            # Wiese und Fels sind fast gleich hell: im Dunst auseinanderziehen
+        l = np.where(gras, .46 + (hell(k) - .33) * 2.6, np.where(fels, (hell(k) - .1) * .95, .3 + (hell(k) - .3) * 1.5))
+        f = verlauf(np.clip(l, 0, 1) * (len(DUNST[art]) - 1), farben(DUNST[art]), B4)
         q[voll, :3] = f[voll]
         png('inseln-fern-' + art, q)
     meta('inseln', {'teile': teil, 'fern': fern})
