@@ -1,20 +1,14 @@
 # -*- coding: utf-8 -*-
-"""MOE Wars: Kulisse und Effekte backen (Erde tief unten, fliegende Inseln mit Wurzeln und Ranken, Wolken, Herzen, Flammen, Explosion).
+"""MOE Wars: Effekte und Symbole backen (Herzen, Flammen, Explosion, Wölkchen, Warnzeichen, Schriftzug …). Die Kulisse backt `kulisse.py`.
 
     python3 arcade/moe-wars/tools/umwelt.py             → arcade/moe-wars/sprites/*.png + *.json
 
-Alles in den 256 Farben von data/palette.json, Übergänge per Bayer-Raster statt Alpha. Jede Kulisse gibt es in zwei Fassungen: `tag`
-(blauer Himmel der MOE-Karten) und `pink` (Marys Himmel, pastellig).
+Alles in den 256 Farben von data/palette.json, Übergänge per Bayer-Raster statt Alpha.
 
-Woher was stammt (Originale des Kartengestalters liegen in `quellen/umwelt/`, Ebenen aus MotiveMoe.xcf; Kartenbilder in
-`data/card-art/native/`). Die Kartenbilder stehen nicht in der Palette, jede Farbe wird über feste Tabellen auf Palettenfarben gesetzt:
-  * Wolken: die Original-Wolken (L122, L134), blauer Saum → Bayer-Raster; große Wolken sind aus mehreren Originalen zusammengesetzt.
-  * Inseln: Form gerechnet; Gras und Erde sind aus den Originalflächen gesteppt (Felswand L134, Wiese L224 und die Kartenbilder
-    „Molinda, the Cutest Being in the Sky“, „Ladder to the Sky“, „Relic in the Sky“, „Cute Bunny“ …), Ranken = Original-Ranke (L134),
-    Blumen, Busch, Felsen und Säulen aus den Karten bzw. L265; Bäume und Sträucher aus dem Karten-Blatt der Pixel Academy.
+Woher was stammt (Originale des Kartengestalters liegen in `quellen/umwelt/`, Ebenen aus MotiveMoe.xcf); jede Farbe wird über
+feste Tabellen auf Palettenfarben gesetzt:
   * Herzen: Form und Facetten des großen Original-Herzens (Cute Conversion L402 = Monia L512), gespiegelt (Licht von oben links).
   * Flammen: die kleinen Original-Flammen (L256) als Flackerbilder; Explosion gerechnet in deren vier Farben und Zackenform.
-  * Erde: gerechnet (kein Original), im Blau des Kartenhimmels.
 """
 import json
 import math
@@ -27,7 +21,6 @@ HIER = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.normpath(os.path.join(HIER, '..', '..', '..'))
 AUS = os.path.normpath(os.path.join(HIER, '..', 'sprites'))
 QUELLEN = os.path.join(HIER, 'quellen', 'umwelt')
-KARTEN = os.path.join(ROOT, 'data', 'card-art', 'native')
 PAL = np.array([[int(f['hex'][i:i + 2], 16) for i in (1, 3, 5)] for f in json.load(open(os.path.join(ROOT, 'data', 'palette.json'), encoding='utf-8'))['farben']])
 
 
@@ -57,16 +50,6 @@ def gitter(hh, w, b=B8):
     return np.tile(b, (hh // b.shape[0] + 1, w // b.shape[1] + 1))[:hh, :w]
 
 
-def stufen(v, farben, raster=True, haerte=1.0):
-    """Wert 0..1 → Farbreihe, Übergänge im Bayer-Raster (haerte > 1: schmalere Übergänge)."""
-    n = len(farben) - 1
-    x = np.clip(v, 0, 1) * n
-    i = np.minimum(np.floor(x).astype(int), n - 1)
-    f = np.clip((x - i - .5) * haerte + .5, 0, 1)
-    g = gitter(*v.shape) if raster else .5
-    return np.array(farben)[i + (f > g)]
-
-
 def verlauf(f, farben, b=B8):
     """Wert in Stufen-Einheiten (0 = erste Farbe, 1 = zweite …) → Farbe; Bruchteile als Bayer-Raster."""
     P = np.array([h(c) for c in farben])
@@ -83,34 +66,12 @@ def lab(c):
     return np.stack([116 * f[..., 1] - 16, 500 * (f[..., 0] - f[..., 1]), 200 * (f[..., 1] - f[..., 2])], -1)
 
 
-PLAB = lab(PAL)
-
-
 def raste(rgb, nur=None):
     """Farben auf die nächste Palettenfarbe (Lab); nur = erlaubte Auswahl (Dunst bleibt im Ton des Himmels)."""
     P = PAL if nur is None else np.array([h(c) for c in nur])
     u, inv = np.unique(rgb.reshape(-1, 3), axis=0, return_inverse=True)
     d = ((lab(u.astype(float))[:, None] - lab(P)[None]) ** 2).sum(-1)
     return P[d.argmin(1)][inv.reshape(-1)].reshape(rgb.shape)
-
-
-def rauschen(hh, w, zelle, rng, okt=4, kachel=True):
-    """Kachelbares Wertrauschen 0..1."""
-    o = np.zeros((hh, w))
-    s = 0
-    for k in range(okt):
-        z = max(2, zelle >> k)
-        gy, gx = max(1, hh // z), max(1, w // z)
-        g = rng.random((gy, gx))
-        y, x = np.arange(hh) * gy / hh, np.arange(w) * gx / w
-        yi, xi = y.astype(int), x.astype(int)
-        fy, fx = (y - yi)[:, None], (x - xi)[None]
-        fy, fx = fy * fy * (3 - 2 * fy), fx * fx * (3 - 2 * fx)
-        y1, x1 = (yi + 1) % gy, (xi + 1) % gx
-        v = (g[yi][:, xi] * (1 - fx) + g[yi][:, x1] * fx) * (1 - fy) + (g[y1][:, xi] * (1 - fx) + g[y1][:, x1] * fx) * fy
-        o += v * .5 ** k
-        s += .5 ** k
-    return o / s
 
 
 def png(name, a):
@@ -129,11 +90,6 @@ def meta(name, d):
 def quelle(name):
     """Original-Ebene aus MotiveMoe.xcf (RGBA)."""
     return np.array(Image.open(os.path.join(QUELLEN, name + '.png')).convert('RGBA')).astype(int)
-
-
-def karte(name):
-    """Kartenbild in Originalgröße (RGB)."""
-    return np.array(Image.open(os.path.join(KARTEN, name + '.png')).convert('RGB')).astype(int)
 
 
 def stufe(rgb, anker, tol=16):
@@ -174,82 +130,7 @@ def schnitt(a):
     return a[ys.min():ys.max() + 1, xs.min():xs.max() + 1]
 
 
-# ── Steppen: Flächen aus Originalstücken zusammensetzen (Image Quilting) ──
-def flicken(quellen, P):
-    """Alle P×P-Ausschnitte der Quellen (Stufenbild, −1 = ungültig), die ganz gültig sind."""
-    aus = []
-    for lv in quellen:
-        ok = (lv >= 0).astype(int)
-        I = np.pad(ok.cumsum(0).cumsum(1), ((1, 0), (1, 0)))
-        s = I[P:, P:] - I[:-P, P:] - I[P:, :-P] + I[:-P, :-P]
-        for y, x in zip(*np.nonzero(s == P * P)):
-            aus.append(lv[y:y + P, x:x + P])
-    return np.array(aus, float)
-
-
-def naht(d):
-    """Billigster Weg von oben nach unten durch die Fehlerfläche d → Spalte je Zeile."""
-    k = d.copy()
-    for y in range(1, len(k)):
-        l = np.minimum(k[y - 1], np.minimum(np.roll(k[y - 1], 1), np.roll(k[y - 1], -1)))
-        l[0], l[-1] = min(k[y - 1, 0], k[y - 1, 1]), min(k[y - 1, -1], k[y - 1, -2])
-        k[y] += l
-    w = [int(k[-1].argmin())]
-    for y in range(len(k) - 2, -1, -1):
-        a, b = max(0, w[-1] - 1), min(k.shape[1], w[-1] + 2)
-        w.append(a + int(k[y, a:b].argmin()))
-    return w[::-1]
-
-
-def steppen(F, H, W, rng, B, OV):
-    """Fläche H×W aus den Flicken F, Nachbarn überlappen OV Pixel und werden an der billigsten Naht getrennt."""
-    P = B + OV
-    o = np.zeros((H + P, W + P))
-    for by in range(0, H, B):
-        for bx in range(0, W, B):
-            if by == 0 and bx == 0:
-                k = rng.integers(len(F))
-            else:
-                e = np.zeros(len(F))
-                if bx:
-                    e += ((F[:, :, :OV] - o[by:by + P, bx:bx + OV]) ** 2).sum((1, 2))
-                if by:
-                    e += ((F[:, :OV, :] - o[by:by + OV, bx:bx + P]) ** 2).sum((1, 2))
-                k = rng.choice(np.nonzero(e <= e.min() * 1.2 + 1)[0])
-            neu, nimm = F[k], np.ones((P, P), bool)
-            if bx:
-                for y, c in enumerate(naht((neu[:, :OV] - o[by:by + P, bx:bx + OV]) ** 2)):
-                    nimm[y, :c] = False
-            if by:
-                for x, c in enumerate(naht(((neu[:OV, :] - o[by:by + OV, bx:bx + P]) ** 2).T)):
-                    nimm[:c, x] = False
-            o[by:by + P, bx:bx + P][nimm] = neu[nimm]
-    return o[:H, :W]
-
-
-# ── Fliegende Inseln ──────────────────────────────────────────────────
-WELT = json.load(open(os.path.join(ROOT, 'public', 'academy', 'assets', 'map', 'world.json'), encoding='utf-8'))
-NATUR = np.array(Image.open(os.path.join(ROOT, 'public', 'academy', 'assets', 'map', 'obj_natur.png')).convert('RGBA'))
-
-
-def pflanze(n):
-    """Baum/Strauch aus dem Karten-Blatt der Pixel Academy."""
-    x, y, w, hh = WELT['ometa'][WELT['names'].index(n)][:4]
-    a = NATUR[y:y + hh, x:x + w].copy()
-    a[a[..., 3] < 128] = 0
-    a[a[..., 3] > 0, 3] = 255
-    a[..., :3] = np.where(a[..., 3:] > 0, raste(a[..., :3].astype(int)), 0)
-    return a
-
-
 # Originalfarben der Kartenbilder (nicht in der Palette) → Stufen; ERDE/GRAS sind die Palettenreihen dazu
-ERD_ANKER = ['391c08', '6b4121', '8c5d31', 'ad7d42', '9c7139']
-ERD_STUFE = np.array([0, 1, 2, 3, 2])
-ERDE = ['1f0f04', '311402', '6e4421', '9d612f', 'ca874e']          # Stufe + 1; davor der Schatten
-GRAS_ANKER = ['284910', '416620', '4a742a', '5a8639']
-GRAS_WERT = np.array([1, 2, 2.5, 3])                               # der Grundton liegt zwischen zwei Palettenfarben → Schachbrett
-GRAS = ['18300a', '2f4e1d', '3a5a25', '5b9438', '80bf59']
-FELS = 'L134_ebene-141_126x127'                                     # Felswand mit Ranke, davor eine Wolke
 _lager = {}
 
 
@@ -259,339 +140,7 @@ def lager(name, baue):
     return _lager[name]
 
 
-def erd_flicken():
-    c = quelle(FELS)
-    q = [np.where(c[..., 3] > 0, stufe(c, ERD_ANKER, 10), -1)]
-    q += [stufe(karte(n), ERD_ANKER, 10) for n in ('Ladder_to_the_Sky', 'Molinda_the_Cutest_Being_in_the_Sky', 'Relic_in_the_Sky', 'Cute_Cat')]
-    return ERD_STUFE[flicken(q, 11).astype(int)].astype(float)
-
-
-def gras_flicken():
-    q = [stufe(karte(n), GRAS_ANKER, 10) for n in ('Molinda_the_Cutest_Being_in_the_Sky', 'Relic_in_the_Sky')]
-    c = quelle('L224_ebene-110_56x18')
-    q.append(np.where(c[..., 3] > 0, stufe(c, GRAS_ANKER, 10), -1))
-    return flicken(q, 11)
-
-
-def ranke():
-    """Die frei hängende Original-Ranke: zwei gleiche Glieder von 32 Zeilen → (Glied, Spalte des Stiels oben)."""
-    c = quelle(FELS)[64:96, 60:90]
-    m = (c[..., 3] > 0) & ~(c[..., 2] > c[..., 0] + 25)
-    a = np.zeros(c.shape, np.uint8)
-    a[m, :3] = raste(c[m][:, :3])
-    a[m, 3] = 255
-    xs = np.nonzero(m.any(0))[0]
-    return a[:, xs.min():xs.max() + 1]
-
-
-def aus_karte(name, x0, y0, x1, y1, weg, tol=10):
-    """Gegenstände aus einem Kartenbild lösen: alles im Kasten, was nicht Gras ist (weg = weitere Maske) → Liste RGBA."""
-    k = karte(name)[y0:y1, x0:x1]
-    m = (stufe(k, GRAS_ANKER, tol) < 0) & ~weg(k)
-    aus = []
-    for y, x, t in teile(m):
-        if t.sum() < 6:
-            continue
-        a = np.zeros((*t.shape, 4), np.uint8)
-        a[t, :3] = raste(k[y:y + t.shape[0], x:x + t.shape[1]][t])
-        a[t, 3] = 255
-        aus.append(a)
-    return aus
-
-
-def requisiten():
-    """Blumen, Busch, Felsbrocken und Säulen der MOE-Karten."""
-    r = {}
-    r['blume'] = aus_karte('Molinda_the_Cutest_Being_in_the_Sky', 78, 22, 96, 39, lambda k: np.zeros(k.shape[:2], bool))
-    k = karte('Molinda_the_Cutest_Being_in_the_Sky')[104:120, 16:32]
-    yy, xx = np.mgrid[0:16, 0:16]
-    m = (xx - 7.5) ** 2 + (yy - 7.5) ** 2 < 7.7 ** 2
-    b = np.zeros((16, 16, 4), np.uint8)
-    b[m, :3] = raste(k[m])
-    b[m, 3] = 255
-    r['busch'] = [b]
-    grau = lambda k: (k.max(-1) - k.min(-1) > 34) | (k.max(-1) < 50)
-    r['fels'] = [a for kasten in ((30, 23, 40, 33), (39, 29, 46, 35)) for a in aus_karte('Cute_Bunny', *kasten, grau) if a.shape[0] >= 4]
-    s = quelle('L265_ebene-79_36x34')
-    m = (s[..., 3] > 0) & (s[..., :3].min(-1) < 240)
-    saeulen = []
-    for y, x, t in teile(m):
-        if t.sum() > 40:
-            a = np.zeros((*t.shape, 4), np.uint8)
-            a[t, :3] = raste(s[y:y + t.shape[0], x:x + t.shape[1]][t][:, :3])
-            a[t, 3] = 255
-            saeulen.append(a)
-    r['saeule'] = saeulen
-    return r
-
-
-def insel(w, tief, rng, pflanzen, dinge):
-    """Insel in Schrägsicht: Grasfläche oben, Felswand darunter, daran Wurzeln, über den Rand hängen die Ranken der Karten."""
-    PAD, OBEN, HANG = 14, 104, 74
-    fl = int(w * .36)                                       # Höhe der Grasfläche
-    H, W = OBEN + fl + tief + HANG, w + 2 * PAD
-    o = np.zeros((H, W, 4), np.uint8)
-
-    def setze(y, x, c):
-        if 0 <= y < H and 0 <= x < W:
-            o[y, x] = (*c, 255)
-    n1 = rauschen(1, 512, 64, rng, 4)[0]
-    cy = OBEN + fl / 2
-    ob, un = np.zeros(W), np.zeros(W)
-    for x in range(W):
-        u = (x + .5 - W / 2) / (w / 2)
-        if abs(u) >= 1:
-            continue
-        s = math.sqrt(1 - abs(u) ** 2.3)
-        ob[x] = cy - s * fl / 2 * (.86 + .3 * n1[x])
-        un[x] = cy + s * fl / 2 * (.8 + .4 * n1[(x + 200) % 512])
-    # Unterseite: Spitzen aus Zacken + Rauschen, in Stufen von zwei Pixeln (kantig wie die Felswand der Karten)
-    zack = [(rng.uniform(-.55, .55), rng.uniform(.18, .34), rng.uniform(.55, 1)) for _ in range(4)] + [(rng.uniform(-.15, .15), .42, 1.0)]
-    unten = np.zeros(W)
-    for x in range(W):
-        u = (x + .5 - W / 2) / (w / 2)
-        if abs(u) >= .985:
-            continue
-        d = max(a * max(0, 1 - abs(u - c) / b) ** .8 for c, b, a in zack)
-        d = max(d, .3 * (1 - u * u))
-        unten[x] = un[x] + 3 + (tief - 4) * d * (.82 + .36 * n1[(x * 3 + 90) % 512])
-    for x in range(0, W - 1, 2):
-        unten[x + 1] = unten[x] = round(max(unten[x], unten[x + 1]) / 2) * 2 if min(unten[x], unten[x + 1]) else 0
-    ob, un = np.round(ob), np.round(un)
-    yy, xx = np.mgrid[0:H, 0:W]
-    uu = (xx + .5 - W / 2) / (w / 2)
-    fels = (un[None] > 0) & (unten[None] > 0) & (yy >= un[None] - 2) & (yy < unten[None])
-    wiese = (ob[None] > 0) & (yy >= ob[None]) & (yy <= un[None])
-    # Felswand: Originalsteine gesteppt, nach unten rechts eine halbe bis anderthalb Stufen dunkler
-    tt = (yy - un[None]) / np.maximum(1, unten[None] - un[None])
-    schatten = np.clip((.1 + tt + .6 * uu - .62) * 2.2, 0, 1) + (yy - un[None] < 2)
-    e = verlauf(steppen(lager('erde', erd_flicken), H, W, rng, 7, 4) + 1 - schatten, ERDE, B4)
-    p = np.pad(fels | wiese, 1)
-    kante = fels & ~(p[2:, 1:-1] & p[1:-1, :-2] & p[1:-1, 2:])
-    e[kante] = h(ERDE[1])
-    e[kante & (uu > .1)] = h(ERDE[0])
-    o[fels, :3] = e[fels]
-    o[fels, 3] = 255
-
-    def strang(x, y, lang, dick, wild):
-        """Hängende Wurzel: wandert seitlich, läuft dünn aus, gabelt sich."""
-        px, dr = float(x), rng.uniform(-.25, .25)
-        for k in range(int(lang)):
-            t = k / lang
-            dr = np.clip(dr + rng.uniform(-wild, wild), -.75, .75)
-            px += dr
-            d = max(1, int(round(dick * (1 - t))))
-            for i in range(d):
-                c = ERDE[1] if (i == d - 1 and d > 1) or (d == 1 and k % 4 == 3) else ERDE[3] if i == 0 and d > 1 and (k // 3) % 3 == 0 else ERDE[2]
-                setze(int(y + k), int(px) + i, h(c))
-            if d > 1 and rng.random() < .05:
-                strang(px + d, y + k, (lang - k) * rng.uniform(.4, .8), d - 1, wild * 1.6)
-    for _ in range(int(w / 13) + 1):
-        x = int(rng.uniform(W * .16, W * .84))
-        if unten[x] > un[x] + 4:
-            strang(x, unten[x] - 3, rng.uniform(10, HANG * .7), rng.integers(1, 4), .16)
-    # Grasfläche: Originalwiese gesteppt, vorn rechts dunkler, hinten links heller
-    tg = (yy - ob[None]) / np.maximum(1, un[None] - ob[None])
-    licht = np.clip(np.round((.7 * tg + .55 * uu - .25) * 2) / 2, -.5, .5)
-    g = verlauf(GRAS_WERT[steppen(lager('gras', gras_flicken), H, W, rng, 7, 4).astype(int)] - licht, GRAS, B2)
-    o[wiese, :3] = g[wiese]
-    o[wiese, 3] = 255
-    for x in range(W):
-        if ob[x] == 0:
-            continue
-        setze(int(un[x]), x, h(GRAS[1]))
-        lang = 1 + int(n1[(x * 5) % 512] * 4) + (1 if x % 3 == 0 else 0)          # Grasbüschel hängen über die Kante
-        for k in range(lang):
-            setze(int(un[x]) + 1 + k, x, h(GRAS[2 if k < lang - 1 and x % 2 else 1]))
-    # Ranken über den vorderen Rand
-    glied = lager('ranke', ranke)
-    stellen = []
-    for _ in range(max(1, int(w / 38))):
-        for _v in range(30):
-            x = int(rng.uniform(W * .15, W * .85))
-            if un[x] and all(abs(x - a) > 15 for a in stellen):
-                stellen.append(x)
-                break
-    for x in stellen:
-        lang = int(min(H - un[x] - 2, rng.uniform(.55, 1.05) * (unten[x] - un[x]) + rng.uniform(12, 40)))
-        v = np.concatenate([glied] * (lang // 32 + 2))[-lang:]
-        if rng.random() < .5:
-            v = v[:, ::-1]
-        stiel = np.nonzero(v[0, :, 3])[0]
-        x0 = x - int(stiel.mean()) if len(stiel) else x
-        for a, b in zip(*np.nonzero(v[..., 3])):
-            setze(int(un[x]) + a, x0 + b, v[a, b, :3])
-    # Bewuchs und Dinge von hinten nach vorn
-    plaetze = []
-
-    def stelle(p, rand, nah):
-        for _v in range(80):
-            x = rng.uniform(W * .14, W * .86)
-            xi = int(x)
-            if not ob[xi] or un[xi] - ob[xi] < max(8, rand + 3):
-                continue
-            y = rng.uniform(ob[xi] + rand, un[xi] - 2)
-            b = p.shape[1] / 2
-            if ob[int(max(0, x - b))] and ob[int(min(W - 1, x + b))] and all(abs(x - a) > (nah + q.shape[1]) * .42 or abs(y - c) > 5 for a, c, q in plaetze):
-                plaetze.append((x, y, p))
-                return
-    for name, anz in pflanzen:
-        p = pflanze(name)
-        for _ in range(anz):
-            stelle(p, 4, p.shape[1])
-    req = lager('req', requisiten)
-    for name, anz in dinge:
-        for _ in range(anz):
-            p = req[name][rng.integers(len(req[name]))]
-            stelle(p, p.shape[0] * (.5 if name != 'saeule' else .2) + 2, p.shape[1])
-    for x, y, p in sorted(plaetze, key=lambda q: q[1]):
-        hh, ww = p.shape[:2]
-        x0, y0 = int(x - ww / 2), int(y - hh + 2)
-        if hh > 12:       # Schlagschatten im Raster, nach rechts unten
-            for a in range(-3, 4):
-                for b in range(-ww // 3, ww // 2 + 3):
-                    if (b / (ww * .42)) ** 2 + (a / 3.5) ** 2 < 1 and (a + b) % 2 == 0 and 0 <= int(y) + a < H and 0 <= int(x) + b < W and wiese[int(y) + a, int(x) + b]:
-                        setze(int(y) + a, int(x) + b, h(GRAS[1]))
-        for a, b in zip(*np.nonzero(p[..., 3])):
-            setze(y0 + a, x0 + b, p[a, b, :3])
-    return schnitt(o)
-
-
-DUNST = {'tag': ['02398c', '0351c9', '2b457e', '2f539d', '405f8c', '3866f0', '4e77ca', '4580f6', '4e82cb', '89abdc', '29663f', '223962'],
-         'pink': ['f174ab', 'fc69c6', 'e58092', 'f8b4df', 'f3bad3', 'f8b4c8', 'd9c0ec', 'f9b3b3', 'f0bfbc', 'fae5eb']}
-HIMMEL = {'tag': '0351c9', 'pink': 'f8b4df'}
-
-
-def inseln():
-    G, K = [('tree0', 3), ('tree1', 2)], [('bush', 2), ('bush_f', 2), ('bush_berry', 1)]
-    plan = [
-        (210, 96, 3, [('bigtree0', 1)] + G + K + [('tallgrass', 3)], [('saeule', 3), ('blume', 16), ('busch', 3), ('fels', 3)]),
-        (160, 78, 4, [('tree0', 2), ('jtree0', 2), ('palm0', 1)] + K, [('blume', 12), ('busch', 2), ('fels', 2)]),
-        (128, 66, 5, [('tree1', 2), ('tree0', 1), ('bush_f', 1), ('bush', 1)], [('saeule', 2), ('blume', 9), ('busch', 2), ('fels', 1)]),
-        (96, 52, 6, [('bigtree1', 1), ('bush_f', 1)], [('blume', 7), ('busch', 1), ('fels', 1)]),
-        (74, 40, 8, [('tree0', 1), ('tallgrass', 1)], [('blume', 5), ('busch', 1), ('fels', 1)]),
-        (52, 30, 9, [], [('busch', 1), ('blume', 4), ('fels', 1)]),
-        (112, 44, 12, [('jtree1', 1), ('fern', 2), ('bush_berry', 1)], [('blume', 8), ('busch', 2), ('saeule', 1)]),
-        (64, 56, 15, [('tree1', 1)], [('blume', 4), ('fels', 2)]),
-    ]
-    bilder = [insel(w, t, np.random.default_rng(s), p, d) for w, t, s, p, d in plan]
-    # in Zeilen packen
-    teil, x, y, zeile, W = [], 0, 0, 0, 520
-    for b in bilder:
-        if x + b.shape[1] > W:
-            x, y, zeile = 0, y + zeile + 2, 0
-        teil.append([x, y, b.shape[1], b.shape[0]])
-        x += b.shape[1] + 2
-        zeile = max(zeile, b.shape[0])
-    o = np.zeros((y + zeile, W, 4), np.uint8)
-    for b, (x, y, w, hh) in zip(bilder, teil):
-        o[y:y + hh, x:x + w] = b
-    voll = o[..., 3] > 0
-    png('inseln-nah-tag', o)
-    for name, st in (('fern-tag', .5), ('nah-pink', 0), ('fern-pink', .58)):
-        q = o.copy()
-        if st:
-            art = name[5:]
-            q[voll, :3] = raste(np.round(o[voll][:, :3] * (1 - st) + h(HIMMEL[art]) * st), DUNST[art])
-        png('inseln-' + name, q)
-    meta('inseln', {'teile': teil})
-
-
-# ── Die Erde tief unten ───────────────────────────────────────────────
-def erde():
-    """Land, Küsten und Meer aus großer Höhe, im Dunst: ruhig, wenig Kontrast. `tag` liegt im Blau des Kartenhimmels, `pink` in Pastell."""
-    rng = np.random.default_rng(7)
-    H, W = 720, 640
-    hoehe = rauschen(H, W, 240, rng, 6)
-    hoehe = (hoehe - hoehe.min()) / (hoehe.max() - hoehe.min())
-    felder = rauschen(H, W, 40, rng, 3)
-    wald = rauschen(H, W, 80, rng, 4)
-    licht = np.roll(hoehe, 1, 0) - np.roll(hoehe, -1, 0) + np.roll(hoehe, 1, 1) - np.roll(hoehe, -1, 1)      # Licht von oben links
-    see = hoehe < .5
-    g4 = gitter(H, W, B4)
-    for name, meer, land, gruen, kueste in (
-            ('tag', ['02398c', '0351c9', '3866f0', '4580f6'], ['2f539d', '405f8c', '4e77ca', '4e82cb', '89abdc'], ('29663f',), '4580f6'),
-            ('pink', ['d9c0ec', 'f8b4df', 'f3bad3', 'fae5eb'], ['f9b3b3', 'f0bfbc', 'ebdcc1', 'f7e0b5', 'fff8e8'], ('b3f9cf',), 'fae5eb')):
-        # Meer: fast einfarbig, in der Tiefe dünn gerastert dunkler, zur Küste heller
-        m = verlauf(1 - .3 * np.clip((.3 - hoehe) / .3, 0, 1) + 1.6 * np.clip((hoehe - .4) / .1, 0, 1) ** 2, meer)
-        # Land: Höhe + Relief, dazu Wälder/Wiesen als Raster
-        lf = np.clip((hoehe - .5) * 4 + (felder - .5) * .9 + licht * 16 + .6, 0, 2.2) + np.clip((hoehe - .76) * 7, 0, .8)
-        l = verlauf(lf, land)
-        bewachsen = (wald + (felder - .5) * .6 > .5) & (hoehe < .7)
-        l[bewachsen & (g4 < .26) & (lf < 1.5)] = h(gruen[0])
-        a = np.where(see[..., None], m, l)
-        png('erde-' + name, a)
-
-
-# ── Wolken ────────────────────────────────────────────────────────────
-KARTENBLAU = roh('034fc9')
-
-
-def wolke_original(name):
-    """Original-Wolke → Deckkraft 0..1 (0 = Himmelsblau des Saums, 1 = Weiß); an der Karte abgeschnittene Seiten laufen weich aus."""
-    c = quelle(name)
-    v = np.clip(((c[..., :3] - KARTENBLAU) / (255 - KARTENBLAU)).mean(-1), 0, 1) * (c[..., 3] > 127)
-    hh, w = v.shape
-    yy, xx = np.mgrid[0:hh, 0:w]
-    for rand, weg in ((v[:, 0], xx), (v[:, -1], w - 1 - xx), (v[0], yy), (v[-1], hh - 1 - yy)):
-        if (rand > .35).sum() >= 4:
-            v = v * np.clip(weg / 16, 0, 1) ** 1.5
-    return v
-
-
-def wolke_bau(stuecke):
-    """Mehrere Originale übereinander (name, x, y, gespiegelt) → eine große Wolke."""
-    vs = [(wolke_original(n)[:, ::-1] if sp else wolke_original(n), x, y) for n, x, y, sp in stuecke]
-    H, W = max(y + v.shape[0] for v, x, y in vs), max(x + v.shape[1] for v, x, y in vs)
-    o = np.zeros((H, W))
-    for v, x, y in vs:
-        t = o[y:y + v.shape[0], x:x + v.shape[1]]
-        t[:] = 1 - (1 - t) * (1 - v)
-    ys, xs = np.nonzero(o > .1)
-    return o[ys.min():ys.max() + 1, xs.min():xs.max() + 1]
-
-
-WOLKEN = [
-    [('L122_ebene-64_133x36', 0, 0, 0)],
-    [('L134_ebene-141_127x40', 0, 0, 0)],
-    [('L134_ebene-141_115x30', 0, 0, 0)],
-    [('L134_ebene-141_96x40', 0, 0, 0)],
-    [('L134_ebene-141_88x31', 0, 0, 0)],
-    [('L134_ebene-141_101x25', 0, 0, 0)],
-    [('L134_ebene-141_63x25', 0, 0, 0)],
-    [('L134_ebene-141_49x13', 0, 0, 0)],
-    [('L134_ebene-141_65x12', 0, 0, 0)],
-    [('L122_ebene-64_133x36', 0, 22, 0), ('L134_ebene-141_127x40', 92, 6, 1), ('L134_ebene-141_96x40', 58, 0, 0), ('L134_ebene-141_88x31', 30, 44, 1), ('L134_ebene-141_115x30', 96, 40, 0)],
-    [('L134_ebene-141_115x30', 0, 12, 1), ('L134_ebene-141_88x31', 70, 0, 0), ('L134_ebene-141_101x25', 60, 24, 1)],
-    [('L134_ebene-141_96x40', 0, 0, 1), ('L134_ebene-141_63x25', 58, 16, 0), ('L134_ebene-141_49x14', 20, 34, 0)],
-]
 # Farbreihen von der Saumfarbe (≈ Hintergrund) bis Weiß; fern = im Dunst, ohne Weiß
-WOLKENFARBEN = {
-    'nah-tag': ['0351c9', '4580f6', '89abdc', 'b4cff8', 'bddcef', 'e5edfa', 'ffffff'],
-    'fern-tag': ['0351c9', '3866f0', '4580f6', '4e82cb', '89abdc'],
-    'nah-pink': ['f8b4df', 'f3bad3', 'fae5eb', 'ffffff', 'ffffff'],
-    'fern-pink': ['f8b4df', 'f3bad3', 'f3bad3', 'fae5eb'],
-}
-
-
-def wolken():
-    formen = [wolke_bau(s) for s in WOLKEN]
-    W, HH = max(v.shape[1] for v in formen), sum(v.shape[0] + 2 for v in formen)
-    teil, y = [], 0
-    for v in formen:
-        teil.append([0, y, v.shape[1], v.shape[0]])
-        y += v.shape[0] + 2
-    for name, fb in WOLKENFARBEN.items():
-        o = np.zeros((HH, W, 4), np.uint8)
-        fern = name.startswith('fern')
-        for v, (x, y, w, hh) in zip(formen, teil):
-            f = verlauf(np.clip(v, 0, 1) ** (1.25 if fern else .9) * (len(fb) - 1), fb, B4)
-            # Saum: unter 12 % weg, bis 40 % (fern: 60 %) im Raster ausgedünnt
-            m = (v > .12) & ((v - .12) / (.5 if fern else .28) > gitter(hh, w, B4) - .001)
-            o[y:y + hh, x:x + w, :3] = np.where(m[..., None], f, 0)
-            o[y:y + hh, x:x + w, 3] = m * 255
-        png('wolken-' + name, o)
-    meta('wolken', {'teile': teil})
 
 
 # ── Herzen ────────────────────────────────────────────────────────────
@@ -1261,9 +810,6 @@ def herz_beute():
 
 
 if __name__ == '__main__':
-    erde()
-    wolken()
-    inseln()
     herzen()
     flammen()
     explosion()
