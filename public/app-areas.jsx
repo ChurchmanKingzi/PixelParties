@@ -105,7 +105,7 @@ const AREA_OVERLAYS = {
   'Barrel Home':                  { tier: 'opaque',      C: () => <BarrelHomeOverlay /> },   // 31.12.: das Kartenbild in doppelter Auflösung: Krates liegt kopfüber in seinem Fass vor Mauer und Säulen (PixelLab)
   'Bottomless Sand Hole':         { tier: 'opaque',      C: () => <BottomlessSandHoleOverlay /> },   // 6.12.: Wüste mit riesigem, kreisendem Sandtrichter
   'Pyramid of Schemers':          { tier: 'opaque',      C: () => <PyramidOfSchemersOverlay /> },
-  'Castle of the Light Brigade':  { tier: 'opaque',      C: () => <CastleOfTheLightBrigadeOverlay /> },   // 16.12.: schneeweißes Prachtschloss mit Burggraben, Wiesenstreifen und grünen Bannern
+  'Castle of the Light Brigade':  { tier: 'opaque',      C: () => <CastleOfTheLightBrigadeOverlay /> },   // 31.12.: das Kartenbild in doppelter Auflösung: weißes Schloss mit Schieferdach, Bannern und Burggraben (PixelLab)
   'Gloomy Village':               { tier: 'opaque',      C: () => <GloomyVillageOverlay /> },   // 31.12.: das Kartenbild als Landschaft: vier Giebelhäuser zwischen Tannenwald und dunklem See (PixelLab)
   'Ritual Chamber':               { tier: 'opaque',      C: () => <RitualChamberOverlay /> },   // 16.12.: dunkler Kellerraum, zwei Wandfackeln, blutiges Pentagramm mit fünf Kerzen
   'Skulltop Castle':              { tier: 'opaque',      C: () => <SkulltopCastleOverlay /> },   // 31.12.: das Kartenbild in doppelter Auflösung: Schloss auf dem Plateau zwischen Schneebergen (PixelLab)
@@ -6512,57 +6512,72 @@ const TheSaltDunesOverlay = React.memo(function TheSaltDunesOverlay() {
 });
 
 // ═════════════════════════════════════════════════════════════════
-//  CASTLE OF THE LIGHT BRIGADE — schneeweißes Prachtschloss mit Burggraben (16.12.2026)
+//  CASTLE OF THE LIGHT BRIGADE — das weiße Schloss der Karte (16.12.2026, neu 31.12.2026)
 //
-//  Kartenmotiv: ein weißes Schloss von schräg oben (Mauern mit Bogenfenstern, lila Schieferdach mit heller Rampe, Haupttor mit Wegplatten und Holzbrücke),
-//  ringsum tiefblauer Burggraben, ein saftig grüner Wiesenstreifen und überall grüne Banner. Kunsthöhe 100.
-//  Ebenen (public/areas/castle-of-the-light-brigade/): wiese (Kachel 48, Rasen), wehen (Kachel 48, 2 Bilder: Blumen und Halme im Wind), graben (160 breit, 3 Bilder:
-//  Wasser mit wandernden Wellen und Schaumkante), schloss (Versatzstück 160 breit: Insel, Mauern, Dach, Tor, Weg, Sträucher, Brücke), banner (10×20, 3 Bilder:
-//  flatterndes grünes Banner mit Goldwappen), fahne (6×10, 3 Bilder: kleine Dachfahne), twinkle (Funkelsprite, 3 Bilder), taube (9×6, 3 Bilder: Flügelschlag).
-//  Bewegung nur in ganzen Kunstpixeln (steps): Wasser, Blumenwind, Banner und Fahnen, Funkeln auf Wasser, Fenstern und Blüten, zwei Tauben im Überflug.
+//  Motiv: genau das Kartenbild in doppelter Auflösung, zu den Seiten fortgesetzt — das weiße Schloss von schräg oben, streng symmetrisch: hinteres Tor, breite Treppe über dem violetten
+//  Schieferdach, Zinnenmauer mit Haupttor, grün-goldene Banner, Laternen, Buchsbäume, Blumenbeete, tiefblauer Burggraben, Holzbrücke; an den Seitenflügeln Bogenfenster und zwei Rundtürme.
+//  Vorlage von PixelLab, gebacken von scripts/grafik/castle_light_brigade.py (Ebenenliste dort; Palettenfarben, nie von Hand ändern). Kunsthöhe 100, Szene 320 breit, `rand` setzt sie fort.
+//  Bewegung nur in ganzen Kunstpixeln und harten Bildwechseln: wehende Banner und Wimpel, Wellenstriche im Graben, ein Schwan zieht seine Runde, nickende Blüten, flackernde Laternen,
+//  Funkeln auf Gold, Fenstern und Wasser, zwei Falter über den Beeten, zwei weiße Tauben mit Schatten.
 // ═════════════════════════════════════════════════════════════════
 const CLB = '/areas/castle-of-the-light-brigade/';
-const CLB_W = 160;
-const CLB_BANNER = [[43, 50], [107, 50]];
-const CLB_FAHNEN = [[58, 0], [105, 0]];
-const CLB_FUNKEL = [[14, 20], [17, 52], [11, 76], [145, 28], [148, 58], [147, 84], [40, 91], [120, 92], [100, 88], [38, 60], [57, 60], [101, 60], [121, 60], [37, 10], [123, 32], [80, 30], [70, 90], [62, 79], [97, 79], [28, 70], [132, 76]];
+const CLB_W = 320;
+const CLB_BANNER = [[22, 21], [118, 51], [190, 51], [284, 21]];                         // linke obere Ecke des 13×19-Sprites (wie im Backskript)
+const CLB_WIMPEL = [[62, 0], [252, 0]];                                                // 14×9
+const CLB_FUNKEL = [[124, 52], [196, 52], [28, 22], [84, 29], [232, 29], [12, 29], [306, 29], [70, 62], [30, 74], [262, 66], [246, 88], [290, 80], [148, 7], [172, 7], [63, 1], [253, 1]];
+const CLB_FALTER = [[112, 74, 0], [204, 80, -7]];
 const CastleOfTheLightBrigadeOverlay = React.memo(function CastleOfTheLightBrigadeOverlay() {
   const funkel = useMemo(() => ppDuennVon(CLB_FUNKEL, ([x, y], i) => ({ x, y, dur: [3.6, 4.8, 6.0, 4.2][i % 4], delay: -((i * 7) % 23) / 4 })), []);
-  const tauben = useMemo(() => [{ y: 8, dur: 38, delay: -6, rtl: false }, { y: 20, dur: 52, delay: -31, rtl: true }].slice(0, Math.max(1, Math.min(2, ppAreaN(2)))), []);
+  const kasten = (x, y, w, h) => ({ left: ppArtX(x, CLB_W), top: ppArt(y), width: ppArt(w), height: ppArt(h) });
   return (
-    <PixelScene artH={100} bg="#20ac37" className="castle-light-brigade-overlay">
-      <PixelBand src={CLB + 'wiese.png'} />
-      <PixelBand src={CLB + 'wehen.png'} className="clb-wehen" />
-      {/* erstes Bild bleibt stehen (Play Animations: aus), das Wasser läuft in drei Bildern */}
-      <PixelPiece src={CLB + 'graben.png'} w={CLB_W} className="clb-wasser" style={{ backgroundSize: '100% 300%', backgroundPosition: '50% 0%' }} />
-      <PixelPiece src={CLB + 'schloss.png'} w={CLB_W} />
+    <PixelScene artH={100} bg="#0351c9" className="castle-light-brigade-overlay">
+      <PixelPiece src={CLB + 'rand.png'} w={98} x={-(CLB_W + 98) / 2} style={{ backgroundSize: '200% 100%', backgroundPosition: '0 0' }} />
+      <PixelPiece src={CLB + 'rand.png'} w={98} x={(CLB_W + 98) / 2} style={{ backgroundSize: '200% 100%', backgroundPosition: '100% 0' }} />
+      <PixelPiece src={CLB + 'szene.png'} w={CLB_W} />
+      <i className="pp-area-dyn clb-band4 clb-wellen" style={kasten(0, 0, CLB_W, 100)} />
+      <i className="pp-area-dyn clb-band4 clb-blumen" style={kasten(0, 0, CLB_W, 100)} />
+      <i className="pp-area-dyn clb-laternen" style={kasten(0, 0, CLB_W, 100)} />
+      {/* Banner, Wimpel und Schwan gehören zum Bild: ohne `pp-area-dyn` bleiben sie bei „Play Animations: aus" stehen */}
       {CLB_BANNER.map(([x, y], i) => (
-        <i key={'b' + i} className="clb-banner" style={{ left: ppArtX(x, CLB_W), top: ppArt(y), animationDelay: `${-i * 0.37}s` }} />
+        <i key={'b' + i} className="clb-sechs" style={{ ...kasten(x, y, 13, 19), backgroundImage: `url(${CLB}banner.png)`, animationDuration: '1.5s', animationDelay: `${-i * 0.43}s` }} />
       ))}
-      {CLB_FAHNEN.map(([x, y], i) => (
-        <i key={'f' + i} className="clb-fahne" style={{ left: ppArtX(x, CLB_W), top: ppArt(y), animationDelay: `${-0.2 - i * 0.31}s` }} />
+      {CLB_WIMPEL.map(([x, y], i) => (
+        <i key={'w' + i} className="clb-sechs" style={{ ...kasten(x, y, 14, 9), backgroundImage: `url(${CLB}wimpel.png)`, animationDuration: '0.84s', animationDelay: `${-i * 0.35}s` }} />
       ))}
+      <i className="clb-schwan" style={kasten(60, 71, 14, 12)} />
       {funkel.map((f, i) => (
-        <i key={'t' + i} className="pp-area-dyn clb-funkel" style={{ left: ppArtX(f.x - 2, CLB_W), top: ppArt(f.y - 2), animation: `ppSprite3 .5s steps(1) infinite, clbFunkel ${f.dur}s steps(1) ${f.delay}s infinite` }} />
+        <i key={'g' + i} className="pp-area-dyn clb-funkel" style={{ left: ppArtX(f.x - 2, CLB_W), top: ppArt(f.y - 2), animationDuration: `${f.dur}s`, animationDelay: `${f.delay}s` }} />
       ))}
-      {tauben.map((t, i) => (
-        <div key={'d' + i} className="pp-area-dyn pp-quer" style={{ ...ppQuer(t.y, t.dur, t.delay, t.rtl), ...(t.rtl ? { scale: '-1 1' } : null) }}>
-          <i className="clb-taube" />
-        </div>
+      {CLB_FALTER.map(([x, y, d], i) => (
+        <i key={'a' + i} className="pp-area-dyn clb-falter" style={{ ...kasten(x, y, 7, 5), animationDelay: `${-i * 0.15}s, ${d}s` }} />
       ))}
-      <PpRandDim />
+      {[[4, 0], [15, 4]].map(([y, d], i) => (
+        <i key={'t' + i} className="pp-area-dyn clb-taube" style={{ top: ppArt(y), animation: `clbFluegel ${0.6 + i * 0.1}s steps(1) infinite, clbFlug 31s ${-12 + d / 4}s steps(340) infinite` }} />
+      ))}
       <style>{`
-        /* Wiesenwind: Blumen und Halme in zwei Bildern, ein Kunstpixel versetzt */
-        .clb-wehen { background-size: calc(48 * var(--px)) 200%; background-position: 50% 0%; animation: ppBand2 2.4s steps(1) infinite; }
-        /* Wasser: drei Bilder, die Wellen wandern */
-        .clb-wasser { animation: ppBand3 2.1s steps(1) infinite; }
-        .clb-banner { position: absolute; width: calc(10 * var(--px)); height: calc(20 * var(--px)); background: url(${CLB}banner.png) 0 0 / 300% 100% no-repeat; animation: ppSprite3 1.1s steps(1) infinite; }
-        .clb-fahne { position: absolute; width: calc(6 * var(--px)); height: calc(10 * var(--px)); background: url(${CLB}fahne.png) 0 0 / 300% 100% no-repeat; animation: ppSprite3 .9s steps(1) infinite; }
-        /* Funkeln: 5×5-Sprite (Punkt, kleines, großes Kreuz) blitzt kurz auf, sonst unsichtbar */
-        .clb-funkel { position: absolute; width: calc(5 * var(--px)); height: calc(5 * var(--px)); background: url(${CLB}twinkle.png) 0 0 / 300% 100% no-repeat; opacity: 0; }
-        @keyframes clbFunkel { 0%, 68% { opacity: 0; } 69%, 79% { opacity: 1; } 80%, 100% { opacity: 0; } }
-        /* Taube: 3 Bilder Flügelschlag, Blick nach rechts (= ppQuerLtr; Rückflug wird gespiegelt) */
-        .clb-taube { display: block; width: calc(9 * var(--px)); height: calc(6 * var(--px)); background: url(${CLB}taube.png) 0 0 / 300% 100% no-repeat; animation: ppSprite3 .45s steps(1) infinite, ppBob 2.6s steps(2) infinite alternate; --bob: var(--px); }
+        .clb-band4 { position: absolute; background: 0 0 / 100% 400% no-repeat; animation: clbBand4 2.6s steps(1) infinite; }
+        .clb-wellen { background-image: url(${CLB}wellen.png); }
+        .clb-blumen { background-image: url(${CLB}blumen.png); animation-duration: 3.4s; }
+        @keyframes clbBand4 { 0% { background-position: 0 0%; } 25% { background-position: 0 33.3333%; } 50% { background-position: 0 66.6667%; } 75% { background-position: 0 100%; } }
+        .clb-laternen { position: absolute; background: url(${CLB}laternen.png) 0 0 / 100% 300% no-repeat; animation: clbLaternen 2.3s steps(1) infinite; }
+        @keyframes clbLaternen { 0% { background-position: 0 0%; } 24% { background-position: 0 50%; } 45% { background-position: 0 100%; } 58% { background-position: 0 50%; } 77% { background-position: 0 0%; } 88% { background-position: 0 100%; } }
+        /* Sechs Bilder nebeneinander: Bild n liegt bei n/5 */
+        .clb-sechs { position: absolute; background: 0 0 / 600% 100% no-repeat; animation: clbSechs 1.5s steps(1) infinite; }
+        @keyframes clbSechs { 0% { background-position: 0% 0; } 16.6667% { background-position: 20% 0; } 33.3333% { background-position: 40% 0; } 50% { background-position: 60% 0; } 66.6667% { background-position: 80% 0; } 83.3333% { background-position: 100% 0; } }
+        /* Schwan: zieht langsam nach links, wendet, kommt zurück; das Kielwasser wechselt zwischen zwei Bildern */
+        .clb-schwan { position: absolute; background: url(${CLB}schwan.png) 0 0 / 200% 100% no-repeat; animation: ppSprite2 1.4s steps(1) infinite, clbSchwan 36s steps(24) infinite, clbSchwanBlick 36s steps(1) infinite; }
+        @keyframes clbSchwan { 0%, 6% { translate: 0 0; } 48%, 56% { translate: calc(-24 * var(--px)) calc(2 * var(--px)); } 98%, 100% { translate: 0 0; } }
+        @keyframes clbSchwanBlick { 0% { scale: 1 1; } 4% { scale: -1 1; } 53% { scale: 1 1; } }
+        .clb-funkel { position: absolute; width: calc(5 * var(--px)); height: calc(5 * var(--px)); background: url(${CLB}funkel.png) 0 0 / 300% 100% no-repeat; animation: clbFunkel 4s steps(1) infinite; visibility: hidden; }
+        @keyframes clbFunkel { 0%, 78% { visibility: hidden; background-position: 0 0; } 79%, 83% { visibility: visible; background-position: 0 0; } 84%, 90% { visibility: visible; background-position: 50% 0; } 91%, 95% { visibility: visible; background-position: 100% 0; } 96%, 100% { visibility: hidden; } }
+        .clb-falter { position: absolute; background: url(${CLB}falter.png) 0 0 / 200% 100% no-repeat; animation: ppSprite2 .34s steps(1) infinite, clbFalter 14s steps(1) infinite; }
+        @keyframes clbFalter {
+          0%, 22% { translate: 0 0; } 25% { translate: calc(-3 * var(--px)) calc(-4 * var(--px)); } 28% { translate: calc(-7 * var(--px)) calc(-2 * var(--px)); } 31% { translate: calc(-11 * var(--px)) calc(-6 * var(--px)); } 34% { translate: calc(-14 * var(--px)) calc(-1 * var(--px)); }
+          37%, 62% { translate: calc(-16 * var(--px)) calc(2 * var(--px)); } 66% { translate: calc(-12 * var(--px)) calc(-3 * var(--px)); } 70% { translate: calc(-8 * var(--px)) calc(1 * var(--px)); } 74% { translate: calc(-3 * var(--px)) calc(8 * var(--px)); } 78%, 90% { translate: calc(1 * var(--px)) calc(13 * var(--px)); } 94% { translate: calc(4 * var(--px)) calc(6 * var(--px)); } 97% { translate: calc(2 * var(--px)) calc(2 * var(--px)); }
+        }
+        .clb-taube { position: absolute; left: 0; width: calc(9 * var(--px)); height: calc(20 * var(--px)); background: url(${CLB}taube.png) 0 0 / 400% 100% no-repeat; }
+        @keyframes clbFluegel { 0% { background-position: 0% 0; } 25% { background-position: 33.3333% 0; } 50% { background-position: 66.6667% 0; } 75% { background-position: 100% 0; } }
+        @keyframes clbFlug { from { translate: calc(-30 * var(--px)) calc(16 * var(--px)); } to { translate: calc(100cqw + 220 * var(--px)) calc(-4 * var(--px)); } }
       `}</style>
     </PixelScene>
   );
