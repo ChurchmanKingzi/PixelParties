@@ -110,6 +110,7 @@ const AREA_OVERLAYS = {
   'Ritual Chamber':               { tier: 'opaque',      C: () => <RitualChamberOverlay /> },   // 16.12.: dunkler Kellerraum, zwei Wandfackeln, blutiges Pentagramm mit fünf Kerzen
   'Skulltop Castle':              { tier: 'opaque',      C: () => <SkulltopCastleOverlay /> },   // 16.12.: weißes Märchenschloss auf einem riesigen, verschneiten T-Rex-Schädel in der Eislandschaft
   'Light Brigade Conference':     { tier: 'opaque',      C: () => <LightBrigadeConferenceOverlay /> },   // 16.12.: mittelalterlicher Saal, roter Teppich, runde Tafel mit neun Helden, flackernde Fackeln
+  'Ancestral Ruins':              { tier: 'opaque',      C: () => <AncestralRuinsOverlay /> },   // 31.12.: überwuchertes Ahnenheiligtum bei Nacht (Mond, Tor mit Jademaske, zwei Ahnenkolosse, Irrlichter, Runenglut, Erscheinungen)
   'The Salt Dunes':               { tier: 'opaque',      C: () => <TheSaltDunesOverlay /> },   // 14.12.: weiße Salzwüste mit Salzstürmen, Dünen, Salzkruste, treibende Schleier   // 6.12.: umgedrehte Ziegelpyramide in der Wüste, Lichtstrahl mit Mumie, Kaktus
 };
 
@@ -6761,6 +6762,108 @@ const SkulltopCastleOverlay = React.memo(function SkulltopCastleOverlay() {
         .sk-schnee1 { background: #b3d8f9; }
         .sk-schnee2 { background: #ffffff; width: calc(2 * var(--px)); }
         @keyframes skSchnee { from { translate: 0 0; } to { translate: var(--dx) var(--dy); } }
+      `}</style>
+    </PixelScene>
+  );
+});
+
+// ═════════════════════════════════════════════════════════════════
+//  ANCESTRAL RUINS — Heiligtum der Ahnen bei Nacht (31.12.2026)
+//
+//  Motiv: ein überwucherter Tempelhof unter einem großen Mond. In der Mitte hinten das Tor des Heiligtums (zwei Säulen, Sturz mit Goldfries, gebrochener Giebel mit Sonnenscheibe; im Dunkel der
+//  Öffnung eine Jademaske) über einer Freitreppe; links und rechts davon zwei sitzende Ahnenkolosse aus knochenweißem Stein (Goldkragen, Jadeaugen, Runen am Sockel; der rechte verfallen und bemoost);
+//  dahinter gebrochene Säulen und ein eingestürzter Bogen auf der Terrasse; im Hof ein leiser Runenkreis, vorn eine gestürzte Säulentrommel, Wurzeln und ein halb versunkener Kolossalkopf.
+//  Farbwelt: Jadegrün, Knochenweiß, Altgold auf tiefem Nachtblau; Licht von links oben (Mond). Die Brettmitte bleibt dunkel und ruhig (nur Plattenboden), damit Karten und Figuren lesbar sind —
+//  bewusst anders als der Friedhof (Draufsicht, graurosa Grabsteine) und der Opfertempel (Dschungelpyramide bei Tag).
+//  Kunsthöhe 100. Ebenen (public/areas/ancestral-ruins/, gebacken von scripts/grafik/ancestral_ruins.py, Palettenfarben, Bayer-Raster — nie von Hand ändern): szene (Versatzstück 240 breit),
+//  rand (Kachel 96, setzt Himmel/Terrasse/Hof nahtlos fort), ranken-a/b (240×300, 3 Bilder senkrecht), runen-a/b (480×100, 2 Bilder: mittlere und helle Glut), rand-runen (96×200),
+//  irrlicht (9×9, 3 Bilder × 2 Farben), ahne (15×26, 7 Bilder: Rasterdichte steigt und fällt), nebel (128×12).
+//  Bewegung nur in ganzen Kunstpixeln und harten Bildwechseln: treibende Irrlichter (Jade und Altgold), schwingende Ranken, pulsierende Runen und Jadeaugen, zwei langsame Nebelbänder,
+//  aufsteigende Jadefunken, funkelnde Sterne und ab und zu eine Ahnenerscheinung, die im Raster auftaucht, aufsteigt und wieder zerfällt.
+// ═════════════════════════════════════════════════════════════════
+const ANR = '/areas/ancestral-ruins/';
+const ANR_W = 240;
+const ANR_AHNEN = [[73, 34, 31, -3], [151, 36, 43, -19], [113, 15, 37, -30]];      // [x, y] linke obere Ecke der 15×26-Erscheinung (unterste Lage), Dauer s, Versatz s
+const ANR_STERNE = [[40, 3], [66, 6], [143, 2], [176, 13], [208, 6], [229, 4], [4, 9]];
+const AncestralRuinsOverlay = React.memo(function AncestralRuinsOverlay() {
+  const lichter = useMemo(() => ppZufall(ppAreaN(12), (i) => ({
+    x: [18, 222, 70, 168, 96, 142, 34, 206, 120, 58, 184, 4][i % 12], y: [30, 26, 44, 48, 26, 30, 70, 68, 52, 84, 58, 50][i % 12],
+    a: [6 + (i % 3) * 3, -5 - (i % 4) * 2], b: [12 - (i % 5) * 4, -9 + (i % 3) * 5], c: [-6 + (i % 4) * 2, 4 - (i % 3) * 4],
+    dur: [19, 26, 22, 31, 24, 17][i % 6], delay: -((i * 7) % 23), gold: i % 3 === 2, takt: 0.9 + (i % 4) * 0.25,
+  })), []);
+  const funken = useMemo(() => ppZufall(ppAreaN(14), (i) => ({
+    x: [44, 48, 192, 196, 118, 122, 102, 138, 190, 198, 50, 120, 36, 204][i % 14] + ((i * 3) % 5) - 2, y: [20, 62, 22, 60, 30, 40, 44, 44, 88, 90, 44, 66, 90, 44][i % 14],
+    dx: -3 + ((i * 5) % 7), dy: 10 + (i % 4) * 5, dur: [5, 7, 9, 6][i % 4], delay: -((i * 11) % 17) / 2, k: i % 3,
+  })), []);
+  const stueck = { position: 'absolute', top: 0, bottom: 0, left: `calc(50% - ${ANR_W / 2} * var(--px))`, width: ppArt(ANR_W) };
+  return (
+    <PixelScene artH={100} bg="#12101f" className="ancestral-ruins-overlay">
+      <PixelBand src={ANR + 'rand.png'} />
+      <PixelBand src={ANR + 'rand-runen.png'} className="pp-area-dyn ar-rand-runen" style={{ backgroundSize: 'auto 200%' }} />
+      <PixelPiece src={ANR + 'szene.png'} w={ANR_W} />
+      <div className="pp-pixel-layer ar-ranken" style={{ ...stueck, backgroundImage: `url(${ANR}ranken-a.png)` }} />
+      <div className="pp-pixel-layer ar-ranken" style={{ ...stueck, backgroundImage: `url(${ANR}ranken-b.png)`, animationDuration: '5.6s', animationDelay: '-1.9s' }} />
+      <div className="pp-pixel-layer pp-area-dyn ar-runen" style={{ ...stueck, backgroundImage: `url(${ANR}runen-a.png)` }} />
+      <div className="pp-pixel-layer pp-area-dyn ar-runen" style={{ ...stueck, backgroundImage: `url(${ANR}runen-b.png)`, animationDuration: '7.4s', animationDelay: '-3.1s' }} />
+      {ANR_STERNE.map(([x, y], i) => (
+        <i key={'st' + i} className="pp-area-dyn ar-stern" style={{ left: ppArtX(x, ANR_W), top: ppArt(y), animationDuration: `${3.4 + (i % 4) * 1.3}s`, animationDelay: `${-i * 1.7}s` }} />
+      ))}
+      <div className="pp-pixel-layer pp-area-dyn ar-nebel ar-nebel-a" />
+      {ANR_AHNEN.map(([x, y, dur, delay], i) => (
+        <i key={'ah' + i} className="pp-area-dyn ar-ahne" style={{ left: ppArtX(x, ANR_W), top: ppArt(y), animationDuration: `${dur}s`, animationDelay: `${delay}s` }} />
+      ))}
+      {funken.map((a, i) => (
+        <i key={'fu' + i} className={'pp-area-dyn ar-funke ar-funke' + a.k} style={{ left: ppArtX(a.x, ANR_W), top: ppArt(a.y), '--dx': ppArt(a.dx), '--dy': ppArt(-a.dy), animation: `arFunke ${a.dur}s ${a.delay}s steps(16) infinite` }} />
+      ))}
+      {lichter.map((a, i) => (
+        <i key={'ir' + i} className="pp-area-dyn ar-irrlicht" style={{
+          left: ppArtX(a.x - 4, ANR_W), top: ppArt(a.y - 4), backgroundPositionY: a.gold ? '100%' : '0%',
+          '--ax': ppArt(a.a[0]), '--ay': ppArt(a.a[1]), '--bx': ppArt(a.b[0]), '--by': ppArt(a.b[1]), '--cx': ppArt(a.c[0]), '--cy': ppArt(a.c[1]),
+          animation: `arIrrweg ${a.dur}s ${a.delay}s steps(14) infinite, arIrrbild ${a.takt}s ${a.delay}s steps(1) infinite`,
+        }} />
+      ))}
+      <div className="pp-pixel-layer pp-area-dyn ar-nebel ar-nebel-b" />
+      <PpRandDim />
+      <style>{`
+        /* Ranken: Mitte, links, Mitte, rechts (Bild 0 = Mitte, damit die Ranken bei „Play Animations: aus" ruhig hängen) */
+        .ar-ranken { background-repeat: no-repeat; background-size: 100% 300%; background-position: 0 0; animation: arRanken 4.4s steps(1) infinite; }
+        @keyframes arRanken { 0% { background-position: 0 0; } 25% { background-position: 0 50%; } 50% { background-position: 0 0; } 75% { background-position: 0 100%; } }
+        /* Runenglut: dunkel (nur szene.png), mittel, hell, mittel — harte Bildwechsel */
+        .ar-runen { background-repeat: no-repeat; background-size: 200% 100%; background-position: 0 0; visibility: hidden; animation: arRunen 5.8s steps(1) infinite; }
+        @keyframes arRunen { 0%, 34% { visibility: hidden; background-position: 0 0; } 35%, 47% { visibility: visible; background-position: 0 0; } 48%, 68% { visibility: visible; background-position: 100% 0; } 69%, 81% { visibility: visible; background-position: 0 0; } 82%, 100% { visibility: hidden; } }
+        .ar-rand-runen { visibility: hidden; animation: arRandRunen 6.6s steps(1) -2s infinite; }
+        @keyframes arRandRunen { 0%, 34% { visibility: hidden; background-position: 50% 0%; } 35%, 47% { visibility: visible; background-position: 50% 0%; } 48%, 68% { visibility: visible; background-position: 50% 100%; } 69%, 81% { visibility: visible; background-position: 50% 0%; } 82%, 100% { visibility: hidden; } }
+        .ar-stern { position: absolute; width: var(--px); height: var(--px); background: #e5edfa; visibility: hidden; animation: arStern 4s steps(1) infinite; }
+        @keyframes arStern { 0%, 52% { visibility: hidden; } 53%, 72% { visibility: visible; } 73%, 100% { visibility: hidden; } }
+        /* Nebelbänder (Raster aus nebel.png, ganze Kunstpixel): eines am Fuß der Terrasse, eines ganz vorn, gegenläufig */
+        .ar-nebel { position: absolute; left: 0; right: 0; height: calc(12 * var(--px)); background: url(${ANR}nebel.png) repeat-x; background-size: calc(128 * var(--px)) calc(12 * var(--px)); }
+        .ar-nebel-a { top: calc(41 * var(--px)); animation: arNebelR 150s steps(128) infinite; }
+        .ar-nebel-b { top: calc(88 * var(--px)); animation: arNebelL 110s steps(128) infinite; }
+        @keyframes arNebelR { from { background-position-x: 0; } to { background-position-x: calc(128 * var(--px)); } }
+        @keyframes arNebelL { from { background-position-x: calc(128 * var(--px)); } to { background-position-x: 0; } }
+        /* Ahnenerscheinung: taucht im Raster auf, steigt je Bild einen Kunstpixel, zerfällt wieder */
+        .ar-ahne { position: absolute; width: calc(15 * var(--px)); height: calc(26 * var(--px)); background: url(${ANR}ahne.png) 0 0 / 700% 100% no-repeat; visibility: hidden; animation: arAhne 31s steps(1) infinite; }
+        @keyframes arAhne {
+          0%, 71% { visibility: hidden; translate: 0 0; background-position: 0 0; }
+          72% { visibility: visible; translate: 0 0; background-position: 0 0; }
+          75% { visibility: visible; translate: 0 calc(-1 * var(--px)); background-position: 16.667% 0; }
+          78% { visibility: visible; translate: 0 calc(-2 * var(--px)); background-position: 33.333% 0; }
+          81% { visibility: visible; translate: 0 calc(-3 * var(--px)); background-position: 50% 0; }
+          84% { visibility: visible; translate: 0 calc(-4 * var(--px)); background-position: 50% 0; }
+          87% { visibility: visible; translate: 0 calc(-5 * var(--px)); background-position: 66.667% 0; }
+          90% { visibility: visible; translate: 0 calc(-6 * var(--px)); background-position: 83.333% 0; }
+          93% { visibility: visible; translate: 0 calc(-7 * var(--px)); background-position: 100% 0; }
+          96%, 100% { visibility: hidden; translate: 0 calc(-7 * var(--px)); }
+        }
+        /* Irrlichter: geschlossener Weg über drei Wegpunkte, dazu Flackern über drei Bilder */
+        .ar-irrlicht { position: absolute; width: calc(9 * var(--px)); height: calc(9 * var(--px)); background-image: url(${ANR}irrlicht.png); background-repeat: no-repeat; background-size: 300% 200%; background-position-x: 0; }
+        @keyframes arIrrweg { 0% { translate: 0 0; } 25% { translate: var(--ax) var(--ay); } 50% { translate: var(--bx) var(--by); } 75% { translate: var(--cx) var(--cy); } 100% { translate: 0 0; } }
+        @keyframes arIrrbild { 0% { background-position-x: 0; } 25% { background-position-x: 50%; } 50% { background-position-x: 100%; } 75% { background-position-x: 50%; } }
+        .ar-funke { position: absolute; width: var(--px); height: var(--px); }
+        .ar-funke0 { background: #5bbd7e; }
+        .ar-funke1 { background: #b3f9cf; }
+        .ar-funke2 { background: #c79e05; }
+        @keyframes arFunke { from { translate: 0 0; visibility: visible; } 80% { visibility: visible; } 81%, to { translate: var(--dx) var(--dy); visibility: hidden; } }   /* Funke verschwindet hart (kein Alpha) */
       `}</style>
     </PixelScene>
   );

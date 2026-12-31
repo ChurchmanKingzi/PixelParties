@@ -2795,7 +2795,7 @@ Regeln, die am Spielplan eines ganzen Decks hängen statt an einer Karte (Reihen
 Paritäten über mehrere Karten), stehen als eigener Baustein `_leitplanke-<name>.js` und werden in `LEITPLANKEN` von
 `_cpu-leitplanken.js` eingetragen. Das Gehirn fragt nur den Verteiler (keine Deck- oder Kartennamen in `_cpu.js`):
 
-**★ Offene CPU-Lücken — vor dem Bauen lesen:** Karten, die die CPU noch nicht (richtig) bedient, tragen im Skript `cpuLuecke: '<was fehlt>'` (`grep -l cpuLuecke cards/effects/*.js`; zurzeit die Talismans of Fate und die Tiered Spells). Nennt eine Leitplanke eine solche Karte, muss sie die Lücke behandeln und die Karte in `behandelt: [...]` eintragen (`test/cpu-luecken.test.js`).
+**★ Offene CPU-Lücken — vor dem Bauen lesen:** Karten, die die CPU noch nicht (richtig) bedient, tragen im Skript `cpuLuecke: '<was fehlt>'` (`grep -l cpuLuecke cards/effects/*.js`; zurzeit die Talismans of Fate, die Tiered Spells und „Ancestral"). Nennt eine Leitplanke eine solche Karte, muss sie die Lücke behandeln und die Karte in `behandelt: [...]` eintragen (`test/cpu-luecken.test.js`).
 
 | Funktion | Wirkung |
 | --- | --- |
@@ -30065,3 +30065,13 @@ Entscheidungen des Spielgestalters; sie gehen allen früheren Stellen dieser Dat
 * **Revivification:** `hero._tierDoomed` → beim nächsten Besiegen Löschen (`_loeschErsatzBeimBesiegen`).
 * **Plague:** `processBurnDamage(pi)` / `processPoisonDamage(pi)` — Startphasen-Schaden für eine beliebige Seite.
 * Bild/Ton: `play_tier_fx` → `public/app-fx-152.jsx`.
+
+## Ancestral (PP MBS1, `_ancestral-shared.js`)
+
+* **„the n-th card you play from your hand during your turn":** `ps._ausHandZug` (in `notePlayedFromHand`, jeder Spielweg samt Abilities, Surprises, Reactions, negierten). Gefragt wird vor dem Buchen: `A.istNteKarte(gs, pi, n)`.
+* **„Spells of different levels you activated this turn":** `ps._spellStufen` (in `zaehleAlsArt`, gedruckte Stufe, auch negiert).
+* **„You cannot attach Abilities to this Hero, except …":** Helden-Skript `erlaubteAbilities: [Namen]`; geprüft in `heldNimmtAbility` (echte und Support-Zonen), Client graut über `players[i].abilityNur` aus.
+* **Such-Sperre mit Ausnahme:** `blocksSearchFor(gs, pi, quelle, engine, inst, stapelBesitzer, opts)` — `opts.source` ist die suchende Karte (Galerie-Ausgrauen: der Fenstertitel).
+* **„you must also play „X" as one of your Starting Heroes":** aus dem Kartentext (`pflichtStartheld` in `app-shared.jsx`, `pflichtStartheldProblem` in `server.js`).
+* Bild/Ton: `play_ancestral_fx` → `public/app-fx-154.jsx`; schattierte Pixel-Pinsel für eigene Effekte: `window.ppMalStift` (aus `app-fx-152.jsx`).
+

@@ -11097,6 +11097,12 @@ class GameEngine {
     // und genau das ist das Kriterium.
     const t = this.gs._scTracking?.[playerIdx];
     if (t) t.cardsPlayedFromHand = Math.max(0, (t.cardsPlayedFromHand || 0) + delta);
+    // Je Zug (Ancestral: „the first/second/third card you play from your hand during your turn").
+    const ps = this.gs.players?.[playerIdx];
+    if (ps) {
+      if (ps._ausHandZug?.turn !== this.gs.turn) ps._ausHandZug = { turn: this.gs.turn, n: 0 };
+      ps._ausHandZug.n = Math.max(0, ps._ausHandZug.n + delta);
+    }
   }
 
   /**
@@ -16041,7 +16047,7 @@ class GameEngine {
    *
    * @returns {{deck: boolean, discard: boolean}}
    */
-  searchLockLevel(playerIdx, stapelBesitzer = playerIdx) {
+  searchLockLevel(playerIdx, stapelBesitzer = playerIdx, opts = {}) {
     const ps = this.gs.players[playerIdx];
     if (!ps) return { deck: false, discard: false };
     let deck = stapelBesitzer === playerIdx ? !!ps.searchLocked : ps.searchLocked === true;   // 'deck' (Jenny) = nur das eigene Deck; Cats of the Pharaoh sperrt jedes Hinzufügen
@@ -16053,8 +16059,8 @@ class GameEngine {
       const sperre = loadCardEffect(inst.name)?.blocksSearchFor;
       if (typeof sperre !== 'function') continue;
       try {
-        if (!deck && sperre(this.gs, playerIdx, 'deck', this, inst, stapelBesitzer)) deck = true;
-        if (!discard && sperre(this.gs, playerIdx, 'discard', this, inst, stapelBesitzer)) discard = true;
+        if (!deck && sperre(this.gs, playerIdx, 'deck', this, inst, stapelBesitzer, opts)) deck = true;
+        if (!discard && sperre(this.gs, playerIdx, 'discard', this, inst, stapelBesitzer, opts)) discard = true;
       } catch (err) {
         console.error(`[blocksSearchFor] ${inst.name}:`, err.message);
       }
@@ -16070,7 +16076,7 @@ class GameEngine {
     if (opts._bypassHandLock) return false;
     if (quelle === 'potionDeck' || quelle === 'sideDeck') return ps.searchLocked === true;   // „their deck" ist nur das Main Deck (Entscheidung 182, Spielgestalter 26.12.2026): Siege und Jenny sperren hier nicht, Cats of the Pharaoh („cannot search or add") schon
     if (quelle === 'deleted') return false;   // Spielgestalter 23.12.2026 (Siege): Karten aus dem Gelöscht-Stapel sperrt keine Such-Sperre, nur die Hand-Sperre
-    const stufe = this.searchLockLevel(playerIdx, opts.stapelBesitzer ?? playerIdx);
+    const stufe = this.searchLockLevel(playerIdx, opts.stapelBesitzer ?? playerIdx, opts);
     return quelle === 'discard' ? stufe.discard : stufe.deck;
   }
 
@@ -47538,8 +47544,9 @@ this._deathWatch = (this._deathWatchStack || []).length
     {
       const sp = this._suchQuelleDerAbfrage(promptData);
       // Siege sperrt nur die eigenen Stapel: Einträge aus denen des Gegners (`pileSide`/`labelSide: 'opp'`) bleiben wählbar
-      let gesperrt = !!sp && this._isSearchBlocked(playerIdx, {}, sp);
-      if (gesperrt && Array.isArray(promptData.cards) && !this._isSearchBlocked(playerIdx, { stapelBesitzer: this.opponentOf(playerIdx) }, sp)) {
+      const quelle = promptData?.title;   // „except via the effect of „Ancestral" cards" (Asar)
+      let gesperrt = !!sp && this._isSearchBlocked(playerIdx, { source: quelle }, sp);
+      if (gesperrt && Array.isArray(promptData.cards) && !this._isSearchBlocked(playerIdx, { source: quelle, stapelBesitzer: this.opponentOf(playerIdx) }, sp)) {
         const frei = promptData.cards.filter(c => c?.pileSide === 'opp' || c?.labelSide === 'opp');
         if (frei.length) { promptData = { ...promptData, cards: frei }; gesperrt = false; }
       }
@@ -59449,6 +59456,9 @@ this._deathWatch = (this._deathWatchStack || []).length
     } else {
       ps.spellsPlayedThisTurn = (ps.spellsPlayedThisTurn || 0) + 1;
       require('./_tier-shared').merke(this, pi, name);   // Tiered Spells: „already used … this game" (auch negiert)
+      // Ancestral Scroll: „Spells of different levels you activated this turn" (gedruckte Stufe, auch negiert).
+      if (ps._spellStufen?.turn !== gs.turn) ps._spellStufen = { turn: gs.turn, liste: [] };
+      ps._spellStufen.liste.push(this.originalStufe(this._getCardDB()[name]));
       // Friendship 1: jeder gespielte Support Magic Spell gilt als benutzt — auch negiert (Spielgestalter 24.12.2026) und auch über Sofort-Aktionen (Coffee & Co.), nicht nur über `doPlaySpell`.
       if ((karte || surprise) && hasSpellSchool(this._getCardDB()[name], 'Support Magic')) ps.supportSpellUsedThisTurn = true;
       if (karte || surprise) this.verbrauchNaechsterSpellRabatt(pi, { cardType: 'Spell' });   // Wendy: Wege ohne eigenen Verbrauch vor der Auflösung (Love Shot, Zi, Surprises …)
@@ -71064,6 +71074,18 @@ this._deathWatch = (this._deathWatchStack || []).length
   }
 
   /**
+   * „You cannot attach Abilities to this Hero, except …" (Asar, Balta): Helden-Skript `erlaubteAbilities`. EINE Stelle für
+   * jeden Anlegeweg (Hand, Effekt, Training, Peter Röll …). Performance wird zur Kopie der Ability darunter und geht,
+   * wenn dort eine erlaubte liegt. Ruht wie jede Helden-Passive bei Frost, Betäubung und Negation.
+   */
+  heldNimmtAbility(playerIdx, heroIdx, cardName, zonen) {
+    const hero = this.gs.players[playerIdx]?.heroes?.[heroIdx];
+    const erlaubt = hero?.name && loadCardEffect(hero.name)?.erlaubteAbilities;
+    if (!erlaubt || erlaubt.includes(cardName) || this._isHeroEffectSilenced(playerIdx, heroIdx)) return true;
+    return !!loadCardEffect(cardName)?.customPlacement && (zonen || []).some(slot => (slot || []).length > 0 && slot.length < 3 && erlaubt.includes(slot[0]));
+  }
+
+  /**
    * Die SUPPORT Zone, in die eine neue Kopie kaeme (Xal, Xalibur): ein gleichnamiger Stapel (< 3), sonst `wunsch` wenn frei, sonst die
    * erste freie. Verwahrung (Madame Guillotine) und `customPlacement` (Performance: nur auf einen belegten Ability-Stapel) wie bei
    * echten Zonen. Prueft NICHT, ob der Held das darf (`heroAcceptsAbilitiesInSupport`) — das tut `abilityZielOrt`.
@@ -71072,6 +71094,7 @@ this._deathWatch = (this._deathWatchStack || []).length
   abilitySupportZielZone(playerIdx, heroIdx, cardName, wunsch = -1) {
     const ps = this.gs.players[playerIdx];
     if (!ps) return -1;
+    if (!this.heldNimmtAbility(playerIdx, heroIdx, cardName, ps.supportZones?.[heroIdx])) return -1;
     if (this.abilityAufstufenGesperrt(playerIdx, heroIdx, cardName)) return -1;   // Sparrow
     const zonen = ps.supportZones?.[heroIdx] || [];
     const anzahl = Math.max(3, zonen.length);
@@ -71282,6 +71305,7 @@ this._deathWatch = (this._deathWatchStack || []).length
   abilityZielZone(playerIdx, heroIdx, cardName, opts = {}) {
     const ps = this.gs.players[playerIdx];
     if (!ps) return -1;
+    if (!this.heldNimmtAbility(playerIdx, heroIdx, cardName, ps.abilityZones?.[heroIdx])) return -1;
     if (!opts.ohneAufstufSperre && this.abilityAufstufenGesperrt(playerIdx, heroIdx, cardName)) return -1;   // Sparrow
     const V = require('./_ability-verwahrung-shared');
     const abZones = ps.abilityZones?.[heroIdx] || [[], [], []];
