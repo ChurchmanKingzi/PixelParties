@@ -1,0 +1,21 @@
+{
+  "sheet": "melissa-flug.png",
+  "frameWidth": 38,
+  "frameHeight": 42,
+  "frames": 36,
+  "frameMs": 80,
+  "loop": true,
+  "layout": "horizontal",
+  "reihen": [
+    "r0",
+    "r1",
+    "r2",
+    "r3",
+    "r4",
+    "r5",
+    "r6",
+    "r7"
+  ],
+  "hero": "Cute Meanie Melissa",
+  "richtungen": 8
+}

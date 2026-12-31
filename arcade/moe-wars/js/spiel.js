@@ -17,6 +17,17 @@ export const klemm = (x, a, b) => Math.max(a, Math.min(b, x));
 export const richtung = (dx, dy) => (Math.round(Math.atan2(dy, dx) / (Math.PI / 4)) + 8) % 8;
 export const EINHEIT = Array.from({ length: 8 }, (_, d) => [Math.round(Math.cos(d * Math.PI / 4) * 1e6) / 1e6, Math.round(Math.sin(d * Math.PI / 4) * 1e6) / 1e6]);
 
+/** Eine Figur wendet ihren `blick` Achtel für Achtel zum `ziel`, auf dem kürzeren Weg (tempo = Sekunden je Achtel). */
+export function wende(f, tempo = .035) {
+  f.dreh -= DT; const d = (f.ziel - f.blick + 8) % 8;
+  if (d && f.dreh <= 0) { f.blick = (f.blick + (d <= 4 ? 1 : 7)) % 8; f.dreh = tempo; }
+}
+/** Neue Blickrichtung zu (dx, dy); knapp an der Grenze zweier Achtel bleibt es beim alten Ziel, damit nichts flattert. */
+export function schaue(f, dx, dy) {
+  const [ex, ey] = EINHEIT[f.ziel], l = Math.hypot(dx, dy) || 1;
+  if ((ex * dx + ey * dy) / l < .866) f.ziel = richtung(dx, dy);
+}
+
 /** Kleiner Zufallsgenerator mit Startwert (gleiche Partie bei gleichem Startwert). */
 export function wuerfel(saat) { let a = saat >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
 
@@ -42,7 +53,7 @@ export class Spiel {
   zuSpieler(o) { return Math.atan2(this.spieler.y - o.y, this.spieler.x - o.x); }
   flamme(x, y, leben = 2.4) { this.flammen.push({ x, y, alter: 0, leben, r: 6 }); }
   bluehen(x, y, farbe) { this.effekte.push({ art: 'herz', x, y, farbe, alter: 0, dauer: .31 }); }
-  holeHelferin() { this.helferin = { x: -50, y: H - 40, pause: 1.5, vogel: 5, seite: 1 }; }
+  holeHelferin() { this.helferin = { x: -50, y: H - 40, pause: 1.5, vogel: 5, seite: 1, blick: 6, ziel: 6, dreh: 0 }; }
   _insel(y) {
     const v = Math.floor(this.zufall() * 6), links = this.zufall() < .5;
     this.inseln.push({ v, x: links ? this.zwischen(-10, B * .36) : this.zwischen(B * .64, B + 10), y, tempo: this.zwischen(20, 27) });
@@ -54,7 +65,7 @@ export class Spiel {
   schritt(ein, ruhe = false) {
     this.zeit += DT; this.scroll += DT;
     this.ruhe = ruhe; this._kulisse(); this._effekte();
-    if (ruhe) { const p = this.spieler; if (!this.titel) p.ziel = 6; this._drehen(p); if (p.y > 232 && !this.titel) p.y += (232 - p.y) * DT * 3;      // über dem Dialogfenster bleiben
+    if (ruhe) { const p = this.spieler; if (!this.titel) p.ziel = 6; wende(p); for (const b of this.bosse) { b.ziel = 2; wende(b, .06); } if (p.y > 232 && !this.titel) p.y += (232 - p.y) * DT * 3;      // über dem Dialogfenster bleiben
       if (this.helferin) this._helferin(true);
       for (const g of this.gegner) if (!g.weg && g.flieht) TYPEN[g.typ].tick(this, g);
       this._geschosse(); this._bomben(); this._aufraeumen(); return; }
@@ -83,19 +94,13 @@ export class Spiel {
     this.hitze = Math.max(0, this.hitze - DT);
   }
 
-  /** Molindas Blick wandert Achtel für Achtel zum Ziel (Schussrichtung, sonst Flugrichtung), auf dem kürzeren Weg. */
-  _drehen(p) {
-    p.dreh -= DT; const d = (p.ziel - p.blick + 8) % 8;
-    if (d && p.dreh <= 0) { p.blick = (p.blick + (d <= 4 ? 1 : 7)) % 8; p.dreh = .035; }
-  }
-
   _spieler(ein) {
     const p = this.spieler, w = this.werte;
     if (p.tot) return;
     const l = Math.hypot(ein.x, ein.y) || 1, f = Math.max(1, l);
     p.vx = ein.x / f * w.tempo; p.vy = ein.y / f * w.tempo;
     p.x = klemm(p.x + p.vx * DT, 14, B - 14); p.y = klemm(p.y + p.vy * DT, 30, H - 20);
-    p.ziel = ein.schuss ?? (ein.x || ein.y ? richtung(ein.x, ein.y) : p.ziel); this._drehen(p); p.schutz = Math.max(0, p.schutz - DT); p.schussPause -= DT;
+    p.ziel = ein.schuss ?? (ein.x || ein.y ? richtung(ein.x, ein.y) : p.ziel); wende(p); p.schutz = Math.max(0, p.schutz - DT); p.schussPause -= DT;
     if (ein.schuss != null && p.schussPause <= 0) {
       p.schussPause = 1 / w.frequenz;
       const [dx, dy] = EINHEIT[ein.schuss], n = w.herzenProSchuss;
@@ -113,9 +118,11 @@ export class Spiel {
     const s = p.x > B - 110 ? -1 : p.x < 110 ? 1 : m.seite; m.seite = s;
     const zx = p.x + s * 62, zy = klemm(p.y + 16, 40, H - 26);
     m.x += (zx - m.x) * Math.min(1, DT * 2.6); m.y += (zy - m.y) * Math.min(1, DT * 2.6);
+    const ziel = ruhe ? null : this.naechstes(m.x, m.y);
+    if (ziel) schaue(m, ziel.x - m.x, ziel.y - m.y); else m.ziel = ruhe ? 6 : p.ziel;
+    wende(m, .05);
     if (ruhe) return;
     m.pause -= DT; m.vogel -= DT;
-    const ziel = this.naechstes(m.x, m.y);
     if (!ziel) return;
     if (m.pause <= 0) {
       m.pause = .6;
