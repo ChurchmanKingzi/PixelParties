@@ -347,9 +347,27 @@ function getDailyHeroPool() {
 // — Spiegel der Client-Regel `isNonStartingHero` in app-shared.jsx
 // (aus dem Kartentext ausgelegt, damit neue Karten automatisch mitgehen).
 const NON_STARTING_HERO_RE = /cannot be one of your starting heroes/i;
+/** Je Held die erlaubten Ability-Namen (`erlaubteAbilities`, Asar/Balta) oder `null` — fürs Ausgrauen beim Ziehen. */
+function abilityNurJeHeld(room, ps, pi) {
+  return (ps.heroes || []).map((h, hi) => {
+    const nur = h?.name && loadCardEffect(h.name)?.erlaubteAbilities;
+    return nur && !room.engine?._isHeroEffectSilenced?.(pi, hi) ? nur : null;
+  });
+}
+
 function isNonStartingHero(cardName) {
   const cd = getCardDB()?.[cardName];
   return !!cd && cd.cardType === 'Hero' && NON_STARTING_HERO_RE.test(String(cd.effect || ''));
+}
+
+/** „If this is one of your Starting Heroes, you must also play „X" as one of your Starting Heroes." (Balta, the Ancestral Student) — Spiegel von `pflichtStartheld` in app-shared.jsx. */
+const PFLICHT_HELD_RE = /you must also play "([^"]+)" as one of your starting heroes/i;
+function pflichtStartheldProblem(cardDB, heroNames) {
+  for (const n of heroNames) {
+    const m = PFLICHT_HELD_RE.exec(String(cardDB?.[n]?.effect || ''));
+    if (m && !heroNames.includes(m[1])) return `"${n}" needs "${m[1]}" as one of your Starting Heroes.`;
+  }
+  return null;
 }
 
 function rollDailyHeroes() {
@@ -6553,6 +6571,7 @@ function sendGameState(room, playerIdx, extra) {
   let state = {
     myIndex: playerIdx, roomId: room.id,
     players: gs.players.map((ps, pi) => ({
+      abilityNur: abilityNurJeHeld(room, ps, pi),   // „You cannot attach Abilities to this Hero, except …"
       username: ps.username, color: ps.color, avatar: bildRef(ps.avatar), cardback: bildRef(ps.cardback) || null, board: bildRef(ps.board) || null,   // v1374
       avatarRank: ps.avatarRank || 0, cardbackRank: ps.cardbackRank || 0, skinRanks: ps.skinRanks || {}, title: ps.title || null,   // Rahmen-Ränge (Duplikate), Titel
       victoryMsg: ps.victoryMsg || '', defeatMsg: ps.defeatMsg || '',
@@ -6895,6 +6914,11 @@ function sendGameState(room, playerIdx, extra) {
       searchLockedIncludesDiscard: (() => {
         const l = room.engine?.searchLockLevel?.(pi);
         return l ? l.discard : (ps.searchLockedIncludesDiscard || false);
+      })(),
+      // Asar: die Sperre gilt dauerhaft und lässt „Ancestral"-Karten durch — der Hinweis am Brett sagt das so.
+      searchLockNurAncestral: (() => {
+        const l = room.engine?.searchLockLevel?.(pi), frei = room.engine?.searchLockLevel?.(pi, pi, { source: 'Ancestral' });
+        return !!(l?.deck && !l.discard && !frei?.deck);
       })(),
       // v828: Hand-SPIELsperre (Knight of Kings [W]) — 'all' oder 'of-kings'
       // (Board liegt → „of Kings"-Karten bleiben spielbar).
@@ -7979,6 +8003,7 @@ function sendSpectatorGameState(room) {
     myIndex: 0, // Player 0 at bottom, Player 1 at top (host = bottom)
     roomId: room.id,
     players: gs.players.map((ps, spi) => ({
+      abilityNur: abilityNurJeHeld(room, ps, spi),   // „You cannot attach Abilities to this Hero, except …"
       username: ps.username, color: ps.color, avatar: bildRef(ps.avatar), cardback: bildRef(ps.cardback) || null, board: bildRef(ps.board) || null,   // v1374
       avatarRank: ps.avatarRank || 0, cardbackRank: ps.cardbackRank || 0, skinRanks: ps.skinRanks || {}, title: ps.title || null,   // Rahmen-Ränge (Duplikate), Titel
       victoryMsg: ps.victoryMsg || '', defeatMsg: ps.defeatMsg || '',
@@ -8091,6 +8116,11 @@ function sendSpectatorGameState(room) {
       searchLockedIncludesDiscard: (() => {
         const l = room.engine?.searchLockLevel?.(spi);
         return l ? l.discard : (ps.searchLockedIncludesDiscard || false);
+      })(),
+      // Asar: die Sperre gilt dauerhaft und lässt „Ancestral"-Karten durch — der Hinweis am Brett sagt das so.
+      searchLockNurAncestral: (() => {
+        const l = room.engine?.searchLockLevel?.(spi), frei = room.engine?.searchLockLevel?.(spi, spi, { source: 'Ancestral' });
+        return !!(l?.deck && !l.discard && !frei?.deck);
       })(),
       // v828: Hand-SPIELsperre (Knight of Kings [W]) — 'all' oder 'of-kings'
       // (Board liegt → „of Kings"-Karten bleiben spielbar).
@@ -16148,6 +16178,8 @@ function validateDraftedDeck(deck, pool, cardDB) {
     if (cardDB[h.hero]?.cardType !== 'Hero') return { ok: false, reason: `"${h.hero}" is not a Hero` };
     if (isNonStartingHero(h.hero)) return { ok: false, reason: `"${h.hero}" cannot be one of your Starting Heroes (play it in the Main Deck)` };
   }
+  const pflicht = pflichtStartheldProblem(cardDB, filledList.map(h => h.hero));
+  if (pflicht) return { ok: false, reason: pflicht };
   const startersInPool = cubeStarterCapacity(pool, cardDB);
   // 3 Starthelden, mit Zhigao 2 — und nie mehr, als der Pool hergibt.
   const requiredHeroes = Math.min(benoetigteHeldenzahl(filledList), startersInPool);
@@ -19498,6 +19530,8 @@ io.on('connection', (socket) => {
       // Potions im Main Deck müssen auch danach gedeckt sein (Nicolas oder Gewürze)
       const heldPotions = potionenProblem(cardDB, deck, { ...deck, heroes: simHeroes });
       if (heldPotions) return sideDeckAblehnen(socket, heldPotions);
+      const heldPflicht = pflichtStartheldProblem(cardDB, simHeroes.map(h => h?.hero).filter(Boolean));
+      if (heldPflicht) return sideDeckAblehnen(socket, heldPflicht);
 
       // Find starting abilities for the new hero from card data
       const newHeroData = cardDB[sideCardName];

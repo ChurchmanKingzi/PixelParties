@@ -6778,6 +6778,11 @@ function isDeckLegal(deck, opts) {
     if ((deck.potionDeck || []).some(n => !PDC.accepts([], window.CARDS_BY_NAME[n], erlaubnisse))) reasons.push('Potion Deck may only contain Potions');
     reasons.push(...PDC.permissionProblems([], erlaubnisse, deck.potionDeck || [], n => window.CARDS_BY_NAME[n], copyFamilyKey));
   }
+  // Pflicht-Startheld (Balta braucht Asar).
+  for (const h of filledHeroes) {
+    const pflicht = pflichtStartheld(h.hero);
+    if (pflicht && !filledHeroes.some(x => x.hero === pflicht)) reasons.push('"' + h.hero + '" needs "' + pflicht + '" as one of your Starting Heroes');
+  }
   // Helden mit Team-Bedingung fuers Main Deck (Gabby, the Pirate Zombie).
   for (const n of new Set(deck.mainDeck || [])) {
     if (!mainDeckHeroRequirementMet(deck, n)) {
@@ -7006,6 +7011,15 @@ const NON_STARTING_HERO_RE = /cannot be one of your starting heroes/i;
 function isNonStartingHero(cardName) {
   const card = window.CARDS_BY_NAME?.[cardName];
   return !!card && card.cardType === 'Hero' && NON_STARTING_HERO_RE.test(String(card.effectEn || card.effect || ''));
+}
+
+// „If this is one of your Starting Heroes, you must also play "X" as one of your Starting Heroes."
+// (Balta, the Ancestral Student). Aus dem Kartentext; Server-Spiegel `pflichtStartheldProblem`.
+const PFLICHT_HELD_RE = /you must also play "([^"]+)" as one of your starting heroes/i;
+function pflichtStartheld(cardName) {
+  const card = window.CARDS_BY_NAME?.[cardName];
+  const m = card && PFLICHT_HELD_RE.exec(String(card.effectEn || card.effect || ''));
+  return m ? m[1] : null;
 }
 
 // „You may play this card in your main deck if "X" is one of your

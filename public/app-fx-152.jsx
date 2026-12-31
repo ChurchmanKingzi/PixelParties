@@ -370,6 +370,9 @@
     },
   };
 
+  // Gemeinsamer Mal-Kasten (auch app-fx-154, Ancestral).
+  root.ppMalStift = { ton, schwelle, pinsel, bild, stempel, kugel, kugelBild, schein, wolke, strang, relief, flamme };
+
   const DAUER = { spark: 1000, flare: 1500, inferno: 2300, mend: 1300, touch: 1400, reviv: 1900, virus: 1300, sickness: 1600, plague: 1900 };
 
   root.ppTierFx = function (d, el) {
