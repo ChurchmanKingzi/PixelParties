@@ -99,7 +99,7 @@ const AREA_OVERLAYS = {
   // 'partial' laege die deckende Szene dagegen OBEN auf allem.
   'Spatial Crevice':              { tier: 'opaque',      C: () => <SpatialCreviceOverlay /> },   // v1440: Kartenstil
   'Tearing Mountain':             { tier: 'opaque',      C: () => <TearingMountainOverlay /> },   // 23.10.: Lavaberg mit Wasserfall und Lavafluss
-  'The Golden Gate':              { tier: 'opaque',      C: () => <GoldenGateOverlay /> },   // W76: goldenes Tor im Abendlicht
+  'The Golden Gate':   { tier: 'opaque',      C: () => <GoldenGateOverlay /> },   // 31.12.: das Kartenbild in doppelter Auflösung: offenes goldenes Tor, davor Sas'Za von hinten (PixelLab)
   'Tree of Golden Apples':        { tier: 'opaque',      C: () => <TreeOfGoldenApplesOverlay /> },   // W79: goldener Baum voller glitzernder Äpfel, im Wind schwankend
   'Gigalopolis, the Mega-City':   { tier: 'opaque',      C: () => <GigalopolisOverlay /> },   // 31.12.: das Kartenbild in doppelter Auflösung: antike Riesenstadt mit Hafen, winzige Menschen (PixelLab)
   'Barrel Home':                  { tier: 'opaque',      C: () => <BarrelHomeOverlay /> },   // 31.12.: das Kartenbild in doppelter Auflösung: Krates liegt kopfüber in seinem Fass vor Mauer und Säulen (PixelLab)
@@ -6105,54 +6105,57 @@ const TearingMountainOverlay = React.memo(function TearingMountainOverlay() {
 });
 
 // ═══════════════════════════════════════════════════════════════════
-//  THE GOLDEN GATE — goldenes Tor im Abendlicht (W76)
+//  THE GOLDEN GATE — das offene goldene Tor (W76; neu 31.12.2026)
 //
-//  Kartenmotiv: ein riesiges Tor aus goldenen Ziegeln, im Torbogen
-//  strahlt schraeges Gold-Licht, davor ein Erdweg. Kunsthoehe 100.
-//  Ebenen (public/areas/golden-gate/): sky (Kachel, Bayer-Verlauf),
-//  clouds (Kachel, driftet), floor (Kachel, Pflaster), glow (2 Bilder,
-//  Lichtstreifen im Bogen laufen), gate (Versatzstueck 160 breit),
-//  twinkle (Funkelsprite, 3 Bilder), dazu aufsteigende Goldfunken.
+//  Motiv: genau das Kartenbild in doppelter Auflösung, zu den Seiten fortgesetzt — Rundbogen mit Goldrand, Wände mit schrägen Lichtstreifen, mächtige Säulen, goldene Ziegelmauer, der
+//  Erdweg durch das Tor; davor von HINTEN, vom Bildrand angeschnitten, Sas'Za, the Snaka Adventurer. Gebacken von scripts/grafik/golden_gate.py (Ebenenliste dort; Palettenfarben, nie von
+//  Hand ändern; Sas'Zas Vorlage von PixelLab). Kunsthöhe 100, Szene 320 breit; `rand` setzt sie fort.
+//  Bewegung nur in ganzen Kunstpixeln und harten Bildwechseln: Funkeln an den Stellen der Karte, alle 9 s läuft ein Lichtstreif schräg über Tor und Säulen, Goldstaub steigt vom Weg auf,
+//  Sas'Za atmet und ihre Haarspitzen schwingen, Halme neigen sich.
 // ═══════════════════════════════════════════════════════════════════
 const GGT = '/areas/golden-gate/';
-const GGT_W = 160;
-const GGT_FUNKEN = [[-70, 20], [-52, 52], [-30, 14], [-12, 36], [14, 24], [34, 58], [56, 18], [72, 44], [-86, 66], [88, 70], [0, 8], [-40, 70]];
-const GGT_FARBEN = ['#fad54a', '#f7f7ad', '#f29a3e'];
+const GGT_W = 320;
+// Funkeln: die Kreuze des Kartenbilds (Kartenpixel × 2 + 84), dahinter je Seite ein paar auf der Mauer
+const GGT_FUNKELN = [[157, 7], [91, 9], [125, 31], [107, 39], [173, 41], [195, 47], [225, 17], [207, 69], [133, 77], [187, 83], [227, 41], [189, 3], [89, 79], [217, 95], [58, 24], [262, 58], [70, 66], [250, 12], [26, 40], [296, 30]];
+const GGT_FARBEN = ['#fad54a', '#fff196', '#f8ca21'];
 const GoldenGateOverlay = React.memo(function GoldenGateOverlay() {
-  const funkel = useMemo(() => GGT_FUNKEN.slice(0, ppAreaN(GGT_FUNKEN.length)).map(([x, y], i) => ({ x, y, dur: [3.6, 4.8, 6][i % 3], delay: -((i * 5) % 11) / 2 })), []);
-  const staub = useMemo(() => ppZufall(ppAreaN(14), (i) => ({
-    x: Math.round(-30 + ((i * 53) % 61)), y: 76 + (i % 3) * 3, steig: 22 + (i * 7) % 26, dx: ((i * 5) % 7) - 3,
-    dur: [5, 7, 9][i % 3], delay: -((i * 3) % 14) / 2, farbe: GGT_FARBEN[i % 3],
+  const funkeln = useMemo(() => ppDuennVon(GGT_FUNKELN, ([x, y], i) => ({ x, y, dur: [3.2, 4.4, 5.6][i % 3], delay: -((i * 5) % 11) / 2 })), []);
+  const staub = useMemo(() => ppZufall(ppAreaN(18), (i) => ({
+    x: 138 + ((i * 29) % 45), y: 60 + ((i * 17) % 34), steig: 22 + (i * 7) % 20, dx: ((i * 5) % 7) - 3, dur: [5, 7, 9][i % 3], delay: -((i * 3) % 14) / 2, farbe: GGT_FARBEN[i % 3],
   })), []);
+  const kasten = (x, y, w, h) => ({ left: ppArtX(x, GGT_W), top: ppArt(y), width: ppArt(w), height: ppArt(h) });
   return (
-    <PixelScene artH={100} bg="#f29a3e" className="golden-gate-overlay">
-      <PixelBand src={GGT + 'sky.png'} />
-      <PixelBand src={GGT + 'clouds.png'} className="pp-area-dyn ggt-wolken" />
-      <PixelBand src={GGT + 'floor.png'} />
-      {/* erstes Bild bleibt stehen (Play Animations: aus), das laufende Licht liegt darauf */}
-      <PixelPiece src={GGT + 'glow.png'} w={GGT_W} style={{ backgroundSize: '100% 200%', backgroundPosition: '50% 0%' }} />
-      <PixelPiece src={GGT + 'glow.png'} w={GGT_W} className="pp-area-dyn" style={{ backgroundSize: '100% 200%', animation: 'ppBand2 1.2s steps(1) infinite' }} />
-      <PixelPiece src={GGT + 'gate.png'} w={GGT_W} />
-      {funkel.map((f, i) => (
-        <i key={'f' + i} className="pp-area-dyn ggt-funkel" style={{ left: ppArtX(f.x - 2, 0), top: ppArt(f.y - 2), animation: `ppSprite3 .5s steps(1) infinite, ggtFunkel ${f.dur}s steps(1) ${f.delay}s infinite` }} />
-      ))}
+    <PixelScene artH={100} bg="#e37435" className="golden-gate-overlay">
+      <PixelPiece src={GGT + 'rand.png'} w={98} x={-(GGT_W + 98) / 2} style={{ backgroundSize: '200% 100%', backgroundPosition: '0 0' }} />
+      <PixelPiece src={GGT + 'rand.png'} w={98} x={(GGT_W + 98) / 2} style={{ backgroundSize: '200% 100%', backgroundPosition: '100% 0' }} />
+      <PixelPiece src={GGT + 'szene.png'} w={GGT_W} />
+      <i className="pp-area-dyn ggt-gras" style={kasten(0, 86, GGT_W, 14)} />
+      <i className="pp-area-dyn ggt-glanz" style={kasten(96, 0, 128, 88)} />
+      <i className="pp-area-dyn ggt-sasza" style={kasten(138, 60, 44, 40)} />
       {staub.map((f, i) => (
         <i key={'s' + i} className="pp-area-dyn ggt-staub" style={{
-          left: ppArtX(f.x, 0), top: ppArt(f.y), background: f.farbe, '--dx': ppArt(f.dx), '--steig': ppArt(-f.steig),
+          left: ppArtX(f.x, GGT_W), top: ppArt(f.y), background: f.farbe, '--dx': ppArt(f.dx), '--steig': ppArt(-f.steig),
           animation: `ggtSteig ${f.dur}s steps(${f.steig}) ${f.delay}s infinite`,
         }} />
       ))}
-      <PpRandDim />
+      {funkeln.map((f, i) => (
+        <i key={'f' + i} className="pp-area-dyn ggt-funkel" style={{ ...kasten(f.x - 4, f.y - 4, 9, 9), animationDuration: `${f.dur}s`, animationDelay: `${f.delay}s` }} />
+      ))}
       <style>{`
-        /* Wolken: eine Kachel (64 Kunstpixel) pro Umlauf, ganze Pixel */
-        .ggt-wolken { animation: ggtWolken 128s steps(64) infinite; }
-        @keyframes ggtWolken { from { background-position: 0 0; } to { background-position: calc(64 * var(--px)) 0; } }
-        /* Funkeln: 5×5-Sprite (Punkt, kleines, grosses Kreuz) blitzt kurz auf, sonst unsichtbar */
-        .ggt-funkel { position: absolute; width: calc(5 * var(--px)); height: calc(5 * var(--px)); background: url(${GGT}twinkle.png) 0 0 / 300% 100% no-repeat; opacity: 0; }
-        @keyframes ggtFunkel { 0%, 70% { opacity: 0; } 71%, 80% { opacity: 1; } 81%, 100% { opacity: 0; } }
-        /* Goldstaub: ein Kunstpixel steigt in ganzen Pixeln, blinkt am Ende weg */
-        .ggt-staub { position: absolute; width: var(--px); height: var(--px); opacity: 0; }
-        @keyframes ggtSteig { 0% { opacity: 0; transform: translate(0, 0); } 4%, 88% { opacity: 1; } 96%, 100% { opacity: 0; transform: translate(var(--dx), var(--steig)); } }
+        /* Lichtstreif: 16 Bilder (das letzte leer) in gut einer Sekunde, dann Ruhe */
+        .ggt-glanz { position: absolute; background: url(${GGT}glanz.png) 0 100% / 100% 1600% no-repeat; animation: ggtGlanz 9s steps(15) infinite; }
+        @keyframes ggtGlanz { 0% { background-position: 0 0; } 14%, 100% { background-position: 0 100%; } }
+        .ggt-sasza { position: absolute; background: url(${GGT}sasza.png) 0 0 / 400% 100% no-repeat; animation: ggtSasza 2.6s steps(1) infinite; }
+        @keyframes ggtSasza { 0% { background-position: 0% 0; } 44% { background-position: 66.6667% 0; } 60% { background-position: 100% 0; } 84% { background-position: 66.6667% 0; } 94% { background-position: 33.3333% 0; } }
+        /* erstes Bild der Halme steht schon in der Szene */
+        .ggt-gras { position: absolute; background: url(${GGT}gras.png) 0 0 / 100% 300% no-repeat; animation: ggtGras 3.2s steps(1) infinite; }
+        @keyframes ggtGras { 0% { background-position: 0 0; } 40% { background-position: 0 50%; } 60% { background-position: 0 100%; } 80% { background-position: 0 50%; } }
+        /* Funkeln: Punkt, X, großes Kreuz, Ausklang; sonst unsichtbar */
+        .ggt-funkel { position: absolute; background: url(${GGT}funkel.png) 0 0 / 400% 100% no-repeat; animation: ggtFunkel 4s steps(1) infinite; visibility: hidden; }
+        @keyframes ggtFunkel { 0%, 63% { visibility: hidden; background-position: 0 0; } 64% { visibility: visible; background-position: 0 0; } 68% { visibility: visible; background-position: 33.3333% 0; } 73% { visibility: visible; background-position: 66.6667% 0; } 84% { visibility: visible; background-position: 100% 0; } 89% { visibility: visible; background-position: 0 0; } 93%, 100% { visibility: hidden; } }
+        /* Goldstaub: ein Kunstpixel steigt in ganzen Pixeln, am Ende weg */
+        .ggt-staub { position: absolute; width: var(--px); height: var(--px); }
+        @keyframes ggtSteig { 0% { translate: 0 0; visibility: visible; } 90% { visibility: visible; } 91%, 100% { visibility: hidden; } 100% { translate: var(--dx) var(--steig); } }
       `}</style>
     </PixelScene>
   );
