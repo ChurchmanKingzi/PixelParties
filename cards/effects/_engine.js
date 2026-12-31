@@ -50364,7 +50364,8 @@ this._deathWatch = (this._deathWatchStack || []).length
    *   isPreDamageReaction: true,
    *   preDamageCondition(gs, pi, engine, target, heroIdx, source, amount, type, { cannotBeNegated, cannotBeReduced }) → bool,
    *   preDamageResolve(engine, pi, target, heroIdx, source, amount, type) →
-   *     { negated?: bool, amountOverride?: number }
+   *     { negated?: bool, amountOverride?: number, trefferGilt?: bool }
+   * (`trefferGilt`: der Treffer kommt an, auch wenn die Karte den Ausführenden besiegt hat — Point-Blank Annihilation, sonst Fizzeln nach Entscheidung 192.)
    * a chance to react. The first one accepted resolves; the resolver may:
    *   • return `{ negated: true }` → the surrounding actionDealDamage
    *     call cancels (zero damage, no afterDamage hook, no hp drop, no
@@ -50441,6 +50442,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       if (!r) return null;
       if (r.negated) erg.negated = true;
       if (r.negated && loadCardEffect(r.karte)?.negiertKarteAmZiel) erg.ganz = true;   // „negate … all effects … on that Hero/target": hält auch unnegierbaren Schaden auf (Nr. 92)
+      if (r.trefferGilt) erg.trefferGilt = true;
       if (r.healInstead) erg.healInstead = r.healInstead;
       if (typeof r.amountOverride === 'number') erg.amountOverride = r.amountOverride;
       if (typeof r.multiplier === 'number') erg.multiplier = (erg.multiplier ?? 1) * r.multiplier;
@@ -50713,12 +50715,13 @@ this._deathWatch = (this._deathWatchStack || []).length
       let healInstead = false;
       let amountOverride;
       let multiplier;
-      let nachTreffer;
+      let nachTreffer, trefferGilt = false;
       this._inPreDamageReaction = true;
       try {
         if (script.preDamageResolve) {
           const result = await script.preDamageResolve(this, targetOwner, target, targetHeroIdx, source, amount, type, opts.isSacrifice ? { isSacrifice: true, cause: 'sacrifice' } : undefined);
           negated = !!result?.negated;
+          trefferGilt = !!result?.trefferGilt;   // der Treffer kommt an, auch wenn die Karte den Ausführenden besiegt hat (`_fensterMitWirker`)
           healInstead = result?.healInstead || false;   // true | { source } — Inverted Levitation: „That damage is applied as healing instead" (siehe actionDealDamage)
           if (result && typeof result.amountOverride === 'number') {
             amountOverride = Math.max(0, result.amountOverride);
@@ -50739,7 +50742,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       // (Card was already routed to its destination pile alongside
       // the hand splice above.)
       this.sync();
-      return { karte: cardName, negated, healInstead, amountOverride, multiplier, nachTreffer };
+      return { karte: cardName, negated, healInstead, amountOverride, multiplier, nachTreffer, trefferGilt };
     }
     return NULL_RESULT;
     } finally {
@@ -60727,7 +60730,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     (this._wirkerFenster ||= []).push(w);
     let erg;
     try { erg = await fn(); } finally { const i = this._wirkerFenster.lastIndexOf(w); if (i >= 0) this._wirkerFenster.splice(i, 1); }
-    const grund = (erg?.effectNegated || erg?._redirectNegated) ? null : this._wirkerAusfall(w);
+    const grund = (erg?.effectNegated || erg?._redirectNegated || erg?.trefferGilt) ? null : this._wirkerAusfall(w);
     if (grund) {
       const lauf = this._rxLauf?.length && this._rxRahmenFuer(quelle) ? null : this._laufVon(name);
       this.log('chain_link_fizzled', { card: name, hero: (w.hero || w.inst).name, reason: grund });
