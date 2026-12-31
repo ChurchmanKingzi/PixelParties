@@ -204,6 +204,10 @@ def grund(form):
     return lies('insel_' + form)
 
 
+# Hier steht der Superfan (Fußpunkt in der Grundform). Requisiten, die dort stünden, entfallen; FAN_PLATZ in js/spiel.js sind dieselben Plätze.
+STAND = {'platz': (182, 82), 'wiese': (112, 112), 'klein': (36, 94), 'klein_sp': (92, 94), 'rund': (102, 130), 'haus': (84, 204)}
+
+
 def reihe(a, m, tone, sanft=0.0):
     """Fläche m auf eine Farbreihe setzen; Helligkeit (Körnung, Schattierung) bleibt. sanft: Ausschläge zur Mitte ziehen (feine statt grober Körnung)."""
     l = hell(a)
@@ -239,13 +243,19 @@ def requisit(name):
 
 
 def inseln(name, T):
-    bilder = []
+    bilder, mitte, stand = [], [], []
     for form, dinge in T['inseln']:
         a = grund(form)
+        gh, gw = a.shape[:2]
+        sx, sy = STAND.get(form, (gw // 2, gh // 2))
+        stand.append([sx - gw // 2, sy - gh // 2 - 19])
         faerbe(a, T)
         a = np.pad(a, ((60, 0), (0, 0), (0, 0)))       # hohe Requisiten ragen über den Rand
         for was, x, y in sorted(dinge, key=lambda d: d[2]):
-            setze(a, requisit(was), x, y + 60)
+            if not (abs(x - sx) < 20 and -14 < y - sy < 30):
+                setze(a, requisit(was), x, y + 60)
+        yy, xx = np.nonzero(a[..., 3])
+        mitte.append([gw // 2 - int(xx.min()), gh // 2 + 60 - int(yy.min())])
         bilder.append(zuschnitt(a))
     klein = []
     for b in bilder:                                   # weit weg: halb so groß und im Dunst
@@ -263,7 +273,7 @@ def inseln(name, T):
     o, teil = packen(bilder + klein, 760)
     png('himmel/%s-inseln' % name, o)
     n = len(bilder)
-    return {'inseln': teil[:n], 'inselnFern': teil[n:]}
+    return {'inseln': [t + m for t, m in zip(teil[:n], mitte)], 'inselnFern': teil[n:], 'stand': stand}
 
 
 # ── Meer und Land tief unten ──────────────────────────────────────────

@@ -15,6 +15,8 @@ const hase = (t, x, y) => [{ t, tu: (s) => {
 const bombe = (t, x) => [{ t, tu: (s) => s.beute.push({ x, y: -14, alter: 0 }) }];
 /** Magentas verlorene Bücher: die Spur, der Molinda in „Trial of Coolness“ folgt. n Stück in einer geschwungenen Reihe ab x. */
 const spur = (t, x, n = 5, bogen = 40) => Array.from({ length: n }, (_, i) => ({ t: t + i * .55, tu: (s) => s.buch(x + Math.sin(i * .8) * bogen, -14) }));
+/** Superfan: steht auf der nächsten Insel, die oben ins Bild kommt (im Bild ist er rund 10–18 Sekunden später). */
+const fan = (...ts) => ts.map(t => ({ t, tu: (s) => { s.fanWartet++; } }));
 const monia = (t, seite) => [{ t, tu: (s) => moniaStoss(s, seite) }];
 /** Scheinwerfer (Intermezzo): lichter = [[x, y, vx, vy, r], …] */
 const licht = (t, dauer, ...lichter) => [{ t, tu: (s) => s.scheinwerfer(lichter.map(([x, y, vx = 0, vy = 0, r = 50]) => ({ x, y, vx, vy, r })), dauer) }];
@@ -26,35 +28,35 @@ const show = (t, name, o) => [{ t, tu: (s) => s.laufe(SHOW[name](s, o)) }];
 // Stufe (Kulisse und Dekoration: tools/kulisse.py, THEMEN).
 export const STUFEN = [
   { farbe: 'rot', name: 'Trial of Dominance', bild: 'Trial_of_Dominance', boss: 'melissa', musik: 'theme_cute', wellen: [
-    katzen(1.5, 'o', 200, 3, .6, 0), katzen(5, 'o', 440, 3, .6, 0), katzen(9, 'l', 110, 3, .5, 0), katzen(11, 'r', 190, 3, .5, 0),
+    fan(3, 23), katzen(1.5, 'o', 200, 3, .6, 0), katzen(5, 'o', 440, 3, .6, 0), katzen(9, 'l', 110, 3, .5, 0), katzen(11, 'r', 190, 3, .5, 0),
     voegel(15, 'l', 1), voegel(16.5, 'r', 1), hase(18, 320, 150), katzen(20, 'o', 120, 2, .5, 0), katzen(20, 'o', 520, 2, .5, 0),
     bombe(23, 330), hund(25, 'o', 320), katzen(29, 'lo', 40, 4, .5, 0), hase(32, 170, 190), hase(33, 480, 130), voegel(36, 'o', 3, .5),
     hund(39, 'l', 120), katzen(41, 'r', 260, 3, .5, -40), katzen(44, 'ro', 30, 4, .45, 0), hund(48, 'r', 90), hund(49, 'l', 200), voegel(53, null, 4, .45), bombe(54, 180),
     katzen(56, 'o', 100, 5, .3, 110), hase(58, 320, 180) ] },
   { farbe: 'gelb', name: 'Trial of Loyalty', bild: 'Trial_of_Loyalty', boss: 'monami', musik: 'theme_cute', wellen: [
-    voegel(1.5, 'l', 3, .35), voegel(4, 'r', 3, .35), katzen(6, 'o', 110, 5, .2, 105), hund(10, 'o', 200), hund(11, 'o', 440), hase(15, 320, 140), voegel(17, 'o', 4, .3),
+    fan(3, 20, 36), voegel(1.5, 'l', 3, .35), voegel(4, 'r', 3, .35), katzen(6, 'o', 110, 5, .2, 105), hund(10, 'o', 200), hund(11, 'o', 440), hase(15, 320, 140), voegel(17, 'o', 4, .3),
     katzen(20, 'l', 80, 4, .35, 55), katzen(23, 'r', 300, 4, .35, -55), bombe(25, 460), hase(27, 140, 200), hase(27.6, 500, 200), hund(30, 'o', 320), voegel(33, null, 5, .35),
     katzen(37, 'lo', 0, 4, .4, 0), katzen(37, 'ro', 0, 4, .4, 0), hund(42, 'l', 80), hund(42.5, 'r', 80), hase(46, 320, 210), voegel(48, null, 6, .3), katzen(52, 'u', 80, 5, .3, 120), bombe(54, 240), hund(56, 'o', 320), voegel(59, 'o', 5, .25) ] },
   { farbe: 'weiss', name: 'Trial of Annoyance', bild: 'Trial_of_Annoyance', boss: 'mini', musik: 'theme_cute', wellen: [
-    hase(1.5, 160, 120), hase(2, 480, 120), hase(5, 320, 170), voegel(7, null, 3, .4), katzen(9, 'l', 70, 5, .35, 50), hund(13, 'o', 160), hund(13.6, 'o', 480), katzen(17, 'o', 80, 6, .22, 96, 'katze'),
+    fan(2, 18, 34), hase(1.5, 160, 120), hase(2, 480, 120), hase(5, 320, 170), voegel(7, null, 3, .4), katzen(9, 'l', 70, 5, .35, 50), hund(13, 'o', 160), hund(13.6, 'o', 480), katzen(17, 'o', 80, 6, .22, 96, 'katze'),
     hase(21, 110, 200), hase(21.5, 530, 200), hase(22, 320, 110), bombe(24, 320), katzen(26, 'r', 90, 3, .5, 70, 'katzeRot'), voegel(29, null, 5, .3), hund(32, 'l', 100), hund(32.5, 'r', 220), hase(35, 320, 150),
     katzen(38, 'lo', 0, 4, .35), katzen(39, 'ro', 0, 4, .35), katzen(43, 'l', 140, 2, 1, 80, 'katzeRot'), hund(46, 'o', 320), hase(48, 200, 180), hase(48.5, 440, 180), voegel(51, null, 6, .28), bombe(53, 160), katzen(55, 'u', 100, 5, .25, 110), hund(58, 'o', 220), hund(58.5, 'o', 420) ] },
   // Monia hat Molinda hierher gerammt: Sie folgt Magentas verlorenen Büchern, Monia fliegt ihr immer wieder in die Quere.
   { farbe: 'blau', name: 'Trial of Coolness', bild: 'Trial_of_Coolness', boss: 'monia', musik: 'theme_cool', wellen: [
-    spur(1.5, 200), katzen(3, 'o', 440, 3, .5, 0), voegel(6, 'l', 3, .35), monia(9, 'r'), spur(11, 430, 5, 60), katzen(12, 'l', 90, 4, .35, 50, 'katzeRot'), hund(16, 'o', 200), hund(16.6, 'o', 440), monia(20, 'l'),
+    fan(2, 20, 37), spur(1.5, 200), katzen(3, 'o', 440, 3, .5, 0), voegel(6, 'l', 3, .35), monia(9, 'r'), spur(11, 430, 5, 60), katzen(12, 'l', 90, 4, .35, 50, 'katzeRot'), hund(16, 'o', 200), hund(16.6, 'o', 440), monia(20, 'l'),
     voegel(23, null, 5, .3), bombe(24, 320), spur(26, 320, 6, 90), hase(27, 140, 150), hase(27.5, 500, 150), monia(31, 'o'), katzen(33, 'lo', 0, 4, .35, 0, 'katzeRot'), hund(37, 'l', 90), hund(37.4, 'r', 90), monia(41, 'r'),
     spur(43, 160, 5, 50), voegel(44, 'o', 6, .25), katzen(48, 'o', 90, 5, .2, 115), monia(51, 'l'), monia(53, 'r'), bombe(54, 460), hase(55, 320, 190), spur(56, 480, 5, 40), hund(58, 'o', 320), voegel(60, null, 6, .26), monia(63, 'o') ] },
   { farbe: 'lila', name: 'Trial of Knowledge', bild: 'Trial_of_Knowledge', boss: 'magenta', musik: 'theme_cute', wellen: [
-    hund(1.5, 'o', 150), hund(2, 'o', 490), katzen(5, 'l', 90, 4, .3, 60, 'katzeRot'), hase(8, 320, 130), voegel(10, null, 6, .26), katzen(14, 'o', 220, 2, .8, 200, 'katzeGold'), hase(18, 120, 170), hase(18.4, 520, 170), hund(21, 'o', 320),
+    fan(2, 14, 26, 38), hund(1.5, 'o', 150), hund(2, 'o', 490), katzen(5, 'l', 90, 4, .3, 60, 'katzeRot'), hase(8, 320, 130), voegel(10, null, 6, .26), katzen(14, 'o', 220, 2, .8, 200, 'katzeGold'), hase(18, 120, 170), hase(18.4, 520, 170), hund(21, 'o', 320),
     bombe(23, 420), katzen(25, 'lo', 0, 5, .3), katzen(25, 'ro', 0, 5, .3), voegel(30, null, 5, .3), hund(33, 'l', 70), hund(33.4, 'r', 70), hund(33.8, 'o', 320), hase(38, 220, 200), hase(38.5, 420, 200), katzen(41, 'r', 80, 4, .4, 50, 'katzeRot'),
     katzen(45, 'l', 100, 1, 1, 0, 'katzeGold'), katzen(45, 'r', 180, 1, 1, 0, 'katzeGold'), bombe(48, 200), voegel(49, null, 8, .24), hund(53, 'o', 200), hund(53.4, 'o', 440), katzen(56, 'o', 70, 6, .16, 100), hase(58, 320, 160) ] },
   // Megus Show: Scheinwerfer (wer im Dunkeln fliegt, verliert Beliebtheit) und grüne Herzen aus dem Off, dazwischen das übliche Publikum.
   { farbe: 'gruen', name: 'Intermezzo', bild: 'Performance', boss: 'megu', musik: 'theme_sparkfly', wellen: [
-    show(1, 'laola'), katzen(4, 'l', 100, 3, .5, 0), katzen(4.4, 'r', 180, 3, .5, 0), licht(7, 6.5, [320, 210, 0, 0, 62]), show(10, 'kreuz', { mal: 4 }), voegel(15, null, 3, .4), show(17, 'kanonen'), hund(20, 'o', 320),
+    fan(2, 18, 36, 54), show(1, 'laola'), katzen(4, 'l', 100, 3, .5, 0), katzen(4.4, 'r', 180, 3, .5, 0), licht(7, 6.5, [320, 210, 0, 0, 62]), show(10, 'kreuz', { mal: 4 }), voegel(15, null, 3, .4), show(17, 'kanonen'), hund(20, 'o', 320),
     licht(23, 8, [190, 200, 30, 0, 54], [450, 200, -30, 0, 54]), show(26, 'tanz', { mal: 4, seite: 1 }), hase(33, 160, 140), hase(33.4, 480, 140), show(35, 'herz'), bombe(37, 320), katzen(39, 'o', 100, 5, .25, 110, 'katzeRot'),
     licht(43, 9, [320, 230, 42, 16, 52]), voegel(46, 'o', 4, .5), show(48, 'laola', { mal: 1 }), show(54, 'ring'), hund(57, 'l', 80), hund(57.4, 'r', 80), show(61, 'tanz', { mal: 5, seite: -1 }), bombe(63, 180),
     licht(66, 10, [150, 160, 26, 12, 46], [490, 240, -26, -12, 46], [320, 270, 0, 0, 40]), katzen(68, 'lo', 0, 4, .5), show(70, 'kreuz', { mal: 5 }), voegel(74, null, 5, .3), show(78, 'kanonen', { mal: 6 }), show(80, 'herz', { mal: 1 }) ] },
   { farbe: 'orange', name: 'The Final Trial', bild: 'The_Final_Trial', boss: 'mary', musik: 'theme_cardinalbeasts', wellen: [
-    phoenix(1.5, 'o', 320), voegel(6, null, 4, .35), katzen(9, 'o', 90, 5, .25, 115, 'katzeRot'), hund(13, 'o', 200), hund(13.4, 'o', 440), phoenix(17, 'l', 80), hase(20, 460, 170), bombe(22, 320), voegel(24, null, 6, .26),
+    fan(2, 14, 26, 38), phoenix(1.5, 'o', 320), voegel(6, null, 4, .35), katzen(9, 'o', 90, 5, .25, 115, 'katzeRot'), hund(13, 'o', 200), hund(13.4, 'o', 440), phoenix(17, 'l', 80), hase(20, 460, 170), bombe(22, 320), voegel(24, null, 6, .26),
     katzen(28, 'l', 90, 2, .8, 90, 'katzeGold'), phoenix(31, 'r', 80), hase(33, 180, 190), hase(33.4, 320, 130), katzen(37, 'lo', 0, 4, .35, 0, 'katzeRot'), katzen(37, 'ro', 0, 4, .35, 0, 'katzeRot'), bombe(41, 480), phoenix(42, 'o', 160), phoenix(42.5, 'o', 480), voegel(48, null, 8, .24), hund(52, 'o', 320), katzen(55, 'o', 320, 1, 1, 0, 'katzeNacht') ] },
 ].map(s => ({ ...s, wellen: s.wellen.flat(), dauer: Math.max(...s.wellen.flat().map(w => w.t)) }));
