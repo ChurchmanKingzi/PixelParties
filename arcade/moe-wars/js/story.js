@@ -314,7 +314,7 @@ export const SZENEN = {
     an('oma', z('megu', 'But do not worry. Somebody will surely let you carry their train. Ta-ta! ♥'))],
   nie_mehr: [
     z('oma', 'No ... no, that is not ... I am cute. I AM CUTE! Somebody SAY it! Somebody tell me that I am ...')],
-  oh_oh: [z('oma', '... Oh, damn.')],
+  oh_oh: [z('oma', '... Fiddlesticks.')],
   gesetz: [
     z('monami', '... Chirp? Oh! Hi, Miss Molinda! I had the strangest dream! I was a BIRD!'),
     z('molinda', 'You WERE a bird, Monami.'),

@@ -36,7 +36,7 @@ const TON = {
   zugabe: ['tod_fan', 1.5, 1.1], streif: ['licht', .45, 1.7, 90], eep: ['eep', 1.2, 1.5], kreuz: ['aufprall', .9, 1.5, 60], frei: ['bombe_beute', 1.2], kreischt: ['kreischt', 1.6], gesperrt: { spiel: 'ui_error', volume: 1 }, knall: ['kanone', .4, 1.7, 80], teilt: ['bluete', .4, 1.5, 70], taenzer: ['bluete', 1, .8, 60],
   schussFan: ['schuss_fan', .7, 1, 80], fanPlatzt: ['kanone', 1.1, .8], stottern: ['stottern', 1, 1, 90], absturz: ['absturz', 1.5],
   anlauf: ['anlauf', .8], ramme: ['ramme', 1.2], aufprall: ['aufprall', 1.1], sturz: ['zisch', 1.6, .45], aufprallFern: ['aufprall', .7, .6],
-  aufladen: ['aufladen', 1.5], phoenixGross: ['phoenix_gross', 1.7], schildAuf: ['schild', 1.3], sturzflug: ['ramme', 1.4, .6], zerschellt: ['zerschellt', 1.9], keucht: ['keuchen', 1], verwandelt: ['verwandlung', 1.3], zurueck: ['verwandlung', 1.2, 1.2], platzt: ['kanone', .9, 1.3], fluch: ['fluch', 1.6], altert: ['altern', 1.3], federn: ['federn', 1.1],
+  abflug: ['abflug', 1.3, 1, 200], kanone: ['kanone', .8, 1.1, 60], aufladen: ['aufladen', 1.5], phoenixGross: ['phoenix_gross', 1.7], schildAuf: ['schild', 1.3], sturzflug: ['ramme', 1.4, .6], zerschellt: ['zerschellt', 1.9], keucht: ['keuchen', 1], verwandelt: ['verwandlung', 1.3], zurueck: ['verwandlung', 1.2, 1.2], platzt: ['kanone', .9, 1.3], fluch: ['fluch', 1.6], altert: ['altern', 1.3], federn: ['federn', 1.1],
   phoenixRuf: { spiel: 'phoenix_cry', volume: 1, rate: 1.15 },      // Klang des Hauptspiels
 };
 const TOD = { katze: ['tod_katze', .85, 1, 90], katzeRot: ['tod_katze', .85, 1.08, 90], katzeGold: ['tod_katze', .9, .96, 90], katzeNacht: ['tod_katze', .95, .9, 90], hund: ['tod_hund', .95, 1, 90], hase: ['tod_hase', .8, 1, 90], vogel: ['tod_vogel', .6, 1, 90], phoenix: ['tod_phoenix', 1.3], zuschauer: ['tod_fan', .9, 1.3], fan: ['tod_fan', 1.6] };
@@ -73,7 +73,7 @@ function weiter(antwort) {
     if (r.done) return;
     const w = r.value;
     if (typeof w === 'object') {
-      if (w.titel) { einbl = { titel: w.titel, unter: w.unter, oben: w.oben, dauer: w.boss ? 1.8 : 2.6 }; einblUhr = 0; continue; }
+      if (w.titel) { einbl = { titel: w.titel, unter: w.unter, dauer: w.boss ? 1.8 : 2.6 }; einblUhr = 0; continue; }
       if (w.stand != null) { const p = spiel.spieler; stand = { n: w.stand, upg: { ...spiel.upg }, punkte: spiel.punkte, bomben: p.bomben, herzen: p.herzen, helferin: !!spiel.helferin }; continue; }
       if (w.geschafft != null) { const neu = w.geschafft + 1; if (neu < STUFEN.length && neu > (best().frei || 0)) { merke({ frei: neu }); einbl = { titel: 'Stage clear!', unter: 'Stage ' + (neu + 1) + ' unlocked', dauer: 2.2 }; einblUhr = 0; } continue; }
       if ('musik' in w) { musik(w.musik || 'score_rare'); continue; }

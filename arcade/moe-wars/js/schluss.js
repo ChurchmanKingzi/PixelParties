@@ -16,16 +16,19 @@ const buehne = (s) => (s.finale = s.finale || new Finale(s));
 export function* letzteHuerde(s) {
   const p = s.spieler, mi = gast(s, 'mini', -40, 70), ma = gast(s, 'magenta', B + 40, 70);
   yield* reise(1.8, [[p, B / 2, 214], [mi, 246, 96], [ma, 394, 100]]);
-  yield { dialog: 'letzte_huerde' }; mi.geht = ma.geht = 6; s.melde('ramme'); yield { ruhe: .3 }; yield* reise(1, [[mi, 150, -60], [ma, 490, -60]]); s.bosse = []; s.kampfbeginn();
+  yield { dialog: 'letzte_huerde' }; mi.geht = ma.geht = 6; s.melde('ramme'); yield { ruhe: .3 }; s.melde('abflug'); yield* reise(1, [[mi, 150, -60], [ma, 490, -60]]); s.bosse = []; s.kampfbeginn();
 }
 
 /** Vor dem Kampf: Mary dreht Molinda den Rücken zu und tröstet ihre Leute, dann stutzt sie Megu zurecht. Liefert Mary. */
 export function* hofstaat(s, y) {
-  const p = s.spieler, mi = gast(s, 'mini', 200, -50), ma = gast(s, 'magenta', 440, -50), b = s.boss('mary', { x: B + 70, y: 150 }), hoch = (t) => { for (const [i, o] of [mi, ma].entries()) o.hopp = [0, Math.round(Math.sin(t * 2.2 + i * 2) * 2)]; };
-  yield musik(s, 'score_gala'); b.geht = 4; yield* reise(1.9, [[mi, 262, 66], [ma, 378, 66], [p, B / 2, 226], [b, B / 2, 134]], hoch); b.geht = 6; yield { ruhe: .6 };
+  const p = s.spieler, mi = gast(s, 'mini', 262, -214), ma = gast(s, 'magenta', 378, -214), b = s.boss('mary', { x: B / 2, y: -146 }), hoch = (t) => { for (const [i, o] of [mi, ma].entries()) o.hopp = [0, Math.round(Math.sin(t * 2.2 + i * 2) * 2)]; };
+  // Die drei sind schon da: Molinda fliegt auf sie zu, sie kommen mit der Landschaft ins Bild (Spielgestalter 31.12.2026)
+  yield musik(s, 'layn'); b.geht = 6; mi.geht = 1; ma.geht = 3; const px = p.x, py = p.y;
+  yield { ruhe: 3.6, je: (t) => { const k = sanft(t / 3.5), alt = sanft((t - DT) / 3.5); s.fahrt = Math.max(1, Math.min(4, (k - alt) * 280 / DT / 23.5)); mi.y = ma.y = -214 + 280 * k; b.y = -146 + 280 * k; const q = sanft(t / 1.6); p.x = px + (B / 2 - px) * q; p.y = py + (226 - py) * q; hoch(t); } };
+  s.fahrt = 1; mi.geht = ma.geht = null; yield { ruhe: .5 };
   yield { dialog: 'troestet' }; yield { ruhe: .35 }; b.geht = 2; yield { ruhe: .8 }; b.geht = null; yield { dialog: 'vor_mary' };
   const me = gast(s, 'megu', -50, 120); me.geht = 0; yield* reise(1.3, [[me, 168, 128], [b, B / 2, y]]); me.geht = null; yield { dialog: 'degradiert' };
-  me.geht = 4; mi.geht = 5; ma.geht = 7; yield { ruhe: .35 }; yield* reise(1.1, [[me, -60, 90], [mi, 120, -60], [ma, 520, -60]]); s.bosse = [b];
+  me.geht = 4; mi.geht = 5; ma.geht = 7; yield { ruhe: .35 }; s.melde('abflug'); yield* reise(1.1, [[me, -60, 90], [mi, 120, -60], [ma, 520, -60]]); s.bosse = [b];
   yield { dialog: 'abdanken' }; return b;
 }
 
@@ -34,28 +37,29 @@ export function* finale(s, b) {
   const f = buehne(s), p = s.spieler; if (!s.helferin) s.holeHelferin(); const m = s.helferin;
   // Ihre Leute flüchten aus dem Bild; Mary bebt vor Wut
   const rest = s.bosse.filter(o => o !== b); for (const o of rest) { Object.assign(o, { wach: false, besiegt: true, harmlos: true, unverwundbar: true, geht: 6 }); }
-  let n = 0; f.balkenZiel = 1; b.geht = 2;
+  let n = 0; f.balkenZiel = 1; b.geht = 2; if (rest.length) s.melde('abflug');
   yield* reise(1.8, [[p, B / 2, 228], [b, B / 2, 78], ...rest.map(o => [o, o.x < B / 2 ? -70 : B + 70, -40])], () => { if (++n % 9 === 0) { s.bluehen(b.x + s.zwischen(-34, 34), b.y + s.zwischen(-24, 34), 'pink'); s.melde('bluete'); } b.hopp = [Math.round(Math.sin(n * 1.9)), 0]; });
   s.bosse = [b]; yield { dialog: 'nach_mary' };
 
   // ── Victory Phoenix Cannon ──
-  m.frei = true; m.geht = 6; b.hopp = null; f.farbe = '#0a081a'; f.nachtZiel = 1; f.laden = { x: b.x, y: 0, k: 0 }; s.melde('aufladen');
+  yield musik(s, 'mary'); m.frei = true; m.geht = 6; b.hopp = null; f.farbe = '#0a081a'; f.nachtZiel = 1; f.laden = { x: b.x, y: 0, k: 0 }; s.melde('aufladen');
   const m0 = [m.x, m.y];
   yield { ruhe: 3, je: (t) => { const k = sanft(t / 2.8); b.y = 78 - 24 * k; b.hopp = [Math.round(Math.sin(t * 60) * 2 * k), 0]; f.laden.y = b.y + 34; f.laden.k = k; m.x = m0[0] + (B / 2 + 74 - m0[0]) * k; m.y = m0[1] + (224 - m0[1]) * k; } };
-  f.blitz = 1; f.beben = 6; f.laden = null; b.hopp = null; f.phoenix = { x: B / 2, y: b.y + 34, art: 'wachs', t: 0, dauer: 1 }; s.melde('phoenixGross'); s.fahrt = 5;
-  yield { ruhe: 1, je: (t) => { const k = sanft(t); f.phoenix.y = 88 - 82 * k; b.y = 54 - 14 * k; f.beben = Math.max(f.beben, 2); } };
-  f.phoenix.art = 'flug'; f.phoenix.t = 0; const y0 = f.phoenix.y; yield { ruhe: 1.3, je: (t) => { f.phoenix.y = y0 + Math.sin(t * 2.4) * 7; f.beben = Math.max(f.beben, 1.6); } };
+  f.blitz = 1; f.beben = 6; f.laden = null; b.hopp = null; f.phoenix = { x: B / 2, y: b.y + 34 - SCHNABEL, art: 'flug', t: 0, ab: b.y + 20 };      // er schlüpft aus der Glut in Marys Händen, zuletzt lodert seine Flammenfahne auf
+  s.melde('phoenixGross'); s.fahrt = 5;
+  yield { ruhe: 1.5, je: (t) => { const k = sanft(t / 1.1); f.phoenix.y = 88 + 28 * k - SCHNABEL; f.phoenix.ab = t < .5 ? 74 - 40 * t : 54 - (t - .5) * 420; b.y = 54 - 14 * k; f.beben = Math.max(f.beben, 2.4); } };
+  f.phoenix.ab = null; const y0 = f.phoenix.y; yield { ruhe: 1.3, je: (t) => { f.phoenix.y = y0 + Math.sin(t * 2.4) * 5; f.beben = Math.max(f.beben, 1.6); } };
   yield { dialog: 'schild' };                          // „MOE Shield. ♥“ – „'Kay! ♥“
   const m1 = [m.x, m.y], y1 = f.phoenix.y; f.schild = { x: B / 2, y: 158, halb: 150, k: 0, t: 0, wellen: [] };
   p.frei = true; yield* reise(.8, [[p, B / 2, 262]], (t) => { const k = sanft(t / .5); m.x = m1[0] + (B / 2 - m1[0]) * k; m.y = m1[1] + (197 - m1[1]) * k; f.phoenix.y = y1 + 8 * k; });
   s.melde('schildAuf'); yield { ruhe: .75, je: (t) => { f.schild.k = sanft(t / .45); } }; f.schild.k = 1;
-  const y2 = f.phoenix.y, ziel = f.schild.y - SCHNABEL; s.fahrt = 9; s.melde('sturzflug'); yield { ruhe: .42, je: (t) => { f.phoenix.y = y2 + (ziel - y2) * klemm01(t / .4) ** 2.2; f.beben = Math.max(f.beben, 3); } };
+  const y2 = f.phoenix.y, ziel = f.schild.y - SCHNABEL + 4; s.fahrt = 9; s.melde('sturzflug'); yield { ruhe: .42, je: (t) => { f.phoenix.y = y2 + (ziel - y2) * klemm01(t / .4) ** 2.2; f.beben = Math.max(f.beben, 3); } };
   s.fahrt = 1; f.zerschelle(2.7); s.melde('zerschellt');
   yield { ruhe: 3.4, je: (t) => { m.y = 197 + Math.sin(t * 40) * Math.max(0, 2.2 - t); if (t > 2.4) f.nachtZiel = 0; } }; f.phoenix = null;
   yield { ruhe: .9, je: (t) => { f.schild.k = 1 - sanft(t / .8); if (Math.random() < .5) f.neu({ art: 'herzchen', x: B / 2 + (Math.random() * 2 - 1) * 150 * f.schild.k, y: 168 + Math.random() * 20, vx: 0, vy: -26, leben: 1 }); } }; f.schild = null;
 
   // ── Mary ist am Ende ihrer Kräfte ──
-  b.gestalt = 'keucht'; s.melde('keucht'); m.geht = null; yield* reise(1, [[b, B / 2, 84], [m, B / 2 + 66, 216], [p, B / 2, 228]]); p.frei = false; f.zoom = { n: 2, x: b.x, y: b.y }; yield { ruhe: 1.7 }; f.zoom = null; yield { dialog: 'keucht' };
+  b.gestalt = 'keucht'; s.melde('keucht'); m.geht = null; yield* reise(1, [[b, B / 2, 84], [m, B / 2 + 66, 216], [p, B / 2, 228]]); p.frei = false; f.zoom = { n: 2, x: b.x, y: b.y }; yield musik(s, 'theme_loyals'); yield { ruhe: 1.7 }; f.zoom = null; yield { dialog: 'keucht' }; yield musik(s, 'mary');
   // ── Barrage auf Monami ──
   b.gestalt = null; b.geht = 1; m.geht = null; let voll = 0; const mx = m.x, my = m.y;
   const salve = (t) => {
@@ -64,7 +68,7 @@ export function* finale(s, b) {
     for (const h of s.feind) if (h.barrage) { const a = Math.atan2(m.y - h.y, m.x - h.x), v = Math.hypot(h.vx, h.vy); h.vx += (Math.cos(a) * v - h.vx) * DT * 7; h.vy += (Math.sin(a) * v - h.vy) * DT * 7; if (Math.hypot(h.x - m.x, h.y - m.y) < 15) { h.weg = true; s.bluehen(h.x + s.zwischen(-8, 8), h.y + s.zwischen(-8, 8), 'pink'); if (n % 5 === 0) s.melde('verletzt', { x: m.x }); } }
     m.x = mx + Math.sin(t * 47) * 3; m.y = my + Math.sin(t * 39) * 2; b.hopp = [Math.round(Math.sin(t * 70)), Math.round(Math.sin(t * 53))]; f.beben = Math.max(f.beben, 1.4);
   };
-  yield { ruhe: 2.8, je: salve }; f.verwandle(m.x, m.y - 2, () => { m.verwandelt = true; s.melde('verwandelt', { x: m.x }); }); voll = 1;
+  yield { ruhe: 2.8, je: salve }; yield { musik: null }; f.verwandle(m.x, m.y - 2, () => { m.verwandelt = true; s.melde('verwandelt', { x: m.x }); }); voll = 1;
   yield { ruhe: 1.3, je: () => { for (const h of s.feind) if (h.barrage) { h.weg = true; s.bluehen(h.x, h.y, 'pink'); } } }; b.hopp = null; b.geht = null;
   yield { dialog: 'zwitscher' }; m.geht = 6; s.melde('vogel', { x: m.x }); const kreis = (t) => { const a = Math.PI / 2 - t * 2.6; const zx = b.x + Math.cos(a) * 62, zy = b.y + 4 + Math.sin(a) * 26; m.geht = richtung(zx - m.x, zy - m.y); m.x += (zx - m.x) * DT * 5; m.y += (zy - m.y) * DT * 5; };
   yield { ruhe: 2.6, je: kreis }; m.geht = null; yield* reise(.4, [[m, b.x + 58, b.y + 6]]); yield { dialog: 'mein_fan' };
@@ -81,7 +85,7 @@ export function* finale(s, b) {
   // ── Alle starren sie an ──
   const mi = gast(s, 'mini', -50, 120), ma = gast(s, 'magenta', B + 50, 120), me = gast(s, 'megu', -50, 60); yield { musik: null };
   yield* reise(1.6, [[mi, 168, 128], [ma, 480, 128], [me, 128, 66], [m, b.x + 76, b.y + 30]]); mi.geht = richtung(b.x - mi.x, b.y - mi.y); ma.geht = richtung(b.x - ma.x, b.y - ma.y); me.geht = 0; yield { ruhe: .9 }; mi.geht = ma.geht = me.geht = null;
-  yield { dialog: 'entgeistert' }; s.melde('kreischt'); mi.geht = 5; ma.geht = 7; yield { ruhe: .3 }; s.melde('ramme'); yield* reise(1.1, [[mi, 20, -70], [ma, B - 20, -70]]); s.bosse = s.bosse.filter(o => o !== mi && o !== ma);
+  yield { dialog: 'entgeistert' }; s.melde('kreischt'); mi.geht = 5; ma.geht = 7; yield { ruhe: .3 }; s.melde('abflug'); yield* reise(1.1, [[mi, 20, -70], [ma, B - 20, -70]]); s.bosse = s.bosse.filter(o => o !== mi && o !== ma);
   yield { dialog: 'grossmama' }; yield* wendet(me, 0, -1); yield* abgang(s, me, -20, -90, 1.2); yield { dialog: 'nie_mehr' };
 
   // ── Das Gesetz des Niedlicheren: Ohne Niedlichkeit keine Flügel ──
@@ -93,10 +97,15 @@ export function* finale(s, b) {
   m.geht = null; yield* reise(.9, [[m, B / 2 + 62, 220]]); f.verwandle(m.x, m.y, () => { m.verwandelt = false; s.melde('zurueck', { x: m.x }); }); yield { ruhe: 1.3 }; yield { dialog: 'gesetz' };
 
   // ── Heimkehr ──
-  m.frei = false; m.geht = null; yield musik(s, 'theme_cute'); s.melde('ramme'); s.fahrt = 7; s.wechsle('titel'); yield { ruhe: 2.6, je: (t) => { s.fahrt = t < 1.8 ? 7 : Math.max(1, 7 - (t - 1.8) * 9); } }; s.fahrt = 1;
+  m.frei = false; m.geht = null; s.rede(null);         // beide schauen in Flugrichtung, bis sie zu Hause sind
+  yield musik(s, 'theme_cute'); s.melde('ramme'); s.fahrt = 7; s.wechsle('titel'); yield { ruhe: 2.6, je: (t) => { s.fahrt = t < 1.8 ? 7 : Math.max(1, 7 - (t - 1.8) * 9); } }; s.fahrt = 1;
   const typen = ['katze', 'hund', 'hase', 'katze', 'vogel', 'hase'], da = Array.from({ length: 16 }, (_, i) => { const g = s.spawn(typen[i % 6], { x: -99, y: -99, dir: 2 }); g.faellt = false; g.harmlos = true; g.kreis = { x: B / 2, y: 196, rx: 375, ry: 220, a: i / 16 * Math.PI * 2, v: .42 }; return g; }); s.melde('katzen');
   yield { ruhe: 2.4, je: (t) => { const k = sanft(t / 2.2); p.x += (B / 2 - p.x) * DT * 3; p.y += (200 - p.y) * DT * 3; for (const g of da) { g.kreis.x = p.x + 20; g.kreis.y = p.y - 8; g.kreis.rx = 375 - 185 * k; g.kreis.ry = 220 - 116 * k; } } };
   yield { dialog: 'daheim' }; s.melde('fanPlatzt'); let z = 0;
-  yield { titel: 'The End', unter: 'All hail the Cutest Being in the Sky!', oben: true }; yield { ruhe: 3, je: () => { if (++z % 5 === 0) f.neu({ art: 'herzchen', x: p.x + (Math.random() * 2 - 1) * 210, y: p.y + (Math.random() * 2 - 1) * 90, vx: 0, vy: -30, leben: 1.6 }); if (z % 40 === 0) s.melde('bluete'); } };
-  f.balkenZiel = 0; yield { ruhe: .6 };
+  // Schlussbild (finale-bild.js, `endkarte`): großes Herz, Strahlenkranz, die Lettern fallen nacheinander, beide schauen zum Betrachter
+  yield musik(s, 'win'); m.frei = true; p.geht = m.geht = 2; yield* reise(.9, [[p, B / 2 - 26, 196], [m, B / 2 + 44, 200]]); f.ende = { t: 0 };
+  yield { ruhe: 8.5, je: (t) => {
+    if (t > .2 && t < 1.6 && ++z % 13 === 0) s.melde('kanone'); else if (t > 1.7) { if (++z % 3 === 0) f.neu({ art: z % 2 ? 'herzchen' : 'gold', x: Math.random() * B, y: -4, vx: 0, vy: 40 + Math.random() * 40, leben: 6, gr: 2, ph: Math.random() * 6 }); if (z % 70 === 0) s.melde('bluete'); }
+  } };
+  f.ende.aus = true; f.balkenZiel = 0; yield { ruhe: .5 };
 }

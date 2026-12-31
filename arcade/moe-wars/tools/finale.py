@@ -2,9 +2,8 @@
 """MOE Wars: Bilder der Schlussszene.   python3 arcade/moe-wars/tools/finale.py   → sprites/cute-phoenix-gross, mary-alt-flug, mary-koerper, mary-fluegel,
 fluch-schaedel, feder, cute-conversion
 
-Quellen (tools/quellen/): Der Riesenphönix ist von PixelLab nach dem Original der Karten „MOE Shield“ und „Phoenix Tackle“ gezeichnet (Form, Farben), Flug und
-Zerschellen dort animiert (je Bildpaar drei Zwischenbilder). Die alte Mary: ihre acht Körperansichten in EINEM Auftrag gealtert (pixellab.py, `aendern`), darum
-sitzt jedes Pixel wie bei der jungen; Altern, Keuchen und Sturz sind Bewegungen daraus. Ihre Flügel sind die Originalflügel, ergraut mit den Grautönen der Karte
+Quellen (tools/quellen/): Der große Phönix ist das Idle der Karte „Cute Phoenix“ (siehe `phoenix`). Die alte Mary kommt aus PixelLab: ihre acht
+Körperansichten in EINEM Auftrag gealtert (pixellab.py, `aendern`), darum sitzt jedes Pixel wie bei der jungen; Altern, Keuchen und Sturz sind Bewegungen daraus. Ihre Flügel sind die Originalflügel, ergraut mit den Grautönen der Karte
 „Forbidden Curse of Aging“. Der Schädel folgt dem kleinen Original derselben Karte, das große Herz ist das Original von „Cute Conversion“.
 """
 import json
@@ -65,19 +64,70 @@ def kleiner(a, w):
     return o
 
 
+GLUT = ['6f1a13', 'ca2c29', 'f47b22', 'f6e70e', 'f7f5b8']      # Glutstufen 1…5; vier davon sind seine Farben, die dunkelste nur für die Fahne hinter ihm
+MAL = 4
+
+
 def phoenix():
-    """Reihen zu 16 Bildern (Blattbreite bleibt unter 4096): flug0/1 (32 Bilder), schlag0/1 (28, das letzte ist fast leer), wachs (16: aus Marys Händen auf volle Größe)."""
-    flug, schlag = palette(streifen('phoenix_flug', 256, 256)), palette(streifen('phoenix_schmettern', 256, 256))
-    schlag += [leer(256, 256)] * (32 - len(schlag))
-    wachs = []
-    for k in range(16):
-        w = int(round(256 * (.08 + .92 * (k / 15) ** 1.5) / 2)) * 2
-        q = kleiner(flug[(16 + k) % 32], w) if w < 256 else flug[31]
-        o = leer(256, 256)
-        leg(o, q, (256 - w) // 2, (256 - w) // 2)
-        wachs.append(o)
-    speichern('cute-phoenix-gross', [('flug0', flug[:16]), ('flug1', flug[16:]), ('schlag0', schlag[:16]), ('schlag1', schlag[16:]), ('wachs', wachs)], 45, {'creature': 'Cute Phoenix'})
-    p = os.path.join(F.AUS, 'cute-phoenix-gross.png')      # unter 256 Farben: als Farbtabelle ein Drittel so groß
+    """Der Cute Phoenix der Karten (sein Idle, 36 Bilder), viermal so groß. Einfach vergrößert verlöre er seinen Strich: Die Flammen des Originals sind einen
+    Pixel schmale, senkrechte Zungen. Deshalb wird nur seine Glut (Farbe = Stufe) weich vergrößert, danach verschiebt sich jede einzelne Spalte ein Stück nach oben;
+    so entstehen Kante und Farbgrenzen wieder aus feinen Zungen in seinen Farben. Imposant macht ihn der Trick der Karte „Cute Phoenix“: Hinter ihm lodern versetzte
+    Bilder seiner selbst nach oben, jedes kühler und schmaler. (Eine eigene Zeichnung aus PixelLab passte nicht zum Stil: Spielgestalter 31.12.2026.)"""
+    idle = F.sheet('creature', 'cute-phoenix')
+    n, rng = len(idle), np.random.default_rng(7)
+    h, w = idle[0].shape[:2]
+    H, LAGEN, HUB = h + 44, 6, 7
+    KOPF = ['9f2320', 'ff8bff']
+
+    def glut(f):
+        g = np.zeros((h, w))
+        for s, c in ((2, 'ca2c29'), (3, 'f47b22'), (4, 'f6e70e'), (5, 'f7f5b8'), (4, KOPF[0]), (4, KOPF[1])):
+            g[F.farbmaske(f, [c])] = s
+        return g
+    stufen = [glut(f) for f in idle]
+    W, HH = w * MAL, H * MAL
+    phase, tempo, staerke = rng.uniform(0, 1, (3, W)), rng.integers(1, 4, (3, W)), rng.uniform(.25, 1, W) ** 1.6
+    bilder = []
+    for k in range(n):
+        feld = np.zeros((H, w))
+        for j in range(LAGEN, -1, -1):
+            g = stufen[(k + j * 7) % n] - j * .62
+            rand = int(round(max(0, j - .5) * 1.7))
+            if rand:
+                g[:, :5 + rand] = 0
+                g[:, w - 5 - rand:] = 0
+            y = 44 - j * HUB
+            feld[y:y + h] = np.maximum(feld[y:y + h], g)
+        # weich auf die feine Fläche, je Spalte nach oben gezogen; am unteren Saum kaum, nach oben immer mehr
+        yy, xx = np.mgrid[0:HH, 0:W]
+        zug = sum(np.sin(2 * np.pi * (phase[i] + tempo[i] * k / n)) for i in range(3)) / 6 + .5
+        ganz = 44 * MAL + 33 * MAL
+        hoch = np.clip((ganz - yy) / 60, 0, 1)
+        qy = np.clip((yy + zug[None, :] * staerke[None, :] * 26 * hoch) / MAL - .375, 0, H - 1.001)
+        qx = np.clip(xx / MAL - .375, 0, w - 1.001)
+        y0, x0 = qy.astype(int), qx.astype(int)
+        fy, fx = qy - y0, qx - x0
+        v = (feld[y0, x0] * (1 - fx) + feld[y0, x0 + 1] * fx) * (1 - fy) + (feld[y0 + 1, x0] * (1 - fx) + feld[y0 + 1, x0 + 1] * fx) * fy
+        s = np.clip(np.floor(v + .5), 0, 5).astype(int)
+        o = leer(HH, W)
+        for a, c in enumerate(GLUT):
+            o[s == a + 1] = (*rgb(c), 255)
+        o = F.inseln_putzen(o, 5)
+        # sein Kopf: Schnabel und Augen, unverändert vergrößert
+        ko = F.farbmaske(idle[k], KOPF)
+        ys, xs = np.nonzero(ko)
+        kasten = idle[k][ys.min():ys.max() + 1, xs.min():xs.max() + 1].copy()
+        m = np.zeros(kasten.shape[:2], bool)
+        kk = ko[ys.min():ys.max() + 1, xs.min():xs.max() + 1]
+        for y in range(len(kk)):
+            q = np.nonzero(kk[y])[0]
+            if len(q):
+                m[y, q.min():q.max() + 1] = True
+        kasten[~m] = 0
+        leg(o, F.scale2x(F.scale2x(kasten)), int(xs.min()) * MAL, (44 + int(ys.min())) * MAL)
+        bilder.append(o)
+    speichern('cute-phoenix-gross', [('flug0', bilder[:18]), ('flug1', bilder[18:])], 70, {'creature': 'Cute Phoenix'})
+    p = os.path.join(F.AUS, 'cute-phoenix-gross.png')      # wenige Farben: als Farbtabelle viel kleiner
     a = np.array(Image.open(p).convert('RGBA'))
     farben = np.unique(a[a[..., 3] > 0][:, :3], axis=0)
     nr = np.zeros(1 << 24, np.uint8)

@@ -34,7 +34,7 @@ function* sturzHerzen(s, b, dauer = 1.6) {     // besiegt: Herzen blühen übera
 }
 /** Umdrehen, ehe jemand davonfliegt: Wer nach oben verschwindet, zeigt den Rücken (Spielgestalter 31.12.2026); `geht` hat Vorrang vor dem Blick zum Gesprächspartner. */
 export function* wendet(b, vx, vy) { b.geht = vy < 0 ? 6 : richtung(vx, vy); if (!b.ramme && b.blick !== b.geht) yield { ruhe: .35 }; }
-export function* abgang(s, b, vx, vy, dauer = 1.3) { yield* wendet(b, vx, vy); yield { ruhe: dauer, je: () => { vx *= 1.04; vy *= 1.04; b.x += vx * DT; b.y += vy * DT; } }; b.weg = true; s.bosse = s.bosse.filter(o => o !== b); }
+export function* abgang(s, b, vx, vy, dauer = 1.3) { yield* wendet(b, vx, vy); s.melde('abflug', { x: b.x }); yield { ruhe: dauer, je: () => { vx *= 1.04; vy *= 1.04; b.x += vx * DT; b.y += vy * DT; } }; b.weg = true; s.bosse = s.bosse.filter(o => o !== b); }
 /** Verbesserung der Stufe n wählen, immer nur direkt nach dem Sieg über ihren Boss; sie gilt, bis man ihn wieder besiegt. */
 function* verbesserung(s, n) { const id = yield { wahl: POOLS[n], stufe: n, alt: s.upg[n] }; s.nimm(n, id); s.melde('upgrade'); }
 
@@ -178,7 +178,7 @@ export function* ablauf(s, ab = 0, vorwahl = false, nochmal = false, gesehen = n
       if (!b.besiegt) yield* verstaerkung(s, b, [['megu', s.spieler.x < B / 2 ? B - 84 : 84, 214]], 'hilfe_megu');
     }
     yield { bis: () => b.besiegt };
-    yield { musik: null }; s.raeume();
+    yield st.boss === 'mary' ? musik(s, 'theme_loyals') : { musik: null }; s.raeume();      // Mary ist am Boden: Triumph!
     if (st.boss === 'monia') yield* absturz(s, b);
     else if (st.boss === 'mary') yield* finale(s, b);
     else {

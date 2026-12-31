@@ -486,6 +486,13 @@ def altern():                    # Knistern und Knarren, alles sinkt ab
 
 
 @klang
+def abflug():                    # drei kräftige Flügelschläge, dann rauscht sie davon
+    t = zeit(1.15)
+    schlag = sum(l * band(rausch(t), kurve(t, (s, 420), (s + .06, 1500), (s + .17, 380)), 1.3) * np.sin(np.pi * np.clip((t - s) / .17, 0, 1)) ** 1.5 for s, l in ((0, 1), (.19, .95), (.36, .85)))
+    return schlag + .8 * band(rausch(t), kurve(t, (.4, 500), (.7, 2600), (1.15, 1100)), 1.8) * np.sin(np.pi * np.clip((t - .4) / .72, 0, 1)) ** 2 + .35 * ton(kurve(t, (0, 150), (.1, 70), (.2, 150), (.3, 70), (.4, 140), (.5, 60))) * huell(t, .01, .2)
+
+
+@klang
 def federn():                    # viele weiche Schläge, die weniger werden
     t = zeit(1.9)
     return sum(band(rausch(t), 1500 + 900 * RNG.random(), 1.4) * huell(t, .012, .035, s) * (1 - s / 2.2) for s in np.sort(RNG.uniform(0, 1.6, 22) ** 1.2 / 1.12)) + .15 * tief(rausch(t), 900) * huell(t, .2, .6)

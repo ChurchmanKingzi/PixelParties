@@ -83,8 +83,9 @@ export class Spiel {
   herz(x, y, vx, vy, o = {}) { const h = { x, y, vx, vy, gr: 2, farbe: 'rosa', leben: 12, alter: 0, ...o }; h.r = HERZ_R[h.gr]; this.feind.push(h); return h; }
   strahl(x, y, winkel, tempo, o) { return this.herz(x, y, Math.cos(winkel) * tempo, Math.sin(winkel) * tempo, o); }
   zuSpieler(o) { return Math.atan2(this.spieler.y - o.y, this.spieler.x - o.x); }
-  /** Wer gerade spricht (main.js, je Zeile): Alle wenden sich dem Sprecher zu, der Sprecher dem, der vor ihm dran war, sonst seinem Gegenüber. */
-  rede(wer, an) { wer = ALIAS[wer] || wer; an = ALIAS[an] || an; const g = this.gespraech; if (!wer) this.gespraech = null; else if (!g || g.wer !== wer) this.gespraech = { wer, vorher: g ? g.wer : null }; if (wer) this.gespraech.an = an || null; }
+  /** Wer gerade spricht (main.js, je Zeile): Alle wenden sich dem Sprecher zu, der Sprecher dem, der vor ihm dran war, sonst seinem Gegenüber. Redet er weiter,
+   *  meint er noch dieselbe Person. */
+  rede(wer, an) { wer = ALIAS[wer] || wer; an = ALIAS[an] || an; const g = this.gespraech; if (!wer) this.gespraech = null; else if (!g || g.wer !== wer) this.gespraech = { wer, vorher: g ? g.wer : null }; if (wer) this.gespraech.an = an || (g && g.wer === wer ? g.an : null); }
   _figur(id) { return id === 'molinda' ? this.spieler : this.bosse.find(b => b.id === id && !b.stuerzt) || (id === 'monami' ? this.helferin : null); }
   _blick(id, f, sonst) {
     const g = this.gespraech; if (!g) return sonst;
@@ -160,7 +161,7 @@ export class Spiel {
     if (this.sperre) { const q = this.sperre, k = Math.floor(q.alter / KREUZ_TAKT); q.alter += DT; q.blink = Math.max(0, q.blink - DT); if (Math.floor(q.alter / KREUZ_TAKT) !== k && k < Math.max(3, this.spieler.bomben)) this.melde('kreuz'); }
     this.ruhe = ruhe; this._takt(); this._kulisse(); this._effekte(); this._licht(ruhe);
     for (const [i, q] of this.taenzer.entries()) { const a = this.zeit * 3.2 + i / this.taenzer.length * Math.PI * 2; q.x = this.spieler.x + Math.cos(a) * 31; q.y = this.spieler.y + Math.sin(a) * 31; q.fehlt = Math.max(0, q.fehlt - DT); }
-    if (ruhe) { const p = this.spieler; p.schutz = Math.max(0, p.schutz - DT); if (!this.titel && !p.taumelt) p.ziel = this._blick('molinda', p, 6); wende(p); for (const b of this.bosse) { b.t += DT; b.blitz = Math.max(0, b.blitz - DT); if (b.qualmt) this._qualm(b); if (b.stuerzt) continue; b.ziel = b.geht ?? this._blick(b.id, b, b.ruheblick ?? 2); wende(b, .06); } if (p.y > 232 && !this.titel && !p.frei) p.y += (232 - p.y) * DT * 3;      // über dem Dialogfenster bleiben
+    if (ruhe) { const p = this.spieler; p.schutz = Math.max(0, p.schutz - DT); if (!this.titel && !p.taumelt) p.ziel = p.geht ?? this._blick('molinda', p, 6); wende(p); for (const b of this.bosse) { b.t += DT; b.blitz = Math.max(0, b.blitz - DT); if (b.qualmt) this._qualm(b); if (b.stuerzt) continue; b.ziel = b.geht ?? this._blick(b.id, b, b.ruheblick ?? 2); wende(b, .06); } if (p.y > 232 && !this.titel && !p.frei) p.y += (232 - p.y) * DT * 3;      // über dem Dialogfenster bleiben
       if (this.helferin) this._helferin(true);
       for (const g of this.gegner) if (!g.weg) { if (g.flieht) TYPEN[g.typ].tick(this, g); else { g.t += DT; if (g.kreis) this._kreis(g); if (g.insel) { g.x = g.insel.x + g.platz[0]; g.y = g.insel.y + g.platz[1]; } } }
       this._geschosse(); this._bomben(); this._aufraeumen(); return; }
