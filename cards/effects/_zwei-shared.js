@@ -271,15 +271,20 @@ async function vomBrett(engine, inst, ziel, { source = CARD_NAME, sourceOwner, o
   const e = inst?.counters?.zweiLeihe;
   if (!e) return false;
   const gs = engine.gs, besitzer = e.stapelBesitzer, name = e.sparrowTrank || e.name;
-  const wohin = e.sparrowTrank ? 'deleted' : ziel;   // eine Potion (Sparrow) wird immer gelöscht
-  gs[KEY] = liste(gs).filter(x => x.id !== e.id);
   const seite = inst.zone === ZONES.SUPPORT ? engine.physicalSide(inst) : inst.owner;
+  const art = inst.zone === ZONES.SUPPORT ? 'support' : 'ability';
+  // Vampire on Fire: das Tor VOR dem Flug fragen; ersetzt, fliegt die Karte in den Gelöscht-Stapel statt auf die Hand (wie Jenny).
+  const ersetzt = ziel === 'hand' && !e.sparrowTrank && await engine.zugangVorab(besitzer, name, { source, platz: { seite, heroIdx: inst.heroIdx, slot: inst.zoneSlot, art } });
+  const wohin = e.sparrowTrank ? 'deleted' : ziel;   // eine Potion (Sparrow) wird immer gelöscht
+  const handBasis = engine._handIndizesOhneAufloesende(gs.players[besitzer]).length;
+  gs[KEY] = liste(gs).filter(x => x.id !== e.id);
   engine._broadcastEvent('play_pile_transfer', {
-    owner: seite, cardName: name, from: inst.zone === ZONES.SUPPORT ? 'support' : 'ability', to: wohin,
+    owner: seite, cardName: name, from: art, to: ersetzt ? 'deleted' : wohin,
+    ...(wohin === 'hand' && !ersetzt ? { toHandIdx: handBasis, finalHandSize: handBasis + 1 } : {}),
     fromHeroIdx: inst.heroIdx, fromSlotIdx: inst.zoneSlot, ...(besitzer !== seite ? { fromOwner: seite, toOwner: besitzer } : {}),
   });
   await still_entfernen(engine, inst, { toZone: wohin, source, sourceOwner });
-  if (wohin === 'hand') await engine.handZugangFenster(gs.players[besitzer], name, { source });
+  if (wohin === 'hand') await engine.handZugangFenster(gs.players[besitzer], name, { von: 'brett', source, ...(ersetzt ? { flugVorab: true } : {}) });
   else if (wohin === 'deck' && typeof oben === 'boolean') engine.insDeckZurueck(gs.players[besitzer], name, { oben, still: true });
   else engine.legeInStapel(besitzer, wohin, name, { quelle: source, still: true, ...(wohin === 'deck' ? { mischen: true } : {}) });
   engine.log('zwei_traeger_weg', { card: name, to: wohin });
