@@ -139,7 +139,7 @@ module.exports = {
       // Draw 1 potion from top of deck
       const drawn = await engine.actionDrawFromPotionDeck(pi, 1);
       if (drawn.length > 0) {
-        engine.log('alchemic_journal_draw', { player: ps.username, card: drawn[0] });
+        engine.log('alchemic_journal_draw', { player: ps.username, card: drawn[0], _geheim: ['card'] });
       }
       // Sync to trigger draw animation, then delay to let it finish
       engine.sync();

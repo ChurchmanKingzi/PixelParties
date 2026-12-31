@@ -30089,6 +30089,7 @@ Entscheidungen des Spielgestalters; sie gehen allen früheren Stellen dieser Dat
 * **Buff, der nur mit einem Status gilt** (Medusa's Curse): `faelltMit: '<status>'` am Eintrag in `BUFF_EFFECTS`.
 * **Single Hero:** Schleifen über Nachbar- oder leere Spalten fragen `engine.spalteGibtEs(heroIdx)`.
 * **Tiered Spells** (`nurEigeneZusatzaktion`): `kannSofortWirken`/`effektGussErlaubt` mit `alsZusatzaktion: true` und `_castSpellImmediately` lehnen sie ab.
+* **Log-Zeilen gehen an BEIDE Spieler.** Nennt eine Zeile etwas, das nur einer wissen darf (gezogene Karte, Karte aus dem Gegnerdeck), bekommt sie `_geheim: ["card"]` (Namen der Felder): das Server-Protokoll behält das Feld, auf die Leitung geht es nicht. Entnahme aus einem fremden Deck: `takeFromPileSync(…, { verdecktFuerBesitzer: true })`, Pflichtfragen (`cancellable: false`) mit geheimem Inhalt: `_privat: true`.
 
 ## Blut-Karten (PP MBS1, `_blut-shared.js`)
 
@@ -30098,4 +30099,3 @@ Entscheidungen des Spielgestalters; sie gehen allen früheren Stellen dieser Dat
 * **Opfer als Klick aufs Brett:** `opferZiele` / `opfere` in `_blut-shared.js`.
 * **Bleed-Schaden ändern:** Hook `beforeBleedDamage` mit `ctx.modifyAmount` (Gwen's Altar, +50 je Altar).
 * Bild/Ton: `play_blut_fx` → `public/app-fx-155.jsx`.
-

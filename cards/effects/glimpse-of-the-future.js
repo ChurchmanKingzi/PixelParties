@@ -48,7 +48,7 @@ module.exports = {
       await engine.showTriggeredEffect(CARD_NAME, { playerIdx: pi });
       const gezogen = await engine.actionDrawCards(pi, 2, { source: CARD_NAME });
       engine.markLastStartingCounted(pi, gezogen.length);   // zaehlen als Starthand
-      engine.log('glimpse_of_the_future', { player: ps.username, drawn: gezogen.map(c => c.name) });
+      engine.log('glimpse_of_the_future', { player: ps.username, drawn: gezogen.map(c => c.name), _geheim: ['drawn'] });
       engine.sync();
       return { counted: gezogen.map(c => c.name) };
     },
