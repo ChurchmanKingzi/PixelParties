@@ -71,7 +71,7 @@ export function vogelstoss(s, seite, pos) {
 }
 
 // ── Mini: Katzenflut, auch die stärkeren Farben. Sie selbst tut nichts, sie schickt nur ihre Fans; darum müssen es sehr viele sein ──
-const KATZEN_MAX = 26;
+const KATZEN_MAX = 15;
 /** Überwiegend ganz normale Cute Cats; die zähen Sorten mit Rundumschuss bleiben wenige, sonst wird aus dem Katzen-Spam ein Herzen-Spam. */
 const katzenWahl = (s, wut, runde) => {
   const da = (typ) => s.gegner.filter(g => g.typ === typ).length, w = s.zufall();
@@ -83,7 +83,7 @@ function* rieseln(s, b) {
   for (let i = 0; !b.besiegt; i++) {
     const wut = 1 - anteil(b), typ = katzenWahl(s, wut, i > 8 ? 1 : 0), k = Math.floor(s.zufall() * 5);
     if (s.gegner.length < KATZEN_MAX) s.spawn(typ, k < 2 ? { x: -20, y: s.zwischen(50, H - 40), dir: 0 } : k < 4 ? { x: B + 20, y: s.zwischen(50, H - 40), dir: 4 } : { x: s.zwischen(40, B - 40), y: H + 20, dir: 6 });
-    yield .85 - .45 * wut;
+    yield 1.5 - .5 * wut;
   }
 }
 /** Angriffe: Haufen aus Mini heraus, Reihe über die ganze Breite, Zange von beiden Seiten, Kessel aus acht Richtungen. */
@@ -97,10 +97,10 @@ function* mini(s, b) {
   if (!b.gast) {
     s.laufe(rieseln(s, b));
     for (let runde = 0; ; runde++) {
-      const wut = 1 - anteil(b), n = Math.min(KATZEN_MAX - s.gegner.length, 7 + Math.round(6 * wut));
+      const wut = 1 - anteil(b), n = Math.min(KATZEN_MAX - s.gegner.length, 5 + Math.round(3 * wut));
       yield* flug(b, s.zwischen(80, B - 80), s.zwischen(74, 122), .8); s.melde('katzen');
       if (n > 2) yield* ANGRIFFE[runde % 4](s, b, n, () => katzenWahl(s, wut, runde));
-      yield 1.35 - .6 * wut;
+      yield 1.7 - .5 * wut;
     }
   }
   for (let runde = 0; ; runde++) {      // als Marys Helferin kommt sie mit weniger
