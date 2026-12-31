@@ -50,7 +50,7 @@ test('Server: /arcade ist öffentlich, die Bauwerkzeuge nicht', () => {
 
 test('Sprites: Blattmaße stimmen, Alpha nur 0/255, acht Richtungen vollständig, Kulisse und Effekte in Palettenfarben', () => {
   const D = path.join(M, 'sprites'), pal = new Set(JSON.parse(lies('data/palette.json')).farben.map(f => parseInt(f.hex.slice(1), 16)));
-  const FIGUR = /^(cute-|molinda|monami|monia|melissa|mini|magenta|mary|megu|mirjam|moe-bomb|himmel.*-inseln)/;       // Figuren und die fliegenden Inseln (Originale des Spielgestalters) tragen die Originalfarben der Karten
+  const FIGUR = /^(cute-|molinda|monami|monia|melissa|mini|magenta|mary|megu|mirjam|moe-bomb|himmel.*-inseln|himmel.titel-start)/;       // Figuren und die fliegenden Inseln (Originale des Spielgestalters) tragen die Originalfarben der Karten
   for (const d of [...fs.readdirSync(D), ...fs.readdirSync(path.join(D, 'himmel')).map(f => 'himmel/' + f)].filter(f => f.endsWith('.png'))) {
     const n = d.slice(0, -4), b = png(path.join(D, d)), j = path.join(D, n + '.json');
     if (fs.existsSync(j)) {
@@ -163,9 +163,11 @@ test('Vorspann: wartet auf den Spieler, blättert per Tastendruck, Molindas Abfl
   lauf(20); assert.strictEqual(v.geht, null); v.schritt(1 / 30, true, false); lauf(1); assert.ok(v.geht > .9 && v.offen, 'sie fliegt los'); lauf(5); assert.ok(!v.offen && fertig === 1);
   assert.deepStrictEqual([blick(0, 0, 9, 0), blick(0, 0, 0, 9), blick(0, 0, -9, 0), blick(0, 0, 0, -9)], [0, 2, 4, 6]);
 });
-test('Beim Laden kein heller Bildschirm: Leinwand so dunkel wie die Seite, Ladebild von Anfang an', () => {
-  const h = lies('arcade/moe-wars/index.html'), f = [...h.matchAll(/background: (#[0-9a-f]{6})/g)].map(m => m[1]); assert.ok(f.length >= 2 && f.every(c => c === '#12101f'), f.join());
-  const m = lies('arcade/moe-wars/js/main.js'); assert.ok(m.indexOf('ladebild(g, B, H)') < m.indexOf('Promise.all([Z.lade()')); assert.match(m, /laden\.fertig\(\); leinwand\.focus/);
+test('Kein Ladebildschirm: Titel-Hintergrund steht vor dem Spiel da, richtige Größe von Anfang an, Startbild aktuell, alle Module vorgeladen', async () => {
+  const h = lies('arcade/moe-wars/index.html'), sp = JSON.parse(lies('arcade/spiele.json')).spiele.find(q => q.id === 'moe-wars'); assert.ok(h.includes('<img id="start" src="sprites/himmel/titel-start.png"')); assert.ok(fs.existsSync(path.join(R, sp.start)));
+  assert.ok(h.indexOf('masse();') < h.indexOf('js/main.js"></script>')); assert.match(h, /#feld \{ visibility: hidden/); const formel = /Math\.min\((?:window\.)?innerWidth \* d \/ 640, (?:window\.)?innerHeight \* d \/ 360\), ganz = Math\.floor\(voll\), f = \(ganz >= 1 && ganz \/ voll > \.95 \? ganz : voll\) \/ d/; assert.match(h, formel); assert.match(lies('public/app-arcade.jsx'), formel); assert.match(lies('public/app-arcade.jsx'), /replaceChildren\(ppArcadeStart\[spiel\]\)/, 'das geladene Bild selbst einhängen, sonst bleibt es kurz dunkel');
+  const { stand } = require('../arcade/moe-wars/tools/titelstart.cjs'); assert.strictEqual(JSON.parse(lies('arcade/moe-wars/sprites/himmel/titel-start.json')).stand, await stand(), 'neu backen: node arcade/moe-wars/tools/titelstart.cjs');
+  for (const [dir, pre] of [['arcade/moe-wars/js', 'js/'], ['arcade/shared', '../shared/']]) for (const f of fs.readdirSync(path.join(R, dir)).filter(f => f.endsWith('.js'))) assert.ok(h.includes('modulepreload" href="' + pre + f + '"'), 'nicht vorgeladen: ' + f);
 });
 test('Verbesserungen: jede Stufe hat ihren eigenen Pool, die Wahl gilt überall und ersetzt die alte dieser Stufe', async () => {
   const { UPGRADES, POOLS, werteAus, startwerte, sauber } = await lade('upgrades.js'), { STUFEN } = await lade('level.js'), { Spiel } = await lade('spiel.js'), { ablauf } = await lade('ablauf.js');
@@ -207,6 +209,16 @@ test('Gespräche: alle wenden sich dem Sprecher zu, der Sprecher dem Gegenüber'
   const { Spiel, DT } = await lade('spiel.js'), s = new Spiel({}), p = s.spieler, lauf = () => { for (let i = 0; i < 1 / DT; i++) s.schritt(leer, true); }; p.x = 160; p.y = 200; const a = s.boss('mini', { x: 460, y: 200 }), b = s.boss('monia', { x: 160, y: 60 });
   s.rede('molinda'); lauf(); assert.strictEqual(a.blick, 4); assert.strictEqual(b.blick, 2); s.rede('mini'); lauf(); assert.strictEqual(p.blick, 0); assert.strictEqual(a.blick, 4); s.rede('monia'); lauf(); assert.strictEqual(p.blick, 6); assert.strictEqual(a.blick, 5, 'Mini schaut zu Monia'); assert.strictEqual(b.blick, 1, 'Monia antwortet Mini'); s.kampfbeginn(); assert.strictEqual(s.gespraech, null);
 });
+test('Sprecher dreht sich zu dem, den er meint, auch wenn vorher jemand anders geredet hat', async () => {
+  const { Spiel, DT } = await lade('spiel.js'), { SZENEN, FIGUREN } = await lade('story.js'), s = new Spiel({ helferin: true }), p = s.spieler; p.x = 320; p.y = 200; s.boss('mini', { x: 560, y: 200 }); s.helferin.seite = -1; s.helferin.x = 258; s.helferin.y = 216;
+  const z = SZENEN.sperre.find(q => q.text.includes('PICNIC')); assert.strictEqual(z.an, 'mini'); s.rede('mini'); s.rede('monami', 'molinda'); for (let i = 0; i < 1 / DT; i++) s.schritt(leer, true); assert.strictEqual(p.blick, 4, 'hört Monami zu'); s.rede(z.wer, z.an); for (let i = 0; i < 1 / DT; i++) s.schritt(leer, true); assert.strictEqual(p.blick, 0, 'antwortet Mini');
+  for (const q of Object.values(SZENEN).flat()) if (q.an) assert.ok(FIGUREN[q.an] && q.an !== q.wer);
+});
+test('Stufe neu versucht: keine Eröffnungsszene; keine MOE Bomb am Stufenanfang oder in Szenen, eine fliegende kommt zurück', async () => {
+  const { Spiel, DT } = await lade('spiel.js'), { ablauf } = await lade('ablauf.js');
+  for (const [n, szene] of [[1, 'heimkehr'], [2, 'ueberfall'], [5, 'vor_megu']]) for (const nochmal of [false, true]) { const s = new Spiel({ unverwundbar: true, helferin: n > 1 }), f = ablauf(s, n, false, nochmal), da = []; let w = f.next(); while (!s.wellen) { const v = w.value; if (v.dialog) da.push(v.dialog); if (typeof v === 'number') { for (let r = 0; r < v; r += DT) s.schritt({ ...leer, bombe: true }); assert.ok(!s.bomben.length && s.spieler.bomben === 3, 'Stufe ' + (n + 1) + ': am Anfang keine Bombe'); } else if (v.ruhe) for (let r = 0; r < v.ruhe; r += DT) { if (v.je) v.je(r); s.schritt(leer, true); } w = f.next(); } assert.strictEqual(da.includes(szene), !nochmal, szene); assert.strictEqual(da.length === 0, nochmal); s.schritt({ ...leer, bombe: true }); assert.strictEqual(s.bomben.length, 1, 'in der Etappe wieder'); s.raeume(); assert.ok(!s.bomben.length && s.spieler.bomben === 3, 'die fliegende kommt zurück'); }
+  assert.match(lies('arcade/moe-wars/js/main.js'), /ablauf\(spiel, ab, !!vorwahl, !!st\)/);
+});
 test('Monamis Kampf: Vögel stoßen von der ersten Runde an von beiden Seiten herein', async () => {
   const { Spiel, DT, B } = await lade('spiel.js'), s = new Spiel({ unverwundbar: true, saat: 2 }), b = s.boss('monami', { x: 320, y: 100 }); b.wecke(); const seiten = { l: 0, r: 0 }, spawn = s.spawn.bind(s); s.spawn = (t, o) => { if (o.x < 0) seiten.l++; if (o.x > B) seiten.r++; return spawn(t, o); };
   for (let i = 0; i < 6 / DT; i++) s.schritt(leer); assert.ok(seiten.l >= 2 && seiten.r >= 2, JSON.stringify(seiten)); assert.strictEqual(b.lp, b.lpMax);
@@ -216,7 +228,7 @@ test('Stufe 3: Mini kesselt ein, kassiert eine MOE Bomb und flieht; in ihrem Kam
   const spiele = (v) => { if (v.dialog) { folge.push(v.dialog); if (v.dialog === 'ueberfall') { assert.strictEqual(s.gegner.length, 16); assert.ok(s.gegner.every(g => Math.abs(g.x - 320) < 185 && Math.abs(g.y - 172) < 100)); } if (v.dialog === 'kreischen') assert.strictEqual(s.gegner.filter(g => !g.weg).length, 0); for (let i = 0; i < 30; i++) s.schritt(leer, true); } else if (v.ruhe) for (let r = 0; r < v.ruhe; r += DT) { if (v.je) v.je(r); s.schritt(leer, true); } else if (typeof v === 'number') for (let r = 0; r < v; r += DT) s.schritt(leer); };
   while (!s.wellen) { spiele(w.value); w = f.next(); } assert.deepStrictEqual(folge, ['ueberfall', 'kreischen', 'hinterher']); assert.ok(s.spieler.bomben === 3 && s.spieler.herzen === 3 && !s.bosse.length && !s.gegner.length, 'kostet nichts');
   s.wellen.nr = s.wellen.liste.length; s.unverwundbar = true; while (!w.value.bis || w.value.bis()) { if (!w.value.bis) spiele(w.value); w = f.next(); } assert.deepStrictEqual(folge.slice(3), ['vor_mini', 'sperre']); assert.ok(s.sperre); const b = s.bosse.find(q => q.id === 'mini'); let katzen = 0, melde = 0; const alt = s.spawn.bind(s); s.spawn = (...q) => { katzen++; return alt(...q); }; s.melde = (n) => { melde += n === 'gesperrt' ? 1 : 0; };
-  s.schritt({ ...leer, bombe: true }); assert.ok(s.spieler.bomben === 3 && !s.bomben.length && melde === 1, 'gesperrt'); for (let i = 0; i < 20 / DT; i++) { s.schritt(leer); assert.ok(s.gegner.length < 60); } assert.ok(katzen > 65, 'Spam-Fest: ' + katzen);
+  s.schritt({ ...leer, bombe: true }); assert.ok(s.spieler.bomben === 3 && !s.bomben.length && melde === 1, 'gesperrt'); for (let i = 0; i < 20 / DT; i++) { s.schritt(leer); assert.ok(s.gegner.length < 60); } assert.ok(katzen > 35 && katzen < 65, 'viele, aber ohne Bomben schaffbar: ' + katzen);
   b.treffer(s, 999); while (!folge.includes('monia_kommt')) { w = f.next(); if (!w.value.bis) spiele(w.value); if (folge.includes('mini_fort')) assert.ok(!s.sperre && !s.bosse.some(q => q.id === 'mini')); } assert.deepStrictEqual(folge.slice(5), ['nach_mini', 'mini_fort', 'monia_kommt']);
 });
 test('Zuschauer auf den Inseln: alle fünf kommen vor, stehen fest auf der Insel, sind keine Gegner', async () => {

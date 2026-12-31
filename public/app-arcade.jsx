@@ -7,11 +7,23 @@
 //    { type: 'menu', open }    Titel oder Pause offen: der Lautstärke-Knopf wird sichtbar      { type: 'exit' }  zurück ins Hauptmenü
 //  Klänge ruft das Spiel direkt über window.parent.playSFX auf (gleiche Herkunft).
 // ═══════════════════════════════════════════════════════════════════
+// Startbilder der Spiele (`start` in spiele.json) schon beim Öffnen des Fensters laden: Beim Klick steht der Titel-Hintergrund sofort da, das Spiel lädt
+// dahinter. Eingehängt wird das geladene Bild selbst, nicht noch einmal seine Adresse: Sonst fragt der Browser erst beim Server nach und es bleibt kurz dunkel.
+const ppArcadeStart = {};
+function ppArcadeVorladen(liste) {
+  for (const sp of liste) if (sp.id && sp.start && !ppArcadeStart[sp.id]) { const i = new Image(); i.decoding = 'sync'; i.alt = ''; i.draggable = false; i.src = sp.start; if (i.decode) i.decode().catch(() => {}); ppArcadeStart[sp.id] = i; }
+}
+/** Größe der Spielfläche im Fenster; dieselbe Rechnung wie im Kopf von arcade/<spiel>/index.html. */
+function ppArcadeMasse() {
+  const d = window.devicePixelRatio || 1, voll = Math.min(window.innerWidth * d / 640, window.innerHeight * d / 360), ganz = Math.floor(voll), f = (ganz >= 1 && ganz / voll > .95 ? ganz : voll) / d;
+  return { width: 640 * f, height: 360 * f };
+}
 const PP_ARCADE_GEHEIM = [{ geheim: true }, { geheim: true }, { geheim: true }, { geheim: true }];
 
 function SingleplayerModal({ onClose, setScreen }) {
   const [liste, setListe] = useState(null);      // null = Auswahl VS CPU / Arcade, sonst die Spiele
   const klick = () => { if (window.playSFX) window.playSFX('ui_click'); };
+  useEffect(() => { fetch('/arcade/spiele.json').then(r => r.json()).then(d => ppArcadeVorladen(d.spiele)).catch(() => { /* dann lädt es eben beim Start */ }); }, []);
   useEffect(() => {
     if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
     const onKey = (e) => { if (e.key !== 'Escape') return; e.stopImmediatePropagation(); if (liste) setListe(null); else onClose(); };
@@ -20,7 +32,7 @@ function SingleplayerModal({ onClose, setScreen }) {
   }, [liste, onClose]);
   const arcade = () => {
     klick();
-    fetch('/arcade/spiele.json').then(r => r.json()).then(d => setListe(d.spiele)).catch(() => setListe([{ id: 'moe-wars', name: 'MOE Wars' }, ...PP_ARCADE_GEHEIM]));
+    fetch('/arcade/spiele.json').then(r => r.json()).then(d => { ppArcadeVorladen(d.spiele); setListe(d.spiele); }).catch(() => setListe([{ id: 'moe-wars', name: 'MOE Wars' }, ...PP_ARCADE_GEHEIM]));
   };
   const starte = (sp) => { klick(); window.__ppArcadeSpiel = sp.id; setScreen('arcade'); };
   return (
@@ -67,6 +79,8 @@ function ArcadeScreen() {
   const [spiel] = useState(() => (/^[a-z0-9-]+$/.test(window.__ppArcadeSpiel || '') ? window.__ppArcadeSpiel : 'moe-wars'));
   const frameRef = useRef(null);
   const [regler, setRegler] = useState(false);     // Lautstärke-Knopf sichtbar (Titel, Pause)
+  const [masse, setMasse] = useState(ppArcadeMasse);
+  useEffect(() => { const f = () => setMasse(ppArcadeMasse()); window.addEventListener('resize', f); return () => window.removeEventListener('resize', f); }, []);
   useEffect(() => {
     const onMsg = (e) => {
       if (e.origin !== window.location.origin || !e.data || e.data.pp !== 'arcade-frame') return;
@@ -82,6 +96,7 @@ function ArcadeScreen() {
     <div className="arcade-root">
       {/* Der Regler ist immer eingehängt: Er schaltet Musik und Klänge stumm, solange der Tab im Hintergrund ist (sonst liefe die Musik weiter). */}
       <div className="arcade-regler" style={regler ? undefined : { display: 'none' }}><VolumeControl /></div>
+      {ppArcadeStart[spiel] && <div className="arcade-start" style={masse} ref={(el) => { if (el && el.firstChild !== ppArcadeStart[spiel]) el.replaceChildren(ppArcadeStart[spiel]); }} />}
       <iframe ref={frameRef} src={'/arcade/' + spiel + '/index.html'} title="Arcade Game" allow="autoplay" onLoad={() => { try { frameRef.current.focus(); } catch (e) { /* Fokus ist Komfort */ } }} />
     </div>
   );

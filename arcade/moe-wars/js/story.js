@@ -21,6 +21,8 @@ export const FIGUREN = {
   mary: { name: 'Mary', bild: karte('Cute_Princess_Mary'), farbe: '#ff8b1a', seite: 'r', stimme: 1.7 },
 };
 const z = (wer, text, wut) => ({ wer, text, ...(wut && { wut }) });
+/** Zeile an eine bestimmte Figur: Der Sprecher dreht sich zu ihr (sonst zu dem, der vor ihm dran war). */
+const an = (ziel, zeile) => ({ ...zeile, an: ziel });
 export const SZENEN = {
   vor_melissa: [
     z('melissa', 'Ugh. Who let the pigeon in? This is MY sky now. Buzz off!'),
@@ -87,8 +89,8 @@ export const SZENEN = {
   sperre: [
     z('molinda', 'What the ...?! My BOMBS!'),
     z('mini', 'A-HA-HA-HA! Your lazy little tricks do not work HERE anymore! No more kaboom! Kaboom is CANCELED! Now you have to fight like everybody else, and I looked it up, and you are BAD at it!'),
-    z('monami', 'Miss Molinda, your little hearts all have red kisses on them! Is that good?'),
-    z('molinda', 'You could not cancel a PICNIC, you talentless little pest. Who really did this?'),
+    an('molinda', z('monami', 'Miss Molinda, your little hearts all have red kisses on them! Is that good?')),
+    an('mini', z('molinda', 'You could not cancel a PICNIC, you talentless little pest. Who really did this?')),
     z('mini', 'ME! It was totally ME! And now: CATS! ALL of you! At ONCE!!')],
   nach_mini: [
     z('mini', 'No! No, no, no, NO! I had MORE cats! I counted them! TWICE! You are doing it WRONG! You are supposed to LOSE, that was the whole PLAN!'),

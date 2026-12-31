@@ -6,7 +6,7 @@ import { ladeSchrift, umbruch, breite } from '../../shared/schrift.js';
 import { Dialog } from '../../shared/dialog.js';
 import { klang, musik, musikZeit, verlassen, menueOffen } from '../../shared/bruecke.js';
 import { KlangBank } from '../../shared/klang.js';
-import { Spiel, B, H, DT } from './spiel.js';
+import { Spiel, B, H, DT, TITEL_SAAT } from './spiel.js';
 import { ablauf } from './ablauf.js';
 import { STUFEN } from './level.js';
 import { UPGRADES, POOLS, sauber } from './upgrades.js';
@@ -23,14 +23,7 @@ const merke = (o) => { try { localStorage.setItem(BEST, JSON.stringify({ ...best
 
 { const b = best(); if (b.frei != null && b.v !== 2) merke({ frei: [0, 1, 2, 4, 6][b.frei] || 0, v: 2 }); else if (b.v !== 2) merke({ v: 2 }); }      // früher fünf Stufen, jetzt sieben
 
-// ── Größe: so groß, wie das Fenster erlaubt (wie das Brett von Pixel Parties, harte Pixel ohne Glättung). Eine glatte Vergrößerung in Gerätepixeln gewinnt nur,
-// wenn sie den Platz ohnehin fast ausfüllt; sonst bliebe auf vielen Bildschirmen bis zur Hälfte der Fläche leer ──
-function masse() {
-  const d = window.devicePixelRatio || 1, voll = Math.min(innerWidth * d / B, innerHeight * d / H), ganz = Math.floor(voll);
-  const f = (ganz >= 1 && ganz / voll > .95 ? ganz : voll) / d;
-  leinwand.style.width = B * f + 'px'; leinwand.style.height = H * f + 'px';
-}
-addEventListener('resize', masse); masse();
+// Größe der Fläche: Skript in index.html (steht vor allem anderen fest)
 
 // ── Ton: Ereignis des Kerns → eigener Klang (tools/klaenge.py): [Name, laut, Tonhöhe, Mindestabstand ms] ──
 const bank = new KlangBank('moe-wars');
@@ -59,7 +52,7 @@ function spieleToene(s) {
 // ── Zustände ──
 let bombeGewuenscht = false, sperre = 0;      // sperre: Sekunden, in denen ein frisch geöffnetes Fenster noch keine Eingabe nimmt
 let zustand = 'titel', spiel = null, faden = null, wunsch = null, uhr = 0, einbl = null, einblUhr = 0, stand = null, nr = 0, zeit = 0, knoepfe = [], start = 0, pauseVon = null, ende = null, endeUhr = 0;
-const buehne = new Spiel({ saat: 9 });     // Kulisse des Titelbilds; Molinda fliegt darin frei herum
+const buehne = new Spiel({ saat: TITEL_SAAT });     // Kulisse des Titelbilds; Molinda fliegt darin frei herum
 buehne.spieler.y = 160; buehne.spieler.blick = buehne.spieler.ziel = 2; buehne.titel = true;      // im Titel schaut sie zum Betrachter
 
 function neuesSpiel(ab, st, vorwahl) {
@@ -68,7 +61,7 @@ function neuesSpiel(ab, st, vorwahl) {
   if (!st && !vorwahl) for (let i = 0; i < ab; i++) upg[i] = upg[i] || POOLS[i][0];      // Testeinstieg (?stage=)
   spiel = new Spiel({ saat: (Date.now() & 0xffffff) || 1, upg, punkte: st ? st.punkte : 0, helferin: st ? st.helferin : ab >= 2, unverwundbar: adr.has('god') });
   if (st) { spiel.spieler.bomben = Math.max(3, st.bomben); spiel.spieler.herzen = Math.max(3, st.herzen); }
-  faden = ablauf(spiel, ab, !!vorwahl); einbl = null; ende = null; zustand = 'spiel'; weiter();
+  faden = ablauf(spiel, ab, !!vorwahl, !!st); einbl = null; ende = null; zustand = 'spiel'; weiter();
 }
 /** Nächsten Wunsch des Fadens holen; Sofort-Wünsche (Musik, Einblendung, Speicherpunkt) gleich abarbeiten. */
 function weiter(antwort) {
@@ -196,18 +189,18 @@ function bildtakt(jetzt) {
   }
   if (spiel) spieleToene(spiel);
   buehne.ereignisse.length = 0;
-  male(); laden.schleier(Math.min(.05, (jetzt - gemalt) / 1000)); gemalt = jetzt;
+  male(); laden.schleier(g, Math.min(.05, (jetzt - gemalt) / 1000)); gemalt = jetzt;
 }
 /** Ein Takt der Welt, in jedem Zustand außer der Pause: In Gesprächen, bei der Wahl und am Ende ruht nur der Kampf, alles andere lebt weiter. */
 function weltTakt() {
     if (zustand === 'spiel') spielTakt();
-    else if (zustand === 'dialog' || zustand === 'wahl' || zustand === 'ende') { if (zustand === 'dialog') spiel.rede(dialog.zeile && dialog.zeile.wer); spiel.schritt({ x: 0, y: 0, schuss: null }, true); }
+    else if (zustand === 'dialog' || zustand === 'wahl' || zustand === 'ende') { if (zustand === 'dialog') { const q = dialog.zeile; spiel.rede(q && q.wer, q && q.an); } spiel.schritt({ x: 0, y: 0, schuss: null }, true); }
     else if (zustand === 'titel' || zustand === 'stufen') { const e = zustand === 'titel' ? steuerung() : { x: 0, y: 0 }; buehne.schritt({ x: 0, y: 0, schuss: null }, true); buehne._spieler({ x: e.x, y: e.y, schuss: null }); }
 }
 
-const laden = ladebild(g, B, H);
+const laden = ladebild(document.getElementById('start'), document.getElementById('laden'), leinwand);
 Promise.all([Z.lade(), ladeSchrift(), dialog.lade(), bank.lade().catch(e => console.warn('Klänge:', e.message)), adr.get('stage') && STUFEN[adr.get('stage') - 1] ? Z.ladeHimmel(STUFEN[adr.get('stage') - 1].farbe) : 0]).then(() => {
-  laden.fertig(); leinwand.focus(); musik('theme_cute');
+  male(); laden.schleier(g, 0); laden.fertig(); leinwand.focus(); musik('theme_cute');
   (async () => { const n = best().frei || 0; for (const st of [...STUFEN.slice(n), ...STUFEN.slice(0, n)]) await Z.ladeHimmel(st.farbe); })();      // die übrigen Himmel im Hintergrund, der wahrscheinlichste zuerst
   const st = Number(adr.get('stage')); if (st >= 1 && st <= STUFEN.length) neuesSpiel(st - 1);
   window.__moe = { bank, get spiel() { return spiel; }, get zustand() { return zustand; }, dialog, vorspann, waehle, schnell: (n) => { for (let i = 0; i < n; i++) if (zustand === 'spiel') spielTakt(); }, takt: (n) => { for (let i = 0; i < n; i++) { zeit += DT; weltTakt(); } male(); } };     // Testzugang

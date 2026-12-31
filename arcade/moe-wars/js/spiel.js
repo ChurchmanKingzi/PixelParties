@@ -15,6 +15,7 @@ export const LEUTE = ['black-marketeer', 'the-oracle-of-heaven', 'the-creepy-clo
 export const LEUTE_PLATZ = { platz: [[-84, -46], [-20, 6]], relikt: [[-84, -46], [-20, 6]], wiese: [[-48, -12], [34, -30]], wald: [[-66, -40], [66, -48]], klein: [[16, -62]], klein_sp: [[-28, -56]], rund: [[-36, 28], [-2, 27]], haus: [[-14, 36], [80, 10]], tarleinn: [[30, 0], [96, 24]] };
 /** Inselformen der Himmel in der Reihenfolge ihrer Nummern (`formen` in sprites/himmel/<thema>.json); nur der Titel hat andere. */
 export const FORMEN = { titel: ['tarleinn', 'haus', 'relikt', 'klein', 'rund', 'wald'], stufe: ['platz', 'wiese', 'klein', 'klein_sp', 'rund', 'haus'] };
+export const TITEL_SAAT = 9;        // Inseln des Titelbilds; danach titel-start.png neu backen (tools/titelstart.cjs)
 export const KREUZ_TAKT = .13;      // Sekunden zwischen den Kreuzen der Bombensperre
 const LEUTE_LP = 2, LEUTE_PUNKTE = 300, LEUTE_HERZ = .2, LEUTE_BOMBE = .14;
 export const FAN_PLATZ = [[62, -57], [-8, -27], [-28, -31], [28, -31], [30, 13], [-36, 49]];
@@ -48,6 +49,7 @@ export class Spiel {
     const werte = werteAus(upg); this.zufall = wuerfel(saat); this.schmuck = wuerfel(saat + 77); this.upg = { ...upg }; this.werte = werte; this.punkte = punkte; this.unverwundbar = unverwundbar;      // schmuck: eigener Zufall für alles, was nur schön aussieht
     this.zeit = 0; this.scroll = 0; this.fahrt = 1;                       // fahrt: Tempo der Kulisse (Monias Rammflug: sehr hoch)
     this.thema = this.themaAlt = 'titel'; this.misch = 1;                 // Himmel der Stufe; misch 0..1 = Übergang vom alten zum neuen
+    this.friede = false;                                                 // kein Kampf (Stufenanfang, Szenen): MOE Bombs lassen sich nicht werfen
     this.sperre = null;                                                  // MOE Bombs gesperrt (Minis Kampf): { alter, blink }
     this.spots = []; this.dunkel = 0; this.lichtUhr = 0; this.imDunkel = 0;      // Scheinwerfer (Intermezzo)
     this.haerte = 0;                                                     // Schießfreude der Fans auf den Etappen (level.js); im Bosskampf 0
@@ -78,11 +80,11 @@ export class Spiel {
   strahl(x, y, winkel, tempo, o) { return this.herz(x, y, Math.cos(winkel) * tempo, Math.sin(winkel) * tempo, o); }
   zuSpieler(o) { return Math.atan2(this.spieler.y - o.y, this.spieler.x - o.x); }
   /** Wer gerade spricht (main.js, je Zeile): Alle wenden sich dem Sprecher zu, der Sprecher dem, der vor ihm dran war, sonst seinem Gegenüber. */
-  rede(wer) { const g = this.gespraech; if (!wer) this.gespraech = null; else if (!g) this.gespraech = { wer, vorher: null }; else if (g.wer !== wer) this.gespraech = { wer, vorher: g.wer }; }
+  rede(wer, an) { const g = this.gespraech; if (!wer) this.gespraech = null; else if (!g || g.wer !== wer) this.gespraech = { wer, vorher: g ? g.wer : null }; if (wer) this.gespraech.an = an || null; }
   _figur(id) { return id === 'molinda' ? this.spieler : this.bosse.find(b => b.id === id && !b.stuerzt) || (id === 'monami' ? this.helferin : null); }
   _blick(id, f, sonst) {
     const g = this.gespraech; if (!g) return sonst;
-    const o = id !== g.wer ? this._figur(g.wer) : (g.vorher && this._figur(g.vorher)) || (id !== 'molinda' ? this.spieler : this.bosse.find(b => !b.stuerzt) || this.gegner.find(q => !q.flieht && !q.weg) || this.helferin);
+    const o = id !== g.wer ? this._figur(g.wer) : (g.an && this._figur(g.an)) || (g.vorher && this._figur(g.vorher)) || (id !== 'molinda' ? this.spieler : this.bosse.find(b => !b.stuerzt) || this.gegner.find(q => !q.flieht && !q.weg) || this.helferin);
     return o && Math.hypot(o.x - f.x, o.y - f.y) > 6 ? richtung(o.x - f.x, o.y - f.y) : sonst;
   }
   /** Zwischenruf im Kampf: Kennung aus SPRUECHE (story.js); main.js zeigt ihn an. */
@@ -213,6 +215,7 @@ export class Spiel {
     }
     this.rampeUhr -= DT;
     if (w.vogel && (this.vogelUhr -= DT) <= 0) { const z = this.naechstes(p.x, p.y); if (z) { this.vogelUhr = w.vogel; const a = Math.atan2(z.y - p.y, z.x - p.x); this.schuesse.push({ x: p.x, y: p.y + 10, vx: Math.cos(a) * 260, vy: Math.sin(a) * 260, r: 11, schaden: 2, vogel: true, farbe: 'weiss', dir: richtung(Math.cos(a), Math.sin(a)) }); this.melde('vogel', { x: p.x }); } }
+    if (this.friede) ein.bombe = false;
     if (ein.bombe && this.sperre) { this.sperre.blink = .4; this.melde('gesperrt'); ein.bombe = false; }
     if (ein.bombe && p.bomben > 0 && !this.bomben.length) { p.bomben--; this.bomben.push({ x: p.x, y: p.y - 18, alter: 0 }); this.melde('bombeLos'); }
   }
@@ -265,7 +268,9 @@ export class Spiel {
   }
 
   // Wellen: siehe level.js. Jede Zeile { t, tu(spiel) } feuert einmal.
-  starteWellen(liste) { this.rede(null); this.wellen = { liste: [...liste].sort((a, b) => a.t - b.t), uhr: 0, nr: 0 }; }
+  /** Ruhe vor einer Szene: nichts mehr werfen; eine MOE Bomb, die schon fliegt, kommt zurück, damit sie nicht mitten in die Szene platzt. */
+  haltein() { this.friede = true; this.spieler.bomben = Math.min(MAX_BOMBEN, this.spieler.bomben + this.bomben.length); this.bomben = []; }
+  starteWellen(liste) { this.rede(null); this.friede = false; this.wellen = { liste: [...liste].sort((a, b) => a.t - b.t), uhr: 0, nr: 0 }; }
   get wellenFertig() { return !this.wellen || this.wellen.nr >= this.wellen.liste.length; }
   _wellen() { const w = this.wellen; w.uhr += DT; while (w.nr < w.liste.length && w.liste[w.nr].t <= w.uhr) w.liste[w.nr++].tu(this); }
 
@@ -409,7 +414,7 @@ export class Spiel {
 
   /** Kampfpause (vor und nach Bossen): Gegner fliehen, Geschosse und Flammen bleiben in der Luft, treffen aber nicht mehr. */
   raeume() {
-    this.spruch = null; this.warnungen = []; this.laeufer = []; this.lichtAus();
+    this.haltein(); this.spruch = null; this.warnungen = []; this.laeufer = []; this.lichtAus();
     this.bosse = this.bosse.filter(b => !b.stoer);
     for (const h of this.feind) h.harmlos = true;
     for (const f of this.flammen) f.harmlos = true;
@@ -417,7 +422,7 @@ export class Spiel {
   }
   /** Kampfbeginn: Was harmlos noch herumfliegt, verblüht, damit es niemand mit echten Geschossen verwechselt. */
   kampfbeginn() {
-    this.rede(null);
+    this.rede(null); this.friede = false;
     for (const h of this.feind) if (h.harmlos) { h.weg = true; this.bluehen(h.x, h.y, h.farbe); }
     this.feind = this.feind.filter(h => !h.weg);
     for (const f of this.flammen) if (f.harmlos) f.alter = Math.max(f.alter, f.leben - FLAMME_AUS);
