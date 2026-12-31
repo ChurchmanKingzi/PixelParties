@@ -1,8 +1,8 @@
 # -*- coding: utf-8 -*-
-"""MOE Wars: Figuren-Sheets backen (Molinda und die „Cute“-Creatures in acht Flugrichtungen, Monami von hinten, Monia als Ramme, MOE Bomb).
+"""MOE Wars: Figuren-Sheets backen (Molinda und die „Cute“-Creatures in acht Flugrichtungen, die Bosse, Monia als Ramme, MOE Bomb).
 
     python3 arcade/moe-wars/tools/figuren.py [name …]      → arcade/moe-wars/sprites/*.png + *.json
-    (name = katzen, hunde, hasen, voegel, phoenix, monia, molinda, monami, bombe; ohne Namen alle)
+    (name = katzen, hunde, hasen, voegel, phoenix, monia, molinda, bosse, bombe; ohne Namen alle)
 
 FORMAT (gemeinsam für alle Arcade-Spiele, passt zu data/hero-animations/*.json und data/creature-animations/*.json):
 Spalten = Frames, Zeilen = `reihen` (bei acht Richtungen `r0`…`r7`: 0 = nach rechts, dann im Uhrzeigersinn in 45°-Schritten, also
@@ -644,58 +644,169 @@ def molinda():
     richtungen('molinda-flug', an, 50, {'hero': 'Cute Angel Molinda'})
 
 
-# ── Monami von hinten ─────────────────────────────────────────────────
-MONAMI_FL = ['9966ff', 'ccccff', '462e74', 'f6ffff', '000000', '7a7a7a', '383838', '9e9e9e']
+# ── Bosse und Helferin Monami ─────────────────────────────────────────
+# Von vorn (r2) ist jede Figur Bild für Bild ihr Original-Idle. Für die übrigen Richtungen hat PixelLab den Körper ohne Flügel gedreht
+# (quellen/pixellab/boss_*_koerper.png, erstes Feld = dieser Körper von vorn). Flügel, Auf und Ab und Schmuck („?“, Herzchen) kommen
+# aus der Idle. Der Bildmittelpunkt ist der des Idle-Blatts: die Trefferkreise in bosse.js gelten weiter.
+BOSS_SEITEN = ('s', 'sw', 'w', 'nw', 'n', 'ne', 'e', 'se')
+BOSS = {  # blatt: Idle; mitte: Körpermitte im Idle-Bild (x = Spalte links der Mitte); bild: Idle-Bild der Vorlage; rein: Flügel vor der Figur so viele
+    # Pixel zur Mitte; frei: Abstand ihrer Wurzel von der Mitte; hinten: dasselbe `rein` für Flügel hinter der Figur; ab: im Profil so weit nach hinten
+    'melissa': {'blatt': 'cute-meanie-melissa', 'mitte': (21, 21), 'bild': 8, 'rein': 4, 'frei': 3, 'hinten': 2, 'ab': 0, 'schmuck': ['ffb3e6', 'ff66cc', 'd13a9a']},
+    'mini': {'blatt': 'cute-annoyance-mini', 'mitte': (21, 17), 'bild': 0, 'rein': 4, 'frei': 3, 'hinten': 1, 'ab': 1, 'schmuck': []},
+    'magenta': {'blatt': 'cute-nerd-magenta', 'mitte': (32, 22), 'bild': 8, 'rein': 3, 'frei': 2, 'hinten': 2, 'ab': 0, 'schmuck': []},
+    'monami': {'blatt': 'cute-ditz-monami', 'mitte': (46, 50), 'bild': 0, 'rein': 1, 'frei': 4, 'hinten': 2, 'ab': 2, 'schmuck': ['93324f', 'fc98ae', 'fae5e7', 'f75981']},
+    'mary': {'blatt': 'cute-princess-mary', 'mitte': (45, 46), 'bild': 8, 'rein': 4, 'frei': 4, 'hinten': 1, 'ab': 2, 'schmuck': []},
+}
+BOSS_L = 160                                           # Kantenlänge der Arbeitsleinwand
 
 
-def monami():
-    """Cute Ditz Monami von hinten: Flügelschlag aus dem Idle-Sheet (16 Bilder, gespiegelt: von hinten liegt der helle Flügel rechts), ohne
-    Fragezeichen. Der Körper ist die Original-Rückenansicht aus „The Final Trial“ (22×24) ohne ihre angelegten Flügel; wo der Körper der
-    Vorderansicht die Flügel verdeckte, laufen ihre Zeilen bis zur Mitte durch (liegt hinter dem Rücken)."""
-    idle = sheet('hero', 'cute-ditz-monami')[:16]
-    q = quelle('monami_ruecken_L221')
-    k = q.copy()
-    grau = farbmaske(q, ['2c2a2c', '3c3e3c', '5c6664', '7c7a7c', 'd4d6d4', '8c8e8c', 'f4fefc', '5c5a5c', '9c9a94'])
-    haar = farbmaske(q, ['d47e45', '8a4825', '76361b', '7f3e14', '2f1700'])
-    nah = np.zeros_like(haar)
-    for dy, dx in ((0, 1), (0, -1), (1, 0), (-1, 0)):
-        nah |= np.roll(np.roll(haar, dy, 0), dx, 1)
-    rand = farbmaske(q, ['2c2a2c']) & nah              # gemeinsamer Umriss von Haar und Flügel: bleibt als Haarumriss
-    k[grau & ~rand] = 0
-    k[rand] = (*rgb('2f1700'), 255)
-    k = k[:, 6:16]
-    fr = []
+def inseln_putzen(a, klein):
+    """Zusammenhängende Stücke unter `klein` Pixeln löschen."""
+    m = a[..., 3] > 0
+    marke = np.zeros(m.shape, bool)
+    o = a.copy()
+    for y, x in zip(*np.nonzero(m)):
+        if marke[y, x]:
+            continue
+        stapel, teil = [(y, x)], []
+        marke[y, x] = True
+        while stapel:
+            q, r = stapel.pop()
+            teil.append((q, r))
+            for u in (-1, 0, 1):
+                for w in (-1, 0, 1):
+                    if 0 <= q + u < m.shape[0] and 0 <= r + w < m.shape[1] and m[q + u, r + w] and not marke[q + u, r + w]:
+                        marke[q + u, r + w] = True
+                        stapel.append((q + u, r + w))
+        if len(teil) < klein:
+            for q, r in teil:
+                o[q, r] = 0
+    return o
+
+
+def boss_versatz(idle, leib, grenze=4):
+    """Lage des Körpers in jedem Idle-Bild gegenüber der Vorlage (dx, dy): beste Übereinstimmung der Körperfarben."""
+    ys, xs = np.nonzero(leib[..., 3])
+    f0 = leib[ys, xs, :3].astype(int)
+    aus = []
     for f in idle:
-        hell = farbmaske(f, ['2f1700'])
-        ys, xs = np.nonzero(hell)
-        oben = int(ys.min())                           # Scheitel: Zeile 39 im ersten Bild
-        fluegel = farbmaske(f, MONAMI_FL)
-        frage = farbmaske(f, ['93324f', 'f75981', 'fc98ae'])
-        leib = (f[..., 3] > 0) & ~fluegel & ~frage
-        fl = nur(f, fluegel)
-        for y in range(f.shape[0]):                    # Körper der Vorderansicht zeilenweise herausnehmen, die Flügel bis zur Mitte fortsetzen
-            xs = np.nonzero(leib[y, 34:60])[0] + 34
+        def guete(dx, dy):
+            return (np.abs(f[ys + dy, xs + dx, :3].astype(int) - f0).sum(-1) < 12).sum()
+        aus.append(max(((guete(dx, dy), -abs(dx) - abs(dy), dx, dy) for dy in range(-grenze, grenze + 1) for dx in range(-2, 3)))[2:])
+    return aus
+
+
+def boss_fluegel(f, leib, rein, frei, schmuck):
+    """Flügel eines Idle-Bildes (Körper schon an der Stelle der Vorlage) als zwei Hälften, um `rein` zur Mitte gerückt und bis `frei` Pixel neben
+    die Mitte geschlossen, damit sie auch vor dem Rücken liegen können. Dazu der Schmuck."""
+    m = BOSS_L // 2
+    zier = nur(f, farbmaske(f, schmuck)) if schmuck else leer(BOSS_L, BOSS_L)
+    fl = f.copy()
+    fl[(leib[..., 3] > 0) | (zier[..., 3] > 0)] = 0
+    fl = inseln_putzen(fl, 24)
+    innen = np.zeros((BOSS_L, 2), int)
+    for y in range(BOSS_L):
+        xs = np.nonzero(leib[y, :, 3])[0]
+        innen[y] = (xs.min(), xs.max()) if len(xs) else (m, m)
+    haelften = []
+    for seite in (0, 1):
+        h = fl if seite == 0 else spiegel(fl)
+        h = h.copy()
+        h[:, m:] = 0
+        o = leer(BOSS_L, BOSS_L)
+        for y in range(BOSS_L):
+            xs = np.nonzero(h[y, :, 3])[0]
             if not len(xs):
                 continue
-            x0, x1 = int(xs.min()), int(xs.max())
-            m = (x0 + x1 + 1) // 2
-            fl[y, x0:x1 + 1] = 0
-            if fl[y, x0 - 1, 3]:
-                fl[y, x0:m] = fl[y, x0 - 1]
-            if fl[y, x1 + 1, 3]:
-                fl[y, m:x1 + 1] = fl[y, x1 + 1]
-        xs = np.nonzero(leib[oben + 4, 34:60])[0] + 34
-        c = (int(xs.min()) + int(xs.max()) + 1) // 2   # Körpermitte am Hinterkopf
-        if len(fr) == 0:
-            print('  Monami: Körper vorn', xs.min(), xs.max())
-        eng = leer(*fl.shape[:2])                      # der Rücken ist schmaler als die Vorderansicht: beide Flügel 2 px zur Mitte
-        eng[:, 2:c] = fl[:, :c - 2]
-        eng[:, c:-2] = fl[:, c + 2:]
-        o = leer(110, 100)                             # Körpermitte (Rücken) in die Bildmitte
-        leg(o, spiegel(eng), 50 - (92 - c), 55 - (oben + 11))
-        leg(o, k, 50 - 5, 55 - 11)
-        fr.append(o)
-    speichern('monami-helfer', [('flug', fr)], 70, {'hero': 'Cute Ditz Monami', 'ansicht': 'hinten'})
+            rand = innen[y, 0] if seite == 0 else BOSS_L - 1 - innen[y, 1]
+            ziel = xs + rein
+            gut = ziel < m - frei
+            o[y, ziel[gut]] = h[y, xs[gut]]
+            if rand < m and xs.max() >= rand - 2:      # endete am Körper: bis neben die Mitte fortsetzen und mit Umriss schließen
+                e = m - frei - 1
+                if ziel.max() < e:
+                    o[y, ziel.max():e] = h[y, xs.max()]
+                o[y, e] = h[y, xs.min()]
+        haelften.append(o if seite == 0 else spiegel(o))
+    return haelften[0], haelften[1], zier
+
+
+# je Ansicht (Flügel hinter der Figur, Flügel davor) als (Bildseite, welcher Flügel, dx, dy, fern?): 'R' = ihr rechter, 'L' = ihr linker
+BOSS_LAGE = {
+    'sw': ([('l', 'R', 3, 0, 0), ('r', 'L', 1, 0, 0)], []),
+    'se': ([('l', 'R', -1, 0, 0), ('r', 'L', -3, 0, 0)], []),
+    'w': ([('r', 'R', -1, -3, 1)], [('r', 'L', 0, 0, 0)]),
+    'e': ([('l', 'L', 1, -3, 1)], [('l', 'R', 0, 0, 0)]),
+    'nw': ([('r', 'R', 1, -1, 0)], [('l', 'L', 3, 1, 0)]),
+    'ne': ([('l', 'L', -1, -1, 0)], [('r', 'R', -3, 1, 0)]),
+    'n': ([], [('l', 'L', 0, 0, 0), ('r', 'R', 0, 0, 0)]),
+}
+
+
+def boss(name, ziel=None, mit_schmuck=True):
+    B = BOSS[name]
+    roh = sheet('hero', B['blatt'])
+    h, w = roh[0].shape[:2]
+    x0, y0 = (BOSS_L - w) // 2, (BOSS_L - h) // 2
+    kx, ky = x0 + B['mitte'][0] - 31, y0 + B['mitte'][1] - 32   # hierhin kommt das 64er-Feld des Körpers
+    sx = BOSS_L // 2 - 1 - (x0 + B['mitte'][0])                 # so weit liegt die Körpermitte neben der Bildmitte
+    farben = sorted({'%02x%02x%02x' % tuple(p) for f in roh[::4] for p in f[f[..., 3] > 0][:, :3]})
+    idle = []
+    for f in roh:
+        f = f.copy()
+        f[f[..., 3] < 128] = 0                         # Marys Funken sind im Original halb durchsichtig: hier ganz oder gar nicht
+        f[f[..., 3] > 0, 3] = 255
+        o = leer(BOSS_L, BOSS_L)
+        leg(o, f, x0, y0)
+        idle.append(o)
+    leib = {}
+    for v, a in koerper('boss_' + name, BOSS_SEITEN).items():
+        leib[v] = leer(BOSS_L, BOSS_L)
+        leg(leib[v], a, kx, ky)
+    versatz = boss_versatz(idle, leib['s'])
+    an = {v: [] for v in BOSS_SEITEN}
+    for f, (dx, dy) in zip(idle, versatz):
+        an['s'].append(f)
+        ruhig = np.roll(f, (-dy, -dx), (0, 1))
+        # Flügel um die Körpermitte zerlegen: dafür liegt der Körper kurz in der Bildmitte
+        bild = {}
+        for lage, rein, frei in (('hinten', B['hinten'], 2), ('davor', B['rein'], B['frei'])):
+            li, re, zier = boss_fluegel(np.roll(ruhig, sx, 1), np.roll(leib['s'], sx, 1), rein, frei, B['schmuck'])
+            bild.update({(lage, 'l', 'R'): li, (lage, 'r', 'L'): re, (lage, 'r', 'R'): spiegel(li), (lage, 'l', 'L'): spiegel(re)})
+        for v, (hinten, davor) in BOSS_LAGE.items():
+            o = leer(BOSS_L, BOSS_L)
+            for lage, liste in (('hinten', hinten), ('davor', davor)):
+                for seite, wer, ax, ay, fern in liste:
+                    fl = bild[('davor' if v in 'we' else lage, seite, wer)]
+                    if v in 'we':
+                        ax += B['ab'] * (1 if v == 'w' else -1)
+                    if fern:
+                        fl = fl.copy()                  # ferner Flügel: dunkler, aber nur in Farben der Figur
+                        fl[..., :3] = (fl[..., :3] * .8).astype(np.uint8)
+                        fl = farbtreu(fl, farben, False)
+                    leg(o, np.roll(fl, (ay, ax - sx), (0, 1)), 0, 0)
+                if lage == 'hinten':
+                    leg(o, leib[v], 0, 0)
+            if mit_schmuck:
+                leg(o, np.roll(zier, -sx, 1), 0, 0)
+            an[v].append(np.roll(o, (dy, dx), (0, 1)))
+    d = json.load(open(os.path.join(ROOT, 'data', 'hero-animations', B['blatt'] + '.json'), encoding='utf-8'))
+    richtungen(ziel or name + '-flug', an, d['frameMs'], {'hero': d['hero']})
+
+
+def bosse():
+    for n in BOSS:
+        boss(n)
+    boss('monami', 'monami-helfer', False)             # als Helferin ohne Fragezeichen
+    # Monia hat keine Flügel, sondern brennende Fäuste: jede Ansicht ist eine eigene Flammen-Schleife (8 Bilder), das Auf und Ab das der Idle
+    roh = sheet('hero', 'cool-rescuer-monia')
+    farben = sorted({'%02x%02x%02x' % tuple(p[:3]) for f in roh for r in f for p in r if p[3]})
+    oben = [int(np.nonzero(f[:, 12:19, 3].any(1))[0].min()) for f in roh]
+    an = {'s': [mittig(f, 64, 64) for f in roh]}
+    for v in ('se', 'sw', 'w', 'nw', 'n', 'ne'):
+        b = [farbtreu(f, farben, False) for f in pixellab('monia', v)]
+        an[v] = [np.roll(b[k % 8], oben[k] - oben[0], axis=0) for k in range(len(roh))]
+    richtungen('monia-flug', an, 70, {'hero': 'Cool Rescuer Monia'})
 
 
 # ── MOE Bomb ──────────────────────────────────────────────────────────
@@ -724,7 +835,7 @@ def bombe():
 
 
 if __name__ == '__main__':
-    ALLE = [katzen, hunde, hasen, voegel, phoenix, monia, molinda, monami, bombe]
+    ALLE = [katzen, hunde, hasen, voegel, phoenix, monia, molinda, bosse, bombe]
     for f in ALLE:
         if len(sys.argv) < 2 or f.__name__ in sys.argv[1:]:
             f()

@@ -1,6 +1,6 @@
 // MOE WARS: die Bosse. Jeder Boss: Trefferkreise (relativ zur Bildmitte des Blatts), Lebenspunkte und ein Ablauf (Generator, siehe gegner.js).
 // Alle Muster arbeiten mit `spiel.herz/strahl/spawn/flamme`; Zahlen zum Austarieren stehen direkt bei den Mustern.
-import { B, H, DT, EINHEIT, richtung, klemm } from './spiel.js';
+import { B, H, DT, EINHEIT, richtung, klemm, schaue, wende } from './spiel.js';
 import { dreh } from './gegner.js';
 const TAU = Math.PI * 2;
 
@@ -165,27 +165,29 @@ function* mary(s, b) {
 }
 
 export const BOSSE = {
-  melissa: { name: 'Cute Meanie Melissa', blatt: 'hero:cute-meanie-melissa', lp: 62, kreise: [[0, 2, 14], [-12, -3, 8], [12, -3, 8]], farben: ['#ff6666', '#c80000', '#780000'], herz: 'tiefrot', lauf: melissa, musik: 'theme_lunatic' },
-  monami: { name: 'Cute Ditz Monami', blatt: 'hero:cute-ditz-monami', lp: 58, kreise: [[0, 14, 11], [-24, -6, 14], [24, -6, 14]], farben: ['#ffffff', '#d6b3f9', '#7e41ba'], herz: 'weiss', lauf: monami, musik: 'theme_harpyformers' },
-  mini: { name: 'Cute Annoyance Mini', blatt: 'hero:cute-annoyance-mini', lp: 68, kreise: [[0, 2, 14]], farben: ['#f8b4df', '#fc69c6', '#c80480'], herz: 'rosa', lauf: mini, musik: 'mini' },
-  magenta: { name: 'Cute Nerd Magenta', blatt: 'hero:cute-nerd-magenta', lp: 140, kreise: [[0, 3, 12], [-19, 0, 7], [19, 0, 7]], farben: ['#c98aff', '#7a2bd0', '#401a66'], herz: 'violett', lauf: magenta, musik: 'theme_dreamlanders' },
-  monia: { name: 'Cool Rescuer Monia', blatt: 'hero:cool-rescuer-monia', ramme: 'arcade:moe-wars/monia-ramme', lp: 115, kreise: [[0, 0, 15]], farben: ['#ffd61a', '#ff7d00', '#b62600'], herz: 'feuer', lauf: monia, musik: 'monia' },
-  mary: { name: 'Cute Princess Mary', blatt: 'hero:cute-princess-mary', lp: 320, kreise: [[0, 18, 15], [0, 0, 15], [-20, 2, 15], [20, 2, 15], [-33, -12, 13], [33, -12, 13]], farben: ['#ffe469', '#ff8b1a', '#cc2b00'], herz: 'pink', lauf: mary, musik: 'mary' },
+  melissa: { name: 'Cute Meanie Melissa', blatt: 'arcade:moe-wars/melissa-flug', lp: 62, kreise: [[0, 2, 14], [-12, -3, 8], [12, -3, 8]], farben: ['#ff6666', '#c80000', '#780000'], herz: 'tiefrot', lauf: melissa, musik: 'theme_lunatic' },
+  monami: { name: 'Cute Ditz Monami', blatt: 'arcade:moe-wars/monami-flug', lp: 58, kreise: [[0, 14, 11], [-24, -6, 14], [24, -6, 14]], farben: ['#ffffff', '#d6b3f9', '#7e41ba'], herz: 'weiss', lauf: monami, musik: 'theme_harpyformers' },
+  mini: { name: 'Cute Annoyance Mini', blatt: 'arcade:moe-wars/mini-flug', lp: 68, kreise: [[0, 2, 14]], farben: ['#f8b4df', '#fc69c6', '#c80480'], herz: 'rosa', lauf: mini, musik: 'mini' },
+  magenta: { name: 'Cute Nerd Magenta', blatt: 'arcade:moe-wars/magenta-flug', lp: 140, kreise: [[0, 3, 12], [-19, 0, 7], [19, 0, 7]], farben: ['#c98aff', '#7a2bd0', '#401a66'], herz: 'violett', lauf: magenta, musik: 'theme_dreamlanders' },
+  monia: { name: 'Cool Rescuer Monia', blatt: 'arcade:moe-wars/monia-flug', ramme: 'arcade:moe-wars/monia-ramme', lp: 115, kreise: [[0, 0, 15]], farben: ['#ffd61a', '#ff7d00', '#b62600'], herz: 'feuer', lauf: monia, musik: 'monia' },
+  mary: { name: 'Cute Princess Mary', blatt: 'arcade:moe-wars/mary-flug', lp: 320, kreise: [[0, 18, 15], [0, 0, 15], [-20, 2, 15], [20, 2, 15], [-33, -12, 13], [33, -12, 13]], farben: ['#ffe469', '#ff8b1a', '#cc2b00'], herz: 'pink', lauf: mary, musik: 'mary' },
 };
 
 class Boss {
   constructor(s, id, o) {
     const T = BOSSE[id];
-    Object.assign(this, { id, name: T.name, kreise: T.kreise, herz: T.herz, x: B / 2, y: -60, dir: 2, t: 0, blitz: 0, spur: 1, warte: 0, harmlos: true, unverwundbar: true, wach: false }, o);
+    Object.assign(this, { id, name: T.name, kreise: T.kreise, herz: T.herz, x: B / 2, y: -60, dir: 2, blick: 2, ziel: 2, dreh: 0, t: 0, blitz: 0, spur: 1, warte: 0, harmlos: true, unverwundbar: true, wach: false }, o);
     this.lpMax = this.lp = Math.round(T.lp * (this.gast ? .45 : 1)); this.lauf = T.lauf(s, this);
   }
   tick(s) {
     this.t += DT; this.blitz = Math.max(0, this.blitz - DT); this.spur += (anteil(this) - this.spur) * DT * 3;
-    if (this.wach && !this.besiegt) dreh(this);
+    if (this.wach && !this.besiegt) { schaue(this, s.spieler.x - this.x, s.spieler.y - this.y); dreh(this); } else this.ziel = 2;      // im Kampf schaut sie zu Molinda
+    wende(this, .06);
   }
   /** Kampf beginnt: verwundbar, gefährlich, Ablauf startet. */
   wecke() { this.wach = true; this.harmlos = this.unverwundbar = false; }
-  beruehrt(x, y, r) { return this.kreise.some(([dx, dy, q]) => (this.x + dx - x) ** 2 + (this.y + dy - y) ** 2 < (q + r) ** 2); }
+  /** Im Profil liegen beide Flügel hinter der Figur, also auch ihre Trefferkreise. */
+  beruehrt(x, y, r) { const p = this.blick === 0 ? -1 : this.blick === 4 ? 1 : 0; return this.kreise.some(([dx, dy, q]) => (this.x + (p ? p * Math.abs(dx) : dx) - x) ** 2 + (this.y + dy - y) ** 2 < (q + r) ** 2); }
   treffer(s, n) {
     if (this.unverwundbar || this.besiegt) return;
     this.lp = Math.max(0, this.lp - n); this.blitz = .09; s.melde('trefferBoss');
