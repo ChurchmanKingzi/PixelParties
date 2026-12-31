@@ -102,7 +102,7 @@ const AREA_OVERLAYS = {
   'The Golden Gate':              { tier: 'opaque',      C: () => <GoldenGateOverlay /> },   // W76: goldenes Tor im Abendlicht
   'Tree of Golden Apples':        { tier: 'opaque',      C: () => <TreeOfGoldenApplesOverlay /> },   // W79: goldener Baum voller glitzernder Äpfel, im Wind schwankend
   'Gigalopolis, the Mega-City':   { tier: 'opaque',      C: () => <GigalopolisOverlay /> },   // Welle 6b: antike Riesenstadt aus großer Höhe, winzige Menschen
-  'Barrel Home':                  { tier: 'opaque',      C: () => <BarrelHomeOverlay /> },   // Welle 6b: riesiges Fass auf der Seite, Abenddämmerung
+  'Barrel Home':                  { tier: 'opaque',      C: () => <BarrelHomeOverlay /> },   // 31.12.: das Kartenbild in doppelter Auflösung: Diogenes in seinem Fass vor Mauer und Säulen (PixelLab)
   'Bottomless Sand Hole':         { tier: 'opaque',      C: () => <BottomlessSandHoleOverlay /> },   // 6.12.: Wüste mit riesigem, kreisendem Sandtrichter
   'Pyramid of Schemers':          { tier: 'opaque',      C: () => <PyramidOfSchemersOverlay /> },
   'Castle of the Light Brigade':  { tier: 'opaque',      C: () => <CastleOfTheLightBrigadeOverlay /> },   // 16.12.: schneeweißes Prachtschloss mit Burggraben, Wiesenstreifen und grünen Bannern
@@ -6291,54 +6291,70 @@ const GigalopolisOverlay = React.memo(function GigalopolisOverlay() {
 });
 
 // ═════════════════════════════════════════════════════════════════
-//  BARREL HOME — ein riesiges hölzernes Fass auf der Seite (Welle 6b, 26.10.)
+//  BARREL HOME — Diogenes in seinem Fass (Welle 6b, 26.10.; neu 31.12.2026)
 //
-//  Al: „ein großes hölzernes Fass, das auf der Seite liegt." Kunsthöhe 100, Abenddämmerung: das Fass als Wohnhaus — Rundbogentür im Boden mit warmem Licht, Fenster mit grünen
-//  Läden, Ofenrohr mit Rauch, Eisenreifen, Holzkeile, Stufen. Ebenen (public/areas/barrel-home/, Generator scratchpad gen/barrel-home.py, nicht im Projekt): sky.png (Kachel,
-//  Bayer-Verlauf), hills.png (Kachel, Hügel und Tannen), ground.png (Kachel, Wiese und Pfad), barrel.png (Versatzstück 160 breit), glow.png (2 Bilder: flackerndes Türlicht),
-//  smoke.png (Rauch, 4 Bilder). Bewegung: Türlicht flackert, Rauch steigt, Sterne funkeln, Glühwürmchen schweben über der Wiese.
+//  Motiv: genau das Kartenbild in doppelter Auflösung, zu den Seiten fortgesetzt — das hölzerne Fass liegt auf der Seite, der alte Philosoph schaut mit dem Kopf voran heraus; dahinter
+//  Steinmauer und Säulenreihe, davor fliederfarbenes Kopfsteinpflaster. Dazu sein Hund, Laterne, Stab, Schale, Amphoren und ein Olivenbaum. Vorlagen von PixelLab, gebacken von
+//  scripts/grafik/barrel_home.py (Ebenenliste dort; Palettenfarben, nie von Hand ändern). Kunsthöhe 100, Szene 320 breit; `rand` setzt die Säulenreihe auf noch breiteren Brettern fort.
+//  Bewegung nur in ganzen Kunstpixeln und harten Bildwechseln: Diogenes blinzelt, sein Bart wogt; der Hund atmet und schnarcht; die Laterne flackert samt Lichtschein; der Olivenbaum rauscht
+//  und verliert Blätter; Staub im Licht und ein Falter.
 // ═════════════════════════════════════════════════════════════════
 const BRH = '/areas/barrel-home/';
-const BRH_W = 160;
-const BRH_STERNE = [[-70, 6], [-52, 14], [-30, 5], [-8, 12], [18, 4], [40, 10], [62, 18], [78, 7], [-84, 20], [88, 26], [-20, 22], [30, 24], [-60, 26], [70, 2]];
+const BRH_W = 320, BRH_RAND = 84;
+const BRH_BEWEGT = [['diogenes', [144, 58, 33, 38], 3.4], ['hund', [80, 63, 52, 28], 3.8], ['laterne', [195, 64, 8, 8], 0.9], ['olivenbaum', [233, 3, 31, 28], 2.6]];   // Blatt, Kasten x/y/Breite/Höhe (druckt das Backskript), Dauer s
+const BRH_SCHEIN = [167, 54, 64, 40];
+const BRH_SCHATTEN = [62, 62, 81];                                                        // Randabdunklung im Fugenton des Pflasters statt Schwarz
 const BarrelHomeOverlay = React.memo(function BarrelHomeOverlay() {
-  const sterne = useMemo(() => BRH_STERNE.slice(0, ppAreaN(BRH_STERNE.length)).map(([x, y], i) => ({ x, y, dur: [2.4, 3.6, 4.8][i % 3], delay: -((i * 5) % 9) / 2 })), []);
-  const fliegen = useMemo(() => ppZufall(ppAreaN(10), (i) => ({
-    x: Math.round(-90 + ((i * 37) % 181)), y: 70 + ((i * 11) % 24), dx: ((i * 7) % 15) - 7, dy: -(4 + (i * 5) % 9),
-    dur: [6, 8, 10][i % 3], delay: -((i * 3) % 10) / 2,
+  const staub = useMemo(() => ppZufall(ppAreaN(14), (i) => ({
+    x: ((i * 53) % 210) - 105, y: 8 + ((i * 29) % 78), dx: 9 + (i % 5) * 4, dy: -(5 + (i % 4) * 5), dur: [11, 14, 17, 12][i % 4], delay: -((i * 7) % 23), k: i % 3,
   })), []);
-  const rauch = useMemo(() => ppZufall(ppAreaN(3), (i) => ({ delay: -i * 3 })), []);
+  const blaetter = useMemo(() => ppZufall(ppAreaN(4), (i) => ({ x: 238 + ((i * 11) % 24), y: 14 + ((i * 7) % 12), dx: 8 + i * 5, dy: 38 + (i % 3) * 8, dur: 7 + i * 1.5, delay: -i * 3.1 })), []);
+  const kasten = (x, y, w, h) => ({ left: ppArtX(x, BRH_W), top: ppArt(y), width: ppArt(w), height: ppArt(h) });
   return (
-    <PixelScene artH={100} bg="#170b28" className="barrel-home-overlay">
-      <PixelBand src={BRH + 'sky.png'} />
-      {sterne.map((s, i) => (
-        <i key={'s' + i} className="pp-area-dyn brh-stern" style={{ left: ppArtX(s.x, 0), top: ppArt(s.y), animation: `brhStern ${s.dur}s steps(1) ${s.delay}s infinite` }} />
+    <PixelScene artH={100} bg="#7e7d9b" className="barrel-home-overlay">
+      <PixelPiece src={BRH + 'rand.png'} w={BRH_RAND} x={-(BRH_W + BRH_RAND) / 2} style={{ backgroundSize: '200% 100%', backgroundPosition: '0 0' }} />
+      <PixelPiece src={BRH + 'rand.png'} w={BRH_RAND} x={(BRH_W + BRH_RAND) / 2} style={{ backgroundSize: '200% 100%', backgroundPosition: '100% 0' }} />
+      <PixelPiece src={BRH + 'szene.png'} w={BRH_W} />
+      <i className="pp-area-dyn brh-schein" style={kasten(...BRH_SCHEIN)} />
+      {BRH_BEWEGT.map(([bild, k, dur], i) => (
+        <i key={bild} className="pp-area-dyn brh-acht" style={{ ...kasten(...k), backgroundImage: `url(${BRH}${bild}.png)`, animationDuration: `${dur}s`, animationDelay: `${-i * 0.7}s` }} />
       ))}
-      <PixelBand src={BRH + 'hills.png'} />
-      <PixelBand src={BRH + 'ground.png'} />
-      <PixelPiece src={BRH + 'barrel.png'} w={BRH_W} />
-      {/* erstes Bild bleibt stehen (Play Animations: aus), das flackernde Licht liegt darauf */}
-      <PixelPiece src={BRH + 'glow.png'} w={BRH_W} style={{ backgroundSize: '100% 200%', backgroundPosition: '50% 0%' }} />
-      <PixelPiece src={BRH + 'glow.png'} w={BRH_W} className="pp-area-dyn" style={{ backgroundSize: '100% 200%', animation: 'ppBand2 1.1s steps(1) infinite' }} />
-      {rauch.map((r, i) => (
-        <i key={'r' + i} className="pp-area-dyn brh-rauch" style={{ left: ppArtX(96, BRH_W), top: ppArt(-4), animation: `brhRauch 9s steps(20) ${r.delay}s infinite, brhRauchBild 9s steps(1) ${r.delay}s infinite` }} />
+      {[0, 1, 2].map((i) => (
+        <i key={'z' + i} className="pp-area-dyn brh-z" style={{ ...kasten(127, 60, 5, 5), backgroundPositionX: i % 2 ? '100%' : '0%', animationDelay: `${-i * 1.9}s` }} />
       ))}
-      {fliegen.map((f, i) => (
-        <i key={'f' + i} className="pp-area-dyn brh-fliege" style={{
-          left: ppArtX(f.x, 0), top: ppArt(f.y), '--dx': ppArt(f.dx), '--dy': ppArt(f.dy),
-          animation: `brhFliege ${f.dur}s steps(${Math.abs(f.dy) + 4}) ${f.delay}s infinite alternate, brhBlink ${f.dur / 2}s steps(1) ${f.delay}s infinite`,
-        }} />
+      {blaetter.map((a, i) => (
+        <i key={'b' + i} className="pp-area-dyn brh-blatt" style={{ left: ppArtX(a.x, BRH_W), top: ppArt(a.y), '--dx': ppArt(a.dx), '--dy': ppArt(a.dy), animation: `brhBlatt ${a.dur}s ${a.delay}s steps(28) infinite` }} />
       ))}
-      <PpRandDim />
+      {staub.map((a, i) => (
+        <i key={'s' + i} className={'pp-area-dyn brh-staub brh-staub' + a.k} style={{ left: ppArtX(a.x, 0), top: ppArt(a.y), '--dx': ppArt(a.dx), '--dy': ppArt(a.dy), animation: `brhStaub ${a.dur}s ${a.delay}s steps(30) infinite` }} />
+      ))}
+      <i className="pp-area-dyn brh-falter" style={kasten(214, 24, 7, 5)} />
+      <PpRandDim farbe={BRH_SCHATTEN} />
       <style>{`
-        .brh-stern { position: absolute; width: var(--px); height: var(--px); background: #ffffff; opacity: 0; }
-        @keyframes brhStern { 0%, 55% { opacity: 1; } 60%, 70% { opacity: 0; } 75%, 100% { opacity: 1; } }
-        .brh-rauch { position: absolute; width: calc(9 * var(--px)); height: calc(11 * var(--px)); background: url(${BRH}smoke.png) 0 0 / 400% 100% no-repeat; }
-        @keyframes brhRauch { from { transform: translate(0, 0); } to { transform: translate(calc(14 * var(--px)), calc(-6 * var(--px))); } }
-        @keyframes brhRauchBild { 0% { background-position: 0 0; } 20% { background-position: 33.33% 0; } 55% { background-position: 66.67% 0; } 82% { background-position: 100% 0; } }
-        .brh-fliege { position: absolute; width: var(--px); height: var(--px); background: #fff196; }
-        @keyframes brhFliege { from { translate: 0 0; } to { translate: var(--dx) var(--dy); } }
-        @keyframes brhBlink { 0%, 45% { opacity: 1; } 50%, 70% { opacity: 0; } 75%, 100% { opacity: 1; } }
+        /* Acht Bilder nebeneinander: Bild n liegt bei n/7 */
+        .brh-acht { position: absolute; background: 0 0 / 800% 100% no-repeat; animation: brhAcht 3s steps(1) infinite; }
+        @keyframes brhAcht { 0% { background-position: 0% 0; } 12.5% { background-position: 14.2857% 0; } 25% { background-position: 28.5714% 0; } 37.5% { background-position: 42.8571% 0; } 50% { background-position: 57.1429% 0; } 62.5% { background-position: 71.4286% 0; } 75% { background-position: 85.7143% 0; } 87.5% { background-position: 100% 0; } }
+        .brh-schein { position: absolute; background: url(${BRH}schein.png) 0 0 / 100% 300% no-repeat; animation: brhSchein 1.7s steps(1) infinite; }
+        @keyframes brhSchein { 0% { background-position: 0 50%; } 24% { background-position: 0 100%; } 45% { background-position: 0 50%; } 58% { background-position: 0 0%; } 74% { background-position: 0 50%; } 86% { background-position: 0 100%; } }
+        /* Schnarchen: steigt schräg auf und verschwindet hart (kein Alpha) */
+        .brh-z { position: absolute; background: url(${BRH}z.png) 0 0 / 200% 100% no-repeat; animation: brhZ 5.7s steps(14) infinite; }
+        @keyframes brhZ { from { translate: 0 0; visibility: visible; } 60% { visibility: visible; } 61%, to { translate: calc(9 * var(--px)) calc(-22 * var(--px)); visibility: hidden; } }
+        .brh-blatt { position: absolute; width: calc(2 * var(--px)); height: var(--px); background: #3a5a25; }
+        @keyframes brhBlatt { from { translate: 0 0; visibility: visible; } 85% { visibility: visible; } 86%, to { translate: var(--dx) var(--dy); visibility: hidden; } }
+        .brh-staub { position: absolute; width: var(--px); height: var(--px); }
+        .brh-staub0 { background: #e2d8cb; }
+        .brh-staub1 { background: #c5b7a0; }
+        .brh-staub2 { background: #d6bbf1; }
+        @keyframes brhStaub { from { translate: 0 0; } to { translate: var(--dx) var(--dy); } }
+        .brh-falter { position: absolute; background: url(${BRH}falter.png) 0 0 / 200% 100% no-repeat; animation: ppSprite2 .36s steps(1) infinite, brhFalter 19s steps(1) infinite; }
+        /* Falter: Zickzack in ganzen Kunstpixeln, rastet zwischendurch auf Fass und Blumentopf */
+        @keyframes brhFalter {
+          0% { translate: 0 0; } 3% { translate: calc(4 * var(--px)) calc(-4 * var(--px)); } 6% { translate: calc(9 * var(--px)) calc(-1 * var(--px)); } 9% { translate: calc(14 * var(--px)) calc(-6 * var(--px)); }
+          12% { translate: calc(20 * var(--px)) calc(1 * var(--px)); } 15% { translate: calc(25 * var(--px)) calc(6 * var(--px)); } 18%, 38% { translate: calc(29 * var(--px)) calc(9 * var(--px)); }
+          40% { translate: calc(24 * var(--px)) calc(4 * var(--px)); } 43% { translate: calc(17 * var(--px)) calc(8 * var(--px)); } 46% { translate: calc(9 * var(--px)) calc(3 * var(--px)); } 49% { translate: calc(1 * var(--px)) calc(6 * var(--px)); }
+          52% { translate: calc(-8 * var(--px)) 0; } 55% { translate: calc(-16 * var(--px)) calc(-5 * var(--px)); } 58% { translate: calc(-25 * var(--px)) calc(-9 * var(--px)); } 61%, 84% { translate: calc(-33 * var(--px)) calc(-13 * var(--px)); }
+          87% { translate: calc(-26 * var(--px)) calc(-17 * var(--px)); } 90% { translate: calc(-18 * var(--px)) calc(-12 * var(--px)); } 94% { translate: calc(-9 * var(--px)) calc(-9 * var(--px)); } 97% { translate: calc(-3 * var(--px)) calc(-3 * var(--px)); }
+        }
       `}</style>
     </PixelScene>
   );
