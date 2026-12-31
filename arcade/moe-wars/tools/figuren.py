@@ -1027,20 +1027,20 @@ MONIA_ZWINKERT = {'sw': ((31, 32), 28), 'se': ((35, 36), 28), 'w': ((29, 28), 29
 MONIA_BEINE = {'sw': (0, False), 'se': (2, False), 'n': (-1, True), 'ne': (-1, True)}
 MONIA_FEUER = ['ca2c29', 'f47b22', 'f6e70e', 'f7f5b8', 'ffa5a5']
 MONIA_RUECKEN = raster('''
-KKKKKKKK
-GGGHHGGG
-KDGGGGDK
-.KDDDDK.
-..KKKK..''', {'K': '000200', 'G': '383937', 'H': '5c5e5b', 'D': '1f201e'})   # kleiner Kasten zwischen den Triebwerken
+.KKKKKK.
+KHHGGGDK
+KHGKKGDK
+KGGDDDDK
+.KKKKKK.''', {'K': '000200', 'G': '40413f', 'H': '5c5e5b', 'D': '1f201e'})   # der eigentliche Rucksack
 # Jetpack je Ansicht: (Seite, dx, dy, vor dem Körper?, fern?); 'r' = Rückenteil
 MONIA_PACK = {
     'sw': [('l', 4, -1, 0, 0), ('r', -1, 1, 0, 0)],
     'se': [('r', -4, -1, 0, 0), ('l', 3, 1, 0, 0)],
     'w': [('r', -4, -2, 0, 1), ('P', 36, 32, 0, 0), ('r', -1, 0, 1, 0)],
     'e': [('l', 4, -2, 0, 1), ('P', 18, 32, 0, 0), ('l', 1, 0, 1, 0)],
-    'nw': [('r', -1, -1, 1, 0), ('l', 5, 1, 1, 0), ('P', 29, 30, 1, 0)],
-    'ne': [('l', 1, -1, 1, 0), ('r', -3, 1, 1, 0), ('P', 27, 30, 1, 0)],
-    'n': [('l', 0, 0, 1, 0), ('r', 0, 0, 1, 0), ('P', 28, 30, 1, 0)],
+    'nw': [('r', -1, -1, 1, 0), ('l', 0, 2, 1, 0), ('P', 29, 35, 1, 0)],
+    'ne': [('l', 1, -1, 1, 0), ('r', 0, 2, 1, 0), ('P', 28, 35, 1, 0)],
+    'n': [('l', 0, 0, 1, 0), ('r', 0, 0, 1, 0), ('P', 28, 33, 1, 0)],
 }
 
 
@@ -1128,11 +1128,30 @@ def monia_boss():
                     q = pack[s]
                     if v in ('n', 'nw', 'ne'):         # von hinten: linkes Bildteil ist ihr linkes Triebwerk
                         q = np.roll(spiegel(pack['r' if s == 'l' else 'l']), 2 * kx + 64 - BOSS_L, 1)
-                        # Ausleger bis zum Kasten verlängern: Von hinten liegt das ganze Jetpack über Haar, Armen und Jacke
-                        mitte = kx + 32 - ax
-                        for z, c in enumerate(('000200', '383937', '000200')):
-                            sp = slice(kx + 20, mitte) if s == 'l' else slice(mitte, kx + 44)
-                            q[ky + 30 + z, sp] = (*rgb(c), 255)
+                        # Aufbau wie auf ihrer Karte (Spielgestalter 31.12.2026): Rucksack am Rücken, von seinen oberen Ecken je eine
+                        # schräge Strebe hinauf zur waagerechten Düse. Die Düse ist die der Idle, die Strebe wird bis zum Rucksack gezogen.
+                        re = 1 if s == 'l' else -1
+                        x = kx + (25 if s == 'l' else 40)
+                        m = farbmaske(q, ['000200', '383937', '1f201e'])
+                        m[:, :x] &= s == 'r'
+                        m[:, x + 1:] &= s == 'l'
+                        m[:, x] = q[:, x, 3] > 0
+                        q[m] = 0
+                        innen = np.arange(BOSS_L)[None, :] * re >= x * re
+                        q[innen & farbmaske(q, MONIA_FEUER)] = 0       # Flamme nur unter der Düse, nicht an der Strebe
+                        px, py = next((kx + a, ky + b) for w, a, b, _, _ in MONIA_PACK[v] if w == 'P')
+                        ziel = (px if s == 'l' else px + 7) - ax
+                        q[ky + 31, x] = (*rgb('000200'), 255)
+                        strebe = []
+                        y = ky + 32
+                        while (ziel - x) * re >= 0:
+                            strebe.append((x, min(y, py + 1 - ay)))
+                            x += re
+                            y += 1
+                        for x, y in strebe:
+                            q[y, x + re] = q[y + 1, x] = q[y - 1, x] = (*rgb('000200'), 255)
+                        for x, y in strebe:
+                            q[y, x] = (*rgb('383937'), 255)
                     if fern:
                         q = q.copy()
                         q[..., :3] = (q[..., :3] * .8).astype(np.uint8)
