@@ -24,7 +24,7 @@ const { loadCardEffect } = require('./_loader');
 
 /** Karten, deren Aktivierung eine Karte/einen Effekt/Schaden negiert (Kartentext „Negate …"). */
 const NEGATION_NAMEN = new Set([
-  'Accidental Dodge', 'Ambush the Scout', 'Anti Magic Shield', 'Assault for Teocuilatl', 'Bamboo Shield', 'Barrier of Faith',
+  'Accidental Dodge', 'Ambush the Scout', 'Anti Magic Shield', 'Assault for Teocuilatl', 'Balta, the Ancestral Student', 'Bamboo Shield', 'Barrier of Faith',
   'Blessing of the Sun', 'Booby Trap', 'Boots of Hermes', 'Castling', 'Celia, the Class Clown', 'Chaorc Interception', 'Cool Rescuer Monia', 'Cool Tech Jetpack',
   'Cosmic Malfunction', 'Crash Landing', 'Creepy Clown in the Box', 'Crimson Web', 'Cute Camera', 'Cybug LADYBUG', 'Deepsea Idol',
   'Defending the Gate', 'Diamond, the Keeper of Peace', 'Divine Gift of Rain', 'Divine Gift of the Guardian', 'Divine Punishment', 'Dream Dust',
@@ -39,7 +39,7 @@ const NEGATION_NAMEN = new Set([
 
 /** Negations-Karten, die SCHADEN negieren: „any damage one or more targets would take" — gilt für jeden Schaden, egal wem er droht. */
 const SCHADEN_NAMEN = new Set([
-  'Accidental Dodge', 'Bamboo Shield', 'Barrier of Faith', 'Deepsea Idol', 'Diamond, the Keeper of Peace', 'Divine Gift of the Guardian', 'Escape',
+  'Accidental Dodge', 'Balta, the Ancestral Student', 'Bamboo Shield', 'Barrier of Faith', 'Deepsea Idol', 'Diamond, the Keeper of Peace', 'Divine Gift of the Guardian', 'Escape',
   'Future Tech Escape Device', 'Future Tech Weathercock', 'Homerun!', 'Idej Projection', 'Last Second Escape',
   'Mary Crestmas', 'Priest of Tempeste', 'Sculpture Guards', 'Strong Shield', 'Test Flight', 'True Fairy Crestina, the Primordial Goddess',
 ]);
@@ -57,7 +57,7 @@ const UMLEITUNG_NAMEN = new Set([
 
 /** Karten, deren Aktivierung den Schaden eines Attacks/Spells SENKT („Reduce / Halve that damage", Stubborn Getaway). Neue Senker: hier eintragen oder im Skript `reductionEffect: true`. */
 const SENKUNG_NAMEN = new Set([
-  'Aquatic Shield', 'Champion, the Eye of the Storm', 'Cloud in a Bottle', 'Hydra Blood Arrow', 'Mischief Militia - Banner Bearer', 'Spectral Armor',
+  'Aquatic Shield', 'Champion, the Eye of the Storm', 'Cloud in a Bottle', 'Hydra Blood Arrow', 'Mischief Militia - Banner Bearer', 'Mut-Ant Royal Guard', 'Spectral Armor',
 ]);
 
 /** Ist diese Karte (dieser Effekt) ein Negations-Effekt im Sinn von Unguarded Gate? */

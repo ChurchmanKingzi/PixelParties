@@ -60,11 +60,13 @@ module.exports = {
       // Geliehen (??? the Shapeshifter): Schalter merken, damit nur DIESER
       // beim Abfallen der Gestalt zurueckgenommen wird (H01-heroes-14).
       const ps = ctx.gameState.players[ctx.cardOwner];
-      if (ctx.gainedEffect && ps && !ps._aliceShareActive) ps._aliceShareBorrowed = true;
+      if (ctx.gainedEffect && ps && !ps._aliceShareActive) { ps._aliceShareBorrowed = true; if (ctx.attachedHero) ctx.attachedHero._aliceShareOwner = ctx.cardOwner; }
       armSharing(ctx.gameState, ctx.cardOwner);
     },
     onIdentityLost: (ctx) => {
-      const ps = ctx.gameState.players[ctx.cardOwner];
+      // Der Spieler, der die Gestalt annahm: endet sie im Gegnerzug, führt gerade womöglich der Gegner den Hero (Golden Apple, Charme).
+      const ps = ctx.gameState.players[ctx.attachedHero?._aliceShareOwner ?? ctx.cardOwner];
+      if (ctx.attachedHero) delete ctx.attachedHero._aliceShareOwner;
       if (!ps?._aliceShareBorrowed) return;
       delete ps._aliceShareBorrowed;
       delete ps._aliceShareActive;

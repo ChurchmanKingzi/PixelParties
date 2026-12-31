@@ -20,6 +20,7 @@ const { isSeat } = require('./_opp');   // N-Spieler: gültiger Sitzindex
 //    names in your discard pile.
 // ═══════════════════════════════════════════
 
+const { zugendeNachBeschwoerung } = require('./_zugende-shared');
 const {
   gigantisaursCanSummon, isGigantisaurCreature,
   countDistinctGigantisaursInPile,
@@ -267,7 +268,7 @@ module.exports = {
 
       const phase = gs.currentPhase;
       if (phase >= 2 && phase <= 4) {
-        await engine.advanceToPhase(pi, 5);
+        await zugendeNachBeschwoerung(engine, pi, 'Gigantisaur Chimera');
       }
     },
   },

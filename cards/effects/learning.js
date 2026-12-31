@@ -146,7 +146,7 @@ function effectiveHandSize(engine, ps, pi, heroIdx, triggeringName, triggeringCd
  * target for this hero, with `wisdomPool` cards available to pay its
  * own discard cost.
  */
-function isNameEligibleForLearning(engine, ps, pi, heroIdx, name, requireMagicArts, wisdomPool, heroScript, cardDB, hs = pi) {
+function isNameEligibleForLearning(engine, ps, pi, heroIdx, name, requireMagicArts, wisdomPool, heroScript, cardDB, hs = pi, handIdx = undefined) {
   const cd = cardDB[name];
   if (!cd) return false;
   if (cd.cardType !== 'Spell') return false;
@@ -156,9 +156,9 @@ function isNameEligibleForLearning(engine, ps, pi, heroIdx, name, requireMagicAr
   if (!isProactivelyCastable(cd, script)) return false;
   if (engine.areaKarteGesperrt(cd, pi, { kapazitaet: true })) return false;   // Als Ruling (Al 27.10.): Reality Crack („cannot play another Area") / Shipwrecked — eine Area ist als Nachguss nicht waehlbar; Als Fix (Al 27.10.): auch ohne Platz in der Area Zone (Limit 1, Spatial Crevice 3 VERSCHIEDENE) bzw. als Dublette nicht
 
-  if (!engine.heroMeetsLevelReq(hs, heroIdx, cd, hs !== pi ? { levelSourcePi: pi } : {})) return false;
+  if (!engine.heroMeetsLevelReq(hs, heroIdx, cd, { ...(hs !== pi ? { levelSourcePi: pi } : {}), ...(handIdx != null ? { handIdx } : {}) })) return false;
 
-  const wisdomCost = engine.getWisdomDiscardCost(hs, heroIdx, cd);
+  const wisdomCost = engine.getWisdomDiscardCost(hs, heroIdx, cd, handIdx, hs !== pi ? pi : undefined);
   if (wisdomCost > 0 && wisdomPool < wisdomCost) return false;
 
   // Hero-level play restriction (e.g. Archibald's per-name dupe ban,
@@ -213,10 +213,12 @@ function getEligibleHandIndices(engine, ps, pi, heroIdx, level, triggeringName, 
   for (const i of handIndicesWithoutResolving(ps)) {   // ohne den Auslöser und jede äußere Karte, in der er auflöst
     const name = ps.hand[i];
     if (baseCardName(name) === baseCardName(triggeringName)) continue;   // v876
-    let ok = cache.get(name);
+    // Je KOPIE: Divine Gift of Magic, Rocky Slime … senken genau eine; gleich hohe Kopien teilen sich die Prüfung.
+    const schluessel = `${name}|${engine.effectiveCardLevel(cardDB[name], pi, { handIdx: i, heroIdx })}`;
+    let ok = cache.get(schluessel);
     if (ok === undefined) {
-      ok = isNameEligibleForLearning(engine, ps, pi, heroIdx, name, requireMagicArts, wisdomPool, heroScript, cardDB, hs);
-      cache.set(name, ok);
+      ok = isNameEligibleForLearning(engine, ps, pi, heroIdx, name, requireMagicArts, wisdomPool, heroScript, cardDB, hs, i);
+      cache.set(schluessel, ok);
     }
     if (ok) out.push(i);
   }
@@ -256,7 +258,7 @@ function getEligibleVorratIndices(engine, ps, pi, heroIdx, level, triggeringName
  * the triggering Spell's hand index excluded so it can't be siphoned
  * away from the outer handler that owns its lifecycle.
  */
-async function castLearningSpell(engine, pi, heroIdx, hero, cardName, abilityZoneSlot, triggeringName, hs = pi, abilityZoneKind = 'ability', ausVorrat = false) {
+async function castLearningSpell(engine, pi, heroIdx, hero, cardName, abilityZoneSlot, triggeringName, hs = pi, abilityZoneKind = 'ability', ausVorrat = false, wunschIdx = -1) {
   // ★ 14.12.2026 („Prüf einmal alle separaten Spellcasting-Wege!"): der Nachguss ist ein GESPIELTER Spell als Zusatzaktion wie jeder Sofort-Guss (W36a) — er zählt
   // (`spellsPlayedThisTurn`: Teleportal „first Spell", Eraser Beam „only Spell", Trial of …; `onEffectCountedAsArt`) und wird als Aktion gemeldet (Madame Guillotine, Bleeding).
   // Bisher sah ihn keiner dieser Zähler. Ein Abbruch zählt nicht.
@@ -285,7 +287,11 @@ async function castLearningSpell(engine, pi, heroIdx, hero, cardName, abilityZon
   // name) can never be silently grabbed in its place. Iterate forward
   // so multi-copy hands consume the first available instance — order
   // doesn't matter functionally, but it keeps animations predictable.
-  const findChosenInHand = () => handIndicesWithoutResolving(ps).find(i => ps.hand[i] === cardName) ?? -1;
+  // Die ANGEKLICKTE Kopie (`wunschIdx`), solange sie dort noch liegt: zwei gleiche Spells können verschieden stark gesenkt sein.
+  const findChosenInHand = () => {
+    const kopien = handIndicesWithoutResolving(ps).filter(i => ps.hand[i] === cardName);
+    return !ausVorrat && kopien.includes(wunschIdx) ? wunschIdx : kopien[0] ?? -1;
+  };
   if (findChosenInHand() < 0) { zurueckInDenVorrat(); return false; }
 
   // ── Action-Phase action-counter bookkeeping ──
@@ -327,8 +333,8 @@ async function castLearningSpell(engine, pi, heroIdx, hero, cardName, abilityZon
   // (Burning Finger, etc.). The eligibility filter already required
   // `cardName !== triggeringName`, so the triggering Spell's tracked
   // instance can't collide here — name match is unambiguous.
-  let handInst = null;
-  for (let i = engine.cardInstances.length - 1; i >= 0; i--) {
+  let handInst = ausVorrat ? null : engine._findHandInstanceAt(pi, findChosenInHand());
+  if (!handInst) for (let i = engine.cardInstances.length - 1; i >= 0; i--) {
     const c = engine.cardInstances[i];
     if (c.zone === 'hand' && c.owner === pi && c.name === cardName) {
       handInst = c;
@@ -378,7 +384,7 @@ async function castLearningSpell(engine, pi, heroIdx, hero, cardName, abilityZon
     ...(hs !== pi ? { casterOwner: hs } : {}),
   });
 
-  let wisdomCost = engine.getWisdomDiscardCost(hs, heroIdx, cd);
+  let wisdomCost = engine.getWisdomDiscardCost(hs, heroIdx, cd, ausVorrat || findChosenInHand() < 0 ? undefined : findChosenInHand(), hs !== pi ? pi : undefined);
 
   /** Pay Wisdom for the chosen Spell, excluding the resolving
    *  triggering Spell from the eligible pool. Mirrors doPlaySpell's
@@ -453,6 +459,7 @@ async function castLearningSpell(engine, pi, heroIdx, hero, cardName, abilityZon
         isSecondCast: false,
         _skipReactionCheck: true,
       });
+      await engine._meldeAusfuehrung(cardName, cd, pi, hs, heroIdx);   // Nasty Prank: „performs an Attack or Spell"
     }
     await rahmen.negiertMelden();
   } catch (err) {
@@ -507,6 +514,7 @@ async function castLearningSpell(engine, pi, heroIdx, hero, cardName, abilityZon
   // ★ Fix 14.12.2026: Einmal-Limits verbuchen (Divine Gift „1 per game", Thalia) — wie jeder Effekt-Guss (`effektGussVerbuchen`). Vorher blieb ein über Learning
   // gewirktes Divine Gift „unbenutzt", und ein zweites ließ sich danach noch aus der Hand spielen. (Ein Abbruch ohne Brettplatz ist oben schon ausgestiegen.)
   engine.effektGussVerbuchen(pi, cardName);
+  if (!verbleib.weg) engine.notePlayedFromHand(pi);   // „card you play from your hand" (Ancestral); wer sich selbst ablegt, hat sich schon gezählt
   await zaehleUndMelde();
 
   await paySearchedWisdom();
@@ -649,10 +657,10 @@ module.exports = {
       // one check and stays in sync with the picker's filter logic.
       const stillEligible = ausVorrat
         ? getEligibleVorratIndices(engine, ps, pi, heroIdx, level, triggeringName, sd, hs).some(i => ps.creationZone[i] === pickedName)
-        : getEligibleHandIndices(engine, ps, pi, heroIdx, level, triggeringName, sd, hs).some(i => ps.hand[i] === pickedName);
+        : getEligibleHandIndices(engine, ps, pi, heroIdx, level, triggeringName, sd, hs).some(i => (result.handIndex != null ? i === result.handIndex : true) && ps.hand[i] === pickedName);
       if (!stillEligible) return ablehnen();
 
-      if (await castLearningSpell(engine, pi, heroIdx, hero, pickedName, abilityZoneSlot, triggeringName, hs, abilityZoneKind, ausVorrat) !== 'abgebrochen') return;
+      if (await castLearningSpell(engine, pi, heroIdx, hero, pickedName, abilityZoneSlot, triggeringName, hs, abilityZoneKind, ausVorrat, ausVorrat ? -1 : result.handIndex) !== 'abgebrochen') return;
       if (engine.isCpuPlayer(pi) || engine._inMctsSim || engine._fastMode) return ablehnen();
       }
     },

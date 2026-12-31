@@ -8,6 +8,7 @@
 
 const { getrageneStatus } = require('./_hooks');   // auch der stillgelegte Frost/Stun von Grand Inquisitor Karian
 const { STATUS_EFFECTS } = require('./_hooks');
+const { kreaturStatusDaten, kreaturAblauf } = require('./_status-frist-shared');
 const { freieZonenZiele } = require('./_zonen-ziele-shared');
 
 function getTargetStatuses(target, engine) {
@@ -38,39 +39,8 @@ function getTargetStatuses(target, engine) {
  * Merkmale, die ein Status beim Weitergeben BEHÄLT: Laufzeit (Dauer bzw. Ablauf-Zugnummer), Stärke (`effectOnly`: nur der Heldeneffekt ruht) und Inhalt (`names`: Nasty Prank).
  * „Inflict those status effects to it": derselbe Status, nur auf einem anderen Ziel. Nicht dabei: wer/was ihn zugefügt hat und Bindungen an eine Karte.
  */
-const MITNEHMEN = ['duration', 'expiresAtTurn', 'expiresForPlayer', 'fristBeginn', 'expiresBeforeStatusDamage', 'effectOnly', 'permanent', 'names', 'unhealable', 'untilDamaged', 'armedTurn', '_baihuPetrify'];
-
-/** Dauer/Ablauf eines Kreaturen-Status: Begleitzähler `<status>Duration` bzw. der Buff, der den Zähler beim Ablauf löscht (`actionNegateCreature`). */
-function kreaturStatusDaten(inst, key) {
-  const d = {};
-  if (inst.counters[key + 'Duration'] > 1) d.duration = inst.counters[key + 'Duration'];
-  if (inst.counters[key + 'UntilDamaged']) d.untilDamaged = true;
-  for (const b of Object.values(inst.counters.buffs || {})) {
-    if (!b?.clearCountersOnExpire?.includes(key) || typeof b.expiresAtTurn !== 'number') continue;
-    if (d.expiresAtTurn !== undefined && d.expiresAtTurn >= b.expiresAtTurn) continue;
-    d.expiresAtTurn = b.expiresAtTurn; d.expiresForPlayer = b.expiresForPlayer;
-    if (b.fristBeginn) d.fristBeginn = true; else delete d.fristBeginn;
-  }
-  return d;
-}
-
-// Diese Kreaturen-Status zählen die Runden selbst herunter bzw. bleiben, bis sie geheilt werden; alle übrigen brauchen am Ziel einen eigenen Ablauf.
-const KREATUR_LAEUFT_SELBST = ['frozen', 'stunned', 'burned', 'poisoned', 'bleeding'];
-
-/** Ablauf eines weitergegebenen Status an einer Kreatur anmelden (Buff ohne eigene Wirkung, der beim Ablauf die Zähler löscht). Ohne mitgebrachte Frist: Ende des nächsten eigenen Zugs ihres Kontrolleurs, je Dauer. */
-function kreaturAblauf(engine, inst, key, daten) {
-  if (KREATUR_LAEUFT_SELBST.includes(key) || daten.permanent || !inst.counters?.[key]) return;
-  const gs = engine.gs;
-  const ctrl = inst.controller ?? inst.owner;
-  const bis = typeof daten.expiresAtTurn === 'number'
-    ? { expiresAtTurn: daten.expiresAtTurn, expiresForPlayer: daten.expiresForPlayer, ...(daten.fristBeginn ? { fristBeginn: true } : {}) }
-    : { expiresAtTurn: gs.turn + (gs.activePlayer === ctrl ? 1 : 2) + 2 * (Math.max(1, key === 'negated' ? 1 : (daten.duration || 1)) - 1), expiresForPlayer: engine.opponentOf(ctrl) };
-  if (!inst.counters.buffs) inst.counters.buffs = {};
-  inst.counters.buffs[`tea_${key}`] = {   // engine-direkt-ok: Buchführung des Ablaufs, der Status selbst ging durch `applyCreatureStatus`
-    ...bis, source: 'Tea',
-    clearCountersOnExpire: [key, ...['Cleansable', 'Duration', 'AppliedBy', 'AppliedByHero', 'AppliedByInst', 'AppliedByCard', 'AppliedTurn'].map(x => key + x)],
-  };
-}
+const MITNEHMEN = ['duration', 'expiresAtTurn', 'expiresForPlayer', 'fristBeginn', 'expiresBeforeStatusDamage', 'effectOnly', 'permanent', 'names', 'unhealable', 'untilDamaged', 'armedTurn', '_petrified', '_baihuPetrify'];
+const VERSTEINERT = (d) => !!(d?._petrified || d?._baihuPetrify || d?.appliedByCard === 'Gorinthian War Counselor');   // „Damage a target Stunned by this effect would take becomes 0"
 
 function getOwnStatusedTargets(gs, pi, engine) {
   if (!engine) return [];
@@ -341,6 +311,7 @@ module.exports = {
             const seite = engine.heroSideOf(secondTarget.owner, engine.gs.players[secondTarget.owner]?.heroes?.[secondTarget.heroIdx]);
             opts.names = Object.fromEntries(Object.entries(opts.names).map(([n, e]) => [n, { ...e, opponent: seite }]));
           }
+          if (key === 'stunned' && VERSTEINERT(origData)) opts._petrified = true;
           opts.appliedBy = pi;
           await engine.addHeroStatus(secondTarget.owner, secondTarget.heroIdx, key, opts);
         }
@@ -354,6 +325,7 @@ module.exports = {
             ...(key === 'poisoned' ? { stacks: poisonStacks, addStacks: true } : {}),
             ...(statusDataMap[key]?.duration ? { duration: statusDataMap[key].duration } : {}),
             ...(statusDataMap[key]?.untilDamaged ? { untilDamaged: true } : {}),
+            ...(key === 'stunned' && VERSTEINERT(statusDataMap[key]) ? { _petrified: true } : {}),
             sourceOwner: pi,
             source: 'Tea',
           });

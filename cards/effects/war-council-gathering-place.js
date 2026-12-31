@@ -168,12 +168,15 @@ module.exports = {
       const vorherigeGebuehr = engine._gatheringGebuehr;
       engine._gatheringGebuehr = gebuehr;
       try {
-        const ergebnis = await script.onCreatureEffect(effCtx);
+        // Der Gegner darf auf diesen Creature-Effekt reagieren (Spearman, Dark Deal …); negiert ist benutzt und bezahlt.
+        const kette = await engine.kreaturAktivierungsFenster(summoned, pi);
+        const ergebnis = kette?.negated ? true : await (summoned._darkDealVon != null ? engine.reactivateCreatureEffect(summoned, pi, { ignoreOwnCondition: true }) : script.onCreatureEffect(effCtx));
         // Sicherheitsnetz für Ratgeber, die den Zahlungspunkt nicht selbst melden: hat der Effekt gewirkt, wird nachträglich bezahlt.
         if (ergebnis && !gebuehr.bezahlt) await gebuehr.bezahle();
       } catch (err) {
         console.error(`[${CARD_NAME}] ${summoned.name} onCreatureEffect threw:`, err.message);
       } finally {
+        engine.beendeDarkDeal(summoned);
         engine._promptCardStack.pop();
         if (vorherigeGebuehr) engine._gatheringGebuehr = vorherigeGebuehr; else delete engine._gatheringGebuehr;
       }

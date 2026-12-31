@@ -204,6 +204,8 @@ async function zurueck(engine, inst, opts = {}) {
   engine._broadcastEvent('play_zone_animation', {
     type: 'gold_sparkle', owner: pi, heroIdx: heimIdx, zoneSlot: -1,
   });
+  require('./the-sun-sword').abgleichen(engine);
+  await engine._processBuffExpiry({ nurHeld: heim });   // was in der Zwischenzeit ausgelaufen wäre, endet jetzt
   engine.log('fern_liberated_unequip', { player: gs.players[kontrolleur]?.username, hero: heim.name, grund: opts.grund || 'unequipped' });
   engine.sync();
   return true;

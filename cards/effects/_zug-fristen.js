@@ -102,7 +102,7 @@ function fristenNachSkip(engine, S, Ts) {
     if (!c) continue;
     for (const b of Object.values(c.buffs || {})) stempel(b);
     forcesTargeting(c);
-    if (c.softUntargetable_gegnerZug && c.softUntargetable_by_opponent && inst.owner === S && istEchterZug(engine, Ts - 1)) {   // Perfect Disguise (Kreatur), s. oben
+    if (c.softUntargetable_gegnerZug && c.softUntargetable_by_opponent && c.softUntargetable_by_opponent_pi !== S && istEchterZug(engine, Ts - 1)) {   // Perfect Disguise (Kreatur), s. oben
       delete c.softUntargetable_by_opponent; delete c.softUntargetable_by_opponent_pi; delete c.softUntargetable_gegnerZug; n++;   // engine-direkt-ok: Ablauf der Frist (kein Effekt)
     }
     // Geliehene Identitäten (Throne Robber, Open Invitation, ???, the Shapeshifter, Future Tech): `_identityExpiresTurn` = Zug, an dessen ENDE sie enden.

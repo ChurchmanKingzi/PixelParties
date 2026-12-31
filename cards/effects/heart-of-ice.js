@@ -52,6 +52,15 @@ function immunSetzen(hero) {
   if (!hero.buffs.freeze_immune) hero.buffs.freeze_immune = { source: CARD_NAME };   // engine-direkt-ok: Anzeige des Stempels
 }
 
+/** Jeder Träger eines wirksamen Heart of Ice ist frostfest: nachstempeln, wenn eine andere Quelle (The Sun Sword, Broghan) ihren Stempel zurücknimmt. */
+function abgleichen(engine) {
+  for (const c of engine.cardInstances) {
+    if (c.name !== CARD_NAME || c.zone !== 'support' || c.faceDown || engine.isCardPassiveDormant(c)) continue;
+    const t = traeger(engine, c);
+    if (t) immunSetzen(t.hero);
+  }
+}
+
 function immunEntfernen(engine, pi, hi, ausserId) {
   const nochEins = engine.cardInstances.some(c => c.id !== ausserId && c.name === CARD_NAME
     && c.zone === 'support' && !c.faceDown && engine.physicalSide(c) === pi && c.heroIdx === hi);
@@ -89,6 +98,7 @@ async function ohneSchadenGetroffen(ctx, hero) {
 }
 
 module.exports = {
+  abgleichen,
   trefferEffekt: true,   // auch der verzögerte Schlag von Expedition (`meldeNurTreffer`, Entscheidung 139)
   isEquip: true,
   equipOwnSideOnly: true,

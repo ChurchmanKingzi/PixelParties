@@ -64,6 +64,7 @@
 //  Karte kommt auf SEINE Hand zurueck.
 // ═══════════════════════════════════════════
 
+const { flugVerdeckt } = require('./_secret-room-shared');
 const { opponentOfGs } = require('./_opp');
 const { hatEffekt } = require('./_gained-effects-shared');
 const CARD_NAME = "Rha'Bi, the Living Skeleton";
@@ -306,7 +307,7 @@ module.exports = {
     // Oberste Deckkarte ueber die Stapel-Schicht entnehmen (★-Regel:
     // kein direktes Splicen an Deck und Ablage).
     const genommen = await engine.deckEntnahme(pi,  0, {
-      source: CARD_NAME, sourceOwner: pi,
+      source: CARD_NAME, sourceOwner: pi, geheim: true,   // verdeckt gelegt: niemand erfährt den Namen
     });
     if (!genommen?.name) return false;
 
@@ -420,7 +421,7 @@ module.exports = {
           engine.sync();
         } else {
         // ── ① Flug ───────────────────────────────────────────────────
-        engine._broadcastEvent('play_pile_transfer', {
+        flugVerdeckt(engine, pi, {
           fromOwner: zielOwner, toOwner: pi,
           cardName: inst.name,
           from: 'support', to: 'hand',
@@ -470,7 +471,7 @@ module.exports = {
           player: gs.players[pi]?.username,
           card: inst.name,
           target: opfer?.name || null,
-          damage: SCHADEN,
+          damage: SCHADEN, _geheim: ['card'],
         });
         engine.sync();
       }

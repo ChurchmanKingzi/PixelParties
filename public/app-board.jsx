@@ -43477,8 +43477,12 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
     return rects;
   };
 
+  // Solange eine Frage nach Handplätzen offen ist, liegt die Reihenfolge fest (der Server lehnt das Umsortieren ab: `_antwort-pruefung.js`).
+  const _handFrage = gameState.effectPrompt && gameState.effectPrompt.ownerIdx === myIdx ? gameState.effectPrompt : null;
+  const handFest = !!_handFrage && (['handPick', 'pickHandCard', 'forceDiscard', 'forceDiscardCancellable'].includes(_handFrage.type) || Array.isArray(_handFrage.eligibleIndices) || Array.isArray(_handFrage.excludeIndices));
+
   const shuffleHand = () => {
-    if (hand.length <= 1) return;
+    if (hand.length <= 1 || handFest) return;
     const oldRects = captureHandRects();
     const indices = hand.map((_, i) => i);
     // Fisher-Yates shuffle on indices
@@ -43494,7 +43498,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
   };
 
   const sortHand = () => {
-    if (hand.length <= 1) return;
+    if (hand.length <= 1 || handFest) return;
     const oldRects = captureHandRects();
     const TYPE_ORDER = { Hero: 0, Creature: 1, Ability: 2, Spell: 3, Attack: 4, Artifact: 5, Potion: 6 };
     // Build indexed entries for stable sort
@@ -64094,8 +64098,8 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
           <div className="hand-rechts">
             {!isSpectator && (
               <div className="hand-actions">
-                <button className="btn hand-action-btn" onClick={sortHand} title="Sort hand by type, then name" aria-label="Sort"><span className="knopf-wort">Sort</span><PixelIcon name="sortieren" className="knopf-symbol" /></button>
-                <button className="btn hand-action-btn" onClick={shuffleHand} title="Shuffle hand randomly" aria-label="Shuffle"><span className="knopf-wort">Shuffle</span><PixelIcon name="mischen" className="knopf-symbol" /></button>
+                <button className="btn hand-action-btn" onClick={sortHand} disabled={handFest} title="Sort hand by type, then name" aria-label="Sort"><span className="knopf-wort">Sort</span><PixelIcon name="sortieren" className="knopf-symbol" /></button>
+                <button className="btn hand-action-btn" onClick={shuffleHand} disabled={handFest} title="Shuffle hand randomly" aria-label="Shuffle"><span className="knopf-wort">Shuffle</span><PixelIcon name="mischen" className="knopf-symbol" /></button>
               </div>
             )}
             <div className="game-gold-display">

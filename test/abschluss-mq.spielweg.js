@@ -34,7 +34,7 @@ const SZENEN = {
       const ziel = { owner: 1, heroIdx: 0, slotIdx: 1 }; g.on(new RegExp(c), ziel, { kind: 'zonePick' }); g.gs._chillyWizardHint = { 0: { ownerIdx: 1, heroIdx: 0, slotIdx: 1 } };
       await g.play(0, c, { hero: 0, slot: 1 }); r.push([c, m, g.sup(1)[0][1], g.sup(0)[0][1], !!g.ps[1].heroes[0].statuses.negated]); }
     for (const c of ['Gigantisaur Chimera', 'Cardinal Beast Baihu']) { const g = await game({ heroes: [{}, { sup: ['The Creepy Clown of Heaven'] }] }, {}, { phase: 2 });
-      const p = await g.run(g.e.summonCreatureWithHooks(c, 0, 0, 0, { source: 'x', skipBeforeSummon: true, isPlacement: true, wiederbelebung: true })); r.push([c, g.gs.activePlayer, !!p.inst.counters._cardinalImmune]); }
+      const p = await g.run(g.e.summonCreatureWithHooks(c, 0, 0, 0, { source: 'x', skipBeforeSummon: true, isPlacement: true, wiederbelebung: true })); await g.settle(); g.e.sync(); await g.settle(); r.push([c, g.gs.activePlayer, !!p.inst.counters._cardinalImmune]); }
     const n = await game({ discard: ['Plant Golem'], heroes: [{ abil: [['Necromancy'], SM] }] }, {}, { phase: 2 }); await n.freeAbility(0, 0, 0); r.push(['Necromancy', n.sup(0)[0][0]]);
     return r;
   },

@@ -9,6 +9,7 @@
 
 // v875: Namensvergleiche ueber den BASISNAMEN (siehe CARD_API).
 const { baseCardName } = require('./_hooks');
+const { vorigerEchterEigenerZug } = require('./_zug-fristen');
 const { kartenSpielBeobachter } = require('./_card-played-shared');
 
 module.exports = {
@@ -82,6 +83,7 @@ module.exports = {
     ctx.card.counters.luckTarget = declared;
     ctx.card.counters.luckLevel = level;
     ctx.card.counters.luckOwner = pi;
+    ctx.card.counters.luckZug = gs.turn;
     ctx.card.counters.luckSchluessel = schluessel;
 
     // Stream the DECLARED card to the opponent as if THAT card had
@@ -150,11 +152,15 @@ module.exports = {
      */
     onTurnStart: (ctx) => {
       // „until the beginning of YOUR next turn" — der Deklarierende.
-      if (ctx.activePlayer !== (ctx.card.counters?.luckOwner ?? ctx.cardOwner)) return;
+      const _von = ctx.card.counters?.luckOwner ?? ctx.cardOwner;
+      // Den Zugbeginn verpasst (Teleportation Powder, Fern als Artifact)? Dann endet die Ansage beim nächsten Zugbeginn überhaupt.
+      const _verpasst = ctx.card.counters?.luckZug != null && vorigerEchterEigenerZug(ctx._engine, _von) > ctx.card.counters.luckZug;
+      if (ctx.activePlayer !== _von && !_verpasst) return;
       // Clear stored target
       delete ctx.card.counters.luckTarget;
       delete ctx.card.counters.luckLevel;
       delete ctx.card.counters.luckOwner;
+      delete ctx.card.counters.luckZug;
       const schluessel = ctx.card.counters.luckSchluessel;
       delete ctx.card.counters.luckSchluessel;
       // Clear hero tooltip data

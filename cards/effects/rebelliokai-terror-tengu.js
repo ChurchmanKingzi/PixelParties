@@ -45,6 +45,7 @@
 //  (nicht negiert).
 // ═══════════════════════════════════════════
 
+const { zugendeNachBeschwoerung } = require('./_zugende-shared');
 const {
   isRebelliokaiCreature,
   getDifferentRebelliokaiInDiscard,
@@ -157,7 +158,7 @@ function _totalUsableSummonZones(engine, pi, eligibleNames) {
  */
 async function _zugEnde(engine, pi) {
   if ((engine._tenguTiefe || 0) > 0) return;
-  await engine.advanceToPhase(pi, PHASES.END);
+  await zugendeNachBeschwoerung(engine, pi, 'Rebelliokai Terror Tengu');
 }
 
 module.exports = {
