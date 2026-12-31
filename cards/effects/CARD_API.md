@@ -2795,7 +2795,7 @@ Regeln, die am Spielplan eines ganzen Decks hängen statt an einer Karte (Reihen
 Paritäten über mehrere Karten), stehen als eigener Baustein `_leitplanke-<name>.js` und werden in `LEITPLANKEN` von
 `_cpu-leitplanken.js` eingetragen. Das Gehirn fragt nur den Verteiler (keine Deck- oder Kartennamen in `_cpu.js`):
 
-**★ Offene CPU-Lücken — vor dem Bauen lesen:** Karten, die die CPU noch nicht (richtig) bedient, tragen im Skript `cpuLuecke: '<was fehlt>'` (`grep -l cpuLuecke cards/effects/*.js`; zurzeit die Talismans of Fate, die Tiered Spells und „Ancestral"). Nennt eine Leitplanke eine solche Karte, muss sie die Lücke behandeln und die Karte in `behandelt: [...]` eintragen (`test/cpu-luecken.test.js`).
+**★ Offene CPU-Lücken — vor dem Bauen lesen:** Karten, die die CPU noch nicht (richtig) bedient, tragen im Skript `cpuLuecke: '<was fehlt>'` (`grep -l cpuLuecke cards/effects/*.js`; zurzeit die Talismans of Fate, die Tiered Spells, „Ancestral" und Saint Gwen). Nennt eine Leitplanke eine solche Karte, muss sie die Lücke behandeln und die Karte in `behandelt: [...]` eintragen (`test/cpu-luecken.test.js`).
 
 | Funktion | Wirkung |
 | --- | --- |
@@ -30089,3 +30089,13 @@ Entscheidungen des Spielgestalters; sie gehen allen früheren Stellen dieser Dat
 * **Buff, der nur mit einem Status gilt** (Medusa's Curse): `faelltMit: '<status>'` am Eintrag in `BUFF_EFFECTS`.
 * **Single Hero:** Schleifen über Nachbar- oder leere Spalten fragen `engine.spalteGibtEs(heroIdx)`.
 * **Tiered Spells** (`nurEigeneZusatzaktion`): `kannSofortWirken`/`effektGussErlaubt` mit `alsZusatzaktion: true` und `_castSpellImmediately` lehnen sie ab.
+
+## Blut-Karten (PP MBS1, `_blut-shared.js`)
+
+* **„Whenever this Hero performs an Attack … before the Attack resolves":** Hero-Hook `onBeforeAttackResolve` ({ heroOwner, heroIdx, attackName }; `cardName` im Kontext ist der Lauscher). Zentral aus `engine.vorDerAttacke`: gespielte Karte/Sofort-Guss, Reaction, Surprise, „zählt als Attack". Kommt VOR dem Skript der Attack, damit ein neuer Angriffswert schon zählt.
+* **Nach einem bezahlten Preis nicht mehr abbrechbar:** `gs._attackeVerbindlich = { pi, cardName }`.
+* **„have not summoned a „X" yet this turn":** `engine.diesenZugBeschworen(pi, name)` (jeder Weg, auch negiert).
+* **Opfer als Klick aufs Brett:** `opferZiele` / `opfere` in `_blut-shared.js`.
+* **Bleed-Schaden ändern:** Hook `beforeBleedDamage` mit `ctx.modifyAmount` (Gwen's Altar, +50 je Altar).
+* Bild/Ton: `play_blut_fx` → `public/app-fx-155.jsx`.
+
