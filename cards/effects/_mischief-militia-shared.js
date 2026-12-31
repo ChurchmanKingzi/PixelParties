@@ -283,8 +283,6 @@ function countOwnLv0Creatures(engine, pi) {
 //      both players, which re-scans the hand and rewrites offsets.
 //    • Offsets clamp at -baseLevel so Bear Rider never goes negative
 //      and the engine's `Math.max(0, …)` floor never reads weird math.
-//    • Sparkfly Queen interaction: we last-writer-wins on the same hand
-//      index. SQ rebates a flat -3; we rewrite. Edge case is acceptable.
 // ═══════════════════════════════════════════
 
 /**
@@ -298,17 +296,12 @@ function recomputeBearRiderHandLevel(engine, pi) {
   const frozenCount = countFrozenTargets(engine);
   const cardDB = engine._getCardDB();
   const baseLevel = cardDB[BEAR_RIDER_NAME]?.level ?? 2;   // stufe-ok: Kreatur (Brett) / Bear Rider
-  const desired = -Math.min(frozenCount, baseLevel);
-  if (!ps._handLevelOffsetsTransient) ps._handLevelOffsetsTransient = {};
+  const desired = frozenCount ? -Math.min(frozenCount, baseLevel) : 0;
 
-  // Pass 1: every Bear Rider index gets `desired` (or no entry if 0).
+  // Jede Bear-Rider-Kopie bekommt `desired` als IHREN Anteil; fremde Senkungen derselben Kopie (Sid, Sparkfly Queen, Rocky Slime) bleiben.
   for (let i = 0; i < ps.hand.length; i++) {
     if (ps.hand[i] !== BEAR_RIDER_NAME) continue;
-    if (desired === 0) {
-      delete ps._handLevelOffsetsTransient[i];
-    } else {
-      ps._handLevelOffsetsTransient[i] = desired;
-    }
+    engine.handEigenAnteilSetzen(ps, i, desired);
   }
   // Crestinas Vorrat zählt wie die Hand: dort hängt die Senkung an der Instanz (`_vorratStufe`); `_frostAbzug` = unser Anteil daran.
   for (const vi of engine.cardInstances) {

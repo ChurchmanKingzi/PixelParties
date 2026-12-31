@@ -176,9 +176,9 @@ async function ruhenLassen(engine, inst) {
   const ort = inst.zone === ZONES.ABILITY ? 'ability' : 'support';
   await engine.runHooks('onCardLeaveZone', {
     _onlyCard: inst, card: inst, leavingCard: inst, fromZone: ort, fromOwner: seite, fromHeroIdx: inst.heroIdx, fromZoneSlot: inst.zoneSlot,
-    toZone: ort, isTransfer: true, _skipReactionCheck: true, _equipLostGemeldet: true,
+    toZone: ort, isTransfer: true, _skipReactionCheck: true, _equipLostGemeldet: true, _kroneRuhe: true,   // die Karte bleibt LIEGEN: „if this card leaves the board" (Xalibur) gilt nicht
   });
-  if (ort === 'support') {
+  if (ort === 'support' && !engine.istAbilityImSupport(inst)) {
     await engine.fireEquipLost(inst, { fromOwner: seite, fromHeroIdx: inst.heroIdx, fromZoneSlot: inst.zoneSlot, toZone: 'support', reason: 'other' });
     if (inst.counters._atkTraeger) engine.actionRevokeAtkAmTraeger(inst);
   }
@@ -199,6 +199,7 @@ async function areaWirkungGeaendert(engine, besitzer, negiert) {
 /** Zu Beginn des nächsten Zuges: Marken räumen und Boni wieder geben (Einsatz-Haken mit `_isMove`, also ohne „when you play this"-Effekte). */
 async function wecken(engine) {
   let area = false;
+  const wirte = new Set();
   for (const inst of [...engine.cardInstances]) {
     const c = inst.counters;
     if (c?._kroneNegiert == null || engine.istKroneNegiert(inst)) continue;
@@ -208,10 +209,13 @@ async function wecken(engine) {
     delete c._kroneRuht;
     if (inst.zone !== ZONES.SUPPORT && inst.zone !== ZONES.ABILITY) continue;
     const daten = { _onlyCard: inst, playedCard: inst, enteringCard: inst, card: inst, cardName: inst.name, zone: inst.zone, toZone: inst.zone,
-      heroIdx: inst.heroIdx, toHeroIdx: inst.heroIdx, zoneSlot: inst.zoneSlot, _skipReactionCheck: true, _isMove: true, isMove: true };
+      heroIdx: inst.heroIdx, toHeroIdx: inst.heroIdx, zoneSlot: inst.zoneSlot, _skipReactionCheck: true, _isMove: true, isMove: true,
+      ...(inst.zone === ZONES.ABILITY || engine.istAbilityImSupport(inst) ? { _verwahrungRueckkehr: true } : {}) };   // kein neues Anlegen: Performance schadet nicht noch einmal
     await engine.runHooks('onPlay', { ...daten });
-    if (inst.zone === ZONES.SUPPORT) await engine.runHooks('onEquipGained', { ...daten, equipCard: inst, equipHeroIdx: inst.heroIdx });
+    if (inst.zone === ZONES.SUPPORT) wirte.add(`${engine.physicalSide(inst)}:${inst.heroIdx}`);
+    if (inst.zone === ZONES.SUPPORT && !engine.istAbilityImSupport(inst)) await engine.runHooks('onEquipGained', { ...daten, equipCard: inst, equipHeroIdx: inst.heroIdx });
   }
+  for (const w of wirte) await engine.syncSupportAbilities(...w.split(':').map(Number));   // Xalibur gilt wieder: die Abilities in den Support Zones auch
   if (area) await areaWirkungGeaendert(engine, null, false);
 }
 
@@ -265,21 +269,28 @@ function artefaktZiele(engine, pi, ohne = []) {
  */
 async function waehleArtefakte(engine, pi, { cardName, min, max, description, confirmLabel, cancellable = false }) {
   if (max <= 0) return [];
+  const { zielInstanzen, siebeZiele } = require('./_equip-stack-shared');
   const ziele = artefaktZiele(engine, pi);
-  const wahl = await engine.promptEffectTarget(pi, ziele, {
-    title: cardName, description, confirmLabel: confirmLabel || '📤 Send', confirmClass: 'btn-danger', previewCardName: cardName,
-    maxTotal: max, minRequired: min, cancellable, _skipSurpriseCheck: true,
-  });
-  if (wahl == null) return cancellable ? null : ziele.slice(0, min).flatMap(z => engine.stapelWahlAlle(z)).slice(0, min);
   const insts = [];
-  for (const id of wahl) {
-    const z = ziele.find(t => t.id === id);
-    for (const inst of (z ? engine.stapelWahlAlle(z) : [])) if (!insts.includes(inst)) insts.push(inst);
+  // Die Zielwahl zählt PLÄTZE, der Text KARTEN: Darions Zone hält mehrere. Verlangt wird darum nur die kleinste Zahl Plätze, die reichen kann; fehlt danach etwas, wird weiter gefragt.
+  while (insts.length < max) {
+    const offen = siebeZiele(engine, ziele, i => !insts.includes(i));
+    if (!offen.length) break;
+    let plaetze = 0, summe = insts.length;
+    for (const n of offen.map(z => zielInstanzen(engine, z).length).sort((a, b) => b - a)) if (summe < min) { summe += n; plaetze++; }
+    const wahl = await engine.promptEffectTarget(pi, offen, {
+      title: cardName, description, confirmLabel: confirmLabel || '📤 Send', confirmClass: 'btn-danger', previewCardName: cardName,
+      maxTotal: max - insts.length, minRequired: plaetze, cancellable, _skipSurpriseCheck: true,
+    });
+    if (wahl == null && cancellable) return null;
+    const neu = (wahl || []).map(id => offen.find(t => t.id === id)).filter(Boolean).flatMap(z => engine.stapelWahlAlle(z)).filter(i => !insts.includes(i));
+    insts.push(...neu);
+    if (insts.length >= min || !neu.length) break;
   }
   // Zwang („as many as possible"): kam zu wenig zurück (Automat), auffüllen.
-  for (const z of ziele) {
+  for (const inst of ziele.flatMap(z => zielInstanzen(engine, z))) {
     if (insts.length >= min) break;
-    if (z.cardInstance && !insts.includes(z.cardInstance)) insts.push(z.cardInstance);
+    if (!insts.includes(inst)) insts.push(inst);
   }
   return insts.slice(0, max);
 }

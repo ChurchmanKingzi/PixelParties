@@ -46,14 +46,24 @@ module.exports = {
       if (!hero?.name || engine.wirkerBesiegt(hero)) return;
       const gi = engine.opponentOf(pi);
       const { helden, kreaturen } = feindZiele(engine, gi);
-      await T.zeige(engine, 'plague', { from: T.ortHeld(ctx.cardHeroOwner, heroIdx), pl: gi, to: [...helden, ...kreaturen].map(T.ortZiel) }, 1200);
       const n = T.bonus(gs, 'plague');
+      // „hit by a Spell" (Q156): vor der Wirkung die Fenster der Getroffenen (Firewall, Storm Ring, Anti Magic Shield …) — mit Sickness-Bonus alle, sonst nur, wer Schaden nimmt.
+      const tickt = (b) => n > 0 || !!(b?.poisoned || b?.burned);
+      const getroffen = [
+        ...helden.filter(t => tickt(gs.players[t.owner]?.heroes?.[t.heroIdx]?.statuses)).map(t => ({ type: 'hero', owner: t.owner, heroIdx: t.heroIdx })),
+        ...kreaturen.filter(t => t.cardInstance && tickt(t.cardInstance.counters)).map(t => ({ type: 'creature', owner: t.owner, heroIdx: t.heroIdx, slotIdx: t.slotIdx, inst: t.cardInstance })),
+      ];
+      const sr = await engine.statusHitSurpriseWindow(ctx.card, getroffen.filter(z => z.type === 'hero'), 'decay_spell', { ziele: getroffen });
+      if (sr?.effectNegated || gs._spellNegatedByEffect) return;
+      const verschont = new Set(sr?.verschont || []);
+      for (const t of helden) if (engine.hasEffectImmunity(t.owner, t.heroIdx, ctx.card)) verschont.add(`${t.owner}:${t.heroIdx}`);
+      await T.zeige(engine, 'plague', { from: T.ortHeld(ctx.cardHeroOwner, heroIdx), pl: gi, to: [...helden, ...kreaturen].map(T.ortZiel) }, 1200);
       if (n > 0) {
-        for (const t of helden) await engine.addHeroStatus(t.owner, t.heroIdx, 'poisoned', { addStacks: n, appliedBy: pi });
+        for (const t of helden) if (!verschont.has(`${t.owner}:${t.heroIdx}`)) await engine.addHeroStatus(t.owner, t.heroIdx, 'poisoned', { addStacks: n, appliedBy: pi });
         for (const t of kreaturen) if (t.cardInstance) await engine.applyCreatureStatus(t.cardInstance, 'poisoned', { addStacks: true, stacks: n, sourceOwner: pi, source: CARD_NAME });
       }
-      await engine.processBurnDamage(gi);
-      await engine.processPoisonDamage(gi);
+      await engine.processBurnDamage(gi, { verschont });
+      await engine.processPoisonDamage(gi, { verschont });
     },
   },
 };

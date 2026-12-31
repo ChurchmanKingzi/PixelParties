@@ -397,7 +397,7 @@ function _getCreaturesOnHero(ps, heroIdx, engine, kontrolleur = null) {
       // angehängte Fee, Spell-Immunität), sind nicht wählbar; die Zonensperre einer Zielspalte prüft `_getAdjacentFreeZones`/der Zug selbst.
       // Manche Sperren hängen an der Zielspalte (Gigantisaur, Mehrzonen-Kreatur ohne Platz): gewählt werden darf, was zu WENIGSTENS EINEM Nachbarn kann.
       const _gesperrt = (hi) => { const g = engine.kreaturVersetzenGesperrt(inst, seite, hi, 0, { source: { name: CARD_NAME, owner: kontrolleur ?? seite }, sourceOwner: kontrolleur ?? seite, still: true }); return g && g !== 'support_zones_locked'; };
-      if ([heroIdx - 1, heroIdx + 1].filter(hi => hi >= 0 && hi <= 2).every(_gesperrt)) continue;
+      if ([heroIdx - 1, heroIdx + 1].filter(hi => hi >= 0 && hi <= 2 && engine.spalteGibtEs(hi)).every(_gesperrt)) continue;
       result.push({ name: inst.name, zoneSlot: zi, inst });
     }
   }
@@ -423,6 +423,7 @@ function _getAdjacentFreeZones(ps, heroIdx, engine = null, creatures = null) {
   const gesperrt = (hi, c) => !!(engine && seite >= 0 && (engine.isSupportZoneLocked?.(seite, hi, { source: CARD_NAME, cardName: c.name, via: 'move', instId: c.inst?.id })
     || engine.mehrzonenPlatzFehlt(c.inst, seite, seite, hi) || engine.gigantisaurJeHeldBelegt(c.inst, seite, hi)));
   for (const hi of adjacent) {
+    if (engine && !engine.spalteGibtEs(hi)) continue;   // Single Hero: keine äußeren Spalten
     if (creatures && creatures.length > 0 && creatures.every(c => gesperrt(hi, c))) continue;
     for (let zi = 0; zi < kreaturZonenZahl(ps.supportZones[hi]); zi++) {
       if (((ps.supportZones[hi] || [])[zi] || []).length === 0) {

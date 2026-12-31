@@ -13,5 +13,8 @@ export function klang(name, opts = {}) {
 let _track = null;
 /** Hintergrundmusik: Datei public/music/bgm_<track>.ogg; null = Menümusik. */
 export function musik(track) { if (track === _track) return; _track = track; sende({ type: 'music', track }); }
+let _menue = null;
+/** Titel/Pause offen? Dann zeigt das Hauptfenster seinen Lautstärke-Knopf. */
+export function menueOffen(open) { if (open !== _menue) { _menue = open; sende({ type: 'menu', open }); } }
 /** Zurück ins Hauptmenü von Pixel Parties. */
 export function verlassen() { if (eltern()) sende({ type: 'exit' }); else window.location.href = '/'; }

@@ -1,16 +1,21 @@
 {
   "sheet": "molinda-flug.png",
-  "frameWidth": 42,
-  "frameHeight": 36,
+  "frameWidth": 50,
+  "frameHeight": 48,
   "frames": 12,
   "frameMs": 50,
   "loop": true,
   "layout": "horizontal",
   "reihen": [
-    "flug",
-    "links",
-    "rechts"
+    "r0",
+    "r1",
+    "r2",
+    "r3",
+    "r4",
+    "r5",
+    "r6",
+    "r7"
   ],
   "hero": "Cute Angel Molinda",
-  "ansicht": "hinten"
+  "richtungen": 8
 }

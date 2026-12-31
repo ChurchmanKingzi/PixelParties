@@ -2795,7 +2795,7 @@ Regeln, die am Spielplan eines ganzen Decks hängen statt an einer Karte (Reihen
 Paritäten über mehrere Karten), stehen als eigener Baustein `_leitplanke-<name>.js` und werden in `LEITPLANKEN` von
 `_cpu-leitplanken.js` eingetragen. Das Gehirn fragt nur den Verteiler (keine Deck- oder Kartennamen in `_cpu.js`):
 
-**★ Offene CPU-Lücken — vor dem Bauen lesen:** Karten, die die CPU noch nicht (richtig) bedient, tragen im Skript `cpuLuecke: '<was fehlt>'` (`grep -l cpuLuecke cards/effects/*.js`; zurzeit die Talismans of Fate und die Tiered Spells). Nennt eine Leitplanke eine solche Karte, muss sie die Lücke behandeln und die Karte in `behandelt: [...]` eintragen (`test/cpu-luecken.test.js`).
+**★ Offene CPU-Lücken — vor dem Bauen lesen:** Karten, die die CPU noch nicht (richtig) bedient, tragen im Skript `cpuLuecke: '<was fehlt>'` (`grep -l cpuLuecke cards/effects/*.js`; zurzeit die Talismans of Fate, die Tiered Spells und „Ancestral"). Nennt eine Leitplanke eine solche Karte, muss sie die Lücke behandeln und die Karte in `behandelt: [...]` eintragen (`test/cpu-luecken.test.js`).
 
 | Funktion | Wirkung |
 | --- | --- |
@@ -4799,7 +4799,9 @@ entsteht. Frisch heisst: volle HP, leere Counter.
 
 ```js
 inst._reviveAfterDeath = {
-  name, owner, heroIdx, zoneSlot,
+  name, heroIdx, zoneSlot,
+  owner,                  // BRETTSEITE: `engine.physicalSide(inst)`, nie `inst.owner` (während der eigenen Aktivierung zeigt der auf den Kontrolleur)
+  controller,             // `engine.kontrolleurVon(inst)`: wem sie danach gehorcht (übernommener Gegner-Hero)
   originalOwner,          // aus wessen Ablage der Kadaver geholt wird
   bypassSummoningSickness,
   fireHooks,              // false = keine on-summon-Reiter (Standard)
@@ -6855,7 +6857,8 @@ Szenario-Tests (Scratchpad) für alle DREI Quellen — Xal selbst, Xalibur am He
 * `abilityZielZone` (nur echte Zonen) liefert -1, sobald ein Support-Stapel dieses Namens existiert; `canAttachAbilityToHero` = `abilityZielOrt(…) != null`.
 * **Muster in einem Effekt-Skript:** `const ort = engine.abilityZielOrt(feld, heroIdx, name, …); if (!ort) { /* zurückgeben */ return; }` → Karte aus Hand/Deck/Ablage nehmen → `const inst = engine.abilityOrtBelegen(feld, heroIdx, name, ort);` → `await engine.abilityOrtHooks(inst, ort, { _skipReactionCheck: true });` → Blitz `ability_activated` mit `zoneIdx: ort.slot, zoneKind: ort.art`. Wer die Karte über die Hand anlegt, ruft `engine.attachAbilityFromHand(pi, name, heroIdx, opts)`.
 * **`attachAbilityFromHand`:** Optionen `targetZoneSlot` (echte Zone), `targetSupportSlot` + `targetZoneArt: 'support'` (Support Zone), beides nur als Wunsch — ein vorhandener Stapel hat Vorrang. Rückgabe `{ success: true, zoneSlot: ort.slot, zoneKind: ort.art, inst }`; ein Aufrufer, der den Blitz selbst zeigt, übergibt `zoneKind` weiter.
-* **Prompt `abilityAttachTarget`:** die Antwort darf `{ heroIdx, zoneSlot, supportSlot }` tragen (Klick auf eine freie/passende Support Zone → `supportSlot`). Skripte lesen `supportSlot` und reichen es als `wunschSupport`/`targetSupportSlot` weiter (Pressed Skill, Sacrifice to Divinity, Very Special Prisoner, Super Fan, Alex, Training).
+* **Prompt `abilityAttachTarget`:** die Antwort darf `{ heroIdx, zoneSlot, supportSlot }` tragen (Klick auf eine freie/passende Support Zone → `supportSlot`). Skripte lesen `supportSlot` und reichen es als `wunschSupport`/`targetSupportSlot` weiter (Pressed Skill, Sacrifice to Divinity, Very Special Prisoner, Super Fan, Alex, Training, Asar). Übernommene Gegnerhelden als Wirt: `foreignHeroes: [{ owner, heroIdx }]` mitgeben, die Antwort trägt dann `heroOwner` (Asar).
+* **„Klick aufs Ziel, sonst nur Cancel":** `promptEffectTarget` mit `autoConfirm: true, ohneConfirm: true, maxTotal: 1` blendet Confirm-Knopf und Zähler aus (Balta, the Ancestral Student: eigene Abilities anklicken). Wird so ein Preis mitten in einem fremden Effekt gewählt, zusätzlich `anwenderWahl, keineTrefferwahl, gegnerWahl, noSpellCancel, _skipDamageLog`.
 * **Eingebaut (24.10.):** Training (Hand, Deck, auch wenn Training selbst in einer Support Zone liegt — sein Blitz zeigt dorthin), Alex, Trainer of Heroes (Mensch **und** CPU), Pressed Skill, Super Fan, Peter Röll, Muscle Training, Lesson in the Arts, Quetzahuitl / Sacrifice to Divinity / Very Special Prisoner (Divinity), Chuck (Entscheidung), Server-Anlegen (`doPlayAbility`: ein Support-Slot-Wunsch wird auf den vorhandenen Stapel umgeleitet).
 * **Client** (`public/app-board.jsx`): `ppStapelOrt`, `ppAbilityZielOrt`, `ppAbilityZoneOk` spiegeln die Regel (Zonen leuchten nur, wo die Kopie wirklich hinkäme), `canHeroReceiveAbility` kennt Support-Stapel, Drag-and-Drop und der Klick-Anlegen-Pfad senden `supportSlot`, `board-zone-play-target` markiert die Support-Ziele.
 * **CPU** (`_cpu.js`): `abilityStapelHoehe` zählt echte **und** Support-Stapel (für `heroHasAbility`/`heroHasAbilityAtMaxLevel`); `resolveAbilitySlot` liefert -1 („der Server wählt"), wenn `abilityZielOrt` einen Ort kennt.
@@ -13987,6 +13990,7 @@ und ist mitten im Spiel laengst vorbei. Darum fehlte einem kopierten „Willy"
 |---|---|
 | `initGainedHeroEffect(inst, grund)` | feuert `onIdentityGained`, sonst `onGameStart`, fuer genau diese Instanz |
 | `loseHeroEffect(inst, grund)` | feuert `onIdentityLost` — Aufraeumen am Ende einer Leihe |
+| `heldInstanz(seite, heroIdx)` | die Heldeninstanz auf einem Brettplatz. Nie selbst ueber `inst.owner` suchen: waehrend ein UEBERNOMMENER Hero seinen Effekt benutzt, zeigt `owner` auf den Aktivierenden (Brettseite = `heroOwner`) |
 
 Angebunden: „???, the Shapeshifter" (nach dem Umbenennen), „Initiation
 Ritual" (beim Anlegen), und der Identitaets-Sweep ruft `loseHeroEffect`.
@@ -26962,7 +26966,7 @@ Antworten von Al auf die offenen Fragen aus W72a: (1) **Potion Deck und Side Dec
 **Anlass (Al):** „Boris sollte auch bei Champions Effekt anbieten, den Discard zu verhindern … Ich finde gerade eine Menge Interaktionen, bei denen Boris schlicht nicht funktioniert; mach hier bitte einen Sweep!" Boris: „You may once per turn ignore any effect that would force you to discard cards from your hand (including as a cost)."
 
 **Vertrag für jede (neue) Karte, die Karten von der HAND abwirft** (erzwungen, als Kosten oder als eigener Teil des Effekts; Deletes sind eine andere Frage — W74a): nur über die zentralen Wege, damit Boris **einmal je Abwurf-Stapel** gefragt wird — nach der Wahl der Karten, **vor** der Zahlung:
-* `engine.actionPromptForceDiscard(pi, n, opts)` — fragt selbst (Ambush the Scout zuerst, dann Boris). Wer danach wissen muss, ob bezahlt wurde: **`engine.zahleAbwurfKosten(pi, n, opts)`** → `{ bezahlt, erlassen }` (`bezahlt` ist auch bei einem Boris-Verzicht `true`). Das Muster `const vor = hand.length; await fd(…); if (hand.length >= vor) return;` ist verboten — es ließ die Wirkung unter Boris verfallen (Gigantisaur Ankylos/Brachion/Stegon/Triceras, Elusive Hind, Cool Tech Jetpack, Plant Golem, Paraseed Greenhouse, Spirit of the Shattered Trident, Hot Skull Potato).
+* `engine.actionPromptForceDiscard(pi, n, opts)` — fragt selbst (Ambush the Scout zuerst, dann Boris). Wer danach wissen muss, ob bezahlt wurde: **`engine.zahleAbwurfKosten(pi, n, opts)`** → `{ bezahlt, erlassen, abgeworfen }` (`bezahlt` ist auch bei einem Boris-Verzicht `true`; `abgeworfen` = Zahl der wirklich abgeworfenen Karten — nie Handgrößen vergleichen, ein Abwurf kann Karten zurückbringen). Das Muster `const vor = hand.length; await fd(…); if (hand.length >= vor) return;` ist verboten — es ließ die Wirkung unter Boris verfallen (Gigantisaur Ankylos/Brachion/Stegon/Triceras, Elusive Hind, Cool Tech Jetpack, Plant Golem, Paraseed Greenhouse, Spirit of the Shattered Trident, Hot Skull Potato).
 * **★ Spielgestalter-Entscheidung 17.11.2026 (Ambush the Scout, Teilnegation):** Ambush negiert den Hand-Teil und nimmt dessen FOLGEWIRKUNGEN mit — die mitgelieferte Selbstsperre („cannot interact with your opponent's hand …", „cannot draw or add cards …": Slow, Rain of Spores) und das Ziehen des Spielers, der nichts abgeworfen hat (Champion: „draw that many"; Draw). Der Hand-Teil der anderen Seite bleibt (Champion wirft ab und zieht wie gedruckt). Das Fenster öffnet weiter erst beim tatsächlichen Anfassen der Hand (Ruling 4.8.). Eine Karte mit solcher Folgewirkung vergleicht **`engine.handInteraktionenNegiert()`** vor/nach dem Hand-Teil (`checkHandInteractionReaction` zählt jede negierte Interaktion; `actionPromptForceDiscard` und `fremdAbwurfEntfaellt` geben bei Negation sonst nichts/`true` zurück, auch bei Boris' Verzicht — Boris negiert nichts: Sperre/Ziehen bleiben).
 * Eigenbau mit eigener Kartenwahl: `if (await engine.borisVerzicht(pi, n, { source })) { /* Karte bleibt */ } else { await engine.actionDiscardHandCard(…) }`.
 * Eigenbau-**Schleifen** („klicke Karte → wirf ab", „up to N", „any number"): **`const gate = engine.borisStapel(pi, { source })`**, dann `if (await gate(n)) break;` vor jedem Abwurf — fragt beim ersten Aufruf, die Antwort gilt für den ganzen Stapel.
@@ -30047,7 +30051,7 @@ Entscheidungen des Spielgestalters; sie gehen allen früheren Stellen dieser Dat
 * **Aktivierbare Ausrüstung:** `equipEffectByAnyPlayer: true` („Either player may once per turn" — Garland; `ctx.aktivierender` ist der Nutzende, Sperre je Spieler: `engine.equipHoptKey`). `eigeneSperren: true` (Scales: zwei Effekte, die Instanz-Sperre wird nach dem Lauf freigegeben, das Skript führt eigene).
 * **Stufen:** `T.stufe` läuft in `_spielRohStufe` und `effectiveCardLevel` (nur Handkarten): Garland +1/−1 (`ps._girlandeSenk`), Scales-Leihgabe doppelt (`ps._waageLeihe`, auch Kosten in `artifactPlayCost`; zählt nicht zur Hand, `nichtHandIndizes`).
 * **Scales aus der Ablage:** Galerie nur der jetzt spielbaren Karten (`_scales-spiel-shared.js`: `kandidaten`/`wege`, Probe mit `validateActionPlay({ probe: true })`), Wahl in `gs._waageSpiele`, server.js `waageSpieleAusfuehren` spielt sie nach der Aktivierung über den normalen Handler (Attack/Spell/Creature kosten die Action; aus der Main Phase 1 geht es dafür in die Action Phase). Wer einen neuen Spielweg für Handkarten baut, ergänzt ihn dort.
-* **Crown-Negierung** (`counters._kroneNegiert = Zug`): Haken, Passiv (`isCardPassiveDormant`), Aktivierungen, Ability-Stufen und Areas ruhen komplett (`isActiveIn` ist für negierte Brettkarten falsch; wer Areas nach NAMEN liest, nimmt `areaNamenWirksam`, wer Instanzen selbst durchsucht, fragt `istKroneNegiert`; `raeumtAuchNegiert` = reine Buchführung beim Abgang); gestempelte ATK-/HP-Boni ruhen (`T.ruhenLassen` / `T.wecken`). Heroes/Creatures tragen stattdessen den Status `negated`.
+* **Crown-Negierung** (`counters._kroneNegiert = Zug`): Haken, Passiv (`isCardPassiveDormant`), Aktivierungen, Ability-Stufen und Areas ruhen komplett (`isActiveIn` ist für negierte Brettkarten falsch; wer Areas nach NAMEN liest, nimmt `areaNamenWirksam`, wer Instanzen selbst durchsucht, fragt `istKroneNegiert`, wer Support Zones nach NAMEN liest, `kroneStumm(seite, heroIdx, name)` oder holt das Skript über `supportCardScript` (negiert = `null`); Ability-Stufen: `_negierteWirtsAbilities`; `raeumtAuchNegiert` = reine Buchführung beim Abgang); gestempelte ATK-/HP-Boni ruhen (`T.ruhenLassen` / `T.wecken`). Heroes/Creatures tragen stattdessen den Status `negated`.
 * **Rings:** `T.ringeErlauben` (in `heroMeetsLevelReq` und `getWisdomDiscardCost`) und `T.ringeKartenBedingung` (überall, wo `canPlayWithHero` gefragt wird).
 * **Ziehen +N:** ein `beforeDrawBatch`-Zuhörer ruft `ctx.drawBonus(n)` (auch bei „draw until"); `ctx.zweiterTeil` = Potion-Hälfte eines kombinierten Zuges.
 * Bild/Ton: `T.zeige(engine, typ, …)` → `play_talisman_fx` → `public/app-fx-151.jsx`.
@@ -30064,3 +30068,24 @@ Entscheidungen des Spielgestalters; sie gehen allen früheren Stellen dieser Dat
 * **Revivification:** `hero._tierDoomed` → beim nächsten Besiegen Löschen (`_loeschErsatzBeimBesiegen`).
 * **Plague:** `processBurnDamage(pi)` / `processPoisonDamage(pi)` — Startphasen-Schaden für eine beliebige Seite.
 * Bild/Ton: `play_tier_fx` → `public/app-fx-152.jsx`.
+
+## Ancestral (PP MBS1, `_ancestral-shared.js`)
+
+* **„the n-th card you play from your hand during your turn":** `ps._ausHandZug` (in `notePlayedFromHand`, jeder Spielweg samt Abilities, Surprises, Reactions, negierten). Gefragt wird vor dem Buchen: `A.istNteKarte(gs, pi, n)`.
+* **„Spells of different levels you activated this turn":** `ps._spellStufen` (in `zaehleAlsArt`, gedruckte Stufe, auch negiert).
+* **„You cannot attach Abilities to this Hero, except …":** Helden-Skript `erlaubteAbilities: [Namen]`; geprüft in `heldNimmtAbility` (echte und Support-Zonen), Client graut über `players[i].abilityNur` aus.
+* **Such-Sperre mit Ausnahme:** `blocksSearchFor(gs, pi, quelle, engine, inst, stapelBesitzer, opts)` — `opts.source` ist die suchende Karte (Galerie-Ausgrauen: der Fenstertitel).
+* **„you must also play „X" as one of your Starting Heroes":** aus dem Kartentext (`pflichtStartheld` in `app-shared.jsx`, `pflichtStartheldProblem` in `server.js`).
+* Bild/Ton: `play_ancestral_fx` → `public/app-fx-154.jsx`; schattierte Pixel-Pinsel für eigene Effekte: `window.ppMalStift` (aus `app-fx-152.jsx`).
+
+## Pool-Prüfung 31.12.2026: Regeln aus den mittleren Funden
+
+* **Stufenrabatte je Handkopie** liegen als SUMME in `ps._handLevelOffsetsTransient`; dorthin nie direkt zuweisen oder löschen, sondern den eigenen Anteil buchen: `engine.handRabattBisZugende(ps, idx, um)` (fällt am Zugende allein), `engine.handEigenAnteilSetzen(ps, idx, betrag)` (die Karte rechnet ihren eigenen Rabatt nach: Coreling, Bear Rider), `engine.handRabattFuerHero(ps, idx, um, heroIdx, seite)` (nur dieser Hero: Sid, Sparkfly Queen).
+* **Ability von Hand vom Brett nehmen:** erst `engine.sparrowTrankInstanz(…)`, dann `sparrowKopieLoeschen(inst, { ziel: 'discard' | 'deleted' | 'hand' | 'deck', oben })` — deckt Sparrows Potions UND Zweis geborgte Abilities ab. Massenlöschungen fragen je Instanz `engine.echteKarte(inst)`.
+* **Neuer Merker „seite:heroIdx"** (Zähler, Sperre, gemerktes Ziel, Zusage): in `teleport.js` (`HELDEN_STEMPEL` bzw. `tauscheHeldenplaetze`) mit umziehen lassen.
+* **Zusage für den nächsten eigenen Zug** aus einem Heldeneffekt (Rha'Bi, Rick): `nachlaufOffen`/`nachlaufGefallen` am Skript und Name in `_nachlauf-shared.js` — der Shapeshifter hat die Gestalt dann schon abgelegt.
+* **„… also kein Ziel, also nicht spielbar":** Kandidaten über `engine.waehlbareZiele(pi, ziele, config)` sieben (Thicket, Schirme, Golden Wings), bevor Kosten bezahlt werden.
+* **Offene Karte per Effekt in die Ablage:** `engine.sendBoardCardToDiscard(inst, { source: { name, owner }, …, fenster: true })` — nie selbst aus der Zone schneiden (Löschregeln, Schutzfenster, Niederlage samt Verursacher).
+* **Buff, der nur mit einem Status gilt** (Medusa's Curse): `faelltMit: '<status>'` am Eintrag in `BUFF_EFFECTS`.
+* **Single Hero:** Schleifen über Nachbar- oder leere Spalten fragen `engine.spalteGibtEs(heroIdx)`.
+* **Tiered Spells** (`nurEigeneZusatzaktion`): `kannSofortWirken`/`effektGussErlaubt` mit `alsZusatzaktion: true` und `_castSpellImmediately` lehnen sie ab.

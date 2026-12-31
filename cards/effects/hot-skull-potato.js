@@ -195,7 +195,8 @@ async function zugEnde(ctx) {
   inst.counters._kartoffelZug = gs.turn;
   const ps = gs.players[holder];
   const n = inst.counters[KEY] || 1;
-  const zonen = freieGegnerZonen(engine, holder, CARD_NAME);
+  // Auf Hulijing aufgelegt („place a Creature … on top of this Hero") liegt sie in keiner Support Zone: sie lässt sich nicht weiterreichen.
+  const zonen = inst.counters._heldKreatur ? [] : freieGegnerZonen(engine, holder, CARD_NAME);
 
   let weitergegeben = false;
   if (inEigenerZone(engine, inst, holder) && zonen.length > 0 && (ps.hand || []).length >= n) {
@@ -206,10 +207,9 @@ async function zugEnde(ctx) {
       confirmLabel: `🥔 Pass it (${n})`, cancelLabel: '💥 Let it blow', cancellable: true,
     });
     if (engine._confirmSaidYes(ja)) {
-      const vor = (ps.hand || []).length;
       // ★ W74c: von Boris erlassene Kosten gelten als bezahlt — die Kartoffel wird trotzdem weitergereicht (sie explodiert nicht).
       const kosten = await engine.zahleAbwurfKosten(holder, n, { costFor: CARD_NAME, costKind: 'disrupt', title: `${CARD_NAME} — Discard ${n}`, source: CARD_NAME, skipSourceGlow: true });
-      if (kosten.erlassen || vor - (ps.hand || []).length >= n) {
+      if (kosten.erlassen || kosten.abgeworfen >= n) {
         let ziel = zonen[0];
         ziel = (await zielZone(engine, holder, CARD_NAME)) || ziel;
         schildAb(inst);

@@ -152,6 +152,10 @@ module.exports = {
   // Die Rückkehr ist mit dem Opfer schon ausgelöst; einzige gedruckte Ausnahme ist Ricks Niederlage. Frost/Betäubung/Negation zu Zugbeginn halten sie nicht auf.
   bypassStatusFilterHooks: ['onTurnStart'],
 
+  // Zusage einer abgelegten Gestalt (???, the Shapeshifter; `_nachlauf-shared.js`)
+  nachlaufOffen: (engine, hero) => Array.isArray(hero._rickRevive) && hero._rickRevive.length > 0,
+  nachlaufGefallen: (engine, hero) => { hero._rickRevive = []; },   // engine-direkt-ok: Vormerkung der Karte am eigenen Heldenobjekt
+
   hooks: {
     /** ④ Beginn von Ricks nächstem eigenen Zug: Wiederbelebung der Geopferten, die dann noch tot sind. */
     onTurnStart: async (ctx) => {

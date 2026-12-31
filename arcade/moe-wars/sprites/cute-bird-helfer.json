@@ -1,7 +1,7 @@
 {
   "sheet": "cute-bird-helfer.png",
-  "frameWidth": 24,
-  "frameHeight": 24,
+  "frameWidth": 30,
+  "frameHeight": 28,
   "frames": 8,
   "frameMs": 50,
   "loop": true,

@@ -17,10 +17,10 @@ function katzeTick(s, g) {
   if (T.rundum) {
     g.pause = T.takt;
     for (let d = 0; d < 8; d += 8 / T.rundum) s.herz(g.x, g.y, EINHEIT[d][0] * 115, EINHEIT[d][1] * 115, { farbe: T.farbe, gr: 2 });
-    s.melde('schussGegner'); return;
+    s.melde('schussKatze', { x: g.x }); return;
   }
   const lx = p.x - g.x, ly = p.y - g.y, vor = lx * dx + ly * dy, quer = Math.abs(lx * dy - ly * dx);
-  if (vor > 10 && quer < 13) { g.pause = T.takt; s.herz(g.x + dx * 10, g.y + dy * 10, dx * 190, dy * 190, { farbe: T.farbe, gr: 2 }); s.melde('schussGegner'); }
+  if (vor > 10 && quer < 13) { g.pause = T.takt; s.herz(g.x + dx * 10, g.y + dy * 10, dx * 190, dy * 190, { farbe: T.farbe, gr: 2 }); s.melde('schussKatze', { x: g.x }); }
 }
 
 // Cute Dog: ein paar Schritte fliegen, stehen, 3× gerade + 3× schräg in vier Richtungen, dann neu auf Molinda ausrichten.
@@ -32,27 +32,24 @@ function* hund(s, g) {
     g.vx = g.vy = 0; g.steht = true; yield .35;
     for (const start of [0, 1]) for (let k = 0; k < 3; k++) {
       for (let r = start; r < 8; r += 2) s.herz(g.x + EINHEIT[r][0] * 8, g.y + EINHEIT[r][1] * 8, EINHEIT[r][0] * 125, EINHEIT[r][1] * 125, { farbe: 'gelb', gr: 2 });
-      s.melde('schussGegner'); yield k < 2 ? .32 : .55;
+      s.melde('schussHund', { x: g.x }); yield k < 2 ? .32 : .55;
     }
     g.steht = false;
     d = richtung(s.spieler.x - g.x, s.spieler.y - g.y); g.dir = d; yield .25;
   }
 }
 
-// Cute Bunny: fällt ins Bild, bleibt am „Einschlagsort“, Schnellfeuer mit kurzer Reichweite.
+// Cute Bunny: fällt ins Bild, bleibt am „Einschlagsort“, Schnellfeuer mit kurzer Reichweite (auch wenn Molinda weit weg ist).
 function* hase(s, g) {
   g.vy = 40; g.dir = 2;
   while (g.y < g.zielY) { g.vy = Math.min(420, g.vy + 640 * DT); g.y += g.vy * DT; yield 0; }
   g.y = g.zielY; g.vy = 0; g.faellt = false; g.gelandet = s.zeit;
-  s.effekte.push({ art: 'einschlag', x: g.x, y: g.y + 8, alter: 0, dauer: .4 }); s.melde('einschlag'); yield .5;
+  s.effekte.push({ art: 'einschlag', x: g.x, y: g.y + 8, alter: 0, dauer: .4 }); s.melde('einschlag', { x: g.x }); yield .5;
   for (;;) {
-    const a = s.zuSpieler(g), nah = Math.hypot(s.spieler.x - g.x, s.spieler.y - g.y) < 175;
-    g.dir = richtung(Math.cos(a), Math.sin(a));
-    if (!nah) { yield .2; continue; }
     for (let k = 0; k < 9; k++) {
       const w = s.zuSpieler(g) + s.zwischen(-.16, .16); g.dir = richtung(Math.cos(w), Math.sin(w));
       s.strahl(g.x + Math.cos(w) * 9, g.y + Math.sin(w) * 9, w, 170, { farbe: 'lila', gr: 1, leben: .62, verblueht: true });
-      s.melde('schussHase'); yield .12;
+      s.melde('schussHase', { x: g.x }); yield .12;
     }
     yield .7;
   }
@@ -76,7 +73,7 @@ function* phoenix(s, g) {
     if (imBild(g, 10)) {
       const a = s.zuSpieler(g);
       for (const w of [-.3, .3]) s.strahl(g.x, g.y, a + w, 135, { farbe: 'feuer', gr: 4, art: 'zuender', strecke: s.zwischen(110, 170), leben: 9 });
-      s.melde('phoenix');
+      s.melde('phoenix', { x: g.x });
     }
     yield .3;
   }
@@ -86,12 +83,12 @@ const ablauf = (s, g) => dreh(g);
 export const TYPEN = {
   katze: { blatt: 'cute-cat-flug', lp: 1, r: 10, tempo: 78, takt: .85, farbe: 'rosa', punkte: 100, tick: katzeTick },
   katzeRot: { blatt: 'cute-cat-rot', lp: 1, r: 10, tempo: 165, takt: .5, farbe: 'tiefrot', punkte: 200, tick: katzeTick },
-  katzeGold: { blatt: 'cute-cat-gold', lp: 2, r: 10, tempo: 72, takt: 1.35, rundum: 4, farbe: 'gold', punkte: 250, tick: katzeTick },
-  katzeNacht: { blatt: 'cute-cat-nacht', lp: 3, r: 10, tempo: 120, takt: 1.35, rundum: 8, farbe: 'violett', punkte: 400, tick: katzeTick },
+  katzeGold: { blatt: 'cute-cat-gold', lp: 3, r: 10, tempo: 72, takt: 1.35, rundum: 4, farbe: 'gold', punkte: 250, tick: katzeTick },
+  katzeNacht: { blatt: 'cute-cat-nacht', lp: 5, r: 10, tempo: 120, takt: 1.35, rundum: 8, farbe: 'violett', punkte: 400, tick: katzeTick },
   hund: { blatt: 'cute-dog-flug', lp: 1, r: 12, farbe: 'gelb', punkte: 200, lauf: hund, tick: ablauf },
   hase: { blatt: 'cute-bunny-flug', lp: 1, r: 11, farbe: 'lila', punkte: 150, lauf: hase, tick: ablauf },
   vogel: { blatt: 'cute-bird-flug', lp: 1, r: 8, tempo: 400, farbe: 'weiss', punkte: 150, tick: (s, g) => { if (g.halt > 0) { g.halt -= DT; if (g.tanz) g.tanz(s, g); return; } vorwaerts(g); } },
-  phoenix: { blatt: 'cute-phoenix-flug', lp: 3, r: 14, farbe: 'feuer', punkte: 500, lauf: phoenix, tick: ablauf },
+  phoenix: { blatt: 'cute-phoenix-flug', lp: 6, r: 14, farbe: 'feuer', punkte: 500, lauf: phoenix, tick: ablauf },
 };
 for (const T of Object.values(TYPEN)) {
   const tick = T.tick;

@@ -32,7 +32,7 @@ const MOAT = 'Jungle Moat';
 function aktiv(engine, name, pi) {
   if (!Number.isInteger(pi)) return false;
   for (const c of engine.cardInstances) {
-    if (c.name !== name || c.zone !== 'support' || c.faceDown || !(c.heroIdx >= 0)) continue;
+    if (c.name !== name || c.zone !== 'support' || c.faceDown || !(c.heroIdx >= 0) || engine.istKroneNegiert(c)) continue;   // Crown of The Emperor
     if (!engine.istEquipArtifact(c)) continue;
     const seite = engine.physicalSide(c);
     const held = engine.gs.players[seite]?.heroes?.[c.heroIdx];

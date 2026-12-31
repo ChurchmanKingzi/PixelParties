@@ -1,7 +1,7 @@
 {
   "sheet": "cute-dog-flug.png",
-  "frameWidth": 48,
-  "frameHeight": 34,
+  "frameWidth": 54,
+  "frameHeight": 38,
   "frames": 8,
   "frameMs": 60,
   "loop": true,

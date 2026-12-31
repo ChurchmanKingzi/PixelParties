@@ -1,7 +1,7 @@
 {
   "sheet": "cute-cat-rot.png",
-  "frameWidth": 28,
-  "frameHeight": 20,
+  "frameWidth": 26,
+  "frameHeight": 26,
   "frames": 8,
   "frameMs": 45,
   "loop": true,

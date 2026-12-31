@@ -49,7 +49,7 @@ module.exports = {
       type: 'cardGalleryMulti',
       menuSource: 'Magic Lamp',
       cards: galleryCards,
-      selectCount: 3, distinctNames: true,
+      selectCount: 3, validCounts: [3], distinctNames: true,   // `validCounts`: GENAU drei — ohne ihn verzweigte die CPU-Suche über Einzelkarten, die Lampe brach jedes Mal ab und wurde endlos wieder versucht
       title: 'Magic Lamp',
       description: 'Choose 3 different cards from your deck to reveal. Your opponent will pick 1 to keep.',
       confirmLabel: '✨ Reveal!',

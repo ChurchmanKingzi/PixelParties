@@ -34,26 +34,24 @@
 
 const { placePollutionTokens, hasFreeZone, payTokenCost, kostenSchonBezahlt } = require('./_pollution-shared');
 const { hasCardType, hasNumericCreatureLevel, kreaturZonenZahl } = require('./_hooks');
-const { istUeberlagerung, kreaturBesiegt } = require('./_hero-creature-shared');
+const { istUeberlagerung, kreaturBesiegt, zielEintraegeAlle } = require('./_hero-creature-shared');
 
 /** Offene Karte in einer Support Zone — oder die Kreatur, zu der ein Hero gerade wurde (Hulijing: „treated as a Creature"). */
 const liegtOffen = (inst) => (inst.zone === 'support' && !inst.faceDown) || istUeberlagerung(inst);
 
 // Walk the board for any Creature whose level is ≤ 1. Used both by
 // inherentAction (Main-Phase eligibility) and onPlay (target filtering).
-function hasLowLevelCreatureTarget(gs, engine) {
+function hasLowLevelCreatureTarget(gs, engine, pi) {
   if (!engine) return false;
-  const cardDB = engine._getCardDB();
-  // Ueber die INSTANZEN, nicht ueber die Slot-Namen: ein Biomancy-Token liegt unter dem
-  // Namen seiner Potion in der Zone (Als Sweep 9.10.).
-  for (const inst of engine.cardInstances) {
-    if (!liegtOffen(inst)) continue;
-    const cd = engine.getEffectiveCardData(inst) || cardDB[inst.name];
-    if (!cd || !hasCardType(cd, 'Creature')) continue;
-    if (!hasNumericCreatureLevel(cd)) continue;   // Artifact Creatures haben kein Level (Als Ruling 9.10.)
-    if (engine.kreaturLevelJetzt(inst) <= 1) return true;   // aktuelles Level (Unwarranted Burst of Courage, Rocky Slime)
-  }
-  return false;
+  return waehlbare(engine, pi).some(inst => engine.kreaturLevelJetzt(inst) <= 1);   // aktuelles Level (Unwarranted Burst of Courage, Rocky Slime)
+}
+
+/** Die `verwandelbaren`, die `pi` jetzt auch WÄHLEN kann (Thicket, Golden Wings, Schirme …) — sonst wäre der Token umsonst gezahlt. */
+function waehlbare(engine, pi) {
+  const wirksam = new Set(verwandelbare(engine, pi));
+  const ziele = [...engine.gs.players.flatMap((_, seite) => engine.getCreatureTargets(seite) || []), ...zielEintraegeAlle(engine, null, 'Goldify')]
+    .filter(t => wirksam.has(t.cardInstance));
+  return engine.waehlbareZiele(pi, ziele, { title: 'Goldify' }).map(t => t.cardInstance);
 }
 
 /** Creatures mit Level, auf die Goldify wirkt (keine Pollution Tokens, keine Artifact Creatures). */
@@ -85,7 +83,7 @@ module.exports = {
     // W4b: der Token wird jetzt VOR dem Reaktionsfenster bezahlt — also nur spielbar, wenn eine echte Kreatur mit Level
     // (kein Pollution Token, keine Artifact Creature) als Ziel da ist, sonst wäre der Preis ohne Wirkung gezahlt.
     if (engine) {
-      return verwandelbare(engine, pi).length > 0;
+      return waehlbare(engine, pi).length > 0;
     }
     // Pre-check: any Creature on the board? If there isn't, the effect
     // can't resolve even after paying the token cost.
@@ -109,7 +107,7 @@ module.exports = {
   inherentAction(gs, pi, heroIdx, engine) {
     const isMainPhase = gs.currentPhase === 2 || gs.currentPhase === 4;
     if (!isMainPhase) return false;
-    return hasLowLevelCreatureTarget(gs, engine);
+    return hasLowLevelCreatureTarget(gs, engine, pi);
   },
 
   // ★ W4b (Al, Welle 4): der Token ist Kostenpunkt („… to use this Spell") und wird VOR dem Reaktionsfenster bezahlt;
@@ -127,7 +125,7 @@ module.exports = {
       const _vorab = kostenSchonBezahlt(ctx);   // W4b: Token schon vor dem Fenster gelegt?
 
       // Nur wenn Goldifys eigene Zusatzaktion das Spiel trägt (Main Phase), muss es eine Creature bis Level 1 sein; zahlt eine Action oder ein anderer Effekt, ist jede wählbar.
-      const restrictToLowLevel = engine.zahltEigeneZusatzaktion(pi, 'Goldify') && hasLowLevelCreatureTarget(gs, engine);
+      const restrictToLowLevel = engine.zahltEigeneZusatzaktion(pi, 'Goldify') && hasLowLevelCreatureTarget(gs, engine, pi);
 
       // ── Target selection: any Creature on the board ──
       const target = await ctx.promptDamageTarget({

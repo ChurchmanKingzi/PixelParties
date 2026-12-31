@@ -6119,5 +6119,14 @@
   "Tier 3 - Revivification": { "id": "Tier_3_Revivification", "kind": "a", "platzhalter": true },
   "Tier 1 - Virus": { "id": "Tier_1_Virus", "kind": "a", "platzhalter": true },
   "Tier 2 - Sickness": { "id": "Tier_2_Sickness", "kind": "a", "platzhalter": true },
-  "Tier 3 - Plague": { "id": "Tier_3_Plague", "kind": "a", "platzhalter": true }
+  "Tier 3 - Plague": { "id": "Tier_3_Plague", "kind": "a", "platzhalter": true },
+  "Asar, the Ancestral Mentor": { "id": "Asar_the_Ancestral_Mentor", "kind": "a", "platzhalter": true },
+  "Balta, the Ancestral Student": { "id": "Balta_the_Ancestral_Student", "kind": "a", "platzhalter": true },
+  "Balta, the Ancestral Master": { "id": "Balta_the_Ancestral_Master", "kind": "a", "platzhalter": true },
+  "Ancestral Scroll": { "id": "Ancestral_Scroll", "kind": "a", "platzhalter": true },
+  "Ancestral Ruins": { "id": "Ancestral_Ruins", "kind": "a", "platzhalter": true },
+  "Ancestral Murder Spell": { "id": "Ancestral_Murder_Spell", "kind": "a", "platzhalter": true },
+  "Ancestral Damage Spell": { "id": "Ancestral_Damage_Spell", "kind": "a", "platzhalter": true },
+  "Ancestral Healing Spell": { "id": "Ancestral_Healing_Spell", "kind": "a", "platzhalter": true },
+  "Ancestral Maleficium": { "id": "Ancestral_Maleficium", "kind": "a", "platzhalter": true }
 }

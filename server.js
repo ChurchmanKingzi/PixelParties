@@ -347,9 +347,27 @@ function getDailyHeroPool() {
 // — Spiegel der Client-Regel `isNonStartingHero` in app-shared.jsx
 // (aus dem Kartentext ausgelegt, damit neue Karten automatisch mitgehen).
 const NON_STARTING_HERO_RE = /cannot be one of your starting heroes/i;
+/** Je Held die erlaubten Ability-Namen (`erlaubteAbilities`, Asar/Balta) oder `null` — fürs Ausgrauen beim Ziehen. */
+function abilityNurJeHeld(room, ps, pi) {
+  return (ps.heroes || []).map((h, hi) => {
+    const nur = h?.name && loadCardEffect(h.name)?.erlaubteAbilities;
+    return nur && !room.engine?._isHeroEffectSilenced?.(pi, hi) ? nur : null;
+  });
+}
+
 function isNonStartingHero(cardName) {
   const cd = getCardDB()?.[cardName];
   return !!cd && cd.cardType === 'Hero' && NON_STARTING_HERO_RE.test(String(cd.effect || ''));
+}
+
+/** „If this is one of your Starting Heroes, you must also play „X" as one of your Starting Heroes." (Balta, the Ancestral Student) — Spiegel von `pflichtStartheld` in app-shared.jsx. */
+const PFLICHT_HELD_RE = /you must also play "([^"]+)" as one of your starting heroes/i;
+function pflichtStartheldProblem(cardDB, heroNames) {
+  for (const n of heroNames) {
+    const m = PFLICHT_HELD_RE.exec(String(cardDB?.[n]?.effect || ''));
+    if (m && !heroNames.includes(m[1])) return `"${n}" needs "${m[1]}" as one of your Starting Heroes.`;
+  }
+  return null;
 }
 
 function rollDailyHeroes() {
@@ -6553,6 +6571,7 @@ function sendGameState(room, playerIdx, extra) {
   let state = {
     myIndex: playerIdx, roomId: room.id,
     players: gs.players.map((ps, pi) => ({
+      abilityNur: abilityNurJeHeld(room, ps, pi),   // „You cannot attach Abilities to this Hero, except …"
       username: ps.username, color: ps.color, avatar: bildRef(ps.avatar), cardback: bildRef(ps.cardback) || null, board: bildRef(ps.board) || null,   // v1374
       avatarRank: ps.avatarRank || 0, cardbackRank: ps.cardbackRank || 0, skinRanks: ps.skinRanks || {}, title: ps.title || null,   // Rahmen-Ränge (Duplikate), Titel
       victoryMsg: ps.victoryMsg || '', defeatMsg: ps.defeatMsg || '',
@@ -6896,6 +6915,11 @@ function sendGameState(room, playerIdx, extra) {
         const l = room.engine?.searchLockLevel?.(pi);
         return l ? l.discard : (ps.searchLockedIncludesDiscard || false);
       })(),
+      // Asar: die Sperre gilt dauerhaft und lässt „Ancestral"-Karten durch — der Hinweis am Brett sagt das so.
+      searchLockNurAncestral: (() => {
+        const l = room.engine?.searchLockLevel?.(pi), frei = room.engine?.searchLockLevel?.(pi, pi, { source: 'Ancestral' });
+        return !!(l?.deck && !l.discard && !frei?.deck);
+      })(),
       // v828: Hand-SPIELsperre (Knight of Kings [W]) — 'all' oder 'of-kings'
       // (Board liegt → „of Kings"-Karten bleiben spielbar).
       handPlayLock: (ps._handPlayLock && ps._handPlayLock.turn === gs.turn)
@@ -7096,6 +7120,7 @@ function sendGameState(room, playerIdx, extra) {
       // the named hero; the client repaints that slot's level badge
       // dark green to mark the limitation.
       handLevelOffsetHeroFilter: pi === playerIdx ? { ...(ps._handLevelOffsetHeroFilter || {}) } : {},
+      handLevelOffsetHeroBetrag: pi === playerIdx ? { ...(ps._handLevelOffsetHeroBetrag || {}) } : {},   // gebundener Anteil (fehlt = der ganze Rabatt)
       handLevelOffsetHeroSide: pi === playerIdx ? { ...(ps._handLevelOffsetHeroSide || {}) } : {},   // Brettseite dieses Heroes (fehlt = die eigene)
       // Dynamic-reduction sibling — populated by the same client-side
       // badge logic that already merges `handLevelOffsets` /
@@ -7979,6 +8004,7 @@ function sendSpectatorGameState(room) {
     myIndex: 0, // Player 0 at bottom, Player 1 at top (host = bottom)
     roomId: room.id,
     players: gs.players.map((ps, spi) => ({
+      abilityNur: abilityNurJeHeld(room, ps, spi),   // „You cannot attach Abilities to this Hero, except …"
       username: ps.username, color: ps.color, avatar: bildRef(ps.avatar), cardback: bildRef(ps.cardback) || null, board: bildRef(ps.board) || null,   // v1374
       avatarRank: ps.avatarRank || 0, cardbackRank: ps.cardbackRank || 0, skinRanks: ps.skinRanks || {}, title: ps.title || null,   // Rahmen-Ränge (Duplikate), Titel
       victoryMsg: ps.victoryMsg || '', defeatMsg: ps.defeatMsg || '',
@@ -8091,6 +8117,11 @@ function sendSpectatorGameState(room) {
       searchLockedIncludesDiscard: (() => {
         const l = room.engine?.searchLockLevel?.(spi);
         return l ? l.discard : (ps.searchLockedIncludesDiscard || false);
+      })(),
+      // Asar: die Sperre gilt dauerhaft und lässt „Ancestral"-Karten durch — der Hinweis am Brett sagt das so.
+      searchLockNurAncestral: (() => {
+        const l = room.engine?.searchLockLevel?.(spi), frei = room.engine?.searchLockLevel?.(spi, spi, { source: 'Ancestral' });
+        return !!(l?.deck && !l.discard && !frei?.deck);
       })(),
       // v828: Hand-SPIELsperre (Knight of Kings [W]) — 'all' oder 'of-kings'
       // (Board liegt → „of Kings"-Karten bleiben spielbar).
@@ -9477,6 +9508,7 @@ async function doPlayAbility(room, pi, { cardName, handIndex, heroIdx, zoneSlot,
         const idx = abZones2[z].lastIndexOf(cardName);
         if (idx >= 0) { zoneSlotFound = z; abZones2[z].splice(idx, 1); break; }
       }
+      room.engine._untrackCard(inst.id);   // wie beim Anlegen in eine Support Zone: sonst wirkte die negierte Ability aus der Ablage weiter (Wealth, Cannibalism …)
       // Foreign-origin abilities (Magic Lamp gifts etc.) discard to
       // the ORIGINAL owner's pile when negated.
       const negatedAbilityOwner = room.engine._consumeHandCardOrigin(pi, cardName);
@@ -9933,7 +9965,9 @@ async function doPlayArtifact(room, pi, { cardName, handIndex, heroIdx, zoneSlot
       if (finalSlot < 0) return false;
     }
     if (finalSlot < 0 || finalSlot >= _plaetze) return false;
-    if (room.engine.supportSlotBelegt(placementOwner, heroIdx, finalSlot)) return false;   // v1349: versiegelt = belegt
+    // v1349: versiegelt = belegt; Alice, the Transfer Student: ein Platz gleichnamiger Creatures nimmt sie auf (wie `doPlayCreature`)
+    const geteilt = (z) => require('./cards/effects/_alice-shared').canShareInto(room.engine, pi, heroIdx, z, cardName, placementOwner);
+    if (room.engine.supportSlotBelegt(placementOwner, heroIdx, finalSlot) && !geteilt(finalSlot)) return false;
 
     // ── ENTNAHME AUFGESCHOBEN (Als Report 16.8., v414) ──────────────
     // Vorher wurde die Karte HIER aus der Hand genommen — also VOR dem
@@ -14442,6 +14476,7 @@ async function doConfirmPotion(room, pi, { selectedIds }) {
   const keepInHand = !chainResult.negated && cardType === 'Artifact'
     && chainResult.resolveResult?.keepInHand === true;
   if (keepInHand) {
+    waageBehalten(ps, hi);
     // Play-Beleg für keepInHand-Gems im TARGETING-Pfad (Magic Amethyst
     // läuft über die potionTargeting-Session hierher — der andere
     // keepInHand-Zweig bei ~8250 deckt nur Nicht-Targeting-Artefakte).
@@ -15401,6 +15436,7 @@ async function doUseArtifactEffect(room, pi, { cardName, handIndex, fromCreation
       // it). Negated cards always go to discard regardless.
       const keepInHand = !chainResult.negated && chainResult.resolveResult?.keepInHand === true;
       if (keepInHand) {
+        waageBehalten(ps, currentIdx);
         room.engine.notePlayedFromHand(pi);
         // keepInHand-Gems erzeugen keinen ZoneEnter für die Karte selbst —
         // dieses Event ist die Play-Quelle für Recorder/Einsatz-Report
@@ -16148,6 +16184,8 @@ function validateDraftedDeck(deck, pool, cardDB) {
     if (cardDB[h.hero]?.cardType !== 'Hero') return { ok: false, reason: `"${h.hero}" is not a Hero` };
     if (isNonStartingHero(h.hero)) return { ok: false, reason: `"${h.hero}" cannot be one of your Starting Heroes (play it in the Main Deck)` };
   }
+  const pflicht = pflichtStartheldProblem(cardDB, filledList.map(h => h.hero));
+  if (pflicht) return { ok: false, reason: pflicht };
   const startersInPool = cubeStarterCapacity(pool, cardDB);
   // 3 Starthelden, mit Zhigao 2 — und nie mehr, als der Pool hergibt.
   const requiredHeroes = Math.min(benoetigteHeldenzahl(filledList), startersInPool);
@@ -17586,7 +17624,10 @@ async function waageSpiel(room, w) {
   if (idx < 0) return;
   engine.sync();
   await engine._delay(450);
-  if (w.aktion && gs.currentPhase === 2) await engine.advanceToPhase(w.pi, 3);   // kostet die Action des Zuges
+  if (w.aktion && gs.currentPhase === 2) {   // kostet die Action des Zuges
+    await engine.advanceToPhase(w.pi, 3);
+    w.phaseBegonnen = gs.currentPhase === 3;
+  }
   const basis = { cardName: w.name, handIndex: idx, heroIdx: w.heroIdx };
   const fremd = w.seite != null && w.seite !== w.pi ? w.seite : undefined;
   if (w.art === 'creature') await doPlayCreature(room, w.pi, { ...basis, zoneSlot: w.zoneSlot, charmedOwner: fremd });
@@ -17599,6 +17640,11 @@ async function waageSpiel(room, w) {
   else if (w.art === 'ascend') await steigeAuf(room, w.pi, { heroIdx: w.heroIdx, cardName: w.name, handIndex: idx, heroOwner: w.seite });
 }
 
+/** Eine Leihgabe, die ihr Effekt auf der Hand behält (Magic Gems: „discard a card … to keep this card in your hand"), ist gespielt und jetzt eine gewöhnliche Handkarte. */
+function waageBehalten(ps, idx) {
+  if (ps?._waageLeihe && idx >= 0) delete ps._waageLeihe[idx];
+}
+
 /** Nach dem Spielversuch: eine liegengebliebene Leihgabe geht zurück — dann zählt auch die Aktivierung nicht. Wartet noch eine Zielwahl, bleibt alles. */
 function waageAbschluss(room) {
   const engine = room.engine, gs = room.gameState, offen = gs?._waageOffen;
@@ -17608,6 +17654,7 @@ function waageAbschluss(room) {
       .some(([i, l]) => gs.players[offen.pi].hand?.[+i] === l.name && !gs.players[offen.pi]._resolvingCard);
     require('./cards/effects/_talisman-shared').leiheZurueck(engine);
     if (liegt && offen.sperre) delete gs.hoptUsed?.[offen.sperre];
+    if (liegt && offen.phaseBegonnen) engine.actionPhaseZuruecknehmen(offen.pi);   // nichts gespielt: zurück in die Main Phase 1
   }
   delete gs._waageOffen;
 }
@@ -19498,6 +19545,8 @@ io.on('connection', (socket) => {
       // Potions im Main Deck müssen auch danach gedeckt sein (Nicolas oder Gewürze)
       const heldPotions = potionenProblem(cardDB, deck, { ...deck, heroes: simHeroes });
       if (heldPotions) return sideDeckAblehnen(socket, heldPotions);
+      const heldPflicht = pflichtStartheldProblem(cardDB, simHeroes.map(h => h?.hero).filter(Boolean));
+      if (heldPflicht) return sideDeckAblehnen(socket, heldPflicht);
 
       // Find starting abilities for the new hero from card data
       const newHeroData = cardDB[sideCardName];

@@ -3,7 +3,8 @@
 //  Hauptmenü › SINGLEPLAYER öffnet ein Fenster mit VS CPU und Arcade Games; dahinter die Liste aus /arcade/spiele.json.
 //  Jedes Arcade-Spiel liegt vollständig in seinem Ordner `arcade/<id>/` (Regeln: CLAUDE.md, „Arcade-Spiele“) und läuft hier im iframe.
 //  Nachrichten des Spiels ({ pp: 'arcade-frame', … }, siehe arcade/shared/bruecke.js):
-//    { type: 'music', track }  Hintergrundmusik bgm_<track>.ogg, null = Menümusik      { type: 'exit' }  zurück ins Hauptmenü
+//    { type: 'music', track }  Hintergrundmusik bgm_<track>.ogg, null = Menümusik
+//    { type: 'menu', open }    Titel oder Pause offen: der Lautstärke-Knopf wird sichtbar      { type: 'exit' }  zurück ins Hauptmenü
 //  Klänge ruft das Spiel direkt über window.parent.playSFX auf (gleiche Herkunft).
 // ═══════════════════════════════════════════════════════════════════
 const PP_ARCADE_GEHEIM = [{ geheim: true }, { geheim: true }, { geheim: true }, { geheim: true }];
@@ -19,7 +20,7 @@ function SingleplayerModal({ onClose, setScreen }) {
   }, [liste, onClose]);
   const arcade = () => {
     klick();
-    fetch('/arcade/spiele.json').then(r => r.json()).then(d => setListe(d.spiele)).catch(() => setListe([{ id: 'moe-wars', name: 'MOE Wars', text: '' }, ...PP_ARCADE_GEHEIM]));
+    fetch('/arcade/spiele.json').then(r => r.json()).then(d => setListe(d.spiele)).catch(() => setListe([{ id: 'moe-wars', name: 'MOE Wars' }, ...PP_ARCADE_GEHEIM]));
   };
   const starte = (sp) => { klick(); window.__ppArcadeSpiel = sp.id; setScreen('arcade'); };
   return (
@@ -31,29 +32,25 @@ function SingleplayerModal({ onClose, setScreen }) {
           <button className="btn arcade-kopf-knopf" onClick={onClose} aria-label="Close">✕</button>
         </div>
         {!liste ? (
-          <div className="arcade-wahl">
-            <button data-sp="cpu" className="btn arcade-karte" onClick={() => { klick(); setScreen('singleplayer'); }}>
-              <span className="arcade-bild"><img src="/data/card-art/native/Heavy_Hit.png" alt="" draggable={false} onError={(e) => { e.target.style.visibility = 'hidden'; }} /></span>
-              <span className="arcade-name">VS CPU</span>
-              <span className="arcade-text">Duel against computer opponents.</span>
-            </button>
-            <button data-sp="arcade" className="btn arcade-karte" onClick={arcade}>
-              <span className="arcade-bild"><img src="/data/card-art/native/MOE_Bomb.png" alt="" draggable={false} /></span>
-              <span className="arcade-name">ARCADE GAMES</span>
-              <span className="arcade-text">Play as the Heroes and live their stories.</span>
-            </button>
+          // Reine Textknöpfe im Stil des Hauptmenüs (Spielgestalter 31.12.2026)
+          <div className="menu-buttons arcade-knoepfe">
+            <button data-sp="cpu" className="btn btn-big menu-nav-btn" onClick={() => { klick(); setScreen('singleplayer'); }}>
+              <span className="menu-nav-label">VS CPU</span><PixelIcon name="pfeil" className="menu-nav-pfeil" /></button>
+            <button data-sp="arcade" className="btn btn-big menu-nav-btn" onClick={arcade}>
+              <span className="menu-nav-label">ARCADE GAMES</span><PixelIcon name="pfeil" className="menu-nav-pfeil" /></button>
           </div>
         ) : (
+          // Die Spiele selbst tragen ihr Kartenbild
           <div className="arcade-liste">
             {liste.map((sp, i) => (sp.id && !sp.geheim ? (
               <button key={i} className="btn arcade-zeile" data-arcade={sp.id} onClick={() => starte(sp)}>
-                <span className="arcade-bild arcade-bild--klein">{sp.bild && <img src={sp.bild} alt="" draggable={false} />}</span>
+                <span className="arcade-bild">{sp.bild && <img src={sp.bild} alt="" draggable={false} />}</span>
                 <span className="arcade-zeile-text"><span className="arcade-name">{sp.name}</span><span className="arcade-text">{sp.text}</span></span>
                 <PixelIcon name="pfeil" className="arcade-pfeil" />
               </button>
             ) : (
               <button key={i} className="btn arcade-zeile arcade-zeile--geheim" disabled>
-                <span className="arcade-bild arcade-bild--klein"><span>?</span></span>
+                <span className="arcade-bild"><span>?</span></span>
                 <span className="arcade-zeile-text"><span className="arcade-name">?????</span></span>
               </button>
             )))}
@@ -69,11 +66,13 @@ function ArcadeScreen() {
   const { setScreen, setBgmMode } = useContext(AppContext);
   const [spiel] = useState(() => (/^[a-z0-9-]+$/.test(window.__ppArcadeSpiel || '') ? window.__ppArcadeSpiel : 'moe-wars'));
   const frameRef = useRef(null);
+  const [regler, setRegler] = useState(false);     // Lautstärke-Knopf sichtbar (Titel, Pause)
   useEffect(() => {
     const onMsg = (e) => {
       if (e.origin !== window.location.origin || !e.data || e.data.pp !== 'arcade-frame') return;
       if (!frameRef.current || e.source !== frameRef.current.contentWindow) return;
       if (e.data.type === 'music') setBgmMode(typeof e.data.track === 'string' && /^[a-z0-9_]+$/.test(e.data.track) ? 'campaign:' + e.data.track : 'menu');
+      else if (e.data.type === 'menu') setRegler(!!e.data.open);
       else if (e.data.type === 'exit') { setBgmMode('menu'); setScreen('menu'); }
     };
     window.addEventListener('message', onMsg);
@@ -81,6 +80,8 @@ function ArcadeScreen() {
   }, []);
   return (
     <div className="arcade-root">
+      {/* Der Regler ist immer eingehängt: Er schaltet Musik und Klänge stumm, solange der Tab im Hintergrund ist (sonst liefe die Musik weiter). */}
+      <div className="arcade-regler" style={regler ? undefined : { display: 'none' }}><VolumeControl /></div>
       <iframe ref={frameRef} src={'/arcade/' + spiel + '/index.html'} title="Arcade Game" allow="autoplay" onLoad={() => { try { frameRef.current.focus(); } catch (e) { /* Fokus ist Komfort */ } }} />
     </div>
   );

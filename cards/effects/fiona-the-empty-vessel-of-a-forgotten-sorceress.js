@@ -126,12 +126,7 @@ module.exports = {
     // Zug; der Zugbeginn raeumt beides ab (v654, `_handLevelOffsetsExpireTurn`).
     // `actionAddCardFromDeckToHand` haengt die Karte hinten an.
     const handIdx = erhalten ? ps.hand.lastIndexOf(erhalten) : -1;
-    if (handIdx >= 0) {
-      if (!ps._handLevelOffsetsTransient) ps._handLevelOffsetsTransient = {};
-      if (!ps._handLevelOffsetsExpireTurn) ps._handLevelOffsetsExpireTurn = {};
-      ps._handLevelOffsetsTransient[handIdx] = Math.min(ps._handLevelOffsetsTransient[handIdx] || 0, -REDUCTION);
-      ps._handLevelOffsetsExpireTurn[handIdx] = gs.turn;
-    }
+    if (handIdx >= 0) engine.handRabattBisZugende(ps, handIdx, REDUCTION);
 
     engine.log('fiona_vessel_spell', {
       player: ps.username, hero: CARD_NAME, spell: erhalten || chosen, amount: REDUCTION,
