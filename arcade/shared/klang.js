@@ -7,7 +7,7 @@ function pegel() {
   return document.hidden ? 0 : .2;
 }
 export class KlangBank {
-  constructor(spiel) { this.pfad = `/arcade/${spiel}/klaenge/`; this.puffer = {}; this.zuletzt = {}; this.ctx = null; }
+  constructor(spiel) { this.pfad = `/arcade/${spiel}/klaenge/`; this.puffer = {}; this.varianten = {}; this.zuletzt = {}; this.ctx = null; }
   async lade() {
     const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
     this.ctx = new AC();
@@ -16,11 +16,14 @@ export class KlangBank {
     for (const e of ['keydown', 'pointerup', 'click']) window.addEventListener(e, wecke, true);
     const namen = await fetch(this.pfad + 'liste.json').then(r => r.json());
     await Promise.all(namen.map(async n => { this.puffer[n] = await this.ctx.decodeAudioData(await fetch(this.pfad + n + '.ogg').then(r => r.arrayBuffer())); }));
+    for (const n of namen) { const m = /^(.+)_\d+$/.exec(n); if (m) (this.varianten[m[1]] = this.varianten[m[1]] || []).push(n); }      // „miau_1“, „miau_2“ … = Varianten von „miau“
   }
   /** o: laut (1), rate (1), streu (Tonhöhe ± Anteil), x (−1 links … 1 rechts), dedupe (ms), spaeter (ms). */
   spiele(name, o = {}) {
-    const b = this.puffer[name], c = this.ctx, v = pegel(); if (!b || !c || c.state !== 'running' || v <= 0) return false;
+    const v0 = this.varianten[name], c = this.ctx, v = pegel(); if (!c || c.state !== 'running' || v <= 0) return false;
     const jetzt = performance.now(); if (jetzt - (this.zuletzt[name] || -1e9) < (o.dedupe == null ? 35 : o.dedupe)) return false;
+    let wahl = name; if (v0) { const rest = v0.filter(n => n !== v0.letzte); wahl = v0.letzte = rest[Math.floor(Math.random() * rest.length)] || v0[0]; }      // nie zweimal dieselbe hintereinander
+    const b = this.puffer[wahl]; if (!b) return false;
     this.zuletzt[name] = jetzt;
     const q = c.createBufferSource(), g = c.createGain(); q.buffer = b; q.playbackRate.value = (o.rate || 1) * (1 + (Math.random() * 2 - 1) * (o.streu == null ? .05 : o.streu));
     g.gain.value = v * FAKTOR * (o.laut == null ? 1 : o.laut); q.connect(g);

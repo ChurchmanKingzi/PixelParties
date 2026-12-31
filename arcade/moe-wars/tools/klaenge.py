@@ -1,14 +1,17 @@
 # -*- coding: utf-8 -*-
-"""MOE Wars: eigene Klänge, rein synthetisch.   python3 arcade/moe-wars/tools/klaenge.py   → arcade/moe-wars/klaenge/*.ogg + liste.json
+"""MOE Wars: eigene Klänge, rein synthetisch.   python3 arcade/moe-wars/tools/klaenge.py   → arcade/moe-wars/klaenge/*.ogg + liste.json; mit Namen dahinter nur diese
 
 Kurz und knackig (Schüsse unter 0,15 s, Tode unter 0,5 s), damit auch bei vielen Gegnern jeder Klang seinem Ereignis zuzuordnen ist. Jede Tierart hat
-eine eigene „Stimme“ für Schuss und Tod. Lautheit angeglichen (Spitze −1 dB, dazu ein weicher Begrenzer). Braucht numpy und ffmpeg (libvorbis).
+eine eigene Stimme für Schuss und Tod (Abschnitt „Tierstimmen“), je drei Varianten `_1`…`_3`, die arcade/shared/klang.js zufällig wechselt. Lautheit angeglichen (Spitze −1 dB, dazu ein weicher Begrenzer). Braucht numpy und ffmpeg (libvorbis).
 """
 import json
 import os
+import re
 import subprocess
 import tempfile
+import sys
 import wave
+import zlib
 
 import numpy as np
 
@@ -100,26 +103,6 @@ def schuss_helferin():
 
 
 @klang
-def schuss_katze():              # kurzes „mjau“
-    t = zeit(.2)
-    x = ton(kurve(t, (0, 620), (.05, 940), (.2, 560)), 'saege') * huell(t, .012, .06)
-    return band(x, kurve(t, (0, 900), (.06, 2300), (.2, 1000)), 5)
-
-
-@klang
-def schuss_hund():               # „wuff“
-    t = zeit(.18)
-    x = ton(kurve(t, (0, 420), (.03, 520), (.15, 210)), 'saege') * huell(t, .006, .045) + .35 * rausch(t) * huell(t, .002, .02)
-    return band(x, kurve(t, (0, 1300), (.12, 500)), 3)
-
-
-@klang
-def schuss_hase():               # „pip“
-    t = zeit(.07)
-    return ton(kurve(t, (0, 1250), (.05, 1750)), 'rechteck', .25) * huell(t, .002, .018)
-
-
-@klang
 def schuss_boss():
     t = zeit(.17)
     return ton(kurve(t, (0, 720), (.17, 190)), 'rechteck', .4) * huell(t, .003, .05) + .6 * ton(kurve(t, (0, 200), (.1, 75))) * huell(t, .002, .05)
@@ -148,30 +131,9 @@ def plopp(t, start=0.0):
 
 
 @klang
-def tod_katze():
-    t = zeit(.5)
-    x = ton(kurve(t, (0, 900), (.07, 1300), (.3, 480)), 'saege') * huell(t, .008, .09)
-    return .9 * band(x, kurve(t, (0, 1200), (.07, 2900), (.3, 900)), 5) + plopp(t, .05) + glitzer(t, .13)
-
-
-@klang
-def tod_hund():
-    t = zeit(.5)
-    x = ton(kurve(t, (0, 700), (.05, 1150), (.2, 380)), 'saege') * huell(t, .005, .06)
-    return band(x, kurve(t, (0, 1500), (.2, 700)), 3.5) + plopp(t, .05) + glitzer(t, .13, .84)
-
-
-@klang
-def tod_hase():
+def eep():                       # Magentas erschrockenes Quieken
     t = zeit(.42)
     return .7 * ton(kurve(t, (0, 1400), (.05, 2300), (.12, 1500)), 'dreieck') * huell(t, .003, .04) + plopp(t, .04) + glitzer(t, .1, 1.12)
-
-
-@klang
-def tod_vogel():
-    t = zeit(.42)
-    f = kurve(t, (0, 2600), (.04, 3400), (.08, 2300), (.12, 3000), (.2, 1500))
-    return .6 * ton(f, 'sinus') * huell(t, .003, .07) + plopp(t, .05) + glitzer(t, .12, 1.26)
 
 
 @klang
@@ -216,7 +178,7 @@ def zuender():
 
 # ── Bewegung ──────────────────────────────────────────────────────────
 @klang
-def vogel():                     # zischt vorbei
+def zisch():                     # fällt oder saust vorbei
     t = zeit(.42)
     return band(rausch(t), kurve(t, (0, 700), (.16, 3200), (.42, 600)), 2.2) * np.sin(np.pi * np.clip(t / .42, 0, 1)) ** 2 + .25 * ton(kurve(t, (0, 2300), (.1, 3000), (.3, 1700))) * huell(t, .02, .08)
 
@@ -358,12 +320,119 @@ def absturz():                   # der Pfeifton eines fallenden Flugzeugs über 
     return .7 * pfiff + .9 * motor
 
 
+# ── Tierstimmen ───────────────────────────────────────────────────────
+# Spielgestalter 31.12.2026: „klingen wie Affenschreie statt süße kleine Kätzchen“. Schuld war ein roher Sägezahn, der durch EINEN Resonanzfilter abwärts
+# rutschte. Jetzt wie ein echtes Tier: Kehlkopf (Obertöne eines weich geführten Grundtons, leises Zittern, etwas Hauch) und Mundraum (drei Formanten, die sich
+# öffnen und schließen: „m-i-au“). Die Werte sind mit dem Klangerkennungs-Modell YAMNet gesucht, bis es sie sicher als Katze, Hund und Vogel hört.
+def glatt(t, *pkt):
+    """Weicher Verlauf (Kosinus) durch die Punkte (Zeit, Wert)."""
+    x, y = np.array([p[0] for p in pkt], float), np.array([p[1] for p in pkt], float)
+    i = np.clip(np.searchsorted(x, t, side='right') - 1, 0, len(x) - 2)
+    k = (1 - np.cos(np.pi * np.clip((t - x[i]) / (x[i + 1] - x[i]), 0, 1))) / 2
+    return y[i] + (y[i + 1] - y[i]) * k
+
+
+def stimme(t, f0, formanten, laut, neigung, hauch, zittern=.005, rauh=0.0):
+    """formanten: (Mitte, Breite, Stärke); jeder Oberton ist so laut, wie ihn der Mund durchlässt."""
+    raster = np.arange(0, t[-1] + .02, .012)
+    f = f0 * (1 + zittern * np.interp(t, raster, RNG.standard_normal(len(raster))))
+    ph, y = np.cumsum(f) / SR, np.zeros(len(t))
+    for k in range(1, 60):
+        fr = k * f
+        if fr.min() > 13500:
+            break
+        mund = .015 + sum(a / (1 + ((fr - m) / (b / 2)) ** 2) for m, b, a in formanten)
+        y += np.sin(2 * np.pi * k * ph + k * k * .7) * k ** -neigung * mund * np.clip((14000 - fr) / 1500, 0, 1)
+    y *= 1 - rauh * (.5 + .5 * np.sin(np.pi * ph))
+    fr = np.fft.rfftfreq(len(t), 1 / SR)
+    h = np.fft.irfft(np.fft.rfft(rausch(t)) * (.03 + sum(a / (1 + ((fr - np.mean(m)) / (b * .8)) ** 2) for m, b, a in formanten)), len(t))
+    y = (y + hauch * 3 * np.abs(y).max() * h / np.abs(h).max()) * laut
+    return y / np.abs(y).max()
+
+
+def miau(d, hoch, ab=.82, i=3700, rauh=0.0):
+    """Kätzchen: „m“ (Mund zu), „i“ (weit offen), „au“ (schließt sich). d Dauer, hoch Grundton, ab wie weit er am Ende fällt, i zweiter Formant."""
+    t = zeit(d)
+    v = lambda *p: glatt(t, *[(a * d, b) for a, b in p])
+    return stimme(t, v((0, hoch * .87), (.16, hoch), (.6, hoch * .97), (1, hoch * ab)),
+                  [(v((0, 500), (.21, 1570), (.65, 1750), (1, 650)), 260, 1), (v((0, 2000), (.21, i), (1, i * .47)), 820, 1.6), (v((0, 4200), (.21, 5500), (1, 5000)), 900, .12)],
+                  v((0, 0), (.07, .3), (.21, 1), (.55, .85), (1, 0)), .57, .025, .005, rauh)
+
+
+def wif(d, hoch):
+    """Welpe: kurz, hell, der Ton springt hoch und fällt wieder."""
+    t = zeit(d)
+    v = lambda *p: glatt(t, *[(a * d, b) for a, b in p])
+    return stimme(t, v((0, hoch * .54), (.38, hoch), (1, hoch * .6)), [(v((0, 500), (.25, 1370), (1, 820)), 855, 1), (v((0, 1300), (.25, 2450), (1, 1715)), 455, 1.06), (5200, 1200, .45)],
+                  v((0, 0), (.05, .55), (.2, 1), (.45, .7), (1, 0)), 1.3, .03, .02, .3)
+
+
+def mip(d, hoch):
+    """Häschen: ein winziges weiches Quieken."""
+    t = zeit(d)
+    v = lambda *p: glatt(t, *[(a * d, b) for a, b in p])
+    return stimme(t, v((0, hoch * .66), (.5, hoch), (1, hoch * .85)), [(v((0, 2160), (.4, 3600), (1, 2520)), 1000, 1), (6500, 1200, .9)], v((0, 0), (.15, 1), (.5, .8), (1, 0)), .5, .08, .006)
+
+
+def zwitschern(hoch, n=5, d=.04, pause=.075, streu=.16, von=.6, bis=.68, tr=.03, tf=20):
+    """Vögelchen: mehrere schnelle Silben, jede etwas anders hoch."""
+    teile, s = [], 0.0
+    for i in range(n):
+        l = d * (1 + .25 * (i * 7 % 3 - 1))
+        t, h = zeit(l), hoch * (1 + streu * (i * 5 % 3 - 1))
+        f = glatt(t, (0, h * von), (l * .5, h * 1.1), (l, h * bis)) * (1 + tr * np.sin(2 * np.pi * tf * t))
+        teile.append((s, 1 - .08 * i, (ton(f) + .1 * ton(2 * f)) * glatt(t, (0, 0), (l * .15, 1), (l * .6, .8), (l, 0))))
+        s += l + pause
+    return reihe(*teile)
+
+
+def reihe(*teile):
+    """Klänge zusammensetzen: (Beginn, Lautstärke, Klang)."""
+    y = np.zeros(max(int(s * SR) + len(x) for s, _, x in teile))
+    for s, laut, x in teile:
+        y[int(s * SR):int(s * SR) + len(x)] += laut * x
+    return y
+
+
+def geht_auf(stimme_, ab, oktave):      # die Cutes gehen in Herzen auf: ganz leises Glitzern nach der Stimme, sonst verdeckt es das Tier
+    t = zeit(.42)
+    return reihe((0, 1, stimme_ / np.abs(stimme_).max()), (ab, 1, .1 * glitzer(t, .02, oktave)))
+
+
+def varianten(name, *bau):
+    for i, f in enumerate(bau):
+        K['%s_%d' % (name, i + 1)] = f
+
+
+varianten('schuss_katze', lambda: miau(.34, 1010, .86), lambda: miau(.36, 1060, .84), lambda: miau(.38, 940, .84, 3500))
+varianten('tod_katze', lambda: geht_auf(miau(.56, 960, .8), .3, 1), lambda: geht_auf(miau(.54, 1040, .78), .3, 1.12), lambda: geht_auf(miau(.6, 900, .85), .32, 1))
+varianten('schuss_hund', lambda: wif(.16, 790), lambda: wif(.15, 880), lambda: wif(.17, 720))
+varianten('tod_hund', lambda: reihe((0, 1, wif(.16, 800)), (.24, 1, wif(.17, 860))), lambda: reihe((0, 1, wif(.15, 880)), (.23, 1, wif(.16, 800))), lambda: reihe((0, 1, wif(.17, 720)), (.24, 1, wif(.17, 800))))      # ohne Glitzern: Es verdeckt so kurze Stimmen
+varianten('schuss_hase', lambda: mip(.13, 1640), lambda: mip(.12, 1780), lambda: mip(.14, 1540))
+varianten('tod_hase', lambda: mip(.2, 1640), lambda: reihe((0, 1, mip(.13, 1560)), (.17, 1, mip(.18, 1760))), lambda: mip(.22, 1540))
+varianten('vogel', lambda: reihe((0, .25, zisch()), (.02, 1, zwitschern(4180))), lambda: reihe((0, .25, zisch()), (.02, 1, zwitschern(4080, 4, .09, .06, .08, .6, .94, .05, 44))), lambda: reihe((0, .25, zisch()), (.02, 1, zwitschern(3300, 4, .1, .06, .2, 1.1, .9, .06, 60))))
+varianten('tod_vogel', lambda: geht_auf(zwitschern(4300, 5, .045, .05), .36, 1.26), lambda: geht_auf(zwitschern(4080, 4, .08, .05, .1, .6, .9, .05, 44), .36, 1.26))
+
+
+@klang
+def katzen():                    # eine ganze Schar
+    return reihe(*[(s, l, miau(d, f, .82)) for s, l, d, f in ((0, 1, .5, 960), (.3, .75, .4, 1080), (.55, .9, .5, 900))])
+
+
+@klang
+def kreischt():                  # Mini, wie eine Katze, der jemand auf den Schwanz tritt
+    return miau(.8, 1120, .78, 3900, .1)
+
+
 if __name__ == '__main__':
     os.makedirs(AUS, exist_ok=True)
     for name, f in K.items():
+        if len(sys.argv) > 1 and name not in sys.argv[1:]:
+            continue
+        RNG = np.random.default_rng(zlib.crc32(name.encode('utf-8')))
         x = f()
         x = x - x.mean()
-        x = np.tanh(1.5 * x / np.abs(x).max())            # weicher Begrenzer: dichter, ohne Übersteuern
+        x = np.tanh((.6 if re.match('(schuss|tod)_(katze|hund|hase|vogel)|vogel|katzen|kreischt', name) else 1.5) * x / np.abs(x).max())            # (Tierstimmen fast unverzerrt) weicher Begrenzer: dichter, ohne Übersteuern
         aus = min(len(x), int(.012 * SR))
         x[-aus:] *= np.linspace(1, 0, aus)
         x = x / np.abs(x).max() * .89

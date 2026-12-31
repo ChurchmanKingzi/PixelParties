@@ -28,17 +28,17 @@ const merke = (o) => { try { localStorage.setItem(BEST, JSON.stringify({ ...best
 // ── Ton: Ereignis des Kerns → eigener Klang (tools/klaenge.py): [Name, laut, Tonhöhe, Mindestabstand ms] ──
 const bank = new KlangBank('moe-wars');
 const TON = {
-  schuss: ['schuss', .34], schussHelferin: ['schuss_helferin', .16], schussKatze: ['schuss_katze', .6], schussHund: ['schuss_hund', .7], schussHase: ['schuss_hase', .3, 1, 60], schussGegner: ['schuss_boss', .5, 1, 60], muster: ['muster', .7, 1, 120],
-  vogel: ['vogel', 1.1, 1, 70], schwarm: ['vogel', 1.2, .7], katzen: ['schuss_katze', .9, .8], phoenix: ['feuer', .9], zuender: ['zuender', .4, 1, 120], explosion: ['explosion', 1.1, 1, 60], warnung: ['warnung', .45, 1, 90],
+  schuss: ['schuss', .34], schussHelferin: ['schuss_helferin', .16], schussKatze: ['schuss_katze', .5, 1.04, 170], schussHund: ['schuss_hund', .6, 1.05, 120], schussHase: ['schuss_hase', .28, 1, 130], schussGegner: ['schuss_boss', .5, 1, 60], muster: ['muster', .7, 1, 120],
+  vogel: ['vogel', .75, 1, 160], schwarm: ['vogel', .9, .92], katzen: ['katzen', 1], phoenix: ['feuer', .9], zuender: ['zuender', .4, 1, 120], explosion: ['explosion', 1.1, 1, 60], warnung: ['warnung', .45, 1, 90],
   treffer: ['treffer', .55], trefferBoss: ['treffer', .55, .9, 50], einschlag: ['einschlag', 1, 1, 80], bluete: ['bluete', .7, 1, 50], bossBesiegt: ['tod_boss', 1.5],
   verletzt: ['verletzt', 1.4], tot: ['tod_boss', 1.2, 1.2], beute: ['bombe_beute', .8], heilen: ['heilen', 1.1], beuteFaellt: ['beute_faellt', .7], bombeLos: ['bombe_los', .8], moe: ['moe_explosion', 1.7], upgrade: ['upgrade', 1.1],
   licht: ['licht', 1], lichtAus: ['licht', .6, .7], dunkel: ['dunkel', .8], showHerz: ['show', .5, 1, 90], showKanone: ['kanone', .9, 1, 90], megu: ['show', .6, .84, 90], buch: ['buch', .9],
-  zugabe: ['tod_fan', 1.5, 1.1], streif: ['licht', .45, 1.7, 90], eep: ['tod_hase', 1.2, 1.5], kreuz: ['aufprall', .9, 1.5, 60], frei: ['bombe_beute', 1.2], kreischt: ['tod_katze', 1.8, 1.7], gesperrt: { spiel: 'ui_error', volume: 1 }, knall: ['kanone', .4, 1.7, 80], teilt: ['bluete', .4, 1.5, 70], taenzer: ['bluete', 1, .8, 60],
+  zugabe: ['tod_fan', 1.5, 1.1], streif: ['licht', .45, 1.7, 90], eep: ['eep', 1.2, 1.5], kreuz: ['aufprall', .9, 1.5, 60], frei: ['bombe_beute', 1.2], kreischt: ['kreischt', 1.6], gesperrt: { spiel: 'ui_error', volume: 1 }, knall: ['kanone', .4, 1.7, 80], teilt: ['bluete', .4, 1.5, 70], taenzer: ['bluete', 1, .8, 60],
   schussFan: ['schuss_fan', .7, 1, 80], fanPlatzt: ['kanone', 1.1, .8], stottern: ['stottern', 1, 1, 90], absturz: ['absturz', 1.5],
-  anlauf: ['anlauf', .8], ramme: ['ramme', 1.2], aufprall: ['aufprall', 1.1], sturz: ['vogel', 1.6, .45], aufprallFern: ['aufprall', .7, .6],
+  anlauf: ['anlauf', .8], ramme: ['ramme', 1.2], aufprall: ['aufprall', 1.1], sturz: ['zisch', 1.6, .45], aufprallFern: ['aufprall', .7, .6],
   phoenixRuf: { spiel: 'phoenix_cry', volume: 1, rate: 1.15 },      // Klang des Hauptspiels
 };
-const TOD = { katze: ['tod_katze', 1], katzeRot: ['tod_katze', 1, 1.15], katzeGold: ['tod_katze', 1.1, .9], katzeNacht: ['tod_katze', 1.2, .72], hund: ['tod_hund', 1.1], hase: ['tod_hase', 1], vogel: ['tod_vogel', .9], phoenix: ['tod_phoenix', 1.3], zuschauer: ['tod_fan', .9, 1.3], fan: ['tod_fan', 1.6] };
+const TOD = { katze: ['tod_katze', .85, 1, 90], katzeRot: ['tod_katze', .85, 1.08, 90], katzeGold: ['tod_katze', .9, .96, 90], katzeNacht: ['tod_katze', .95, .9, 90], hund: ['tod_hund', .95, 1, 90], hase: ['tod_hase', .8, 1, 90], vogel: ['tod_vogel', .6, 1, 90], phoenix: ['tod_phoenix', 1.3], zuschauer: ['tod_fan', .9, 1.3], fan: ['tod_fan', 1.6] };
 const vorspann = new Vorspann(FIGUREN, dialog, (n, o) => bank.spiele(n, o));
 const wutTon = () => { bank.spiele('explosion', { laut: 1.3, rate: .7 }); bank.spiele('ramme', { laut: 1, rate: .8 }); };
 function spieleToene(s) {

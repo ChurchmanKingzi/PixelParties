@@ -5,7 +5,7 @@
 //   { vorspann: true } → der Vorspann vor Stufe 1 (vorspann.js)
 //   { geschafft: n } → Stufe n (ab 0) besiegt, die nächste wird frei
 //   { wahl: [ids], stufe, alt } → Verbesserung der Stufe wählen, Antwort = id        { stand }       → Speicherpunkt am Stufenanfang     { sieg: true } → Abspann
-import { B, H, DT } from './spiel.js';
+import { B, H, DT, richtung } from './spiel.js';
 import { STUFEN } from './level.js';
 import { BOSSE } from './bosse.js';
 import { POOLS } from './upgrades.js';
@@ -31,7 +31,9 @@ function* sturzHerzen(s, b, dauer = 1.6) {     // besiegt: Herzen blühen übera
   yield { ruhe: dauer, je: () => { if (++n % 6 === 0) { const [dx, dy, r] = b.kreise[n / 6 % b.kreise.length]; s.bluehen(b.x + dx + s.zwischen(-r, r), b.y + dy + s.zwischen(-r, r), b.herz); s.melde('bluete'); } b.blitz = n % 10 < 5 ? .05 : 0; } };
   b.blitz = 0;
 }
-function* abgang(s, b, vx, vy, dauer = 1.3) { yield { ruhe: dauer, je: () => { vx *= 1.04; vy *= 1.04; b.x += vx * DT; b.y += vy * DT; } }; b.weg = true; s.bosse = s.bosse.filter(o => o !== b); }
+/** Umdrehen, ehe jemand davonfliegt: Wer nach oben verschwindet, zeigt den Rücken (Spielgestalter 31.12.2026); `geht` hat Vorrang vor dem Blick zum Gesprächspartner. */
+function* wendet(b, vx, vy) { b.geht = vy < 0 ? 6 : richtung(vx, vy); if (!b.ramme && b.blick !== b.geht) yield { ruhe: .35 }; }
+function* abgang(s, b, vx, vy, dauer = 1.3) { yield* wendet(b, vx, vy); yield { ruhe: dauer, je: () => { vx *= 1.04; vy *= 1.04; b.x += vx * DT; b.y += vy * DT; } }; b.weg = true; s.bosse = s.bosse.filter(o => o !== b); }
 /** Verbesserung der Stufe n wählen, immer nur direkt nach dem Sieg über ihren Boss; sie gilt, bis man ihn wieder besiegt. */
 function* verbesserung(s, n) { const id = yield { wahl: POOLS[n], stufe: n, alt: s.upg[n] }; s.nimm(n, id); s.melde('upgrade'); }
 
@@ -131,7 +133,7 @@ function* begegnung(s) {
   yield { ruhe: 1.9, je: (t) => { const k = 1 - (1 - Math.min(1, t / 1.8)) ** 3; b.y = -60 + 156 * k; p.x = x0 + (B / 2 - x0) * k; p.y = y0 + (214 - y0) * k; folge(); } };
   yield { ruhe: .8 }; yield { dialog: 'ertappt' }; b.ruheblick = 2; s.melde('eep', { x: b.x }); for (let i = 0; i < 5; i++) s.buch(b.x + (i - 2) * 17, b.y + 10 + (i % 2) * 8);
   yield { ruhe: .7, je: (t) => { b.hopp = [Math.round(Math.sin(t * 60)), -Math.round(Math.sin(Math.min(1, t / .45) * Math.PI) * 16)]; } }; b.hopp = null;
-  yield { dialog: 'gestammel' }; s.melde('ramme'); let v = -60;
+  yield { dialog: 'gestammel' }; yield* wendet(b, 26, -60); s.melde('ramme'); let v = -60;
   yield { ruhe: 1.5, je: () => { v *= 1.05; b.y += v * DT; b.x += 26 * DT; folge(); } }; for (const g of da) g.weg = true; s.bosse = s.bosse.filter(o => o !== b);
   yield { dialog: 'hat_nein' }; s.kampfbeginn(); yield musik(s, STUFEN[4].musik);
 }

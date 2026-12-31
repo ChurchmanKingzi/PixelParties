@@ -81,14 +81,16 @@ test('Klänge, Musik und Bilder, die MOE Wars benutzt, gibt es', async () => {
   const main = lies('arcade/moe-wars/js/main.js');
   const ton = main.slice(main.indexOf('const TON'), main.indexOf('function spieleToene')), eigene = JSON.parse(lies('arcade/moe-wars/klaenge/liste.json'));
   const namen = [...ton.matchAll(/\['([a-z0-9_]+)'/g)].map(m => m[1]); assert.ok(namen.length > 30);
-  for (const n of new Set([...namen, ...eigene])) { assert.ok(eigene.includes(n), 'nicht in liste.json: ' + n); assert.ok(fs.existsSync(path.join(M, 'klaenge', n + '.ogg')), 'Klang ' + n); }
+  const reihe = (n) => eigene.filter(e => new RegExp('^' + n + '_\\d+$').test(e)); for (const n of namen) assert.ok(eigene.includes(n) || reihe(n).length > 1, 'kein Klang: ' + n);
+  for (const n of ['schuss_katze', 'tod_katze', 'schuss_hund', 'tod_hund', 'schuss_hase', 'tod_hase', 'vogel', 'tod_vogel']) assert.ok(reihe(n).length >= 2 && !eigene.includes(n), 'Tierstimmen wechseln sich ab: ' + n);
+  assert.strictEqual(fs.readdirSync(path.join(M, 'klaenge')).filter(f => f.endsWith('.ogg')).length, eigene.length); for (const n of eigene) { assert.ok(fs.existsSync(path.join(M, 'klaenge', n + '.ogg')), 'Klang ' + n); }
   for (const m of [...ton.matchAll(/spiel: '([a-z0-9_]+)'/g), ...main.matchAll(/klang\('([a-z0-9_]+)'/g)]) assert.ok(fs.existsSync(path.join(R, 'public/sounds', m[1] + '.ogg')), 'Klang ' + m[1]);
   const { TYPEN } = await lade('gegner.js'); for (const k of Object.keys(TYPEN)) assert.match(ton, new RegExp('\\b' + k + ': \\[\'tod_'), 'kein Todesklang: ' + k);
   const { BOSSE } = await lade('bosse.js'), { STUFEN } = await lade('level.js'), { FIGUREN } = await lade('story.js');
   for (const m of [...Object.values(BOSSE).map(b => b.musik), ...STUFEN.map(s => s.musik), 'win', 'defeat', 'score_rare']) assert.ok(fs.existsSync(path.join(R, 'public/music/bgm_' + m + '.ogg')), 'Musik ' + m);
   for (const f of Object.values(FIGUREN)) assert.ok(fs.existsSync(path.join(R, f.bild.slice(1))), f.bild);
   const v = lies('arcade/moe-wars/js/vorspann.js'); for (const m of v.matchAll(/musik: '([a-z_]+)'/g)) assert.ok(fs.existsSync(path.join(R, 'public/music/bgm_' + m[1] + '.ogg')), 'Musik ' + m[1]);
-  const { BILDER } = await lade('vorspann.js'); for (const b of BILDER) for (const n of [...(b.toene || []).map(q => q[1]), ...(b.immer || []).map(q => q[2])]) assert.ok(n === 'schwarm' || eigene.includes(n), 'Vorspann, Klang ' + n);
+  const { BILDER } = await lade('vorspann.js'); for (const b of BILDER) for (const n of [...(b.toene || []).map(q => q[1]), ...(b.immer || []).map(q => q[2])]) assert.ok(n === 'schwarm' || eigene.includes(n) || reihe(n).length > 1, 'Vorspann, Klang ' + n);
   assert.ok(BILDER.every(b => (b.toene || []).length && (b.immer || []).length), 'jedes Bild klingt');
   assert.deepStrictEqual(STUFEN.map(s => s.boss), ['melissa', 'monami', 'mini', 'monia', 'magenta', 'megu', 'mary']);
   assert.deepStrictEqual(STUFEN.map(s => s.name), ['Trial of Dominance', 'Trial of Loyalty', 'Trial of Annoyance', 'Trial of Coolness', 'Trial of Knowledge', 'Intermezzo', 'The Final Trial']);
@@ -229,6 +231,19 @@ test('Vor Szenen gibt es keinen Moment mit Steuerung: weder am Stufenanfang noch
     }
     assert.ok(geredet); const vorn = wege.filter(q => !q[1]).map(q => q[0]); assert.ok(!vorn.includes('dialog') || !vorn.includes('spiel'), 'Stufe ' + (n + 1) + ': ' + vorn);
   }
+});
+test('Bosse zeigen den Rücken, wenn sie nach oben davonfliegen', async () => {
+  const { Spiel, DT } = await lade('spiel.js'), { ablauf } = await lade('ablauf.js'), { SZENEN } = await lade('story.js'), fort = {};
+  for (let n = 0; n < 6; n++) {
+    const s = new Spiel({ unverwundbar: true, helferin: n > 1 }), f = ablauf(s, n); let w = f.next();
+    for (let k = 0; k < 500 && !w.value.geschafft && w.value.geschafft !== 0; k++) {
+      const v = w.value; if (v.dialog) for (const q of SZENEN[v.dialog]) { s.rede(q.wer, q.an); for (let i = 0; i < 30; i++) s.schritt(leer, true); }
+      if (v.ruhe) for (let r = 0; r < v.ruhe; r += DT) { const y = new Map(s.bosse.map(b => [b, b.y])); if (v.je) v.je(r); s.schritt(leer, true); for (const [b, y0] of y) if (!b.ramme && !b.stuerzt && b.y < 70 && b.y < y0 - .5) { fort[b.id] = (fort[b.id] || 0) + 1; assert.strictEqual(b.blick, 6, b.id + ' schaut nach ' + b.blick); } }
+      if (v.bis) { if (s.wellen) { s.wellen = null; s.gegner = []; } else for (const b of s.bosse) { b.unverwundbar = false; while (!b.besiegt && b.id !== 'x') { b.lp = 1; b.unverwundbar = false; b.treffer(s, 99); if (!b.besiegt) b.t += 1; } } }
+      w = f.next();
+    }
+  }
+  for (const id of ['mini', 'magenta', 'megu']) assert.ok(fort[id] > 10, id + ' fliegt nach oben weg: ' + JSON.stringify(fort));
 });
 test('Trefferstelle ist nur das kleine Herz; Beinahe-Treffer beschleunigen mit „Too Cool to Care“; Monami ist von Anfang an da', async () => {
   const { Spiel, DT, HERZ_R } = await lade('spiel.js'), { startwerte } = await lade('upgrades.js'); assert.strictEqual(startwerte().trefferR, HERZ_R[0]);
