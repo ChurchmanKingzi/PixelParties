@@ -17,7 +17,7 @@ const BOMBE_FLUG = 1.15, BOMBE_TEMPO = 85, BOMBE_SCHADEN = 8;      // Bosse: run
 const FAN_SCHADEN = 2;
 export const GLUT_WARNUNG = .55, FLAMME_AUS = .4;
 export const LICHT_AN = 1.5, LICHT_FRIST = 1.1;                  // Scheinwerfer: Zeit bis es ernst wird; so lange darf man im Dunkeln fliegen
-export const HERZ_CHANCE = .06, HERZ_CHANCE_BOSS = .025;       // Heil-Herz von besiegten Gegnern; im Bosskampf seltener, sonst ließen sich dort endlos Herzen sammeln
+export const HERZ_CHANCE = .03, HERZ_CHANCE_BOSS = .025;       // Heil-Herz von besiegten Gegnern; im Bosskampf seltener, sonst ließen sich dort endlos Herzen sammeln
 const quad = (x) => x * x;
 export const klemm = (x, a, b) => Math.max(a, Math.min(b, x));
 /** Richtung 0..7 (0 = rechts, im Uhrzeigersinn, 2 = unten) aus einem Vektor. */
@@ -44,6 +44,7 @@ export class Spiel {
     this.zeit = 0; this.scroll = 0; this.fahrt = 1;                       // fahrt: Tempo der Kulisse (Monias Rammflug: sehr hoch)
     this.thema = this.themaAlt = 'titel'; this.misch = 1;                 // Himmel der Stufe; misch 0..1 = Übergang vom alten zum neuen
     this.spots = []; this.dunkel = 0; this.lichtUhr = 0; this.imDunkel = 0;      // Scheinwerfer (Intermezzo)
+    this.haerte = 0;                                                     // Schießfreude der Fans auf den Etappen (level.js); im Bosskampf 0
     this.fanWartet = 0;                                                  // so viele der nächsten Inseln bringen einen Superfan mit
     this.laeufer = [];                                                   // Muster aus dem Off, unabhängig von Gegnern und Bossen
     this.bpm = 120; this.beat = 0; this.achtel = 0; this.phase = 0; this.musikZeit = null;      // Takt der Musik, siehe _takt

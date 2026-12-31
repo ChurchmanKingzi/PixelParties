@@ -23,6 +23,33 @@ const licht = (t, dauer, ...lichter) => [{ t, tu: (s) => s.scheinwerfer(lichter.
 /** Grüne Herzen aus dem Off, siehe SHOW in bosse.js. */
 const show = (t, name, o) => [{ t, tu: (s) => s.laufe(SHOW[name](s, o)) }];
 
+/** Zange: je n Katzen von links und rechts zugleich. */
+const zange = (t, pos, n = 3, takt = .35, versatz = 0, typ = 'katze') => [...katzen(t, 'l', pos, n, takt, versatz, typ), ...katzen(t, 'r', pos + 30, n, takt, versatz, typ)];
+/** Reihe: n Katzen nebeneinander über die ganze Breite, kurz nacheinander. */
+const reihe = (t, n, typ = 'katze', seite = 'o') => katzen(t, seite, B / (n + 1), n, .12, B / (n + 1), typ);
+const paar = (t, a, b, art) => [...art(t, ...a), ...art(t + .4, ...b)];
+const rudel = (t, ...xs) => xs.flatMap((x, i) => hund(t + i * .35, 'o', x));
+
+// VERSTÄRKUNG (Spielgestalter 31.12.2026: Molindas Herzen werden durch die Verbesserungen viel stärker, also brauchen die Etappen vor den Bossen mehr
+// Gegner und mehr Schüsse; Bosse wachsen NICHT mit, und nichts hängt davon ab, was man gerade besitzt, damit man alte Stufen später zerlegen kann).
+// Je Stufe eine zweite Schicht Wellen über der ersten, dazu `haerte` = Schießfreude der Fans (gegner.js).
+const MEHR = {
+  rot: { haerte: 1, wellen: [katzen(7, 'o', 320, 3, .5), voegel(13, null, 2), katzen(22.5, 'l', 150, 3), hase(27, 480, 160), reihe(35, 4), katzen(46.5, 'r', 120, 3), hund(51, 'o', 480), zange(60, 90, 3), reihe(63, 5), hund(64.5, 'o', 320)] },
+  gelb: { haerte: 2, wellen: [reihe(3, 5), zange(8.5, 120, 3), hase(13, 180, 170), reihe(14.5, 5), reihe(19, 6), hund(22, 'r', 120), voegel(24.5, 'o', 4), zange(29, 200, 4), hase(32, 450, 150), hund(35, 'l', 220), reihe(40, 6), voegel(44, null, 5), hase(45, 160, 150), zange(50.5, 80, 4),
+    rudel(55, 160, 480), katzen(61, 'lo', 0, 4), katzen(61, 'ro', 0, 4), reihe(64, 6), voegel(66, null, 6), rudel(67, 220, 420)] },
+  weiss: { haerte: 3, wellen: [reihe(4, 6), zange(7, 220, 4), voegel(11.5, null, 5), hund(15, 'o', 320), katzen(16, 'l', 100, 3, .5, 60, 'katzeRot'), reihe(20, 6), rudel(23.5, 120, 520), zange(28, 80, 3, .5, 60, 'katzeRot'), paar(30.5, [160, 160], [480, 160], hase), voegel(34, null, 6), reihe(37, 7),
+    hund(41, 'l', 220), hund(41.4, 'r', 90), hase(44.5, 320, 120), zange(49.5, 150, 4), katzen(53, 'o', 320, 1, 1, 0, 'katzeGold'), reihe(57, 7), reihe(61, 7), paar(62, [200, 170], [440, 170], hase), zange(64, 100, 4, .3, 50, 'katzeRot'), rudel(66, 160, 480), voegel(68, null, 8)] },
+  blau: { haerte: 4, wellen: [zange(4.5, 120, 4), hund(7.5, 'o', 320), reihe(10, 6), voegel(14, null, 5), paar(15, [480, 170], [160, 170], hase), reihe(18.5, 7), zange(21.5, 90, 3, .5, 60, 'katzeRot'), hund(25, 'l', 120), hund(25.4, 'r', 220), reihe(29, 5, 'katzeRot'), katzen(35, 'o', 200, 2, .1, 240, 'katzeGold'),
+    voegel(39, 'o', 6), hase(40, 320, 140), reihe(42.5, 7), zange(46, 180, 4), rudel(49.5, 200, 440), reihe(52, 7), katzen(57, 'l', 110, 1, 1, 0, 'katzeGold'), zange(61.5, 80, 5, .3, 50, 'katzeRot'), reihe(65, 8), paar(66, [200, 160], [440, 160], hase), rudel(67, 120, 320, 520), voegel(69, null, 8)] },
+  lila: { haerte: 5, wellen: [reihe(3.5, 7), zange(7, 200, 4), voegel(12.5, 'o', 6), hund(16, 'l', 100), hund(16.4, 'r', 100), reihe(19.5, 6, 'katzeRot'), hase(23.5, 320, 190), katzen(28, 'l', 120, 1, 1, 0, 'katzeGold'), katzen(28, 'r', 200, 1, 1, 0, 'katzeGold'), reihe(31.5, 8), zange(36, 80, 4, .3, 60, 'katzeRot'),
+    voegel(39.5, null, 8), rudel(43, 160, 320, 480), reihe(47.5, 8), katzen(51, 'o', 320, 1, 1, 0, 'katzeNacht'), paar(52, [140, 160], [500, 160], hase), zange(55, 120, 5, .3, 45), voegel(59.5, null, 8), katzen(61, 'o', 160, 2, .1, 320, 'katzeGold'), reihe(63, 9), hund(65, 'l', 90), hund(65.3, 'r', 90), hund(65.6, 'o', 320), katzen(67.5, 'l', 120, 1, 1, 0, 'katzeNacht'), reihe(69, 7, 'katzeRot')] },
+  gruen: { haerte: 4, wellen: [reihe(5.5, 6), voegel(12, null, 4), hund(13.5, 'o', 200), hase(19, 480, 150), zange(21.5, 90, 4), reihe(30, 7), hund(32, 'l', 120), voegel(33.5, null, 5), zange(41, 160, 4, .35, 40, 'katzeRot'), katzen(42, 'o', 320, 1, 1, 0, 'katzeGold'), reihe(51, 7), paar(52.5, [160, 150], [480, 150], hase),
+    hund(59.5, 'o', 320), zange(62, 80, 5), voegel(65, null, 6), reihe(73, 7), katzen(76, 'l', 110, 1, 1, 0, 'katzeGold'), katzen(76, 'r', 200, 1, 1, 0, 'katzeGold'), rudel(79, 200, 440), reihe(83, 7, 'katzeRot')] },
+  orange: { haerte: 6, wellen: [reihe(4.5, 8), reihe(13, 8), reihe(28.5, 8, 'katzeRot'), zange(41.5, 130, 5, .3, 40, 'katzeRot'), reihe(49, 9), voegel(52.5, null, 8), zange(8, 160, 4, .3, 50), hund(11, 'l', 90), hund(11.3, 'r', 90), voegel(15.5, null, 8), katzen(18.5, 'o', 160, 2, .1, 320, 'katzeGold'), reihe(21.5, 7, 'katzeRot'), paar(23, [160, 160], [480, 160], hase), rudel(26.5, 140, 320, 500), katzen(30, 'o', 320, 1, 1, 0, 'katzeNacht'),
+    reihe(34.5, 9), zange(35.5, 90, 4, .3, 60, 'katzeRot'), voegel(39.5, 'o', 8), phoenix(45, 'l', 100), katzen(46.5, 'l', 100, 1, 1, 0, 'katzeGold'), katzen(46.5, 'r', 220, 1, 1, 0, 'katzeGold'), hund(50, 'l', 80), hund(50.3, 'r', 80), reihe(54, 9), katzen(57, 'l', 120, 1, 1, 0, 'katzeNacht'), katzen(57, 'r', 200, 1, 1, 0, 'katzeNacht'),
+    voegel(59, null, 10), paar(60, [200, 170], [440, 170], hase), reihe(62, 8, 'katzeRot'), phoenix(64, 'o', 160), phoenix(64.4, 'o', 480), zange(66, 120, 5), rudel(68, 120, 250, 390, 520), katzen(70, 'o', 200, 2, .1, 240, 'katzeNacht')] },
+};
+
 // name = Kartenname, bild = Kartenbild (data/card-art/native): Die „Trial“-Karten zeigen Molinda vor genau diesen Bossen. farbe = Farbe des Bosses
 // (Spielgestalter 31.12.2026: Melissa rot, Monami gelb, Mini weiß, Monia blau, Magenta lila, Megu grün, Mary orange); so heißt auch der Himmel der
 // Stufe (Kulisse und Dekoration: tools/kulisse.py, THEMEN).
@@ -59,4 +86,4 @@ export const STUFEN = [
   { farbe: 'orange', name: 'The Final Trial', bild: 'The_Final_Trial', boss: 'mary', musik: 'theme_cardinalbeasts', wellen: [
     fan(2, 14, 26, 38), phoenix(1.5, 'o', 320), voegel(6, null, 4, .35), katzen(9, 'o', 90, 5, .25, 115, 'katzeRot'), hund(13, 'o', 200), hund(13.4, 'o', 440), phoenix(17, 'l', 80), hase(20, 460, 170), bombe(22, 320), voegel(24, null, 6, .26),
     katzen(28, 'l', 90, 2, .8, 90, 'katzeGold'), phoenix(31, 'r', 80), hase(33, 180, 190), hase(33.4, 320, 130), katzen(37, 'lo', 0, 4, .35, 0, 'katzeRot'), katzen(37, 'ro', 0, 4, .35, 0, 'katzeRot'), bombe(41, 480), phoenix(42, 'o', 160), phoenix(42.5, 'o', 480), voegel(48, null, 8, .24), hund(52, 'o', 320), katzen(55, 'o', 320, 1, 1, 0, 'katzeNacht') ] },
-].map(s => ({ ...s, wellen: s.wellen.flat(), dauer: Math.max(...s.wellen.flat().map(w => w.t)) }));
+].map((s) => { const wellen = [...s.wellen, ...MEHR[s.farbe].wellen].flat(2); return { ...s, haerte: MEHR[s.farbe].haerte, wellen, dauer: Math.max(...wellen.map(w => w.t)) }; });
