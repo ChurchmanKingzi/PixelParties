@@ -162,6 +162,10 @@ test('Vorspann: wartet auf den Spieler, blättert per Tastendruck, Molindas Abfl
   lauf(20); assert.strictEqual(v.geht, null); v.schritt(1 / 30, true, false); lauf(1); assert.ok(v.geht > .9 && v.offen, 'sie fliegt los'); lauf(5); assert.ok(!v.offen && fertig === 1);
   assert.deepStrictEqual([blick(0, 0, 9, 0), blick(0, 0, 0, 9), blick(0, 0, -9, 0), blick(0, 0, 0, -9)], [0, 2, 4, 6]);
 });
+test('Beim Laden kein heller Bildschirm: Leinwand so dunkel wie die Seite, Ladebild von Anfang an', () => {
+  const h = lies('arcade/moe-wars/index.html'), f = [...h.matchAll(/background: (#[0-9a-f]{6})/g)].map(m => m[1]); assert.ok(f.length >= 2 && f.every(c => c === '#12101f'), f.join());
+  const m = lies('arcade/moe-wars/js/main.js'); assert.ok(m.indexOf('ladebild(g, B, H)') < m.indexOf('Promise.all([Z.lade()')); assert.match(m, /laden\.fertig\(\); leinwand\.focus/);
+});
 test('Texte passen in ihre Fenster: Vorspann höchstens 3 Zeilen, Dialoge höchstens 4', async () => {
   const GL = JSON.parse(lies('public/cardgen/glyphs.json')).glyphs, breit = (t) => [...t].reduce((w, c) => w + (c === '♥' ? 8 : (GL[c] || { a: 800 }).a / 200), 0);
   const zeilen = (t, max) => { let n = 1, l = ''; for (const w of t.split(' ')) { const p = l ? l + ' ' + w : w; if (l && breit(p) > max) { n++; l = w; } else l = p; } return n; };

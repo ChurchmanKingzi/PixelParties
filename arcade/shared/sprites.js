@@ -10,8 +10,11 @@ export function pfad(quelle) {
   if (art === 'arcade') { const [spiel, blatt] = name.split('/'); return `/arcade/${spiel}/sprites/${blatt}`; }
   return WURZEL[art] + name;
 }
+/** Zählt alle angeforderten und fertigen Bilder (für das Ladebild, ladebild.js). */
+export const ladestand = { offen: 0, fertig: 0 };
 export function ladeBild(src) {
-  return new Promise((ok, fehler) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => fehler(new Error('Bild fehlt: ' + src)); i.src = src; });
+  ladestand.offen++;
+  return new Promise((ok, fehler) => { const i = new Image(); i.onload = () => { ladestand.fertig++; ok(i); }; i.onerror = () => fehler(new Error('Bild fehlt: ' + src)); i.src = src; });
 }
 export function leinwand(w, h) { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; }
 
