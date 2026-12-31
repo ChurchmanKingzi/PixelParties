@@ -104,18 +104,7 @@ const jetztBeschwoerbar = (engine, pi) => torWirte(engine, pi).length > 0;
 // ── Die Spells der Tore ──────────────────────────────────────────────────────
 
 const bereite = (engine, pi) => tore(engine, pi).filter(c => wirkt(c) && !(engine.beschwoerungsSchlaf?.(c)) && !verbraucht(engine, `creature-effect:${c.id}`));
-/** Was ist ein Treffer von `schaden` auf dieses Ziel wert? */
-function wert(z, schaden, letzter) {
-  const s = Math.min(schaden, z.hp);
-  if (z.art === 'hero') return s >= z.hp ? (letzter ? 2000 : 150 + 90 * z.g) + 0.15 * s : 0.2 * s * (0.7 + 0.7 * z.g);
-  return s >= z.hp ? (z.e >= 15 ? 30 + Math.min(90, z.e) : 8) + z.nutzen : 0.02 * s;
-}
-function stand(engine, pi) {
-  const oi = engine.opponentOf(pi), ps = spieler(engine, oi), nutzen = Treffer.nutzenJeCreature(engine, oi);
-  const heroes = (ps.heroes || []).map((h, i) => ({ h, i })).filter(x => lebt(x.h) && !x.h.statuses?.shielded && !x.h.statuses?.immune_damage).map(x => ({ art: 'hero', owner: oi, heroIdx: x.i, hp: x.h.hp, g: Treffer.heldGefahr(engine, oi, x.i) }));
-  const kreaturen = brett(engine, oi).filter(c => engine.zaehltAlsCreature(c) && !engine.isOmniImmune?.(c, pi)).map(c => ({ art: 'creature', owner: c.owner, heroIdx: c.heroIdx, slotIdx: c.zoneSlot, hp: hpVon(engine, c), e: Treffer.creatureErtrag(engine, c), nutzen }));
-  return [...heroes, ...kreaturen];
-}
+const { wert, stand } = Treffer;
 /** `ziele` nach den Treffern `[[Index, Schaden], …]`: Wert und neuer Stand. */
 function schlage(ziele, treffer) {
   const neu = ziele.map(z => ({ ...z }));
@@ -386,7 +375,7 @@ function ziel(engine, pi, { validTargets, config } = {}) {
   }
   return undefined;
 }
-const passt = (t, z) => t.owner === z.owner && t.heroIdx === z.heroIdx && (z.art === 'hero' ? t.type === 'hero' : t.type !== 'hero' && (t.slotIdx ?? t.zoneSlot) === z.slotIdx);
+const { passt } = Treffer;
 
 function jokerPlatz(engine, pi, { cardName, heroIdx, kandidaten } = {}) {
   if (cardName !== PERFORMANCE) return undefined;
