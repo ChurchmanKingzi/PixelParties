@@ -32,6 +32,7 @@ function istUrsprungKreatur(statusInfo, inst) {
 }
 /** Kann der Held diesen Status (noch) bekommen? Gift immer: Stapel kommen dazu. */
 function heldKannEmpfangen(hero, sName) {
+  if (sName === 'active_locked') return false;   // Unwanted Audience: sperrt nur die aktiven Effekte von Creatures
   return sName === 'poisoned' || !hero.statuses?.[sName];
 }
 

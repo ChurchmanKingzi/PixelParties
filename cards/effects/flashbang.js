@@ -227,6 +227,10 @@ module.exports = {
       await zuenden(ctx);
     },
 
+    /** Jede von einem Hero gespielte Reaction ist eine Action (Spielgestalter 31.12.2026), auch negiert. */
+    onReactionResolved: async (ctx) => { if (['attack', 'spell', 'creature'].includes(ctx.actionType)) await zuenden(ctx); },
+    onActionPrevented: async (ctx) => { if (ctx.isReaction && ['attack', 'spell', 'creature'].includes(ctx.actionType)) await zuenden(ctx); },
+
     /**
      * Die erste Action wurde NEGIERT und der angebotene Ersatz (The Master's Plan, Off Duty …) nicht genommen: sie ist trotzdem ausgeführt, der Zug endet
      * (Spielgestalter 22.12.2026). Nimmt der Spieler den Ersatz, meldet der sich über `onAnyActionResolved`.

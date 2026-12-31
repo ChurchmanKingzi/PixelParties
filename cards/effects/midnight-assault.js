@@ -74,7 +74,7 @@ function ziele(engine, wirker = null) {
 
 function hoechstesKreaturLevel(engine, pi) {
   let best = 0;
-  for (const inst of engine.cardInstances) {
+  for (const inst of engine.creaturesMitHeld()) {   // auch Hulijing als Creature (Spielgestalter 31.12.2026)
     if ((inst.controller ?? inst.owner) !== pi || !istKreatur(engine, inst)) continue;
     const lv = engine.kreaturLevelJetzt(inst);   // aktuelles Level (Unwarranted Burst of Courage, Rocky Slime)
     if (lv > best) best = lv;

@@ -5761,7 +5761,7 @@
 },
 "Wealth": {
 "name": "Reichtum",
-"effect": "1) Erhalte zu Beginn jedes deiner Züge 4 zusätzliches Gold.\n2) Erhalte zu Beginn jedes deiner Züge 8 zusätzliches Gold.\n3) Erhalte zu Beginn jedes deiner Züge 12 zusätzliches Gold."
+"effect": "1) Erhalte in jeder deiner Ressourcenphasen 4 zusätzliches Gold.\n2) Erhalte in jeder deiner Ressourcenphasen 8 zusätzliches Gold.\n3) Erhalte in jeder deiner Ressourcenphasen 12 zusätzliches Gold."
 },
 "Weapon Absorption": {
 "name": "Waffenabsorption",

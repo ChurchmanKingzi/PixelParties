@@ -310,8 +310,8 @@ module.exports = {
     // (`spellsPlayedThisTurn`, Teleportal, Eraser Beam …) und als Aktion gemeldet (Madame Guillotine, Bleeding). Vorher blieb ein so gewirktes Divine Gift wiederholbar.
     if (!limitBleibt) engine.effektGussVerbuchen(pi, spellName);
     if (!negiert && !castError) engine._trackTerrorResolvedEffect(pi, spellName);   // Terror: der direkte `onPlay`-Aufruf feuert kein `afterSpellResolved`
-    await engine.zaehleAlsArt('spell', { pi, heroIdx, heroOwner: feld, name: spellName, karte: true });
-    await engine.meldeGussAlsAktion(pi, heroIdx, spellName, { ...(feld !== pi ? { heroOwner: feld } : {}), ladung: _ladung });
+    await engine.zaehleAlsArt('spell', { pi, heroIdx: -1, heroOwner: feld, name: spellName, karte: true });   // die CREATURE wirkt ihn, nicht ihr Hero
+    await engine.meldeGussAlsAktion(pi, heroIdx, spellName, { kreatur: ctx.card, ladung: _ladung });
 
     engine.log('skeleton_wizard_cast', { player: ps.username, spell: spellName });
     engine.sync();

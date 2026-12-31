@@ -53,6 +53,7 @@
 //    Zones der Spalte, in die er zieht. Dieselbe Platzregel wie bei den Puppets: das Paar ist nur erlaubt, wenn die Zielspalte sie TRÄGT (genug freie Support Zones,
 //    abzüglich der Plätze, die die eigenen wandernden Karten räumen). Verliert ein Held dadurch seine Erlaubnis (Xalibur bleibt in der alten Spalte liegen), schickt
 //    der Teleport alle diese Abilities NACH dem Tausch auf den Ablagestapel (`_support-ability-move-shared.js`; die Leafagami Snake schützt wie sonst).
+//  ④d ★ BAKHM (Spielgestalter 31.12.2026): seine Support Zones sind Surprise Zones — die verdeckten Surprises darin ziehen mit ihm um, dieselbe Platzregel.
 //  ⑤ „If this is the second Spell you use this turn …":
 //    `inherentAction` als Funktion über `ps.spellsPlayedThisTurn` (der
 //    Server zählt VOR dem Effekt; der zweite Zauber sieht 1).
@@ -88,11 +89,13 @@ function puppetTokensDerSpalte(engine, seite, col) {
 
 const SM = require('./_support-ability-move-shared');
 
-/** Die Mitwanderer einer Spalte: Puppet-Tokens (Tri Fecta / Tri Ad) und Ability-Stapel in den Support Zones (Xal, Xalibur). */
+/** Die Mitwanderer einer Spalte: Puppet-Tokens (Tri Fecta / Tri Ad), Bakhms verdeckte Surprises (Spielgestalter 31.12.2026) und Ability-Stapel in den Support Zones (Xal, Xalibur). */
 function mitwandererDerSpalte(engine, seite, col) {
   const puppets = puppetTokensDerSpalte(engine, seite, col)
     .map(inst => ({ art: 'puppet', seite, col, slot: inst.zoneSlot, namen: [inst.name], insts: [inst] }));
-  return [...puppets, ...SM.supportAbilityStapel(engine, seite, col)];
+  const verdeckt = engine.bakhmSlotSurprisesVon(seite, col)
+    .map(inst => ({ art: 'surprise', seite, col, slot: inst.zoneSlot, namen: [inst.name], insts: [inst] }));
+  return [...puppets, ...verdeckt, ...SM.supportAbilityStapel(engine, seite, col)];
 }
 
 /**
