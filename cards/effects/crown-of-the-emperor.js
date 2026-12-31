@@ -44,6 +44,14 @@ function ziele(engine, pi) {
     if (inst.counters?._kroneNegiert === turn || (istCreature(engine, inst) && inst.counters?.negated)) continue;
     out.push(t);
   }
+  // Der Sammler lässt aus, was sich nicht entfernen lässt (Divine Gift of Coolness) oder auch als Hero zählt (White Sacrificial Bull) — negieren lässt sich beides.
+  for (const inst of engine.cardInstances) {
+    if (inst.zone !== ZONES.SUPPORT || inst.faceDown || !(inst.counters?.immovable || engine.zaehltAlsHeld(inst))) continue;
+    const owner = engine.physicalSide(inst);
+    if (owner === pi || unnegierbar(inst.name) || inst.counters?._kroneNegiert === turn || (istCreature(engine, inst) && inst.counters?.negated)) continue;
+    const id = `equip-${owner}-${inst.heroIdx}-${inst.zoneSlot}`;
+    if (!out.some(t => t.id === id)) out.push({ id, type: 'equip', owner, heroIdx: inst.heroIdx, slotIdx: inst.zoneSlot, cardName: inst.name, _cardInstance: inst });
+  }
   return out;
 }
 

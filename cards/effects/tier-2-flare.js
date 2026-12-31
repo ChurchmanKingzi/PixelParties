@@ -12,6 +12,7 @@
 // ═══════════════════════════════════════════
 
 const T = require('./_tier-shared');
+const { nurEinZiel } = require('./_einzelziel-shared');
 
 const CARD_NAME = 'Tier 2 - Flare';
 const SCHADEN = 80, JE_SPARK = 30, ZAHL = 4;
@@ -32,6 +33,8 @@ module.exports = {
   nurEigeneZusatzaktion: true,
 
   spellPlayCondition: (gs, pi, engine) => !gs.players[pi]?._keinSchaden && (!engine || genugZiele(engine, pi)),
+  // Ida trifft mit einem Destruction Spell nur 1 Ziel: die verlangten 4 sind für sie unmöglich.
+  canPlayWithHero: (gs, pi, heroIdx, cardData, engine) => !engine || !nurEinZiel(engine, gs._wirkerSeite ?? pi, heroIdx),
 
   hooks: {
     onPlay: async (ctx) => {

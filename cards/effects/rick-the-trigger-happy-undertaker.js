@@ -58,7 +58,7 @@ async function opfereBull(engine, ctx, pi, rick, ziel) {
   const geopfert = await engine.opfereKreatur(bull, { name: CARD_NAME, owner: pi, heroIdx: ctx.cardHeroIdx });
   if (geopfert) {
     if (!Array.isArray(rick._rickRevive)) rick._rickRevive = [];   // engine-direkt-ok: Vormerkung der Karte am eigenen Heldenobjekt
-    rick._rickRevive.push({ bull: true, seite: ziel.owner, idx: ziel.heroIdx, slot: ziel.slotIdx, besitzer, hp: hp0, turn: engine.gs.turn, name: bull.name });   // engine-direkt-ok: wie oben
+    rick._rickRevive.push({ bull: true, seite: ziel.owner, idx: ziel.heroIdx, slot: ziel.slotIdx, besitzer, hp: hp0, turn: engine.gs.turn, by: pi, name: bull.name });   // engine-direkt-ok: wie oben
     engine.log('rick_sacrifice', { player: engine.gs.players[pi]?.username, hero: bull.name, hp: hp0, pending: true });
   }
   engine.sync();
@@ -121,7 +121,7 @@ module.exports = {
     // Marke UND Vormerkung stehen schon VOR dem Opfer (der Client zeigt gleich das Loch statt der Funken, `abgleichen` räumt die Marke sonst im Sync der Niederlage ab); scheitert das Opfer, wird beides zurückgenommen.
     opferHeld._rickGrab = true;   // engine-direkt-ok: reine Anzeige-Marke
     if (!Array.isArray(rick._rickRevive)) rick._rickRevive = [];   // engine-direkt-ok: Vormerkung der Karte am eigenen Heldenobjekt
-    const eintrag = { seite: ziel.owner, idx: ziel.heroIdx, hp: hp0, turn: gs.turn, name: name0 };
+    const eintrag = { seite: ziel.owner, idx: ziel.heroIdx, hp: hp0, turn: gs.turn, by: pi, name: name0 };   // `by`: „YOUR next turn" — der Zug dessen, der geopfert hat, auch wenn Rick inzwischen (wieder) einem anderen gehorcht
     rick._rickRevive.push(eintrag);
     const zurueck = () => { rick._rickRevive = rick._rickRevive.filter(x => x !== eintrag); delete opferHeld._rickGrab; };   // engine-direkt-ok: Vormerkung/Marke zurück
     engine._broadcastEvent('play_zone_animation', { type: 'rick_buried', owner: ziel.owner, heroIdx: ziel.heroIdx, zoneSlot: -1, duration: BURY_MS });
@@ -157,15 +157,14 @@ module.exports = {
   nachlaufGefallen: (engine, hero) => { hero._rickRevive = []; },   // engine-direkt-ok: Vormerkung der Karte am eigenen Heldenobjekt
 
   hooks: {
-    /** ④ Beginn von Ricks nächstem eigenen Zug: Wiederbelebung der Geopferten, die dann noch tot sind. */
+    /** ④ Beginn des nächsten eigenen Zuges dessen, der geopfert hat: Wiederbelebung der Geopferten, die dann noch tot sind. */
     onTurnStart: async (ctx) => {
       const engine = ctx._engine;
       const gs = engine.gs;
       const rick = rickVon(ctx);
       if (!rick?.name || rick.hp <= 0 || !Array.isArray(rick._rickRevive) || rick._rickRevive.length === 0) return;
-      const kontrolleur = ctx.cardOwner;
-      if (gs.activePlayer !== kontrolleur) return;                 // nur zu Beginn des EIGENEN Zuges
-      const faellig = rick._rickRevive.filter(e => gs.turn > e.turn);
+      const kontrolleur = gs.activePlayer;
+      const faellig = rick._rickRevive.filter(e => gs.turn > e.turn && (e.by ?? ctx.cardOwner) === kontrolleur);   // nur zu Beginn des eigenen Zuges dessen, der geopfert hat
       if (faellig.length === 0) return;
       for (const e of faellig) {
         if (e.bull) {

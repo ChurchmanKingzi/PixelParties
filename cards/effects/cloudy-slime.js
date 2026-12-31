@@ -100,7 +100,8 @@ module.exports = {
       };
 
       // Fizzle if no free zones anywhere (sentinel — name-agnostic; W62a: oder eine geteilte Zone fuer eine der Handkarten)
-      if (getFreeZones().length === 0 && !eligibleCards.some(c => getFreeZones(c.name).length > 0)) { await engine.summonEffektFizzelt(ctx.card, 'Cloudy Slime', { playerIdx: pi, grund: 'zone_taken' }); return; }
+      // Nur, was auch irgendwohin darf (King Trex ohne Opfer, Guardian Beast bei voller Ablage … nicht).
+      if (!eligibleCards.some(c => getFreeZones(c.name).length > 0)) { await engine.summonEffektFizzelt(ctx.card, 'Cloudy Slime', { playerIdx: pi, grund: 'zone_taken' }); return; }
 
       // Step 1: Confirm
       const confirmed = await ctx.promptConfirmEffect({
@@ -136,7 +137,7 @@ module.exports = {
         for (let hi2 = 0; hi2 < handKopienJetzt.length; hi2++) {
           const name = handKopienJetzt[hi2];
           if (currentSeen.has(name)) continue;
-          if (ohneZone.has(name)) continue;
+          if (ohneZone.has(name) || getFreeZones(name).length === 0) continue;
           const c = cardDB[name];
           if (c && isSummonablePileCreature(c) && engine.effectiveCardLevel(c, pi, hi2 < handLaengeJetzt ? { handIdx: hi2 } : {}) === 0) {
             currentSeen.add(name);

@@ -71,6 +71,15 @@ async function tryMillCuteCat(engine, pi) {
 }
 
 module.exports = {
+  /**
+   * „sent to the discard pile from anywhere": die Wege ohne eigenes Ereignis (Guardian Beast Yang, Crum …) meldet die Ablage selbst (`engine._ablageMeldung`).
+   * Der Zug-Stempel verhindert, dass ein Weg mit eigenem Haken unten zweimal zählt; er läuft zuerst, weil diese Meldung bis nach der Kette wartet.
+   */
+  beimAblegen(engine, pi) {
+    if (engine.gs._cuteCatSelfDiscardSkipOwner === pi) return;   // eigene Ablage beim Beschwören: `onPlay` mahlt selbst
+    engine.queuePostChainAction(() => tryMillCuteCat(engine, pi));
+  },
+
   // Listen in support (self-destruct trigger) AND discard (the dead Cat
   // is still around to fire its on-death listener — which it does from
   // 'support' anyway — but a milled / forced-discarded Cat lives in

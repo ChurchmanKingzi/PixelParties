@@ -51,7 +51,7 @@ function creatureInHand(engine, pi) {
 function beschwoerbar(engine, pi) {
   const cardDB = engine._getCardDB();
   return engine._zusatzaktionsHelden(pi).some(({ seite, heroIdx }) =>
-    engine.getHeroEligibleActionCards(pi, heroIdx, seite === pi ? null : seite).some(n => cardDB[n]?.cardType === 'Creature'));
+    engine.getHeroEligibleActionCards(pi, heroIdx, seite === pi ? null : seite, { effektBeschwoerung: true }).some(n => cardDB[n]?.cardType === 'Creature'));
 }
 
 module.exports = {

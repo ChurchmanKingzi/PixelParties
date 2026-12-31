@@ -36,6 +36,7 @@
 const { ZONES } = require('./_hooks');
 
 const FLUG_LANDUNG_MS = 560;     // Deleted Pile → Zone, dann erscheint sie
+const TRAEGER = 'Performance';     // Zweis geborgte Ability liegt als „Performance" auf dem Brett (`_zwei-shared.js`); Eintrag: `name` = die echte Karte, `leihe` = der Datensatz
 const RUECKKEHR_TAKT_MS = 90;    // Abstand zwischen zwei Abflügen (v1352: vorher 780 ms je Kopie)
 
 function liste(gs) {
@@ -86,7 +87,7 @@ function ausstehend(gs, seite, heroIdx, zoneKind, slotIdx) {
   for (const e of (gs?._verwahrteAbilities || [])) {
     if (!_passt(e, seite, heroIdx, zoneKind, slotIdx)) continue;
     if (!zoneLegal(gs, e)) continue;   // v1380: ruhender Eintrag
-    anzahl++; name = e.name; basis = e.basis || e.name;
+    anzahl++; name = e.leihe ? TRAEGER : e.name; basis = e.basis || e.name;
   }
   return { anzahl, name, basis };
 }
@@ -128,7 +129,7 @@ function nimmtAuf(gs, seite, heroIdx, zoneKind, slotIdx, cardName) {
  */
 function verwahrterStapel(gs, seite, heroIdx, cardName) {
   for (const e of (gs?._verwahrteAbilities || [])) {
-    if (e.seite === seite && e.heroIdx === heroIdx && e.name === cardName) {
+    if (e.seite === seite && e.heroIdx === heroIdx && e.name === cardName && !e.leihe) {
       if (!zoneLegal(gs, e)) continue;   // v1380
       return { zoneKind: e.zoneKind, slotIdx: e.slotIdx };
     }
@@ -219,8 +220,9 @@ async function verwahren(engine, eintrag, { quelle, quelleBesitzer } = {}) {
       && c.heroIdx === eintrag.heroIdx && c.zoneSlot === eintrag.slotIdx && c.name === oben) || null;
   }
   if (!inst || inst.zone !== (zoneKind === 'support' ? ZONES.SUPPORT : ZONES.ABILITY)) return false;
-  const name = inst.name;
-  const stapelBesitzer = inst.originalOwner ?? inst.owner;
+  const leihe = inst.counters?.zweiLeihe || null;   // Zwei: gelöscht wird die echte Karte des Gegners, zurück kommt die Leihe
+  const name = leihe ? (leihe.sparrowTrank || leihe.name) : inst.name;
+  const stapelBesitzer = leihe ? leihe.stapelBesitzer : (inst.originalOwner ?? inst.owner);
   // Der Stapel, aus dem die Kopie kommt, erkennbar an seiner UNTERSTEN
   // Karte. Bei Performance ist das nicht ihr eigener Name (sie liegt auf
   // einer anderen Ability) — ohne diese Angabe hielte die Rueckkehr die
@@ -244,7 +246,7 @@ async function verwahren(engine, eintrag, { quelle, quelleBesitzer } = {}) {
 
   liste(gs).push({
     id: `${gs.turn}:${Date.now().toString(36)}:${Math.random().toString(36).slice(2, 7)}`,
-    seite, heroIdx, zoneKind, slotIdx, name, basis, stapelBesitzer, quelle: quelle || null, ...(sparrowTrank ? { sparrowTrank } : {}),
+    seite, heroIdx, zoneKind, slotIdx, name, basis, stapelBesitzer, quelle: quelle || null, ...(sparrowTrank ? { sparrowTrank } : {}), ...(leihe ? { leihe } : {}),
   });
   engine.sync();
   return true;
@@ -277,10 +279,11 @@ async function alleZurueckgeben(engine) {
   for (const p of plan) { takte.push({ t: p.ab, art: 'ab', p }); takte.push({ t: p.an, art: 'an', p }); }
   takte.sort((x, y) => x.t - y.t || (x.art === 'an' ? -1 : 1));
   let jetzt = 0;
+  const vergeben = new Map();   // Plätze, zu denen schon eine Karte fliegt: `Art|Hero|Platz` → ihre Ability
   for (const tk of takte) {
     if (tk.t > jetzt) { await engine._delay(tk.t - jetzt); jetzt = tk.t; }
     try {
-      if (tk.art === 'ab') tk.p.slot = _abflug(engine, tk.p.e);
+      if (tk.art === 'ab') tk.p.slot = _abflug(engine, tk.p.e, vergeben);
       else if (tk.p.slot != null) await _landung(engine, tk.p.e, tk.p.slot);
     } catch (err) { console.error('[Verwahrung] Rückkehr fehlgeschlagen:', tk.p.e.name, err.message); }
   }
@@ -288,7 +291,7 @@ async function alleZurueckgeben(engine) {
 }
 
 /** Prüft, wählt die Zielzone und schickt den Flug. @returns {number|null} Zielplatz */
-function _abflug(engine, e) {
+function _abflug(engine, e, vergeben = new Map()) {
   const gs = engine.gs;
   const ps = gs.players[e.seite];
   const hero = ps?.heroes?.[e.heroIdx];
@@ -310,17 +313,19 @@ function _abflug(engine, e) {
   const zonen = e.zoneKind === 'support' ? ps.supportZones : ps.abilityZones;
   if (!zonen[e.heroIdx]) zonen[e.heroIdx] = [[], [], []];
   let slotIdx = e.slotIdx;
-  const slot = zonen[e.heroIdx][slotIdx] || [];
-  if (slot.length > 0 && slot[0] !== e.name && slot[0] !== (e.basis || e.name)) {
-    const reihe = zonen[e.heroIdx];
-    let alt = reihe.findIndex(s => (s || []).length > 0 && s[0] === e.name);
-    if (alt < 0) alt = reihe.findIndex(s => (s || []).length === 0);
+  // Was dort liegt oder gleich landet: zwei VERSCHIEDENE Abilities dürfen nicht in dieselbe leere Zone fliegen.
+  const reihe = zonen[e.heroIdx], platz = (z) => `${e.seite}|${e.zoneKind}|${e.heroIdx}|${z}`;
+  const dort = (z) => (reihe[z] || [])[0] ?? vergeben.get(platz(z)) ?? null;
+  if (dort(slotIdx) !== null && dort(slotIdx) !== e.name && dort(slotIdx) !== (e.basis || e.name)) {
+    let alt = reihe.findIndex((_, z) => dort(z) === e.name);
+    if (alt < 0) alt = reihe.findIndex((_, z) => dort(z) === null);
     if (alt < 0) {
       engine.log('verwahrung_kehrt_nicht_zurueck', { card: e.name, reason: 'zone_occupied' });
       return null;
     }
     slotIdx = alt;
   }
+  if (!vergeben.has(platz(slotIdx))) vergeben.set(platz(slotIdx), e.basis || e.name);
   engine._broadcastEvent('play_pile_transfer', {
     owner: e.seite, cardName: e.name,
     from: 'deleted', to: e.zoneKind,
@@ -348,13 +353,19 @@ async function _landung(engine, e, slotIdx) {
     last: true, _verwahrungFreigabe: true, source: e.quelle || 'Madame Guillotine',
   });
   if (!genommen) return;
+  if (e.leihe && gs.turn > e.leihe.armedOnTurn && e.leihe.zugspieler === gs.activePlayer) {   // die Leihe ist mit DIESEM Zugende fällig: gleich zurück zum Hero des Gegners
+    await require('./_zwei-shared').zurueckgeben(engine, e.leihe);
+    return;
+  }
   const zonen = e.zoneKind === 'support' ? ps.supportZones : ps.abilityZones;
   if (!zonen[e.heroIdx]) zonen[e.heroIdx] = [[], [], []];
   if (!zonen[e.heroIdx][slotIdx]) zonen[e.heroIdx][slotIdx] = [];
-  zonen[e.heroIdx][slotIdx].push(e.name);
+  const liegtAls = e.leihe ? TRAEGER : e.name;
+  zonen[e.heroIdx][slotIdx].push(liegtAls);
   const zoneTyp = e.zoneKind === 'support' ? ZONES.SUPPORT : ZONES.ABILITY;
-  const inst = engine._trackCard(e.name, e.seite, zoneTyp, e.heroIdx, slotIdx);
-  if (e.stapelBesitzer !== e.seite) inst.originalOwner = e.stapelBesitzer;
+  const inst = engine._trackCard(liegtAls, e.seite, zoneTyp, e.heroIdx, slotIdx);
+  if (e.leihe) { inst.counters.zweiLeihe = e.leihe; e.leihe.traegerId = inst.id; require('./_zwei-shared').liste(gs).push(e.leihe); }
+  else if (e.stapelBesitzer !== e.seite) inst.originalOwner = e.stapelBesitzer;
   if (e.sparrowTrank) inst._sparrowTrank = e.sparrowTrank;
   engine.log('verwahrung_zurueck', { player: ps.username, card: e.name, hero: hero.name });
   engine.sync();
@@ -364,7 +375,7 @@ async function _landung(engine, e, slotIdx) {
     return;
   }
   await engine.runHooks('onPlay', {
-    _onlyCard: inst, playedCard: inst, cardName: e.name,
+    _onlyCard: inst, playedCard: inst, cardName: inst.name,
     zone: e.zoneKind, heroIdx: e.heroIdx, zoneSlot: slotIdx,
     _skipReactionCheck: true, _bypassDeadHeroFilter: true, _verwahrungRueckkehr: true,
   });

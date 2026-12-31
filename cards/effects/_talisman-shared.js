@@ -327,8 +327,10 @@ function kontrolliertSchonEine(engine, pi, name, ausser = null) {
 /** Die beiden Skript-Verträge für „only control 1" (Hand-Ausrüsten und jeder andere Ausrüst-Weg). */
 function nurEinmal(name) {
   return {
+    /** Spielbar, solange IRGENDEIN Hero (auch ein gegnerischer) sie noch tragen darf; welcher, prüft `canEquipToHero`. */
     canPlayWithHero(gs, pi, heroIdx, cardData, engine) {
-      return !engine || !kontrolliertSchonEine(engine, pi, name);
+      return !engine || gs.players.some((ps, seite) => (ps?.heroes || []).some((h, hi) => h?.name && h.hp > 0
+        && !kontrolliertSchonEine(engine, engine.kontrolleurVonHeld(seite, hi), name)));
     },
     canEquipToHero(gs, playerIdx, heroIdx, engine, opts = {}) {
       return !engine || !kontrolliertSchonEine(engine, heroIdx != null ? engine.kontrolleurVonHeld(playerIdx, heroIdx) : playerIdx, name, opts.ausser);

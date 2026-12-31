@@ -74,7 +74,7 @@ function anderesLegalesZiel(engine, info, kontrolleur) {
   for (const { physOwner, heroIdx: hi, hero: h } of engine.heroesControlledBy(kontrolleur)) {
     if (physOwner === info.heroOwner && hi === info.heroIdx) continue;
     if (!h?.name || h.hp <= 0) continue;
-    if (engine.heldWahlGeschuetzt(kontrolleur, h, info.sourceData, info.damageType)) continue;   // selbst geschuetzt: kein Ausweichziel
+    if (engine.heldWahlGeschuetzt(kontrolleur, h, info.sourceData, info.damageType, info.chooserIdx)) continue;   // selbst geschuetzt: kein Ausweichziel
     if (istVerkleidet(gs, h)) continue;                                // gleich geschuetzt zaehlt nicht
     if (liste && !liste.some(t => t.type === 'hero' && t.owner === physOwner && t.heroIdx === hi)) continue;
     // Ist dieser andere Held fuer DIESE Quelle selbst gesperrt (Stealth, Dive Down …), ist er kein legales Ziel.

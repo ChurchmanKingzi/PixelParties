@@ -6695,7 +6695,7 @@ class GameEngine {
             // target-prevention statuses opt into the same pool by
             // adding their key here.
             const isHeroTagged = (h) =>
-              engine.heldWahlGeschuetzt(owner, h, _quellDaten, config.damageType);
+              engine.heldWahlGeschuetzt(owner, h, _quellDaten, config.damageType, pi);
             // ★ W41a (Al, 22.10.2026, Punkt 4): „solange der gegebene Effekt noch einen ANDEREN Helden wählen KANN" — ein Held, den der konkrete Effekt ausdrücklich ausschließt
             // (`condition` mit `dimUnmetCondition`: ausgegraut statt weg) ist kein mögliches Ziel und hält den Schutz eines Cloud-Helden nicht aufrecht.
             const targetable = group.filter(t => !t.ineligible &&
@@ -7354,7 +7354,7 @@ class GameEngine {
             // Chuck (`ignoresOppUntargetable`): hebt die Statusverbote seiner MITSTREITER auf, nur gegen Attacks, Spells und Creature-Effekte (`wahlVerbotAufgehoben`).
             const _quellDaten = cardInstance?.name ? engine._getCardDB()[cardInstance.name] : null;
             const isHeroTagged = (h) =>
-              engine.heldWahlGeschuetzt(owner, h, _quellDaten, config.damageType);
+              engine.heldWahlGeschuetzt(owner, h, _quellDaten, config.damageType, pi);
             // ★ W41a (Al, 22.10.2026, Punkt 4): „solange der gegebene Effekt noch einen ANDEREN Helden wählen KANN" — ein Held, den der konkrete Effekt ausdrücklich ausschließt
             // (`condition` mit `dimUnmetCondition`: ausgegraut statt weg) ist kein mögliches Ziel und hält den Schutz eines Cloud-Helden nicht aufrecht.
             const targetable = group.filter(t => !t.ineligible &&
@@ -11261,9 +11261,10 @@ class GameEngine {
   }
 
   /** Statusschutz „cannot be chosen by Attacks, Spells or Creature effects" (Butterfly Cloud `untargetable`, Invisibility `invisible`) gegen DIESE Quelle — Abilities, Hero-Effekte, Artifacts und Potions dürfen wählen. */
-  heldWahlGeschuetzt(seite, held, quelle = null, damageType = null) {
+  heldWahlGeschuetzt(seite, held, quelle = null, damageType = null, waehler = null) {
     const s = held?.statuses;
     if (!s?.untargetable && !s?.invisible) return false;
+    if (!s.invisible && waehler != null && held._untargetableWirker === waehler) return false;   // Butterfly Cloud: „your opponent can't choose the user" — ihr Wirker schon (Hero per Love Shot geliehen)
     return this.wahlDurchAttackSpellCreature(quelle, damageType) && !this.wahlVerbotAufgehoben(seite, held, quelle, damageType);
   }
 
@@ -16447,7 +16448,8 @@ class GameEngine {
     const fehlt = () => opts.bis + bisBonus - this.handSizeWithoutResolving(playerIdx);
     let offen = opts.bis ? Math.max(0, fehlt() - count) : 0, leerlauf = 0;
     for (let i = 0; i < count; i++) {
-      if (opts.bis && i > 0 && (fehlt() <= 0 || this.gs.result || (!opts._unpreventable && (ps.handLocked || ps.drawLocked)))) break;
+      if (opts.bis && fehlt() <= 0) break;   // auch vor der ersten Karte: das Zieh-Fenster kann die Hand schon gefüllt haben (The Eighth Circle of Hell)
+      if (opts.bis && i > 0 && (this.gs.result || (!opts._unpreventable && (ps.handLocked || ps.drawLocked)))) break;
       const handVorher = ps.hand.length;
       // `_unpreventable` also bypasses the per-card BEFORE_DRAW
       // cancel hook (no listener can refuse the draw).
@@ -18196,6 +18198,7 @@ class GameEngine {
       delete hero.charmedHeroIdx;
     }
     if (hero.statuses?.charmed) delete hero.statuses.charmed;
+    delete hero._kontrolleBisZumTod;
     delete hero._kontrollRechte;   // Als Vorgabe 29.9.
     this.zonenSchutzAbgleichen();
     this.queuePostChainAction(() => require('./_fern-liberated-shared').abgleichen(this));   // Kontrollwechsel ohne Meldung (Nr. 120)
@@ -19449,6 +19452,9 @@ class GameEngine {
    */
   _ablageMeldung(pi, items) {
     if (!items?.length || this._fastMode || this._inMctsSim) return;
+    for (const n of new Set(items)) {   // die abgelegte Karte selbst: „when this card is sent to the discard pile from anywhere" (Cute Cat)
+      try { loadCardEffect(n)?.beimAblegen?.(this, pi); } catch (err) { console.error(`[beimAblegen] ${n}:`, err.message); }
+    }
     const hand = this.gs.players[pi]?.hand;
     if (!hand?.length) return;
     for (const n of new Set(hand)) {
@@ -31159,6 +31165,9 @@ this._deathWatch = (this._deathWatchStack || []).length
     return true;
   }
 
+  /** Sofortaktion, die nur Creatures nimmt („summon a Creature from your hand“): eine Beschwörung durch einen Effekt, kein normales Handspiel. */
+  _nurCreatures(config) { return config?.allowedCardTypes?.length === 1 && config.allowedCardTypes[0] === 'Creature'; }
+
   /**
    * Die Abgabe unter Hammer Throw, für `actionPromptForceDiscard`: bezahlt wie eigene Kosten (`selfInflicted`: kein Fenster gegen einen Zwangsabwurf), aber die verursachende Karte
    * gehört dem GEGNER (`sourceOwner`) — „through an opponent's effect" (Skull Necklace: 200).
@@ -31242,7 +31251,8 @@ this._deathWatch = (this._deathWatchStack || []).length
       // the gate in `getHeroPlayableCards`).
       if ((cd.subtype || '').toLowerCase() === 'reaction') {
         const reactScript = loadCardEffect(cardName);
-        if (!reactScript?.proactivePlay) continue;
+        // „summon a Creature from your hand“ durch einen Effekt nimmt auch eine Reaction-Creature (Wendy), wie jeder andere Beschwörungseffekt
+        if (!reactScript?.proactivePlay && !(opts.effektBeschwoerung && hasCardType(cd, 'Creature'))) continue;
       }
       // Z6 (H04-19): Surprises kommen NUR verdeckt in den Main Phases ins Spiel (`doPlaySurprise`) - ein Sofort-Guss
       // (`_castSpellImmediately`: Yukana, Coffee, performImmediateAction) fuehrt nur `onPlay` aus und liesse sie wirkungslos
@@ -33376,7 +33386,7 @@ this._deathWatch = (this._deathWatchStack || []).length
         return { played: false };
       }
     if (this._sofortaktionGesperrt(playerIdx, hero, config)) return { played: false, gesperrt: true };
-    let eligible = this.getHeroEligibleActionCards(playerIdx, heroIdx, hs, { ohneWisdom: !!config.ohneWisdom });
+    let eligible = this.getHeroEligibleActionCards(playerIdx, heroIdx, hs, { ohneWisdom: !!config.ohneWisdom, effektBeschwoerung: this._nurCreatures(config) });
     // Optional card type filter (e.g. ['Attack', 'Spell'] for Invisibility Cloak)
     if (config.allowedCardTypes) {
       const cardDB = this._getCardDB();
@@ -33766,7 +33776,7 @@ this._deathWatch = (this._deathWatchStack || []).length
           {
             source: config.title, fromHand: true, _aktionspreis: true,
             // „summon a Creature …" (Fenster nur für Creatures: Pavi, Slippery Polar, Spider Dance …) ist eine Beschwörung durch einen Effekt (Tamed Hell Fox, Tamed Primordium).
-            hookExtras: { _isNormalSummon: true, ...(config.allowedCardTypes?.length === 1 && config.allowedCardTypes[0] === 'Creature' ? { _effektBeschwoerung: true } : {}) },
+            hookExtras: { _isNormalSummon: true, ...(this._nurCreatures(config) ? { _effektBeschwoerung: true } : {}) },
             // Diese Beschwörung IST eine Action (außer eine, die von sich aus Zusatzaktion ist): wird auch sie negiert, gewährt Off Duty wieder eine Ersatzaktion (Spielgestalter 23.12.2026)
             aktionBezahlt: !this.cardHasInherentAction(playerIdx, heroIdx, cardData, { heroOwner: _leihSeite ?? playerIdx, zoneSlot }),
             ...(_leihSeite != null ? { controller: playerIdx } : {}),   // W34a
@@ -35052,7 +35062,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     for (const { seite, heroIdx: hi } of this._zusatzaktionsHelden(playerIdx)) {
       const fremd = seite !== playerIdx;
       if (config.nurHeld && (config.nurHeld.seite !== seite || config.nurHeld.heroIdx !== hi)) continue;
-      let karten = this.getHeroEligibleActionCards(playerIdx, hi, fremd ? seite : null);
+      let karten = this.getHeroEligibleActionCards(playerIdx, hi, fremd ? seite : null, { effektBeschwoerung: this._nurCreatures(config) });
       if (config.allowedCardTypes) karten = karten.filter(n => cardDB[n] && config.allowedCardTypes.includes(cardDB[n].cardType));
       if (typeof config.cardNameFilter === 'function') {
         try { karten = karten.filter(n => !!config.cardNameFilter(n)); } catch { karten = []; }
@@ -35145,7 +35155,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     for (const { seite: heldSeite, heroIdx: hi, hero } of this._zusatzaktionsHelden(playerIdx)) {
       const fremdHeld = heldSeite !== playerIdx;
 
-      let heroEligible = this.getHeroEligibleActionCards(playerIdx, hi, fremdHeld ? heldSeite : null, { beliebigerHeld: true });
+      let heroEligible = this.getHeroEligibleActionCards(playerIdx, hi, fremdHeld ? heldSeite : null, { beliebigerHeld: true, effektBeschwoerung: this._nurCreatures(config) });
       if (config.allowedCardTypes) {
         heroEligible = heroEligible.filter(name => {
           const cd = cardDB[name];
@@ -43756,7 +43766,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     }
     const tagged = (t) => {
       const h = gs.players[t.owner]?.heroes?.[t.heroIdx];
-      return this.heldWahlGeschuetzt(this.zielSeite(t, t.owner), h, typeof quelle === 'string' ? this._getCardDB()[quelle] : quelle, damageType);
+      return this.heldWahlGeschuetzt(this.zielSeite(t, t.owner), h, typeof quelle === 'string' ? this._getCardDB()[quelle] : quelle, damageType, pi);
     };
     for (const [ownerStr, group] of Object.entries(byOwner)) {
       const owner = parseInt(ownerStr);
@@ -59431,7 +59441,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     const seite = this.zielSeite(t, t.owner);
     if (seite === casterPi) return false;
     const _quellDaten = this._getCardDB()[cardName] || null;
-    const getaggt = (x) => { const h = gs.players[x.owner]?.heroes?.[x.heroIdx]; return this.heldWahlGeschuetzt(seite, h, _quellDaten, 'attack'); };   // Chuck
+    const getaggt = (x) => { const h = gs.players[x.owner]?.heroes?.[x.heroIdx]; return this.heldWahlGeschuetzt(seite, h, _quellDaten, 'attack', casterPi); };   // Chuck
     if (!getaggt(t)) return false;
     // Truth-Seeing Eye des Angreifers hebt das Verbot auf („can choose any target")
     if (a && this._sourceHasTruthSeeingEye({ name: cardName, owner: casterPi, controller: casterPi, heroIdx: a.heroIdx, heroOwner: a.owner })) return false;

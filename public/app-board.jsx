@@ -45393,14 +45393,14 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
           for (const el of supEls) {
             const r = el.getBoundingClientRect();
             if (mx >= r.left && mx <= r.right && my >= r.top && my <= r.bottom) {
-              if (el.dataset.supportOwner === 'me') {
-                const hi = parseInt(el.dataset.supportHero);
-                const si = parseInt(el.dataset.supportSlot);
-                const bEntry = bakhmSlots.find(b => b.heroIdx === hi);
-                if (bEntry && bEntry.freeSlots.includes(si)) {
-                  targetHero = hi;
-                  targetBakhmSlot = si;
-                }
+              const seite = el.dataset.supportOwner === 'me' ? myIdx : oppIdx;   // auch ein übernommener Bakhm
+              const hi = parseInt(el.dataset.supportHero);
+              const si = parseInt(el.dataset.supportSlot);
+              const bEntry = bakhmSlots.find(b => b.heroIdx === hi && b.owner === seite);
+              if (bEntry && bEntry.freeSlots.includes(si)) {
+                targetHero = hi;
+                targetBakhmSlot = si;
+                surpriseOpp = seite === oppIdx;
               }
             }
           }
@@ -46150,10 +46150,11 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
             // Add Bakhm support zone slots for Surprise Creatures
             if (card.cardType === 'Creature') {
               for (const bEntry of (gameState.bakhmSurpriseSlots || [])) {
-                const hero = me.heroes[bEntry.heroIdx];
+                const fremd = bEntry.owner === oppIdx;
+                const hero = (fremd ? opp : me).heroes[bEntry.heroIdx];
                 if (!hero?.name) continue;
                 for (const si of bEntry.freeSlots) {
-                  eligible.push({ idx: bEntry.heroIdx, name: `${hero.name} (Zone ${si + 1})`, bakhmSlot: si });
+                  eligible.push({ idx: bEntry.heroIdx, name: `${hero.name} (Zone ${si + 1})`, bakhmSlot: si, ...(fremd ? { heroOwner: oppIdx } : {}) });
                 }
               }
             }
@@ -60138,7 +60139,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
             if (((surZones[i] || []).length === 0)) return false; // Regular surprise zone free
             // Check Bakhm support zones for Creature surprises
             if (playDrag.card?.cardType === 'Creature') {
-              const bEntry = (gameState.bakhmSurpriseSlots || []).find(b => b.heroIdx === i);
+              const bEntry = (gameState.bakhmSurpriseSlots || []).find(b => b.owner === pi && b.heroIdx === i);
               if (bEntry && bEntry.freeSlots.length > 0) return false;
             }
             return true;
@@ -61720,12 +61721,12 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
               // Bakhm surprise drag highlight — highlighted while ANY
               // Surprise Creature is being dragged, regardless of cursor
               // position, so the eligible slots stay visible.
-              const isDraggingSurpriseCreatureHere = !isOpp && playDrag
+              const isDraggingSurpriseCreatureHere = playDrag
                 && (playDrag.card?.subtype || '').toLowerCase() === 'surprise'
                 && playDrag.card?.cardType === 'Creature';
               const isBakhmSurpriseTarget = isDraggingSurpriseCreatureHere && cards.length === 0
-                && (gameState.bakhmSurpriseSlots || []).some(b => b.heroIdx === i && b.freeSlots.includes(z));
-              const isBakhmSurpriseActive = isBakhmSurpriseTarget && playDrag.isSurprise && playDrag.targetHero === i && playDrag.targetBakhmSlot === z;
+                && (gameState.bakhmSurpriseSlots || []).some(b => b.owner === pi && b.heroIdx === i && b.freeSlots.includes(z));
+              const isBakhmSurpriseActive = isBakhmSurpriseTarget && playDrag.isSurprise && !!playDrag.surpriseOpp === !!isOpp && playDrag.targetHero === i && playDrag.targetBakhmSlot === z;
               // Slippery Skates move
               const isSkatesCreature = skatesCreatureSet.has(`${pi}-${i}-${z}`);
               const isSkatesCreatureSelected = isSkatesCreature && skatesSelected === z;

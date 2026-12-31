@@ -124,8 +124,10 @@ module.exports = {
     // Entscheidung Al: verdoppelt werden die AKTUELLEN Kosten (`artifactPlayCost`: Rabatte, Rusting Crystal, Gratis-Spiel), nicht fest +4.
     const { getResolvingHandIndex } = require('./_hand-resolve');
     const aufHand = getResolvingHandIndex(ps);
-    const offeneGrundkosten = aufHand >= 0 ? engine.artifactPlayCost(pi, 'Cool Cheese', aufHand).cost : 0;
-    const extraKosten = aufHand >= 0 ? offeneGrundkosten : (cardDB['Cool Cheese']?.cost ?? BASE_COST);   // „double": die aktuellen Kosten nochmals
+    // Aus dem Deck gespielt (Legendary Explorer Dajan): der um 10 gesenkte Preis dieses Spiels, ebenfalls noch offen.
+    const imDeckSpiel = engine._deckSpielScope?.pi === pi && engine._deckSpielScope.cardName === 'Cool Cheese' ? engine._deckSpielScope.preis : undefined;
+    const offeneGrundkosten = aufHand >= 0 ? engine.artifactPlayCost(pi, 'Cool Cheese', aufHand).cost : (imDeckSpiel ?? 0);
+    const extraKosten = aufHand >= 0 || imDeckSpiel != null ? offeneGrundkosten : (cardDB['Cool Cheese']?.cost ?? BASE_COST);   // „double": die aktuellen Kosten nochmals
     if (extraKosten <= 0) {
       paidExtra = true;   // Kosten 0 verdoppelt = 0 mehr zu zahlen: die Bedingung ist erfuellt, keine Sperre
     } else if (engine.canAffordGold(pi, offeneGrundkosten + extraKosten, 'Cool Cheese') && !engine.goldSpendBlocked(pi)) {   // G1 (A09-11): Goldsperre

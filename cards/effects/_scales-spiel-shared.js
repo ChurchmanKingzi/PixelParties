@@ -19,15 +19,18 @@ const AKTIONSKARTEN = new Set(['Attack', 'Spell', 'Creature']);
 const unterarten = (cd) => String(cd.subtype || '').toLowerCase().split('/').map(t => t.trim());
 const hauptphase = (gs) => gs.currentPhase === MAIN1 || gs.currentPhase === MAIN2;
 
-/** Die Karte liegt für die Dauer von `fn` als Leihgabe am Handende (reine Probe: kein sync, keine Haken, danach wie zuvor). */
+/** Die Karte liegt für die Dauer von `fn` als Leihgabe am Handende und nicht mehr in der Ablage (reine Probe: kein sync, keine Haken, danach wie zuvor). */
 function alsLeihgabe(engine, pi, name, fn) {
   const ps = engine.gs.players[pi];
   const idx = ps.hand.length;
   const alt = ps._waageLeihe;
+  const ablage = ps.discardPile, platz = (ablage || []).lastIndexOf(name);
+  if (platz >= 0) ps.discardPile = ablage.filter((_, i) => i !== platz);   // engine-direkt-ok: reine Probe, der echte Stapel kommt unten unverändert zurück
   ps.hand.push(name);   // engine-direkt-ok: reine Probe, wird sofort zurückgenommen
   ps._waageLeihe = { ...(alt || {}), [idx]: { name, turn: engine.gs.turn } };
   try { return fn(idx); } finally {
     ps.hand.pop();   // engine-direkt-ok: siehe oben
+    if (platz >= 0) ps.discardPile = ablage;
     if (alt) ps._waageLeihe = alt; else delete ps._waageLeihe;
   }
 }
@@ -186,11 +189,11 @@ function wege(engine, pi, name) {
     return alsLeihgabe(engine, pi, name, (idx) => {
       if (cd.cardType === 'Ascended Hero' || (cd.cardType === 'Hero' && script?.plainHeroForm)) return aufstiegWege(engine, pi, name, cd, script);
       if (cd.cardType === 'Hero') return [];
+      if (sub.includes('surprise')) return surpriseWege(engine, pi, script);   // auch die Artifact-Surprise (Shield of Wisdom) wird verdeckt gesetzt
       if (cd.cardType === 'Ability') return abilityWege(engine, pi, name, cd, script);
       if (cd.cardType === 'Potion') return trankWege(engine, pi, name, cd, script);
       if (cd.cardType === 'Artifact') return artefaktWege(engine, pi, name, cd, script, idx);
       if (!AKTIONSKARTEN.has(cd.cardType)) return [];
-      if (sub.includes('surprise')) return surpriseWege(engine, pi, script);
       return cd.cardType === 'Creature' ? kreaturWege(engine, pi, name, cd, idx) : zauberWege(engine, pi, name, cd, idx);
     });
   } catch (err) {

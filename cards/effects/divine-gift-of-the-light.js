@@ -192,6 +192,8 @@ module.exports = {
       const inst = engine._trackCard('Divine Gift of The Light', pi, 'permanent', -1, -1);
       if (Number.isInteger(ctx.card?.originalOwner)) inst.originalOwner = ctx.card.originalOwner;   // gestohlen: bleibt Karte ihres Besitzers
       inst.counters.permId = permId;
+      // Spells, die gerade noch laufen (Call for Help, das diese Karte spielt): sie wurden benutzt, bevor die Karte lag (wie Acid Rain).
+      inst.counters._laufendeBeimLegen = { turn: gs.turn, namen: (gs._resolvingPlayStack || []).filter(n => n !== 'Divine Gift of The Light') };
 
       // Prevent the spell handler from discarding this card
       gs._spellPlacedOnBoard = true;
@@ -243,6 +245,10 @@ module.exports = {
       const script = loadCardEffect(spellData.name || ctx.spellName);
       if (script?.includesHealing) return;
       if (engine.gs._heilteImZauber?.has(spellData.name || ctx.spellName)) return;   // W16g (S02-03): hat tatsaechlich geheilt
+
+      const aussen = ctx.card.counters?._laufendeBeimLegen;
+      const vorher = aussen?.turn === gs.turn ? aussen.namen.indexOf(spellData.name || ctx.spellName) : -1;
+      if (vorher >= 0) { aussen.namen.splice(vorher, 1); return; }
 
       const spellCasterIdx = ctx.casterIdx;
       const spellHeroIdx = ctx.heroIdx;

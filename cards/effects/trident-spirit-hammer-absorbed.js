@@ -59,6 +59,7 @@
 
 const { kreaturPlaetze } = require('./_hooks');
 const { isSeat } = require('./_opp');
+const { hatName } = require('./_alias-name');   // Shroomasaur: Zusatzname zählt
 const { loadCardEffect } = require('./_loader');
 
 const CARD_NAME = 'Trident Spirit - Hammer Absorbed';
@@ -78,7 +79,7 @@ function makeSpec(engine) {
     minCount: 2,
     maxCount: 2,
     noHandSubstitute: true,          // Chosen Sacrifice ersetzt keinen NAMENTLICH verlangten Spirit
-    filter: (c) => c?.inst?.turnPlayed !== turn && (c.cardName === TRIDENT || c.cardName === HAMMER),
+    filter: (c) => c?.inst?.turnPlayed !== turn && (hatName(c.inst, TRIDENT) || hatName(c.inst, HAMMER)),
     showFilteredAsIneligible: true,
     title: CARD_NAME,
     description: `Sacrifice a "${TRIDENT}" and a "${HAMMER}" that were not summoned this turn.`,
@@ -90,19 +91,15 @@ function makeSpec(engine) {
 
 /**
  * Welche Opfer-Paare gibt es? `requiredIds` = Pflicht-Opfer (die Insassen einer vollen Zielzone).
- * @returns {{T:object[], H:object[]}|null}  Kandidaten je Name, oder null, wenn kein gueltiges Paar existiert
+ * @returns {{T:object[], zu:(t:object)=>object[]}|null}  Kandidaten für den Trident und dazu je die passenden Hammer, oder null, wenn kein gueltiges Paar existiert
  */
 function waehlbar(engine, pi, requiredIds = []) {
   const kand = engine._collectSacrificeCandidates(pi, makeSpec(engine), null);
-  const T = kand.filter(c => c.cardName === TRIDENT);
-  const H = kand.filter(c => c.cardName === HAMMER);
-  const reqT = T.filter(c => requiredIds.includes(c.inst.id));
-  const reqH = H.filter(c => requiredIds.includes(c.inst.id));
-  if (reqT.length + reqH.length !== requiredIds.length) return null;   // ein Pflicht-Opfer ist keine gueltige Opferkarte
-  if (reqT.length > 1 || reqH.length > 1) return null;                 // zwei gleiche genuegen nicht
-  const t = reqT.length ? reqT : T;
-  const h = reqH.length ? reqH : H;
-  return t.length && h.length ? { T: t, H: h } : null;
+  const H = kand.filter(c => hatName(c.inst, HAMMER));
+  // Zwei VERSCHIEDENE Karten (eine mit Zusatznamen kann beide Namen tragen), die zusammen alle Pflicht-Opfer enthalten.
+  const zu = (t) => H.filter(h => h.inst.id !== t.inst.id && requiredIds.every(id => id === t.inst.id || id === h.inst.id));
+  const T = kand.filter(c => hatName(c.inst, TRIDENT) && zu(c).length > 0);
+  return T.length ? { T, zu } : null;
 }
 
 function heroCanSummonHere(engine, pi, heroIdx, heroOwner = pi) {
@@ -171,7 +168,7 @@ async function zahleOpfer(ctx, req = null) {
   if (!w) return false;
   const t = await waehleKopie(engine, pi, w.T, TRIDENT);
   if (!t) return false;
-  const h = await waehleKopie(engine, pi, w.H, HAMMER);
+  const h = await waehleKopie(engine, pi, w.zu(t), HAMMER);
   if (!h) return false;
   return !!(await engine.resolveSacrificeCost(ctx, { ...makeSpec(engine), requiredInstIds: [t.inst.id, h.inst.id] }));
 }

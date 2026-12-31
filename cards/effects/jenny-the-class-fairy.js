@@ -82,25 +82,24 @@ function buildAbilityTargets(engine, pi) {
   const targets = [];
   for (const { physOwner, heroIdx: hi } of heroIdxs) {
     // Support-Zonen-Karten, die dort als Ability zaehlen (Cloak of Edge)
-    // — zentral ueber den Sammler (Als Ruling 5.8.). Nur an eigenen Helden
-    // (W16f: ein übernommener Held der Gegenspalte bietet nur seine Ability Zones an;
-    // `actionMoveCard` brächte die Karte in die Hand des Besitzers).
-    if (physOwner === pi) for (const t of (engine.collectSupportZoneAbilities?.(pi, hi) || [])) {
-      const id = `equip-${pi}-${hi}-${t.slotIdx}`;
+    // — zentral ueber den Sammler (Als Ruling 5.8.), auch an einem dauerhaft
+    // übernommenen Helden der Gegenspalte (Xal; `physOwner` = Brettseite).
+    for (const t of (engine.collectSupportZoneAbilities?.(physOwner, hi) || [])) {
+      const id = `equip-${physOwner}-${hi}-${t.slotIdx}`;
       // Darion: in einem Equip-Stapel zaehlen nur die Karten als Ability, die dort so gelten (Cloak of Edge) — ein Ziel je Platz, dahinter genau diese Karten
       // (`_erlaubteInstanzen`); die Rueckfrage der Engine waehlt die Karte, `gewaehlteInstanzen` liest sie. (Echte Ability-Stapel wie Xalibur: unveraendert.)
       if (!t.istEchteAbility && t.inst) {
         const schon = targets.find(x => x.id === id && x._erlaubteInstanzen);
         if (schon) { schon._erlaubteInstanzen.push(t.inst.id); continue; }
         targets.push({
-          id, type: 'equip', owner: pi, heroIdx: hi, slotIdx: t.slotIdx,
+          id, type: 'equip', owner: physOwner, heroIdx: hi, slotIdx: t.slotIdx,
           cardName: t.cardName, level: 1, cardInstance: t.inst, _erlaubteInstanzen: [t.inst.id],
         });
         continue;
       }
       targets.push({
         id, type: 'equip',
-        owner: pi, heroIdx: hi, slotIdx: t.slotIdx,
+        owner: physOwner, heroIdx: hi, slotIdx: t.slotIdx,
         cardName: t.cardName, level: 1,
       });
     }
@@ -141,29 +140,30 @@ function supportSlotInsts(engine, pi, heroIdx, slotIdx) {
  *   3. Splice, untrack, add to hand (fresh hand inst + sync).
  * @returns {boolean} whether a copy was recalled.
  */
-async function recallAbilityCopy(engine, pi, heroIdx, slotIdx, physOwner = pi, zurueck = []) {
+// `art: 'support'` (nur an einem übernommenen Helden): eine Ability in seiner Support Zone; an eigenen Helden geht das über `recallSupportInst` (`actionMoveCard` = Hand des Besitzers).
+async function recallAbilityCopy(engine, pi, heroIdx, slotIdx, physOwner = pi, zurueck = [], art = 'ability', nur = null) {
   const ps = engine.gs.players[pi];                         // Hand: Kontrolleur
   const slotPs = engine.gs.players[physOwner];              // Ability Zones: Spalte des Helden (W16f, H02-09)
-  const slot = slotPs?.abilityZones?.[heroIdx]?.[slotIdx];
+  const slot = (art === 'support' ? slotPs?.supportZones : slotPs?.abilityZones)?.[heroIdx]?.[slotIdx];
   if (!Array.isArray(slot) || slot.length === 0) return false;
-  const name = slot[slot.length - 1];
-  const inst = engine.cardInstances
-    .filter(c => c.zone === 'ability' && c.owner === physOwner && c.name === name
+  const name = nur ? nur.name : slot[slot.length - 1];
+  const inst = nur || engine.cardInstances
+    .filter(c => c.zone === art && c.owner === physOwner && c.name === name
                  && c.heroIdx === heroIdx && c.zoneSlot === slotIdx)
     .pop() || null;
   if (inst && await engine.abilityEntfernungVerhindert(inst, 'hand', { source: { name: CARD_NAME, owner: pi } })) return true;   // Leafagami Snake: bleibt liegen (kein Zug von Jenny), der Effekt ist genutzt
   // Sparrow: die oberste Kopie ist ein Trank → er wird gelöscht (als Potion), nicht auf die Hand gegeben.
-  const _sparrowTk = engine.sparrowTrankInstanz(physOwner, heroIdx, slotIdx, name);
+  const _sparrowTk = engine.sparrowTrankInstanz(physOwner, heroIdx, slotIdx, name, art);
   if (_sparrowTk) return engine.sparrowKopieLoeschen(_sparrowTk, { ziel: 'hand', source: CARD_NAME, sourceOwner: pi });
 
   // Vampire on Fire: das Tor VOR dem Flug fragen (die Ability liegt noch an ihrem Platz); ersetzt, fliegt sie in den Gelöscht-Stapel ihres Besitzers.
-  const _vampir = await engine.zugangVorab(pi, name, { source: CARD_NAME, platz: { seite: physOwner, heroIdx, slot: slotIdx, art: 'ability' } });
+  const _vampir = await engine.zugangVorab(pi, name, { source: CARD_NAME, platz: { seite: physOwner, heroIdx, slot: slotIdx, art } });
   if (_vampir) {
     const _bes = physOwner;
-    engine._broadcastEvent('play_pile_transfer', { owner: _bes, cardName: name, from: 'ability', to: 'deleted', ...(physOwner !== _bes ? { fromOwner: physOwner, toOwner: _bes } : {}), fromHeroIdx: heroIdx, fromSlotIdx: slotIdx });
+    engine._broadcastEvent('play_pile_transfer', { owner: _bes, cardName: name, from: art, to: 'deleted', ...(physOwner !== _bes ? { fromOwner: physOwner, toOwner: _bes } : {}), fromHeroIdx: heroIdx, fromSlotIdx: slotIdx });
   } else engine._broadcastEvent('play_pile_transfer', {
     fromOwner: physOwner, toOwner: pi, cardName: name,
-    from: 'ability', to: 'hand',
+    from: art, to: 'hand',
     fromHeroIdx: heroIdx, fromSlotIdx: slotIdx,
     toHandIdx: ps.hand.length, finalHandSize: ps.hand.length + 1,
   });
@@ -171,18 +171,18 @@ async function recallAbilityCopy(engine, pi, heroIdx, slotIdx, physOwner = pi, z
   if (inst) {
     await engine.runHooks('onCardLeaveZone', {
       card: inst, leavingCard: inst,
-      fromZone: 'ability', fromHeroIdx: heroIdx, fromZoneSlot: slotIdx,
+      fromZone: art, fromHeroIdx: heroIdx, fromZoneSlot: slotIdx,
       fromOwner: physOwner, toZone: 'hand',
       source: CARD_NAME, sourceOwner: pi,
     });
   }
 
   // Re-read the slot: a hook may have touched it in the meantime.
-  engine.zoneEntnehmen(slotPs, heroIdx, slotIdx, name, { art: 'ability', letzte: true });
+  engine.zoneEntnehmen(slotPs, heroIdx, slotIdx, name, { art, letzte: true });
   if (inst) engine._untrackCard(inst.id);
   // Karte des Vorbesitzers: bei Abwurf/Spiel zurück in dessen Ablage (Konvention „gestohlene Karten gehen zu ihrem Besitzer").
-  const handInst = await engine.handZugangFenster(ps, name, { von: 'brett', source: CARD_NAME, ...(physOwner !== pi ? { originalOwner: physOwner } : {}), ...(_vampir ? { flugVorab: true } : {}), brettPlatz: { seite: physOwner, heroIdx, slot: slotIdx, art: 'ability' } });
-  if (handInst) zurueck.push({ inst: inst || handInst, seite: physOwner, heroIdx, slot: slotIdx, zone: 'ability' });
+  const handInst = await engine.handZugangFenster(ps, name, { von: 'brett', source: CARD_NAME, ...(physOwner !== pi ? { originalOwner: physOwner } : {}), ...(_vampir ? { flugVorab: true } : {}), brettPlatz: { seite: physOwner, heroIdx, slot: slotIdx, art } });
+  if (handInst) zurueck.push({ inst: inst || handInst, seite: physOwner, heroIdx, slot: slotIdx, zone: art });
   return true;
 }
 
@@ -275,7 +275,7 @@ module.exports = {
       }
       const stackSize = zone === 'ability'
         ? (gs.players[t.owner]?.abilityZones?.[t.heroIdx]?.[t.slotIdx] || []).length
-        : supportSlotInsts(engine, pi, t.heroIdx, t.slotIdx).length;
+        : supportSlotInsts(engine, t.owner, t.heroIdx, t.slotIdx).length;
       if (stackSize === 0) continue;
       let count = stackSize;
       if (stackSize > 1) {
@@ -312,7 +312,9 @@ module.exports = {
       let recalled = 0;
       for (let n = 0; n < plan.count; n++) {
         if (totalRecalled > 0) await engine._delay(STAGGER_MS);
-        const ok = plan.zone === 'support'
+        const ok = plan.zone === 'support' && plan.physOwner !== pi
+          ? await recallAbilityCopy(engine, pi, plan.heroIdx, plan.slotIdx, plan.physOwner, zurueck, 'support', plan.insts?.[n] || null)
+          : plan.zone === 'support'
           ? (plan.insts ? await recallSupportInst(engine, plan.insts[n], pi, zurueck) : await recallSupportCopy(engine, pi, plan.heroIdx, plan.slotIdx, zurueck))
           : await recallAbilityCopy(engine, pi, plan.heroIdx, plan.slotIdx, plan.physOwner, zurueck);
         if (!ok) break; // Slot emptied mid-resolve (defensive).
