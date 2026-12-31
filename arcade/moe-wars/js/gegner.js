@@ -23,7 +23,7 @@ function katzeTick(s, g) {
   // ab Härte 2 schießt sie auch ungefragt geradeaus, ab 3 im Dreierfächer, darunter zwei Herzen hintereinander
   const h = s.haerte, feuer = () => {
     g.pause = T.takt * (h > 4 ? .8 : 1); g.frei = 2.8 - h * .25; const a = Math.atan2(dy, dx);
-    for (const w of h > 2 ? [-.2, 0, .2] : [0]) s.strahl(g.x + dx * 10, g.y + dy * 10, a + w, 190, { farbe: T.farbe, gr: 2 });
+    for (const w of h > 2 ? [-.2, 0, .2] : [0]) s.strahl(g.x + dx * 10, g.y + dy * 10, a + w, h > 2 ? 120 : 190, { farbe: T.farbe, gr: 2 });
     if (h === 1 || h === 2) s.herz(g.x + dx * 2, g.y + dy * 2, dx * 150, dy * 150, { farbe: T.farbe, gr: 2 });
     s.melde('schussKatze', { x: g.x });
   };

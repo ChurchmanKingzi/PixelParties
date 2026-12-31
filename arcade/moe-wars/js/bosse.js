@@ -277,7 +277,7 @@ export const BOSSE = {
   monami: { name: 'Cute Ditz Monami', blatt: 'arcade:moe-wars/monami-flug', lp: 58, kreise: [[0, 14, 11], [-24, -6, 14], [24, -6, 14]], farben: ['#feff66', '#ffdd00', '#c68206'], herz: 'gelb', lauf: monami, musik: 'theme_harpyformers' },
   mini: { name: 'Cute Annoyance Mini', blatt: 'arcade:moe-wars/mini-flug', lp: 68, kreise: [[0, 2, 14]], farben: ['#ffffff', '#e5edfa', '#89abdc'], herz: 'weiss', lauf: mini, musik: 'mini' },
   magenta: { name: 'Cute Nerd Magenta', blatt: 'arcade:moe-wars/magenta-flug', lp: 140, kreise: [[0, 3, 12], [-19, 0, 7], [19, 0, 7]], farben: ['#c98aff', '#7a2bd0', '#401a66'], herz: 'violett', lauf: magenta, musik: 'theme_dreamlanders' },
-  monia: { name: 'Cool Rescuer Monia', blatt: 'arcade:moe-wars/monia-flug', ramme: 'arcade:moe-wars/monia-ramme', lp: 115, kreise: [[0, 0, 15]], farben: ['#b4cff8', '#4580f6', '#0351c9'], herz: 'blau', lauf: monia, musik: 'monia' },
+  monia: { name: 'Cool Rescuer Monia', blatt: 'arcade:moe-wars/monia-flug', ramme: 'arcade:moe-wars/monia-ramme', lp: 115, gibtAuf: .1, kreise: [[0, 0, 15]], farben: ['#b4cff8', '#4580f6', '#0351c9'], herz: 'blau', lauf: monia, musik: 'monia' },
   megu: { name: 'Cute Starlet Megu', blatt: 'arcade:moe-wars/megu-flug', lp: 240, kreise: [[0, 6, 11], [-17, -4, 9], [17, -4, 9]], farben: ['#b3f9cf', '#20ac37', '#167927'], herz: 'gruen', lauf: megu, musik: 'theme_cute' },
   mary: { name: 'Cute Princess Mary', blatt: 'arcade:moe-wars/mary-flug', lp: 320, kreise: [[0, 18, 15], [0, 0, 15], [-20, 2, 15], [20, 2, 15], [-33, -12, 13], [33, -12, 13]], farben: ['#ffe469', '#ff8b1a', '#cc2b00'], herz: 'pink', lauf: mary, musik: 'mary' },
 };
@@ -301,7 +301,7 @@ class Boss {
   treffer(s, n) {
     if (this.unverwundbar || this.besiegt) return;
     this.lp = Math.max(0, this.lp - n); this.blitz = .09; s.melde('trefferBoss');
-    if (this.lp <= 0) {
+    if (this.lp <= (this.gast ? 0 : this.lpMax * (BOSSE[this.id].gibtAuf || 0))) {      // gibtAuf: Monia hört mit einem Rest auf, weil „immer gewinnen unfair wäre“
       this.besiegt = true; this.harmlos = this.unverwundbar = true; this.zielt = null; s.punkte += this.gast ? 2000 : 5000;
       s.melde('bossBesiegt', { id: this.id });
       if (this.gast) { this.weg = true; s.effekte.push({ art: 'puff', x: this.x, y: this.y, alter: 0, dauer: .45 }); for (let i = 0; i < 8; i++) s.effekte.push({ art: 'herz', farbe: this.herz, x: this.x + s.zwischen(-24, 24), y: this.y + s.zwischen(-20, 20), alter: -i * .06, dauer: .31 }); }

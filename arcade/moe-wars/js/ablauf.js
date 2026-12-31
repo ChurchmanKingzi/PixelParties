@@ -65,12 +65,12 @@ function* rammflug(s) {
 }
 /** Monias „cooler Abgang“: sie trudelt aus dem Himmel, in den sie nie gehörte. */
 function* absturz(s, m) {
-  m.ramme = false; yield* sturzHerzen(s, m, .9);
+  m.ramme = false; m.blitz = 0;                          // keine Herzen, kein Drama: Sie hört einfach auf
   yield { ruhe: .8, je: () => { m.x += (B / 2 - m.x) * DT * 4; m.y += (120 - m.y) * DT * 4; } };
   yield { dialog: 'nach_monia' };
   let v = -150, spur = 0; m.ramme = true; s.melde('sturz');
   yield { ruhe: 2.1, je: (t) => { v += 330 * DT; m.y += v * DT; m.x += 26 * DT; m.dir = Math.floor(t * 9) % 8; spur -= DT; if (spur <= 0 && m.y < H) { spur = .07; s.flamme(m.x, m.y, .7); } } };
-  s.bosse = []; s.melde('aufprallFern'); yield .6;
+  s.bosse = []; s.melde('aufprallFern'); yield .6; yield { dialog: 'sturz_monia' };
 }
 /** Melissa brennt: Ab jetzt qualmt und stottert sie ununterbrochen, auch während die beiden reden (Spiel._qualm). Dann stürzt sie in die Tiefe: kreiselt,
     wird kleiner und ganz langsam durchsichtig (`mal`, `deckung`, gemalt hinter den nahen Inseln), zieht ihre Rauchfahne hinter sich her und schlägt unten auf. */

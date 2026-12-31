@@ -209,6 +209,17 @@ test('Gespräche: alle wenden sich dem Sprecher zu, der Sprecher dem Gegenüber'
   const { Spiel, DT } = await lade('spiel.js'), s = new Spiel({}), p = s.spieler, lauf = () => { for (let i = 0; i < 1 / DT; i++) s.schritt(leer, true); }; p.x = 160; p.y = 200; const a = s.boss('mini', { x: 460, y: 200 }), b = s.boss('monia', { x: 160, y: 60 });
   s.rede('molinda'); lauf(); assert.strictEqual(a.blick, 4); assert.strictEqual(b.blick, 2); s.rede('mini'); lauf(); assert.strictEqual(p.blick, 0); assert.strictEqual(a.blick, 4); s.rede('monia'); lauf(); assert.strictEqual(p.blick, 6); assert.strictEqual(a.blick, 5, 'Mini schaut zu Monia'); assert.strictEqual(b.blick, 1, 'Monia antwortet Mini'); s.kampfbeginn(); assert.strictEqual(s.gespraech, null);
 });
+test('Monia gibt mit einem Rest auf, statt besiegt zu werden', async () => {
+  const { Spiel } = await lade('spiel.js'), s = new Spiel({}), b = s.boss('monia', { x: 320, y: 100 }); b.wecke(); b.treffer(s, b.lpMax * .89); assert.ok(!b.besiegt); b.treffer(s, 3); assert.ok(b.besiegt && b.lp > 0);
+});
+test('Schnell da: Der Titel lädt nur, was er zeigt; im Hauptspiel läuft das Spiel unsichtbar vor; Escape führt überall zurück', () => {
+  const z = lies('arcade/moe-wars/js/zeichnen.js'), m = lies('arcade/moe-wars/js/main.js'), a = lies('public/app-arcade.jsx'); assert.match(z, /new Set\(\['molinda', 'herzen', \.\.\.leute\]\)/); assert.match(m, /Promise\.all\(\[ladeAlles\(\), Z\.ladeHimmel\(STUFEN\[i\]\.farbe\)\]\)/, 'eine Stufe wartet auf alles'); assert.match(m, /then\(freigabe\)/);
+  assert.match(a, /dataset\.wartet = '1'/); assert.match(a, /delete el\.dataset\.wartet/); assert.match(m, /if \(zustand === 'titel'\) verlassen\(\); else zumTitel\(\)/);
+});
+test('Gegnerische Geschosse sind rot umrandet, eigene nicht; Katzen mit Dreierfächer schießen langsam', async () => {
+  const z = lies('arcade/moe-wars/js/zeichnen.js'), feind = z.slice(z.indexOf('for (const h of s.feind)')), eigen = z.slice(z.indexOf('for (const h of s.schuesse)'), z.indexOf('for (const h of s.feind)')); assert.match(feind.slice(0, 900), /zeichneRand\(g, art, gr, h\.x, h\.y, FEIND/); assert.ok(!eigen.includes('FEIND')); assert.match(z, /x\.typ === 'vogel' && !x\.harmlos\) q\.zeichneRand/);
+  const { Spiel, DT } = await lade('spiel.js'), tempo = (h) => { const s = new Spiel({ saat: 3 }); s.haerte = h; s.spieler.x = 320; s.spieler.y = 300; s.spawn('katze', { x: 320, y: 60, dir: 2 }); for (let i = 0; i < 1 / DT && !s.feind.length; i++) s.schritt(leer); return [s.feind.length, Math.hypot(s.feind[0].vx, s.feind[0].vy)]; }; const [n3, v3] = tempo(3), [, v1] = tempo(1); assert.strictEqual(n3, 3); assert.ok(v3 < v1 * .7, v3 + ' gegen ' + v1);
+});
 test('Sprecher dreht sich zu dem, den er meint, auch wenn vorher jemand anders geredet hat', async () => {
   const { Spiel, DT } = await lade('spiel.js'), { SZENEN, FIGUREN } = await lade('story.js'), s = new Spiel({ helferin: true }), p = s.spieler; p.x = 320; p.y = 200; s.boss('mini', { x: 560, y: 200 }); s.helferin.seite = -1; s.helferin.x = 258; s.helferin.y = 216;
   const z = SZENEN.sperre.find(q => q.text.includes('PICNIC')); assert.strictEqual(z.an, 'mini'); s.rede('mini'); s.rede('monami', 'molinda'); for (let i = 0; i < 1 / DT; i++) s.schritt(leer, true); assert.strictEqual(p.blick, 4, 'hört Monami zu'); s.rede(z.wer, z.an); for (let i = 0; i < 1 / DT; i++) s.schritt(leer, true); assert.strictEqual(p.blick, 0, 'antwortet Mini');

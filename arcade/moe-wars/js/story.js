@@ -1,7 +1,10 @@
 // MOE WARS: Figuren und Dialoge, eine Szene = eine Liste von Zeilen. Szenen-Schlüssel: siehe ablauf.js; der Vorspann steht in vorspann.js. Sprache:
 // Englisch (wie das Spiel). ♥ wird als kleines rosa Herz gezeichnet.
 // `wut: true` an einer Zeile: Die Figur ist außer sich, Fenster und Bild beben. SPRUECHE fallen mitten im Kampf in einem kleinen Fenster (level.js, `sagt`).
-// STAND: Stufe 1 bis 3 (bis zu Minis Flucht) sind nach den Vorgaben des Spielgestalters geschrieben (31.12.2026). Alles ab Monias Auftritt ist noch PLATZHALTER.
+// Monia: „cool“. Kurze, trockene Sätze, nie laut, nie aufgeregt, fast nie ein Ausrufezeichen. Bringt sich völlig unnötig in Gefahr, mischt sich in Streit ein,
+// der sie nichts angeht, und verliert am Ende mit Absicht, weil „immer gewinnen unfair wäre“. Hat keine Flügel, nur ein Jetpack. Monami himmelt sie an, das
+// treibt Molinda zur Weißglut.
+// STAND: Stufe 1 bis 4 sind nach den Vorgaben des Spielgestalters geschrieben (31.12.2026). Alles ab Magenta (Stufe 5) ist noch PLATZHALTER.
 // STIMMEN: Molinda: maßlos arrogant, dabei übertrieben gekünstelt süß; Kosenamen für alle (sweetie-pie, pumpkin, snookums …), spricht von sich als der
 // Schönsten, verpackt jede Gemeinheit in Zuckerguss, oft ein ♥ am Satzende. Melissa: Emporkömmling, neu im Himmel, patzig und gehässig, kein bisschen süß.
 // Monami: Molindas „Assistentin“, nicht die Hellste, grenzenlos naiv und begeistert, hat sich ihr ganz selbstverständlich untergeordnet („Miss Molinda“),
@@ -97,14 +100,49 @@ export const SZENEN = {
     z('molinda', 'Look at you. You did not lift ONE finger. You cannot fight even the tiniest little bit, so you shove your Fans in front of you.'),
     z('molinda', 'Who, by the way, must have the most HORRENDOUS taste in all of creation. Cheering for THAT? Get your eyes checked, kitties.'),
     z('mini', 'MY FANS HAVE EXCELLENT TASTE!! And you are MEAN, and you are OLD, and I am telling MARY!! EEEEEEEEEK!!', true)],
-  mini_fort: [z('molinda', 'Oh no, you do NOT! Monami, after that shrieking little pimple!')],
+  mini_fort: [z('molinda', 'Running off to hide behind your precious Mary, are you?! Not THIS time, you shrieking little pimple!'), z('molinda', 'Monami, after her! We are following that screech straight to the so-called princess! ♥')],
   vor_magenta: [z('magenta', 'I have calculated your odds of dodging this. Would you like to hear them?'), z('molinda', 'Numbers? Ew, sweetie! Numbers give me wrinkles! ♥')],
   nach_magenta: [z('magenta', 'Statistically... this should not... have happened... I must inform the princess!')],
-  monia_kommt: [z('monia', 'Hold it right there! Chasing somebody half your size? Not cool.'), z('molinda', 'And what are YOU supposed to be, sweetie?'), z('monia', 'The rescue. And you look like you could use a little trip.')],
-  monia_fort: [z('monia', 'That should be far enough. Stay cool!')],
-  weit_weg: [z('molinda', 'My HAIR! That brute touched my HAIR! ... And where in all my heaven am I?'), z('monami', 'Found you! Look, somebody lost a book. It says "Property of Magenta".')],
-  vor_monia: [z('monia', 'You just keep following that trail, huh? End of the line!')],
-  nach_monia: [z('monia', 'Heh. A cool rescuer always knows when to make her exit. Watch this.'), z('molinda', 'Oh, honey, no. You cannot even actually fly! ♥')],
+  // Monia mischt sich ein: Der Streit geht sie nichts an, genau darum ist sie da.
+  monia_kommt: [
+    z('monia', 'Hey. Two against one. Not cool.'),
+    z('molinda', 'Excuse me? And WHO are you supposed to be, sweetie?'),
+    z('monia', 'Monia. Just passing by. Saw a chase. So now it is my business.'),
+    z('molinda', 'It is absolutely NOT your business!'),
+    z('monia', 'Yeah. People keep telling me that.'),
+    z('molinda', "What, you think cool is the new cute or something? Look at you - you don't even HAVE wings!"),
+    z('monia', 'Nope. Just a jetpack. One of the screws is loose. Could blow up any second.'),
+    z('monami', 'Is that not super dangerous?'),
+    z('monia', 'Yeah.'),
+    an('molinda', z('monia', 'Anyway. Hold on to something.'))],
+  monia_fort: [
+    z('monia', 'That should be far enough. Had my eyes closed the whole way.'),
+    z('monia', 'Stay cool.')],
+  weit_weg: [
+    z('molinda', 'My HAIR! That wingless brute touched my HAIR! ... And where in all of my heaven ARE we?'),
+    z('monami', 'Found you, Miss Molinda! And look, somebody lost a book! It says "Property of Magenta"!'),
+    z('molinda', 'Magenta? That insufferable know-it-all is in on this, too? Oh, she is going to wish she could not read! Follow those books! ♥')],
+  vor_monia: [
+    z('monia', 'You are still following those books, huh.'),
+    z('molinda', 'Out of my way, you flying toaster! This has NOTHING to do with you! ♥'),
+    z('monia', 'I know. That is why I am here.'),
+    z('molinda', 'Whose side are you even ON?!'),
+    z('monia', 'Whoever is losing. Right now, that is the nerd. Also, my jetpack is on fire.'),
+    z('monami', 'Miss Molinda, she is SO cool!'),
+    an('monami', z('molinda', 'She is FLAMMABLE, Monami!')),
+    an('molinda', z('monia', 'There is a safe way to do this. Let us not.'))],
+  // Sie hört bei einem Rest ihrer Lebenspunkte von selbst auf (`gibtAuf` in bosse.js).
+  nach_monia: [
+    z('monia', 'Okay. That is enough.'),
+    z('molinda', 'ENOUGH?! You are LOSING, sweetie! ♥'),
+    z('monia', 'I was about to win. But I always win. Gets unfair after a while. So you can have this one.'),
+    z('molinda', 'That is NOT how this works! I beat you! ME! Fair and square! SAY it!', true),
+    z('monia', 'Sure.'),
+    z('monia', 'Watch this. Engine off.')],
+  sturz_monia: [
+    z('molinda', 'She ... turned it OFF? On PURPOSE?'),
+    z('monami', 'And she did not even look down! That was the COOLEST thing I have ever ...'),
+    z('molinda', 'Finish that sentence and you are WALKING home, buttercup. ♥')],
   vor_megu: [z('megu', 'Welcome to my show! The nerd needs time to reach Mary, so tonight there will be an INTERMEZZO!'), z('megu', 'One rule: stay in the spotlight, darling.')],
   finale_megu: [z('megu', 'You are still here? Then it is time for my encore!')],
   nach_megu: [z('megu', 'What a performance... but the nerd is with the princess by now.')],
@@ -121,5 +159,10 @@ export const SPRUECHE = {
   fluchtweg: z('mini', 'Stop FOLLOWING me! I was here first! This is MY escape route, get your OWN!'),
   staubfluse: z('molinda', 'Run, you shrill little dust bunny! RUN!'),
   rueckwaerts: z('mini', 'I am not running away, I am advancing BACKWARD! That is a real thing! Look it UP!'),
+  freihaendig: z('monia', 'Look. No hands.'),
+  augenzu: z('monia', 'This one with my eyes closed.'),
+  einmischen: z('molinda', 'Would you PLEASE mind your own business?!'),
+  umweg: z('monia', 'There was a way around. Looked too safe.'),
+  schraube: z('monia', 'Lost another screw. Cool.'),
   vogelflut: z('molinda', 'Really, Monami? ONLY birds? How very you, sweetie! ♥'),
 };

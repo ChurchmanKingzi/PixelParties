@@ -35,6 +35,8 @@ export class Blatt {
     }
     return this.toene[farbe];
   }
+  /** Mit 1 Pixel Umrandung in einer Farbe (Zelle für Zelle, läuft also nie in die Nachbarn). */
+  zeichneRand(g, reihe, frame, x, y, rand, farbe) { for (const [dx, dy] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) this.zeichne(g, reihe, frame, x + dx, y + dy, rand); this.zeichne(g, reihe, frame, x, y, farbe); }
   frame(sek) { return Math.floor(sek * 1000 / this.ms) % this.n; }
   /** Mittig auf (x, y), auf ganze Pixel gerundet. reihe: Nummer oder Name. */
   zeichne(g, reihe, frame, x, y, farbe) {

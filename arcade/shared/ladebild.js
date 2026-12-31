@@ -3,7 +3,7 @@
 // (GEDULD Sekunden), füllt sich unten ein kleines Pixelherz mit dem Anteil der geladenen Bilder.
 import { raster } from './kasten.js';
 import { ladestand, leinwand } from './sprites.js';
-const VOLL = ['#710122', '#ae264c', '#ec2d62', '#fe6794', '#f8b4c8', '#fae5eb'], LEER = ['#08060c', '#1a1a2e', '#2b2348', '#3e3e51'], BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5], BLENDE = .5, GEDULD = 2;
+const VOLL = ['#710122', '#ae264c', '#ec2d62', '#fe6794', '#f8b4c8', '#fae5eb'], LEER = ['#08060c', '#1a1a2e', '#2b2348', '#3e3e51'], BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5], BLENDE = .3, GEDULD = 2;
 const R = 15;
 /** start: das <img>, herz: durchsichtige Leinwand darüber, feld: die (noch unsichtbare) Leinwand des Spiels. Rückgabe: fertig() tauscht; davor und danach malt
     schleier(g, dt) nach jedem Spielbild den Rest des Startbilds im Raster darüber. */

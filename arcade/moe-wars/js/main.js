@@ -4,7 +4,7 @@
 import { Eingabe } from '../../shared/eingabe.js';
 import { ladeSchrift, umbruch, breite } from '../../shared/schrift.js';
 import { Dialog } from '../../shared/dialog.js';
-import { klang, musik, musikZeit, verlassen, menueOffen } from '../../shared/bruecke.js';
+import { klang, musik, musikZeit, verlassen, menueOffen, freigabe } from '../../shared/bruecke.js';
 import { KlangBank } from '../../shared/klang.js';
 import { Spiel, B, H, DT, TITEL_SAAT } from './spiel.js';
 import { ablauf } from './ablauf.js';
@@ -110,8 +110,8 @@ const MENU = {
   ende: () => (ende === 'sieg' ? [['Play again', zumTitel], ['Back to Pixel Parties', verlassen]] : [['Try this stage again', () => neuesSpiel(stand.n, stand)], ['Back to title', zumTitel]]),
 };
 function zumTitel() { zustand = 'titel'; nr = 0; spiel = null; musik('theme_cute'); }
-let wartet = false;      // der Himmel der Stufe muss da sein, bevor sie beginnt
-function waehleStufe(i) { if (wartet) return; if (i <= (best().frei || 0)) { klang('ui_click', { volume: 1 }); wartet = true; Z.ladeHimmel(STUFEN[i].farbe).then(() => { wartet = false; if (zustand === 'stufen') neuesSpiel(i, null, true); }); } else klang('ui_error', { volume: 1 }); }
+let wartet = false;      // alle Bilder und der Himmel der Stufe müssen da sein, bevor sie beginnt
+function waehleStufe(i) { if (wartet) return; if (i <= (best().frei || 0)) { klang('ui_click', { volume: 1 }); wartet = true; Promise.all([ladeAlles(), Z.ladeHimmel(STUFEN[i].farbe)]).then(() => { wartet = false; if (zustand === 'stufen') neuesSpiel(i, null, true); }); } else klang('ui_error', { volume: 1 }); }
 function menueTakt() {
   if (zustand === 'stufen') {
     const n = Math.min(best().frei || 0, STUFEN.length - 1) + 1;
@@ -128,6 +128,7 @@ function menueTakt() {
     return;
   }
   const m = MENU[zustand](), wasd = zustand !== 'titel'; nr = Math.min(nr, m.length - 1);      // im Titel fliegt WASD Molinda, die Pfeile wählen
+  if (ein.neu('Escape')) { klang('ui_click', { volume: 1 }); if (zustand === 'titel') verlassen(); else zumTitel(); return; }      // Titel: zurück zu Pixel Parties; am Ende: zum Titel (Pause fängt bildtakt ab)
   if (ein.neu('ArrowUp') || (wasd && ein.neu('KeyW'))) { nr = (nr + m.length - 1) % m.length; klang('ui_click', { volume: 1 }); }
   if (ein.neu('ArrowDown') || (wasd && ein.neu('KeyS'))) { nr = (nr + 1) % m.length; klang('ui_click', { volume: 1 }); }
   if (m[nr][2]) { if (ein.neu('KeyA', 'ArrowLeft')) m[nr][2](-1); if (ein.neu('KeyD', 'ArrowRight')) m[nr][2](1); }
@@ -146,7 +147,7 @@ function male() {
   const s = spiel && zustand !== 'titel' ? spiel : buehne;
   menueOffen(zustand === 'titel' || zustand === 'stufen' || zustand === 'pause');
   if (zustand === 'vorspann') { vorspann.zeichne(g); return; }
-  if (zustand === 'stufen') { buehne.spieler.sichtbar = false; Z.szene(g, buehne, zeit); knoepfe = Z.stufenwahl(g, STUFEN, best().frei || 0, nr, sauber(best().upg)); return; }
+  if (zustand === 'stufen') { buehne.spieler.sichtbar = false; Z.szene(g, buehne, zeit); knoepfe = Z.stufenwahl(g, STUFEN, best().frei || 0, nr, sauber(best().upg)); if (wartet) Z.text(g, 'One moment' + '.'.repeat(1 + Math.floor(zeit * 3) % 3), B / 2 - 32, 318, { farbe: '#fbe181' }); return; }
   if (zustand === 'titel') {
     buehne.spieler.sichtbar = false; Z.szene(g, buehne, zeit); Z.molinda(g, buehne); Z.titelbild(g, buehne, zeit);
     MENU.titel().forEach(([t], i) => knoepfe.push(Z.knopf(g, t, B / 2 - 110, 192 + i * 27, 220, i === nr)));
@@ -201,10 +202,15 @@ function weltTakt() {
 }
 
 const laden = ladebild(document.getElementById('start'), document.getElementById('laden'), leinwand);
-Promise.all([Z.lade(), ladeSchrift(), dialog.lade(), bank.lade().catch(e => console.warn('Klänge:', e.message)), adr.get('stage') && STUFEN[adr.get('stage') - 1] ? Z.ladeHimmel(STUFEN[adr.get('stage') - 1].farbe) : 0]).then(() => {
+// Erst nur der Titel, dann der Rest. Im Hauptspiel läuft diese Seite schon unsichtbar vor, sobald das Singleplayer-Fenster aufgeht (public/app-arcade.jsx);
+// `freigabe` wartet, bis sie wirklich gezeigt wird, vorher gibt es weder Musik noch Bewegung.
+let alles = null; const st0 = Number(adr.get('stage')), direkt = st0 >= 1 && st0 <= STUFEN.length;
+const ladeAlles = () => alles = alles || Promise.all([Z.ladeRest(), dialog.lade(), bank.lade().catch(e => console.warn('Klänge:', e.message))]);
+const weckerDa = Promise.all([Z.lade(buehne.inseln.flatMap(i => i.leute.map(l => l.wer))), ladeSchrift()]).then(() => { ladeAlles(); });
+weckerDa.then(() => (direkt ? Promise.all([ladeAlles(), Z.ladeHimmel(STUFEN[st0 - 1].farbe)]) : 0)).then(freigabe).then(() => {
   male(); laden.schleier(g, 0); laden.fertig(); leinwand.focus(); musik('theme_cute');
-  (async () => { const n = best().frei || 0; for (const st of [...STUFEN.slice(n), ...STUFEN.slice(0, n)]) await Z.ladeHimmel(st.farbe); })();      // die übrigen Himmel im Hintergrund, der wahrscheinlichste zuerst
-  const st = Number(adr.get('stage')); if (st >= 1 && st <= STUFEN.length) neuesSpiel(st - 1);
-  window.__moe = { bank, get spiel() { return spiel; }, get zustand() { return zustand; }, dialog, vorspann, waehle, schnell: (n) => { for (let i = 0; i < n; i++) if (zustand === 'spiel') spielTakt(); }, takt: (n) => { for (let i = 0; i < n; i++) { zeit += DT; weltTakt(); } male(); } };     // Testzugang
+  alles.then(async () => { const n = best().frei || 0; for (const st of [...STUFEN.slice(n), ...STUFEN.slice(0, n)]) await Z.ladeHimmel(st.farbe); });      // die Himmel der Stufen zuletzt, der wahrscheinlichste zuerst
+  if (direkt) neuesSpiel(st0 - 1);
+  window.__moe = { bank, get spiel() { return spiel; }, get zustand() { return zustand; }, dialog, vorspann, waehle, alles, schnell: (n) => { for (let i = 0; i < n; i++) if (zustand === 'spiel') spielTakt(); }, takt: (n) => { for (let i = 0; i < n; i++) { zeit += DT; weltTakt(); } male(); } };     // Testzugang
   requestAnimationFrame((t) => { letzte = t; bildtakt(t); });
 }).catch(e => { laden.fertig(); console.error(e); g.fillStyle = '#12101f'; g.fillRect(0, 0, B, H); document.title = 'MOE Wars: ' + e.message; });

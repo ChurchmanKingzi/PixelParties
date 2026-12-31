@@ -72,7 +72,7 @@ export const STUFEN = [
     katzen(38, 'lo', 0, 4, .35), katzen(39, 'ro', 0, 4, .35), katzen(43, 'l', 140, 2, 1, 80, 'katzeRot'), hund(46, 'o', 320), hase(48, 200, 180), hase(48.5, 440, 180), voegel(51, null, 6, .28), bombe(53, 160), katzen(55, 'u', 100, 5, .25, 110), hund(58, 'o', 220), hund(58.5, 'o', 420) ] },
   // Monia hat Molinda hierher gerammt: Sie folgt Magentas verlorenen Büchern, Monia fliegt ihr immer wieder in die Quere.
   { farbe: 'blau', name: 'Trial of Coolness', bild: 'Trial_of_Coolness', boss: 'monia', musik: 'theme_cool', wellen: [
-    fan(2, 20, 37), spur(1.5, 200), katzen(3, 'o', 440, 3, .5, 0), voegel(6, 'l', 3, .35), monia(9, 'r'), spur(11, 430, 5, 60), katzen(12, 'l', 90, 4, .35, 50, 'katzeRot'), hund(16, 'o', 200), hund(16.6, 'o', 440), monia(20, 'l'),
+    fan(2, 20, 37), sagt(9.2, 'freihaendig'), sagt(20.2, 'augenzu'), sagt(25, 'einmischen'), sagt(41.2, 'umweg'), sagt(51.2, 'schraube'), spur(1.5, 200), katzen(3, 'o', 440, 3, .5, 0), voegel(6, 'l', 3, .35), monia(9, 'r'), spur(11, 430, 5, 60), katzen(12, 'l', 90, 4, .35, 50, 'katzeRot'), hund(16, 'o', 200), hund(16.6, 'o', 440), monia(20, 'l'),
     voegel(23, null, 5, .3), bombe(24, 320), spur(26, 320, 6, 90), hase(27, 140, 150), hase(27.5, 500, 150), monia(31, 'o'), katzen(33, 'lo', 0, 4, .35, 0, 'katzeRot'), hund(37, 'l', 90), hund(37.4, 'r', 90), monia(41, 'r'),
     spur(43, 160, 5, 50), voegel(44, 'o', 6, .25), katzen(48, 'o', 90, 5, .2, 115), monia(51, 'l'), monia(53, 'r'), bombe(54, 460), hase(55, 320, 190), spur(56, 480, 5, 40), hund(58, 'o', 320), voegel(60, null, 6, .26), monia(63, 'o') ] },
   { farbe: 'lila', name: 'Trial of Knowledge', bild: 'Trial_of_Knowledge', boss: 'magenta', musik: 'theme_cute', wellen: [

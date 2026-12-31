@@ -22,6 +22,12 @@ export function musikZeit() {
   _steht = t === _zeitAlt ? _steht + 1 : 0; _zeitAlt = t;
   return _steht > 12 ? null : t;                   // steht sie (gesperrter Ton), läuft das Spiel nach eigener Uhr weiter
 }
+/** Vorstart: Das Hauptspiel lädt ein Arcade-Spiel schon unsichtbar, bevor man es wählt (data-wartet am iframe). Löst ein, sobald es gezeigt wird; sonst sofort. */
+export function freigabe() {
+  let f = null; try { f = eltern() && window.frameElement; } catch (e) { f = null; }
+  if (!f || f.dataset.wartet == null) return Promise.resolve();
+  return new Promise((ok) => { const b = new MutationObserver(() => { if (f.dataset.wartet == null) { b.disconnect(); ok(); } }); b.observe(f, { attributes: true, attributeFilter: ['data-wartet'] }); });
+}
 let _menue = null;
 /** Titel/Pause offen? Dann zeigt das Hauptfenster seinen Lautstärke-Knopf. */
 export function menueOffen(open) { if (open !== _menue) { _menue = open; sende({ type: 'menu', open }); } }

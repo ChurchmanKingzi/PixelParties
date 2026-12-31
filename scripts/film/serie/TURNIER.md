@@ -1,6 +1,6 @@
 # Pixel Academy (Videoserie) · Das Turnier
 
-> Konzept des Spielgestalters vom 29.12.2026 („Hunger Games meets Duelist Kingdom“), am selben Tag um seine Antworten ergänzt. **Abschnitt 1 ist festgelegt**, Abschnitt 2 steht so in den fertigen Folgen, Abschnitt 3 ist nachgerechnet. **Abschnitt 4 ist offen**: erst verwenden, wenn der Spielgestalter entschieden hat, dann nach Abschnitt 1 verschieben.
+> Konzept des Spielgestalters vom 29.12.2026 („Hunger Games meets Duelist Kingdom“), am selben Tag um seine Antworten ergänzt; zuletzt geändert mit der Vorgabe zu Folge 6 (31.12.2026). **Abschnitt 1 ist festgelegt**, Abschnitt 2 steht so in den fertigen Folgen, Abschnitt 3 ist nachgerechnet. **Abschnitt 4 ist offen**: erst verwenden, wenn der Spielgestalter entschieden hat, dann nach Abschnitt 1 verschieben.
 > Gilt für die Videoserie (`scripts/film/partien/`), nicht für die Kampagne (`academy/`).
 > In Folge 4 („Coolest Tournament Ever!“) wählen die Erstis dieses Turnier mit der grünen Murmel. Was sie damit gewählt haben, wissen sie noch nicht.
 
@@ -10,14 +10,18 @@
 
 ### Phase 1: die Jagd nach den Murmeln
 - **Fünf Farben.** Jeder Ersti bekommt eine bunte Murmel. Viele haben also dieselbe Farbe und nützen einander nichts.
-- **Ziel:** mit **drei Murmeln in drei verschiedenen Farben** bei der großen Arena auftauchen, spätestens am Mittag des nächsten Tages. Das ist die einzige Siegbedingung.
-- **Start:** am Morgen des Turniertags, irgendwohin auf die Insel: Campus, Stadt, Hafen, Wildnis, auch der Vulkan. Dort bezieht man Stellung oder versteckt sich. Alle mit **derselben Farbe starten zusammen**, versetzt zu den anderen Farben und von mehreren Startpunkten, damit es insgesamt schnell geht (einzeln im Zehn-Minuten-Takt wären es über sechs Stunden). Die **Jäger starten zuletzt**.
+- **Ziel:** mit **drei Murmeln in drei verschiedenen Farben** bei der großen Arena auftauchen, spätestens am Mittag des nächsten Tages. Das ist die einzige Siegbedingung. Wer es geschafft hat, **gibt dort seine drei Murmeln ab** und ist offiziell in Phase 2.
+- **Start:** am Morgen des Turniertags, irgendwohin auf die Insel: Campus, Stadt, Hafen, Wildnis, auch der Vulkan. Dort bezieht man Stellung oder versteckt sich. Um 8 Uhr schließen sich die Tore der Great Arena; wer drin ist, bekommt die Regeln erklärt und verlässt die Arena danach **nach Farben**: Rot zuerst, **eine Minute Abstand** zwischen Spielern derselben Farbe, dann **zehn Minuten** bis zur nächsten Farbe (zusammen gut 70 Minuten). Innerhalb einer Farbe geht es nach der Rangliste. **Das Turnier läuft schon, während man noch in der Arena wartet.**
+- **Jagdbeginn:** Die Jäger sind von Anfang an draußen, jagen aber alle, die pünktlich waren, erst **ab 15 Uhr**. **Prey** (wer den Start verpasst) jagen sie sofort. Sonst gilt für Prey alles wie für die anderen: Sie dürfen sammeln, spielen und sich qualifizieren. Nur hat ihnen niemand die Regeln erklärt.
 - **Duelle unter Erstis:** eins gegen eins, immer um gleich viele Murmeln auf beiden Seiten. Vorher nennt jeder die Farben, **die er bei sich trägt**. Hat einer nichts, was der andere braucht, kommt kein Duell zustande. Sonst sagt jeder, welche Farbe er vom anderen haben will.
+- **Wer gefordert wird, entscheidet, wer anfängt.**
 - **Ablehnen ist erlaubt.** Ausnahme: Wer den anderen beim Herausfordern **berührt**, dem darf er nicht ablehnen. Daraus entsteht die echte körperliche Jagd.
 - **Schonfrist:** In den zehn Minuten nach einem Duell darf **kein anderer Ersti** die Beteiligten durch Berühren zwingen. **Vor Jägern schützt sie nicht**, und Jäger haben selbst keine. Sonst könnten zwei Leute alle zehn Minuten eine Scheinpartie spielen und wären dauerhaft geschützt. Clevere Figuren wie Gideon dürfen genau das glauben und versuchen, bis ihnen Dom freundlich auf die Schulter klopft.
 - **Raus ist, wer null Murmeln übrig hat:** nach einer Niederlage, auch gegen einen anderen Ersti, und ebenso, wenn ihm die letzte gestohlen wird oder er sie verschenkt.
 - **Eine Murmel muss man immer bei sich tragen.** Weitere darf man verstecken oder vergraben. Das kann nützen, weil man nur nennen muss, was man bei sich trägt. Es rettet aber nicht: Wer die letzte bei sich verliert, ist sofort raus.
 - **Stehlen, Verschenken und Tauschen** sind ausdrücklich erlaubt, Tauschen auch gegen Geld.
+- **Versteckte Murmeln:** An verschiedenen Orten **im Inselinneren** liegen weitere Murmeln, damit es sich lohnt, den Campus zu verlassen. Dazu kommen die, die Jäger gewinnen und wieder verstecken.
+- **Die Insel ist vorbereitet** (Chuck erklärt das, es soll an die Hunger Games erinnern): Fallen, Hindernisse, Verstecke und ausgefallene kleine Gimmicks überall. Haie sind keine dabei, „just one with orange hair and a foul mouth“ (Saoirse).
 - **Verboten** sind Gewalt, Drohungen und Ähnliches: Ausschluss, eventuell mit Akteneintrag.
 
 ### Wer ausscheidet
@@ -29,16 +33,16 @@
 ### Die Jäger: das Battle Team ohne Lilia
 - **Lilia spielt nicht mit.** Sie will den Kleinen zusehen, wer etwas taugt, und dann gegen die Besten spielen.
 - Jeder Jäger trägt **fünf Murmeln**, eine in jeder Farbe, und spielt immer **alles oder nichts**. Er darf nie ablehnen.
-- Sie fordern jeden, den sie sehen, und jagen Leute, die ablehnen, zu Fuß. Jeder auf seine Weise und in seinem Revier. Vor der Arena lauern sie nicht:
+- Sie fordern jeden, den sie sehen, und jagen Leute, die ablehnen, zu Fuß. Bei ihnen zählt ein Nein nicht als Schutz, sobald sie jemanden berührt haben. Jeder auf seine Weise und in seinem Revier. Vor der Arena lauern sie nicht:
   - **Saoirse:** am Wasser, rennend oder schwimmend, mit manischem Lachen.
   - **Dom:** im Wald, mit Fallen.
   - **Willas:** am Vulkan, überblickt von oben alles und sucht sich Beute.
   - **Kenji:** in der Stadt.
   - **Priya:** auf dem Campus. Sehr offen, sehr korrekt. Als Einzige *rennt* sie nie, dafür hat sie sich **alle Schlüssel** besorgt und kann jede Tür öffnen.
-- **Wer gegen einen Jäger verliert,** scheidet aus. Seine Murmeln nimmt der Jäger nicht mit, **sie bleiben am Ort des Duells liegen** und sind damit noch im Spiel. Das wird vorher **nicht** erklärt. Man kann es beobachten oder, wie Leona, herleiten.
+- **Wer gegen einen Jäger verliert,** verliert **alle** Murmeln und scheidet aus. Der Jäger nimmt sie mit und **versteckt sie** irgendwo auf der Insel; sie sind damit noch im Spiel (geändert 31.12.2026, vorher blieben sie liegen).
 - **Wer gegen einen Jäger gewinnt,** bekommt dessen fünf Murmeln und nimmt ihn aus dem Turnier: Er jagt nicht weiter und fehlt in Phase 2.
-- Fünf Murmeln reichen theoretisch, um sich **und einen Zweiten** in den Turnierbaum zu bringen. Das soll Diplomatie und gemeinsame Hinterhalte auslösen.
-- Bis auf die liegen gebliebenen Murmeln wird all das vorher deutlich angesagt. Manche Figuren setzen darum von Anfang an auf Verstecken und Heimlichkeit.
+- Fünf Murmeln reichen theoretisch, um sich **und einen Zweiten** in den Turnierbaum zu bringen. Das soll Diplomatie und gemeinsame Hinterhalte auslösen. Ob ein Jäger sich auf **zwei gegen einen** einlässt, muss man ihn selbst fragen. Dass unter Erstis nur eins gegen eins gespielt wird, wird ausdrücklich **nicht** gesagt: Später sollen es welche versuchen.
+- All das wird vorher deutlich angesagt. Manche Figuren setzen darum von Anfang an auf Verstecken und Heimlichkeit.
 
 ### Plätze und Ende
 - Höchstens **16 Plätze**, minus einen für jeden Jäger, der noch im Turnier ist.
@@ -68,7 +72,7 @@
 |---|---|---|---|---|
 | Dexter, Georgie, Magnus, Trixie, Hedda, Sammy, Eloise, Junho | Nathan, Gideon, Rana, Fiona, Sunny, Maisie, Victoria, Cas | Inya, Leona, Ed, Branden, Freya, Pippa, Teobalt, Rafa | Baylee, Viktor, Tomi, Marit, Tobias, Jessica, Freddie | Livvie, Mikoto, Noor, Anni, Dmitri, Ashton, Eberhart |
 
-- **Slot drei:** Nathan leiht sich für das ganze Event einen Hero von Tomi. Es ist **Ralzish**; das erfahren Dexter und der Zuschauer erst in Folge 6. Mizune bleibt in der Brusttasche.
+- **Slot drei:** Nathan leiht sich für das ganze Event einen Hero von Tomi. Es ist **Ralzish**; das erfahren Dexter und der Zuschauer erst in Nathans erstem Duell, das Dexter sieht. Mizune bleibt in der Brusttasche.
 - Branden hat versucht, Dexters Murmel zu stehlen, und Georgie herausgefordert. Georgie gewinnt mit dem Structure Deck **The Hatchery** (Elana, Rubin, Maho), ohne einen Hero zu verlieren. Gideon hat Inya geschlagen.
 - **Georgies rote Augen** sind mehrmals kurz zu sehen und werden nie angesprochen.
 - **Aus der Sichtung von Folge 5 (Spielgestalter 30.12.2026):** Georgies rote Augen nur an ihrem kleinen Porträt, während sie in einem großen Moment spricht: keine Nahaufnahme, kein Klang. Jeder Effekt wird beim ersten Mal erklärt (auch auf Nachfrage oder aus dem Publikum), und Ursache steht im Bild vor Wirkung. Eine Figur liegt oder schläft mit ihrem normalen Bild (Augen zu), gedreht nach dem Bett, nie als halbes Bild unter einer gemalten Decke. Das Satzmuster „I had an X. It was a good X.“ ist verbraucht. In Georgies Duellen läuft Rubins Thema durchgehend.
@@ -78,15 +82,24 @@
 - Sammys mittlerer Hero ist Natas, Maisies mittlerer Hero ist Kent (auch in der Kampagne).
 - Folge 6 heißt **„Phase 1: Start!“**.
 
+### Folge 6 („Phase 1: Start!“, Vorgabe des Spielgestalters 31.12.2026)
+- **Prey** sind Branden (hat sich nach der Niederlage in seinem Zimmer verkrochen; Priya holt ihn sich auf dem Campus), Dmitri (nicht wach zu kriegen) und Ed (**absichtlich**: „Whatever it entails, he bets it's dangerous“).
+- **Rot-Murmeln atmen auf:** Man braucht drei *verschiedene* Farben, sie sind also gerade nicht Georgies Ziele. Alle anderen schon.
+- **Das erste Duell:** Noch in der Arena berührt Gideon (Rangliste 3) Inya. Bis Zug 6 führt er, dann gewinnt sie mit einem eigenen **Rain of Arrows**, das sie nur für ihn eingepackt hat. **Gideon ist raus.** Inya hat Grün und Blau. Das Rain of Arrows bleibt für ganz Phase 1 in ihrem Deck (nur in der Serie, nicht in der Kampagne).
+- **Rangliste der Erstis:** 1 Georgie, 2 Magnus, 3 Gideon, 4 Branden.
+- **Dexter ist die Blickfigur** für den Großteil von Phase 1. Er geht als einer der mittleren Roten hinaus, Georgie als Erste.
+- **Ralzish** (Nathans geliehener Hero) kommt erst in Nathans erstem Duell vor, das Dexter sieht.
+- **End Card:** erstmals nicht nur Duellanten: Gideon (Charme, Stealth) und Chuck (Creativity, Wisdom).
+
 ## 3 · Nachgerechnet
 - **Plätze:** 16 − 5 = **11** für Erstis, solange kein Jäger fällt. Jeder besiegte Jäger öffnet einen weiteren.
 - **Murmeln:** 38 bei den Erstis (Farben 8/8/8/7/7), 25 bei den Jägern, zusammen 63.
-- **Elf Plätze brauchen 33 der 38 Erstis-Murmeln.** Fünf Murmeln Luft: Liegt mehr als das unentdeckt herum, ist vergraben oder wird gehortet, werden ohne einen besiegten Jäger nicht alle Plätze voll.
+- **Elf Plätze brauchen 33 der 38 Erstis-Murmeln.** Fünf Murmeln Luft; die versteckten im Inselinneren kommen dazu (Zahl noch offen).
 - **Nach einem Sieg über einen Jäger:** 1 eigene + 5 gewonnene = 6 Murmeln, genau zwei Plätze. Zu dritt sind es 8, eine zu wenig für drei Plätze.
-- **Hinterhalt zu zweit:** Wer den Jäger zuerst fordert und verliert, ist endgültig raus und darf auch nicht erzählen, was er gesehen hat. Der Zweite muss also heimlich **zusehen**, wenn ihm das Opfer etwas nützen soll. Dafür liegt danach die Murmel des Ersten da.
+- **Hinterhalt zu zweit:** Wer den Jäger zuerst fordert und verliert, ist endgültig raus und darf auch nicht erzählen, was er gesehen hat. Der Zweite muss also heimlich **zusehen**, wenn ihm das Opfer etwas nützen soll, und kann dem Jäger danach zu dessen Versteck folgen.
 
 ## 4 · Offen (nicht festgelegt)
-1. **Wer die Arena erreicht hat, bleibt drin,** überzählige Murmeln muss man vorher verteilen (Vorschlag).
+1. **Wie viele Murmeln** zusätzlich im Inselinneren versteckt sind.
 2. **Bex' Stream** zeigt den Stand (freie Plätze, gefallene Jäger) und ersetzt lange Erklärungen (Vorschlag). Bilder nur mit Verzögerung, damit er keine Verstecke verrät.
 
 ## 5 · Schreibregeln der Serie (Spielgestalter, gesammelt)
