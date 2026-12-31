@@ -370,6 +370,6 @@ export const SPRUECHE = {
   revue_monia: z('monia', 'Still falling. Pretty cool, actually.'),
   revue_mini: z('mini', 'That was only the WARM-UP! Next week you are DONE! I already made a new LIST!'),
   revue_monami: z('monami', 'Birds! We WON, birds! I think!'),
-  revue_melissa: z('melissa', 'What are YOU looking at?! ... Can somebody please put me OUT?!'),
+  revue_melissa: z('melissa', 'CURSE YOU, MOLINDA! And curse your stupid FACE!!'),
   vogelflut: z('molinda', 'Really, Monami? ONLY birds? How very you, sweetie! ♥'),
 };

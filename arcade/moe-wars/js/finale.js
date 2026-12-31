@@ -5,6 +5,7 @@
 //   zoom { n, x, y } Nahaufnahme, nur ganzzahlig und als harter Schnitt
 //   ende { t, aus } Schlussbild; aus = nur noch Herz und Strahlen (hinter der Siegestafel)
 //   ort { text, t } Name des Gebiets im unteren Kinostreifen (Heimflug)
+//   blase { text, x, y, t, dauer, steigt } große Sprechblase, ihre Spitze zeigt auf (x, y); steigt = kommt vom Boden herauf
 //   schaedel { x, y, k, t } · herz { x, y, t, dann } großes Herz der Verwandlung
 import { B, H, DT } from './spiel.js';
 
@@ -16,7 +17,7 @@ export const SCHNABEL = 172;
 export const PHOENIX_BILDER = 36, PHOENIX_REIHE = 18;
 
 export class Finale {
-  constructor(s) { this.s = s; this.nacht = 0; this.nachtZiel = 0; this.farbe = '#0a081a'; this.balken = 0; this.balkenZiel = 0; this.beben = 0; this.blitz = 0; this.t = 0; this.teile = []; this.laden = this.phoenix = this.schild = this.schaedel = this.herz = this.ende = this.ort = null; this.brandung = 0; this.zoom = null; }
+  constructor(s) { this.s = s; this.nacht = 0; this.nachtZiel = 0; this.farbe = '#0a081a'; this.balken = 0; this.balkenZiel = 0; this.beben = 0; this.blitz = 0; this.t = 0; this.teile = []; this.laden = this.phoenix = this.schild = this.schaedel = this.herz = this.ende = this.ort = this.blase = null; this.brandung = 0; this.zoom = null; }
   neu(o) { if (this.teile.length < 1500) this.teile.push({ x: 0, y: 0, vx: 0, vy: 0, alter: 0, leben: 1, gr: 3, schwer: 0, zug: 0, art: 'feuer', ...o }); }
   /** Höhe des Schildbogens an der Stelle x (gewölbt wie auf der Karte). */
   bogen(x) { const q = this.schild; return q ? q.y + 40 * ((x - q.x) / q.halb) ** 2 : H; }
@@ -52,7 +53,7 @@ export class Finale {
       for (let i = 0; i < 5 * k; i++) this.neu({ x: q.x + zw(-70, 70), y: q.y - zw(4, 30), vx: zw(-60, 60), vy: zw(-260, -90), leben: zw(.4, 1), gr: zw(2, 6) });
       this.beben = Math.max(this.beben, 4.5 * k); if (Math.random() < DT * 5) q.wellen.push({ x: q.x + zw(-60, 60), t: 0 });
     }
-    if (this.schaedel) this.schaedel.t += DT; if (this.ende) this.ende.t += DT; if (this.ort) this.ort.t += DT;
+    if (this.schaedel) this.schaedel.t += DT; if (this.ende) this.ende.t += DT; if (this.ort) this.ort.t += DT; if (this.blase) this.blase.t += DT;
     const h = this.herz;
     if (h) {
       const vor = h.t; h.t += DT; if (vor < .42 && h.t >= .42 && h.dann) h.dann();

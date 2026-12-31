@@ -3,7 +3,7 @@
 import { leinwand } from '../../shared/sprites.js';
 import { raster, bayer } from '../../shared/kasten.js';
 import { B, H } from './spiel.js';
-import { text, breite } from '../../shared/schrift.js';
+import { text, breite, umbruch } from '../../shared/schrift.js';
 import { PHOENIX_BILDER, PHOENIX_REIHE, SCHNABEL, klemm01 } from './finale.js';
 
 const FEUER = ['#ffffff', '#f7f5b8', '#f6e70e', '#f47b22', '#ca2c29', '#6f1a13'], SOG = ['#6f1a13', '#ca2c29', '#f47b22', '#f6e70e', '#f7f5b8'], ASCHE = ['#d0d0d0', '#aaaaaa', '#8c8c8c', '#6f6f6f', '#404040'], ROSA = ['#ffffff', '#f9a4b5', '#f75981', '#dd4b76'], GOLD = ['#fff196', '#ffdd00', '#fff196', '#c68206'];
@@ -82,10 +82,23 @@ function schild(g, q) {
     for (let j = 0; j < 40 * (1 - u * u); j++) if (bayer(x, y + d + j) < (hell > .3 ? 6 : 4) * (1 - j / 40)) { g.fillStyle = j < 12 ? '#fae5eb' : '#f9a4b5'; g.fillRect(x, y + d + j, 1, 1); }
   }
 }
+/** Große Sprechblase in Pixelart: Papier mit Schatten unten rechts, fester Umriss, Zipfel bis zur (fernen) Sprecherin. */
+function blase(g, q) {
+  const auf = klemm01(q.t / (q.steigt ? .7 : .18)), zu = klemm01((q.dauer - q.t) / .2); if (zu <= 0) return;
+  const zeilen = umbruch(q.text, 134), w = Math.max(...zeilen.map(z => breite(z, 2))) + 26, h = zeilen.length * 21 + 17, x = R(Math.max(12, Math.min(B - w - 12, q.x - w * .42))), wackel = q.steigt ? R(Math.sin(q.t * 46) * Math.max(0, 2.4 - q.t)) : 0;
+  const oben = q.steigt ? R(H - (H - 92) * (1 - (1 - auf) ** 3)) : R(Math.max(32, q.y - 30 - h)), y = oben + wackel, sx = R(Math.max(x + 16, Math.min(x + w - 40, q.x - 10))), unten = y + h, tx = R(q.x), ty = R(q.y);
+  if (!q.steigt && auf < 1) { g.fillStyle = '#ffffff'; g.fillRect(tx - 6, ty - 26, 12, 8); return; }
+  const kasten = (r, farbe) => { g.fillStyle = farbe; g.fillRect(x + 4 - r, y - r, w - 8 + 2 * r, h + 2 * r); g.fillRect(x + 2 - r, y + 2 - r, w - 4 + 2 * r, h - 4 + 2 * r); g.fillRect(x - r, y + 4 - r, w + 2 * r, h - 8 + 2 * r); };
+  const zipfel = (r, farbe) => { g.fillStyle = farbe; for (let j = unten - 3; j <= ty + (r ? 1 : -2); j++) { const k = (j - unten + 3) / Math.max(1, ty - unten + 3), m = sx + 11 + (tx - sx - 11) * k, b = Math.max(r ? 1 : 0, 11 * (1 - k) ** 1.15) + r; if (b > 0) g.fillRect(R(m - b), j, Math.max(1, R(b * 2)), 1); } };
+  kasten(2, '#12101f'); zipfel(2, '#12101f'); kasten(0, '#ffffff'); zipfel(0, '#ffffff');
+  g.fillStyle = raster(g, '#b4cff8', 7); g.fillRect(x + 4, y + h - 5, w - 8, 4); g.fillRect(x + w - 5, y + 5, 4, h - 10); g.fillStyle = raster(g, '#b4cff8', 3); g.fillRect(x + 4, y + h - 9, w - 9, 4);
+  let rest = Math.floor(Math.max(0, q.t - (q.steigt ? .35 : .18)) * 34); zeilen.forEach((z, i) => { if (rest > 0) text(g, z.slice(0, rest), x + 13, y + 10 + i * 21, { gross: 2, farbe: q.steigt ? '#a60f39' : '#12101f', kontur: null }); rest -= z.length + 1; });
+}
 export function vorn(g, f, blatt) {
   if (f.schild && f.schild.k > 0) schild(g, f.schild);
   for (const o of f.teile) teil(g, blatt, o);
   const h = f.herz; if (h) { const b = blatt.verwandlung, i = Math.min(4, Math.floor(h.t / .07)); b.zeichne(g, 0, i, h.x + (h.t > .55 ? R(Math.sin(h.t * 90)) : 0), h.y, h.t > .72 && R(h.t * 40) % 2 ? '#ffffff' : null); }
+  if (f.blase) blase(g, f.blase);
   if (f.blitz > 0) { g.fillStyle = raster(g, '#ffffff', 16 * Math.min(1, f.blitz * 1.3)); g.fillRect(0, 0, B, H); }
 }
 /** Schlussbild, vorn: goldene Leisten mit Herzen, fallende Lettern, Schriftband. */

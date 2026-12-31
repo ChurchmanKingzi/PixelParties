@@ -4,6 +4,7 @@ import { B, H, DT, richtung } from './spiel.js';
 import { Finale, sanft, klemm01, SCHNABEL } from './finale.js';
 import { musik, wendet, abgang, freieStelle } from './ablauf.js';
 import { STUFEN } from './level.js';
+import { SPRUECHE } from './story.js';
 
 /** Mehrere Figuren gleichzeitig weich an ihre Plätze: wege = [[figur, x, y], …]. */
 function* reise(dauer, wege, je) {
@@ -36,26 +37,33 @@ export function* hofstaat(s, y) {
 
 /** Heimflug: noch einmal durch alle Gebiete, von hinten nach vorn (Spielgestalter 31.12.2026: „das Spiel Revue passieren lassen“). In jedem kommt vorbei, wer dort
     das Sagen hatte. Molinda und Monami schauen die ganze Zeit in Flugrichtung. */
-const REVUE = [['gruen', 'megu', 150], ['lila', 'magenta', 480], ['blau', 'monia', 170], ['weiss', 'mini', 470], ['gelb', null, 0], ['rot', 'melissa', 160]], REVUE_ZEIT = 4.8;
+const REVUE = [['gruen', 'megu', 150], ['lila', 'magenta', 480], ['blau', 'monia', 170], ['weiss', 'mini', 470], ['gelb', null, 0], ['rot', 'melissa', 165]], REVUE_ZEIT = 4.8;
+/** Monia ist längst tief gefallen: winzig und halb durchsichtig weit unten, wo gerade keine nahe Insel davorliegt. */
+function tiefUnten(s) {
+  let best = [150, 150], weit = -1e9;
+  for (let x = 70; x <= 230; x += 20) for (let y = 128; y <= 168; y += 20) { const d = Math.min(150, ...[1, 2, 3, 4].flatMap(t => s.inseln.map(i => Math.hypot(i.x - x, i.y + i.tempo * 3.2 * t - y - t * 16)))); if (d > weit) { weit = d; best = [x, y]; } }
+  return best;
+}
 function* rueckflug(s, f) {
   const p = s.spieler, schar = []; s.mischDauer = 1.3; p.geht = 6;
   for (const [thema, id, x] of REVUE) {
     s.wechsle(thema); f.ort = { text: STUFEN.find(q => q.farbe === thema).name, t: 0 };
-    const o = id && gast(s, id, x, -60), da = []; let sagt = false;
+    const o = id && id !== 'melissa' ? gast(s, id, x, -60) : null, da = [];      // Melissa liegt am Boden: Von ihr steigt nur eine Verwünschung auf
+    let sagt = false;
     if (o) o.ruheblick = 2;
     if (id === 'magenta' || id === 'mini') for (let i = 0; i < 6; i++) { const g = s.spawn(id === 'mini' ? 'katze' : ['hase', 'katze', 'hund'][i % 3], { x: -99, y: -99, dir: 2 }); g.faellt = false; g.harmlos = true; g.kreis = { x, y: -60, rx: 58, ry: 30, a: i / 6 * Math.PI * 2, v: 1.1 }; da.push(g); }
     if (id === 'megu') s.scheinwerfer([{ x, y: -112, r: 46, vy: 104 }], 3.8);      // zieht genau mit ihr mit
-    if (id === 'monia') { o.aus = true; o.geht = 2; }                       // sie fällt immer noch
-    if (id === 'melissa') o.qualmt = { rauch: 0, peng: .3 };
+    if (id === 'monia') { [o.x, o.y] = tiefUnten(s); Object.assign(o, { aus: true, stuerzt: true, tief: true, blick: 2, mal: .64, deckung: .7 }); }
     if (!id) for (let i = 0; i < 7; i++) { const g = s.spawn('vogel', { x: -99, y: H + 40, dir: 6 }); g.harmlos = true; g.faellt = false; g.formation = [(i - 3) * 44, Math.abs(i - 3) * 15]; schar.push(g); }
     if (!id) s.melde('vogel');
     yield { ruhe: REVUE_ZEIT, je: (t) => {
       s.fahrt += (3.2 - s.fahrt) * DT * 2; p.x += (B / 2 - p.x) * DT * 2; p.y += (224 - p.y) * DT * 2;
-      if (!sagt && t > (id ? 1.3 : 1.6)) { sagt = true; s.sprich('revue_' + (id || 'monami')); }
-      if (o) { o.y = -60 + Math.max(0, t - .5) * (id === 'monia' ? 118 : 104); if (id !== 'monia') o.geht = o.y < p.y - 30 ? (o.x < p.x ? 1 : 3) : (o.x < p.x ? 7 : 5); else if (Math.floor(t * 7) !== Math.floor((t - DT) * 7)) s.rauch(o.x, o.y - 22, 0, -30, 1.6, .8); for (const g of da) { g.kreis.x = o.x; g.kreis.y = o.y + 4; } }
+      if (!sagt && t > (id ? 1.3 : 1.6)) { sagt = true; if (id === 'monia' || id === 'melissa') { f.blase = { text: SPRUECHE['revue_' + id].text, x, y: H - 22, t: 0, dauer: 3.3, steigt: id === 'melissa' }; s.melde(id === 'melissa' ? 'fluchtief' : 'bluete'); } else s.sprich('revue_' + (id || 'monami')); }
+      if (id === 'monia') { o.y += 16 * DT; o.x += Math.sin(t * 1.3) * 5 * DT; o.mal = .64 - t * .025; if (f.blase) { f.blase.x = o.x; f.blase.y = o.y - 15; } if (Math.floor(t * 4) !== Math.floor((t - DT) * 4)) s.rauch(o.x + 3, o.y - 9, 5, -14, 1.6, .45, true); }
+      else if (o) { o.y = -60 + Math.max(0, t - .5) * 104; o.geht = o.y < p.y - 30 ? (o.x < p.x ? 1 : 3) : (o.x < p.x ? 7 : 5); for (const g of da) { g.kreis.x = o.x; g.kreis.y = o.y + 4; } }
       for (const g of schar) { const hin = thema === 'gelb' ? 86 + Math.max(0, 1.4 - t) * 170 : 86 - t * 150; g.x = p.x + 20 + g.formation[0]; g.y = p.y - 150 + hin + g.formation[1] + Math.sin(t * 3 + g.formation[0]) * 3; g.dir = 6; }
     } };
-    if (o) s.bosse = s.bosse.filter(q => q !== o); for (const g of da) g.weg = true; if (thema === 'rot') for (const g of schar) g.weg = true;
+    f.blase = null; if (o) s.bosse = s.bosse.filter(q => q !== o); for (const g of da) g.weg = true; if (thema === 'rot') for (const g of schar) g.weg = true;
   }
   s.spruch = null; f.ort = null; p.geht = null;
 }
