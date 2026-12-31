@@ -65,7 +65,8 @@ const SZENEN = {
     const r = [];
     for (const G of ['Garland of Strength', 'Cap of The Fool', 'Scepter of The Empress']) {
       let g = await game({ hand: [G], gold: 60, heroes: [{ sup: [G] }, {}, {}] }, {}, { phase: 2 }); const an = [await g.play(0, G, { hero: 0, slot: 0, heroOwner: 1 })];
-      g = await game({ hand: [G], gold: 60, heroes: [{ sup: [G] }, {}, {}] }, {}, { phase: 2 }); an.push(await g.play(0, G, { hero: 1, slot: 0 })); r.push(an);
+      g = await game({ hand: [G], gold: 60, heroes: [{ sup: [G] }, {}, {}] }, {}, { phase: 2 }); an.push(await g.play(0, G, { hero: 1, slot: 0 }));
+      const wer = { heroes: [{ sup: [G] }, {}, {}] }; g = await game({ hand: [G], gold: 60, ...wer }, wer, { phase: 2 }); an.push(await g.play(0, G, { hero: 1, slot: 0, heroOwner: 1 })); r.push(an);
     }
     return r;
   },

@@ -37,6 +37,6 @@ gleich('The Master’s Orders: die Kontrolle endet mit dem Tod des Wirts', 'orde
 gleich('Ida kann Tier 2 - Flare nicht spielen', 'flare', [false, true]);
 gleich('Supply Chain und Voice in your Head ziehen nie über 7', 'bisSieben', [[7, 0], [7, 0]]);
 gleich('Crown of The Emperor negiert auch White Sacrificial Bull und Divine Gift of Coolness', 'crown', [true, true, true]);
-gleich('Talismane mit „only control 1“: die zweite Kopie darf an einen gegnerischen Hero, nicht an einen eigenen', 'zweiteKopie', [[true, false], [true, false], [true, false]]);
+gleich('Talismane mit „only control 1“: die zweite Kopie darf an einen gegnerischen Hero, nicht an einen eigenen', 'zweiteKopie', [[true, false, false], [true, false, false], [true, false, false]]);
 gleich('Scales of Justice bietet nur an, was danach wirklich geht, und setzt Shield of Wisdom', 'scales', [[false, false, []], [false, false, []], [true, true, []], [true, true, ['Shield of Wisdom']]]);
 gleich('Reins of The Chariot zählt die von Xalibur mitgenommene Ability in jeder Reihenfolge', 'reins', [[2, 0], [2, 0]]);
