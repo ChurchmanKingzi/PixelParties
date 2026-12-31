@@ -22390,13 +22390,7 @@ this._deathWatch = (this._deathWatchStack || []).length
   }
 
   async summonCreatureWithHooks(cardName, playerIdx, heroIdx, zoneSlot = -1, opts = {}) {
-    // Aus der Hand beschworen = „card you play from your hand" (Ancestral), auch negiert; abgebrochen nicht. Gezählt wird hier, nicht im Kartenskript.
-    if (opts && !opts._handGezaehlt && this._beschwoerungAusHand(opts)) {
-      this._negiertWeg = this._negiertWeg?.name === cardName ? null : this._negiertWeg;
-      const r = await this.summonCreatureWithHooks(cardName, playerIdx, heroIdx, zoneSlot, { ...opts, _handGezaehlt: true });
-      if (r || this._negiertWeg?.name === cardName) this.notePlayedFromHand(opts.controller ?? playerIdx);
-      return r;
-    }
+    if (!opts?._handGezaehlt && this._beschwoerungAusHand(opts || {})) return this._ausHandZaehlen(...arguments);
     // Als Zusatzaktion läuft sie immer in einem anderen Effekt: dessen Schutzfenster überdauern sie (`alsTeilaktion`).
     if (opts?.alsZusatzaktion && !opts.platzieren && !opts._teilaktion) {
       const _rahmen = this.aktionBeginnt(opts.controller ?? playerIdx, cardName);
@@ -22404,13 +22398,12 @@ this._deathWatch = (this._deathWatchStack || []).length
       finally { this.aktionEndet(_rahmen); }
     }
     // ★ Spielgestalter 14.12.2026: `platzieren: true` — der Effekt sagt „place": keine Aktion, also auch keine Zusatzaktion (kein Tor, keine Ladung, keine Meldung).
-    const { summonWindow, platzieren, ...rest } = opts || {};
+    const { summonWindow, platzieren, _handGezaehlt, ...rest } = opts || {};
     const alsZusatzaktion = !!opts?.alsZusatzaktion && !platzieren;
     const alsReaction = !!opts?.alsReaction && !alsZusatzaktion && !platzieren;   // Reaction-Creature OHNE „additional Action" (Doomed Town Guard, Batling, Kirin): ihr Hero beschwört sie trotzdem
     delete rest.alsZusatzaktion;
     delete rest.alsReaction;
     delete rest._teilaktion;
-    delete rest._handGezaehlt;
     if (platzieren) rest._ohneHero = true;   // `beschwoererSetzen`: kein Hero beschwört sie
     // „summons a Creature" (Santa Klaus): dieser Hero führt die Beschwörung selbst aus.
     const _heroBeschwoert = !platzieren && (alsZusatzaktion || alsReaction || !!rest._aktionspreis);
@@ -22602,6 +22595,14 @@ this._deathWatch = (this._deathWatchStack || []).length
     if (!heldenpreisBezahlt) await this._aktionspreisNachholen(heroOwner, heroIdx);
     await this.meldeAktionVerhindert({ actionType: 'creature', playerIdx, heroIdx, heroOwner, cardName, isAdditional: true });
     return true;
+  }
+
+  /** Aus der Hand beschworen = „card you play from your hand" (Ancestral), auch negiert; abgebrochen nicht. Gezählt wird hier, nicht im Kartenskript. */
+  async _ausHandZaehlen(cardName, playerIdx, heroIdx, zoneSlot, opts) {
+    if (this._negiertWeg?.name === cardName) this._negiertWeg = null;
+    const r = await this.summonCreatureWithHooks(cardName, playerIdx, heroIdx, zoneSlot, { ...opts, _handGezaehlt: true });
+    if (r || this._negiertWeg?.name === cardName) this.notePlayedFromHand(opts.controller ?? playerIdx);
+    return r;
   }
 
   /**
