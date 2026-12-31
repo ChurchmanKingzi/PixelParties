@@ -1024,7 +1024,7 @@ def boss(name, ziel=None, mit_schmuck=True):
 MONIA_ZOPF = {'s': (35, 1, 27), 'sw': (37, 1, 27), 'w': (37, 1, 27), 'nw': (38, 1, 27), 'n': (28, -1, 25), 'ne': (26, -1, 27), 'e': (26, -1, 27), 'se': (29, -1, 24)}
 # Zwinkern (Bilder 20–24 der Idle, ihr linkes Auge): je Ansicht die zwei Augenspalten und die Zeile des Lids; nach rechts sieht man dieses Auge nicht
 MONIA_ZWINKERT = {'sw': ((31, 32), 28), 'se': ((35, 36), 28), 'w': ((29, 28), 29)}
-MONIA_BEINE = {'sw': (0, False), 'se': (2, False), 'n': (-1, True), 'ne': (-1, True)}
+MONIA_BEINE = {'sw': (0, False), 'se': (2, False), 'nw': (1, False), 'n': (-1, True), 'ne': (-1, True)}
 MONIA_FEUER = ['ca2c29', 'f47b22', 'f6e70e', 'f7f5b8', 'ffa5a5']
 MONIA_RUECKEN = raster('''
 .KKKKKK.
@@ -1038,8 +1038,8 @@ MONIA_PACK = {
     'se': [('r', -4, -1, 0, 0), ('l', 3, 1, 0, 0)],
     'w': [('r', -4, -2, 0, 1), ('P', 36, 32, 0, 0), ('r', -1, 0, 1, 0)],
     'e': [('l', 4, -2, 0, 1), ('P', 18, 32, 0, 0), ('l', 1, 0, 1, 0)],
-    'nw': [('r', -1, -1, 1, 0), ('l', 0, 2, 1, 0), ('P', 29, 35, 1, 0)],
-    'ne': [('l', 1, -1, 1, 0), ('r', 0, 2, 1, 0), ('P', 28, 35, 1, 0)],
+    'nw': [('r', -1, -2, 1, 0), ('l', 0, 0, 1, 0), ('P', 29, 33, 1, 0)],
+    'ne': [('l', 1, -2, 1, 0), ('r', 0, 0, 1, 0), ('P', 28, 33, 1, 0)],
     'n': [('l', 0, 0, 1, 0), ('r', 0, 0, 1, 0), ('P', 28, 33, 1, 0)],
 }
 
