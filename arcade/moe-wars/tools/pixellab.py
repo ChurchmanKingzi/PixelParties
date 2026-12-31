@@ -77,6 +77,20 @@ def aendern(bilder, text, saat=1):
     return auftrag('/edit-images-v2', {'method': 'edit_with_text', 'edit_images': [dict(g, image=b64(i)) for i in bilder], 'image_size': g, 'description': text, 'no_background': True, 'seed': saat})
 
 
+# Übrige Gegner (je mehrere Saaten, die beste Ansicht gewählt):
+#   Katze: Idle ohne Flügel (`aendern`-Vorstufe mit /edit-image-pixen: „Remove both gray wings completely …“), Originalkopf wieder aufgesetzt,
+#          dann `drehen` mit Blick south-east. Hase: Idle ohne Flügel, `drehen` mit Blick south. Beide behalten die Originalflügel (figuren.py).
+#   Vogel: `drehen` mit Idle-Bild 6 (Blick south, view "high top-down", direction_images north = Rückansicht), dann `bewegen` je Ansicht.
+#   Phönix: PixelLab war nicht besser als das gedrehte Original, deshalb unverändert.
+KATZE = ('cute small white kitten, big square head with two pointed ears with pink insides, large green eyes, tiny pink cheeks, white fur with lilac '
+         'shading, dark maroon outline, four short legs, curled tail')
+HASE = ('cute round white bunny with two upright floppy ears with pink insides, happy closed eyes, small black mouth, pink cheeks, tiny feet, '
+        'round fluffy white tail')
+VOGEL = 'tiny pale lavender bird flying with spread wings seen from above, pointed tail feathers, small dark eyes and pink cheeks, little beak'
+VOGEL_SCHLAG = ('bird flying in place seen from above, both wings flap up and down in one smooth full wingbeat, wings fold in and spread wide, '
+                'head and body stay still')
+
+
 def bewegen(im, text, saat=1, bilder=8):
     """Schleife: Anfangsbild = Endbild; das doppelte letzte Bild fällt weg."""
     return auftrag('/animate-with-text-v3', {'first_frame': b64(im), 'last_frame': b64(im), 'action': text, 'frame_count': bilder, 'no_background': True, 'seed': saat})[:bilder]
