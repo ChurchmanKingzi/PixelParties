@@ -7,7 +7,7 @@ import { startwerte } from './upgrades.js';
 
 export const B = 640, H = 360, DT = 1 / 60;
 export const HERZ_R = [2.5, 3, 4, 5, 6.5, 9];            // Trefferradius je Herzgröße (Spalten 0–5 in herzen.json)
-export const MAX_BOMBEN = 9;
+export const MAX_BOMBEN = 9, INSELN = 11;                  // INSELN = Zahl der Varianten in inseln.json
 const BOMBE_FLUG = 1.15, BOMBE_TEMPO = 85, BOMBE_SCHADEN = 8;      // Bosse: rund 1,5 Sekunden Dauerfeuer der Startfrequenz (wie „drei Schüsse“ bei den früheren 2 Hertz)
 export const GLUT_WARNUNG = .55, FLAMME_AUS = .4;
 export const HERZ_CHANCE = .06, HERZ_CHANCE_BOSS = .025;       // Heil-Herz von besiegten Gegnern; im Bosskampf seltener, sonst ließen sich dort endlos Herzen sammeln
@@ -55,7 +55,7 @@ export class Spiel {
   bluehen(x, y, farbe) { this.effekte.push({ art: 'herz', x, y, farbe, alter: 0, dauer: .31 }); }
   holeHelferin() { this.helferin = { x: -50, y: H - 40, pause: 1.5, vogel: 5, seite: 1, blick: 6, ziel: 6, dreh: 0 }; }
   _insel(y) {
-    const v = Math.floor(this.zufall() * 6), links = this.zufall() < .5;
+    const v = this.inselart = ((this.inselart ?? 0) + 1 + Math.floor(this.zufall() * (INSELN - 1))) % INSELN, links = this.inselLinks = this.inselLinks == null ? this.zufall() < .5 : !this.inselLinks;      // Seiten im Wechsel, sonst liegen hohe Inseln übereinander
     this.inseln.push({ v, x: links ? this.zwischen(-10, B * .36) : this.zwischen(B * .64, B + 10), y, tempo: this.zwischen(20, 27) });
   }
 

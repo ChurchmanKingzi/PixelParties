@@ -82,11 +82,11 @@ test('Client: Handler, Build und Animation (app-fx-119) verdrahtet; Zeit gespieg
   for (const s of ['debuff', 'footstep', 'discard', 'status_remove']) assert.ok(fs.existsSync(path.join(__dirname, '..', 'public', 'sounds', s + '.ogg')), s);
 });
 
-test('Area-Hintergrund: Registry-Eintrag, Komponente, alle Pixelart-Dateien da, nur Palettengrautöne', () => {
+test('Area-Hintergrund: Registry-Eintrag, Komponente, alle Pixelart-Dateien da, nur Palettenfarben', () => {
   const areas = lies('public/app-areas.jsx');
   assert.match(areas, /'Gloomy Village':\s+\{ tier: 'opaque',\s+C: \(\) => <GloomyVillageOverlay \/> \}/); assert.match(areas, /const GloomyVillageOverlay = React\.memo/);
   const dir = path.join(__dirname, '..', 'public', 'areas', 'gloomy-village');
-  for (const f of ['boden', 'dorf', 'rauch', 'licht', 'kraehe', 'nebel-a', 'nebel-b']) assert.ok(fs.existsSync(path.join(dir, f + '.png')), f);
+  for (const f of ['szene', 'rand', 'wellen', 'baeume', 'kahn', 'licht', 'rauch', 'ring', 'irrlicht', 'kraehe', 'nebel']) assert.ok(fs.existsSync(path.join(dir, f + '.png')), f);
   const palette = new Set(require('../data/palette.json').farben.map(c => c.hex.toLowerCase()));
   const { execFileSync } = require('child_process');
   const py = `from PIL import Image\nimport sys,glob\nfor f in glob.glob(sys.argv[1]+'/*.png'):\n  im=Image.open(f).convert('RGBA')\n  for p in set(im.getdata()):\n    if p[3]: print('#%02x%02x%02x'%p[:3])\n`;

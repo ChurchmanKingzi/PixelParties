@@ -14,8 +14,8 @@ samt Fehlversuchen; Schnittstelle: arcade/moe-wars/tools/pixellab.py, Schluessel
   4. `bewegen` (/animate-with-text-v3, 8 Bilder, Anfang = Ende) auf kleine Ausschnitte: fahnen.png (80x48 ab [120, 0]), boee-a/b/c.png (64x40, Schneeboeen an drei Gipfeln).
      Hier werden daraus nur die bewegten Pixel genommen, damit Mauern und Berge stillstehen.
 
-Farben: Die Karte ist fliederblau, solche Toene hat data/palette.json nicht. `mische` waehlt darum je Farbe das beste Palettenpaar mit Bayer-Raster (Mischung in
-linearem Licht, Strafe fuer kontrastreiche Paare: ruhiger Schnee, gerasterte Schatten). Alles deckend, jede Farbe aus der Palette (`speichern` prueft).
+Farben: Die Karte ist fliederblau, solche Toene hat data/palette.json nicht. `mische` (area_palette.py) waehlt darum je Farbe das beste
+Palettenpaar mit Bayer-Raster (ruhiger Schnee, gerasterte Schatten). Alles deckend, jede Farbe aus der Palette (`speichern` prueft).
 
 Ebenen (Komponente `SkulltopCastleOverlay` in public/app-areas.jsx):
   szene.png   320x100  Versatzstueck (deckend), Fahnen in Ruhestellung
@@ -28,16 +28,16 @@ Ebenen (Komponente `SkulltopCastleOverlay` in public/app-areas.jsx):
   funkel.png  5x5 x 3 Bilder, nebel.png 128x14 treibender Pulverschnee (wiederholbar)
 Wer Orte aendert, zieht die Konstanten der Komponente nach (das Skript druckt sie aus).
 """
-import json, os, sys
+import os, sys
 import numpy as np
 from PIL import Image
+from area_palette import BAYER, Mischer, leer, rgb, weiter
+import area_palette
 
 HIER = os.path.dirname(os.path.abspath(__file__))
 WURZEL = os.path.join(HIER, '..', '..')
 QUELLE = os.path.join(HIER, 'quellen', 'skulltop-castle')
 ZIEL = os.path.join(WURZEL, 'public', 'areas', 'skulltop-castle')
-PALETTE = {c['hex'].lower() for c in json.load(open(os.path.join(WURZEL, 'data', 'palette.json'), encoding='utf-8'))['farben']}
-BAYER = (np.array([[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]]) + 0.5) / 16
 
 # Palettenfarben, aus denen die Szene gemischt wird: Schnee/Flieder/Blau, Mauergrau, Gold, Fahnenblau
 SCHNEE = ['#ffffff', '#f1e5fa', '#e5edfa', '#d2d2db', '#d6bbf1', '#d6b3f9', '#b4cff8', '#b3d8f9', '#9ba3ca', '#a5b0c0', '#89abdc', '#b38ed7', '#8066b2', '#7e7d9b',
@@ -45,70 +45,20 @@ SCHNEE = ['#ffffff', '#f1e5fa', '#e5edfa', '#d2d2db', '#d6bbf1', '#d6b3f9', '#b4
 STEIN = ['#e6e6e6', '#b9b9b9', '#a8a8a8', '#929292', '#7f7f7f', '#686868', '#535353', '#3e3e51', '#282834', '#141414', '#808898', '#59606e']
 GOLD = ['#f8ca21', '#ffe469', '#fbe181', '#c79e05', '#a87c00', '#8b5b04', '#5a3c14']
 FAHNE = ['#0351c9', '#02398c', '#3866f0']
-FARBEN = [h for h in SCHNEE + STEIN + GOLD + FAHNE if h in PALETTE]
+# Schnee einen Hauch heller: ruhige Flaechen
+mische = Mischer(SCHNEE + STEIN + GOLD + FAHNE, 0.22, lambda a: a + np.array([13, 13, 0]) * np.minimum(1.15, a.mean(-1, keepdims=True) / 229) ** 5)
 
 FAHNEN_AB = (120, 0)                                   # Ort des Ausschnitts fahnen.png in der Szene
 BOEEN = {'boee-a': (4, 0), 'boee-b': (56, 0), 'boee-c': (184, 2)}
 MULDEN = (114, 68, 76, 24)                             # x, y, Breite, Hoehe des Kastens um beide Mulden
 
 
-def rgb(h): return [int(h[i:i + 2], 16) for i in (1, 3, 5)]
-def lin(c):
-    c = np.asarray(c, float) / 255
-    return np.where(c > .04045, ((c + .055) / 1.055) ** 2.4, c / 12.92)
-def srgb(l): return 255 * np.where(l > .0031308, 1.055 * np.power(np.maximum(l, 0), 1 / 2.4) - .055, l * 12.92)
-def lab(c):
-    x = lin(c) @ np.array([[.4124, .3576, .1805], [.2126, .7152, .0722], [.0193, .1192, .9505]]).T / np.array([.95047, 1, 1.08883])
-    f = np.where(x > .008856, np.cbrt(x), 7.787 * x + 16 / 116)
-    return np.stack([116 * f[..., 1] - 16, 500 * (f[..., 0] - f[..., 1]), 200 * (f[..., 1] - f[..., 2])], -1)
-
-
-def mischungen(w=0.22):
-    """Alle Mischungen zweier Farben (0, 25, 50 %) mit Lab-Wert und Strafe fuer Kontrast."""
-    K = np.array([rgb(h) for h in FARBEN], float); L = lab(K); M, I, S = [], [], []
-    for i in range(len(K)):
-        for j in range(len(K)):
-            for r in (0, .25, .5):
-                if (r == 0) != (i == j) or (r == .5 and i > j): continue
-                d = L[i] - L[j]
-                M.append(lab(srgb(lin(K[i]) * (1 - r) + lin(K[j]) * r))); I.append((i, j, r))
-                S.append(w * (2 * d[0] ** 2 + .35 * (d[1] ** 2 + d[2] ** 2)) * 4 * r * (1 - r))
-    return K, np.array(M), I, np.array(S)
-MISCH = mischungen()
-
-
-def mische(bild, x0=0, y0=0):
-    """Bild -> Palettenfarben. x0/y0: Lage in der Szene, damit das Raster ueberall gleich liegt (stehende Pixel bleiben in Animationen stehen)."""
-    a = np.asarray(bild.convert('RGB'), float)
-    a = np.clip(a + np.array([13, 13, 0]) * np.minimum(1.15, a.mean(-1, keepdims=True) / 229) ** 5, 0, 255)      # Schnee einen Hauch heller: ruhige Flaechen
-    K, M, I, S = MISCH; h, w = a.shape[:2]
-    u, inv = np.unique(a.reshape(-1, 3).round(), axis=0, return_inverse=True); L = lab(u); b = np.empty(len(u), int)
-    for s in range(0, len(u), 400): b[s:s + 400] = (((L[s:s + 400, None] - M) ** 2).sum(-1) + S).argmin(1)
-    b = b[inv.reshape(-1)].reshape(h, w); ij = np.array([x[:2] for x in I]); r = np.array([x[2] for x in I])
-    yy, xx = np.mgrid[:h, :w]
-    return K[np.where(r[b] > BAYER[(yy + y0) % 4, (xx + x0) % 4], ij[b, 1], ij[b, 0])].astype('uint8')
-
-
-def speichern(name, a):
-    """RGBA-Feld speichern; Alpha nur 0/255, jede Farbe aus der Palette."""
-    a = np.asarray(a, 'uint8')
-    if a.shape[2] == 3: a = np.dstack([a, np.full(a.shape[:2], 255, 'uint8')])
-    assert set(np.unique(a[..., 3])) <= {0, 255}, name
-    fremd = {'#%02x%02x%02x' % tuple(c) for c in np.unique(a[a[..., 3] > 0][:, :3], axis=0)} - PALETTE
-    assert not fremd, (name, fremd)
-    a = a.copy(); a[a[..., 3] == 0] = 0
-    Image.fromarray(a, 'RGBA').save(os.path.join(ZIEL, name), optimize=True)
-    return a
+def speichern(name, a): return area_palette.speichern(ZIEL, name, a)
 
 
 def bilder(name, n=8):
     b = Image.open(os.path.join(QUELLE, name + '.png')).convert('RGB'); w = b.width // n
     return [b.crop((i * w, 0, (i + 1) * w, b.height)) for i in range(n)]
-def leer(w, h): return np.zeros((h, w, 4), 'uint8')
-def weiter(m):
-    """Maske um einen Pixel ausdehnen."""
-    r = m.copy(); r[1:] |= m[:-1]; r[:-1] |= m[1:]; r[:, 1:] |= m[:, :-1]; r[:, :-1] |= m[:, 1:]
-    return r
 
 
 def fahnen(szene_roh):
