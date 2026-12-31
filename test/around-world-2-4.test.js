@@ -32,7 +32,7 @@ gleich('Prophecy of Tempeste — kein Angebot bei 0 Schaden; Zielzonen und Spiel
 gleich('Dance of the Flame Pillars in Runde 1 — nur das geschützte Ziel fällt weg', 'ersteRunde', [300, 400]);
 gleich('Looming Threat ist gesperrt, solange eine diesen Zug aufgedeckte Karte (Luna Kiai) in der Hand liegt', 'looming', [false, true]);
 gleich('Idej Sword - Muras — nach einer Attack auf anderem Weg steht keine Zusatzaktion mehr da', 'muras', [true, true, 0]);
-gleich('Idej Sword - Onima — nach Kontrolle: mein Hero beim Gegner löst aus, sein Hero bei mir nicht', 'onima', [[1], [], 0]);
+gleich('Idej Sword - Onima — nach Kontrolle: mein Hero beim Gegner löst aus, sein Hero bei mir nicht', 'onima', [[1, 1], ['Training'], 0]);
 gleich('Off Duty mischt auch eine als Reaktion beschworene Creature (Courtly Kirin) ins Deck', 'offduty', [true, false, false]);
 gleich('Reunion ist gesperrt ohne Creature im Stapel, ohne freie Zone oder unter einer Beschwörungssperre', 'reunion', [false, true, true, true]);
 gleich('Backup Bakus fragt unter Siege nicht (die Karte käme nicht aus der Ablage)', 'bakus', [1, 0]);

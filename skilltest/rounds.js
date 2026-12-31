@@ -486,7 +486,17 @@ async function act(room, pi, kind, params, fn, host) {
   } else if (kind === 'activate_creature_effect') {
     consumed = ev('afterCreatureEffect') || acted.length > 0 || hopt.some(k => k.startsWith('creature-effect:'));
   }
-  if (!consumed) { ecoLeave(st, ps, pi, eco); return ok; }
+  // Der Spieler ist mitten in dieser Aktion gegangen oder hat aufgegeben: hat sie den Zug nicht verbraucht (abgebrochene Zielwahl), geht es hier weiter.
+  const uebernommen = st._uebernahme === pi;
+  delete st._uebernahme;
+  if (!consumed) {
+    ecoLeave(st, ps, pi, eco);
+    if (uebernommen && gs.activePlayer === pi) {
+      if ((st.surrendered || []).includes(pi)) await passRound(room, pi, host);
+      else host.scheduleBotTurn(room, pi, { forced: true });
+    }
+    return ok;
+  }
 
   for (const hi of acted) st.exhaustedHeroes[heroKey(pi, hi)] = true;
   ecoLeave(st, ps, pi, eco);

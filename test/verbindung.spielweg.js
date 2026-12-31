@@ -1,0 +1,142 @@
+'use strict';
+// Verbindung und Sätze am echten Server (Wegwerf-Datenbank, eigener Port, echte Sockets, Wartezeiten × 0,02): schwere Funde der dritten Fehlersuche (31.12.2026).
+// Aufgerufen von verbindung.test.js; NUR=<regex> spielt einzelne Szenen.
+const path = require('path'), fs = require('fs'), os = require('os'), Module = require('module');
+const R = path.join(__dirname, '..') + path.sep;
+const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'pp-verb-'));
+const PORT = 21000 + process.pid % 20000;
+Object.assign(process.env, { PP_DB_PATH: path.join(dir, 'x.db'), PORT: String(PORT), HOST: '127.0.0.1', NODE_ENV: 'production', PP_DEMO_RECORD: '0', PP_NO_PRELOAD: '1', PP_NO_WATCH: '1', PP_ST_BOT_DELAY_MS: '40', PP_ST_WATCH_MS: '30' });
+process.on('exit', () => { try { fs.rmSync(dir, { recursive: true, force: true }); } catch { /* egal */ } });
+const F = 0.02, RT = global.setTimeout, sleep = ms => new Promise(r => RT(r, ms));
+global.setTimeout = (f, ms, ...a) => RT(f, (ms || 0) * F, ...a);
+const out = console.log.bind(console), errs = [];
+console.log = console.warn = () => {}; console.error = (...a) => errs.push(a.map(x => (x && x.stack) || String(x)).join(' '));
+process.on('unhandledRejection', e => errs.push('UNHANDLED ' + (e && e.stack)));
+const org = Module._extensions['.js'];
+Module._extensions['.js'] = (m, f) => (f === R + 'server.js'
+  ? m._compile(fs.readFileSync(f, 'utf8') + '\n;global.__PP={rooms,activeGames,sessions,db,io,skillTestHost,loadSampleDecks};', f) : org(m, f));
+const until = async (f, ms = 8000) => { const t = Date.now(); while (Date.now() - t < ms) { let v; try { v = f(); } catch { v = null; } if (v) return v; await sleep(10); } return null; };
+
+let P, n = 0;
+async function user() {
+  const id = 'u-' + (++n), name = 'Spieler' + n, token = 'tok-' + n;
+  await P.db.run('INSERT INTO users (id, username, password_hash, color, email, email_verified) VALUES (?,?,?,?,?,1)', [id, name, 'x', '#00f0ff', name + '@t.x']);
+  P.sessions.set(token, { userId: id, username: name });
+  const u = { id, name, ev: [], st: null };
+  // schmaler Socket.IO-Client (Engine.IO 4 über WebSocket)
+  u.connect = async () => {
+    const ws = new WebSocket(`ws://127.0.0.1:${PORT}/socket.io/?EIO=4&transport=websocket`); u.ws = ws; u.st = null;
+    ws.onmessage = ({ data }) => {
+      const s = String(data);
+      if (s[0] === '0') ws.send('40'); else if (s === '2') ws.send('3'); else if (s.startsWith('40')) u.emit('auth', token);
+      else if (s.startsWith('42')) { const [ev, d] = JSON.parse(s.slice(2)); u.ev.push([ev, d]); if (ev === 'game_state' || ev === 'spectator_game_state') u.st = d; if (ev === 'room_joined') u.rj = d; }
+    };
+    const von = u.ev.length; await until(() => u.ev.slice(von).some(e => e[0] === 'auth_ok')); return u;
+  };
+  u.off = async () => { u.ws.close(); await sleep(80); };
+  u.emit = (ev, d) => u.ws.send('42' + JSON.stringify(d === undefined ? [ev] : [ev, d]));
+  u.has = (ev, von = 0) => u.ev.slice(von).some(e => e[0] === ev);
+  return u.connect();
+}
+const deck = () => { const d = P.loadSampleDecks().find(s => !s.isStructure); return JSON.parse(JSON.stringify({ mainDeck: d.mainDeck, heroes: d.heroes, potionDeck: d.potionDeck || [], sideDeck: ['Fireball', 'Heal'], skins: {} })); };
+/** Partie zweier Menschen bis in die erste Main Phase. */
+async function partie(format, sideDecks) {
+  const a = await user(), b = await user();
+  a.emit('create_room', { type: 'unranked', format }); await until(() => a.rj); const id = a.rj.id, room = P.rooms.get(id);
+  b.emit('join_room', { roomId: id }); await until(() => room.players.length === 2);
+  if (sideDecks) { room._currentDecks = [deck(), deck()]; room._originalDecks = [deck(), deck()]; }
+  const g = { a, b, id, room, gs: () => room.gameState };
+  a.emit('start_game', { roomId: id }); await los(g); return g;
+}
+async function los(g) { await until(() => g.gs()?.mulliganPending); for (const u of [g.a, g.b]) u.emit('mulligan_decision', { roomId: g.id, accept: false }); return until(() => !g.gs().mulliganPending && g.gs().currentPhase >= 2); }
+/** Der Verlierer (b) gibt das Spiel auf und wählt, dass er im nächsten beginnt. */
+async function naechstes(g, von) { await until(() => g.b.has('rematch_choose_first', von)); g.b.emit('rematch_first_choice', { roomId: g.id, goFirst: true }); await los(g); }
+
+const sz = {
+  // Revanche nach 2:0: der Satz beginnt bei 0:0, der Verlierer des ersten Satzes gewinnt Spiel 1 → 0:1, es geht weiter
+  revanche: async () => {
+    const g = await partie(3); let v = g.b.ev.length;
+    g.b.emit('surrender_game', { roomId: g.id }); await naechstes(g, v); g.b.emit('surrender_match', { roomId: g.id }); await until(() => g.gs().result?.setOver);
+    const ende = [...g.room.setScore]; v = g.b.ev.length; for (const u of [g.a, g.b]) u.emit('request_rematch', { roomId: g.id }); await naechstes(g, v);
+    g.a.emit('surrender_game', { roomId: g.id }); await until(() => g.gs().result); const nach = [[...g.room.setScore], g.gs().result.setOver];
+    return [ende, nach, !!(await until(() => !g.gs().result, 3000))];
+  },
+  // Neuladen im Ergebnis bzw. in der Side-Deck-Phase: beide Sitze bleiben, die Phase und die Startspieler-Wahl stehen im Zustand, Spiel 2 beginnt
+  neuladen: async () => {
+    const r = [];
+    for (const wer of ['a', 'b']) {
+      const g = await partie(3, true); g.b.emit('surrender_game', { roomId: g.id }); await until(() => g.b.has('side_deck_phase'));
+      await g[wer].off(); const da = P.rooms.has(g.id) && g.room.players.length; await g[wer].connect(); await until(() => g[wer].st);
+      const phase = g[wer].st.sideDeck?.currentDeck?.sideDeck?.length; for (const u of [g.a, g.b]) u.emit('side_deck_done', { roomId: g.id });
+      await until(() => g.gs() && !g.gs().result && g.b.has('rematch_choose_first')); await g.b.off(); await g.b.connect(); await until(() => g.b.st);
+      const wahl = g.b.st.firstChoicePending; g.b.emit('rematch_first_choice', { roomId: g.id, goFirst: true }); r.push([da, phase, wahl, !!(await los(g))]);
+    }
+    return r;
+  },
+  // Wer zwischen zwei Spielen oder mitten im Spiel nicht zurückkommt, verliert nach der Frist den Satz; der andere behält sein Ergebnis
+  weg: async () => {
+    const r = [];
+    for (const wann of ['side', 'spiel']) {
+      const g = await partie(3, true); if (wann === 'side') { g.b.emit('surrender_game', { roomId: g.id }); await until(() => g.b.has('side_deck_phase')); }
+      await g.a.off(); await until(() => g.gs().result?.setOver); await until(() => g.gs().players[0].left);
+      r.push([g.gs().result.winnerIdx, g.gs().result.reason, g.room.status, P.activeGames.has(g.a.id), g.b.has('room_closed')]);
+      g.b.emit('leave_game', { roomId: g.id }); r.push(!!(await until(() => !P.rooms.has(g.id), 2000)));
+    }
+    return r;
+  },
+  // Der Gastgeber schaut nur zu und geht: die Partie der beiden anderen läuft weiter
+  zuschauer: async () => {
+    const h = await user(), a = await user(), b = await user();
+    h.emit('create_room', { type: 'unranked', format: 1 }); await until(() => h.rj); const id = h.rj.id, room = P.rooms.get(id);
+    h.emit('swap_to_spectator', { roomId: id }); await until(() => !room.players.length); a.emit('join_room', { roomId: id }); await until(() => room.players.length === 1); b.emit('join_room', { roomId: id }); await until(() => room.players.length === 2);
+    h.emit('start_game', { roomId: id }); const g = { a, b, id, room, gs: () => room.gameState }; await los(g); await h.off();
+    return [P.rooms.has(id), a.has('room_closed'), room.spectators.length, room.hostId === a.id, !!room.gameState.result];
+  },
+  // Tab auf dem Ergebnis eines CPU-Duells zu: der Raum verschwindet nach der Frist; wer zurückkommt, sieht das Ergebnis noch
+  solo: async () => {
+    const s = P.loadSampleDecks().filter(x => !x.isStructure), r = [];
+    for (const zurueck of [false, true]) {
+      const a = await user(); a.emit('start_cpu_battle', { playerDeckId: s[0].id, cpuDeckId: s[1].id }); await until(() => a.st); const id = a.st.roomId;
+      a.emit('leave_game', { roomId: id }); await until(() => P.rooms.get(id).gameState.result); await a.off(); r.push(P.rooms.has(id));
+      if (zurueck) { await a.connect(); await until(() => a.st); await sleep(4200); r.push(!!a.st.result, P.rooms.has(id)); } else r.push(!!(await until(() => !P.rooms.has(id), 6000)), P.activeGames.has(a.id));
+    }
+    return r;
+  },
+  // Skill Test: der Spieler am Zug geht mit offener Zielwahl (Aufgabe, LEAVE, Verbindung weg) → niemand hängt, der Nächste greift an
+  skilltest: async () => {
+    const r = {}, x3 = s => [s, s, s], Rules = require(R + 'public/skilltest-rules.js'), battle = require(R + 'skilltest/battle.js'), { CardPool } = require(R + 'skilltest/pool.js'), { getCardDB } = require(R + 'cards/effects/_card-db');
+    const HD = ['Gon, the Frostbringer', 'Zamorin, the Spice Rajah', 'Lord Mithuru, the Rotten Mastermind'];
+    const kampf = async (sup) => {
+      const us = [await user(), await user(), await user()]; us[0].emit('create_room', { type: 'unranked', skillTest: { prepTimerDisabled: true, turnTimerDisabled: true } }); await until(() => us[0].rj);
+      const id = us[0].rj.id, room = P.rooms.get(id); for (let i = 1; i < 3; i++) { us[i].emit('join_room', { roomId: id }); await until(() => room.players.length === i + 1); }
+      const players = us.map((_, i) => { const p = Rules.emptyPlayer(); HD.forEach((h, k) => { p.heroes[k] = h; p.supportZones[k] = [i === 1 && !k && sup ? [sup] : [], [], []]; }); Object.assign(p, { hand: i ? ['Bird'] : ['Fireball', 'Heal'], areaZone: [], recycled: i ? 0 : 5, recycledCards: [], ready: true }); return p; });
+      const prep = { pool: new CardPool(getCardDB()), done: true, autoTimers: {}, players }; Object.assign(room.skillTest, { phase: 'prep', prep }); room.status = 'playing'; us.forEach(u => P.activeGames.set(u.id, id));
+      const ab = Rules.abilityStacks; Rules.abilityStacks = () => [0, 1, 2].map(() => ['Destruction Magic', 'Magic Arts', 'Support Magic'].map(x3));
+      try { await battle.start(room, P.skillTestHost, prep); } finally { Rules.abilityStacks = ab; }
+      const e = room.engine, d = e._delay; e._delay = () => d.call(e, 0); return { us, id, gs: room.gameState, st: room.gameState.skillTest, e };
+    };
+    for (const art of ['surrender_game', 'leave_game', 'weg']) {
+      const g = await kampf(); g.us[0].emit('play_spell', { roomId: g.id, cardName: 'Fireball', handIndex: 0, heroIdx: 0 }); const offen = !!(await until(() => g.gs.potionTargeting));
+      if (art === 'weg') await g.us[0].off(); else g.us[0].emit(art, { roomId: g.id });
+      const weiter = !!(await until(() => g.gs.activePlayer === 1 && !g.st.busy && !g.gs.potionTargeting, 4000)); g.us[1].emit('st_attack', { roomId: g.id, heroIdx: 0 });
+      r[art] = [offen, weiter, !!(await until(() => g.gs.potionTargeting?.ownerIdx === 1, 2000)), g.st.eliminated.length]; g.us.forEach(u => u.ws.close());
+    }
+    // LEAVE nach dem Ausscheiden: die CPU führt die Creature (Haressassin) weiter
+    const g = await kampf('Haressassin'); for (const h of g.gs.players[1].heroes) h.hp = 0; await g.e.checkAllHeroesDead(); g.us[1].emit('leave_game', { roomId: g.id });
+    await until(() => g.gs.players[1].left); g.us[0].emit('st_pass_round', { roomId: g.id });
+    r.ausgeschieden = [g.st.eliminated, g.st.botSeats, !!(await until(() => g.gs.activePlayer === 2, 6000))]; g.us.forEach(u => u.ws.close());
+    return r;
+  },
+};
+
+(async () => {
+  require(R + 'server.js'); P = global.__PP; const erg = {};
+  await until(() => P.io.engine, 30000); P.io.engine.opts.pingTimeout = 1e8;
+  for (let i = 0; i < 300; i++) { try { if (await fetch(`http://127.0.0.1:${PORT}/api/version`)) break; } catch { await sleep(100); } }
+  const nur = process.env.NUR && new RegExp(process.env.NUR);
+  for (const k of Object.keys(sz)) {
+    if (nur && !nur.test(k)) continue; errs.length = 0;
+    try { erg[k] = await sz[k](); if (errs.length) erg[k] = { fehler: errs.slice(0, 3).join(' | ').slice(0, 900), erg: erg[k] }; } catch (e) { erg[k] = { fehler: String(e && e.stack).slice(0, 900) }; }
+  }
+  out('ERGEBNIS ' + JSON.stringify(erg)); process.exit(0);
+})();
