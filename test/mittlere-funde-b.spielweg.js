@@ -41,6 +41,15 @@ const SZENEN = {
     }
     return r;
   },
+  // Point-Blank Annihilation: die Creatures fallen, der Nutzer danach trotzdem — auch durch die besiegte Angreiferin (Spielgestalter 31.12.2026)
+  pointBlank: async () => {
+    const r = [];
+    for (const [c, karte] of [['Elven Archer', true], ['Elven Archer', false], ['Dragolfin', true]]) {
+      const g = await game({ hand: karte ? ['Point-Blank Annihilation'] : [], heroes: [{ abil: [DM], hp: 40 }, {}, {}] }, { heroes: [{ sup: [c] }, { sup: ['Burning Skeleton'] }, {}] }, { phase: 2, active: 1 });
+      g.on(/./, 'hero-0-0', { kind: 'target', p: 1, always: true }); await g.creature(1, 0, 0); r.push([c, karte, g.hp(0, 0), g.sup(1).flat().filter(Boolean).length]);
+    }
+    return r;
+  },
   // Medusa's Curse schützt nur, solange der Stun da ist
   medusa: async () => {
     const r = [];

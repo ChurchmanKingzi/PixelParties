@@ -37,6 +37,7 @@ gleich('Exorcism mit geliehenem Hero: seine Support Magic zählt', 'exorcism', t
 gleich('Detection: eine offene Surprise-Creature geht den normalen Weg vom Brett', 'detection', [[true, false, 3], [false, true, 3]]);
 gleich('Acid Rain straft nicht den Spell, der sie gelegt hat, den nächsten schon', 'acidRain', [['Acid Rain', 0, true], ['Acid Rain', 0, true]]);
 gleich('Guardian und Barrier of Undying werden auch angeboten, wenn der einzige Wirker im selben Schlag fällt', 'sterbenderWirker', [true, true]);
+gleich('Point-Blank Annihilation besiegt die Creatures des Gegners, der Nutzer fällt danach trotzdem', 'pointBlank', [['Elven Archer', true, 0, 0], ['Elven Archer', false, 0, 2], ['Dragolfin', true, 0, 0]]);
 gleich("Medusa's Curse schützt nur, solange das Ziel Stunned ist", 'medusa', [0, 100]);
 gleich('Missing People und Goldify sind ohne wählbares Ziel gesperrt und kosten nichts', 'ohneZiel', [['Missing People', true, false, 0], ['Missing People', false, true, 0], ['Goldify', true, false, 0], ['Goldify', false, true, 1]]);
 gleich('Tiered Spells werden nie als geschenkte Zusatzaktion gewirkt', 'tierZusatz', [false, false, false, [true, true, true]]);
