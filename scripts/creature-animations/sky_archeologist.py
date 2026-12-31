@@ -20,8 +20,9 @@ Mantel braun wie im Original, Stiel und Eisen in den Tönen des Originals; verwi
 Leinwand 64×64 (Originalfigur bei (16,18), Sohle immer Zeile 45), am Ende auf den Bewegungsraum zugeschnitten. `kern` = Ruhefigur: Größe und Platz auf dem
 Brett bleiben wie beim alten Sheet, obwohl die Hacke über den Kopf und unter die Sohle schwingt.
 
-Ablauf (40 Frames à 80 ms = 3,2 s, nahtlos): Atmen in der Ruhepose → Ausholen bis hinter den Kopf, kurz halten → Schlag in zwei Bildern → Einschlag mit
-Steinsplittern → verschnaufen (1 px Atmen) → Hacke in fünf Bildern wieder hochheben.
+Ablauf (36 Frames à 60 ms = 2,16 s, nahtlos; Spielgestalter 31.12.2026: „verharrt zu lange bei den beiden vorgegebenen Frames, wirkt stiff“ → kein Bild steht
+länger als zwei Frames, in beiden Originalposen sackt der Oberkörper 1 px ein und federt 1 px hoch): Hacke oben setzen → Ausholen über 67°, 90°, 112° bis hinter
+den Kopf, strecken → Schlag in zwei Bildern → Einschlag mit Steinsplittern, nachfedern, Luft holen → Hacke in sechs Bildern wieder hochheben.
 """
 import os
 import sys
@@ -31,7 +32,7 @@ import numpy as np
 import anim_lib as L
 import anim_textur as TX
 
-MS, G, OX, OY = 80, 64, 16, 18
+MS, G, OX, OY = 60, 64, 16, 18
 RUHE, TIEF, PL = L.lade('sky-archeologist'), L.lade('sky-archeologist-schlag'), L.lade('sky-archeologist-pixellab')
 W67, W90, W90B, W135, S30, S_20, S_45, H_45, H0, H40 = range(10)     # Bilder des PixelLab-Streifens (Winkel der Hacke; W = Ausholen, S = Schlag, H = Heben)
 
@@ -155,6 +156,7 @@ def baue():
 
     a = weg(bild(W90), (0, 0, 63, 23), (27, 0, 63, 29), (28, 0, 63, 63), (25, 24, 26, 29))
     a = kopf(mantel(a), ruhe, 0, 0, (24, 30), 24)
+    k['aus112'] = ueber(a, abbilden(H67, lambda x, y: (52 - x, y)))
     k['aus90'] = ueber(a, abbilden(H90, lambda x, y: (x + 2, y)))
 
     a = weg(bild(W135), (0, 0, 63, 23), (0, 24, 16, 63))
@@ -186,6 +188,7 @@ def baue():
 
     a = weg(bild(H0), (28, 0, 63, 63))
     a = kopf(mantel(a), tief, 0, 1, (23, 32))
+    k['heb20'] = ueber(abbilden(H67, lambda x, y: (28 - (y - 30), 34 + (x - 26))), a)
     k['heb0'] = ueber(abbilden(H90, lambda x, y: (28 - (y - 29), 34 + (x - 23))), a)
 
     a = eisen(weg(bild(H40), (42, 0, 63, 24), (43, 25, 63, 63)), 28)
@@ -194,19 +197,30 @@ def baue():
 
 
 K = baue()
-RUHE_A = TX.streck_zeile(ruhe, OY + 21, 1)                       # eingeatmet: alles über der Gürteltasche 1 px höher (Arm und Hacke starr)
-TIEF_A = TX.streck_zeile(tief, 35, 1)                            # verschnaufen: Kopf und Schultern 1 px höher, Hacke bleibt im Boden
 
-ABLAUF = [K['ruhe']] * 3 + [RUHE_A] * 5 + [K['ruhe']] * 5 \
-    + [K['aus67'], K['aus90'], K['aus90']] + [K['aus135']] * 4 \
-    + [K['hoch25'], K['ab20']] + [K['ein45']] * 2 \
-    + [K['tief']] * 4 + [TIEF_A] * 4 + [K['tief']] * 3 \
-    + [K['heb45']] * 2 + [K['heb0'], K['hoch25'], K['heb40']]
+
+def tiefer(a, zeile, x1=G):
+    """Oberkörper sackt 1 px ein: Zeile entfällt, alles darüber (Spalten < x1) rückt starr nach."""
+    out = a.copy()
+    out[1:zeile + 1, :x1], out[0, :x1] = a[:zeile, :x1], 0
+    return out
+
+
+R, T, A135 = K['ruhe'], K['tief'], K['aus135']
+R_AUF, R_AB = TX.streck_zeile(R, OY + 21, 1), tiefer(R, OY + 21)  # über der Gürteltasche 1 px höher/tiefer (Arm und Hacke starr)
+T_AUF, T_AB = TX.streck_zeile(T, 35, 1), tiefer(T, 36, 27)        # nur Kopf und Schultern, die Hacke bleibt im Boden
+A_AUF = TX.streck_zeile(A135, OY + 21, 1)                        # beim Ausholen strecken
+
+ABLAUF = [R, R_AB, R_AB, R, R_AUF, R_AUF] \
+    + [K['aus67'], K['aus67'], K['aus90'], K['aus112'], A135, A135, A_AUF, A_AUF, A135] \
+    + [K['hoch25'], K['ab20'], K['ein45'], K['ein45']] \
+    + [T_AB, T_AB, T, T_AUF, T_AUF, T] \
+    + [K['heb45'], K['heb45'], K['ein45'], K['heb20'], K['heb20'], K['heb0'], K['heb0'], K['hoch25'], K['hoch25'], K['heb40'], K['heb40']]
 N = len(ABLAUF)
 EIN = next(i for i, a in enumerate(ABLAUF) if a is K['ein45'])    # Frame des Einschlags
 
-# Steinsplitter: 2×2 mit Licht oben links, werfen im Bogen; (Start x, y, vx, vy je Frame, Lebensdauer). Schwerkraft 1 px/Frame².
-SPLITTER = [(33, 48, -1.6, -3.4, 7), (36, 48, 0.6, -4.2, 8), (39, 47, 1.5, -2.6, 6), (30, 48, -1.0, -2.2, 5)]
+# Steinsplitter: 2×2 mit Licht oben links, werfen im Bogen; (Start x, y, vx, vy je Frame, Lebensdauer). Schwerkraft 0,8 px/Frame².
+SPLITTER = [(33, 48, -1.5, -3.0, 8), (36, 48, 0.6, -3.7, 9), (39, 47, 1.4, -2.3, 7), (30, 48, -0.9, -2.0, 6)]
 STEIN = {(0, 0): (201, 201, 201), (1, 0): (160, 160, 160), (0, 1): (131, 126, 121), (1, 1): (90, 92, 80)}
 
 
@@ -217,7 +231,7 @@ def frame(i, nur=None):
         for x, y, vx, vy, leben in SPLITTER:
             if t >= leben:
                 continue
-            X, Y = int(round(x + vx * (t + 1))), int(round(y + vy * (t + 1) + 0.5 * (t + 1) ** 2))
+            X, Y = int(round(x + vx * (t + 1))), int(round(y + vy * (t + 1) + 0.4 * (t + 1) ** 2))
             for (dx, dy), c in STEIN.items():
                 s[Y + dy, X + dx] = (*c, 255)
     return ueber(s, a)                                           # Splitter fliegen hinter Figur und Hacke
@@ -240,5 +254,5 @@ if __name__ == '__main__':
     L.speichern('sky-archeologist', 'Sky Archeologist', frames, MS, prev, face_x=OX - x0 + 11.5, extra={'kern': kern})
     if prev:
         os.makedirs(prev, exist_ok=True)
-        nr = [0, 12, 13, 15, 19, 20, 21, 23, 32, 34, 35, 36]
+        nr = [0, 1, 4, 6, 9, 10, 15, 16, 17, 19, 28, 30]
         L.streifen(prev + '/sky-archeologist-strip.png', [frames[i] for i in nr], spalten=4, scale=9)
