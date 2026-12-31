@@ -86,12 +86,12 @@ const ablauf = (s, g) => dreh(g);
 export const TYPEN = {
   katze: { blatt: 'cute-cat-flug', lp: 1, r: 10, tempo: 78, takt: .85, farbe: 'rosa', punkte: 100, tick: katzeTick },
   katzeRot: { blatt: 'cute-cat-rot', lp: 1, r: 10, tempo: 165, takt: .5, farbe: 'tiefrot', punkte: 200, tick: katzeTick },
-  katzeGold: { blatt: 'cute-cat-gold', lp: 2, r: 10, tempo: 72, takt: 1.35, rundum: 4, farbe: 'gold', punkte: 250, tick: katzeTick },
-  katzeNacht: { blatt: 'cute-cat-nacht', lp: 3, r: 10, tempo: 120, takt: 1.35, rundum: 8, farbe: 'violett', punkte: 400, tick: katzeTick },
+  katzeGold: { blatt: 'cute-cat-gold', lp: 3, r: 10, tempo: 72, takt: 1.35, rundum: 4, farbe: 'gold', punkte: 250, tick: katzeTick },
+  katzeNacht: { blatt: 'cute-cat-nacht', lp: 5, r: 10, tempo: 120, takt: 1.35, rundum: 8, farbe: 'violett', punkte: 400, tick: katzeTick },
   hund: { blatt: 'cute-dog-flug', lp: 1, r: 12, farbe: 'gelb', punkte: 200, lauf: hund, tick: ablauf },
   hase: { blatt: 'cute-bunny-flug', lp: 1, r: 11, farbe: 'lila', punkte: 150, lauf: hase, tick: ablauf },
   vogel: { blatt: 'cute-bird-flug', lp: 1, r: 8, tempo: 400, farbe: 'weiss', punkte: 150, tick: (s, g) => { if (g.halt > 0) { g.halt -= DT; if (g.tanz) g.tanz(s, g); return; } vorwaerts(g); } },
-  phoenix: { blatt: 'cute-phoenix-flug', lp: 3, r: 14, farbe: 'feuer', punkte: 500, lauf: phoenix, tick: ablauf },
+  phoenix: { blatt: 'cute-phoenix-flug', lp: 6, r: 14, farbe: 'feuer', punkte: 500, lauf: phoenix, tick: ablauf },
 };
 for (const T of Object.values(TYPEN)) {
   const tick = T.tick;

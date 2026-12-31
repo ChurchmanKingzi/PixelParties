@@ -8,7 +8,7 @@ import { startwerte } from './upgrades.js';
 export const B = 640, H = 360, DT = 1 / 60;
 export const HERZ_R = [2.5, 3, 4, 5, 6.5, 9];            // Trefferradius je Herzgröße (Spalten 0–5 in herzen.json)
 export const MAX_BOMBEN = 9;
-const BOMBE_FLUG = 1.15, BOMBE_TEMPO = 85, BOMBE_SCHADEN = 3;
+const BOMBE_FLUG = 1.15, BOMBE_TEMPO = 85, BOMBE_SCHADEN = 8;      // Bosse: rund 1,5 Sekunden Dauerfeuer der Startfrequenz (wie „drei Schüsse“ bei den früheren 2 Hertz)
 export const GLUT_WARNUNG = .55, FLAMME_AUS = .4;
 const quad = (x) => x * x;
 export const klemm = (x, a, b) => Math.max(a, Math.min(b, x));
@@ -105,16 +105,16 @@ export class Spiel {
     const ziel = this.naechstes(m.x, m.y);
     if (!ziel) return;
     if (m.pause <= 0) {
-      m.pause = 1;
+      m.pause = .6;
       const a = Math.atan2(ziel.y - m.y, ziel.x - m.x);
-      this.schuesse.push({ x: m.x, y: m.y - 10, vx: Math.cos(a) * 300, vy: Math.sin(a) * 300, gr: 2, r: 6, schaden: .5, farbe: 'weiss' });
+      this.schuesse.push({ x: m.x, y: m.y - 10, vx: Math.cos(a) * 300, vy: Math.sin(a) * 300, gr: 2, r: 6, schaden: 1, farbe: 'weiss' });
       this.melde('schussHelferin');
     }
     if (m.vogel <= 0) {
       m.vogel = 7;
       for (let i = 0; i < 3; i++) {
         const x = m.x + (i - 1) * 34, y = m.y + 14 + Math.abs(i - 1) * 10, z = this.naechstes(x, y) || ziel, a = Math.atan2(z.y - y, z.x - x);
-        this.schuesse.push({ x, y, vx: Math.cos(a) * 260, vy: Math.sin(a) * 260, r: 11, schaden: 1, vogel: true, farbe: 'weiss', dir: richtung(Math.cos(a), Math.sin(a)), warte: .35 + i * .12 });
+        this.schuesse.push({ x, y, vx: Math.cos(a) * 260, vy: Math.sin(a) * 260, r: 11, schaden: 2, vogel: true, farbe: 'weiss', dir: richtung(Math.cos(a), Math.sin(a)), warte: .35 + i * .12 });
       }
       this.melde('vogel');
     }
@@ -196,7 +196,7 @@ export class Spiel {
       if (s.weg || s.warte > 0) continue;
       for (const g of this.gegner) {
         if (g.weg || quad(g.x - s.x) + quad(g.y - s.y) > quad(g.r + s.r)) continue;
-        s.weg = true; g.lp -= s.schaden * (s.farbe === 'weiss' && !s.vogel ? 2 : 1); g.blitz = .1;
+        s.weg = true; g.lp -= s.schaden; g.blitz = .1;
         this.bluehen(s.x, s.y, s.farbe);
         if (g.lp <= 0) this.besiege(g); else this.melde('treffer');
         break;

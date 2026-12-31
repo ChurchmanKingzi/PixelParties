@@ -164,12 +164,12 @@ function* mary(s, b) {
 }
 
 export const BOSSE = {
-  melissa: { name: 'Cute Meanie Melissa', blatt: 'hero:cute-meanie-melissa', lp: 26, kreise: [[0, 2, 14], [-12, -3, 8], [12, -3, 8]], farben: ['#ff6666', '#c80000', '#780000'], herz: 'tiefrot', lauf: melissa, musik: 'theme_lunatic' },
-  monami: { name: 'Cute Ditz Monami', blatt: 'hero:cute-ditz-monami', lp: 24, kreise: [[0, 14, 11], [-24, -6, 14], [24, -6, 14]], farben: ['#ffffff', '#d6b3f9', '#7e41ba'], herz: 'weiss', lauf: monami, musik: 'theme_harpyformers' },
-  mini: { name: 'Cute Annoyance Mini', blatt: 'hero:cute-annoyance-mini', lp: 28, kreise: [[0, 2, 14]], farben: ['#f8b4df', '#fc69c6', '#c80480'], herz: 'rosa', lauf: mini, musik: 'mini' },
-  magenta: { name: 'Cute Nerd Magenta', blatt: 'hero:cute-nerd-magenta', lp: 60, kreise: [[0, 3, 12], [-19, 0, 7], [19, 0, 7]], farben: ['#c98aff', '#7a2bd0', '#401a66'], herz: 'violett', lauf: magenta, musik: 'theme_dreamlanders' },
-  monia: { name: 'Cool Rescuer Monia', blatt: 'hero:cool-rescuer-monia', ramme: 'arcade:moe-wars/monia-ramme', lp: 48, kreise: [[0, 0, 15]], farben: ['#ffd61a', '#ff7d00', '#b62600'], herz: 'feuer', lauf: monia, musik: 'monia' },
-  mary: { name: 'Cute Princess Mary', blatt: 'hero:cute-princess-mary', lp: 140, kreise: [[0, 18, 15], [0, 0, 15], [-20, 2, 15], [20, 2, 15], [-33, -12, 13], [33, -12, 13]], farben: ['#ffe469', '#ff8b1a', '#cc2b00'], herz: 'pink', lauf: mary, musik: 'mary' },
+  melissa: { name: 'Cute Meanie Melissa', blatt: 'hero:cute-meanie-melissa', lp: 62, kreise: [[0, 2, 14], [-12, -3, 8], [12, -3, 8]], farben: ['#ff6666', '#c80000', '#780000'], herz: 'tiefrot', lauf: melissa, musik: 'theme_lunatic' },
+  monami: { name: 'Cute Ditz Monami', blatt: 'hero:cute-ditz-monami', lp: 58, kreise: [[0, 14, 11], [-24, -6, 14], [24, -6, 14]], farben: ['#ffffff', '#d6b3f9', '#7e41ba'], herz: 'weiss', lauf: monami, musik: 'theme_harpyformers' },
+  mini: { name: 'Cute Annoyance Mini', blatt: 'hero:cute-annoyance-mini', lp: 68, kreise: [[0, 2, 14]], farben: ['#f8b4df', '#fc69c6', '#c80480'], herz: 'rosa', lauf: mini, musik: 'mini' },
+  magenta: { name: 'Cute Nerd Magenta', blatt: 'hero:cute-nerd-magenta', lp: 140, kreise: [[0, 3, 12], [-19, 0, 7], [19, 0, 7]], farben: ['#c98aff', '#7a2bd0', '#401a66'], herz: 'violett', lauf: magenta, musik: 'theme_dreamlanders' },
+  monia: { name: 'Cool Rescuer Monia', blatt: 'hero:cool-rescuer-monia', ramme: 'arcade:moe-wars/monia-ramme', lp: 115, kreise: [[0, 0, 15]], farben: ['#ffd61a', '#ff7d00', '#b62600'], herz: 'feuer', lauf: monia, musik: 'monia' },
+  mary: { name: 'Cute Princess Mary', blatt: 'hero:cute-princess-mary', lp: 320, kreise: [[0, 18, 15], [0, 0, 15], [-20, 2, 15], [20, 2, 15], [-33, -12, 13], [33, -12, 13]], farben: ['#ffe469', '#ff8b1a', '#cc2b00'], herz: 'pink', lauf: mary, musik: 'mary' },
 };
 
 class Boss {

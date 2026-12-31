@@ -1,4 +1,4 @@
-/* PP-HART-GEBACKEN 25b17b814c836e67 — ERZEUGT von scripts/hart/build-css.js aus style.css (pixel-hart.js vorab angewandt) — nicht von Hand ändern. */
+/* PP-HART-GEBACKEN 576f5e35582bb852 — ERZEUGT von scripts/hart/build-css.js aus style.css (pixel-hart.js vorab angewandt) — nicht von Hand ändern. */
 .pp-hart-gebacken { --pp-hart: 1; }
 @import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Rajdhani:wght@400;500;600;700&family=Orbitron:wght@400;500;600;700;800;900&display=swap');
 
@@ -16970,8 +16970,20 @@ html[lang="de"] .menu-nav-btn--daily .menu-nav-label {
 .arcade-titel { margin: 0; font-size: 22px; font-weight: 800; color: var(--player-color); white-space: nowrap; position: absolute; left: 50%; transform: translateX(-50%); }
 .arcade-kopf-knopf { padding: 2px 10px; font-size: 12px; position: relative; z-index: 3; }
 .menu-buttons.arcade-knoepfe { width: auto; padding: 24px 28px 30px; overflow-y: auto; }
-.menu-buttons .btn-big.arcade-name { text-transform: none; }
-.main-menu-screen .menu-buttons .menu-nav-btn.arcade-geheim { --knopf: #535353; color: #7f7f7f; opacity: 1; cursor: not-allowed; }
+.arcade-zeile { --rand: var(--player-color, #66b6ff); display: flex; align-items: center; color: var(--rand); border: 3px solid var(--rand); border-radius: 0; background: color-mix(in srgb, var(--rand) 12%, var(--menu-surface, #12101f)); box-shadow: inset 2px 2px 0 color-mix(in srgb, var(--rand) 42%, transparent), inset -2px -2px 0 rgba(0, 0, 0, .5), 0 0 0 2px #08060c, 0 5px 0 2px color-mix(in srgb, var(--rand) 50%, #08060c); text-shadow: 2px 2px 0 #000; }
+.arcade-zeile:not(:disabled):hover, .arcade-zeile:focus-visible { color: #ffffff; background: color-mix(in srgb, var(--rand) 34%, var(--menu-surface, #12101f)); transform: translateY(-2px); }
+.arcade-bild { flex: 0 0 auto; width: 76px; height: 51px; margin: 4px; display: flex; align-items: center; justify-content: center; line-height: 0; background: #12101f; box-shadow: 0 0 0 2px #08060c, 0 0 0 4px var(--rand), 0 0 0 6px #08060c; }
+.arcade-bild img { width: 76px; height: 51px; image-rendering: pixelated; }
+.arcade-bild span { font-size: 26px; line-height: 1; }
+.arcade-name { font-size: 18px; letter-spacing: 1px; text-transform: none; }
+.arcade-text { font-size: 13px; line-height: 1.35; color: var(--text2); letter-spacing: 0; white-space: normal; text-transform: none; }
+.arcade-liste { display: flex; flex-direction: column; gap: 14px; padding: 22px 26px 28px; overflow-y: auto; }
+.arcade-zeile { gap: 18px; padding: 8px 18px 8px 12px; text-align: left; justify-content: flex-start; position: relative; }
+.arcade-zeile-text { display: flex; flex-direction: column; gap: 4px; flex: 1 1 auto; min-width: 0; }
+.arcade-pfeil { width: 11px; height: 14px; flex: 0 0 auto; }
+.arcade-zeile--geheim, .arcade-zeile--geheim:disabled { --rand: #535353; color: #7f7f7f; opacity: 1; cursor: not-allowed; }
+.arcade-regler { position: absolute; top: 44px; right: 12px; z-index: 2; }
+@media (max-height: 600px) { .arcade-liste { gap: 9px; padding: 12px 18px 16px; } }
 .arcade-root { position: fixed; inset: 0; z-index: 40; background: #12101f; }
 .arcade-root iframe { width: 100%; height: 100%; border: 0; display: block; }
 @media (max-height: 600px) { .menu-buttons.arcade-knoepfe { display: flex; flex-direction: column; padding: 14px 20px 18px; } .menu-buttons.arcade-knoepfe .btn-big { height: 46px; } }

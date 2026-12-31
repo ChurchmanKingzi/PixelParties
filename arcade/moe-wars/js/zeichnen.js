@@ -136,10 +136,26 @@ export function titelbild(g, s, zeit) {
   text(g, 'MOE WARS', B / 2 + 3, y + 4, { gross: 6, an: 'm', farbe: '#4b1021', kontur: '#4b1021' });
   text(g, 'MOE WARS', B / 2, y, { gross: 6, an: 'm', farbe: ['#ffffff', '#fae5eb', '#f8b4df', '#fc69c6', '#ea2f80', '#ec2d62', '#a60f39'], kontur: '#12101f' });
 }
-export function wahltafel(g, UPGRADES, ids, nr, umbruch) {
+/** Stufenwahl: fünf Tafeln mit dem Bild des Bosses; gesperrte sind grau. */
+export function stufenwahl(g, STUFEN, bilder, frei, nr) {
+  g.fillStyle = raster(g, '#12101f', 9); g.fillRect(0, 0, B, H);
+  text(g, 'Choose a stage', B / 2, 62, { gross: 2, an: 'm', farbe: ['#ffffff', '#f8b4df', '#fc69c6'], kontur: '#4b1021' });
+  text(g, 'Beat a stage to unlock the next one', B / 2, 90, { an: 'm', farbe: '#fbe181' });
+  return STUFEN.map((st, i) => {
+    const w = 112, h = 122, x = B / 2 + (i - 2) * 120 - w / 2, auf = i <= frei, an = i === nr && auf, y = an ? 116 : 120, b = bilder[st.boss];
+    rahmen(g, x, y, w, h, !auf ? '#535353' : an ? '#fe6794' : '#7e41ba', !auf ? '#222222' : an ? '#47117e' : '#1a1a2e');
+    text(g, 'Stage ' + (i + 1), x + w / 2, y + 12, { an: 'm', farbe: !auf ? '#7f7f7f' : an ? '#fff196' : '#d6bbf1' });
+    g.fillStyle = !auf ? '#535353' : an ? '#fe6794' : '#7e41ba'; g.fillRect(x + 16, y + 26, 80, 55); g.fillStyle = '#12101f'; g.fillRect(x + 17, y + 27, 78, 53);
+    if (auf && b) g.drawImage(b, x + 18, y + 28, 76, 51); else text(g, '?', x + w / 2, y + 42, { gross: 3, an: 'm', farbe: '#535353', kontur: '#08060c' });
+    const n = auf ? st.name.split(' ') : ['?????'], k = n.length > 2 ? 2 : 1;
+    (auf ? [n.slice(0, k).join(' '), n.slice(k).join(' ')] : n).forEach((l, z) => text(g, l, x + w / 2, y + 90 + z * 11, { an: 'm', farbe: auf ? '#ffffff' : '#7f7f7f', kontur: null }));
+    return [x, y, w, h];
+  });
+}
+export function wahltafel(g, UPGRADES, ids, nr, umbruch, von) {
   g.fillStyle = raster(g, '#12101f', 9); g.fillRect(0, 0, B, H);
   text(g, 'You feel more popular!', B / 2, 66, { gross: 2, an: 'm', farbe: ['#ffffff', '#f8b4df', '#fc69c6'], kontur: '#4b1021' });
-  text(g, 'Choose one', B / 2, 92, { an: 'm', farbe: '#fbe181' });
+  text(g, von ? 'Choose an upgrade (' + von[0] + ' of ' + von[1] + ')' : 'Choose one', B / 2, 92, { an: 'm', farbe: '#fbe181' });
   return ids.map((id, i) => {
     const u = UPGRADES[id], w = 160, x = B / 2 + (i - (ids.length - 1) / 2) * 176 - w / 2, y = i === nr ? 114 : 118, an = i === nr;
     rahmen(g, x, y, w, 122, an ? '#fe6794' : '#7e41ba', an ? '#47117e' : '#1a1a2e');

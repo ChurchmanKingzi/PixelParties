@@ -2,7 +2,8 @@
 //   zahl            → so viele Sekunden weiterspielen          { bis: fn }     → weiterspielen, bis fn() wahr ist
 //   { ruhe: s }     → Zwischenszene: Kulisse läuft, Steuerung nicht (je = Aufruf je Bild)
 //   { dialog: id }  → Szene aus story.js                       { titel, unter } → Einblendung, blockiert nicht
-//   { wahl: [ids] } → Verbesserung wählen, Antwort = id        { stand }       → Speicherpunkt am Stufenanfang     { sieg: true } → Abspann
+//   { geschafft: n } → Stufe n (ab 0) besiegt, die nächste wird frei
+//   { wahl: [ids], von: [i, n] } → Verbesserung wählen, Antwort = id        { stand }       → Speicherpunkt am Stufenanfang     { sieg: true } → Abspann
 import { B, H, DT } from './spiel.js';
 import { STUFEN } from './level.js';
 import { BOSSE } from './bosse.js';
@@ -22,9 +23,11 @@ function* sturzHerzen(s, b, dauer = 1.6) {     // besiegt: Herzen blühen übera
   b.blitz = 0;
 }
 function* abgang(s, b, vx, vy, dauer = 1.3) { yield { ruhe: dauer, je: () => { vx *= 1.04; vy *= 1.04; b.x += vx * DT; b.y += vy * DT; b.t += DT; } }; b.weg = true; s.bosse = s.bosse.filter(o => o !== b); }
-function* verbesserung(s) { const w = ziehe(s); if (!w.length) return; const id = yield { wahl: w }; UPGRADES[id].tu(s.werte, s.spieler); s.melde('upgrade'); }
+function* verbesserung(s, von) { const w = ziehe(s); if (!w.length) return; const id = yield { wahl: w, von }; UPGRADES[id].tu(s.werte, s.spieler); s.melde('upgrade'); }
 
-export function* ablauf(s, ab = 0) {
+/** vorwahl: Wer weiter hinten einsteigt, wählt erst die Verbesserungen, die er bis dahin bekommen hätte. */
+export function* ablauf(s, ab = 0, vorwahl = false) {
+  if (vorwahl) for (let i = 1; i <= ab; i++) yield* verbesserung(s, [i, ab]);
   for (let n = ab; n < STUFEN.length; n++) {
     const st = STUFEN[n];
     s.himmel = n >= 4 ? 1 : 0;
@@ -69,6 +72,7 @@ export function* ablauf(s, ab = 0) {
       yield { ruhe: 2.6, je: (t) => { s.himmel = Math.min(1, t / 2.4); } }; s.himmel = 1;
       yield { dialog: 'himmel_pink' };
     } else if (st.boss !== 'mary') yield* abgang(s, b, b.x < B / 2 ? -90 : 90, -60);
+    yield { geschafft: n };
     if (n < STUFEN.length - 1) { s.spieler.herzen = Math.min(s.werte.herzen, s.spieler.herzen + 1); yield* verbesserung(s); }
     yield 1;
   }
