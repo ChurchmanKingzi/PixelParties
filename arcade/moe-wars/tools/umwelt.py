@@ -151,8 +151,10 @@ HERZ = {   # Kontur, dunkel, mittel, hell, Glanz
     'gelb': ['5a3c14', 'c79e05', 'ffdd00', 'feff66', 'ffffff'],
     'lila': ['1a0a3a', '702db3', 'b278ed', 'd6b3f9', 'ffffff'],
     'tiefrot': ['270d0c', '8c0014', 'c80000', 'f03232', 'ff8566'],
-    'violett': ['19062d', '50008c', 'a040ff', 'c98aff', 'f1e5fa'],
+    'violett': ['19062d', '7a2bd0', 'b866ff', 'd6b3f9', 'ffffff'],
     'pink': ['5a023a', 'c80480', 'f821e3', 'fa6bed', 'ffffff'],
+    'gruen': ['0f2412', '20ac37', '4ceb70', 'b3f9b8', 'ffffff'],
+    'blau': ['00213f', '02398c', '3866f0', '66b6ff', 'ffffff'],
     'feuer': ['520a0c', 'cc2b00', 'ff8b1a', 'ffdd00', 'fffbd2'],
     'gold': ['4a2a10', 'c68206', 'fad54a', 'fff196', 'ffffff'],
     'leer': ['12101f', '282834', '3e3e51', '3e3e51', '59606e'],
@@ -406,7 +408,7 @@ def moe_blitz():
 PUFF = ['89abdc', 'b4cff8', 'e5edfa', 'ffffff', 'ffffff']
 
 
-def ballen(H, W, kugeln, duenn=0.0):
+def ballen(H, W, kugeln, duenn=0.0, reihe=None):
     """Wolke aus Kugeln (cx, cy, r), Licht von oben links, weicher Saum im Raster wie bei den Wolken der Karten."""
     tiefe, ton, rand = np.full((H, W), -1.0), np.zeros((H, W)), np.ones((H, W))
     yy, xx = np.mgrid[0:H, 0:W]
@@ -422,7 +424,7 @@ def ballen(H, W, kugeln, duenn=0.0):
         rand = np.where(q < 1, np.minimum(rand, 1 - z), rand)
     m = tiefe > -1
     o = np.zeros((H, W, 4), np.uint8)
-    o[..., :3] = verlauf(np.clip(ton, 0, 1) * (len(PUFF) - 1), PUFF, B4)
+    o[..., :3] = verlauf(np.clip(ton, 0, 1) * (len(reihe or PUFF) - 1), reihe or PUFF, B4)
     saum = 1 - np.where(m, rand, 1)                           # 0 am Rand, 1 in der Mitte der vordersten Kugel
     o[..., 3] = (m & (saum * 3.2 + .12 - duenn * 1.6 > gitter(H, W, B4))) * 255
     return o
@@ -809,6 +811,64 @@ def herz_beute():
     meta('herz-beute', {'sheet': 'herz-beute.png', 'frameWidth': ZW, 'frameHeight': ZH, 'frames': N, 'frameMs': 90, 'loop': True, 'layout': 'horizontal', 'reihen': ['schwebt']})
 
 
+# ── Rauch (Melissas Absturz) und die großen Herzen der Karten ─────────
+def rauch():
+    """Schwarzer Qualm: quillt auf, wird heller und löst sich im Raster auf. Drei Zeilen = drei Formen."""
+    N, Z, R = 8, 40, 3
+    o = np.zeros((Z * R, Z * N, 4), np.uint8)
+    for r in range(R):
+        rng = np.random.default_rng(20 + r)
+        kug = [(rng.uniform(0, 2 * np.pi), rng.uniform(.3, 1), rng.uniform(.7, 1.15)) for _ in range(6)]
+        for k in range(N):
+            t = k / (N - 1)
+            auf = 1 - (1 - t) ** 2
+            ks = [(Z / 2, Z / 2, 5 + 5 * auf)] + [(Z / 2 + math.sin(a) * (3 + 9 * auf) * d, Z / 2 - math.cos(a) * (3 + 8 * auf) * d, (3.5 + 4.5 * auf) * g) for a, d, g in kug]
+            farben = ['08060c', '12101f', '1a1a2e', '323232', '535353'] if t < .45 else ['12101f', '222222', '323232', '3e3e51', '59606e'] if t < .75 else ['222222', '323232', '3e3e51', '59606e', '7f7f7f']
+            o[r * Z:(r + 1) * Z, k * Z:(k + 1) * Z] = ballen(Z, Z, sorted(ks, key=lambda q: q[1]), max(0, (t - .35) / .65), farben)
+    png('rauch', o)
+    meta('rauch', {'sheet': 'rauch.png', 'frameWidth': Z, 'frameHeight': Z, 'frames': N, 'frameMs': 90, 'loop': False, 'layout': 'horizontal', 'reihen': ['a', 'b', 'c']})
+
+
+def grosse_herzen():
+    """Die Herzen hinter den Figuren auf den Karten des Spielgestalters (Originalebenen), für den Vorspann"""
+    a = [quelle('herz_' + n) for n in ('rosa', 'rot')]
+    H, W = max(b.shape[0] for b in a), max(b.shape[1] for b in a)
+    o = np.zeros((H * 2, W, 4), np.uint8)
+    for k, b in enumerate(a):
+        m = b[..., 3] > 127
+        z = o[k * H:k * H + b.shape[0], :b.shape[1]]
+        z[m, :3] = raste(b[m][:, :3])
+        z[m, 3] = 255
+    png('grosse-herzen', o)
+    meta('grosse-herzen', {'sheet': 'grosse-herzen.png', 'frameWidth': W, 'frameHeight': H, 'frames': 1, 'frameMs': 100, 'reihen': ['rosa', 'rot']})
+
+
+# ── Magentas Buch (Spur in „Trial of Coolness“) ───────────────────────
+def buch():
+    """Aufgeschlagenes Buch des Spielgestalters, Einband violett; es wippt und funkelt."""
+    v = quelle('buch')
+    da = v[..., 3] > 127
+    blau = da & (v[..., 2] > v[..., 0] + 20)
+    hell = v[..., :3].mean(-1)
+    a = np.zeros(v.shape, np.uint8)
+    a[da, :3] = raste(v[da][:, :3])
+    F = [h(c) for c in ('2e0a51', '58238c', '9544d5', 'c98aff')]
+    for y, x in zip(*np.nonzero(blau)):
+        a[y, x, :3] = F[min(3, int(hell[y, x] / 52))]
+    a[da, 3] = 255
+    H, W, N = 22, 24, 8
+    o = np.zeros((H, W * N, 4), np.uint8)
+    y0, x0 = (H - a.shape[0]) // 2 + 1, (W - a.shape[1]) // 2
+    for k in range(N):
+        dy = int(round(1.4 * math.sin(2 * math.pi * k / N)))
+        z = o[y0 + dy:y0 + dy + a.shape[0], k * W + x0:k * W + x0 + a.shape[1]]
+        z[da] = a[da]
+        if k % 4 < 2:
+            funkeln(o, 4 + 12 * (k // 4), k * W + (20 if k < 4 else 4), 'd6b3f9', 1 + k % 2)
+    png('buch', o)
+    meta('buch', {'sheet': 'buch.png', 'frameWidth': W, 'frameHeight': H, 'frames': N, 'frameMs': 90, 'reihen': ['buch']})
+
+
 if __name__ == '__main__':
     herzen()
     flammen()
@@ -821,3 +881,6 @@ if __name__ == '__main__':
     symbole()
     logo()
     herz_beute()
+    buch()
+    rauch()
+    grosse_herzen()

@@ -50,8 +50,8 @@ test('Server: /arcade ist öffentlich, die Bauwerkzeuge nicht', () => {
 
 test('Sprites: Blattmaße stimmen, Alpha nur 0/255, acht Richtungen vollständig, Kulisse und Effekte in Palettenfarben', () => {
   const D = path.join(M, 'sprites'), pal = new Set(JSON.parse(lies('data/palette.json')).farben.map(f => parseInt(f.hex.slice(1), 16)));
-  const FIGUR = /^(cute-|molinda|monami|monia|melissa|mini|magenta|mary|megu|mirjam|moe-bomb|inseln-nah)/;       // Figuren und die fliegenden Inseln (Originale des Spielgestalters) tragen die Originalfarben der Karten
-  for (const d of fs.readdirSync(D).filter(f => f.endsWith('.png'))) {
+  const FIGUR = /^(cute-|molinda|monami|monia|melissa|mini|magenta|mary|megu|mirjam|moe-bomb|himmel.*-inseln)/;       // Figuren und die fliegenden Inseln (Originale des Spielgestalters) tragen die Originalfarben der Karten
+  for (const d of [...fs.readdirSync(D), ...fs.readdirSync(path.join(D, 'himmel')).map(f => 'himmel/' + f)].filter(f => f.endsWith('.png'))) {
     const n = d.slice(0, -4), b = png(path.join(D, d)), j = path.join(D, n + '.json');
     if (fs.existsSync(j)) {
       const m = JSON.parse(fs.readFileSync(j, 'utf8')); assert.strictEqual(m.sheet, d);
@@ -61,6 +61,19 @@ test('Sprites: Blattmaße stimmen, Alpha nur 0/255, acht Richtungen vollständig
     const fremd = new Set();
     for (let i = 0; i < b.rgba.length; i += 4) { const a = b.rgba[i + 3]; assert.ok(a === 0 || a === 255, n + ': halbdurchsichtig'); if (a && !FIGUR.test(n)) { const c = (b.rgba[i] << 16) | (b.rgba[i + 1] << 8) | b.rgba[i + 2]; if (!pal.has(c)) fremd.add(c.toString(16)); } }
     assert.deepStrictEqual([...fremd].slice(0, 5), [], n + ': Farben außerhalb der Palette');
+  }
+});
+
+test('Himmel: jede Stufe hat ihren eigenen in der Farbe ihres Bosses, vollständig und mit der richtigen Zahl Inseln', async () => {
+  const { STUFEN } = await lade('level.js'), { INSELN, FAN_PLATZ } = await lade('spiel.js'), D = path.join(M, 'sprites', 'himmel');
+  assert.deepStrictEqual(STUFEN.map(s => [s.boss, s.farbe]), [['melissa', 'rot'], ['monami', 'gelb'], ['mini', 'weiss'], ['monia', 'blau'], ['magenta', 'lila'], ['megu', 'gruen'], ['mary', 'orange']]);
+  for (const T of ['titel', ...STUFEN.map(s => s.farbe)]) {
+    const j = JSON.parse(fs.readFileSync(path.join(D, T + '.json'), 'utf8')); assert.strictEqual(j.inseln.length, INSELN, T); assert.strictEqual(j.inselnFern.length, INSELN, T);
+    const gr = Object.fromEntries(['erde', 'wolken', 'inseln', 'deko'].map(n => { const b = fs.readFileSync(path.join(D, T + '-' + n + '.png')); return [n, [b.readUInt32BE(16), b.readUInt32BE(20)]]; }));
+    assert.deepStrictEqual(gr.erde, [640, 720]);
+    for (const [liste, blatt] of [['wolken', 'wolken'], ['wolkenFern', 'wolken'], ['inseln', 'inseln'], ['inselnFern', 'inseln'], ['schwebt', 'deko'], ['stern', 'deko'], ['teilchen', 'deko']]) for (const [x, y, w, h] of j[liste]) assert.ok(x + w <= gr[blatt][0] && y + h <= gr[blatt][1], T + ' ' + liste);
+    if (T !== 'titel') assert.deepStrictEqual(j.stand, FAN_PLATZ, T + ': Superfan-Plätze');
+    if (T !== 'titel') assert.ok(j.schwebt.length && j.teilchen.length, T + ': eigene Dekoration');
   }
 });
 
@@ -74,8 +87,10 @@ test('Klänge, Musik und Bilder, die MOE Wars benutzt, gibt es', async () => {
   const { BOSSE } = await lade('bosse.js'), { STUFEN } = await lade('level.js'), { FIGUREN } = await lade('story.js');
   for (const m of [...Object.values(BOSSE).map(b => b.musik), ...STUFEN.map(s => s.musik), 'win', 'defeat', 'score_rare']) assert.ok(fs.existsSync(path.join(R, 'public/music/bgm_' + m + '.ogg')), 'Musik ' + m);
   for (const f of Object.values(FIGUREN)) assert.ok(fs.existsSync(path.join(R, f.bild.slice(1))), f.bild);
-  assert.deepStrictEqual(STUFEN.map(s => s.boss), ['melissa', 'monami', 'mini', 'magenta', 'mary']);
-  assert.deepStrictEqual(STUFEN.map(s => s.name), ['Trial of Dominance', 'Trial of Loyalty', 'Trial of Annoyance', 'Trial of Knowledge', 'The Final Trial']);
+  const v = lies('arcade/moe-wars/js/vorspann.js'); for (const m of v.matchAll(/musik: '([a-z_]+)'/g)) assert.ok(fs.existsSync(path.join(R, 'public/music/bgm_' + m[1] + '.ogg')), 'Musik ' + m[1]);
+  for (const m of v.matchAll(/\[[^\[\]]*, '([a-z_]+)', \.?\d/g)) assert.ok(eigene.includes(m[1]), 'Vorspann, Klang ' + m[1]);
+  assert.deepStrictEqual(STUFEN.map(s => s.boss), ['melissa', 'monami', 'mini', 'monia', 'magenta', 'megu', 'mary']);
+  assert.deepStrictEqual(STUFEN.map(s => s.name), ['Trial of Dominance', 'Trial of Loyalty', 'Trial of Annoyance', 'Trial of Coolness', 'Trial of Knowledge', 'Intermezzo', 'The Final Trial']);
   for (const s of STUFEN) assert.ok(fs.existsSync(path.join(R, 'data/card-art/native', s.bild + '.png')), s.bild);
   const erlaubt = new Set([...ton.matchAll(/(\w+): [[{]/g)].map(m => m[1]));
   for (const d of ['spiel.js', 'gegner.js', 'bosse.js', 'level.js', 'ablauf.js']) for (const m of lies('arcade/moe-wars/js/' + d).matchAll(/melde\('(\w+)'/g)) assert.ok(m[1] === 'besiegt' || erlaubt.has(m[1]), d + ': Ereignis ohne Klang: ' + m[1]);
@@ -138,6 +153,24 @@ test('Gegner: Katze schießt nur in Flugrichtung, Hund 3× gerade und 3× schrä
   s.gegner = []; const h = s.spawn('hase', { x: 500, y: -20, zielY: 120 }); for (let i = 0; i < 6 / DT; i++) s.schritt(leer); assert.ok(h.x === 500 && h.y === 120);
   p.x = 40; p.y = 330; s.feind = []; let lila = 0; for (let i = 0; i < 2 / DT; i++) { s.schritt(leer); lila = Math.max(lila, s.feind.length); } assert.ok(lila >= 3, 'Hase schießt auch aus der Ferne');
 });
+test('Texte passen in ihre Fenster: Vorspann höchstens 3 Zeilen, Dialoge höchstens 4', async () => {
+  const GL = JSON.parse(lies('public/cardgen/glyphs.json')).glyphs, breit = (t) => [...t].reduce((w, c) => w + (c === '♥' ? 8 : (GL[c] || { a: 800 }).a / 200), 0);
+  const zeilen = (t, max) => { let n = 1, l = ''; for (const w of t.split(' ')) { const p = l ? l + ' ' + w : w; if (l && breit(p) > max) { n++; l = w; } else l = p; } return n; };
+  const { BILDER } = await lade('vorspann.js'), { SZENEN } = await lade('story.js');
+  for (const b of BILDER) for (const x of b.texte) assert.ok(zeilen(typeof x === 'string' ? x : x[1], typeof x === 'string' ? 296 : 256) <= 3, 'zu lang: ' + x);
+  for (const [k, s] of Object.entries(SZENEN)) for (const z of s) { assert.ok(zeilen(z.text, 444) <= 4, k + ': ' + z.text); assert.ok([...z.text].every(c => c === '♥' || c === ' ' || GL[c]), 'Zeichen fehlt: ' + z.text); }
+});
+test('Superfan: steht auf seiner Insel, wirft Herzen, bringt viele Punkte und platzt in Herzen, die auch Gegner und Bosse treffen', async () => {
+  const { Spiel, DT, FAN_PLATZ } = await lade('spiel.js'), { TYPEN } = await lade('gegner.js'), s = new Spiel({ unverwundbar: true, saat: 2 });
+  s.fanWartet = 1; for (let i = 0; i < 25 / DT && !s.feind.length; i++) s.schritt(leer);
+  const f = s.gegner.find(g => g.typ === 'fan'); assert.ok(f && s.feind.length, 'er ist da und wirft'); assert.deepStrictEqual([f.x - f.insel.x, f.y - f.insel.y], FAN_PLATZ[f.insel.v]);
+  const andere = Object.entries(TYPEN).filter(([k]) => k !== 'fan').map(([, T]) => T.punkte); assert.ok(TYPEN.fan.punkte >= 2 * Math.max(...andere));
+  s.feind = []; s.gegner = [f]; s.spieler.x = 20; s.spieler.y = 340; f.x = 320; f.y = 150; f.insel = null;
+  const k = s.spawn('katze', { x: 370, y: 150, dir: 2 }), b = s.boss('melissa', { x: 320, y: 60 }); k.vx = k.vy = 0; b.harmlos = b.unverwundbar = false;
+  s.besiege(f); assert.ok(s.feind.length >= 20 && s.feind.every(h => h.neutral)); for (let i = 0; i < 1 / DT; i++) s.schritt(leer);
+  assert.ok(k.weg, 'die Katze erwischt es auch'); assert.ok(b.lp < b.lpMax, 'den Boss auch');
+  const t = new Spiel({}), p = t.spieler; t.besiege(t.spawn('fan', { x: p.x, y: p.y - 60 })); for (let i = 0; i < 1 / DT; i++) t.schritt(leer); assert.strictEqual(p.herzen, 2, 'und Molinda');
+});
 test('Monia wird mit jedem Treffer schneller, nie langsamer, und zieht Flammen nach', async () => {
   const { Spiel, DT } = await lade('spiel.js'); let alt = 0;
   for (const anteil of [1, .7, .4, .1]) {
@@ -146,23 +179,36 @@ test('Monia wird mit jedem Treffer schneller, nie langsamer, und zieht Flammen n
     assert.ok(tempo > alt + 40, 'Tempo ' + tempo + ' nach ' + alt); alt = tempo; assert.ok(s.flammen.length > 5);
   }
 });
-test('Bosse: Mary holt Mini und Magenta (weniger LP), Monami hilft nach ihrer Niederlage; der ganze Ablauf endet mit dem Sieg', async () => {
+test('Scheinwerfer: im Licht passiert nichts, im Dunkeln kostet es nach kurzer Frist Herzen; eines von mehreren Lichtern genügt', async () => {
+  const { Spiel, DT, LICHT_AN, LICHT_FRIST } = await lade('spiel.js'), lauf = (s, sek) => { for (let t = 0; t < sek; t += DT) s.schritt(leer); };
+  const s = new Spiel({}), p = s.spieler; s.scheinwerfer([{ x: 100, y: 100 }, { x: p.x, y: p.y }], 60); lauf(s, 5); assert.strictEqual(p.herzen, 3); assert.strictEqual(s.dunkel, 1);
+  s.spots.pop(); lauf(s, LICHT_FRIST - .1); assert.strictEqual(p.herzen, 3, 'kurze Frist'); lauf(s, .3); assert.strictEqual(p.herzen, 2); lauf(s, 3); assert.strictEqual(p.herzen, 1, 'immer wieder');
+  const n = new Spiel({}); n.scheinwerfer([{ x: 60, y: 90 }], 60); lauf(n, LICHT_AN); assert.strictEqual(n.spieler.herzen, 3, 'Zeit, das Licht zu erreichen'); n.raeume(); lauf(n, 3); assert.strictEqual(n.spieler.herzen, 3); assert.strictEqual(n.dunkel, 0);
+});
+test('Megu steht still und schießt nur auf den Schlag der Musik, auch wenn die Musik ihre Schleife neu beginnt', async () => {
+  const { Spiel, DT } = await lade('spiel.js'), s = new Spiel({ unverwundbar: true }), m = s.boss('megu', { x: 320, y: 122 }); m.wecke(); s.bpm = 84; s.musikZeit = 110;
+  const orig = s.herz.bind(s), phasen = []; s.herz = (...a) => { phasen.push(s.beat * 2 % 1); return orig(...a); };
+  for (let i = 0; i < 20 / DT; i++) { s.schritt(leer); s.musikZeit += DT; if (s.musikZeit > 80 * 4 * 60 / 168) s.musikZeit -= 80 * 4 * 60 / 168; assert.deepStrictEqual([m.x, m.y], [320, 122]); }
+  assert.ok(phasen.length > 200); const direkt = phasen.filter(p => p < .06).length; assert.ok(direkt / phasen.length > .9, 'auf dem Schlag: ' + direkt + ' von ' + phasen.length);
+});
+test('Bosse: Mini endet mit Monias Rammflug (kein Kampf), Mary holt Mini, Magenta und Megu (weniger LP), Monami hilft; der ganze Ablauf endet mit dem Sieg', async () => {
   const { Spiel, DT, B, H } = await lade('spiel.js'), { ablauf } = await lade('ablauf.js'), { SZENEN } = await lade('story.js'), { BOSSE } = await lade('bosse.js');
-  const s = new Spiel({ saat: 5, unverwundbar: true }), f = ablauf(s), dialoge = [], geschafft = [], gaeste = new Map(), bosse = []; let a = f.next(), t = 0, sieg = false;
+  const s = new Spiel({ saat: 5, unverwundbar: true }), f = ablauf(s), dialoge = [], geschafft = [], gaeste = new Map(), bosse = []; let a = f.next(), t = 0, sieg = false, stufe = -1;
   const bot = () => { const p = s.spieler, z = s.naechstes(p.x, p.y); return { x: z ? Math.sign(Math.round((z.x - p.x) / 12)) : 0, y: Math.sign(Math.round((H * .72 - p.y) / 12)), schuss: z ? (Math.round(Math.atan2(z.y - p.y, z.x - p.x) / (Math.PI / 4)) + 8) % 8 : null, bombe: false }; };
-  const takt = (ruhe) => { s.schritt(bot(), ruhe); s.ereignisse.length = 0; t += DT; assert.ok(s.feind.length < 400 && s.gegner.length < 80, 'Feld läuft voll'); for (const b of s.bosse) { if (b.gast) gaeste.set(b.id, b.lpMax); else if (!bosse.includes(b.id)) bosse.push(b.id); } if (dialoge.includes('himmel_pink')) assert.strictEqual(s.himmel, 1); };
+  const takt = (ruhe) => { s.schritt(bot(), ruhe); s.ereignisse.length = 0; t += DT; assert.ok(s.feind.length < 400 && s.gegner.length < 80, 'Feld läuft voll'); for (const b of s.bosse) { if (b.stoer) continue; if (b.gast) gaeste.set(b.id, b.lpMax); else if (b.wach && !bosse.includes(b.id)) { bosse.push(b.id); assert.strictEqual(stufe, { melissa: 0, monami: 1, mini: 2, monia: 3, magenta: 4, megu: 5, mary: 6 }[b.id], b.id + ' kämpft in ihrer Stufe'); } } };
   while (!a.done) {
     const w = a.value; let antwort; assert.ok(t < 2400, 'Durchlauf hängt');
     if (typeof w === 'number') for (let r = 0; r < w; r += DT) takt();
     else if (w.bis) while (!w.bis()) { takt(); assert.ok(t < 2400, 'Kampf hängt'); }
     else if (w.ruhe) for (let r = 0; r < w.ruhe; r += DT) { if (w.je) w.je(r); takt(true); }
-    else if (w.dialog) { assert.ok(SZENEN[w.dialog], 'Szene fehlt: ' + w.dialog); dialoge.push(w.dialog); if (w.dialog === 'vor_mini') assert.ok(s.helferin); if (w.dialog === 'vor_monami') assert.ok(!s.helferin); }
+    else if (w.dialog) { assert.ok(SZENEN[w.dialog], 'Szene fehlt: ' + w.dialog); dialoge.push(w.dialog); if (w.dialog === 'vor_mini') assert.ok(s.helferin); if (w.dialog === 'vor_monami') assert.ok(!s.helferin); if (w.dialog === 'monia_fort') assert.ok(!s.helferin && s.thema === 'blau' && s.fahrt === 1); if (w.dialog === 'vor_megu') assert.strictEqual(s.gegner.length, 0, 'Megu eröffnet die Stufe'); if (w.dialog === 'himmel_pink') assert.strictEqual(s.thema, 'orange'); }
     else if (w.wahl) { assert.strictEqual(new Set(w.wahl).size, w.wahl.length); antwort = w.wahl[0]; }
+    else if (w.stand != null) stufe = w.stand;
     else if (w.geschafft != null) geschafft.push(w.geschafft);
     else if (w.sieg) { sieg = true; break; }
     a = f.next(antwort);
   }
-  assert.ok(sieg); assert.deepStrictEqual(geschafft, [0, 1, 2, 3, 4]); assert.deepStrictEqual(bosse, ['melissa', 'monami', 'mini', 'magenta', 'monia', 'mary']);
-  assert.ok(gaeste.get('mini') < BOSSE.mini.lp && gaeste.get('magenta') < BOSSE.magenta.lp);
+  assert.ok(sieg); assert.deepStrictEqual(geschafft, [0, 1, 2, 3, 4, 5, 6]); assert.deepStrictEqual(bosse, ['melissa', 'monami', 'mini', 'monia', 'magenta', 'megu', 'mary']);
+  for (const id of ['mini', 'magenta', 'megu']) assert.ok(gaeste.get(id) < BOSSE[id].lp, id); assert.strictEqual(gaeste.size, 3);
   assert.deepStrictEqual([...dialoge].sort(), Object.keys(SZENEN).sort(), 'jede Szene kommt genau einmal vor');
 });

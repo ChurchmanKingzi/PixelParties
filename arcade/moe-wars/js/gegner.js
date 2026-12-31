@@ -2,7 +2,7 @@
 import { B, H, DT, EINHEIT, richtung, klemm } from './spiel.js';
 
 /** Einen Ablauf einen Takt weiterdrehen (auch Bosse nutzen das). */
-export function dreh(o) { o.warte = (o.warte || 0) - DT; if (o.warte > 0) return; const r = o.lauf.next(); if (r.done) { o.lauf = (function* () { for (;;) yield 1; })(); o.warte = 0; return; } o.warte = r.value ? o.warte + r.value : 0; }
+export function dreh(o) { o.warte = (o.warte || 0) - DT; if (o.warte > 0) return; const r = o.lauf.next(); if (r.done) { o.fertig = true; o.lauf = (function* () { for (;;) yield 1; })(); o.warte = 0; return; } o.warte = r.value ? o.warte + r.value : 0; }
 
 const vorwaerts = (g) => { g.x += g.vx * DT; g.y += g.vy * DT; };
 const kurs = (g, d, v) => { g.dir = d; g.vx = EINHEIT[d][0] * v; g.vy = EINHEIT[d][1] * v; };
@@ -79,6 +79,25 @@ function* phoenix(s, g) {
   }
 }
 
+// Superfan: steht auf einer fliegenden Insel und zieht mit ihr mit; wirft Molinda schlängelnde Herzen zu. Besiegt platzt er vor Liebe: Herzen in alle
+// Richtungen, die auch Gegner und Bosse treffen (`neutral`, siehe Spiel._treffer).
+function* fan(s, g) {
+  yield s.zwischen(.6, 1.6);
+  for (;;) {
+    if (imBild(g, 6)) for (let k = 0; k < 3; k++) {
+      const w = s.zuSpieler(g) + (k - 1) * .2;
+      s.strahl(g.x, g.y - 8, w, 118, { farbe: 'pink', gr: 3, quer: [-Math.sin(w), Math.cos(w), 9, 6, k * 2] }); s.melde('schussFan', { x: g.x }); yield .2;
+    }
+    yield 1.9;
+  }
+}
+function fanPlatzt(s, g) {
+  for (let i = 0; i < 16; i++) s.strahl(g.x, g.y, i / 16 * Math.PI * 2, 165, { gr: 4, neutral: true, farbe: BUNT[i % BUNT.length], leben: 5 });
+  for (let i = 0; i < 12; i++) s.strahl(g.x, g.y, (i + .5) / 12 * Math.PI * 2, 105, { gr: 3, neutral: true, farbe: BUNT[(i + 2) % BUNT.length], leben: 5 });
+  s.effekte.push({ art: 'punkte', text: '+' + TYPEN.fan.punkte, x: g.x, y: g.y - 26, alter: 0, dauer: 1.1 }); s.melde('fanPlatzt', { x: g.x });
+}
+const BUNT = ['molinda', 'gold', 'gruen', 'blau', 'violett'];
+
 const ablauf = (s, g) => dreh(g);
 export const TYPEN = {
   katze: { blatt: 'cute-cat-flug', lp: 1, r: 10, tempo: 78, takt: .85, farbe: 'rosa', punkte: 100, tick: katzeTick },
@@ -88,12 +107,14 @@ export const TYPEN = {
   hund: { blatt: 'cute-dog-flug', lp: 1, r: 12, farbe: 'gelb', punkte: 200, lauf: hund, tick: ablauf },
   hase: { blatt: 'cute-bunny-flug', lp: 1, r: 11, farbe: 'lila', punkte: 150, lauf: hase, tick: ablauf },
   vogel: { blatt: 'cute-bird-flug', lp: 1, r: 8, tempo: 400, farbe: 'weiss', punkte: 150, tick: (s, g) => { if (g.halt > 0) { g.halt -= DT; if (g.tanz) g.tanz(s, g); return; } vorwaerts(g); } },
+  fan: { blatt: 'creature:super-fan', lp: 3, r: 11, farbe: 'pink', punkte: 1000, lauf: fan, tod: fanPlatzt, tick: ablauf },
   phoenix: { blatt: 'cute-phoenix-flug', lp: 6, r: 14, farbe: 'feuer', punkte: 500, lauf: phoenix, tick: ablauf },
 };
 for (const T of Object.values(TYPEN)) {
   const tick = T.tick;
   T.tick = (s, g) => {
     g.t += DT; g.blitz = Math.max(0, (g.blitz || 0) - DT);
+    if (g.insel) { g.x = g.insel.x + g.platz[0]; g.y = g.insel.y + g.platz[1]; if (g.flieht) { g.harmlos = true; return; } }      // er kann ja nicht wegfliegen
     if (g.flieht) { if (!g.flucht) { g.flucht = true; kurs(g, g.x < B / 2 ? 5 : 7, 300); g.harmlos = true; } vorwaerts(g); return; }
     tick(s, g);
   };

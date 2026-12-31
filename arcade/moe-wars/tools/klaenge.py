@@ -295,6 +295,69 @@ def bluete():
     return ton(kurve(t, (0, 520), (.05, 1100))) * huell(t, .002, .04) + .4 * tief(rausch(t), 3500) * huell(t, .001, .03)
 
 
+# ── Intermezzo: Bühne und Show (Töne aus C-Dur wie Megus Lied) ─────────
+@klang
+def licht():                     # Schalter klackt, die Scheinwerfer gehen an
+    t = zeit(.5)
+    return 1.3 * puff(t, 1, 3800, .012) + .8 * ton(kurve(t, (0, 95), (.09, 60))) * huell(t, .002, .05) + .5 * ton(kurve(t, (0, 400), (.5, 1250)), 'dreieck') * huell(t, .12, .12, .05)
+
+
+@klang
+def dunkel():                    # Zeit im Dunkeln läuft ab: dumpfes Ticken
+    t = zeit(.16)
+    return ton(kurve(t, (0, 340), (.16, 150)), 'dreieck') * huell(t, .003, .045) + .35 * ton(kurve(t, (0, 175), (.16, 80)), 'rechteck', .3) * huell(t, .003, .04)
+
+
+@klang
+def show():                      # ein heller Synth-Akkordtupfer
+    t = zeit(.3)
+    return sum(note(t, f, i * .012, .06, 'rechteck') * .5 + note(t, f * 2, i * .012, .04) for i, f in enumerate((523.25, 659.26, 783.99)))
+
+
+@klang
+def kanone():                    # Konfettikanone: Knall, dann Glitzern
+    t = zeit(.5)
+    return 1.2 * puff(t, 1, 3200, .05) + ton(kurve(t, (0, 210), (.12, 60))) * huell(t, .002, .06) + .45 * sum(note(t, f, .07 + i * .035, .05) for i, f in enumerate((1568, 2093, 1760, 2637, 2349)))
+
+
+@klang
+def buch():                      # Seiten blättern, dann zwei Glockentöne
+    t = zeit(.45)
+    return .8 * puff(t, 1, 5200, .03) + .7 * tief(rausch(t), 4200) * huell(t, .01, .03, .06) + .8 * note(t, 1174.7, .1, .1) + .7 * note(t, 1760, .18, .12)
+
+
+# ── Superfan und Melissas Absturz ─────────────────────────────────────
+def johlen(t, f0, start, ab):    # „Wuuu!“
+    x = ton(kurve(t, (start, f0), (start + .1, f0 * 1.5), (start + ab * 3, f0 * 1.2)) * (1 + .03 * np.sin(2 * np.pi * 7 * t)), 'saege') * huell(t, .03, ab, start)
+    return band(x, kurve(t, (start, 500), (start + .12, 1100), (start + ab * 3, 700)), 4)
+
+
+@klang
+def schuss_fan():                # ein kurzes „Hey!“ mit Klatschen
+    t = zeit(.2)
+    return johlen(t, 300, 0, .045) + .6 * puff(t, 1, 4200, .012)
+
+
+@klang
+def tod_fan():                   # er platzt vor Glück: Jubel, Knall, Glitzern
+    t = zeit(.9)
+    return .9 * johlen(t, 330, .02, .16) + .7 * johlen(t, 415, .06, .14) + 1.1 * puff(t, 1, 3400, .06) + .5 * sum(note(t, f, .1 + i * .045, .08) for i, f in enumerate((1047, 1319, 1568, 2093, 1760, 2637)))
+
+
+@klang
+def stottern():                  # Motor setzt aus
+    t = zeit(.4)
+    return sum(tief(rausch(t), 1300) * huell(t, .002, .025, s) + ton(np.full_like(t, 85.0), 'rechteck', .3) * huell(t, .002, .02, s) * .7 for s in (0, .09, .15, .28))
+
+
+@klang
+def absturz():                   # der Pfeifton eines fallenden Flugzeugs über grollendem Motor
+    t = zeit(2.3)
+    pfiff = ton(kurve(t, (0, 1650), (2.3, 330)) * (1 + .012 * np.sin(2 * np.pi * 6 * t)), 'dreieck') * kurve(t, (0, .15), (.5, .8), (2.1, 1), (2.3, 0))
+    motor = tief(ton(kurve(t, (0, 95), (2.3, 170)) * (1 + .05 * np.sin(2 * np.pi * 11 * t)), 'saege') + .5 * rausch(t), 900) * kurve(t, (0, .5), (2, 1), (2.3, 0))
+    return .7 * pfiff + .9 * motor
+
+
 if __name__ == '__main__':
     os.makedirs(AUS, exist_ok=True)
     for name, f in K.items():

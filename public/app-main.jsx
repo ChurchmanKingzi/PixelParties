@@ -3006,6 +3006,8 @@ class GameErrorBoundary extends React.Component {
 function MusicManager({ bgmMode }) {
   const unlocked = useRef(false);
   const currentTrack = useRef(null); // 'menu' | 'battle' | 'battle:<slug>' | 'puzzle'
+  // Arcade-Spiele (arcade/shared/bruecke.js, musikZeit): Stelle im laufenden Kampagnen-Stück in Sekunden, damit Muster auf den Schlag kommen; null = läuft nicht.
+  window.__ppBgmZeit = (slug) => { const el = currentTrack.current === 'campaign:' + slug ? _bgmTracks.campaign : null; return el && !el.paused ? el.currentTime : null; };
 
   const getTargetVol = useCallback(() => {
     if (window._ppGetVolume) return window._ppGetVolume();
