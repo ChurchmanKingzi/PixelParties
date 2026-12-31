@@ -142,10 +142,7 @@ module.exports = {
       let handIdx = Number.isInteger(handPick.handIndex) ? handPick.handIndex : -1;
       if (handIdx < 0 || ps.hand[handIdx] !== chosenName) handIdx = ps.hand.indexOf(chosenName);
       if (handIdx >= 0) {
-        if (!ps._handLevelOffsetsTransient) ps._handLevelOffsetsTransient = {};
-        if (!ps._handLevelOffsetsExpireTurn) ps._handLevelOffsetsExpireTurn = {};
-        ps._handLevelOffsetsTransient[handIdx] = (ps._handLevelOffsetsTransient[handIdx] || 0) - 3;   // addiert sich mit anderen Senkungen derselben Kopie (Magic Modifier), egal in welcher Reihenfolge
-        ps._handLevelOffsetsExpireTurn[handIdx] = gs.turn;
+        engine.handRabattBisZugende(ps, handIdx, 3);   // addiert sich mit anderen Senkungen derselben Kopie (Magic Modifier), egal in welcher Reihenfolge
       }
 
       engine.log('divine_gift_magic', {

@@ -156,6 +156,8 @@ function tauscheIndexInListe(liste, a, b) {
 const HELDEN_STEMPEL = [
   /^(?:_lizbeth[A-Za-z]+|biomancy|creativity-draw|Echo, Child of the Salt Dunes):(?<seite>\d+):(?<hi>\d+)$/d,
   /^(?:hunting|cannibalism_eat):(?<seite>\d+)-(?<hi>\d+)$/d,
+  /^you-help:(?<seite>\d+):(?<hi>\d+):/d,
+  /^ft-escape:(?<hi>\d+):(?<seite>\d+)$/d,
   /^gigantisaur-stomp:\d+:(?<seite>\d+):(?<hi>\d+)$/d,
   /^learning:(?<pi>\d+):(?:s(?<seite>\d+)-)?(?<hi>\d+):\d+$/d,   // ohne `s…-`: Brettseite = Spieler
 ];
@@ -185,7 +187,8 @@ async function tauscheHeldenplaetze(engine, seite, a, b, wirker) {
   if (!plan.ok) return false;   // Puppets fänden keinen Platz: kein Tausch (die Zielwahl lässt so ein Paar gar nicht zu)
   const traeger = engine.cardInstances.filter(c => c.zone === 'support' && engine.physicalSide(c) === seite
     && (c.heroIdx === a || c.heroIdx === b) && traegtWirtsbonus(engine, c)
-    && !plan.moves.some(m => m.mover.insts.includes(c)));   // Cloak of Edge zieht mit ihrem Hero: für sie wechselt der Wirt nicht
+    && !plan.moves.some(m => m.mover.insts.includes(c)))   // Cloak of Edge zieht mit ihrem Hero: für sie wechselt der Wirt nicht
+    .sort((x, y) => (x.counters?._ritualErbe ? 1 : 0) - (y.counters?._ritualErbe ? 1 : 0));   // eine per Initiation Ritual angelegte Heldenkarte geht zuletzt: ihr Effekt rechnet die übrigen Abgänge noch mit
 
   // ── ① Abgang der Ausrüstung/Anhängsel vom ALTEN Wirt (Boni zurück) ──
   for (const inst of traeger) {
@@ -233,6 +236,24 @@ async function tauscheHeldenplaetze(engine, seite, a, b, wirker) {
       if (neu != null && (sp._handLevelOffsetHeroSide?.[k] ?? pi) === seite && hatEffekt(ps.heroes[neu], SID)) wer[k] = neu;
     }
   });
+  // Zähler und Merker, die einen Hero über seinen Platz benennen: Resistance (auch Lizbeths Leihe), Sparrows Potions je Zug, Gabby, Ragnarocks Ability-Sperre, Lytas gewählter Hero.
+  tauscheSchluessel(gs._resistanceBlocks, `${seite}:${a}`, `${seite}:${b}`);
+  { const ctrl = engine.heroSideOf(seite, ps.heroes[a]); tauscheSchluessel(gs.sparrowEinsaetze, `${ctrl}:${a}`, `${ctrl}:${b}`); }
+  tauscheSchluessel(gs._gabbyZombieReady, `gabbyZombie:${seite}-${a}`, `gabbyZombie:${seite}-${b}`);
+  if (ps._abilityHeroLocks) ps._abilityHeroLocks = Object.fromEntries(Object.entries(ps._abilityHeroLocks).map(([k, v]) => { const i = k.indexOf(':'), hi = Number(k.slice(0, i)); return [(hi === a ? b : hi === b ? a : hi) + k.slice(i), v]; }));
+  // Verwahrte Abilities (Madame Guillotine) kehren zum selben Hero zurück; ein Stapel in seinen Support Zones an den Platz, an den er mitgezogen ist.
+  for (const e of gs._verwahrteAbilities || []) {
+    if (e.seite !== seite || (e.heroIdx !== a && e.heroIdx !== b)) continue;
+    const zug = e.zoneKind === 'support' && plan.moves.find(m => m.mover.col === e.heroIdx && m.mover.slot === e.slotIdx);
+    if (zug) { e.heroIdx = zug.nach.col; e.slotIdx = zug.nach.slot; } else umgezogen(e);
+  }
+  for (const sp of gs.players) for (const h of sp.heroes || []) if (h?._lytaZiel?.owner === seite) umgezogen(h._lytaZiel);
+  // „a second Action with the user / that Hero" (Weapon Unleashing, Calm Diatribe): die Zusage steht an der Karte in der Ablage und folgt dem Hero.
+  for (const inst of engine.cardInstances) {
+    const c = inst.counters;
+    if (c?._grantSeite !== seite || (c._unleashHero == null && c._calmHero == null)) continue;
+    umgezogen(inst); umgezogen(c, '_unleashHero'); umgezogen(c, '_calmHero');
+  }
   tauscheSchluessel(gs.heroFlags, `${seite}-${a}`, `${seite}-${b}`);
   tauscheHeldenStempel(gs, seite, a, b);
   for (const inst of engine.cardInstances) {
@@ -285,6 +306,12 @@ async function tauscheHeldenplaetze(engine, seite, a, b, wirker) {
       kind, isMove: true, fromOwner: seite, fromHeroIdx: inst.heroIdx, source: CARD_NAME,
       _skipReactionCheck: true,
     });
+  }
+  // Heldeneffekte, die nach dem zählen, was in ihrer Spalte liegt (Toras: `passivRuht` rechnet neu) — am fertigen Brett, weil die Abgänge oben einzeln vor dem Tausch gemeldet wurden.
+  for (const inst of [...engine.cardInstances]) {
+    if (inst.zone !== 'hero' || engine.physicalSide(inst) !== seite || (inst.heroIdx !== a && inst.heroIdx !== b)) continue;
+    const neu = require('./_loader').loadCardEffect(inst.name)?.passivRuht;
+    if (typeof neu === 'function') await neu(engine, inst);
   }
   // Hat ein Held dadurch seine Erlaubnis für Abilities in Support Zones verloren (Xalibur blieb in der alten Spalte liegen), gehen diese Abilities
   // NACH dem Tausch (auch nach dem Wechsel der Ausrüstung) in die Ablage; die übrigen Spalten gleichen ihre Abilities ab.

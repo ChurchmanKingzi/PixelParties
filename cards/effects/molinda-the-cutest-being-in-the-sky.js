@@ -109,7 +109,7 @@ module.exports = {
     } else if (target.cardInstance) {
       ok = await engine.actionStealCreatureGefragt(pi, target.cardInstance, { sourceName: CARD_NAME });   // W71b: mit Schutzfenster ('control')
     }
-    if (!ok) return false;
+    if (!ok) { engine.sync(); return true; }   // abgefangen (Resistance …): das Ziel war gewählt, „once per turn" ist verbraucht (wie Marianne, Charme)
     engine.log('molinda_charm', { player: ps.username, target: target.cardName || target.name || null });
     engine.sync();
     return true;

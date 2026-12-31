@@ -18,10 +18,10 @@
 //      Support Zones (Cybugs, Pure Advantage Camel,
 //      Pollution Piranha, …).
 //
-//  Removed face-up Surprise Creatures fire the
-//  full onCreatureDeath chain — chain triggers,
-//  on-death listeners, etc. compose normally. The
-//  non-Creature removals fire onCardLeaveZone only.
+//  Removed face-up Surprise Creatures leave the board
+//  through `engine.sendBoardCardToDiscard` (defeat,
+//  protection and delete rules like any other card).
+//  The other removals fire onCardLeaveZone only.
 //
 //  Defending the Gate covers Support-Zone removals
 //  only. We fire `_triggerGateCheck` once up front
@@ -153,7 +153,8 @@ module.exports = {
 
       let removedCount = 0;
 
-      for (let i = 0; i < surprises.length; i++) {
+      engine.beginDestroyScope(surprises.length);
+      try { for (let i = 0; i < surprises.length; i++) {
         const t = surprises[i];
         if (t.zoneType === 'support' && gateUp) {
           engine.log('detection_blocked', {
@@ -167,6 +168,16 @@ module.exports = {
         if (t.cardInstance && (!engine.cardInstances.includes(t.cardInstance)
             || t.cardInstance.zone !== (t.zoneType === 'surprise' ? ZONES.SURPRISE : ZONES.SUPPORT)
             || (t.zoneType === 'support' && t.cardInstance.zoneSlot !== t.zoneSlot))) continue;   // z. B. Water Golem: beschwoert sich selbst ins Support
+
+        // Eine OFFENE Surprise in einer Support Zone geht wie jede andere Karte vom Brett (zentraler Weg: Schutzfenster, Löschregeln wie Bottomless Sand Hole, Niederlage, Crushing Defeat).
+        if (t.zoneType === 'support' && t.isFaceUp && t.cardInstance) {
+          if (!(await engine.sendBoardCardToDiscard(t.cardInstance, { source: { name: CARD_NAME, owner: pi }, sourceName: CARD_NAME, sourceOwner: pi, fenster: true }))) continue;
+          removedCount++;
+          engine.log('surprise_removed', { card: t.cardName, by: CARD_NAME, player: ps.username });
+          engine.sync();
+          if (i < surprises.length - 1) await engine._delay(140);
+          continue;
+        }
 
         // Zone-anchored pile flight BEFORE the splice — the diff
         // animator otherwise keys flights by card name and would pick
@@ -206,26 +217,6 @@ module.exports = {
             _skipReactionCheck: true,
           });
 
-          // Face-up Surprise Creatures are Creatures on the board —
-          // their removal fires onCreatureDeath so on-death chain
-          // triggers, hand recomputes, etc. compose normally.
-          // `instId` is load-bearing for strict-instId on-death
-          // listeners (Exploding Skull pattern).
-          if (t.isCreature && t.isFaceUp) {
-            const deathInfo = {
-              name: t.cardName,
-              owner: oppIdx,
-              originalOwner: t.cardInstance.originalOwner ?? oppIdx,
-              heroIdx: t.heroIdx,
-              zoneSlot: t.zoneSlot,
-              instId: t.cardInstance.id,
-            };
-            await engine.runHooks('onCreatureDeath', {
-              creature: deathInfo,
-              source: { name: CARD_NAME, owner: pi },
-              _skipReactionCheck: true,
-            });
-          }
         }
 
         const heim = heimkehr && await engine.heimkehrEinloesen(t.cardInstance, { seite: tSeite, heroIdx: t.heroIdx, slot: t.zoneSlot });
@@ -251,7 +242,7 @@ module.exports = {
         // Stagger so duplicate-named Surprises don't collide on one
         // client frame.
         if (i < surprises.length - 1) await engine._delay(140);
-      }
+      } } finally { engine.endDestroyScope(); }
 
       engine.log('detection', {
         player: ps.username, removed: removedCount,

@@ -155,7 +155,7 @@ module.exports = {
         {
           const _sparrowTk = engine.sparrowTrankInstanz(oppIdx, tHeroIdx, t.slotIdx, t.cardName);
           if (_sparrowTk) {
-            await engine.sparrowKopieLoeschen(_sparrowTk, { source: CARD_NAME, sourceOwner: ctx.cardOwner });
+            await engine.sparrowKopieLoeschen(_sparrowTk, { ziel: 'hand', source: CARD_NAME, sourceOwner: ctx.cardOwner });
             returned++;
             if (k < ids.length - 1) await engine._delay(420);
             continue;

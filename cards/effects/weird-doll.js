@@ -164,7 +164,7 @@ module.exports = {
     const removedName = zone[zone.length - 1];
     // Sparrow: die oberste Kopie ist ein Trank → er wird gelöscht (als Potion), nicht abgelegt.
     const _sparrowTk = engine.sparrowTrankInstanz(target.owner, target.heroIdx, target.slotIdx, removedName);
-    if (_sparrowTk) { await engine.sparrowKopieLoeschen(_sparrowTk, { source: CARD_NAME, sourceOwner: pi }); return true; }
+    if (_sparrowTk) { await engine.sparrowKopieLoeschen(_sparrowTk, { ziel: 'discard', source: CARD_NAME, sourceOwner: pi }); return true; }
     engine.zoneEntnehmen(target.owner, target.heroIdx, target.slotIdx, removedName, { art: 'ability', letzte: true });
 
     // Locate the instance to fire onCardLeaveZone and route the discard

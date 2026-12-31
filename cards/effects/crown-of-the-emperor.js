@@ -61,13 +61,14 @@ async function negiere(engine, pi, z) {
     return;
   }
   // Alles andere: kein Statuseffekt. Ein Ability-Stapel ist EINE Ability.
-  const stapel = inst.zone === ZONES.ABILITY
-    ? engine.cardInstances.filter(c => c.zone === ZONES.ABILITY && c.owner === inst.owner && c.heroIdx === inst.heroIdx && c.zoneSlot === inst.zoneSlot)
+  const stapel = inst.zone === ZONES.ABILITY || engine.istAbilityImSupport(inst)
+    ? engine.cardInstances.filter(c => c.zone === inst.zone && c.owner === inst.owner && c.heroIdx === inst.heroIdx && c.zoneSlot === inst.zoneSlot && !c.faceDown)
     : [inst];
   for (const c of stapel) {
     if (c.zone === ZONES.SUPPORT || c.zone === ZONES.ABILITY) await T.ruhenLassen(engine, c);
     c.counters._kroneNegiert = gs.turn;
   }
+  if (inst.zone === ZONES.SUPPORT) await engine.syncSupportAbilities(engine.physicalSide(inst), inst.heroIdx);   // Xalibur negiert: die Abilities in den Support Zones ruhen
   if (inst.zone === ZONES.PERMANENT) {
     const p = (gs.players[z.owner]?.permanents || []).find(x => x.id === (inst.counters?.permId || inst.id) || x.instId === inst.id);
     if (p) p._kroneNegiert = gs.turn;

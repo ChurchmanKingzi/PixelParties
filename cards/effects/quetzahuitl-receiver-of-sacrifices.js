@@ -346,8 +346,9 @@ async function performDescent(engine, pi, dyingHero, handInst) {
         for (const name of slot) {
           // W64c: Loeschstapel des permanenten BESITZERS der Karte (eine uebernommene Kreatur / fremde Ausruestung in der Zone gehoert nicht dem Nutzer)
           const _inst = heroInsts.find(c => c.zone === 'ability' && c.zoneSlot === zi && c.name === name);
-          const _loeschPs = (_inst ? engine.gs.players[engine.kartenBesitzerVon(_inst)] : null) || ps;
-          engine.legeInStapel(_loeschPs, 'deleted', name);
+          const _echt = engine.echteKarte(_inst);   // Sparrows Trank, Zweis geborgte Ability
+          const _loeschPs = (_inst ? engine.gs.players[_echt?.besitzer ?? engine.kartenBesitzerVon(_inst)] : null) || ps;
+          engine.legeInStapel(_loeschPs, 'deleted', _echt?.name || name);
         }
         engine.zoneLeeren(ps, hi, zi, { art: 'ability' });
       }
@@ -358,8 +359,9 @@ async function performDescent(engine, pi, dyingHero, handInst) {
         for (const name of slot) {
           // W64c: Loeschstapel des permanenten BESITZERS der Karte (eine uebernommene Kreatur / fremde Ausruestung in der Zone gehoert nicht dem Nutzer)
           const _inst = heroInsts.find(c => c.zone === 'support' && c.zoneSlot === zi && c.name === name);
-          const _loeschPs = (_inst ? engine.gs.players[engine.kartenBesitzerVon(_inst)] : null) || ps;
-          engine.legeInStapel(_loeschPs, 'deleted', name);
+          const _echt = engine.echteKarte(_inst);   // Sparrows Trank, Zweis geborgte Ability
+          const _loeschPs = (_inst ? engine.gs.players[_echt?.besitzer ?? engine.kartenBesitzerVon(_inst)] : null) || ps;
+          engine.legeInStapel(_loeschPs, 'deleted', _echt?.name || name);
         }
         engine.zoneLeeren(ps, hi, zi);
       }

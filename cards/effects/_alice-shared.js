@@ -95,7 +95,9 @@ function sharingActive(gs, pi) {
       if (!hatEffekt(h, ALICE_NAME)) continue;   // auch gelernt (Dangerous Knowledge, Initiation Ritual, Pseudonia)
       const kontrolleur = h.charmedBy ?? h.permaControlBy ?? seite;
       if (kontrolleur === pi) {
-        if (seite === pi) ps._aliceShareActive = true;   // eigene Spalte: Schalter wie bisher
+        // Eigene Spalte: Schalter wie bisher — aber nur für die ECHTE Alice. Eine geliehene Gestalt (???, the Shapeshifter, True Form) oder ein gewonnener Effekt teilt, solange er da ist; den Schalter setzt und
+        // räumt dort Alices eigenes Skript (`onGameStart` / `onIdentityLost`).
+        if (seite === pi && h.name === ALICE_NAME && !h._shapeshiftBase && !h._formStack?.length) ps._aliceShareActive = true;
         return true;
       }
       aliceBeiAnderen = true;

@@ -154,7 +154,7 @@ async function recallAbilityCopy(engine, pi, heroIdx, slotIdx, physOwner = pi, z
   if (inst && await engine.abilityEntfernungVerhindert(inst, 'hand', { source: { name: CARD_NAME, owner: pi } })) return true;   // Leafagami Snake: bleibt liegen (kein Zug von Jenny), der Effekt ist genutzt
   // Sparrow: die oberste Kopie ist ein Trank → er wird gelöscht (als Potion), nicht auf die Hand gegeben.
   const _sparrowTk = engine.sparrowTrankInstanz(physOwner, heroIdx, slotIdx, name);
-  if (_sparrowTk) return engine.sparrowKopieLoeschen(_sparrowTk, { source: CARD_NAME, sourceOwner: pi });
+  if (_sparrowTk) return engine.sparrowKopieLoeschen(_sparrowTk, { ziel: 'hand', source: CARD_NAME, sourceOwner: pi });
 
   // Vampire on Fire: das Tor VOR dem Flug fragen (die Ability liegt noch an ihrem Platz); ersetzt, fliegt sie in den Gelöscht-Stapel ihres Besitzers.
   const _vampir = await engine.zugangVorab(pi, name, { source: CARD_NAME, platz: { seite: physOwner, heroIdx, slot: slotIdx, art: 'ability' } });

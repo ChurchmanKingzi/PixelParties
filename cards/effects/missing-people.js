@@ -64,6 +64,13 @@ function gegnerCreatures(engine, pi) {
   return out;
 }
 
+/** … davon die, die man auch WÄHLEN kann (Thicket, Censpartan-Schirm, Perfect Disguise …). */
+function waehlbare(engine, pi) {
+  const treffbar = new Set(gegnerCreatures(engine, pi));
+  const ziele = (engine.getCreatureTargets(engine.opponentOf(pi)) || []).filter(t => treffbar.has(t.cardInstance));
+  return engine.waehlbareZiele(pi, ziele, { title: CARD_NAME }).map(t => t.cardInstance);
+}
+
 module.exports = {
   // Spielgestalter-Entscheidung 16.11.2026: trifft nur die Gegnerseite. Der Erste-Runden-Schutz des Gegners sperrt die Karte NICHT mehr (aktivierbar, die Wirkung verpufft) — die Markierung dient nur noch der CPU (`engine.nutzlosErsteRunde`: sie aktiviert sie nicht gegen den Geschuetzten).
   blockedByFirstTurnProtection: true,
@@ -78,7 +85,7 @@ module.exports = {
     if (!engine) return true;
     const oi = opponentOfGs(gs, playerIdx);
     // (Erste-Runden-Schutz: Spielgestalter-Entscheidung 16.11.2026 — spielbar, verpufft in `onPlay`.)
-    return gegnerCreatures(engine, playerIdx).length > 0;
+    return waehlbare(engine, playerIdx).length > 0;
   },
 
   hooks: {
@@ -91,7 +98,7 @@ module.exports = {
       if (gs.firstTurnProtectedPlayer === oi) return;
 
       const kandidaten = gegnerCreatures(engine, pi);
-      if (kandidaten.length === 0) return;
+      if (waehlbare(engine, pi).length === 0) { gs._spellCancelled = true; return; }
 
       // Zielwahl ueber den Standard-Trichter: er kennt Untargetable,
       // Taunt, Stealth und jeden `blocksTargeting`-Vertrag.

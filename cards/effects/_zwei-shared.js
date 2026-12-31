@@ -19,7 +19,8 @@
 //    still entfernen; lebt der Held des Gegners und nimmt sein Stapel die Ability noch auf (`abilityZielOrt`: Stufe < 3 …) → zurück an ihren Platz (KEIN Anlegen:
 //    `_verwahrungRueckkehr`), sonst in den Geloescht-Stapel ihres Besitzers.
 //  • Verlässt der Träger das Brett früher (zerstört, abgeworfen …), geht die ECHTE Karte an ihren Besitzer (Ablage/Gelöscht/Hand/Deck dessen, dem sie gehört);
-//    `actionMoveCard` ruft dafür `traegerAbgang` (Engine-Haken).
+//    `actionMoveCard` ruft dafür `traegerAbgang` (Engine-Haken). Karten, die eine Ability von Hand vom Brett nehmen (Fire Bomb, Weird Doll, Jenny, Tengu Windstorm …), fragen
+//    `engine.sparrowTrankInstanz` / `sparrowKopieLoeschen(inst, { ziel })` — die liefern auch Träger und landen in `vomBrett`; Massenlöschungen fragen `engine.echteKarte(inst)`.
 // ═══════════════════════════════════════════════════════════════════
 const { ZONES, HOOKS } = require('./_hooks');
 
@@ -262,6 +263,30 @@ function traegerAbgang(engine, inst, toZone, e) {
   engine.log('zwei_traeger_weg', { card: e.name, to: pileName });
 }
 
+/**
+ * Der TRÄGER verlässt das Brett über einen Eigenbau-Weg nach `ziel` ('discard' | 'deleted' | 'hand' | 'deck'): Leave-Hooks, Flug, und die ECHTE Karte geht zu ihrem Besitzer.
+ * `oben` (nur 'deck'): true = auf das Deck, false = darunter, sonst gemischt.
+ */
+async function vomBrett(engine, inst, ziel, { source = CARD_NAME, sourceOwner, oben } = {}) {
+  const e = inst?.counters?.zweiLeihe;
+  if (!e) return false;
+  const gs = engine.gs, besitzer = e.stapelBesitzer, name = e.sparrowTrank || e.name;
+  const wohin = e.sparrowTrank ? 'deleted' : ziel;   // eine Potion (Sparrow) wird immer gelöscht
+  gs[KEY] = liste(gs).filter(x => x.id !== e.id);
+  const seite = inst.zone === ZONES.SUPPORT ? engine.physicalSide(inst) : inst.owner;
+  engine._broadcastEvent('play_pile_transfer', {
+    owner: seite, cardName: name, from: inst.zone === ZONES.SUPPORT ? 'support' : 'ability', to: wohin,
+    fromHeroIdx: inst.heroIdx, fromSlotIdx: inst.zoneSlot, ...(besitzer !== seite ? { fromOwner: seite, toOwner: besitzer } : {}),
+  });
+  await still_entfernen(engine, inst, { toZone: wohin, source, sourceOwner });
+  if (wohin === 'hand') await engine.handZugangFenster(gs.players[besitzer], name, { source });
+  else if (wohin === 'deck' && typeof oben === 'boolean') engine.insDeckZurueck(gs.players[besitzer], name, { oben, still: true });
+  else engine.legeInStapel(besitzer, wohin, name, { quelle: source, still: true, ...(wohin === 'deck' ? { mischen: true } : {}) });
+  engine.log('zwei_traeger_weg', { card: name, to: wohin });
+  engine.sync();
+  return true;
+}
+
 module.exports = {
-  CARD_NAME, KEY, liste, istTraeger, obersteKopie, raubbar, eigeneStapel, ausleihen, faelligAbarbeiten, zurueckgeben, traegerAbgang,
+  vomBrett, CARD_NAME, KEY, liste, istTraeger, obersteKopie, raubbar, eigeneStapel, ausleihen, faelligAbarbeiten, zurueckgeben, traegerAbgang,
 };

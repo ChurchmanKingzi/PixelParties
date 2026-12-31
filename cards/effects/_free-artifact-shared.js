@@ -180,7 +180,7 @@ function artefaktKreaturZonen(engine, pi, name) {
     if (script?.canPlayWithHero && !tor(heroIdx)) continue;
     if (!engine.isCreatureSummonable(name, physOwner, heroIdx)) continue;
     (engine.gs.players[physOwner].supportZones?.[heroIdx] || []).forEach((_, si) => {
-      if (!engine.supportSlotBelegt(physOwner, heroIdx, si)) out.push({ heroIdx, slotIdx: si, owner: physOwner, label: `${hero.name} · Slot ${si + 1}` });
+      if (!engine.supportSlotBelegt(physOwner, heroIdx, si) || require('./_alice-shared').canShareInto(engine, pi, heroIdx, si, name, physOwner)) out.push({ heroIdx, slotIdx: si, owner: physOwner, label: `${hero.name} · Slot ${si + 1}` });
     });
   }
   return out;

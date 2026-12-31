@@ -84,6 +84,7 @@ function destinationsFor(engine, pi, inst) {
   if (!ps) return [];
   const out = [];
   for (const hi of adjacentHeroIndices(inst.heroIdx)) {
+    if (!engine.spalteGibtEs(hi)) continue;   // Single Hero: keine äußeren Spalten
     const hero = ps.heroes?.[hi];
     if (hero?.name ? engine.heroSideOf(seite, hero) !== pi : seite !== pi) continue;   // auch die eigene Spalte eines gelöschten Heroes (Nr. 117)
     // Zonensperre der Spalte (Tri Fecta/Tri Ad, Bonded Companion): dorthin darf nichts gelegt werden — sonst bietet Slippery Ice den Platz an und die Engine

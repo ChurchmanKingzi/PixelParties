@@ -4799,7 +4799,9 @@ entsteht. Frisch heisst: volle HP, leere Counter.
 
 ```js
 inst._reviveAfterDeath = {
-  name, owner, heroIdx, zoneSlot,
+  name, heroIdx, zoneSlot,
+  owner,                  // BRETTSEITE: `engine.physicalSide(inst)`, nie `inst.owner` (während der eigenen Aktivierung zeigt der auf den Kontrolleur)
+  controller,             // `engine.kontrolleurVon(inst)`: wem sie danach gehorcht (übernommener Gegner-Hero)
   originalOwner,          // aus wessen Ablage der Kadaver geholt wird
   bypassSummoningSickness,
   fireHooks,              // false = keine on-summon-Reiter (Standard)
@@ -26963,7 +26965,7 @@ Antworten von Al auf die offenen Fragen aus W72a: (1) **Potion Deck und Side Dec
 **Anlass (Al):** „Boris sollte auch bei Champions Effekt anbieten, den Discard zu verhindern … Ich finde gerade eine Menge Interaktionen, bei denen Boris schlicht nicht funktioniert; mach hier bitte einen Sweep!" Boris: „You may once per turn ignore any effect that would force you to discard cards from your hand (including as a cost)."
 
 **Vertrag für jede (neue) Karte, die Karten von der HAND abwirft** (erzwungen, als Kosten oder als eigener Teil des Effekts; Deletes sind eine andere Frage — W74a): nur über die zentralen Wege, damit Boris **einmal je Abwurf-Stapel** gefragt wird — nach der Wahl der Karten, **vor** der Zahlung:
-* `engine.actionPromptForceDiscard(pi, n, opts)` — fragt selbst (Ambush the Scout zuerst, dann Boris). Wer danach wissen muss, ob bezahlt wurde: **`engine.zahleAbwurfKosten(pi, n, opts)`** → `{ bezahlt, erlassen }` (`bezahlt` ist auch bei einem Boris-Verzicht `true`). Das Muster `const vor = hand.length; await fd(…); if (hand.length >= vor) return;` ist verboten — es ließ die Wirkung unter Boris verfallen (Gigantisaur Ankylos/Brachion/Stegon/Triceras, Elusive Hind, Cool Tech Jetpack, Plant Golem, Paraseed Greenhouse, Spirit of the Shattered Trident, Hot Skull Potato).
+* `engine.actionPromptForceDiscard(pi, n, opts)` — fragt selbst (Ambush the Scout zuerst, dann Boris). Wer danach wissen muss, ob bezahlt wurde: **`engine.zahleAbwurfKosten(pi, n, opts)`** → `{ bezahlt, erlassen, abgeworfen }` (`bezahlt` ist auch bei einem Boris-Verzicht `true`; `abgeworfen` = Zahl der wirklich abgeworfenen Karten — nie Handgrößen vergleichen, ein Abwurf kann Karten zurückbringen). Das Muster `const vor = hand.length; await fd(…); if (hand.length >= vor) return;` ist verboten — es ließ die Wirkung unter Boris verfallen (Gigantisaur Ankylos/Brachion/Stegon/Triceras, Elusive Hind, Cool Tech Jetpack, Plant Golem, Paraseed Greenhouse, Spirit of the Shattered Trident, Hot Skull Potato).
 * **★ Spielgestalter-Entscheidung 17.11.2026 (Ambush the Scout, Teilnegation):** Ambush negiert den Hand-Teil und nimmt dessen FOLGEWIRKUNGEN mit — die mitgelieferte Selbstsperre („cannot interact with your opponent's hand …", „cannot draw or add cards …": Slow, Rain of Spores) und das Ziehen des Spielers, der nichts abgeworfen hat (Champion: „draw that many"; Draw). Der Hand-Teil der anderen Seite bleibt (Champion wirft ab und zieht wie gedruckt). Das Fenster öffnet weiter erst beim tatsächlichen Anfassen der Hand (Ruling 4.8.). Eine Karte mit solcher Folgewirkung vergleicht **`engine.handInteraktionenNegiert()`** vor/nach dem Hand-Teil (`checkHandInteractionReaction` zählt jede negierte Interaktion; `actionPromptForceDiscard` und `fremdAbwurfEntfaellt` geben bei Negation sonst nichts/`true` zurück, auch bei Boris' Verzicht — Boris negiert nichts: Sperre/Ziehen bleiben).
 * Eigenbau mit eigener Kartenwahl: `if (await engine.borisVerzicht(pi, n, { source })) { /* Karte bleibt */ } else { await engine.actionDiscardHandCard(…) }`.
 * Eigenbau-**Schleifen** („klicke Karte → wirf ab", „up to N", „any number"): **`const gate = engine.borisStapel(pi, { source })`**, dann `if (await gate(n)) break;` vor jedem Abwurf — fragt beim ersten Aufruf, die Antwort gilt für den ganzen Stapel.
@@ -30075,3 +30077,14 @@ Entscheidungen des Spielgestalters; sie gehen allen früheren Stellen dieser Dat
 * **„you must also play „X" as one of your Starting Heroes":** aus dem Kartentext (`pflichtStartheld` in `app-shared.jsx`, `pflichtStartheldProblem` in `server.js`).
 * Bild/Ton: `play_ancestral_fx` → `public/app-fx-154.jsx`; schattierte Pixel-Pinsel für eigene Effekte: `window.ppMalStift` (aus `app-fx-152.jsx`).
 
+## Pool-Prüfung 31.12.2026: Regeln aus den mittleren Funden
+
+* **Stufenrabatte je Handkopie** liegen als SUMME in `ps._handLevelOffsetsTransient`; dorthin nie direkt zuweisen oder löschen, sondern den eigenen Anteil buchen: `engine.handRabattBisZugende(ps, idx, um)` (fällt am Zugende allein), `engine.handEigenAnteilSetzen(ps, idx, betrag)` (die Karte rechnet ihren eigenen Rabatt nach: Coreling, Bear Rider), `engine.handRabattFuerHero(ps, idx, um, heroIdx, seite)` (nur dieser Hero: Sid, Sparkfly Queen).
+* **Ability von Hand vom Brett nehmen:** erst `engine.sparrowTrankInstanz(…)`, dann `sparrowKopieLoeschen(inst, { ziel: 'discard' | 'deleted' | 'hand' | 'deck', oben })` — deckt Sparrows Potions UND Zweis geborgte Abilities ab. Massenlöschungen fragen je Instanz `engine.echteKarte(inst)`.
+* **Neuer Merker „seite:heroIdx"** (Zähler, Sperre, gemerktes Ziel, Zusage): in `teleport.js` (`HELDEN_STEMPEL` bzw. `tauscheHeldenplaetze`) mit umziehen lassen.
+* **Zusage für den nächsten eigenen Zug** aus einem Heldeneffekt (Rha'Bi, Rick): `nachlaufOffen`/`nachlaufGefallen` am Skript und Name in `_nachlauf-shared.js` — der Shapeshifter hat die Gestalt dann schon abgelegt.
+* **„… also kein Ziel, also nicht spielbar":** Kandidaten über `engine.waehlbareZiele(pi, ziele, config)` sieben (Thicket, Schirme, Golden Wings), bevor Kosten bezahlt werden.
+* **Offene Karte per Effekt in die Ablage:** `engine.sendBoardCardToDiscard(inst, { source: { name, owner }, …, fenster: true })` — nie selbst aus der Zone schneiden (Löschregeln, Schutzfenster, Niederlage samt Verursacher).
+* **Buff, der nur mit einem Status gilt** (Medusa's Curse): `faelltMit: '<status>'` am Eintrag in `BUFF_EFFECTS`.
+* **Single Hero:** Schleifen über Nachbar- oder leere Spalten fragen `engine.spalteGibtEs(heroIdx)`.
+* **Tiered Spells** (`nurEigeneZusatzaktion`): `kannSofortWirken`/`effektGussErlaubt` mit `alsZusatzaktion: true` und `_castSpellImmediately` lehnen sie ab.
