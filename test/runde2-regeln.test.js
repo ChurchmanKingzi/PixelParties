@@ -33,6 +33,10 @@ gleich('gewonnener Effekt von Fern: der Erbe legt sich selbst an, schützt den W
   [0, 1].map(() => ['', 'Pseudonia, the Skill Devourer', 240, false, 'Pseudonia, the Skill Devourer', 200, 0, 0, 0]));
 gleich('Teleport: Bakhms verdeckte Surprises ziehen mit um; ohne Platz drüben kein Tausch', 'bakhm', [[1, 1, true, true], [0, 0, true, true]]);
 gleich('nach abgelehntem Reaktionsfenster ist die Zielwahl Pflicht [abbrechbar?]', 'pflicht', { 'Rockfall+': false, Rockfall: true, 'Missing People+': false, 'Tail Slap': false });
+gleich('… freiwillige Teile bleiben dabei ablehnbar, die Karte kommt nicht zurück [Fenster, frei, auf der Hand]', 'verzicht', { 'Bottled Flame': [true, true, false], 'Magic Emerald': [true, true, false],
+  'Temple of Sacrifice': [true, true, false], 'Mysterious Core': [true, true, false], 'Begin the Race!': [true, true, false], 'Cleansing of the Land': [true, true, false] });
+gleich('Great Offensive mit Guardian Beast Hu legt den Server nicht still', 'kreis', [{ Hu: [false], 'zwei Hu + Fireball': [true, true] }, true]);
+gleich('eine Surprise in der Kette (Lunar Eclipse) ist keine Action [gefragt, Zugzähler, Bleed]', 'surpriseKette', [[1, 0, 0], [1, 0, 0]]);
 gleich('Gerrymander entscheidet auch bei „you may“ als Zielwahl (Maya: Ja = Pflicht, Nein = nichts) und bei Coffee, nicht bei der Zielwahl eines Spells', 'gerrymander', [[1, [false], 350], [1, [], 300], [1, false], 0]);
 
 test('Wealth: der Kartentext nennt die Resource Phase (jede Wiederholung zahlt)', () => {

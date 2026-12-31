@@ -156,7 +156,7 @@ module.exports = {
         title: CARD_NAME,
         description: 'Choose an Area from your deck.',
         cards: areas,
-        cancellable: true,
+        cancellable: true, cancelLabel: 'No Area',   // „may": auch nach einem abgelehnten Reaktionsfenster ablehnbar
       });
       let name = wahl?.cardName;
       // Abbruch ist erlaubt („you MAY"), der Guss bleibt gueltig: das

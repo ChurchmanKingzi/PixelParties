@@ -4082,7 +4082,10 @@ class GameEngine {
     let result;
     try { result = await this._runHooksImpl(hookName, hookCtx); }
     finally {
-      if (_pflicht) this.zwangBeenden();
+      if (_pflicht) {
+        if (this.zwangVerzichtet() && !this.gs._spellNegatedByEffect) this.gs._spellCancelled = false;   // freiwilliger Teil ausgelassen: gespielt, kein Rückzug
+        this.zwangBeenden();
+      }
       if (this._schlagStaende?.length) {
         if (hookName === HOOKS.ON_TURN_START) this._schlagStaende.length = 0;
         else if ((hookName === 'afterSpellResolved' && !hookCtx._nurEinzelTreffer) || hookName === 'onAnyActionResolved') this._schlagAbgewickelt(hookName, hookCtx);
@@ -47016,10 +47019,28 @@ this._deathWatch = (this._deathWatchStack || []).length
    * Ebenso die angebotene Zusatzhandlung (`performImmediateAction(AnyHero)`); ist sie selbst der Effekt (Guardian Beast Hu, Sticky Wand, Furious Anger …), steht dort `erzwingbar: true`.
    */
   _verzichtWahl(cfg) {
+    const zwang = this._zwang?.[this._zwang.length - 1];
+    if (zwang?.[2] === 'fenster' && this._freiwilligeWahl(cfg)) { zwang.verzicht = true; return true; }
     if (/\b(done|stop)\b/i.test(cfg?.cancelLabel || '')) return true;
     if (cfg?.type === 'heroAction' && cfg.cancellable && !cfg.erzwingbar) return true;   // „You may (then) immediately perform …" (Finders Keepers, The Master's Plan …)
     return this._nachTreffer();
   }
+
+  /**
+   * Nach einem abgelehnten Reaktionsfenster (Zwang 'fenster') ist nur der RÜCKZUG der Karte gesperrt, nicht der Verzicht auf einen freiwilligen Teil („you may discard", „up to", „until one player
+   * chooses not to"). Freiwillig ist eine Wahl, deren Abbruch-Knopf etwas anderes sagt als „Cancel"/„Back" (Bottled Flame „Take it!", Magic Gems „Send to Discard", Temple of Sacrifice „No Sacrifice")
+   * oder deren Text den Verzicht nennt („You may …", „cancel to stop", „or skip", „(or none)"). Nimmt der Verzicht die Karte sonst zurück (Begin the Race!: jeden Hero ausgelassen), gilt sie hier
+   * als gespielt (`zwangVerzichtet`).
+   */
+  _freiwilligeWahl(cfg) {
+    const knopf = cfg?.cancelLabel || '';
+    if (knopf && !/\b(cancel|back|abort|don.t cast)\b/i.test(knopf)) return true;
+    const text = String(cfg?.description || cfg?.message || '');
+    return !/cancel to abort/i.test(text) && (/^you may\b/i.test(text) || /\b(cancel (to|when)|or (cancel|skip|none|leave))\b/i.test(text));
+  }
+
+  /** Bot die laufende Pflicht-Auflösung nach einem Reaktionsfenster einen Verzicht an? Dann nimmt ihr Abbruch die Karte nicht zurück. */
+  zwangVerzichtet() { const z = this._zwang?.[this._zwang.length - 1]; return z?.[2] === 'fenster' && !!z.verzicht; }
 
   /** Hat die laufende Attack/der laufende Spell schon ein Ziel getroffen? */
   _nachTreffer() {
@@ -57614,7 +57635,8 @@ this._deathWatch = (this._deathWatchStack || []).length
           _skipReactionCheck: true,
         });
       }
-      await this.runHooks('onReactionResolved', {
+      if (opts.surprise) await this._meldeSurpriseHandlung(cardName, String(typ || '').toLowerCase(), { playerIdx: pi, heroIdx: casterIdx, heroOwner });   // keine Action, keine Reaction
+      else await this.runHooks('onReactionResolved', {
         playerIdx: pi, heroIdx: casterIdx, heroOwner, cardName, playedCardName: cardName,
         actionType: String(typ || '').toLowerCase(), isReaction: true,
         _skipReactionCheck: true,
@@ -59454,7 +59476,10 @@ this._deathWatch = (this._deathWatchStack || []).length
       const _pflicht = !!initialLink._gegnerGefragt && (cardType === 'Artifact' || cardType === 'Potion') && !fromBoard;
       if (_pflicht) this.zwangBeginnen(owner, undefined, 'fenster');
       let erg;
-      try { erg = await resolve(...a); } finally { if (_pflicht) this.zwangBeenden(); }
+      try {
+        erg = await resolve(...a);
+        if (_pflicht && erg?.cancelled && this.zwangVerzichtet()) { const { cancelled, ...rest } = erg; erg = rest; }   // freiwilliger Teil ausgelassen: gespielt, kein Rückzug
+      } finally { if (_pflicht) this.zwangBeenden(); }
       // Negation in der Zielwahl ≠ Abbruch: das Skript sieht nur eine leere Wahl und meldet `cancelled` — die Karte ist aber gespielt und negiert (Ablage, nicht Hand).
       // Karten mit eigener Kostenrechnung zahlen in ihrem Rumpf; wurde sie vor der Zahlung negiert (Dream Dust, Party Crasher …), ist der Preis trotzdem fällig.
       if (_offen && loadCardEffect(cardName)?.manualGoldCost && this.negiertSeit(_negVorher)) await _artefaktPreis();
@@ -61285,7 +61310,9 @@ this._deathWatch = (this._deathWatchStack || []).length
         if (!link.isInitialCard && !link._zentral && !link.fromHero && !link.fromCreature && (link.cardType === 'Spell' || link.cardType === 'Attack') && link.casterHeroIdx >= 0) {
           const _seite = link.heroOwner ?? link.owner;
           await this._meldeZauberVerhindert(link.owner, link.cardName, link.casterHeroIdx, _seite, { spellFromHand: !link.fromSurprise && !link.fromDeck, isReaction: true });
-          await this.meldeAktionVerhindert({ actionType: link.cardType.toLowerCase(), playerIdx: link.owner, heroIdx: link.casterHeroIdx, heroOwner: _seite, cardName: link.cardName, isReaction: true });
+          // Eine Surprise ist keine Action, auch nicht als Kettenglied (Lunar Eclipse, Reverse Trap): kein Bleed, kein Zugzähler.
+          if (link.fromSurprise) await this._meldeSurpriseHandlung(link.cardName, link.cardType.toLowerCase(), { playerIdx: link.owner, heroIdx: link.casterHeroIdx, heroOwner: _seite, wurdeNegiert: true });
+          else await this.meldeAktionVerhindert({ actionType: link.cardType.toLowerCase(), playerIdx: link.owner, heroIdx: link.casterHeroIdx, heroOwner: _seite, cardName: link.cardName, isReaction: true });
           await this._meldeAusfuehrung(link.cardName, this._getCardDB()[link.cardName], link.owner, _seite, link.casterHeroIdx);   // Nasty Prank: ausgeführt, auch negiert
         }
         // „Whenever you negate an opponent's card or effect" (Natas).
@@ -61388,7 +61415,7 @@ this._deathWatch = (this._deathWatchStack || []).length
         // v1157: Handlung des Wirkers („performs an Action") — auch fuer
         // Reaktionen aus der Kette.
         if (!link.isInitialCard && !link._zentral && link.casterHeroIdx >= 0 && this.gs.players[link.owner]) {
-          await this._rxAufgeloest(this.gs.players[link.owner], link.cardName, link.casterHeroIdx, { spellHook: false, heroOwner: link.heroOwner });
+          await this._rxAufgeloest(this.gs.players[link.owner], link.cardName, link.casterHeroIdx, { spellHook: false, heroOwner: link.heroOwner, surprise: !!link.fromSurprise });
         }
 
         // Non-initial cards go to discard after resolving — UNLESS

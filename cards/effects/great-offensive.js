@@ -120,7 +120,12 @@ module.exports = {
    */
   spellPlayCondition(gs, playerIdx, engine) {
     if (!engine) return true;   // ohne Engine keine Aussage → nicht sperren
-    return eigeneAktivKreaturen(engine, playerIdx).some(i => engine.kreaturWiederholungMoeglich(i));   // Frozen, kein gültiges Ziel …: sie könnte nichts wiederholen
+    // Kreis: Guardian Beast Hu / Cute Familiar sind nur aktivierbar, wenn danach eine Action möglich ist, und fragen dafür auch diese Karte. Die innere Frage zählt nicht: spielbar ist
+    // Great Offensive nur durch eine Creature, die OHNE sie etwas tun kann (sonst sucht die Prüfung endlos und der Server steht).
+    if (engine._greatOffensivePrueft) return false;
+    engine._greatOffensivePrueft = true;
+    try { return eigeneAktivKreaturen(engine, playerIdx).some(i => engine.kreaturWiederholungMoeglich(i)); }
+    finally { engine._greatOffensivePrueft = false; }   // Frozen, kein gültiges Ziel …: sie könnte nichts wiederholen
   },
 
   hooks: {
