@@ -85,8 +85,16 @@ def aendern(bilder, text, saat=1):
 #   Molinda: Originalkörper der Idle ohne Flügel und Herzchen, `drehen` mit Blick south; Flügel aus der Idle (figuren.py).
 MOLINDA = ('chibi angel heroine without wings, big round head with very long glossy black hair down to her waist, bangs over one eye, small ahoge '
            'on top, pink lips, strapless light blue ruffled dress, light blue wrist cuffs, arms held slightly out to the sides, white socks, black shoes')
-# Bosse: Körper ohne Flügel aus dem Idle gelöst (Mary, Melissa: /edit-image-pixen „Remove both … wings completely“), `drehen` mit Blick south;
-# Monia mit ihren Flammenfäusten, danach `bewegen` je Ansicht (MONIA_FLAMMEN). Gewählte Saaten: Melissa 4, Mini 3, Magenta 4, Monami 4, Monia 3, Mary 2.
+# Bosse: Körper ohne Flügel Pixel für Pixel aus dem Idle gelöst (Mary: /edit-image-pixen „Remove both … wings completely“), `drehen` mit Blick
+# south, mehrere Saaten, die besten Ansichten gemischt, Gesichter von Hand nachgezogen. Monia ohne Jetpack (das setzt figuren.py starr an).
+# Flügel, von denen das Original nur einen schmalen Streifen zeigt (Melissa, Mini, Mirjam): Streifen freistellen → FLUEGEL_GANZ
+# (/edit-image-pixen) → auf Originalgröße verkleinern → FLUEGEL_SAUBER (/edit-image-pixen) → FLUEGEL_SCHLAG (`bewegen`), Wurzel ausrichten.
+FLUEGEL_GANZ = ('Complete this single wing: one whole left wing, the feathers run together into one narrow rounded root at the right end where it '
+                'attaches to a shoulder. Same colors, same outline, same pixel art style. Only the wing, nothing else.')
+FLUEGEL_SAUBER = ('Redraw this small wing as clean pixel art: crisp one pixel outline, clear feathers, rounded root at the right end. Keep size, shape, '
+                  'position and colors.')
+FLUEGEL_SCHLAG = ('single angel wing flaps: the feather tips on the left swing up and down in one smooth wingbeat, the wing keeps its shape, the small '
+                  'round root at the lower right end stays completely fixed')
 BOSSE = {
     'melissa': ('chibi gothic girl boss without wings, long blonde hair with straight bangs, two tall red demon horns, red eyes, black '
              'gothic dress with purple gem, arms slightly out, black shoes'),
@@ -96,13 +104,16 @@ BOSSE = {
              'red scarf over her mouth, purple hoodie with purple sleeves, black leggings and shoes'),
     'monami': ('chibi cavegirl without wings, long reddish brown hair with gray headband, brown fur bikini top and brown skirt with '
              'gold buckle, bare feet'),
-    'monia': ('chibi cool rescuer girl, short dark blue hair with a small side ponytail and blue hair tie, bright cyan blue eyes, '
-             'black jacket suit with white tie and white belt, black trousers, both arms stretched out sideways with burning flames '
-             'streaming down from her fists'),
+    'monia': ('chibi cool girl, short dark blue hair with one small side ponytail held by a blue hair tie, bright cyan blue '
+             'eyes, black jacket suit with white tie and white belt, black trousers, legs close together hanging down, one '
+             'hand raised at her temple, other hand on her hip'),
     'mary': ('chibi princess without wings, golden crown, curly shoulder-length golden blonde hair, long orange ball gown with light '
              'blue and white front panel, orange sleeves, hands at her sides'),
+    'megu': ('chibi idol singer girl without wings, long straight brown hair with bangs, one eye winking, one big cyan eye, '
+             'open singing mouth, magenta dress with yellow bow, white frilled hem, small black shoes, legs close together'),
+    'mirjam': ('chibi dark fallen angel girl without wings, long straight dark gray hair, one cyan eye and one violet eye, white '
+             'frilled collar, dark purple dress, white socks, gray shoes, one hand raised beside her head'),
 }
-MONIA_FLAMMEN = 'girl hovers in place, body and head stay completely still, only the flames on both fists flicker and burn'
 KATZE = ('cute small white kitten, big square head with two pointed ears with pink insides, large green eyes, tiny pink cheeks, white fur with lilac '
          'shading, dark maroon outline, four short legs, curled tail')
 HASE = ('cute round white bunny with two upright floppy ears with pink insides, happy closed eyes, small black mouth, pink cheeks, tiny feet, '
