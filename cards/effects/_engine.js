@@ -3123,6 +3123,7 @@ class GameEngine {
   _rueckkehrNegiertAmBrett(inst) {
     if (!inst || inst.zone === ZONES.HAND || inst.zone === ZONES.DISCARD || inst.zone === ZONES.DECK || inst.zone === 'deleted') return false;
     if (!this._hatRueckkehrVertrag(inst.name)) return false;
+    if (this.istKroneNegiert(inst)) return !inst.faceDown;   // Crown of The Emperor
     try { return !!this.isCreatureEffectSuppressed(inst, { honorNegStatusImmune: false }) && !inst.faceDown; } catch { return false; }
   }
 
@@ -5423,7 +5424,9 @@ class GameEngine {
       card: cardInstance.counters?._heldKreatur ? require('./_hero-creature-shared').skriptSicht(cardInstance) : cardInstance,   // Held als Kreatur: das Skript sieht `zone === 'support'`
       cardName: cardInstance.name,
       cardOwner: effectiveOwner,
-      cardOriginalOwner: cardInstance.owner, // Always the original owner (for flag keys, etc.)
+      // Brettseite der Karte (Schlüssel für Stempel und Flags). Während der Aktivierung eines ÜBERNOMMENEN Heroes zeigt `owner` auf den Aktivierenden und `heroOwner` auf die Spalte des Heroes
+      // (`resolveHeroEffectActivation`): ein dort gewonnener Effekt (???, the Shapeshifter) stempelte sonst dauerhaft den EIGENEN Hero des Aktivierenden am gleichen Platz.
+      cardOriginalOwner: cardInstance.zone === ZONES.HERO ? (cardInstance.heroOwner ?? cardInstance.owner) : cardInstance.owner,
       cardController: effectiveController,
       cardZone: cardInstance.counters?._heldKreatur ? ZONES.SUPPORT : cardInstance.zone,
       cardHeroIdx: cardInstance.heroIdx,
@@ -10346,7 +10349,7 @@ class GameEngine {
       const spell = stapelSpell || sourceCardName;
 
       for (const inst of this.cardInstances) {
-        if (inst.zone !== 'support' || inst.faceDown) continue;
+        if (inst.zone !== 'support' || inst.faceDown || this.istKroneNegiert(inst)) continue;
         if (inst.heroIdx !== heroIdx) continue;
         if ((inst.controller ?? inst.owner) !== owner) continue;
         if (!loadCardEffect(inst.name)?.heroSpellWard) continue;
@@ -10470,7 +10473,7 @@ class GameEngine {
       if (zielHeld && hero === zielHeld) continue;
       const zones = this.gs.players[physOwner]?.supportZones?.[hi] || [];
       for (let si = 0; si < zones.length; si++) {
-        if ((zones[si] || []).includes('Light Ball') && !this.platzVerdeckt(physOwner, hi, si)) return true;
+        if ((zones[si] || []).includes('Light Ball') && !this.platzVerdeckt(physOwner, hi, si) && !this.kroneStumm(physOwner, hi, 'Light Ball')) return true;
       }
     }
     return false;
@@ -10485,7 +10488,7 @@ class GameEngine {
    */
   heroHasStatusImmunityAttachment(playerIdx, heroIdx, statusName = null) {
     for (const inst of this.cardInstances || []) {
-      if (inst.zone !== ZONES.SUPPORT || inst.faceDown) continue;
+      if (inst.zone !== ZONES.SUPPORT || inst.faceDown || this.istKroneNegiert(inst)) continue;
       if (this.physicalSide(inst) !== playerIdx || inst.heroIdx !== heroIdx) continue;
       const script = loadCardEffect(inst.counters?._effectOverride || inst.name);
       if (script?.immuneToNegativeStatuses) return true;
@@ -11059,8 +11062,8 @@ class GameEngine {
   supportCardScript(owner, heroIdx, cardName) {
     const passt = (c) => c.zone === 'support' && c.heroIdx === heroIdx && c.name === cardName
       && (c.owner === owner || c.controller === owner);
-    const inst = this.cardInstances.find(c => passt(c) && !c.faceDown);
-    if (!inst && this.cardInstances.some(passt)) return null;   // liegt dort nur verdeckt: keine Identität
+    const inst = this.cardInstances.find(c => passt(c) && !c.faceDown && !this.istKroneNegiert(c));
+    if (!inst && this.cardInstances.some(passt)) return null;   // liegt dort nur verdeckt (keine Identität) oder negiert (Crown of The Emperor)
     return loadCardEffect(inst?.counters?._effectOverride || cardName);
   }
 
@@ -13921,7 +13924,7 @@ class GameEngine {
               if (!script?.lethalProtection) continue;
               const inst = this.cardInstances.find(c =>
                 c.name === cardName && c.owner === targetOwner
-                && c.zone === 'support' && c.heroIdx === heroIdx && !c.faceDown
+                && c.zone === 'support' && c.heroIdx === heroIdx && !c.faceDown && !this.istKroneNegiert(c)
               );
               if (inst) protectors.push({ inst, script });
             }
@@ -16598,7 +16601,7 @@ class GameEngine {
       const extraInst = this._trackCard(extraCard, playerIdx, ZONES.HAND);
       this._autoRevealOnEnterHand(playerIdx, ps.hand.length - 1, extraCard);
       this.log('draw', { player: ps.username, card: extraCard, ...quelle });
-      this._broadcastEvent('nomu_draw', { playerIdx, cardName: extraCard });
+      this._broadcastEvent('nomu_draw', { playerIdx });   // ohne Kartennamen: der Gegner bekommt das Ereignis mit
       await this.runHooks(HOOKS.ON_DRAW, { playerIdx, card: extraInst, cardName: extraCard, drawnCard: extraInst, drawnCardName: extraCard });
 
       // Find Nomu hero for logging
@@ -29236,6 +29239,12 @@ this._deathWatch = (this._deathWatchStack || []).length
     return !!inst?.counters && inst.counters._kroneNegiert === this.gs.turn;
   }
 
+  /** Liegt `name` an diesem Hero (Brettseite `seite`), aber nur noch von der Crown negiert? Für Stellen, die die Support Zones nach NAMEN lesen. */
+  kroneStumm(seite, heroIdx, name) {
+    const da = this.cardInstances.filter(c => c.zone === ZONES.SUPPORT && c.heroIdx === heroIdx && c.name === name && !c.faceDown && this.physicalSide(c) === seite);
+    return da.length > 0 && da.every(c => this.istKroneNegiert(c));
+  }
+
   /** Areas von `pi`, deren Effekte gelten (Namensliste ohne die von der Crown negierten). Für Stellen, die Areas nach Namen lesen. */
   areaNamenWirksam(pi) {
     const namen = this.gs?.areaZones?.[pi] || [];
@@ -30794,6 +30803,14 @@ this._deathWatch = (this._deathWatchStack || []).length
   }
 
   /**
+   * Die Heldeninstanz auf Platz `heroIdx` der Brettseite `seite`. ★ Nie über `inst.owner` suchen: während ein ÜBERNOMMENER Hero seinen Effekt benutzt, zeigt `owner` auf den Aktivierenden, die Spalte steht in
+   * `heroOwner` — ein Auf-/Abstieg aus dem Heldeneffekt (???, the Throne Robber, Waflav) fände seine Instanz sonst nicht, und die alte Form wirkte weiter.
+   */
+  heldInstanz(seite, heroIdx) {
+    return this.cardInstances.find(c => c.zone === ZONES.HERO && c.heroIdx === heroIdx && (c.heroOwner ?? c.owner) === seite) || null;
+  }
+
+  /**
    * ★ Z1 (Welle 2) — DREI Begriffe, die nicht verwechselt werden duerfen:
    *   • BRETTSEITE  `physicalSide(inst)`: in wessen `supportZones`-Array die Karte liegt.
    *     Gehoert in Ziel-IDs (`equip-<Seite>-<Held>-<Slot>`), `target.owner`, Zonenzugriffe,
@@ -31005,7 +31022,7 @@ this._deathWatch = (this._deathWatchStack || []).length
    */
   isCardEffectActive(inst) {
     if (!inst) return false;
-    if (inst.faceDown) return false;
+    if (inst.faceDown || this.istKroneNegiert(inst)) return false;   // Crown of The Emperor
     if (inst.zone === ZONES.SUPPORT) {
       if (this.isCreatureEffectSuppressed(inst, { honorNegStatusImmune: false })) return false;
       // Creatures and Tokens are INDEPENDENT of their slot's Hero —
@@ -40076,8 +40093,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       fromHeroIdx: heroIdx,
     });
 
-    const heroInst = (this.cardInstances || []).find(c =>
-      c.zone === ZONES.HERO && c.owner === playerIdx && c.heroIdx === heroIdx);
+    const heroInst = this.heldInstanz(playerIdx, heroIdx);
     if (heroInst) this._untrackCard(heroInst.id);
 
     // Ein leerer Platz ist ein bekannter Zustand: alle Leser pruefen
@@ -42773,7 +42789,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     if (pi == null || pi < 0) return false;
     const ausser = opts.ausser || this._shipwreckedAusser || null;
     for (const inst of this.cardInstances || []) {
-      if (!inst || inst.name !== 'Shipwrecked' || inst.zone !== 'support' || inst.faceDown || inst === ausser) continue;
+      if (!inst || inst.name !== 'Shipwrecked' || inst.zone !== 'support' || inst.faceDown || inst === ausser || this.istKroneNegiert(inst)) continue;
       if (inst.heroIdx == null || inst.heroIdx < 0) continue;
       const seite = this.physicalSide(inst);
       const hero = this.gs.players[seite]?.heroes?.[inst.heroIdx];
@@ -45184,7 +45200,7 @@ this._deathWatch = (this._deathWatchStack || []).length
         for (const [name, copies] of copyByName) {
           const script = loadCardEffect(name);
           const spec = script?.forceEndTurnOnUniqueResolves;
-          if (!spec?.getThresholdFromCopies) continue;
+          if (!spec?.getThresholdFromCopies || this._negierteWirtsAbilities(pi, hi).includes(name)) continue;   // Crown of The Emperor
           const t = spec.getThresholdFromCopies(copies);
           if (typeof t !== 'number' || !Number.isFinite(t)) continue;
           if (t < threshold) {
@@ -46464,7 +46480,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       // Ausrüstung am (dauerhaft) übernommenen Hero wirkt für den, der ihn kontrolliert (Anti-Magnetic Armor); eine Creature bleibt bei ihrem eigenen Kontrolleur.
       const _wirtB = bInst.zone === ZONES.SUPPORT && !this.isChoosableAsCreature(bInst, this.getEffectiveCardData(bInst)) ? this.gs.players[this.physicalSide(bInst)]?.heroes?.[bInst.heroIdx] : null;
       if ((_wirtB?.name ? this.heroSideOf(this.physicalSide(bInst), _wirtB) : (bInst.controller ?? bInst.owner)) !== targetOwnerIdx) continue;
-      if (bInst.faceDown) continue;
+      if (bInst.faceDown || this.istKroneNegiert(bInst)) continue;
       if (bInst.zone === ZONES.HERO) {
         const hObj = ps.heroes?.[bInst.heroIdx];
         if (!hObj?.name || hObj.hp <= 0 || hObj.name !== bInst.name) continue;
@@ -46890,8 +46906,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     const hero = this.gs?.players?.[pi]?.heroes?.[heroIdx];
     if (!hero?.name) return null;
     if (hero._shapeshiftBase) return hero._shapeshiftBase;
-    const inst = this.cardInstances.find(c => c.zone === ZONES.HERO
-      && c.owner === pi && c.heroIdx === heroIdx);
+    const inst = this.heldInstanz(pi, heroIdx);
     const geliehenVon = inst?.counters?._identityCleanupCard;
     if (geliehenVon && geliehenVon !== hero.name) {
       const cd = this._getCardDB()[geliehenVon];
@@ -47005,19 +47020,20 @@ this._deathWatch = (this._deathWatchStack || []).length
       if (!hero?.name || hero.name === inst.name) continue;
       inst.counters._gainedEffectFor = inst.heroIdx;
       inst.counters._gainedInited = true;
-      if (!soll.has(hero)) soll.set(hero, new Set());
-      soll.get(hero).add(inst.name);
+      if (!soll.has(hero)) soll.set(hero, new Map());
+      soll.get(hero).set(inst.name, inst);
     }
     if (soll.size === 0 && !this._ritualErben) return;
     this._ritualErben = soll.size > 0;
-    for (const ps of this.gs.players) {
-      for (const hero of ps?.heroes || []) {
+    for (const [seite, ps] of this.gs.players.entries()) {
+      for (const [heroIdx, hero] of (ps?.heroes || []).entries()) {
         if (!hero) continue;
         const ist = hero._ritualEffekte || [];
-        const neu = [...(soll.get(hero) || [])];
+        const erben = soll.get(hero);
+        const neu = [...(erben?.keys() || [])];
         if (ist.length === 0 && neu.length === 0) continue;
-        for (const n of ist) {
-          if (neu.includes(n)) continue;
+        const verloren = ist.filter(n => !neu.includes(n));
+        for (const n of verloren) {
           hero.gainedEffectNames = (hero.gainedEffectNames || []).filter(x => x !== n);
         }
         const behalten = ist.filter(n => neu.includes(n));
@@ -47029,6 +47045,20 @@ this._deathWatch = (this._deathWatchStack || []).length
         if (behalten.length) hero._ritualEffekte = behalten; else delete hero._ritualEffekte;
         if (hero.gainedEffectNames && hero.gainedEffectNames.length === 0) delete hero.gainedEffectNames;
         this._clearHeroScriptCache(hero);
+        // Die STEMPEL des Effekts (Beatos Level-Freiheit, Idas Einzelziel, Karians Immunitäten, Cecilias Extra-Leben …) gehen mit der Karte (`onIdentityLost`, derselbe Vertrag wie bei Shapeshifter und True Form).
+        // Die echte Karte liegt schon woanders; der Haken läuft deshalb über eine Ersatz-Instanz am ALTEN Wirt.
+        for (const n of verloren) {
+          if (hero.name === n) continue;
+          this.loseHeroEffect(new CardInstance(n, seite, ZONES.SUPPORT, heroIdx, -1), 'ritualVerloren');
+        }
+        // Umgehängt: am neuen Wirt richtet die Karte ihre Stempel ein. Das erste Anlegen erledigt Initiation Ritual selbst.
+        for (const [n, inst] of erben || []) {
+          if (ist.includes(n)) continue;
+          if (!inst.counters._ritualAngelegt) { inst.counters._ritualAngelegt = true; continue; }
+          (this._postChainActions || (this._postChainActions = [])).push(async () => {
+            if (inst.zone === ZONES.SUPPORT && (hero._ritualEffekte || []).includes(n)) await this.initGainedHeroEffect(inst, 'initiationRitual');
+          });
+        }
       }
     }
   }
@@ -56817,6 +56847,7 @@ this._deathWatch = (this._deathWatchStack || []).length
               c.zone === 'support' && c.heroIdx === hi && c.name === cardName && !c.faceDown
               && this.physicalSide(c) === seite && !_rxBenutzt.has(c.id)) || null;
             if (rxInst) _rxBenutzt.add(rxInst.id);
+            if (this.istKroneNegiert(rxInst)) continue;   // Crown of The Emperor
             // ★ Override-bewusst (v575): eine Copy Device, die zu einer
             // Weathercock geworden ist, heisst weiter Copy Device — mit
             // `loadCardEffect(cardName)` wurde sie nie angeboten.
@@ -62079,7 +62110,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     // W4a (Al, Welle 4 / C): „Interference als Ability wirkt, solange nicht Abilities negiert sind." Die LEICHTE Negierung
     // (nur Heldeneffekt: Decisive Defeat, Weakening Crystal, Locke …) laesst sie wirken; stumm ist sie bei Stunned/Webbed/Frozen/
     // Mumie (wie bisher) und bei der HARTEN Form bzw. `abilitiesNegated` (Stowaway) - genau das Praedikat der Ability-Passiv-Hooks.
-    if (this._isHeroAbilityPassiveSilenced(ownerIdx, heroIdx)) return 0;
+    if (this._isHeroAbilityPassiveSilenced(ownerIdx, heroIdx) || this._negierteWirtsAbilities(ownerIdx, heroIdx).includes('Interference')) return 0;   // auch Crown of The Emperor
     const abZones = [
       ...(ps.abilityZones?.[heroIdx] || []),
       ...this.heroSupportAbilityStacks(ownerIdx, heroIdx),
@@ -68620,7 +68651,7 @@ this._deathWatch = (this._deathWatchStack || []).length
 
   _heldTraegtKommunikationsGeraetRoh(seite, heroIdx) {
     return (this.cardInstances || []).some(c =>
-      c.zone === ZONES.SUPPORT && c.name === 'Communication Device' && !c.faceDown
+      c.zone === ZONES.SUPPORT && c.name === 'Communication Device' && !c.faceDown && !this.istKroneNegiert(c)
       && c.heroIdx === heroIdx && this.physicalSide(c) === seite);
   }
 
@@ -69109,9 +69140,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     const script = this.heroScript(hero);
     if (typeof script?.[methodName] !== 'function') return undefined;
     try {
-      const heroInst = this.cardInstances.find(c =>
-        c.zone === 'hero' && c.owner === playerIdx && c.heroIdx === heroIdx,
-      );
+      const heroInst = this.heldInstanz(playerIdx, heroIdx);
       if (!heroInst) return undefined;
       const ctx = this._createContext(heroInst, extra);
       return await script[methodName](ctx);
@@ -77435,6 +77464,9 @@ this._deathWatch = (this._deathWatchStack || []).length
     if (this._fastMode) return; // Skip logging during simulations — huge perf win.
     const entry = { id: ++this.eventId, type, turn: this.gs.turn, phase: PHASE_NAMES[this.gs.currentPhase || 0], ...data };
     this.actionLog.push(entry);
+    // Der Name einer GEZOGENEN Karte ist geheim: das serverseitige Protokoll behält ihn (Demos, Diagnose), auf die Leitung geht er nicht — sonst läse der Gegner (Netzwerkkonsole) die ganze Hand mit. Der Client zeigt
+    // ohnehin nur die Anzahl („drew 2 cards").
+    if (type === 'draw' && entry.card !== undefined) { const { card, ...ohneKarte } = entry; this._broadcastEvent('action_log', ohneKarte); return; }
     this._broadcastEvent('action_log', entry);
   }
 
@@ -77993,13 +78025,8 @@ this._deathWatch = (this._deathWatchStack || []).length
     // the base hero's hooks (e.g. base Arthor's afterSpellResolved discard)
     // keep firing on the ascended hero. Setting `inst.script = null` forces
     // the next loadScript() to re-resolve against the new name.
-    for (const inst of this.cardInstances) {
-      if (inst.owner === hs && inst.heroIdx === heroIdx && inst.zone === 'hero') {   // Als Vorgabe 29.9.: Brettseite
-        inst.name = cardName;
-        inst.script = null;
-        break;
-      }
-    }
+    { const inst = this.heldInstanz(hs, heroIdx);   // Als Vorgabe 29.9.: Brettseite
+      if (inst) { inst.name = cardName; inst.script = null; } }
 
     // ── Set up new hero's passive (bypassLevelReq, etc.) ──
     if (ascendedScript?.onAscendSetup) {
@@ -78149,7 +78176,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     if (plainForm) {
       try {
         // „The user becomes that Hero": der Start-Teil der neuen Form (True Form auf Hel, Tri Fecta …).
-        const formInst = this.cardInstances.find(c => c.zone === ZONES.HERO && c.owner === hs && c.heroIdx === heroIdx);
+        const formInst = this.heldInstanz(hs, heroIdx);
         if (formInst) await this.startTeilNachholen(formInst, 'form');
         if (typeof ascendedScript?.onPlainFormPlaced === 'function') {
           await ascendedScript.onPlainFormPlaced(this, pi, heroIdx, hs);
@@ -78569,14 +78596,14 @@ this._deathWatch = (this._deathWatchStack || []).length
    * `_gewonneneRuhen`) und wird darum nicht über `onIdentityLost` verworfen.
    */
   async _formAblegen(hero, hs, heroIdx, aufstieg) {
-    const inst = this.cardInstances.find(c => c.zone === 'hero' && c.owner === hs && c.heroIdx === heroIdx);
+    const inst = this.heldInstanz(hs, heroIdx);
     if (!inst || (aufstieg && !hero._shapeshiftBase && loadCardEffect(inst.name)?.aufgenommenesRuht)) return;
     await this.loseHeroEffect(inst, aufstieg ? 'formAufgelegt' : 'formwechsel');
   }
 
   /** Gegenstück NACH der Umbenennung: eine gewöhnliche Hero-Karte, die (wieder) oben liegt, richtet ihre Stempel sofort ein — nur Karten, die sie auch abräumen (`onIdentityLost`). */
   async _formAntreten(hs, heroIdx) {
-    const inst = this.cardInstances.find(c => c.zone === 'hero' && c.owner === hs && c.heroIdx === heroIdx);
+    const inst = this.heldInstanz(hs, heroIdx);
     const script = inst && loadCardEffect(inst.name);
     if (!script?.hooks?.onIdentityLost || script.onAscendSetup || script.aufgenommenesRuht) return;
     await this.initGainedHeroEffect(inst, 'formwechsel');
@@ -78675,7 +78702,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     const _tiefeVorher = stack.length;
     if (hero._thronForm?.tiefe === _tiefeVorher) {   // ???, the Throne Robber: der geliehene Aufstieg ist abgelegt, sein Pflicht-Abstieg entfällt
       delete hero._thronForm;
-      const _hi = this.cardInstances.find(c => c.zone === 'hero' && c.owner === hs && c.heroIdx === heroIdx);
+      const _hi = this.heldInstanz(hs, heroIdx);
       if (_hi?.counters?._identityCleanupCard === '???, the Throne Robber') { delete _hi.counters._identityCleanupCard; delete _hi.counters._identityExpiresTurn; }
     }
     stack.pop();
@@ -78769,13 +78796,8 @@ this._deathWatch = (this._deathWatchStack || []).length
     // Re-point the hero instance and drop the cached script, exactly as
     // Ascension does — otherwise the descended-from form's hooks keep
     // firing on the reverted Hero.
-    for (const inst of this.cardInstances) {
-      if (inst.owner === hs && inst.heroIdx === heroIdx && inst.zone === 'hero') {   // Als Vorgabe 29.9.: Brettseite
-        inst.name = newName;
-        inst.script = null;
-        break;
-      }
-    }
+    { const inst = this.heldInstanz(hs, heroIdx);   // Als Vorgabe 29.9.: Brettseite
+      if (inst) { inst.name = newName; inst.script = null; } }
 
     // Was nur die abgelegte Form ihrem Träger gab (Tempeluna: „gains the effects of …" samt angehängter Feen), geht mit ihr.
     { const _alt = loadCardEffect(oldName); if (typeof _alt?.onDescendFrom === 'function') { try { await _alt.onDescendFrom(this, hs, heroIdx, hero); } catch (err) { console.error('[onDescendFrom]', oldName, err.message); } } }

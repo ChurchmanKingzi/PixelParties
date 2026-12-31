@@ -9477,6 +9477,7 @@ async function doPlayAbility(room, pi, { cardName, handIndex, heroIdx, zoneSlot,
         const idx = abZones2[z].lastIndexOf(cardName);
         if (idx >= 0) { zoneSlotFound = z; abZones2[z].splice(idx, 1); break; }
       }
+      room.engine._untrackCard(inst.id);   // wie beim Anlegen in eine Support Zone: sonst wirkte die negierte Ability aus der Ablage weiter (Wealth, Cannibalism …)
       // Foreign-origin abilities (Magic Lamp gifts etc.) discard to
       // the ORIGINAL owner's pile when negated.
       const negatedAbilityOwner = room.engine._consumeHandCardOrigin(pi, cardName);

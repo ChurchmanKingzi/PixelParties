@@ -125,6 +125,16 @@ function clearFlag(ctx) {
   }
 }
 
+/** Der Effekt endet am Träger: gebuchter ATK-Bonus und Ein-Ziel-Schranke gehen mit. */
+function nimmAllesZurueck(ctx) {
+  const hero = ctx.attachedHero, bonus = ctx.card?.counters?.torasAtkBonus || 0;
+  if (hero && bonus) {
+    ctx._engine.actionAtkAura(hero, ctx.cardHeroOwner ?? ctx.cardOwner, ctx.cardHeroIdx, -bonus, ctx.card);
+    ctx.card.counters.torasAtkBonus = 0;
+  }
+  clearFlag(ctx);
+}
+
 module.exports = {
   activeIn: ['hero'],
   passivRuht: (engine, inst) => applyAtkBonus(engine._createContext(inst, {})),
@@ -174,6 +184,8 @@ module.exports = {
       // Neuberechnung ist unkritisch: die Zaehlfunktion oben laesst
       // als Ability zaehlende Karten bereits aus.
 
+      // Toras selbst geht (angelegt über Initiation Ritual): sein Träger verliert den ganzen Bonus, nicht nur den Anteil für ihn.
+      if (leavingInst && leavingInst.id === ctx.card.id) return nimmAllesZurueck(ctx);
       applyAtkBonus(ctx, leavingInst?.id);
     },
 
@@ -188,14 +200,7 @@ module.exports = {
     },
 
     // ── Geliehene Gestalt (??? the Shapeshifter) endet: ATK-Bonus und Ein-Ziel-Schranke gehen mit ─
-    onIdentityLost: (ctx) => {
-      const hero = ctx.attachedHero, bonus = ctx.card?.counters?.torasAtkBonus || 0;
-      if (hero && bonus) {
-        ctx._engine.actionAtkAura(hero, ctx.cardHeroOwner ?? ctx.cardOwner, ctx.cardHeroIdx, -bonus, ctx.card);
-        ctx.card.counters.torasAtkBonus = 0;
-      }
-      clearFlag(ctx);
-    },
+    onIdentityLost: (ctx) => nimmAllesZurueck(ctx),
 
     // ── Clean up flag and stored bonus when Toras is KO'd ───────────────────
 

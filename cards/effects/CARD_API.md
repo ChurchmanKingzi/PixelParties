@@ -13987,6 +13987,7 @@ und ist mitten im Spiel laengst vorbei. Darum fehlte einem kopierten „Willy"
 |---|---|
 | `initGainedHeroEffect(inst, grund)` | feuert `onIdentityGained`, sonst `onGameStart`, fuer genau diese Instanz |
 | `loseHeroEffect(inst, grund)` | feuert `onIdentityLost` — Aufraeumen am Ende einer Leihe |
+| `heldInstanz(seite, heroIdx)` | die Heldeninstanz auf einem Brettplatz. Nie selbst ueber `inst.owner` suchen: waehrend ein UEBERNOMMENER Hero seinen Effekt benutzt, zeigt `owner` auf den Aktivierenden (Brettseite = `heroOwner`) |
 
 Angebunden: „???, the Shapeshifter" (nach dem Umbenennen), „Initiation
 Ritual" (beim Anlegen), und der Identitaets-Sweep ruft `loseHeroEffect`.
@@ -30047,7 +30048,7 @@ Entscheidungen des Spielgestalters; sie gehen allen früheren Stellen dieser Dat
 * **Aktivierbare Ausrüstung:** `equipEffectByAnyPlayer: true` („Either player may once per turn" — Garland; `ctx.aktivierender` ist der Nutzende, Sperre je Spieler: `engine.equipHoptKey`). `eigeneSperren: true` (Scales: zwei Effekte, die Instanz-Sperre wird nach dem Lauf freigegeben, das Skript führt eigene).
 * **Stufen:** `T.stufe` läuft in `_spielRohStufe` und `effectiveCardLevel` (nur Handkarten): Garland +1/−1 (`ps._girlandeSenk`), Scales-Leihgabe doppelt (`ps._waageLeihe`, auch Kosten in `artifactPlayCost`; zählt nicht zur Hand, `nichtHandIndizes`).
 * **Scales aus der Ablage:** Galerie nur der jetzt spielbaren Karten (`_scales-spiel-shared.js`: `kandidaten`/`wege`, Probe mit `validateActionPlay({ probe: true })`), Wahl in `gs._waageSpiele`, server.js `waageSpieleAusfuehren` spielt sie nach der Aktivierung über den normalen Handler (Attack/Spell/Creature kosten die Action; aus der Main Phase 1 geht es dafür in die Action Phase). Wer einen neuen Spielweg für Handkarten baut, ergänzt ihn dort.
-* **Crown-Negierung** (`counters._kroneNegiert = Zug`): Haken, Passiv (`isCardPassiveDormant`), Aktivierungen, Ability-Stufen und Areas ruhen komplett (`isActiveIn` ist für negierte Brettkarten falsch; wer Areas nach NAMEN liest, nimmt `areaNamenWirksam`, wer Instanzen selbst durchsucht, fragt `istKroneNegiert`; `raeumtAuchNegiert` = reine Buchführung beim Abgang); gestempelte ATK-/HP-Boni ruhen (`T.ruhenLassen` / `T.wecken`). Heroes/Creatures tragen stattdessen den Status `negated`.
+* **Crown-Negierung** (`counters._kroneNegiert = Zug`): Haken, Passiv (`isCardPassiveDormant`), Aktivierungen, Ability-Stufen und Areas ruhen komplett (`isActiveIn` ist für negierte Brettkarten falsch; wer Areas nach NAMEN liest, nimmt `areaNamenWirksam`, wer Instanzen selbst durchsucht, fragt `istKroneNegiert`, wer Support Zones nach NAMEN liest, `kroneStumm(seite, heroIdx, name)` oder holt das Skript über `supportCardScript` (negiert = `null`); Ability-Stufen: `_negierteWirtsAbilities`; `raeumtAuchNegiert` = reine Buchführung beim Abgang); gestempelte ATK-/HP-Boni ruhen (`T.ruhenLassen` / `T.wecken`). Heroes/Creatures tragen stattdessen den Status `negated`.
 * **Rings:** `T.ringeErlauben` (in `heroMeetsLevelReq` und `getWisdomDiscardCost`) und `T.ringeKartenBedingung` (überall, wo `canPlayWithHero` gefragt wird).
 * **Ziehen +N:** ein `beforeDrawBatch`-Zuhörer ruft `ctx.drawBonus(n)` (auch bei „draw until"); `ctx.zweiterTeil` = Potion-Hälfte eines kombinierten Zuges.
 * Bild/Ton: `T.zeige(engine, typ, …)` → `play_talisman_fx` → `public/app-fx-151.jsx`.

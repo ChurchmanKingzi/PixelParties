@@ -171,7 +171,14 @@ module.exports = {
     onCardLeaveZone: async (ctx) => {
       const leaving = ctx.leavingCard;
       if (!leaving) return;
-      if (leaving.id === ctx.card.id) return;
+      if (leaving.id === ctx.card.id) {
+        // Als Ausrüstung angelegt (Initiation Ritual): der Träger lebt weiter und verliert den Effekt — alle Boni, die DIESE Karte vergeben hat (auch den für sich selbst), gehen mit ihr.
+        if (ctx.fromZone !== 'support') return;
+        for (const inst of [...ctx._engine.cardInstances]) {
+          if (inst.counters?._taioAtkGranted && inst.counters._taioAtkGrantedBy === ctx.card.id) _revokeAura(ctx, inst);
+        }
+        return;
+      }
       if (ctx.fromZone !== 'support') return;
       if (ctx.fromHeroIdx !== ctx.cardHeroIdx) return;
       // W51b: nur die Brettseite meines Helden — in der Spiegelpartie (Taio gegen Taio, gleicher Heldenplatz) sahen beide Taios jeden Abgang und der
