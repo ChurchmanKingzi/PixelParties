@@ -4,14 +4,54 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MOE Wars</title>
+<!-- Bis das Spiel läuft, steht hier schon der Hintergrund des Titels (titel-start.png = sein erstes Bild, gebacken von tools/titelstart.cjs): kein Ladebildschirm.
+     Im Hauptspiel zeigt ihn public/app-arcade.jsx sogar schon vor dieser Seite, darum ist sie eingebettet durchsichtig. -->
+<link rel="preload" as="image" href="sprites/himmel/titel-start.png">
+<link rel="modulepreload" href="js/main.js">
+<link rel="modulepreload" href="js/spiel.js">
+<link rel="modulepreload" href="js/gegner.js">
+<link rel="modulepreload" href="js/bosse.js">
+<link rel="modulepreload" href="js/level.js">
+<link rel="modulepreload" href="js/upgrades.js">
+<link rel="modulepreload" href="js/ablauf.js">
+<link rel="modulepreload" href="js/story.js">
+<link rel="modulepreload" href="js/vorspann.js">
+<link rel="modulepreload" href="js/zeichnen.js">
+<link rel="modulepreload" href="../shared/eingabe.js">
+<link rel="modulepreload" href="../shared/schrift.js">
+<link rel="modulepreload" href="../shared/dialog.js">
+<link rel="modulepreload" href="../shared/bruecke.js">
+<link rel="modulepreload" href="../shared/klang.js">
+<link rel="modulepreload" href="../shared/ladebild.js">
+<link rel="modulepreload" href="../shared/kasten.js">
+<link rel="modulepreload" href="../shared/sprites.js">
 <style>
   html, body { margin: 0; height: 100%; background: #12101f; overflow: hidden; }
+  html.eingebettet, html.eingebettet body { background: transparent; }
   body { display: flex; align-items: center; justify-content: center; }
-  canvas { display: block; image-rendering: pixelated; background: #12101f; box-shadow: 0 0 0 2px #08060c, 0 0 0 4px #a60f39, 0 0 0 6px #08060c; outline: none; }
+  #buehne { position: relative; flex: none; box-shadow: 0 0 0 2px #08060c, 0 0 0 4px #a60f39, 0 0 0 6px #08060c; }
+  #buehne > * { position: absolute; left: 0; top: 0; width: 100%; height: 100%; display: block; image-rendering: pixelated; outline: none; }
+  #feld { visibility: hidden; }
 </style>
+<script>if (window.parent !== window) document.documentElement.classList.add('eingebettet');</script>
 </head>
 <body>
+<div id="buehne">
+<img id="start" src="sprites/himmel/titel-start.png" alt="" draggable="false">
 <canvas id="feld" width="640" height="360" tabindex="0" aria-label="MOE Wars"></canvas>
+<canvas id="laden" width="640" height="360"></canvas>
+</div>
+<script>
+  // Größe: so groß, wie das Fenster erlaubt (wie das Brett von Pixel Parties, harte Pixel ohne Glättung). Eine glatte Vergrößerung in Gerätepixeln gewinnt nur,
+  // wenn sie den Platz ohnehin fast ausfüllt. Steht hier und nicht in main.js, damit die Fläche von Anfang an stimmt; dieselbe Rechnung in app-arcade.jsx (ppArcadeMasse).
+  (function () {
+    function masse() {
+      var d = window.devicePixelRatio || 1, voll = Math.min(innerWidth * d / 640, innerHeight * d / 360), ganz = Math.floor(voll), f = (ganz >= 1 && ganz / voll > .95 ? ganz : voll) / d, s = document.getElementById('buehne').style;
+      s.width = 640 * f + 'px'; s.height = 360 * f + 'px';
+    }
+    addEventListener('resize', masse); masse();
+  })();
+</script>
 <script type="module" src="js/main.js"></script>
 </body>
 </html>

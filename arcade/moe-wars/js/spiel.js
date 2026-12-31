@@ -15,6 +15,7 @@ export const LEUTE = ['black-marketeer', 'the-oracle-of-heaven', 'the-creepy-clo
 export const LEUTE_PLATZ = { platz: [[-84, -46], [-20, 6]], relikt: [[-84, -46], [-20, 6]], wiese: [[-48, -12], [34, -30]], wald: [[-66, -40], [66, -48]], klein: [[16, -62]], klein_sp: [[-28, -56]], rund: [[-36, 28], [-2, 27]], haus: [[-14, 36], [80, 10]], tarleinn: [[30, 0], [96, 24]] };
 /** Inselformen der Himmel in der Reihenfolge ihrer Nummern (`formen` in sprites/himmel/<thema>.json); nur der Titel hat andere. */
 export const FORMEN = { titel: ['tarleinn', 'haus', 'relikt', 'klein', 'rund', 'wald'], stufe: ['platz', 'wiese', 'klein', 'klein_sp', 'rund', 'haus'] };
+export const TITEL_SAAT = 9;        // Inseln des Titelbilds; danach titel-start.png neu backen (tools/titelstart.cjs)
 export const KREUZ_TAKT = .13;      // Sekunden zwischen den Kreuzen der Bombensperre
 const LEUTE_LP = 2, LEUTE_PUNKTE = 300, LEUTE_HERZ = .2, LEUTE_BOMBE = .14;
 export const FAN_PLATZ = [[62, -57], [-8, -27], [-28, -31], [28, -31], [30, 13], [-36, 49]];
