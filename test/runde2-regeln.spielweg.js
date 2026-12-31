@@ -15,6 +15,28 @@ const SZENEN = {
     g.on(/Crescent/, { cancelled: true }, { p: 1 }); await g.play(0, 'Fireball', { hero: 0 });
     return [g.hp(1, 0), gefragt(g, /Crescent/, 1), g.ps[1]._actionsPlayedThisTurn];
   },
+  // Wer keine Action ausführen darf, spielt auch keine Reaction; Saint Nicolas zahlt seine Potion; Sol Rym hat nur eine Action je Zug; Surprises sind keine Actions
+  sperre: async () => {
+    const r = {};
+    const fall = async (name, h, { hand = [], vor } = {}) => {
+      const g = await game({ hand: ['Fireball'], heroes: [{ abil: [DM] }, {}, {}] }, { hand: ['Ghostly Warning', ...hand], heroes: [{ abil: [MA, DC, SU], ...h }, {}, {}] }, { phase: 3 });
+      if (vor) vor(g); g.on(/Fireball/, 'hero-1-1', { kind: 'target' }); await g.play(0, 'Fireball', { hero: 0 });
+      r[name] = [gefragt(g, /Ghostly/, 1), g.ps[1].hand.length, g.ps[0].hand.includes('Acid Vial')];
+    };
+    await fall('frei', {}); await fall('Spieler gesperrt', {}, { vor: g => { g.ps[1]._playerActionLockedTurn = g.gs.turn; } });
+    await fall('Bound', { st: { bound: { appliedTurn: 4, expiresAtTurn: 9, expiresForPlayer: 0 } } }); await fall('Plant Golem', { sup: ['Plant Golem'] });
+    await fall('Kent mit Schulden', { name: 'Kent, the Indebted Apprentice' }, { vor: g => { g.ps[1].gold = -5; } });
+    await fall('Nicolas ohne Potion', { name: 'Saint Nicolas' }); await fall('Nicolas mit Potion', { name: 'Saint Nicolas' }, { hand: ['Acid Vial'] });
+    await fall('Sol Rym nach seiner Action', { name: 'Sol Rym, the Thunder Djinn' }, { vor: g => { g.ps[1].heroes[0]._maxActionsPerTurn = 1; g.ps[1].heroes[0]._actionsThisTurn = 1; } });
+    // Reaction-Creature (Hand-Hook) gesperrt, Surprise nicht
+    for (const zu of [false, true]) {
+      const g = await game({ hand: ['Fireball'], heroes: [{ abil: [DM] }, {}, {}] }, { hand: ['Doomed Town Guard'], heroes: [{ abil: [SM], sur: 'Jumper Spider', sup: ['Bird'], hp: 400, maxHp: 400 }, {}, {}] }, { phase: 3 });
+      if (zu) g.ps[1]._playerActionLockedTurn = g.gs.turn;
+      await kill(g, 1, 0, 0, 0); const guard = gefragt(g, /Doomed Town Guard/, 1); g.on(/Fireball/, 'hero-1-0', { kind: 'target' }); await g.play(0, 'Fireball', { hero: 0 });
+      r['Town Guard, Surprise' + (zu ? ' gesperrt' : '')] = [guard > 0, gefragt(g, /Jumper Spider/, 1) > 0];
+    }
+    return r;
+  },
   // Flashbang: auch eine Reaction ist die „first Action"
   flashbang: async () => {
     const g = await game({ heroes: [{ abil: [MA] }, {}, {}] }, {}, { phase: 3 });

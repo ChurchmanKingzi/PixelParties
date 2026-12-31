@@ -52829,6 +52829,7 @@ this._deathWatch = (this._deathWatchStack || []).length
 
   async _reaktionGespielt(ownerIdx, cardName, cardType, extra = {}) {
     const negiert = await this._reaktionGespieltKern(ownerIdx, cardName, cardType, extra);
+    await this._reactionPreis(cardType, extra.casterSeite ?? ownerIdx, extra.casterIdx);
     if (!negiert) await gewirktPreis.sofort(this, { cardName, cardType, pi: ownerIdx, seite: extra.casterSeite ?? ownerIdx, heroIdx: extra.casterIdx });   // Santa Klaus: übergeben, bevor sie auflöst
     // Ab hier löst die Reaction auf (Ende: `_rxAufgeloest` bzw. `_rxRahmenZu` des Fensters). Reaction-Creatures beschwören sich nur.
     if (!negiert && cardType !== 'Creature') {
@@ -58101,6 +58102,25 @@ this._deathWatch = (this._deathWatchStack || []).length
   }
 
   /**
+   * Darf der Hero (Brettseite `seite`) gerade KEINE Reaction spielen, weil sie eine Action ist? Dieselben Sperren wie im Handweg (`heldAktionGesperrt`), dazu Bound und bei einem Hero mit
+   * nur 1 Action je Zug (Sol Rym, Friedhelm) seine noch laufende Attack bzw. sein noch laufender Spell.
+   */
+  reactionAktionGesperrt(pi, seite, heroIdx) {
+    const hero = this.gs.players[seite]?.heroes?.[heroIdx];
+    if (!hero?.name) return true;
+    if (hero.statuses?.bound && !this.heldVonStatusUnberuehrt(seite, heroIdx, 'bound')) return true;
+    if (this.heldAktionGesperrt(pi, seite, heroIdx)) return true;
+    if (!hero._maxActionsPerTurn || this.isHeroPassiveDormant(seite, heroIdx)) return false;
+    const w = this.laufenderWurf(seite, heroIdx);
+    return !!w && ((!!w.eigen && !w.art) || w.andere > 0);
+  }
+
+  /** Aktionspreis einer Reaction (Saint Nicolas: eine Potion), auch einer negierten. Creatures zahlen beim Beschwören. */
+  async _reactionPreis(cardType, seite, heroIdx) {
+    if ((cardType === 'Spell' || cardType === 'Attack') && Number.isInteger(heroIdx) && heroIdx >= 0) await this._aktionspreisEinziehen(seite, heroIdx);
+  }
+
+  /**
    * Requires: hero alive, not frozen/stunned, meets spell school & level requirements.
    * For Creature surprises: also requires a free Support Zone.
    * `playerIdx` = Brettseite des Helden. `opts.reaktor` (Als Vorgabe 29.9.):
@@ -58148,6 +58168,10 @@ this._deathWatch = (this._deathWatchStack || []).length
       if (cardData.cardType === 'Spell' && !_kr.zauber) return false;
       if (cardData.cardType === 'Attack' && !_kr.attacken) return false;
     }
+    // ★ Spielgestalter 31.12.2026: eine Reaction ist eine Action — wer keine ausführen darf (Kent, Overflowing Chalice, The Master's Key, Plant Golem, Bound …), spielt auch keine Reaction.
+    // Surprises sind keine Actions und bleiben frei (Ruling W31a).
+    if ((opts.spellInHand || cardData.subtype === 'Reaction') && ['Spell', 'Attack', 'Creature'].some(t => hasCardType(cardData, t)) && !hasCardType(cardData, 'Surprise')
+        && this.reactionAktionGesperrt(reaktor, playerIdx, heroIdx)) return false;
     // ★ Z7c (Als Entscheidung, Welle 3): „once per game" bei Surprises (Tharxian Horse) begrenzt die
     // AKTIVIERUNG — gesetzt werden darf beliebig oft. Ist die Grenze verbraucht (`_activateSurprise`
     // stempelt bei der nicht negierten Aktivierung), kann keine weitere verdeckt liegende Kopie mehr
@@ -61153,6 +61177,7 @@ this._deathWatch = (this._deathWatchStack || []).length
         if (grund) { link.fizzled = true; link.fizzleReason = grund; }
       }
 
+      if (!link.isInitialCard && !link._zentral && !link.fromHero && !link.fromCreature && !link.fromSurprise) await this._reactionPreis(link.cardType, link.heroOwner ?? link.owner, link.casterHeroIdx);
       if (link.negated || link.fizzled) {
         // Negation visual — glitch + 🚫 (or custom style like ice)
         this._broadcastEvent('reaction_chain_link_negated', {
