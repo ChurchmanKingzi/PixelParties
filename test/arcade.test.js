@@ -34,11 +34,11 @@ test('Liste: fünf Einträge, oben MOE Wars, vier geheim; jedes Spiel hat seinen
   const l = JSON.parse(lies('arcade/spiele.json')).spiele;
   assert.strictEqual(l.length, 5); assert.strictEqual(l[0].id, 'moe-wars'); assert.strictEqual(l[0].name, 'MOE Wars');
   assert.strictEqual(l.filter(s => s.geheim && !s.id).length, 4);
-  for (const s of l.filter(q => q.id)) { assert.ok(fs.existsSync(path.join(A, s.id, 'index.html')), s.id); assert.ok(fs.existsSync(path.join(R, s.bild.slice(1))), s.bild); }
+  for (const s of l.filter(q => q.id)) { assert.ok(fs.existsSync(path.join(A, s.id, 'index.html')), s.id); }
 });
 
 test('Menü: Singleplayer öffnet VS CPU und Arcade; Daily hat überall die normale Schriftgröße außer im Deutschen', () => {
-  const m = lies('public/app-screens.jsx'); assert.match(m, /data-menu="singleplayer"/); assert.match(m, /<span className="menu-nav-label">SINGLEPLAYER</);
+  const m = lies('public/app-screens.jsx'); assert.match(m, /data-menu="singleplayer"/); assert.doesNotMatch(lies('public/app-arcade.jsx'), /<img|card-art/, 'reine Textknöpfe, keine Kartenbilder'); assert.match(m, /<span className="menu-nav-label">SINGLEPLAYER</);
   assert.match(lies('public/app-main.jsx'), /screen === 'arcade' \? <ArcadeScreen \/>/); assert.match(lies('public/index.html'), /dist\/app-arcade\.js/);
   for (const r of lies('public/style.css').matchAll(/^(.*)\.menu-nav-btn--daily \.menu-nav-label \{/gm)) assert.match(r[1], /html\[lang="de"\]/);
 });

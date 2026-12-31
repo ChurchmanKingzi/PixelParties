@@ -17112,29 +17112,16 @@ html[lang="de"] .menu-nav-btn--daily .menu-nav-label {
 
 /* ═══ Singleplayer-Auswahl und Arcade-Liste (app-arcade.jsx) ═══ */
 .arcade-schleier { position: fixed; inset: 0; z-index: 9000; display: flex; align-items: center; justify-content: center; background: rgba(0, 0, 0, .85); }
-.arcade-fenster { width: 620px; max-width: 92vw; max-height: 90vh; display: flex; flex-direction: column; background: var(--bg2); }
+.arcade-fenster { width: 540px; max-width: 92vw; max-height: 90vh; display: flex; flex-direction: column; background: var(--bg2); }
 .arcade-kopf { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 20px; }
 .arcade-titel { margin: 0; font-size: 22px; font-weight: 800; color: var(--player-color); white-space: nowrap; position: absolute; left: 50%; transform: translateX(-50%); }
 .arcade-kopf-knopf { padding: 2px 10px; font-size: 12px; position: relative; z-index: 3; }
-.arcade-wahl { display: flex; gap: 18px; padding: 24px 26px 28px; }
-.arcade-karte, .arcade-zeile { --rand: var(--player-color, #66b6ff); display: flex; align-items: center; color: var(--rand); border: 3px solid var(--rand); border-radius: 0; background: color-mix(in srgb, var(--rand) 12%, var(--menu-surface, #12101f)); box-shadow: inset 2px 2px 0 color-mix(in srgb, var(--rand) 42%, transparent), inset -2px -2px 0 rgba(0, 0, 0, .5), 0 0 0 2px #08060c, 0 5px 0 2px color-mix(in srgb, var(--rand) 50%, #08060c); text-shadow: 2px 2px 0 #000; }
-.arcade-karte { flex: 1 1 0; flex-direction: column; gap: 10px; padding: 18px 14px 16px; }
-.arcade-karte:hover, .arcade-zeile:not(:disabled):hover, .arcade-zeile:focus-visible, .arcade-karte:focus-visible { color: #ffffff; background: color-mix(in srgb, var(--rand) 34%, var(--menu-surface, #12101f)); transform: translateY(-2px); }
-.arcade-bild { display: block; box-shadow: 0 0 0 2px #08060c, 0 0 0 4px var(--rand), 0 0 0 6px #08060c; line-height: 0; background: #12101f; margin: 4px; }
-.arcade-bild img { width: 228px; max-width: 100%; aspect-ratio: 76 / 51; image-rendering: pixelated; }
-.arcade-bild--klein { flex: 0 0 auto; width: 76px; height: 51px; display: flex; align-items: center; justify-content: center; }
-.arcade-bild--klein img { width: 76px; height: 51px; }
-.arcade-bild--klein span { font-size: 26px; line-height: 1; }
-.arcade-name { font-size: 18px; letter-spacing: 1px; text-transform: none; }
-.arcade-text { font-size: 13px; line-height: 1.35; color: var(--text2); letter-spacing: 0; white-space: normal; text-transform: none; }
-.arcade-liste { display: flex; flex-direction: column; gap: 14px; padding: 22px 26px 28px; overflow-y: auto; }
-.arcade-zeile { gap: 18px; padding: 8px 18px 8px 12px; text-align: left; justify-content: flex-start; position: relative; }
-.arcade-zeile-text { display: flex; flex-direction: column; gap: 4px; flex: 1 1 auto; min-width: 0; }
-.arcade-pfeil { width: 11px; height: 14px; flex: 0 0 auto; }
-.arcade-zeile--geheim, .arcade-zeile--geheim:disabled { --rand: #535353; color: #7f7f7f; opacity: 1; cursor: not-allowed; }
+.menu-buttons.arcade-knoepfe { width: auto; padding: 24px 28px 30px; overflow-y: auto; }
+.menu-buttons .btn-big.arcade-name { text-transform: none; }
+.main-menu-screen .menu-buttons .menu-nav-btn.arcade-geheim { --knopf: #535353; color: #7f7f7f; opacity: 1; cursor: not-allowed; }
 .arcade-root { position: fixed; inset: 0; z-index: 40; background: #12101f; }
 .arcade-root iframe { width: 100%; height: 100%; border: 0; display: block; }
-@media (max-height: 600px) { .arcade-wahl { padding: 14px 18px 18px; } .arcade-liste { gap: 9px; padding: 12px 18px 16px; } .arcade-bild img { width: 152px; } }
+@media (max-height: 600px) { .menu-buttons.arcade-knoepfe { display: flex; flex-direction: column; padding: 14px 20px 18px; } .menu-buttons.arcade-knoepfe .btn-big { height: 46px; } }
 
 /* ═══ Daily challenge button ═══ */
 @keyframes daily-glow {

@@ -1,7 +1,7 @@
 {
   "_": "Liste der Arcade-Spiele (Menü: Singleplayer › Arcade Games). Jedes Spiel hat einen eigenen Ordner arcade/<id>/ mit index.html. Einträge ohne `id` sind noch geheim (?????, ausgegraut).",
   "spiele": [
-    { "id": "moe-wars", "name": "MOE Wars", "text": "Cute Angel Molinda shoots her way through the sky, one heart at a time.", "bild": "/data/card-art/native/Cute_Angel_Molinda.png" },
+    { "id": "moe-wars", "name": "MOE Wars" },
     { "geheim": true },
     { "geheim": true },
     { "geheim": true },

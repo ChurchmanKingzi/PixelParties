@@ -19,7 +19,7 @@ function SingleplayerModal({ onClose, setScreen }) {
   }, [liste, onClose]);
   const arcade = () => {
     klick();
-    fetch('/arcade/spiele.json').then(r => r.json()).then(d => setListe(d.spiele)).catch(() => setListe([{ id: 'moe-wars', name: 'MOE Wars', text: '' }, ...PP_ARCADE_GEHEIM]));
+    fetch('/arcade/spiele.json').then(r => r.json()).then(d => setListe(d.spiele)).catch(() => setListe([{ id: 'moe-wars', name: 'MOE Wars' }, ...PP_ARCADE_GEHEIM]));
   };
   const starte = (sp) => { klick(); window.__ppArcadeSpiel = sp.id; setScreen('arcade'); };
   return (
@@ -30,35 +30,22 @@ function SingleplayerModal({ onClose, setScreen }) {
           <h3 className="orbit-font title-outline arcade-titel">{liste ? 'ARCADE GAMES' : 'SINGLEPLAYER'}</h3>
           <button className="btn arcade-kopf-knopf" onClick={onClose} aria-label="Close">✕</button>
         </div>
-        {!liste ? (
-          <div className="arcade-wahl">
-            <button data-sp="cpu" className="btn arcade-karte" onClick={() => { klick(); setScreen('singleplayer'); }}>
-              <span className="arcade-bild"><img src="/data/card-art/native/Heavy_Hit.png" alt="" draggable={false} onError={(e) => { e.target.style.visibility = 'hidden'; }} /></span>
-              <span className="arcade-name">VS CPU</span>
-              <span className="arcade-text">Duel against computer opponents.</span>
-            </button>
-            <button data-sp="arcade" className="btn arcade-karte" onClick={arcade}>
-              <span className="arcade-bild"><img src="/data/card-art/native/MOE_Bomb.png" alt="" draggable={false} /></span>
-              <span className="arcade-name">ARCADE GAMES</span>
-              <span className="arcade-text">Play as the Heroes and live their stories.</span>
-            </button>
-          </div>
-        ) : (
-          <div className="arcade-liste">
-            {liste.map((sp, i) => (sp.id && !sp.geheim ? (
-              <button key={i} className="btn arcade-zeile" data-arcade={sp.id} onClick={() => starte(sp)}>
-                <span className="arcade-bild arcade-bild--klein">{sp.bild && <img src={sp.bild} alt="" draggable={false} />}</span>
-                <span className="arcade-zeile-text"><span className="arcade-name">{sp.name}</span><span className="arcade-text">{sp.text}</span></span>
-                <PixelIcon name="pfeil" className="arcade-pfeil" />
-              </button>
-            ) : (
-              <button key={i} className="btn arcade-zeile arcade-zeile--geheim" disabled>
-                <span className="arcade-bild arcade-bild--klein"><span>?</span></span>
-                <span className="arcade-zeile-text"><span className="arcade-name">?????</span></span>
-              </button>
-            )))}
-          </div>
-        )}
+        {/* Reine Textknöpfe im Stil des Hauptmenüs (Spielgestalter 31.12.2026: keine Kartenbilder) */}
+        <div className="menu-buttons arcade-knoepfe">
+          {!liste ? (
+            <>
+              <button data-sp="cpu" className="btn btn-big menu-nav-btn" onClick={() => { klick(); setScreen('singleplayer'); }}>
+                <span className="menu-nav-label">VS CPU</span><PixelIcon name="pfeil" className="menu-nav-pfeil" /></button>
+              <button data-sp="arcade" className="btn btn-big menu-nav-btn" onClick={arcade}>
+                <span className="menu-nav-label">ARCADE GAMES</span><PixelIcon name="pfeil" className="menu-nav-pfeil" /></button>
+            </>
+          ) : liste.map((sp, i) => (sp.id && !sp.geheim ? (
+            <button key={i} data-arcade={sp.id} className="btn btn-big menu-nav-btn arcade-name" onClick={() => starte(sp)}>
+              <span className="menu-nav-label">{sp.name}</span><PixelIcon name="pfeil" className="menu-nav-pfeil" /></button>
+          ) : (
+            <button key={i} className="btn btn-big menu-nav-btn arcade-geheim" disabled><span className="menu-nav-label">?????</span></button>
+          )))}
+        </div>
       </div>
     </div>
   );
