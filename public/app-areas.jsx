@@ -108,7 +108,7 @@ const AREA_OVERLAYS = {
   'Castle of the Light Brigade':  { tier: 'opaque',      C: () => <CastleOfTheLightBrigadeOverlay /> },   // 16.12.: schneeweißes Prachtschloss mit Burggraben, Wiesenstreifen und grünen Bannern
   'Gloomy Village':               { tier: 'opaque',      C: () => <GloomyVillageOverlay /> },   // 16.12.: graues, tristes, teilweise zerstörtes Dorf (Kaminrauch, Kerzenlicht, Nebel, Krähen, Asche)
   'Ritual Chamber':               { tier: 'opaque',      C: () => <RitualChamberOverlay /> },   // 16.12.: dunkler Kellerraum, zwei Wandfackeln, blutiges Pentagramm mit fünf Kerzen
-  'Skulltop Castle':              { tier: 'opaque',      C: () => <SkulltopCastleOverlay /> },   // 16.12.: weißes Märchenschloss auf einem riesigen, verschneiten T-Rex-Schädel in der Eislandschaft
+  'Skulltop Castle':              { tier: 'opaque',      C: () => <SkulltopCastleOverlay /> },   // 31.12.: das Kartenbild in doppelter Auflösung: Schloss auf dem Plateau zwischen Schneebergen (PixelLab)
   'Light Brigade Conference':     { tier: 'opaque',      C: () => <LightBrigadeConferenceOverlay /> },   // 16.12.: mittelalterlicher Saal, roter Teppich, runde Tafel mit neun Helden, flackernde Fackeln
   'Ancestral Ruins':              { tier: 'opaque',      C: () => <AncestralRuinsOverlay /> },   // 31.12.: überwuchertes Ahnenheiligtum bei Nacht (Mond, Tor mit Jademaske, zwei Ahnenkolosse, Irrlichter, Runenglut, Erscheinungen)
   'The Salt Dunes':               { tier: 'opaque',      C: () => <TheSaltDunesOverlay /> },   // 14.12.: weiße Salzwüste mit Salzstürmen, Dünen, Salzkruste, treibende Schleier   // 6.12.: umgedrehte Ziegelpyramide in der Wüste, Lichtstrahl mit Mumie, Kaktus
@@ -224,7 +224,8 @@ const ppArtX = (x, bezugsbreite) => `calc(50% + ${x - bezugsbreite / 2} * var(--
 
 // ★ W86z — Randabdunklung der Szenen als Pixelart (Bayer-Dither aus deckendem Schwarz statt Radialverlauf mit Alpha; Bild: ppRandDimUrl in
 // app-shared.jsx). Ein Dither-Punkt ist ein Szenen-Kunstpixel (Szenenhoehe / artH); bei jeder Groessenaenderung neu gemalt.
-function PpRandDim() {
+// `farbe` ([r, g, b], Standard Schwarz): helle Szenen (Schnee) nehmen einen Schattenton ihrer Farbwelt, schwarze Punkte stünden dort als Pfeffer auf Weiß.
+function PpRandDim({ farbe }) {
   const ref = useRef(null);
   const retro = !!window.PP_RETRO;          // Retro-Modus: bleibt beim alten Verlauf (Retro-Look unveraendert)
   useLayoutEffect(() => {
@@ -236,7 +237,7 @@ function PpRandDim() {
       const artH = +(szene && szene.getAttribute('data-art-h')) || 0;
       const px = artH ? Math.max(2, H / artH) : 2;
       const q = (v) => Math.max(8, Math.round(v / px / 8) * 8);       // Groesse grob gerastert: weniger verschiedene Bilder beim Skalieren
-      el.style.backgroundImage = `url(${window.ppRandDimUrl(q(W), q(H))})`;
+      el.style.backgroundImage = `url(${window.ppRandDimUrl(q(W), q(H), farbe)})`;
     };
     zeichnen();
     const ro = window.ResizeObserver ? new ResizeObserver(zeichnen) : null;
@@ -6708,59 +6709,84 @@ const RitualChamberOverlay = React.memo(function RitualChamberOverlay() {
 });
 
 // ═════════════════════════════════════════════════════════════════
-//  SKULLTOP CASTLE — Schloss auf dem Schädel (16.12.2026)
+//  SKULLTOP CASTLE — das Kartenbild als Landschaft (16.12.2026, neu 31.12.2026)
 //
-//  Kartenmotiv: ein weißes Märchenschloss (Hauptturm und zwei Seitentürme mit goldenen Zwiebelkuppeln, blaue Fahnen, Tor) steht auf dem RIESIGEN, verschneiten Schädel eines T-Rex (Seitenansicht, Blick
-//  nach links: Schnauze mit Nasenloch, große Augenhöhle, Schläfenfenster, Zähne mit Eiszapfen, leicht geöffneter Unterkiefer) mitten in einer Eislandschaft (Eisfläche mit Rissen, Schneehügel, Schneetannen,
-//  Eiskristalle; dahinter schneebedeckte Berge unter blauem Dämmerhimmel). Kunsthöhe 100. Ebenen (public/areas/skulltop-castle/, gebacken, Palettenfarben — nie von Hand ändern): szene (Versatzstück 160 breit),
-//  rand (Kachel 96, Himmel/Berge/Eis, setzt die Szene fort), fahne (7×5, 3 Bilder), auge (8×5, 2 Bilder: arkanes Leuchten in der Augenhöhle), dampf (5×7, 3 Bilder: Atem aus dem Nasenloch), funkel (5×5, 3 Bilder).
-//  Bewegung nur in ganzen Kunstpixeln (steps): flatternde Fahnen, flackerndes blaues Augenleuchten, aufsteigender Atem, Schneefall, Glitzern im Eis, ein langsames Nebelband über dem Eis.
+//  Motiv: genau das Kartenbild in doppelter Auflösung, zu den Seiten fortgesetzt — das weiße Schloss (zwei runde Türme, Bergfried mit goldener Zwiebelkuppel, Goldtürmchen, blaue Fahnen) auf dem
+//  verschneiten Plateau mit Eisbrocken und zwei dunklen Mulden, ringsum fliederblaue Schneeberge von schräg oben, dazu Tannen, Eisbrocken und gefrorene Bäche. Vorlagen von PixelLab, gebacken von
+//  scripts/grafik/skulltop_castle.py (Rezept und Ebenenliste dort; Palettenfarben, nie von Hand ändern). Kunsthöhe 100, Szene 320 breit; `rand` setzt sie auf noch breiteren Brettern fort.
+//  Bewegung nur in ganzen Kunstpixeln und harten Bildwechseln: wehende Fahnen (8 Bilder), Schneeböen an drei Gipfeln, Glanz auf dem Eis der Bäche, arkanes Leuchten und aufsteigende Funken in den
+//  Mulden, Glitzern auf Gold und Gipfeln, Schneefall und Pulverschnee im Wind (alles nach rechts, wie die Fahnen), zwei Vögel mit Schatten auf dem Schnee.
 // ═════════════════════════════════════════════════════════════════
 const SK = '/areas/skulltop-castle/';
-const SK_W = 160;
-const SK_FAHNEN = [[105, 1], [91, 12], [119, 12]];                // linke obere Ecke der 7×5-Fahne neben der Stange
-const SK_AUGE = [84, 50];                                         // linke obere Ecke des 8×5-Leuchtens in der Augenhöhle
-const SK_DAMPF = [[29, 53], [34, 48]];                            // linke obere Ecke des 5×7-Atems über dem Nasenloch
+const SK_W = 320;
+const SK_FAHNEN = [135, 7, 57, 19];                                                       // Kasten der Fahnen (x, y, Breite, Höhe); druckt das Backskript
+const SK_BOEEN = [['boee-a', 4, 0, 11, -2], ['boee-b', 56, 0, 9, -6.5], ['boee-c', 184, 2, 10, -4.5]];   // Blatt, x, y (Kasten 64×40), Dauer s, Versatz s
+const SK_MULDEN = [114, 68, 76, 24];
+const SK_SCHATTEN = [155, 163, 202];                                                      // Randabdunklung in Flieder statt Schwarz
+const SK_GLITZER = [[159, 11], [145, 38], [172, 38], [27, 8], [78, 7], [214, 14], [255, 3], [291, 13], [246, 31], [67, 57], [30, 75], [298, 63]];   // Kuppeln, dann Gipfel
 const SkulltopCastleOverlay = React.memo(function SkulltopCastleOverlay() {
-  const schnee = useMemo(() => ppZufall(ppAreaN(34), (i) => ({
-    x: -30 + ((i * 53) % 220), y: -6 + ((i * 31) % 30), dx: -10 - (i % 5) * 3, dy: 70 + (i % 4) * 14, dur: [8, 11, 14, 10][i % 4], delay: -((i * 11) % 23), k: i % 3,
+  const schnee = useMemo(() => ppZufall(ppAreaN(30), (i) => ({
+    x: ((i * 61) % 300) - 160, y: -8 + ((i * 31) % 34), dx: 14 + (i % 5) * 5, dy: 72 + (i % 4) * 14, dur: [9, 12, 15, 11][i % 4], delay: -((i * 11) % 23), k: i % 4,
   })), []);
-  const glitzer = useMemo(() => ppZufall(ppAreaN(9), (i) => ({
-    x: 8 + ((i * 41) % 144), y: 56 + ((i * 17) % 40), dur: 1.6 + (i % 4) * 0.5, delay: -((i * 13) % 17) / 3,
+  const funken = useMemo(() => ppZufall(ppAreaN(9), (i) => ({
+    x: (i % 3 === 0 ? 119 : 176) + ((i * 5) % 8), y: i % 3 === 0 ? 74 : 76 + (i % 4), dx: -2 + ((i * 3) % 6), dy: 12 + (i % 4) * 4, dur: [3.2, 4.2, 5, 3.8][i % 4], delay: -((i * 7) % 11) / 2, k: i % 3,
   })), []);
+  const glitzer = useMemo(() => ppDuenn(SK_GLITZER), []);
+  const kasten = (x, y, w, h) => ({ left: ppArtX(x, SK_W), top: ppArt(y), width: ppArt(w), height: ppArt(h) });
   return (
-    <PixelScene artH={100} bg="#4e82cb" className="skulltop-castle-overlay">
-      <PixelBand src={SK + 'rand.png'} />
+    <PixelScene artH={100} bg="#e5edfa" className="skulltop-castle-overlay">
+      <PixelPiece src={SK + 'rand.png'} w={98} x={-(SK_W + 98) / 2} style={{ backgroundSize: '200% 100%', backgroundPosition: '0 0' }} />
+      <PixelPiece src={SK + 'rand.png'} w={98} x={(SK_W + 98) / 2} style={{ backgroundSize: '200% 100%', backgroundPosition: '100% 0' }} />
       <PixelPiece src={SK + 'szene.png'} w={SK_W} />
-      {SK_FAHNEN.map(([x, y], i) => (
-        <i key={'f' + i} className="pp-area-dyn sk-fahne" style={{ left: ppArtX(x, SK_W), top: ppArt(y), animationDuration: `${0.7 + i * 0.13}s`, animationDelay: `${-i * 0.31}s` }} />
+      <i className="pp-area-dyn sk-bach" style={kasten(0, 0, SK_W, 100)} />
+      <i className="pp-area-dyn sk-mulden" style={kasten(...SK_MULDEN)} />
+      <i className="pp-area-dyn sk-fahnen" style={kasten(...SK_FAHNEN)} />
+      {SK_BOEEN.map(([bild, x, y, dur, delay]) => (
+        <i key={bild} className="pp-area-dyn sk-boee" style={{ ...kasten(x, y, 64, 40), backgroundImage: `url(${SK}${bild}.png)`, animationDuration: `${dur}s`, animationDelay: `${delay}s` }} />
       ))}
-      <i className="pp-area-dyn sk-auge" style={{ left: ppArtX(SK_AUGE[0], SK_W), top: ppArt(SK_AUGE[1]) }} />
-      {SK_DAMPF.map(([x, y], i) => (
-        <i key={'d' + i} className="pp-area-dyn sk-dampf" style={{ left: ppArtX(x, SK_W), top: ppArt(y), animationDuration: `${1.5 + i * 0.4}s`, animationDelay: `${-i * 0.9}s` }} />
+      {funken.map((a, i) => (
+        <i key={'m' + i} className={'pp-area-dyn sk-funke sk-funke' + a.k} style={{ left: ppArtX(a.x, SK_W), top: ppArt(a.y), '--dx': ppArt(a.dx), '--dy': ppArt(-a.dy), animation: `skFunke ${a.dur}s ${a.delay}s steps(16) infinite` }} />
       ))}
-      <div className="pp-pixel-layer pp-area-dyn sk-nebel sk-nebel-b" />
-      {glitzer.map((g, i) => (
-        <i key={'g' + i} className="pp-area-dyn sk-funkel" style={{ left: ppArtX(g.x, SK_W), top: ppArt(g.y), animationDuration: `${g.dur}s`, animationDelay: `${g.delay}s` }} />
+      {glitzer.map(([x, y], i) => (
+        <i key={'g' + i} className="pp-area-dyn sk-funkel" style={{ left: ppArtX(x - 2, SK_W), top: ppArt(y - 2), animationDuration: `${3 + (i % 4) * 0.8}s`, animationDelay: `${-((i * 13) % 17) / 3}s` }} />
       ))}
+      {[[14, 0], [27, 5]].map(([y, d], i) => (
+        <i key={'v' + i} className="pp-area-dyn sk-vogel" style={{ top: ppArt(y), animation: `skFluegel ${0.9 + i * 0.14}s steps(1) infinite, skFlug 34s ${-9 + d / 4}s steps(340) infinite` }} />
+      ))}
+      <div className="pp-pixel-layer pp-area-dyn sk-nebel" />
       {schnee.map((a, i) => (
-        <i key={'s' + i} className={'pp-area-dyn sk-schnee sk-schnee' + a.k} style={{ left: ppArtX(a.x - 40, 0), top: ppArt(a.y), '--dx': ppArt(a.dx), '--dy': ppArt(a.dy), animation: `skSchnee ${a.dur}s ${a.delay}s steps(30) infinite` }} />
+        <i key={'s' + i} className={'pp-area-dyn sk-schnee sk-schnee' + a.k} style={{ left: ppArtX(a.x, 0), top: ppArt(a.y), '--dx': ppArt(a.dx), '--dy': ppArt(a.dy), animation: `skSchnee ${a.dur}s ${a.delay}s steps(40) infinite` }} />
       ))}
-      <PpRandDim />
+      <PpRandDim farbe={SK_SCHATTEN} />
       <style>{`
-        .sk-fahne { position: absolute; width: calc(7 * var(--px)); height: calc(5 * var(--px)); background: url(${SK}fahne.png) 0 0 / 300% 100% no-repeat; animation: ppSprite3 .8s steps(1) infinite; }
-        .sk-auge { position: absolute; width: calc(8 * var(--px)); height: calc(5 * var(--px)); background: url(${SK}auge.png) 0 0 / 200% 100% no-repeat; animation: ppSprite2 1.7s steps(1) infinite; }
-        .sk-dampf { position: absolute; width: calc(5 * var(--px)); height: calc(7 * var(--px)); background: url(${SK}dampf.png) 0 0 / 300% 100% no-repeat; animation: ppSprite3 1.8s steps(1) infinite; }
-        .sk-funkel { position: absolute; width: calc(5 * var(--px)); height: calc(5 * var(--px)); background: url(${SK}funkel.png) 0 0 / 300% 100% no-repeat; animation: skFunkel 2.2s steps(1) infinite; visibility: hidden; }
-        @keyframes skFunkel { 0%, 62% { visibility: hidden; background-position: 0 0; } 63%, 69% { visibility: visible; background-position: 0 0; } 70%, 78% { visibility: visible; background-position: 50% 0; } 79%, 86% { visibility: visible; background-position: 100% 0; } 87%, 100% { visibility: hidden; } }
-        /* Nebelbänder: ein Band über dem Eis, langsam (Dither-Schwaden aus nebel.png, ganze Kunstpixel) */
-        .sk-nebel { position: absolute; left: 0; right: 0; height: calc(14 * var(--px)); background: url(${SK}nebel.png) repeat-x; background-size: calc(128 * var(--px)) calc(14 * var(--px)); }
-        .sk-nebel-b { top: calc(90 * var(--px)); animation: skNebelR 120s steps(128) infinite; }
-        @keyframes skNebelR { from { background-position-x: 0; } to { background-position-x: calc(128 * var(--px)); } }
+        .sk-bach, .sk-mulden { position: absolute; background: 0 0 / 100% 400% no-repeat; animation: skBand4 1.6s steps(1) infinite; }
+        .sk-bach { background-image: url(${SK}bach.png); }
+        .sk-mulden { background-image: url(${SK}mulden.png); animation-duration: 3.2s; }
+        @keyframes skBand4 { 0% { background-position: 0 0%; } 25% { background-position: 0 33.3333%; } 50% { background-position: 0 66.6667%; } 75% { background-position: 0 100%; } }
+        /* Acht Bilder nebeneinander: Bild n liegt bei n/7 */
+        .sk-fahnen { position: absolute; background: url(${SK}fahnen.png) 0 0 / 800% 100% no-repeat; animation: skFahnen .96s steps(1) infinite; }
+        @keyframes skFahnen { 0% { background-position: 0% 0; } 12.5% { background-position: 14.2857% 0; } 25% { background-position: 28.5714% 0; } 37.5% { background-position: 42.8571% 0; } 50% { background-position: 57.1429% 0; } 62.5% { background-position: 71.4286% 0; } 75% { background-position: 85.7143% 0; } 87.5% { background-position: 100% 0; } }
+        /* Böe: kurz, dann lange Ruhe (Bild 0 ist leer) */
+        .sk-boee { position: absolute; background: 0 0 / 800% 100% no-repeat; animation: skBoee 10s steps(1) infinite; }
+        @keyframes skBoee { 0% { background-position: 14.2857% 0; } 1.5% { background-position: 28.5714% 0; } 3% { background-position: 42.8571% 0; } 4.5% { background-position: 57.1429% 0; } 6% { background-position: 71.4286% 0; } 7.5% { background-position: 85.7143% 0; } 9% { background-position: 100% 0; } 10.5%, 100% { background-position: 0% 0; } }
+        .sk-funkel { position: absolute; width: calc(5 * var(--px)); height: calc(5 * var(--px)); background: url(${SK}funkel.png) 0 0 / 300% 100% no-repeat; animation: skFunkel 3s steps(1) infinite; visibility: hidden; }
+        @keyframes skFunkel { 0%, 72% { visibility: hidden; background-position: 0 0; } 73%, 77% { visibility: visible; background-position: 0 0; } 78%, 85% { visibility: visible; background-position: 50% 0; } 86%, 91% { visibility: visible; background-position: 100% 0; } 92%, 100% { visibility: hidden; } }
+        .sk-funke { position: absolute; width: var(--px); height: var(--px); }
+        .sk-funke0 { background: #3866f0; }
+        .sk-funke1 { background: #66b6ff; }
+        .sk-funke2 { background: #b3d8f9; border-bottom: var(--px) solid #0351c9; }   /* heller Kern, dunkler Fuß: zwei Kunstpixel */
+        @keyframes skFunke { from { translate: 0 0; visibility: visible; } 84% { visibility: visible; } 85%, to { translate: var(--dx) var(--dy); visibility: hidden; } }   /* Funke verschwindet hart (kein Alpha) */
+        .sk-vogel { position: absolute; left: 0; width: calc(9 * var(--px)); height: calc(20 * var(--px)); background: url(${SK}vogel.png) 0 0 / 400% 100% no-repeat; }
+        @keyframes skFluegel { 0% { background-position: 0% 0; } 25% { background-position: 33.3333% 0; } 50% { background-position: 66.6667% 0; } 75% { background-position: 100% 0; } }
+        @keyframes skFlug { from { translate: calc(-30 * var(--px)) calc(12 * var(--px)); } to { translate: calc(100cqw + 220 * var(--px)) calc(-10 * var(--px)); } }
+        /* Pulverschnee dicht über dem Boden (Raster aus nebel.png, ganze Kunstpixel) */
+        .sk-nebel { position: absolute; left: 0; right: 0; top: calc(85 * var(--px)); height: calc(14 * var(--px)); background: url(${SK}nebel.png) repeat-x; background-size: calc(128 * var(--px)) calc(14 * var(--px)); animation: skNebel 26s steps(128) infinite; }
+        @keyframes skNebel { from { background-position-x: 0; } to { background-position-x: calc(128 * var(--px)); } }
         .sk-schnee { position: absolute; width: var(--px); height: var(--px); }
         .sk-schnee0 { background: #ffffff; }
-        .sk-schnee1 { background: #b3d8f9; }
-        .sk-schnee2 { background: #ffffff; width: calc(2 * var(--px)); }
+        .sk-schnee1 { background: #b4cff8; }
+        .sk-schnee2 { background: #ffffff; border-bottom: var(--px) solid #9ba3ca; }   /* große Flocke mit Schattenkante: auch vor dem hellen Schnee zu sehen */
+        .sk-schnee3 { background: #9ba3ca; }
         @keyframes skSchnee { from { translate: 0 0; } to { translate: var(--dx) var(--dy); } }
       `}</style>
     </PixelScene>
