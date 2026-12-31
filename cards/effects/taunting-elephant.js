@@ -35,21 +35,21 @@ const SCHADEN_PRO_CREATURE = 40;
 const STAMPEDE_AUFPRALL_MS = 820;   // Spiegel von `AUFPRALL_MS` in public/app-fx-92.jsx
 const STAMPEDE_ZURUECK_MS = 560;    // Rückweg läuft im Hintergrund weiter; der Server wartet nur einen kleinen Teil
 
-/** Hat die Karte einen AKTIVEN Effekt? Wie die Engine (`getActivatableCreatures`): Skript mit `creatureEffect`. */
-function hatAktivenEffekt(inst) {
+/** Hat die Karte einen AKTIVEN Effekt? Wie die Engine (`getActivatableCreatures`): Skript mit `creatureEffect` — Karten, die ihn erst unter einer Bedingung bekommen, sagen es selbst (`aktiverEffektDa`, Lunatic Golem). */
+function hatAktivenEffekt(inst, engine) {
   const script = loadCardEffect(inst.counters?._effectOverride || inst.name);
-  return !!script?.creatureEffect;
+  return !!script?.creatureEffect && (typeof script.aktiverEffektDa !== 'function' || !!script.aktiverEffektDa(engine, inst));
 }
 
 /** Alle offenen Creatures auf dem Brett (beide Seiten), die keinen aktiven Effekt haben. */
 function creaturesOhneAktivenEffekt(engine) {
   const cardDB = engine._getCardDB();
   const out = [];
-  for (const inst of engine.cardInstances) {
+  for (const inst of engine.creaturesMitHeld()) {
     if (inst.zone !== 'support' || inst.faceDown) continue;
     const cd = engine.getEffectiveCardData?.(inst) || cardDB[inst.name];
     if (!cd || !hasCardType(cd, 'Creature')) continue;
-    if (hatAktivenEffekt(inst)) continue;
+    if (hatAktivenEffekt(inst, engine)) continue;
     out.push(inst);
   }
   return out;

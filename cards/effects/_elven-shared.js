@@ -35,7 +35,7 @@ function isElvenCreature(cardData) {
 function countElvenOnBoard(engine, ownerIdx, exceptInstId = null) {
   const cardDB = engine._getCardDB();
   let count = 0;
-  for (const inst of engine.cardInstances) {
+  for (const inst of engine.creaturesMitHeld()) {
     if (inst.id === exceptInstId) continue;
     if (inst.controller !== ownerIdx) continue;
     if (inst.zone !== 'support') continue;

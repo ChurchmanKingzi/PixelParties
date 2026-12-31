@@ -288,13 +288,15 @@ module.exports = {
       const legal = targets.filter(t => engine.heilZielLegal(t, healSource, 100));   // Entscheidung 178: volle HP sind kein Ziel; ohne legales Ziel keine Frage
       if (legal.length === 0) return;
 
+      const muss = await engine.gerrymanderMay(spellCasterIdx, 'Divine Gift of The Light', 'Choose a target and heal it for 100 HP?');
+      if (muss === false) return;
       const picked = await engine.promptEffectTarget(spellCasterIdx, legal, {
         maxTotal: 1,   // Einfachauswahl: ein Klick TAUSCHT das Ziel
         title: 'Divine Gift of The Light',
         description: `${hero.name} played a Support Spell! Choose a target to heal for 100 HP.`,
         confirmLabel: '✨ Bless! (100 HP)',
         confirmClass: 'btn-success',
-        cancellable: true,   // „that Spell's controller MAY choose" — ablehnen verbraucht die erste Gelegenheit des Zuges
+        cancellable: muss !== true,   // „that Spell's controller MAY choose" — ablehnen verbraucht die erste Gelegenheit des Zuges
         // CPU-Vertrag (13.8.): markiert den Prompt als HEILUNG. Ohne
         // die Marke griff weder das Heil-Gate am Kopf von
         // `cpuPickTargets` noch die neue Sicherung ueber dem gelernten

@@ -49,7 +49,7 @@ const CARD_NAME = 'Cats of the Pharaoh';
 /** Kontrolliert `pi` gerade irgendeine Kreatur auf dem Brett? */
 function kontrolliertKreaturen(engine, pi) {
   const cardDB = engine._getCardDB();
-  for (const inst of (engine.cardInstances || [])) {
+  for (const inst of engine.creaturesMitHeld()) {
     if (inst.zone !== 'support') continue;
     if (inst.faceDown) continue;                       // verdeckte Surprise
     if ((inst.controller ?? inst.owner) !== pi) continue;

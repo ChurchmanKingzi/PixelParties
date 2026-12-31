@@ -5,12 +5,18 @@
 //  You may once per turn discard a card to choose a "Skeleton" Creature,
 //  except "Skeleton Necromancer", from your discard pile and place it
 //  into the free Support Zone of any Hero you control.
+//
+//  Spielgestalter 31.12.2026: der Abwurf kommt zuerst, die abgeworfene
+//  Karte steht mit zur Wahl. Ohne Skeleton in der Ablage ist der Effekt
+//  nutzbar, wenn man ein platzierbares abwirft — das kommt dann.
 // ═══════════════════════════════════════════
 
 const {
   isSkeletonCreature,
   findSkeletonsInDiscard,
 } = require('./_skeleton-shared');
+
+const { ablageAusgangGesperrt } = require('./_pfad-shared');
 
 const CARD_NAME = 'Skeleton Necromancer';
 
@@ -19,6 +25,16 @@ const CARD_NAME = 'Skeleton Necromancer';
 function zielZonen(engine, pi, cardName) {
   // W62a: mit Alice-Teilung zaehlt auch die Zone einer GLEICHNAMIGEN Creature (`beschwoerZonenFuer`, je Karte).
   return engine.beschwoerZonenFuer(pi, cardName, { nachKontrolle: true, auchGeloeschte: true, source: CARD_NAME, platzAus: 'discard' });
+}
+
+/** Handplätze der Skeletons, die nach dem Abwurf platzierbar wären: „discard a card to choose …" — der Abwurf kommt zuerst, auch die abgeworfene Karte steht zur Wahl. */
+function skeletonsAufDerHand(engine, pi) {
+  const ps = engine.gs.players[pi];
+  return engine._handIndizesOhneAufloesende(ps).filter((i) => {
+    const n = ps.hand[i], besitzer = engine._handOriginAt(ps, i) ?? pi;
+    return n !== CARD_NAME && isSkeletonCreature(n, engine) && besitzer === pi
+      && engine.stapelEntscheid(pi, 'discard', n).pile === 'discard' && zielZonen(engine, pi, n).length > 0;
+  });
 }
 
 /** Discard-pile Skeletons, excluding self-name. */
@@ -47,7 +63,9 @@ module.exports = {
     // and a free Support Zone on some living Hero.
     if ((ps.hand || []).length === 0) return false;
     // Kontrolle statt Seite (Styx 28.9.); W62a: Zone je Karte.
-    return eligibleTutorTargets(ps, engine).some(c => zielZonen(engine, pi, c.name).length > 0);
+    // Ohne Ziel in der Ablage geht es mit einem Skeleton auf der Hand: es wird abgeworfen und dann platziert (Spielgestalter 31.12.2026).
+    return eligibleTutorTargets(ps, engine).some(c => zielZonen(engine, pi, c.name).length > 0)
+      || (!ablageAusgangGesperrt(engine, pi) && skeletonsAufDerHand(engine, pi).length > 0);
   },
 
   async onCreatureEffect(ctx) {
@@ -57,45 +75,45 @@ module.exports = {
     const ps = gs.players[pi];
     if (!ps) return false;
 
-    // Step 1: pick the Skeleton from discard (cancellable — pre-cost).
-    const candidates = eligibleTutorTargets(ps, engine).filter(c => zielZonen(engine, pi, c.name).length > 0);
-    if (candidates.length === 0) return false;
-    const gallery = candidates.map(c => ({ name: c.name, source: 'discard', count: c.count }));
-    const picked = await engine.promptGeneric(pi, {
-      type: 'cardGallery',
-      cards: gallery,
-      title: CARD_NAME,
-      description: 'Discard 1 card to revive this Skeleton from your discard pile.',
-      cancellable: true,
+    // Schritt 1: die Kosten. Der Text nennt den Abwurf zuerst — danach steht auch die abgeworfene Karte zur Wahl. Liegt noch kein Ziel in der Ablage, muss sie selbst eines sein.
+    const wahl = () => eligibleTutorTargets(ps, engine).filter(c => zielZonen(engine, pi, c.name).length > 0);
+    const vorher = wahl();
+    const nurSkeletons = vorher.length === 0;
+    if (nurSkeletons && skeletonsAufDerHand(engine, pi).length === 0) return false;
+    const kosten = await engine.zahleAbwurfKosten(pi, 1, {
+      costFor: CARD_NAME,          // ★ v1041: Kosten-Abwurf-Lernkanal
+      title: CARD_NAME, source: CARD_NAME, cancellable: true,
+      description: nurSkeletons ? 'Discard a "Skeleton" Creature from your hand to place it.' : 'Discard 1 card to place a "Skeleton" Creature from your discard pile.',
+      ...(nurSkeletons ? { eligibleIndices: () => skeletonsAufDerHand(engine, pi), _borisGefragt: true } : {}),   // ohne Abwurf gäbe es kein Ziel: kein Verzicht (Boris)
     });
-    if (!picked || picked.cancelled || !picked.cardName) return false;
-    const chosenName = picked.cardName;
-    if (!candidates.some(c => c.name === chosenName)) return false;
+    if (!kosten.bezahlt) return false;
 
-    // Step 2: pick the destination free zone on any of own Heroes.
-    let zones = zielZonen(engine, pi, chosenName);   // Kontrolle statt Seite (Styx 28.9.)
-    if (zones.length === 0) return false;
-    let chosenZone;
-    if (zones.length === 1) {
-      chosenZone = zones[0];
-    } else {
+    // Schritt 2: das Skeleton (bezahlt ist: kein Abbruch mehr; ein einziges Ziel braucht keine Frage).
+    const candidates = wahl();
+    if (candidates.length === 0) { await engine.zeigeFizzle(CARD_NAME, { playerIdx: pi, grund: 'no_target' }); return true; }
+    let chosenName = candidates[0].name;
+    if (candidates.length > 1) {
+      const picked = await engine.promptGeneric(pi, {
+        type: 'cardGallery',
+        cards: candidates.map(c => ({ name: c.name, source: 'discard', count: c.count })),
+        title: CARD_NAME,
+        description: 'Choose a "Skeleton" Creature from your discard pile to place.',
+        cancellable: false,
+      });
+      if (candidates.some(c => c.name === picked?.cardName)) chosenName = picked.cardName;
+    }
+
+    // Schritt 3: die Zone.
+    const zones = zielZonen(engine, pi, chosenName);   // Kontrolle statt Seite (Styx 28.9.)
+    let chosenZone = zones[0];
+    if (zones.length > 1) {
       const zonePick = await ctx.promptZonePick(zones, {
         title: CARD_NAME,
         description: `Place ${chosenName} into a free Support Zone.`,
-        cancellable: true,
+        cancellable: false,
       });
-      if (!zonePick) return false;
-      chosenZone = zones.find(z => z.owner === (zonePick.owner ?? pi) && z.heroIdx === zonePick.heroIdx && z.slotIdx === zonePick.slotIdx) || zones[0];
+      if (zonePick) chosenZone = zones.find(z => z.owner === (zonePick.owner ?? pi) && z.heroIdx === zonePick.heroIdx && z.slotIdx === zonePick.slotIdx) || zones[0];
     }
-
-    // Step 3: pay the discard cost (player picks). The discard fly-out
-    // is animated by `actionPromptForceDiscard`'s explicit
-    // `play_pile_transfer` broadcast — no extra spacing needed here.
-    if ((ps.hand || []).length === 0) return false;
-    await engine.actionPromptForceDiscard(pi, 1, {
-      costFor: CARD_NAME,          // ★ v1041: Kosten-Abwurf-Lernkanal
-      title: CARD_NAME, source: CARD_NAME, selfInflicted: true,
-    });
 
     // Reuse the Necromancy Ability's signature dark-magic skull burst
     // on the destination zone — same visual language as the Ability's

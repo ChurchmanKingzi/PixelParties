@@ -46,7 +46,7 @@ const CARD_NAME = 'Baby Spider';
  * Baby Spider (the card text reads "another 'Spider' Creature").
  */
 function controlsAnotherSpider(engine, pi, selfId = null) {
-  for (const inst of engine.cardInstances) {
+  for (const inst of engine.creaturesMitHeld()) {
     if ((inst.controller ?? inst.owner) !== pi) continue;
     if (inst.zone !== 'support') continue;
     if (inst.faceDown) continue;

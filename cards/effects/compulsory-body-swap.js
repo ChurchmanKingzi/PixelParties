@@ -267,6 +267,7 @@ module.exports = {
       const wirkerImTausch = () => [a, b].some(x => x.owner === userSeite && x.heroIdx === userHeroId);
       const zusatzaktionDesWirkers = async () => {
         if (!wirkerImTausch()) return;
+        if (await engine.gerrymanderMay(pi, CARD_NAME, `Perform an additional Action with ${gs.players[userSeite]?.heroes?.[userHeroId]?.name || 'the user'}?`) === false) return;
         await engine.performImmediateAction(pi, userHeroId, {
           title: CARD_NAME, ...(userSeite !== pi ? { heroOwner: userSeite } : {}),
           description: `You may perform an additional Action with ${gs.players[userSeite]?.heroes?.[userHeroId]?.name || 'the user'}!`,

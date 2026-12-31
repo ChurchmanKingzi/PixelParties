@@ -111,7 +111,7 @@ const SZENEN = {
     const g = await game({ discard: [...N, 'Archer'], ...held }, { heroes: [{ sup: ['Bird'] }] }, { phase: 2 }); await g.freeAbility(0, 0, 0); r.push(g.find(/Necromancy/).filter(p => p.ep?.cards).map(p => p.ep.cards.map(c => c.name)), g.sup(0)[0]);
     return r;
   },
-  // Nr. 126, 135: Skeleton Necromancer holt die gerade abgeworfene Karte nicht (mit nur ihr in der Ablage ist er nicht nutzbar); Ankhota wächst nicht für besiegte Tokens
+  // Nr. 126, 135: Skeleton Necromancer stellt auch die gerade abgeworfene Karte zur Wahl und ist nur mit ihr nutzbar (Spielgestalter 31.12.2026); Ankhota wächst nicht für besiegte Tokens
   istStand: async () => {
     const r = [], g = await game({ hand: ['Skeleton Archer'], discard: ['Treasure Skeleton'], heroes: [{ sup: ['Skeleton Necromancer'] }] }, {}, { phase: 2 }); await g.creature(0, 0, 0); r.push(g.find(/Necromancer/).filter(p => p.ep?.cards).map(p => p.ep.cards.map(c => c.name)), g.sup(0)[0]);
     const h = await game({ hand: ['Skeleton Archer'], heroes: [{ sup: ['Skeleton Necromancer'] }] }, {}, { phase: 2 }); r.push(await h.creature(0, 0, 0));

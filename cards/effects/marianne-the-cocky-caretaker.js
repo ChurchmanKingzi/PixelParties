@@ -110,7 +110,7 @@ function platzFuer(engine, ctx, moegliche) {
 /** Kontrolliert ein Gegner (irgendein gegnerischer Sitz) eine Kreatur? Verdeckte Karten zählen nicht. */
 function gegnerHatKreaturen(engine, pi) {
   const gegner = new Set(engine.opponentsOf(pi));
-  return engine.cardInstances.some(c => istKreatur(engine, c) && gegner.has(engine.kontrolleurVon(c)));
+  return engine.creaturesMitHeld().some(c => istKreatur(engine, c) && gegner.has(engine.kontrolleurVon(c)));
 }
 
 /** Zusatzaktions-Typ dieser Marianne anmelden (Schließungen auf Spieler/Held, jeden Zug neu). */

@@ -50,7 +50,7 @@ const TRAG_MS = 1900;      // Aufnehmen 200 ms + Weg bis 1500 ms + Auflösen 200
 function countControlledCreatures(engine, pi) {
   const db = engine._getCardDB();
   let n = 0;
-  for (const inst of engine.cardInstances) {
+  for (const inst of engine.creaturesMitHeld()) {
     if (inst.zone !== 'support' || inst.faceDown) continue;
     if ((inst.controller ?? inst.owner) !== pi) continue;
     const cd = inst.counters?._cardDataOverride || db[inst.name];   // Token-Override-bewusst (wie `countOwnCreatures`)

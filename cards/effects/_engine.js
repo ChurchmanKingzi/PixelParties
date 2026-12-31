@@ -5160,6 +5160,27 @@ class GameEngine {
   }
 
   /**
+   * „The number of Creatures you control" (Spielgestalter 31.12.2026): Hulijing in Creature-Gestalt („still treated as a Hero in addition to being treated as a Creature") zählt mit.
+   * `heldCreatures` = die auf lebenden Heroes liegenden Creatures als Zähl-Sicht (`zone: 'support'`, Kontrolleur = der des Heroes); `creaturesMitHeld` = alle Instanzen samt ihnen.
+   * NUR zum Zählen und für Bedingungen („while you control no Creatures") — wer Creatures bewegt, opfert oder stiehlt, liest weiter `cardInstances`.
+   */
+  heldCreatures() {
+    const out = [];
+    this.gs.players.forEach((ps, seite) => (ps?.heroes || []).forEach((hero, hi) => {
+      if (!hero?.heldKreatur || hero.heldKreatur._tot || !(hero.hp > 0)) return;
+      const inst = require('./_hero-creature-shared').ueberlagerung(this, seite, hi);
+      if (!inst) return;
+      const werte = { zone: ZONES.SUPPORT, controller: this.heroSideOf(seite, hero) };
+      out.push(new Proxy(inst, { get: (z, k) => (k in werte ? werte[k] : Reflect.get(z, k, z)) }));
+    }));
+    return out;
+  }
+  creaturesMitHeld() {
+    const auf = this.heldCreatures();
+    return auf.length ? [...this.cardInstances, ...auf] : this.cardInstances;
+  }
+
+  /**
    * ZÄHLT diese Instanz als Creature („control … Creatures", „the most Creatures")? Strenger als `_istKreaturenInstanz`: Puppets („This does not count as a Creature, but can still be
    * chosen like one") und Pollution Tokens zählen nicht, Tokens mit Untertyp Creature (Mummy, Invader …) schon.
    */
@@ -38053,8 +38074,9 @@ this._deathWatch = (this._deathWatchStack || []).length
     const ps = gs.players[playerIdx] || {};
     const cardData = this._getCardDB()[cardName] || {};
     const { applyRustingCrystalCostMultiplier } = require('./_crystals-shared');
-    let rawCost = applyRustingCrystalCostMultiplier(gs, playerIdx, cardName, cardData.cost || 0, this, { nichtAusHand: !!opts.ausDeck });
-    if (handIdx >= 0 && !opts.ausDeck && ps._waageLeihe?.[handIdx]?.name === cardName) rawCost *= 2;   // Scales of Justice: „its Cost is doubled for that activation"
+    const rawCost = applyRustingCrystalCostMultiplier(gs, playerIdx, cardName, cardData.cost || 0, this, { nichtAusHand: !!opts.ausDeck });
+    // Scales of Justice: „its Cost is doubled for that activation" — verdoppelt wird der AKTUELLE Preis, nach allen Rabatten (Spielgestalter 31.12.2026)
+    const faktor = handIdx >= 0 && !opts.ausDeck && ps._waageLeihe?.[handIdx]?.name === cardName ? 2 : 1;
     // Shu'Chaku: Rabatt aufs naechste Artefakt, egal welches.
     const playerReduction = (ps._nextArtifactCostReduction || 0) + (opts.abzug || 0);   // `abzug`: Nachlass des spielenden Effekts (Legendary Explorer Dajan −10)
     let sk = null;
@@ -38102,9 +38124,9 @@ this._deathWatch = (this._deathWatchStack || []).length
       heroEquipReduction += vorher - Math.ceil(vorher / 2);
     }
     const costReduction = playerReduction + handReduction + heroEquipReduction;
-    const cost = Math.max(0, rawCost + multExtra - costReduction);
+    const cost = Math.max(0, rawCost + multExtra - costReduction) * faktor;
     // `heroNetReduction`: der Zielheld-Einfluss als Rabatt gerechnet (Tsu'Ki, Fern MINUS Mehrpreis der Heldenvervielfachung; negativ = teurer) — das veröffentlicht der Server dem Client.
-    return { rawCost, playerReduction, handReduction, heroEquipReduction, heroNetReduction: heroEquipReduction - multExtra, multExtra, costReduction, cost };
+    return { rawCost, playerReduction, handReduction, heroEquipReduction, heroNetReduction: (heroEquipReduction - multExtra) * faktor, multExtra, costReduction, cost, faktor };
   }
 
   /**
@@ -38116,7 +38138,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     const ps = this.gs.players[playerIdx];
     if (ps?._freeArtifactNames?.[cardName]) return 0;
     const ausDeck = this._deckSpielScope?.cardName === cardName ? { ausDeck: true } : {};
-    const preis = (i) => { const p = this.artifactPlayCost(playerIdx, cardName, i, ausDeck); return Math.max(0, p.rawCost * level - p.costReduction); };
+    const preis = (i) => { const p = this.artifactPlayCost(playerIdx, cardName, i, ausDeck); return Math.max(0, p.rawCost * level - p.costReduction) * p.faktor; };
     if (Number.isInteger(handIdx) && handIdx >= 0) return preis(handIdx);
     const kopien = this._deckSpielScope?.cardName === cardName ? [] : (ps?.hand || []).flatMap((n, i) => (n === cardName ? [preis(i)] : []));   // aus dem Deck gespielt: keine Handkarte
     return kopien.length ? Math.min(...kopien) : preis(-1);
@@ -38137,8 +38159,9 @@ this._deathWatch = (this._deathWatchStack || []).length
    */
   mengenKosten(playerIdx, cardName, handIdx) {
     const ausDeck = this._deckSpielScope?.cardName === cardName;
-    const frei = this._kostenlosScope?.pi === playerIdx ? Infinity : this.artefaktRabatt(playerIdx, cardName, handIdx), rabatt = frei === Infinity ? 0 : frei;
-    const grund = frei === Infinity ? 0 : this.artifactPlayCost(playerIdx, cardName, -1, ausDeck ? { ausDeck: true } : {}).rawCost;
+    const frei = this._kostenlosScope?.pi === playerIdx ? Infinity : this.artefaktRabatt(playerIdx, cardName, handIdx), rabattEinfach = frei === Infinity ? 0 : frei;
+    const preis = frei === Infinity ? null : this.artifactPlayCost(playerIdx, cardName, Number.isInteger(handIdx) ? handIdx : -1, ausDeck ? { ausDeck: true } : {});
+    const grund = preis ? preis.rawCost * preis.faktor : 0, rabatt = rabattEinfach * (preis?.faktor || 1);   // Leihgabe der Scales of Justice: Preis und Rabatt doppelt
     const budget = this.goldBudget(playerIdx, cardName);   // enthält den Rabatt eines Deck-Spiels schon (`_deckSpielRabatt`)
     return {
       dynamicCostPerTarget: grund,
@@ -39574,6 +39597,13 @@ this._deathWatch = (this._deathWatchStack || []).length
     return () => Object.assign(fz, alt);
   }
 
+  /** Instanz-Ids aller Creatures, deren aktiver Effekt gerade läuft (verschachtelt von innen nach außen). */
+  laufendeKreaturEffekte() {
+    const ids = [];
+    for (let e = this._activeCreatureEffect; e; e = e.vorher) ids.push(e.instId);
+    return ids;
+  }
+
   /**
    * Fenster `afterCreatureEffect` nach JEDEM abgeschlossenen aktiven Kreatureneffekt (reguläre Aktivierung im Server, Wiederholung/Leihe hier). `ersterEinsatzImZug` = diese
    * Creature hat ihren aktiven Effekt diesen Zug zum ersten Mal benutzt (Pyraga) — vermerkt an der Creature selbst, damit es auch stimmt, wenn der Zuhörer erst später kam oder ruhte.
@@ -39646,7 +39676,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     };
     // Derselbe hook-feste Marker wie in `doActivateCreatureEffect`.
     const prevAktiv = this._activeCreatureEffect;
-    this._activeCreatureEffect = { instId: inst.id, cardName: inst.name, owner: playerIdx };
+    this._activeCreatureEffect = { instId: inst.id, cardName: inst.name, owner: playerIdx, vorher: prevAktiv };
     this.armEffectAnnounce(inst.name, playerIdx, 'board');
     // Die Wiederholung ist ZUGESAGT — ab hier kein Abbruch mehr
     // (Als Vorgabe 5.9.). Zaehler statt Flagge, damit verschachtelte
@@ -46054,6 +46084,33 @@ this._deathWatch = (this._deathWatchStack || []).length
   }
 
   /**
+   * Fenster nach einer Zielwahl, die ein Skript selbst gebaut hat (Tier 3 - Inferno: Schaden aufteilen) — dieselbe Folge wie bei `promptMultiTarget`: Umleitung je Ziel, Surprises
+   * („is chosen by …"), Reaktionen nach der Zielwahl. `gewaehlt` = Zielobjekte aus `alle`.
+   * @returns {Promise<Array|null>} je gewähltem Ziel das endgültige Ziel (`null` = fällt weg); `null` statt der Liste = die Karte ist negiert
+   */
+  async gewaehltFenster(karte, gewaehlt, alle, { damageType, title } = {}) {
+    const pi = karte?.controller ?? karte?.owner;
+    let ziele = [];
+    for (const [i, t] of gewaehlt.entries()) {   // je Ziel einzeln: so bleibt die Zuordnung zum zugeteilten Schaden erhalten
+      const ids = await this.applyRedirectWindows([t.id], alle, { title, damageType, _bereitsGewaehlt: gewaehlt.filter((_, j) => j !== i).map(x => x.id) }, this._redirectSourceFor(pi, { sourceCard: karte }));
+      ziele.push(Array.isArray(ids) && ids.length ? alle.find(x => x.id === ids[0]) || t : null);
+    }
+    if (!ziele.some(Boolean)) return null;
+    const negiert = async (res, betroffen) => {
+      this._negiereLaufendeKarte(karte, { immer: true });
+      await this.negationsBilder(karte, betroffen, res);
+      return null;
+    };
+    const da = () => ziele.filter(Boolean);
+    const sr = await this._checkSurpriseWindow(da(), karte, { damageType });
+    if (sr?.effectNegated) return negiert(sr, da());
+    const pt = await this._checkPostTargetHandReactions(da(), karte, { damageType, dealsDamage: true });
+    if (pt?.effectNegated) return negiert(pt, da());
+    for (const nt of pt?.newTargets || []) ziele = ziele.map(t => (t && t.id === (nt._ersetzt ?? nt.id) ? nt : t));
+    return ziele;
+  }
+
+  /**
    * Quelle fuer `applyRedirectWindows` mit BESITZER normalisieren.
    *
    * Viele Aufrufer reichen nur den Namen (`source: 'Cool Repair'`). Der
@@ -47916,6 +47973,19 @@ this._deathWatch = (this._deathWatchStack || []).length
     });
 
     return { targetPi: oppIdx, rewrittenData };
+  }
+
+  /**
+   * „You may …", das eine Karte gleich als Ziel- oder Kartenwahl stellt (Divine Gift of The Light, Call of the Deepsea …): hat der Gegner von `pi` einen wirksamen Gerrymander mit freier
+   * Zug-Nutzung, entscheidet der vorab Ja/Nein. `null` = niemand mischt sich ein (Wahl wie gewohnt abbrechbar), `true` = `pi` MUSS (Wahl nicht abbrechbar), `false` = `pi` darf nicht.
+   */
+  async gerrymanderMay(pi, cardName, message) {
+    const gegner = this.opponentOf(pi);
+    if (!this._findActiveGerrymander(gegner) || this.gs.gerryUsed?.[`gerry-may-redirected:${gegner}`] === this.gs.turn) return null;
+    const antwort = await this.promptGeneric(pi, {
+      type: 'confirm', title: cardName, message, showCard: cardName, confirmLabel: 'Yes', cancelLabel: 'No', cancellable: true, gerrymanderEligible: true, _cpuAutoConfirm: true,
+    });
+    return this._confirmSaidYes(antwort);
   }
 
   /**

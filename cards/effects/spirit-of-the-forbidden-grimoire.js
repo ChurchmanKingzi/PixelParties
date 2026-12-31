@@ -52,6 +52,19 @@ const { GRIMOIRE_NAME, hasGrimoire } = require('./_fiona-shared');
 const CARD_NAME = 'Spirit of the Forbidden Grimoire';
 const MAX_SUMME = 4;
 
+// ── Effekte, die eine ACTION kosten (The Spawn Mother, Plant Golem …) ──
+// Spielgestalter 31.12.2026: „Action muss bezahlt werden" — von einem eigenen Hero, wie bei einer geliehenen Creature (Lovely Teddy). In der Action Phase IST die Aktivierung
+// des Spirits die Action (`creatureActionCostFuer`; dann muss mindestens ein solcher Effekt gewählt sein), in der Main Phase zahlt jeden davon eine Zusatzaktion.
+const { PHASES } = require('./_hooks');
+const inActionPhase = (engine) => engine.gs.currentPhase === PHASES.ACTION;
+const kostetAktion = (engine, inst) => engine.kreaturKostetAktion(inst, require('./_loader').loadCardEffect(inst.counters?._effectOverride || inst.name));
+/** Zusatzaktion, die einen solchen Effekt bezahlen könnte (`null` = keine). */
+function aktionsGeber(engine, pi) {
+  if (engine.areActionsBlocked(pi)) return null;
+  const held = engine.anyPlayerActorHero(pi);
+  return held == null ? null : engine.findAdditionalActionForCategory(pi, 'ability_activation', held, pi) || null;
+}
+
 /** Effektives Level einer Kreatur auf dem Brett. */
 function levelVon(engine, inst) {
   return engine.kreaturLevelJetzt(inst);
@@ -78,7 +91,7 @@ function levelVon(engine, inst) {
  * Die dynamischen Schranken — gleicher Name, Restbudget nach der
  * ersten Wahl — regelt der Picker live (`uniqueBy`, `maxBudget`).
  */
-function sammleKandidaten(engine, pi = null) {
+function sammleKandidaten(engine, pi = null, hauptaktion = false) {
   const { loadCardEffect } = require('./_loader');
   const out = [];
   for (const inst of (engine.cardInstances || [])) {
@@ -96,6 +109,7 @@ function sammleKandidaten(engine, pi = null) {
     else if (inst.counters?._effectLockedTurn === engine.gs.turn) grund = 'used this turn';
     else if (!hasNumericCreatureLevel(cd)) grund = 'no level';   // Artifact Creatures haben kein Level (Als Ruling 9.10.)
     else if (levelVon(engine, inst) > MAX_SUMME) grund = `level ${levelVon(engine, inst)}`;
+    else if (pi != null && !hauptaktion && kostetAktion(engine, inst) && !aktionsGeber(engine, pi)) grund = 'costs an Action';
     else if (typeof script.canActivateCreatureEffect === 'function') {
       // N3-04 (W24): die Voraussetzung gilt aus Sicht des NUTZERS (Gegnerkreatur: Effekt „als ob du sie kontrollierst").
       const undo = pi != null ? engine._leiheKontrolle(inst, pi) : null;
@@ -112,8 +126,8 @@ function sammleKandidaten(engine, pi = null) {
 }
 
 /** Nur die tatsaechlich ausleihbaren. */
-function ausleihbar(engine, pi = null) {
-  return sammleKandidaten(engine, pi).filter(k => !k.ineligible).map(k => k.inst);
+function ausleihbar(engine, pi = null, hauptaktion = false) {
+  return sammleKandidaten(engine, pi, hauptaktion).filter(k => !k.ineligible).map(k => k.inst);
 }
 
 /**
@@ -130,7 +144,7 @@ function ausleihbar(engine, pi = null) {
  * Beide Regeln sind neu im Client und damit fuer jede kuenftige Karte
  * mit Summen- oder Namensschranke verfuegbar.
  */
-async function waehleBeide(engine, pi, kandidaten) {
+async function waehleBeide(engine, pi, kandidaten, zusatz = '') {
   const ziele = kandidaten.map(({ inst, ineligible, grund }) => ({
     id: `equip-${inst.owner}-${inst.heroIdx}-${inst.zoneSlot}`,
     type: 'equip', owner: inst.owner, heroIdx: inst.heroIdx,
@@ -143,7 +157,7 @@ async function waehleBeide(engine, pi, kandidaten) {
   }));
   const wahl = await engine.promptEffectTarget(pi, ziele, {
     title: CARD_NAME,
-    description: `Choose up to 2 Creatures with different names whose levels add up to at most ${MAX_SUMME}. Their effects resolve together.`,
+    description: `Choose up to 2 Creatures with different names whose levels add up to at most ${MAX_SUMME}. Their effects resolve together.${zusatz}`,
     confirmLabel: '📖 Copy',
     confirmClass: 'btn-info',
     cancelLabel: 'Cancel',
@@ -185,8 +199,12 @@ module.exports = {
     return hasGrimoire(engine, heldSeite(gs, pi, heroIdx), heroIdx);   // N3-03 (W24): Brettseite des uebernommenen Helden
   },
 
+  /** In der Action Phase kostet die Aktivierung die Action (sie bezahlt einen geliehenen Effekt mit Aktionskosten). Die CPU bleibt bei der Main Phase. */
+  creatureActionCostFuer: (engine, inst) => inActionPhase(engine) && !engine.isCpuPlayer(inst?.controller ?? inst?.owner),
+
   canActivateCreatureEffect(ctx) {
-    return ausleihbar(ctx._engine, ctx.cardOwner).length > 0;
+    const engine = ctx._engine, haupt = inActionPhase(engine);
+    return ausleihbar(engine, ctx.cardOwner, haupt).some(i => !haupt || kostetAktion(engine, i));
   },
 
   async onCreatureEffect(ctx) {
@@ -195,11 +213,26 @@ module.exports = {
 
     // ── Schritt 1: BEIDE Kreaturen in EINEM Picker waehlen, bevor
     //    irgendein Ziel gewaehlt wird. ─────────────────────────────
-    const kandidaten = sammleKandidaten(engine, pi);
+    const hauptaktion = inActionPhase(engine) && !ctx._isRetrigger;   // die Action des Zuges zahlt die Aktivierung selbst (Server)
+    const kandidaten = sammleKandidaten(engine, pi, hauptaktion);
     if (!kandidaten.some(k => !k.ineligible)) return false;
 
-    const geliehen = await waehleBeide(engine, pi, kandidaten);
-    if (!geliehen) return false;                    // Cancel — spurlos
+    let geliehen = null, hinweis = '';
+    const bezahlt = [];                             // verbrauchte Zusatzaktionen (je Effekt mit Aktionskosten; der erste läuft in der Action Phase über die Hauptaktion)
+    for (let runde = 0; !geliehen; runde++) {
+      const wahl = runde < 8 ? await waehleBeide(engine, pi, kandidaten, hinweis) : null;
+      if (!wahl) return false;                      // Cancel — spurlos
+      const teuer = wahl.filter(i => kostetAktion(engine, i));
+      if (hauptaktion && teuer.length === 0) { hinweis = ' During your Action Phase, at least one of them must cost an Action.'; continue; }
+      for (let n = hauptaktion ? 1 : 0; n < teuer.length; n++) {
+        const geber = aktionsGeber(engine, pi), inst = geber && engine.consumeAdditionalAction(pi, geber);
+        if (inst) { bezahlt.push({ inst, name: teuer[n].name }); continue; }
+        for (const b of bezahlt.splice(0)) engine.restoreAdditionalAction(b.inst);
+        hinweis = ' You cannot pay an Action for both of those effects.';
+        break;
+      }
+      if (bezahlt.length >= teuer.length - (hauptaktion ? 1 : 0)) geliehen = wahl;
+    }
 
     // ── Schritt 2: ZIELWAHL beider Effekte, noch ohne Wirkung ─────
     // Zweistufiger Vertrag (v749): Karten mit `prepareCreatureEffect`
@@ -233,6 +266,8 @@ module.exports = {
       if (!engine.gs.hoptUsed) engine.gs.hoptUsed = {};
       engine.gs.hoptUsed[`creature-effect:${inst.id}`] = engine.gs.turn;
     }
+
+    for (const b of bezahlt) await engine.meldeEffektAktion({ actionType: 'creature_effect', playerIdx: pi, heroIdx: -1, cardName: b.name, zusatz: true });
 
     engine.sync();
     return true;
