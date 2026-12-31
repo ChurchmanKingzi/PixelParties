@@ -55,7 +55,7 @@ const CARD_NAME = 'Censpartan War Counselor';
 
 /** Alle Kreaturen, die `pi` offen im Support kontrolliert. */
 function controlledCreatures(engine, pi) {
-  return (engine.cardInstances || []).filter((inst) => {
+  return engine.creaturesMitHeld().filter((inst) => {
     if (!inst || inst.zone !== 'support' || inst.faceDown) return false;
     if ((inst.controller ?? inst.owner) !== pi) return false;
     const cd = engine.getEffectiveCardData?.(inst) || engine._getCardDB()[inst.name];
@@ -183,10 +183,10 @@ module.exports = {
     try {
     for (const t of picked) {
       const victim = t.cardInstance;
-      if (!victim || victim.zone !== 'support') continue;
+      if (!victim || (victim.zone !== 'support' && !victim.counters?._heldKreatur)) continue;   // Hulijing in Creature-Gestalt: ihr Hero wird besiegt
       engine._broadcastEvent('play_zone_animation', {
         type: 'critical_slash', noLabel: true,
-        owner: t.owner, heroIdx: t.heroIdx, zoneSlot: t.slotIdx,
+        owner: t.owner, heroIdx: t.heroIdx, zoneSlot: t.slotIdx ?? -1,
       });
       await engine._delay(220);
       await engine.actionDestroyCard(

@@ -35,7 +35,7 @@ const MAX_LEVEL = 3;
 /** Kontrolliert `pi` eine offene Creature? */
 function kontrolliertKreatur(engine, pi) {
   const db = engine._getCardDB();
-  return (engine.cardInstances || []).some(inst => {
+  return engine.creaturesMitHeld().some(inst => {
     if (inst.zone !== 'support' || inst.faceDown) return false;
     if ((inst.controller ?? inst.owner) !== pi) return false;
     const cd = engine.getEffectiveCardData?.(inst) || db[inst.name];

@@ -57,7 +57,7 @@ module.exports = {
     const currentTurn = engine.gs.turn || 0;
     const cardDB = engine._getCardDB();
     let count = 0;
-    for (const inst of engine.cardInstances) {
+    for (const inst of engine.creaturesMitHeld()) {
       if (_qualifies(inst, pi, currentTurn, cardDB)) count++;
     }
     return { damagePerTurn: 50 * count };
@@ -77,7 +77,7 @@ module.exports = {
     // Trial of …, Eraser Beam/Silence, Idej Sword - Kogarasu …) — `heroKannZaubern`.
     if (!engine.heroKannZaubern(ctx.cardHeroOwner ?? pi, ctx.cardHeroIdx, pi, { name: 'Alice, the Puppeteer Girl', schule: 'Destruction Magic' })) return false;
 
-    return engine.cardInstances.some(inst => _qualifies(inst, pi, currentTurn, cardDB));
+    return engine.creaturesMitHeld().some(inst => _qualifies(inst, pi, currentTurn, cardDB));
   },
 
   /**
@@ -94,7 +94,7 @@ module.exports = {
 
     // Count qualifying creatures (not summoned this turn, not stolen,
     // actual Creatures — not Equipment).
-    const qualifyingCreatures = engine.cardInstances.filter(inst =>
+    const qualifyingCreatures = engine.creaturesMitHeld().filter(inst =>
       _qualifies(inst, pi, currentTurn, cardDB)
     );
     const creatureCount = qualifyingCreatures.length;

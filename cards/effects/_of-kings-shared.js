@@ -90,6 +90,11 @@ function controlledCreatures(engine, pi) {
   return out;
 }
 
+/** Zahl der „of Kings" Creatures, die `pi` kontrolliert — samt Hulijing in einer solchen Gestalt (zählen, nicht opfern: dafür `ofKingsCreatures`). */
+function zahlOfKings(engine, pi) {
+  return engine.creaturesMitHeld().filter(i => i.zone === 'support' && !i.faceDown && (i.controller ?? i.owner) === pi && engine.zaehltAlsCreature(i) && anyName(i, (n) => isOfKingsName(n))).length;
+}
+
 function ofKingsCreatures(engine, pi) {
   return controlledCreatures(engine, pi).filter(i => anyName(i, (n) => isOfKingsName(n)));
 }
@@ -224,7 +229,7 @@ function reduceLevelByOfKingsFactory(cardName) {
     if (owned.length === 0) return 0;
     const lowestId = owned.map(c => c.id).sort()[0];
     if (inst?.id !== lowestId) return 0;
-    return ofKingsCreatures(engine, ownerIdx).length;
+    return zahlOfKings(engine, ownerIdx);
   };
 }
 
@@ -446,7 +451,7 @@ module.exports = {
   OF_KINGS, BOARD, PAWN, KNIGHT, BISHOP, ROOK, QUEEN, KASPEROV,
   familyName, variantOf, isOfKingsName, mentionsOfKings, isOfKingsCreatureData,
   boardOfKingsOnBoard, boardOfKingsInstances,
-  controlledCreatures, ofKingsCreatures, instCountsAsName, controlsNamed,
+  controlledCreatures, ofKingsCreatures, zahlOfKings, instCountsAsName, controlsNamed,
   boardLevel, adjacentSlots, instAtSlot, sourceOwnerOf,
   protectorAffectable, coveredByBoardOfKings,
   reduceLevelByOfKingsFactory, summonedThisTurn,

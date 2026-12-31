@@ -47,7 +47,7 @@ function _findOwnArtifactInstances(engine, pi) {
     const cd = cardDB[inst.name];
     // Zaehlt in der Support-Zone als Ability -> kein Artifact-Ziel.
     if (engine.countsAsAbilityInZone(inst.name, inst)) continue;
-    if (!cd || !hasCardType(cd, 'Artifact')) continue;
+    if (!cd || !(hasCardType(cd, 'Artifact') || engine.istEquipArtifact(inst))) continue;   // auch ein per Initiation Ritual angelegter Hero („treated as an equippable Artifact", Cost 0; Spielgestalter 31.12.2026)
     out.push(inst);
   }
   return out;

@@ -227,14 +227,16 @@ async function onHeroChosen(engine, o) {
   const kannAktivieren = !!ausloeser;
   const kannNehmen = !engine.handZugangGesperrt(placer);   // Kazena, Navigation …: „cannot … add cards to your hand"
   if (!kannNehmen && !kannAktivieren) return { handled: false };
+  // Entscheidet Gerrymander für den Besitzer, darf er den Namen der verdeckten Karte nicht sehen.
+  const fremdWahl = !!engine._findActiveGerrymander(engine.opponentOf(reaktor)), gezeigt = fremdWahl ? 'the hidden card' : name;
   const options = !kannNehmen ? [] : [
-    { id: 'hand', label: '✋ Add to hand', description: `Take ${name} into your hand.`, color: '#44aaff' },
+    { id: 'hand', label: '✋ Add to hand', description: `Take ${gezeigt} into your hand.`, color: '#44aaff' },
   ];
-  if (kannAktivieren) options.push({ id: 'activate', label: '💥 Activate now', description: `Flip ${name} face-up and activate it as if its activation condition was fulfilled.`, color: '#ff6644' });
+  if (kannAktivieren) options.push({ id: 'activate', label: '💥 Activate now', description: `Flip ${gezeigt} face-up and activate it as if its activation condition was fulfilled.`, color: '#ff6644' });
   options.push({ id: 'no', label: '🚪 Leave it', description: 'The card stays in the Surprise Zone.', color: '#888888' });
   const srcName = sourceInfo?.cardName || 'An effect';
   const wahl = await engine.promptGeneric(reaktor, {
-    type: 'optionPicker', title: CARD_NAME, showCard: name, _privat: true,        // `_privat`: Inhalt nur für den Besitzer (effectPromptFuer)
+    type: 'optionPicker', title: CARD_NAME, showCard: fremdWahl ? CARD_NAME : name, gerrymanderEligible: true, _privat: true,        // `_privat`: Inhalt nur für den Besitzer (effectPromptFuer)
     description: `${srcName} is choosing ${heroName}! ${!kannNehmen ? 'Activate the hidden card now?' : kannAktivieren ? 'Add the hidden card to your hand or activate it now?' : 'Add the hidden card to your hand?'}`,
     options, cancellable: true, _hostSeite: tOwner,
   });

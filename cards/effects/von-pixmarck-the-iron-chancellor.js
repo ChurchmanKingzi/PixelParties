@@ -60,7 +60,7 @@ function kreaturDaten(engine, inst) {
 /** Wie viele Kreaturen kontrolliert `pi`? (Boardkreaturen in Support Zones, nicht verdeckt.) */
 function zaehleKreaturen(engine, pi) {
   let n = 0;
-  for (const inst of engine.cardInstances) {
+  for (const inst of engine.creaturesMitHeld()) {
     if (inst.zone !== 'support' || inst.faceDown) continue;
     if (kontrolleur(inst) !== pi) continue;
     const cd = kreaturDaten(engine, inst);

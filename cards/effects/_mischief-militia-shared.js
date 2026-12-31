@@ -225,7 +225,7 @@ function countOwnCreatures(engine, pi) {
   if (!engine) return 0;
   const cardDB = engine._getCardDB();
   let n = 0;
-  for (const inst of engine.cardInstances) {
+  for (const inst of engine.creaturesMitHeld()) {
     if (inst.zone !== 'support') continue;
     if (inst.faceDown) continue;
     const ctrl = inst.controller ?? inst.owner;

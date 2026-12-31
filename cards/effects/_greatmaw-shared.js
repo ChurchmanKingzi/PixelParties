@@ -61,7 +61,7 @@ function isGreatmawCreature(cardName, engine) {
  */
 function controlsNonRemoraGreatmaw(engine, pi, excludeInstId = null) {
   if (!engine || pi == null) return false;
-  for (const inst of engine.cardInstances) {
+  for (const inst of engine.creaturesMitHeld()) {
     if (inst.zone !== 'support') continue;
     if ((inst.controller ?? inst.owner) !== pi) continue;
     if (inst.faceDown) continue;

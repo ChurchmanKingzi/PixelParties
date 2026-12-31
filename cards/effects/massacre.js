@@ -46,7 +46,7 @@ const PRO_CREATURE = 50;
 function creaturesAufDemBrett(engine) {
   const cardDB = engine._getCardDB();
   let n = 0;
-  for (const inst of engine.cardInstances) {
+  for (const inst of engine.creaturesMitHeld()) {
     if (inst.zone !== 'support' || inst.faceDown) continue;
     if (inst.counters?.treatAsEquip) continue;
     const cd = engine.getEffectiveCardData(inst) || cardDB[inst.name];

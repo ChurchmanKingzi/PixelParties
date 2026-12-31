@@ -47,6 +47,8 @@
 //    stufe (Tribute, „Creature of level 2 or higher").
 // ═══════════════════════════════════════════
 
+const Stufenmarken = require('./_stufenmarken');
+
 const CARD_NAME = 'Inconspicuous Lawn Gnome';
 const STUFEN = [0, 1, 2, 3];
 
@@ -122,8 +124,8 @@ module.exports = {
     if (ctx.fromCreation && inst.counters?._stufeGeaendertZug === (engine.gs.turn || 1)) return false;                      // Vorrat: Sperre an der Instanz
 
     const cd = engine._getCardDB()[CARD_NAME];
-    const aktuell = typeof inst.counters?.levelSet === 'number'
-      ? inst.counters.levelSet : (cd?.level || 0);   // stufe-ok: Kreatur (Gnom, eigene Stufe in Hand/Brett)
+    const aktuell = inst.zone === 'hand' ? engine.aktuelleStufe(cd, pi, { handIdx: handIndex })
+      : typeof inst.counters?.levelSet === 'number' ? inst.counters.levelSet : (cd?.level || 0);   // stufe-ok: Kreatur (Gnom, eigene Stufe in Hand/Brett)
 
     const wahl = await engine.promptGeneric(pi, {
       type: 'optionPicker',
@@ -138,6 +140,7 @@ module.exports = {
 
     inst.counters = inst.counters || {};
     inst.counters.levelSet = stufe;
+    Stufenmarken.aufheben(engine, inst.zone === 'hand' ? { pi, handIdx: handIndex } : { inst });   // das gewählte Level ersetzt frühere Senkungen (Rocky Slime)
     // Q79: die Nutzung dieses Zuges folgt der Kopie aufs Brett (Handindex-Feld, s. Kopf).
     const ps = engine.gs.players[pi];
     if (ps && handIndex >= 0 && inst.zone === 'hand') {   // Handindex-Feld nur fuer die Hand (anderer Index-Raum im Vorrat)
@@ -188,6 +191,7 @@ module.exports = {
     const basis = engine._getCardDB()[CARD_NAME];
     ich.counters = ich.counters || {};
     ich.counters._cardDataOverride = engine.stufeUeberschrieben(ich.counters._cardDataOverride || basis, stufe);   // „original level" bleibt die gedruckte
+    Stufenmarken.aufheben(engine, { inst: ich });   // das gewählte Level ersetzt frühere Senkungen (Rocky Slime)
     ich.counters._stufeAmBrettZug = engine.gs.turn || 1;
     (engine.gs.hoptUsed ||= {})[brettKey(ich)] = engine.gs.turn || 1;
     ich.counters._stufeGeaendertZug = engine.gs.turn || 1;   // Welle 12: die Sperre wandert bei der Rueckkehr auf die Hand mit (`beimRueckgangInHand`)
