@@ -4,7 +4,7 @@
 import { Eingabe } from '../../shared/eingabe.js';
 import { ladeSchrift, umbruch, breite } from '../../shared/schrift.js';
 import { Dialog } from '../../shared/dialog.js';
-import { klang, musik, musikZeit, verlassen, menueOffen, freigabe } from '../../shared/bruecke.js';
+import { klang, musik, musikZeit, verlassen, menueOffen, freigabe, abschluss, abspann } from '../../shared/bruecke.js';
 import { KlangBank } from '../../shared/klang.js';
 import { Spiel, B, H, DT, TITEL_SAAT } from './spiel.js';
 import { ablauf } from './ablauf.js';
@@ -75,12 +75,13 @@ function weiter(antwort) {
     if (typeof w === 'object') {
       if (w.titel) { einbl = { titel: w.titel, unter: w.unter, dauer: w.boss ? 1.8 : 2.6 }; einblUhr = 0; continue; }
       if (w.stand != null) { const p = spiel.spieler; stand = { n: w.stand, upg: { ...spiel.upg }, punkte: spiel.punkte, bomben: p.bomben, herzen: p.herzen, helferin: !!spiel.helferin }; continue; }
+      if (w.abschluss) { if (!adr.has('god')) abschluss(); continue; }
       if (w.geschafft != null) { const neu = w.geschafft + 1; if (neu < STUFEN.length && neu > (best().frei || 0)) { merke({ frei: neu }); einbl = { titel: 'Stage clear!', unter: 'Stage ' + (neu + 1) + ' unlocked', dauer: 2.2 }; einblUhr = 0; } continue; }
       if ('musik' in w) { musik(w.musik || 'score_rare'); continue; }
       if (w.dialog) { zustand = 'dialog'; gesehen.add(w.dialog); bombeGewuenscht = false; dialog.starte(SZENEN[w.dialog], () => { zustand = 'spiel'; weiter(); }); return; }
       if (w.vorspann) { zustand = 'vorspann'; vorspann.starte(() => { zustand = 'spiel'; weiter(); }); return; }
       if (w.wahl) { zustand = 'wahl'; nr = Math.max(0, w.wahl.indexOf(w.alt)); wunsch = w; sperre = .45; bombeGewuenscht = false; klang('reveal', { volume: 1 }); return; }
-      if (w.sieg) { zustand = 'ende'; ende = 'sieg'; endeUhr = 0; nr = 0; merke({ punkte: Math.max(best().punkte || 0, spiel.punkte), sieg: true }); return; }
+      if (w.sieg) { abspann(); zustand = 'ende'; ende = 'sieg'; endeUhr = 0; nr = 0; merke({ punkte: Math.max(best().punkte || 0, spiel.punkte), sieg: true }); return; }
     }
     wunsch = w; uhr = 0; return;
   }

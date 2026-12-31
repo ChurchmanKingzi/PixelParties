@@ -4,6 +4,7 @@
 //  Jedes Arcade-Spiel liegt vollständig in seinem Ordner `arcade/<id>/` (Regeln: CLAUDE.md, „Arcade-Spiele“) und läuft hier im iframe.
 //  Nachrichten des Spiels ({ pp: 'arcade-frame', … }, siehe arcade/shared/bruecke.js):
 //    { type: 'music', track }  Hintergrundmusik bgm_<track>.ogg, null = Menümusik
+//    { type: 'abschluss' }     durchgespielt: Belohnung holen (POST /api/arcade/complete, einmal je Konto)      { type: 'abspann' }  jetzt zeigen
 //    { type: 'menu', open }    Titel oder Pause offen: der Lautstärke-Knopf wird sichtbar      { type: 'exit' }  zurück ins Hauptmenü
 //  Klänge ruft das Spiel direkt über window.parent.playSFX auf (gleiche Herkunft).
 // ═══════════════════════════════════════════════════════════════════
@@ -92,6 +93,7 @@ function ArcadeScreen() {
     delete el.dataset.wartet; el.classList.add('arcade-rahmen--da'); el.removeAttribute('aria-hidden'); el.tabIndex = 0; el.addEventListener('load', fokus); fokus();
     let bereit = false;                              // Liegt der Fokus noch im Hauptfenster, gehen die Tasten trotzdem ans Spiel; lädt es noch, führt Escape zurück ins Menü
     const onTaste = (e) => {
+      if (window.__ppUnlockOffen) return;            // ein Belohnungsfenster liegt über dem Spiel
       if (e.type === 'keydown' && e.code === 'Escape' && !bereit) { setScreen('menu'); return; }
       fokus(); try { el.contentWindow.dispatchEvent(new el.contentWindow.KeyboardEvent(e.type, { code: e.code, key: e.key, repeat: e.repeat })); } catch (err) { /* Seite noch nicht da */ }
     };
@@ -99,11 +101,23 @@ function ArcadeScreen() {
     window.addEventListener('keydown', onTaste); window.addEventListener('keyup', onTaste); window.addEventListener('message', onDa);
     return () => { window.removeEventListener('keydown', onTaste); window.removeEventListener('keyup', onTaste); window.removeEventListener('message', onDa); ppArcadeWeg(); };
   }, [spiel]);
+  // Belohnung: kommt gleich beim Sieg vom Server, die Fenster (OpponentUnlockPopup) erscheinen aber erst nach dem Abspann oder beim Verlassen
+  const lohn = useRef({ skins: [], zeigen: false });
+  const zeigeLohn = () => { const l = lohn.current; if (l.zeigen) for (const s of l.skins.splice(0)) window.dispatchEvent(new CustomEvent('pp-skin-unlocked', { detail: s })); };
+  const holeLohn = (versuch = 0) => {
+    fetch('/api/arcade/complete', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ game: spiel }) })
+      .then(r => { if (r.status >= 500) throw new Error('Server ' + r.status); return r.ok ? r.json() : { skins: [] }; })
+      .then(d => { lohn.current.skins.push(...(d.skins || [])); zeigeLohn(); })
+      .catch(() => { if (versuch < 4) setTimeout(() => holeLohn(versuch + 1), 2000 * (versuch + 1)); });
+  };
+  useEffect(() => () => { lohn.current.zeigen = true; zeigeLohn(); }, []);
   useEffect(() => {
     const onMsg = (e) => {
       if (e.origin !== window.location.origin || !e.data || e.data.pp !== 'arcade-frame') return;
       if (!frameRef.current || e.source !== frameRef.current.contentWindow) return;
       if (e.data.type === 'music') setBgmMode(typeof e.data.track === 'string' && /^[a-z0-9_]+$/.test(e.data.track) ? 'campaign:' + e.data.track : 'menu');
+      else if (e.data.type === 'abschluss') { lohn.current.zeigen = false; holeLohn(); }
+      else if (e.data.type === 'abspann') { lohn.current.zeigen = true; zeigeLohn(); }
       else if (e.data.type === 'menu') setRegler(!!e.data.open);
       else if (e.data.type === 'exit') { setBgmMode('menu'); setScreen('menu'); }
     };
