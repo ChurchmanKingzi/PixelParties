@@ -2,7 +2,7 @@
 import { ladeBlatt, ladeBild, leinwand } from '../../shared/sprites.js';
 import { text, breite } from '../../shared/schrift.js';
 import { rahmen, balken, raster } from '../../shared/kasten.js';
-import { LEUTE, LEUTE_PLATZ, B, H, MAX_BOMBEN, GLUT_WARNUNG, FLAMME_AUS, LICHT_FRIST } from './spiel.js';
+import { LEUTE, B, H, MAX_BOMBEN, GLUT_WARNUNG, FLAMME_AUS, LICHT_FRIST } from './spiel.js';
 import { UPGRADES } from './upgrades.js';
 import { TYPEN } from './gegner.js';
 import { STUFEN } from './level.js';
@@ -63,8 +63,7 @@ export function kulisse(g, s, T) {
   if (s.tiefe) s.tiefe(g);                             // wer abstürzt, verschwindet hinter den nahen Inseln
   for (const i of s.inseln) {
     stueck(g, h.inselnB, h.inseln[i.v % h.inseln.length], i.x, i.y);
-    const plaetze = LEUTE_PLATZ[(h.formen || [])[i.v % h.inseln.length]] || [];
-    for (const l of i.leute || []) { const b = blatt[l.wer], q = plaetze[l.nr]; if (b && q) b.zeichne(g, 0, b.frame(s.zeit + l.t), Math.round(i.x) + q[0], Math.round(i.y) + q[1] - b.h / 2 + 2); }      // Zuschauer
+    for (const l of i.leute || []) { const b = blatt[l.wer], q = s.wo(i, l); if (b && q) b.zeichne(g, 0, b.frame(s.zeit + l.t), q[0], q[1] - b.h / 2 + 2, l.blitz > 0 ? '#ffffff/2' : null); }      // Zuschauer
   }
   teilchen(g, h, s);
 }
@@ -258,7 +257,7 @@ export function spruch(g, z, figuren, bilder, t, umbruch) {
 /** upg: { Stufe: Kennung } der gespeicherten Verbesserungen; ihr Symbol steht unter der Stufe, der Text zur gewählten darunter. */
 export function stufenwahl(g, STUFEN, frei, nr, upg = {}) {
   g.fillStyle = raster(g, '#12101f', 9); g.fillRect(0, 0, B, H);
-  { const u = UPGRADES[upg[nr]]; text(g, u ? u.name + ': ' + u.text : nr < frei ? 'No upgrade from this stage yet' : 'Beat this stage to earn its upgrade', B / 2, 284, { an: 'm', farbe: u ? '#fff196' : '#d6bbf1' }); if (u) text(g, 'Beat the stage again to swap it', B / 2, 297, { an: 'm', farbe: '#a4a4b4', kontur: null }); }
+  { const u = UPGRADES[upg[nr]]; text(g, u ? u.name + ': ' + u.text : nr < frei ? 'Beat this boss again to choose an upgrade' : 'Beat this stage to earn its upgrade', B / 2, 284, { an: 'm', farbe: u ? '#fff196' : '#d6bbf1' }); if (u) text(g, 'Beat the stage again to swap it', B / 2, 297, { an: 'm', farbe: '#a4a4b4', kontur: null }); }
   text(g, 'Choose a stage', B / 2, 52, { gross: 2, an: 'm', farbe: ['#ffffff', '#f8b4df', '#fc69c6'], kontur: '#4b1021' });
   text(g, 'Beat a stage to unlock the next one', B / 2, 80, { an: 'm', farbe: '#fbe181' });
   return STUFEN.map((st, i) => {
@@ -273,12 +272,12 @@ export function stufenwahl(g, STUFEN, frei, nr, upg = {}) {
     return [x, y, w, h];
   });
 }
-/** wunsch: { wahl, stufe, von, alt } aus ablauf.js. */
+/** wunsch: { wahl, stufe, alt } aus ablauf.js. */
 export function wahltafel(g, UPGRADES, wunsch, nr, umbruch, STUFEN) {
-  const ids = wunsch.wahl, von = wunsch.von;
+  const ids = wunsch.wahl;
   g.fillStyle = raster(g, '#12101f', 9); g.fillRect(0, 0, B, H);
   text(g, 'You feel more popular!', B / 2, 66, { gross: 2, an: 'm', farbe: ['#ffffff', '#f8b4df', '#fc69c6'], kontur: '#4b1021' });
-  text(g, STUFEN[wunsch.stufe].name + (von && von[1] > 1 ? ' (' + von[0] + ' of ' + von[1] + ')' : '') + ': choose one upgrade to keep', B / 2, 92, { an: 'm', farbe: '#fbe181' });
+  text(g, STUFEN[wunsch.stufe].name + ': choose one upgrade to keep', B / 2, 92, { an: 'm', farbe: '#fbe181' });
   if (wunsch.alt) text(g, 'Your choice replaces ' + UPGRADES[wunsch.alt].name + ' for good', B / 2, 252, { an: 'm', farbe: '#d6bbf1' });
   return ids.map((id, i) => {
     const u = UPGRADES[id], w = 160, x = B / 2 + (i - (ids.length - 1) / 2) * 176 - w / 2, y = i === nr ? 114 : 118, an = i === nr;

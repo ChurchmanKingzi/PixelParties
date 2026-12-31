@@ -37,7 +37,8 @@ export const SZENEN = {
     z('molinda', 'Home sweet home! ♥ Oh, how my precious little sky must have wept without me!'),
     z('molinda', 'And look, a welcoming committee! ♥ Come here, my darlings! You may adore me now!')],
   verrat: [
-    z('molinda', 'EXCUSE me?! My own Fans? Shooting at MOI?!'),
+    z('molinda', 'EXCUSE me?! My own Fans? Shooting at MOI?!')],
+  putsch: [
     z('molinda', 'I run ONE teensy-weensy little errand, and ... wait. Whom did I leave in charge?'),
     z('molinda', '... MONAMI!!', true),
     z('molinda', 'That feather-brained little traitor is staging a COUP! In MY heaven! Oh, buttercup, you are going to be SO sorry! ♥')],
@@ -53,7 +54,7 @@ export const SZENEN = {
     z('monami', 'Hihi! You win! You always win! ... Can I tell you about the princess now?'),
     z('molinda', '... What princess?'),
     z('monami', 'The new one! Cute Princess Mary! She is SO pretty! Way, WAY cuter than that Melissa! She has a crown and everything!'),
-    z('monami', 'And she got all of your old rivals together! "To topple the tyrant and free the heavens!" ... Allegedly.'),
+    z('monami', 'And she got all of your old rivals together! "To topple the tyrant and free the heavens!" ... I think that is how it went.'),
     z('monami', 'I asked who the tyrant is, but everybody just laughed. Do you know her, Miss Molinda?'),
     z('monami', 'Then almost all of your Fans went with her. And mine, too! I only have my birds left. That is why everybody is shooting at you!'),
     z('molinda', 'A princess. In MY sky. With MY Fans.'),

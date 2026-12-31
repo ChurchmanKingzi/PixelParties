@@ -39,7 +39,7 @@ function* monami(s, b) {
     const wut = 1 - anteil(b);
     yield* flug(b, klemm(b.x + s.zwischen(-190, 190), 90, B - 90), s.zwischen(94, 140), 1.0);
     const n = 9 + Math.round(5 * wut), art = runde % 3;
-    s.melde('schwarm');
+    s.laufe(seitenwind(s, 4 + Math.round(5 * wut) + Math.min(2, runde), .42 - .16 * wut)); s.melde('schwarm');
     for (let i = 0; i < n; i++) {
       const a0 = i / n * TAU, halt = 1.05 + (art === 1 ? i * .11 : 0);
       const v = s.spawn('vogel', { x: b.x, y: b.y, halt, dir: 2, tempo: 330 + 70 * wut });
@@ -53,9 +53,14 @@ function* monami(s, b) {
       };
     }
     yield 1.9 - .5 * wut;
-    if (wut > .4) for (let i = 0; i < 3; i++) { vogelstoss(s); yield .35; }
+    if (wut > .35) for (let i = 0; i < 3 + Math.round(3 * wut); i++) { vogelstoss(s); yield .26; }
     yield .9 - .5 * wut;
   }
+}
+/** Monami: Während der Schwarm um sie kreist, stoßen von der ersten Runde an Vögel abwechselnd von links und rechts herein, jeder dritte auf fester Höhe. */
+function* seitenwind(s, n, takt) {
+  let k = s.zufall() < .5 ? 0 : 1; yield .5;
+  for (let i = 0; i < n; i++, k++) { vogelstoss(s, k % 2 ? 'l' : 'r', i % 3 === 2 ? 110 + (i * 53) % 200 : undefined); if (i % 4 === 3) vogelstoss(s, k % 2 ? 'r' : 'l'); yield takt; }
 }
 /** Angekündigter Vogel vom Rand, zielt auf Molinda. */
 export function vogelstoss(s, seite, pos) {

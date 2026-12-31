@@ -174,7 +174,7 @@ test('Verbesserungen: jede Stufe hat ihren eigenen Pool, die Wahl gilt überall 
   assert.deepStrictEqual(sauber({ 0: 'tempo', 1: 'tempo', 9: 'hof' }), { 1: 'tempo' }, 'nur aus dem Pool der eigenen Stufe'); assert.ok(Object.values(UPGRADES).every(u => { const w = startwerte(); u.tu(w); return w.herzen === 3 && w.bomben === 3; }), 'keines schenkt nur Herzen oder Bomben');
   const s = new Spiel({ upg: { 0: 'frequenz', 6: 'hof' } }); assert.strictEqual(s.werte.frequenz, 6.5); assert.strictEqual(s.werte.herzenProSchuss, 2);
   s.nimm(0, 'gross'); assert.strictEqual(s.werte.frequenz, 5, 'die alte ist weg'); assert.strictEqual(s.werte.schaden, 1.5); s.nimm(5, 'taenzer'); assert.strictEqual(s.taenzer.length, 2); s.nimm(5, 'rampe'); assert.strictEqual(s.taenzer.length, 0); s.nimm(1, 'tempo'); assert.deepStrictEqual(s.upg, { 0: 'gross', 1: 'tempo', 5: 'rampe', 6: 'hof' });
-  const f = ablauf(new Spiel({ upg: { 1: 'tempo' } }), 3, true, [0, 2]); assert.deepStrictEqual(f.next().value, { wahl: POOLS[0], stufe: 0, von: [1, 2], alt: undefined }); assert.strictEqual(f.next('gross').value.stufe, 2, 'nur Fehlendes wird nachgeholt');
+  const f = ablauf(new Spiel({}), 3, true); assert.ok(!f.next().value.wahl && !lies('arcade/moe-wars/js/main.js').includes('fehlt'), 'am Anfang einer Stufe gibt es nichts zu wählen, nur nach dem Boss');
 });
 test('Verbesserungen wirken: Durchschlag, Lenken, fünfter Schuss, Vogel, Rückschuss, Zugabe, Schrägschuss, Abprallen, Teilen, Platzen, Tänzer, Scheinwerfer', async () => {
   const { Spiel, DT } = await lade('spiel.js'), neu = (upg) => new Spiel({ upg, saat: 3 }), lauf = (s, sek, e = leer) => { for (let i = 0; i < sek / DT; i++) s.schritt(e); }, hoch = { x: 0, y: 0, schuss: 6 };
@@ -195,10 +195,26 @@ test('Verbesserungen wirken: Durchschlag, Lenken, fünfter Schuss, Vogel, Rücks
 test('Treffer kurz vor einer Zwischenszene: Molinda bleibt sichtbar, die Schutzzeit läuft ab', async () => {
   const { Spiel, DT } = await lade('spiel.js'), s = new Spiel({}); s.verletze(); assert.ok(s.spieler.schutz > 1.9); for (let i = 0; i < 1 / DT; i++) s.schritt(leer, true); assert.ok(s.spieler.schutz < 1.1); assert.match(lies('arcade/moe-wars/js/zeichnen.js'), /p\.schutz > 0 && !s\.ruhe/);
 });
+test('Zuschauer sind abschießbar: Punkte, oft Herz oder Bombe, schaden aber nie; auch die MOE Bomb trifft sie', async () => {
+  const { Spiel, DT } = await lade('spiel.js'); let herz = 0, bombe = 0; const N = 300;
+  for (let i = 0; i < N; i++) { const s = new Spiel({ saat: i }); s.thema = 'rot'; s.inseln = [{ v: 1, x: 320, y: 150, tempo: 0, leute: [{ nr: 0, lp: 2, blitz: 0, t: 0, wer: 'sky-shaman' }] }]; const l = s.inseln[0].leute[0], [x, y] = s.wo(s.inseln[0], l); assert.deepStrictEqual([x, y], [272, 138]);
+    s.spieler.x = x; s.spieler.y = y - 10; if (!i) { for (let k = 0; k < 30; k++) s.schritt(leer); assert.strictEqual(s.spieler.herzen, 3, 'Berühren schadet nicht'); }
+    const schuss = () => { s.schuesse = [{ x, y: y - 12, vx: 0, vy: 0, gr: 2, r: 6, schaden: 1, farbe: 'molinda' }]; s._treffer(); }; schuss(); assert.ok(!l.weg && s.punkte === 0); schuss(); assert.ok(l.weg && s.punkte === 300 && s.wo(s.inseln[0], l) === null); herz += s.beute.filter(b => b.herz).length; bombe += s.beute.filter(b => !b.herz).length; }
+  assert.ok(herz > N * .13 && herz < N * .28 && bombe > N * .08 && bombe < N * .21, herz + ' Herzen, ' + bombe + ' Bomben');
+  const s = new Spiel({}); s.thema = 'rot'; s.inseln = [{ v: 1, x: 320, y: 150, tempo: 0, leute: [{ nr: 0, lp: 2, blitz: 0, t: 0, wer: 'sky-shaman' }] }]; s.schritt({ ...leer, bombe: true }); for (let i = 0; i < 2 / DT; i++) s.schritt(leer); assert.ok(s.inseln[0].leute[0].weg);
+});
+test('Gespräche: alle wenden sich dem Sprecher zu, der Sprecher dem Gegenüber', async () => {
+  const { Spiel, DT } = await lade('spiel.js'), s = new Spiel({}), p = s.spieler, lauf = () => { for (let i = 0; i < 1 / DT; i++) s.schritt(leer, true); }; p.x = 160; p.y = 200; const a = s.boss('mini', { x: 460, y: 200 }), b = s.boss('monia', { x: 160, y: 60 });
+  s.rede('molinda'); lauf(); assert.strictEqual(a.blick, 4); assert.strictEqual(b.blick, 2); s.rede('mini'); lauf(); assert.strictEqual(p.blick, 0); assert.strictEqual(a.blick, 4); s.rede('monia'); lauf(); assert.strictEqual(p.blick, 6); assert.strictEqual(a.blick, 5, 'Mini schaut zu Monia'); assert.strictEqual(b.blick, 1, 'Monia antwortet Mini'); s.kampfbeginn(); assert.strictEqual(s.gespraech, null);
+});
+test('Monamis Kampf: Vögel stoßen von der ersten Runde an von beiden Seiten herein', async () => {
+  const { Spiel, DT, B } = await lade('spiel.js'), s = new Spiel({ unverwundbar: true, saat: 2 }), b = s.boss('monami', { x: 320, y: 100 }); b.wecke(); const seiten = { l: 0, r: 0 }, spawn = s.spawn.bind(s); s.spawn = (t, o) => { if (o.x < 0) seiten.l++; if (o.x > B) seiten.r++; return spawn(t, o); };
+  for (let i = 0; i < 6 / DT; i++) s.schritt(leer); assert.ok(seiten.l >= 2 && seiten.r >= 2, JSON.stringify(seiten)); assert.strictEqual(b.lp, b.lpMax);
+});
 test('Zuschauer auf den Inseln: alle fünf kommen vor, stehen fest auf der Insel, sind keine Gegner', async () => {
-  const { Spiel, DT, LEUTE, LEUTE_PLATZ, FAN_PLATZ } = await lade('spiel.js'), da = new Set(), s = new Spiel({ unverwundbar: true, saat: 8 }); for (let i = 0; i < 240 / DT; i++) { s.schritt(leer); for (const q of s.inseln) for (const l of q.leute) da.add(l.wer); }
+  const { Spiel, DT, LEUTE, LEUTE_PLATZ, FAN_PLATZ, FORMEN } = await lade('spiel.js'), da = new Set(), s = new Spiel({ unverwundbar: true, saat: 8 }); for (let i = 0; i < 240 / DT; i++) { s.schritt(leer); for (const q of s.inseln) for (const l of q.leute) da.add(l.wer); }
   assert.deepStrictEqual([...da].sort(), [...LEUTE].sort()); assert.strictEqual(s.gegner.length, 0); for (const n of LEUTE) assert.ok(fs.existsSync(path.join(R, 'data/creature-animations', n + '.png')));
-  for (const T of ['titel', 'rot', 'gelb', 'weiss', 'blau', 'lila', 'gruen', 'orange']) { const j = JSON.parse(lies('arcade/moe-wars/sprites/himmel/' + T + '.json')); assert.strictEqual(j.formen.length, j.inseln.length);
+  for (const T of ['titel', 'rot', 'gelb', 'weiss', 'blau', 'lila', 'gruen', 'orange']) { const j = JSON.parse(lies('arcade/moe-wars/sprites/himmel/' + T + '.json')); assert.deepStrictEqual(j.formen, FORMEN[T] || FORMEN.stufe); assert.deepStrictEqual(j.leute, j.formen.map(f => LEUTE_PLATZ[f]), T + ': kulisse.py und spiel.js nennen dieselben Plätze');
     j.formen.forEach((f, v) => { assert.ok(LEUTE_PLATZ[f], T + ': ' + f); if (T !== 'titel') for (const [x, y] of LEUTE_PLATZ[f]) assert.ok(Math.hypot(x - FAN_PLATZ[v][0], y - FAN_PLATZ[v][1] - 19) > 24, f + ': nicht im Superfan'); }); }
 });
 test('Etappen: Härte steigt fest je Stufe, mehr Gegner und Schüsse; im Bosskampf und gegen Upgrades wächst nichts mit', async () => {
@@ -211,7 +227,7 @@ test('Stufe 2: Empfang durch die eigenen Fans, erst alles außer Cute Birds, am 
   const { STUFEN } = await lade('level.js'), { Spiel, DT } = await lade('spiel.js'), { ablauf } = await lade('ablauf.js'), { SPRUECHE, SZENEN, FIGUREN } = await lade('story.js'); const s = new Spiel({}), zeit = []; let jetzt = 0;
   s.spawn = () => { zeit.push([jetzt, 'anders']); return {}; }; for (const w of STUFEN[1].wellen) { jetzt = w.t; const n = s.warnungen.length, v = s.spruch; w.tu(s); if (s.warnungen.length > n) zeit.push([jetzt, 'vogel']); if (s.spruch !== v) assert.ok(SPRUECHE[s.spruch.id], s.spruch.id); }
   const teil = (a, b, art) => zeit.filter(([t, x]) => t >= a && t < b && x === art).length; assert.strictEqual(teil(0, 46, 'vogel'), 0); assert.ok(teil(0, 46, 'anders') > 60); assert.ok(teil(47, 99, 'vogel') > 8 * teil(47, 99, 'anders'), 'am Ende Vögel');
-  const e = new Spiel({}), f = ablauf(e, 1), folge = []; let w = f.next(); while (!e.wellen) { const v = w.value; if (v.dialog) { folge.push(v.dialog); assert.strictEqual(e.gegner.length, 5); } else if (v.ruhe) for (let r = 0; r < v.ruhe; r += DT) { if (v.je) v.je(r); e.schritt(leer, true); } w = f.next(); } assert.deepStrictEqual(folge, ['heimkehr', 'verrat']); assert.strictEqual(e.spieler.herzen, 3, 'die Szene kostet nichts');
+  const e = new Spiel({}), f = ablauf(e, 1), folge = []; let w = f.next(); while (!e.wellen) { const v = w.value; if (v.dialog) { folge.push(v.dialog); assert.strictEqual(e.gegner.length, v.dialog === 'putsch' ? 0 : 5); } else if (v.ruhe) for (let r = 0; r < v.ruhe; r += DT) { if (v.je) v.je(r); e.schritt(leer, true); } w = f.next(); } assert.deepStrictEqual(folge, ['heimkehr', 'verrat', 'putsch']); assert.strictEqual(e.gegner.length + e.schuesse.length, 0, 'die Katzen sind schon in der Szene erledigt'); assert.strictEqual(e.spieler.herzen, 3, 'die Szene kostet nichts');
   for (const z of [...Object.values(SZENEN).flat(), ...Object.values(SPRUECHE)]) assert.ok(FIGUREN[z.wer]);
 });
 test('Texte passen in ihre Fenster: Vorspann höchstens 3 Zeilen, Dialoge höchstens 4', async () => {
@@ -227,7 +243,7 @@ test('In Zwischenszenen ruht nur der Kampf: Flügel schlagen weiter, die brennen
   const { Spiel, DT } = await lade('spiel.js'), s = new Spiel({ saat: 4 }), b = s.boss('melissa', { x: 320, y: 100 }), k = s.spawn('katze', { x: 100, y: 100, dir: 2 }); b.qualmt = { rauch: 0, peng: .2 };
   const t0 = [s.zeit, b.t, k.t]; for (let i = 0; i < 5 / DT; i++) { s.schritt(leer, true); if (i > 10) assert.ok(s.effekte.some(e => e.art === 'rauch' && e.alter < .15), 'frischer Rauch'); }
   [s.zeit, b.t, k.t].forEach((t, i) => assert.ok(Math.abs(t - t0[i] - 5) < .05, 'Uhr ' + i + ' läuft in Echtzeit')); assert.strictEqual(b.lp, b.lpMax);
-  assert.match(lies('arcade/moe-wars/js/main.js'), /zustand === 'dialog' \|\| zustand === 'wahl' \|\| zustand === 'ende'\) spiel\.schritt/);
+  assert.match(lies('arcade/moe-wars/js/main.js'), /zustand === 'dialog' \|\| zustand === 'wahl' \|\| zustand === 'ende'\) \{[^\n]*spiel\.schritt/);
 });
 test('Superfan: steht auf seiner Insel, wirft Herzen, bringt viele Punkte und platzt in Herzen, die auch Gegner und Bosse treffen', async () => {
   const { Spiel, DT, FAN_PLATZ } = await lade('spiel.js'), { TYPEN } = await lade('gegner.js'), s = new Spiel({ unverwundbar: true, saat: 2 });

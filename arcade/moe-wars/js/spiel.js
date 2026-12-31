@@ -9,15 +9,19 @@ export const B = 640, H = 360, DT = 1 / 60;
 export const HERZ_R = [2.5, 3, 4, 5, 6.5, 9];            // Trefferradius je Herzgröße (Spalten 0–5 in herzen.json)
 export const MAX_BOMBEN = 9, INSELN = 6;                   // INSELN = Zahl der Inseln je Himmel (THEMEN in tools/kulisse.py)
 /** Wo auf jeder Insel ein Superfan steht (Bildmitte der Figur, von der Inselmitte aus); dieselben Plätze hält kulisse.py (STAND) frei. */
-/** Zuschauer auf den Inseln, die nichts tun und nicht getroffen werden können: Fußpunkte je Insel, von der Inselmitte aus (nicht zu nah am Superfan). */
+/** Zuschauer auf den Inseln: Sie tun nichts und schaden nicht, lassen sich aber abschießen (Punkte, gute Chance auf Herz oder MOE Bomb). Fußpunkte je Inselform,
+    von der Inselmitte aus; dieselben wie LEUTE in tools/kulisse.py, das beim Bauen prüft, dass dort Boden ist. */
 export const LEUTE = ['black-marketeer', 'the-oracle-of-heaven', 'the-creepy-clown-of-heaven', 'sky-shaman', 'sky-archeologist'];
-export const LEUTE_PLATZ = { platz: [[-20, 14], [96, -50]], relikt: [[-20, 14], [96, -50]], wiese: [[-48, -12], [38, -22]], wald: [[-48, -12], [38, -22]], klein: [[18, -12]], klein_sp: [[-20, -8]], rund: [[-36, 30], [2, 42]], haus: [[-14, 36], [80, 10]], tarleinn: [[30, 0], [96, 24]] };      // je Inselform (`formen` in sprites/himmel/<thema>.json)
-export const FAN_PLATZ = [[62, -57], [-8, -27], [-28, -21], [28, -21], [30, 15], [-36, 53]];
+export const LEUTE_PLATZ = { platz: [[-84, -46], [-20, 6]], relikt: [[-84, -46], [-20, 6]], wiese: [[-48, -12], [34, -30]], wald: [[-66, -40], [66, -48]], klein: [[16, -62]], klein_sp: [[-28, -56]], rund: [[-36, 28], [-2, 27]], haus: [[-14, 36], [80, 10]], tarleinn: [[30, 0], [96, 24]] };
+/** Inselformen der Himmel in der Reihenfolge ihrer Nummern (`formen` in sprites/himmel/<thema>.json); nur der Titel hat andere. */
+export const FORMEN = { titel: ['tarleinn', 'haus', 'relikt', 'klein', 'rund', 'wald'], stufe: ['platz', 'wiese', 'klein', 'klein_sp', 'rund', 'haus'] };
+const LEUTE_LP = 2, LEUTE_PUNKTE = 300, LEUTE_HERZ = .2, LEUTE_BOMBE = .14;
+export const FAN_PLATZ = [[62, -57], [-8, -27], [-28, -31], [28, -31], [30, 13], [-36, 49]];
 const BOMBE_FLUG = 1.15, BOMBE_TEMPO = 85, BOMBE_SCHADEN = 8;      // Bosse: rund 1,5 Sekunden Dauerfeuer der Startfrequenz (wie „drei Schüsse“ bei den früheren 2 Hertz)
 const FAN_SCHADEN = 2;
 export const GLUT_WARNUNG = .55, FLAMME_AUS = .4;
 export const LICHT_AN = 1.5, LICHT_FRIST = 1.1;                  // Scheinwerfer: Zeit bis es ernst wird; so lange darf man im Dunkeln fliegen
-export const HERZ_CHANCE = .03, HERZ_CHANCE_BOSS = .025;       // Heil-Herz von besiegten Gegnern; im Bosskampf seltener, sonst ließen sich dort endlos Herzen sammeln
+export const HERZ_CHANCE = .03, HERZ_CHANCE_BOSS = .012;       // Heil-Herz von besiegten Gegnern; im Bosskampf seltener, sonst ließen sich dort endlos Herzen sammeln
 const quad = (x) => x * x;
 export const klemm = (x, a, b) => Math.max(a, Math.min(b, x));
 /** Richtung 0..7 (0 = rechts, im Uhrzeigersinn, 2 = unten) aus einem Vektor. */
@@ -71,6 +75,14 @@ export class Spiel {
   herz(x, y, vx, vy, o = {}) { const h = { x, y, vx, vy, gr: 2, farbe: 'rosa', leben: 12, alter: 0, ...o }; h.r = HERZ_R[h.gr]; this.feind.push(h); return h; }
   strahl(x, y, winkel, tempo, o) { return this.herz(x, y, Math.cos(winkel) * tempo, Math.sin(winkel) * tempo, o); }
   zuSpieler(o) { return Math.atan2(this.spieler.y - o.y, this.spieler.x - o.x); }
+  /** Wer gerade spricht (main.js, je Zeile): Alle wenden sich dem Sprecher zu, der Sprecher dem, der vor ihm dran war, sonst seinem Gegenüber. */
+  rede(wer) { const g = this.gespraech; if (!wer) this.gespraech = null; else if (!g) this.gespraech = { wer, vorher: null }; else if (g.wer !== wer) this.gespraech = { wer, vorher: g.wer }; }
+  _figur(id) { return id === 'molinda' ? this.spieler : this.bosse.find(b => b.id === id && !b.stuerzt) || (id === 'monami' ? this.helferin : null); }
+  _blick(id, f, sonst) {
+    const g = this.gespraech; if (!g) return sonst;
+    const o = id !== g.wer ? this._figur(g.wer) : (g.vorher && this._figur(g.vorher)) || (id !== 'molinda' ? this.spieler : this.bosse.find(b => !b.stuerzt) || this.gegner.find(q => !q.flieht && !q.weg) || this.helferin);
+    return o && Math.hypot(o.x - f.x, o.y - f.y) > 6 ? richtung(o.x - f.x, o.y - f.y) : sonst;
+  }
   /** Zwischenruf im Kampf: Kennung aus SPRUECHE (story.js); main.js zeigt ihn an. */
   sprich(id) { this.spruch = { id, alter: 0 }; }
   rauch(x, y, vx = 0, vy = -20, dauer = .95, mal = 1, tief = false) { this.effekte.push({ art: 'rauch', x, y, vx, vy, form: Math.floor(this.zufall() * 3), alter: 0, dauer, mal, tief }); }
@@ -86,7 +98,7 @@ export class Spiel {
 
   /** Wer steht auf dieser Insel? Meist einer, manchmal zwei; zwei Black Marketeers tuscheln gern miteinander, sonst sind es verschiedene. */
   _leute() {
-    const r = this.schmuck, da = []; for (let nr = 0; nr < 2; nr++) if (r() < .55) da.push({ nr, t: r() * 5, wer: LEUTE[Math.floor(r() * LEUTE.length)] });
+    const r = this.schmuck, da = []; for (let nr = 0; nr < 2; nr++) if (r() < .55) da.push({ nr, lp: LEUTE_LP, blitz: 0, t: r() * 5, wer: LEUTE[Math.floor(r() * LEUTE.length)] });
     if (da.length === 2 && da[0].wer === da[1].wer && da[0].wer !== LEUTE[0]) da[1].wer = LEUTE[(LEUTE.indexOf(da[0].wer) + 1 + Math.floor(r() * 4)) % 5];
     return da;
   }
@@ -137,7 +149,7 @@ export class Spiel {
     this.zeit += DT; this.scroll += DT * this.fahrt;
     this.ruhe = ruhe; this._takt(); this._kulisse(); this._effekte(); this._licht(ruhe);
     for (const [i, q] of this.taenzer.entries()) { const a = this.zeit * 3.2 + i / this.taenzer.length * Math.PI * 2; q.x = this.spieler.x + Math.cos(a) * 31; q.y = this.spieler.y + Math.sin(a) * 31; q.fehlt = Math.max(0, q.fehlt - DT); }
-    if (ruhe) { const p = this.spieler; p.schutz = Math.max(0, p.schutz - DT); if (!this.titel && !p.taumelt) p.ziel = 6; wende(p); for (const b of this.bosse) { b.t += DT; b.blitz = Math.max(0, b.blitz - DT); if (b.qualmt) this._qualm(b); if (b.stuerzt) continue; b.ziel = 2; wende(b, .06); } if (p.y > 232 && !this.titel) p.y += (232 - p.y) * DT * 3;      // über dem Dialogfenster bleiben
+    if (ruhe) { const p = this.spieler; p.schutz = Math.max(0, p.schutz - DT); if (!this.titel && !p.taumelt) p.ziel = this._blick('molinda', p, 6); wende(p); for (const b of this.bosse) { b.t += DT; b.blitz = Math.max(0, b.blitz - DT); if (b.qualmt) this._qualm(b); if (b.stuerzt) continue; b.ziel = this._blick(b.id, b, 2); wende(b, .06); } if (p.y > 232 && !this.titel) p.y += (232 - p.y) * DT * 3;      // über dem Dialogfenster bleiben
       if (this.helferin) this._helferin(true);
       for (const g of this.gegner) if (!g.weg) { if (g.flieht) TYPEN[g.typ].tick(this, g); else { g.t += DT; if (g.insel) { g.x = g.insel.x + g.platz[0]; g.y = g.insel.y + g.platz[1]; } } }
       this._geschosse(); this._bomben(); this._aufraeumen(); return; }
@@ -157,6 +169,7 @@ export class Spiel {
   }
 
   _kulisse() {
+    for (const i of this.inseln) for (const l of i.leute) l.blitz = Math.max(0, l.blitz - DT);
     for (const i of this.inseln) i.y += i.tempo * DT * Math.min(this.fahrt, 26);
     this.inseln = this.inseln.filter(i => i.y < H + 190);
     this.inselUhr -= DT * Math.min(this.fahrt, 26);
@@ -203,7 +216,7 @@ export class Spiel {
     const zx = p.x + s * 62, zy = klemm(p.y + 16, 40, H - 26);
     m.x += (zx - m.x) * Math.min(1, DT * 2.6); m.y += (zy - m.y) * Math.min(1, DT * 2.6);
     const ziel = ruhe ? null : this.naechstes(m.x, m.y);
-    if (ziel) schaue(m, ziel.x - m.x, ziel.y - m.y); else m.ziel = ruhe ? 6 : p.ziel;
+    if (ziel) schaue(m, ziel.x - m.x, ziel.y - m.y); else m.ziel = ruhe ? this._blick('monami', m, 6) : p.ziel;
     wende(m, .05);
     if (ruhe) return;
     m.pause -= DT; m.vogel -= DT;
@@ -223,6 +236,20 @@ export class Spiel {
       this.melde('vogel');
     }
   }
+  /** Fußpunkt eines Zuschauers im Feld (oder null, wenn diese Inselform den Platz nicht hat). */
+  wo(insel, l) { const f = FORMEN[this.thema] || FORMEN.stufe, q = LEUTE_PLATZ[f[insel.v % f.length]][l.nr]; return q && !l.weg ? [Math.round(insel.x) + q[0], Math.round(insel.y) + q[1]] : null; }
+  /** Trifft etwas bei (x, y) mit Radius r einen Zuschauer? */
+  _zuschauer(x, y, r, schaden) {
+    for (const i of this.inseln) for (const l of i.leute) {
+      const q = this.wo(i, l); if (!q || quad(q[0] - x) + quad(q[1] - 12 - y) > quad(r + 11)) continue;
+      l.lp -= schaden; l.blitz = .1; if (l.lp > 0) { this.melde('treffer', { x }); return true; }
+      l.weg = true; const [fx, fy] = q; this.punkte += LEUTE_PUNKTE; this.effekte.push({ art: 'puff', x: fx, y: fy - 12, alter: 0, dauer: .45 }, { art: 'punkte', text: '+' + LEUTE_PUNKTE, x: fx, y: fy - 30, alter: 0, dauer: .9 }); this.melde('besiegt', { typ: 'zuschauer', x: fx });
+      const w = this.zufall() * (this.bosse.length ? 2 : 1), wo = { x: klemm(fx, 20, B - 20), y: klemm(fy - 14, 20, H - 60), alter: 0 };      // im Bosskampf nur halb so oft, sonst sammelt man dort endlos
+      if (w < LEUTE_HERZ + LEUTE_BOMBE) { this.beute.push(w < LEUTE_HERZ ? { ...wo, herz: true } : wo); this.melde('beuteFaellt', { x: fx }); }
+      return true;
+    }
+    return false;
+  }
   naechstes(x, y) {
     let b = null, bd = 1e9;
     for (const g of [...this.gegner, ...this.bosse]) if (!g.weg && !g.unverwundbar && g.x > 0 && g.x < B && g.y > 0 && g.y < H) { const d = quad(g.x - x) + quad(g.y - y); if (d < bd) { bd = d; b = g; } }
@@ -230,7 +257,7 @@ export class Spiel {
   }
 
   // Wellen: siehe level.js. Jede Zeile { t, tu(spiel) } feuert einmal.
-  starteWellen(liste) { this.wellen = { liste: [...liste].sort((a, b) => a.t - b.t), uhr: 0, nr: 0 }; }
+  starteWellen(liste) { this.rede(null); this.wellen = { liste: [...liste].sort((a, b) => a.t - b.t), uhr: 0, nr: 0 }; }
   get wellenFertig() { return !this.wellen || this.wellen.nr >= this.wellen.liste.length; }
   _wellen() { const w = this.wellen; w.uhr += DT; while (w.nr < w.liste.length && w.liste[w.nr].t <= w.uhr) w.liste[w.nr++].tu(this); }
 
@@ -291,6 +318,7 @@ export class Spiel {
       this.feind = [];
       for (const f of this.flammen) f.alter = Math.max(f.alter, f.leben - FLAMME_AUS);
       for (const g of this.gegner) if (g.x > -20 && g.x < B + 20 && g.y > -20 && g.y < H + 20) this.besiege(g);
+      for (const i of this.inseln) for (const l of i.leute) { const q = this.wo(i, l); if (q && q[0] > 0 && q[0] < B && q[1] > 0 && q[1] < H) this._zuschauer(q[0], q[1] - 12, 0, 99); }
       for (const o of this.bosse) o.treffer(this, BOMBE_SCHADEN * this.werte.schaden * this.werte.bombeKraft);
     }
     this.bomben = this.bomben.filter(b => !b.weg);
@@ -351,6 +379,7 @@ export class Spiel {
         if (g.weg || (s.schon && s.schon.includes(g)) || quad(g.x - s.x) + quad(g.y - s.y) > quad(g.r + s.r)) continue;
         this._schaden(g, s.schaden); this._einschlag(s, g); break;
       }
+      if (!s.weg && this._zuschauer(s.x, s.y, s.r, s.schaden)) { this.bluehen(s.x, s.y, s.farbe); s.weg = true; }
       if (s.weg) continue;
       for (const o of this.bosse) if (!o.unverwundbar && !(s.schon && s.schon.includes(o)) && o.beruehrt(s.x, s.y, s.r)) { o.treffer(this, s.schaden); this._einschlag(s, o, true); break; }
     }
@@ -380,6 +409,7 @@ export class Spiel {
   }
   /** Kampfbeginn: Was harmlos noch herumfliegt, verblüht, damit es niemand mit echten Geschossen verwechselt. */
   kampfbeginn() {
+    this.rede(null);
     for (const h of this.feind) if (h.harmlos) { h.weg = true; this.bluehen(h.x, h.y, h.farbe); }
     this.feind = this.feind.filter(h => !h.weg);
     for (const f of this.flammen) if (f.harmlos) f.alter = Math.max(f.alter, f.leben - FLAMME_AUS);
