@@ -9112,7 +9112,8 @@ function cpuGenericChoice(engine, promptData, promptedPlayerIdx) {
     if (eligible && eligible.length > 0) {
       return pickHero(eligible[0]);
     }
-    return null;
+    const fremd = promptData.foreignHeroes?.[0];   // nur übernommene Gegnerhelden taugen
+    return fremd ? { heroIdx: fremd.heroIdx, heroOwner: fremd.owner } : null;
   }
 
   // Confirm prompts fall into two shapes:

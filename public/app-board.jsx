@@ -42076,11 +42076,18 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
     // Budget 0 und es fliegt nichts.
     const _pi = side === 'opp' ? oppIdx : myIdx;
     const _p = gameState.players?.[_pi] || {};
-    const nochDa = {};
-    const zaehle = (cn) => { if (cn) nochDa[cn] = (nochDa[cn] || 0) + 1; };
-    for (const hz of (_p.supportZones || [])) for (const slot of (hz || [])) for (const cn of (slot || [])) zaehle(cn);
-    for (const hz of (_p.abilityZones || [])) for (const slot of (hz || [])) for (const cn of (slot || [])) zaehle(cn);
-    for (const sz of (_p.surpriseZones || [])) for (const cn of (sz || [])) zaehle(cn);
+    const nochDa = {}, nochDaZone = {};
+    const zaehle = (cn, zk) => { if (cn) { nochDa[cn] = (nochDa[cn] || 0) + 1; nochDaZone[`${cn}|${zk}`] = (nochDaZone[`${cn}|${zk}`] || 0) + 1; } };
+    (_p.supportZones || []).forEach((hz, hi) => (hz || []).forEach((slot, z) => (slot || []).forEach(cn => zaehle(cn, `s:${hi}:${z}`))));
+    (_p.abilityZones || []).forEach((hz, hi) => (hz || []).forEach((slot, z) => (slot || []).forEach(cn => zaehle(cn, `a:${hi}:${z}`))));
+    (_p.surpriseZones || []).forEach((sz, hi) => (sz || []).forEach(cn => zaehle(cn, `p:${hi}`)));
+    // Start ist die Zone, in der jetzt eine Kopie FEHLT — sonst flöge bei gleichnamigen Karten immer die am weitesten links (und verschwände optisch beim falschen Helden).
+    const nimmStart = (liste, cn) => {
+      const vorher = {};
+      for (const r of liste) vorher[r.zk] = (vorher[r.zk] || 0) + 1;
+      const i = liste.findIndex(r => vorher[r.zk] > (nochDaZone[`${cn}|${r.zk}`] || 0));
+      return liste.splice(Math.max(0, i), 1)[0];
+    };
     const budget = {};
     const darfFliegen = (key) => {
       if (budget[key] === undefined) {
@@ -42093,6 +42100,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
     const anims = [];
     for (const cardName of entries) {
       let positions = darfFliegen(cardName) ? boardRects[cardName] : null;
+      let posName = cardName;
       // Fallback for opp face-down Surprise destroys: the opp's view
       // captured the surprise zone's rect under the placeholder name
       // '?' (server.js sendGameState swaps the real name out for
@@ -42104,9 +42112,10 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
       if ((!positions || positions.length === 0) && boardRects['?']?.length > 0
           && darfFliegen('?')) {
         positions = boardRects['?'];
+        posName = '?';
       }
       if (!positions || positions.length === 0) continue;
-      const sr = positions.shift();
+      const sr = nimmStart(positions, posName);
       // ★ v1258: Start liegt schon in Feld-Koordinaten (captureBoardRects);
       // das Stapel-Ende bekommt den Scrollstand von JETZT — der Flug ist
       // damit als Ganzes Welt (siehe app-shared, Abschnitt Weltverankerung).
@@ -42319,15 +42328,15 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
       if (!p) continue;
       document.querySelectorAll(`[data-support-zone][data-support-owner="${ow}"]`).forEach(el => {
         const cards = p.supportZones?.[el.dataset.supportHero]?.[el.dataset.supportSlot] || [];
-        if (cards.length > 0) { const r = feld(el); for (const cn of cards) (br[ow][cn] = br[ow][cn] || []).push(r); }
+        if (cards.length > 0) { const r = feld(el); r.zk = `s:${el.dataset.supportHero}:${el.dataset.supportSlot}`; for (const cn of cards) (br[ow][cn] = br[ow][cn] || []).push(r); }
       });
       document.querySelectorAll(`[data-ability-zone][data-ability-owner="${ow}"]`).forEach(el => {
         const cards = p.abilityZones?.[el.dataset.abilityHero]?.[el.dataset.abilitySlot] || [];
-        if (cards.length > 0) { const r = feld(el); for (const cn of cards) (br[ow][cn] = br[ow][cn] || []).push(r); }
+        if (cards.length > 0) { const r = feld(el); r.zk = `a:${el.dataset.abilityHero}:${el.dataset.abilitySlot}`; for (const cn of cards) (br[ow][cn] = br[ow][cn] || []).push(r); }
       });
       document.querySelectorAll(`[data-surprise-zone][data-surprise-owner="${ow}"]`).forEach(el => {
         const cards = p.surpriseZones?.[el.dataset.surpriseHero] || [];
-        if (cards.length > 0) { const r = feld(el); for (const cn of cards) (br[ow][cn] = br[ow][cn] || []).push(r); }
+        if (cards.length > 0) { const r = feld(el); r.zk = `p:${el.dataset.surpriseHero}`; for (const cn of cards) (br[ow][cn] = br[ow][cn] || []).push(r); }
       });
     }
     boardCardRectsRef.current = br;
@@ -43720,6 +43729,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
         cardName: ep.cardName,
         source: 'effectPrompt',
         eligibleHeroIdxs: Array.isArray(ep.eligibleHeroIdxs) ? ep.eligibleHeroIdxs : null,
+        foreignHeroes: ep.foreignHeroes || null,
         skipAbilityGiven: !!ep.skipAbilityGiven,
         cancellable: ep.cancellable !== false,
       });
@@ -43914,6 +43924,16 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
     const ch = h.statuses?.charmed;
     if (!ch?.abilitiesErlaubt || ch.abilityZug === gameState.turn) return false;
     return canHeroReceiveAbility(opp, heroIdx, abilityName, { skipAbilityGiven: true, supportHeroes: (gameState.abilitySupportHeroesBySeat || [])[oppIdx] || [] });
+  };
+
+  // Darf die angeklickte Ability an diesen ÜBERNOMMENEN Gegnerhelden? Aus der Hand: Styx-Regel. Effekt-Prompt `abilityAttachTarget`:
+  // nur, wen der Server in `foreignHeroes` nennt (Asar).
+  const attachPickFremdOk = (heroIdx) => {
+    const pick = abilityAttachPick;
+    if (!pick) return false;
+    if (pick.source !== 'effectPrompt') return canForeignHeroReceiveAbility(heroIdx, pick.cardName);
+    return (pick.foreignHeroes || []).some(f => f.owner === oppIdx && f.heroIdx === heroIdx)
+      && canHeroReceiveAbility(opp, heroIdx, pick.cardName, { skipAbilityGiven: true, allowRestricted: true, supportHeroes: (gameState.abilitySupportHeroesBySeat || [])[oppIdx] || [] });
   };
 
   // ★ Ability angeklickt/gezogen (Hand → Held/Zone, Effekt-Prompt `abilityAttach`): wird DIESE eigene Ability-/Support-Zone ausgegraut, weil die Karte hier nicht landen darf?
@@ -60186,9 +60206,8 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
           const attachPickEligibleHero = abilityAttachPick && (() => {
             // Styx: fremder, kontrollierter Held — nur beim Spielen aus der Hand.
             if (isOpp) {
-              if (abilityAttachPick.source === 'effectPrompt') return false;
               if ((gameState.customPlacementCards || []).includes(abilityAttachPick.cardName)) return false;
-              return canForeignHeroReceiveAbility(i, abilityAttachPick.cardName);
+              return attachPickFremdOk(i);
             }
             if (Array.isArray(abilityAttachPick.eligibleHeroIdxs)
                 && !abilityAttachPick.eligibleHeroIdxs.includes(i)) return false;
@@ -60423,7 +60442,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
                   // Server-driven tutor (Alex, …) — resolve the pending prompt.
                   // The server owns the actual placement; we just report
                   // where the player chose to land.
-                  ppSendePromptAntwort(gameState, { heroIdx: i, zoneSlot: targetSlot, ...(targetSupport >= 0 ? { supportSlot: targetSupport } : {}) });
+                  ppSendePromptAntwort(gameState, { heroIdx: i, zoneSlot: targetSlot, ...(targetSupport >= 0 ? { supportSlot: targetSupport } : {}), ...(isOpp ? { heroOwner: oppIdx } : {}) });
                   setAbilityAttachPick(null);
                   return;
                 }
@@ -61024,10 +61043,9 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
                 const attachPickZoneValid = abilityAttachPick && (() => {
                   const heroData = p.heroes[i];
                   if (!heroData || !heroData.name || heroData.hp <= 0) return false;
-                  // Styx: fremder, kontrollierter Held — nur aus der Hand.
-                  if (isOpp && (abilityAttachPick.source === 'effectPrompt'
-                      || !canForeignHeroReceiveAbility(i, abilityAttachPick.cardName))) return false;
-                  if (Array.isArray(abilityAttachPick.eligibleHeroIdxs)
+                  // Fremder, kontrollierter Held (Styx aus der Hand; Effekt-Prompt nur laut `foreignHeroes`).
+                  if (isOpp && !attachPickFremdOk(i)) return false;
+                  if (!isOpp && Array.isArray(abilityAttachPick.eligibleHeroIdxs)
                       && !abilityAttachPick.eligibleHeroIdxs.includes(i)) return false;
                   if (!isOpp && !canHeroReceiveAbility(p, i, abilityAttachPick.cardName, {
                     skipAbilityGiven: !!abilityAttachPick.skipAbilityGiven,
@@ -61154,7 +61172,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
                   ? () => {
                       const pick = abilityAttachPick;
                       if (pick.source === 'effectPrompt') {
-                        ppSendePromptAntwort(gameState, { heroIdx: i, zoneSlot: z });
+                        ppSendePromptAntwort(gameState, { heroIdx: i, zoneSlot: z, ...(isOpp ? { heroOwner: oppIdx } : {}) });
                         setAbilityAttachPick(null);
                         return;
                       }
@@ -61357,8 +61375,8 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
               // 25.10.: auch auf die Support Zone eines kontrollierten Xal/Xalibur-Helden (nur beim Spielen aus der Hand, wie die Ability Zonen dort).
               const attachPickSupportValid = !!abilityAttachPick
                 && (isOpp ? ((gameState.abilitySupportHeroesBySeat || [])[oppIdx] || []).includes(i) : (gameState.abilitySupportHeroes || []).includes(i))
-                && !(isOpp && (abilityAttachPick.source === 'effectPrompt' || (gameState.customPlacementCards || []).includes(abilityAttachPick.cardName) || !canForeignHeroReceiveAbility(i, abilityAttachPick.cardName)))
-                && !(Array.isArray(abilityAttachPick.eligibleHeroIdxs) && !abilityAttachPick.eligibleHeroIdxs.includes(i))
+                && !(isOpp && ((gameState.customPlacementCards || []).includes(abilityAttachPick.cardName) || !attachPickFremdOk(i)))
+                && !(!isOpp && Array.isArray(abilityAttachPick.eligibleHeroIdxs) && !abilityAttachPick.eligibleHeroIdxs.includes(i))
                 && (isOpp || canHeroReceiveAbility(p, i, abilityAttachPick.cardName, {
                      skipAbilityGiven: !!abilityAttachPick.skipAbilityGiven,
                      allowRestricted: abilityAttachPick.source === 'effectPrompt',
@@ -61801,7 +61819,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
                     const pick = abilityAttachPick;
                     if (window.playSFX) window.playSFX('ui_click');
                     if (pick.source === 'effectPrompt') {
-                      ppSendePromptAntwort(gameState, { heroIdx: i, zoneSlot: -1, supportSlot: z });
+                      ppSendePromptAntwort(gameState, { heroIdx: i, zoneSlot: -1, supportSlot: z, ...(isOpp ? { heroOwner: oppIdx } : {}) });
                       setAbilityAttachPick(null);
                       return;
                     }
@@ -66560,7 +66578,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
           <div className="panel-zielwahl-spalte" data-zielwahl-mitte="" style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
           <div className="pixel-font" style={{ fontSize: 12, color: pt.config?.goldSelect ? '#fad54a' : pt.config?.greenSelect ? '#3ddc57' : 'var(--danger)', marginBottom: 8 }}>{pt.potionName}</div>
           <div className="panel-zielwahl-text" style={{ fontSize: 12, color: 'var(--text2)', marginBottom: 14 }}>{pt.config?.description || 'Select targets'}</div>
-          {pt.config?.maxTotal > 0 && pt.validTargets?.length > 0 && (() => {
+          {pt.config?.maxTotal > 0 && !pt.config?.ohneConfirm && pt.validTargets?.length > 0 && (() => {
             // For Pollution-capped prompts (Sun Beam etc.), the effective cap
             // grows with each own-support target selected — since destroying
             // those frees up a slot for the Pollution Token that will be
@@ -66632,12 +66650,13 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
             );
           })()}
           <div className="panel-zielwahl-knoepfe" style={{ display: 'flex', gap: 12, justifyContent: 'center' }}>
-            <button className={'btn ' + (pt.config?.confirmClass || 'btn-success')} style={{ padding: '8px 24px', fontSize: 12 }}
+            {/* `ohneConfirm` (mit `autoConfirm`): der Klick aufs Ziel wählt sofort — das Popup hat nur „Cancel" (Balta). */}
+            {!pt.config?.ohneConfirm && <button className={'btn ' + (pt.config?.confirmClass || 'btn-success')} style={{ padding: '8px 24px', fontSize: 12 }}
               disabled={!canConfirmPotion}
               onClick={() => { socket.emit('confirm_potion', { roomId: gameState.roomId, selectedIds: potionSelection }); }}>
               {pt.config?.confirmLabel || 'Confirm'}
               {pt.config?.dynamicCostPerTarget > 0 && ` (${Math.max(0, pt.config.dynamicCostPerTarget * potionSelection.length - (pt.config.dynamicCostRabatt || 0))} Gold)`}
-            </button>
+            </button>}
             {pt.config?.cancellable !== false && (
               <button className="btn" style={{ padding: '8px 24px', fontSize: 12 }}
                 onClick={() => { socket.emit('cancel_potion', { roomId: gameState.roomId }); setPotionSelection([]); }}>

@@ -12,7 +12,8 @@
 //     negiert ist (Spielgestalter 31.12.2026); Suchen von „Ancestral"-Karten gehen durch.
 //  ③ Nach jedem Spell, den Asar wirkt — auch zusätzliche durch Learning und auch NEGIERTE (benutzt ist benutzt,
 //     `_action-shared.js`; Spielgestalter 31.12.2026) —, nicht nach Attacks: „may" eine Ability aus dem Deck an einen
-//     ANDEREN eigenen Helden.
+//     ANDEREN eigenen Helden. Held UND Zone wählt der Spieler (`abilityAttachTarget` wie bei Alex): Klick auf den
+//     Helden oder gezielt auf eine freie Zone bzw. den Stapel dieser Ability (< 3).
 // ═══════════════════════════════════════════
 
 const A = require('./_ancestral-shared');
@@ -46,6 +47,24 @@ function deckAbilities(engine, pi, asarSeite, asarIdx) {
   return Object.entries(zahl).filter(([, n]) => n > 0).sort(([a], [b]) => a.localeCompare(b)).map(([name, count]) => ({ name, source: 'deck', count }));
 }
 
+/**
+ * Wirt UND Zone. Eindeutig (ein Held, ein Platz) → ohne Frage.
+ * @returns {Promise<{owner:number, heroIdx:number, zone?:number, support?:number}|null>}
+ */
+async function zielWaehlen(engine, pi, name, ziele) {
+  if (ziele.length === 1 && engine.abilityZielOrte(ziele[0].owner, ziele[0].heroIdx, name).length <= 1) return ziele[0];
+  const wahl = await engine.promptGeneric(pi, {
+    type: 'abilityAttachTarget', cardName: name, skipAbilityGiven: true, cancellable: true,
+    eligibleHeroIdxs: ziele.filter(t => t.owner === pi).map(t => t.heroIdx),
+    foreignHeroes: ziele.filter(t => t.owner !== pi).map(t => ({ owner: t.owner, heroIdx: t.heroIdx })),   // übernommene Gegnerhelden
+    title: CARD_NAME, description: `Attach ${name} to a different Hero you control.`,
+  });
+  if (!wahl || wahl.cancelled) return null;
+  const owner = Number.isInteger(wahl.heroOwner) ? wahl.heroOwner : pi;
+  const ziel = ziele.find(t => t.owner === owner && t.heroIdx === wahl.heroIdx);
+  return ziel ? { ...ziel, zone: wahl.zoneSlot, support: wahl.supportSlot } : null;
+}
+
 module.exports = {
   // ★ CPU-Lücke (siehe `_cpu-leitplanken.js`): wer Rails für ein Deck mit dieser Karte baut, muss sie behandeln.
   cpuLuecke: 'Die CPU wählt Ability und Ziel nach einfacher Regel (höchste Stufe zuerst), ohne Balta-Aufstieg zu planen.',
@@ -66,7 +85,6 @@ module.exports = {
       const beste = [...(daten.cards || [])].sort((a, b) => b.count - a.count)[0];
       return beste ? { cardName: beste.name, source: 'deck' } : { cancelled: true };
     }
-    if (art === 'effectTarget') return daten?.validTargets?.[0] ? [daten.validTargets[0].id] : undefined;
     return undefined;
   },
 
@@ -90,17 +108,10 @@ module.exports = {
       if (!wahl || wahl.cancelled || !wahl.cardName) return;
       const ziele = wirte(engine, pi, wahl.cardName, seite, hi);
       if (!ziele.length) return;
-      let ziel = ziele[0];
-      if (ziele.length > 1) {
-        const ids = await engine.promptEffectTarget(pi, ziele, {
-          title: CARD_NAME, source: CARD_NAME, description: `Attach ${wahl.cardName} to which Hero?`, confirmLabel: '📿 Teach', confirmClass: 'btn-success',
-          cancellable: true, maxSelect: 1, maxTotal: 1,
-        });
-        ziel = ziele.find(t => t.id === ids?.[0]);
-        if (!ziel) return;
-      }
+      const ziel = await zielWaehlen(engine, pi, wahl.cardName, ziele);
+      if (!ziel) return;
       await A.zeige(engine, 'lesson', { from: A.ortHeld(seite, hi), to: [A.ortHeld(ziel.owner, ziel.heroIdx)] }, 500);
-      await A.abilityAusDeckAnlegen(engine, pi, wahl.cardName, ziel.owner, ziel.heroIdx, CARD_NAME);
+      await A.abilityAusDeckAnlegen(engine, pi, wahl.cardName, ziel.owner, ziel.heroIdx, CARD_NAME, ziel);
     },
   },
 };

@@ -50,12 +50,13 @@ const abgebrochen = (engine) => !!(engine.gs._spellCancelled || engine.gs._spell
  * Eine Ability aus dem Deck von `pi` als ZUSÄTZLICHES Anlegen an den Helden `feld`/`heroIdx` (Weg wie Peter Röll).
  * false = nicht angelegt (Sperre, Resistance, Zone belegt).
  */
-async function abilityAusDeckAnlegen(engine, pi, name, feld, heroIdx, quelle) {
+async function abilityAusDeckAnlegen(engine, pi, name, feld, heroIdx, quelle, wunsch = {}) {   // wunsch = { zone, support } aus `abilityAttachTarget`
   const ps = engine.gs.players[pi];
   const seite = feld !== pi ? { heroOwner: feld } : {};
   if (!ps?.mainDeck?.includes(name) || !engine.canAttachAbilityToHero(pi, name, heroIdx, { ...seite, byEffect: true })) return false;
-  if (await engine.abilityAnlegenDurchResistanceBlockiert(pi, feld, heroIdx, quelle)) return false;
-  const vorab = await engine.abilityOrtWaehlen(pi, feld, heroIdx, name);
+  if (await engine.abilityAnlegenDurchResistanceBlockiert(pi, feld, heroIdx, quelle, { heldGewaehlt: true })) return false;
+  const platz = wunsch.support >= 0 ? { wunschSupport: wunsch.support, wunschArt: 'support' } : wunsch.zone >= 0 ? { wunschZone: wunsch.zone, wunschArt: 'ability' } : {};
+  const vorab = await engine.abilityOrtWaehlen(pi, feld, heroIdx, name, platz);
   await engine.abilityFlugVonStapel(pi, 'deck', name, feld, heroIdx, vorab);
   if (!await engine.takeFromPile(ps, 'deck', name, { source: quelle })) return false;
   const ort = engine.abilityZielOrt(feld, heroIdx, name, engine.abilityOrtWunsch(vorab));

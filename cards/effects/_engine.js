@@ -2591,7 +2591,8 @@ class GameEngine {
 
     if (type === 'abilityAttachTarget') {
       const eligible = Array.isArray(promptData.eligibleHeroIdxs) ? promptData.eligibleHeroIdxs : [];
-      return eligible.length > 0 ? { heroIdx: eligible[0] } : null;
+      const fremd = promptData.foreignHeroes?.[0];
+      return eligible.length > 0 ? { heroIdx: eligible[0] } : fremd ? { heroIdx: fremd.heroIdx, heroOwner: fremd.owner } : null;
     }
 
     if (type === 'deckPeekPick') {
@@ -44286,6 +44287,7 @@ this._deathWatch = (this._deathWatchStack || []).length
           // effect" — e.g. Brackle's target prompt cancel returns to
           // the sacrifice picker, so the button reads "↩ Back".
           cancelLabel: config.cancelLabel,
+          ohneConfirm: config.ohneConfirm,   // mit `autoConfirm`: das Popup zeigt nur „Cancel" (Balta)
           exclusiveTypes: config.exclusiveTypes || false,
           maxPerType: config.maxPerType || {},
           // v751: Die Konfiguration ist eine WEISSE LISTE — was hier
