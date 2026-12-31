@@ -6,7 +6,7 @@ import { ladeBild } from './sprites.js';
 import { rahmen } from './kasten.js';
 import { klang } from './bruecke.js';
 
-const TEMPO = 28;      // Zeichen je Sekunde
+const TEMPO = 38;      // Zeichen je Sekunde
 
 export class Dialog {
   constructor(figuren) { this.figuren = figuren; this.bilder = {}; this.zeilen = null; }

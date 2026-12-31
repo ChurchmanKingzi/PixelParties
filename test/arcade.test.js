@@ -153,6 +153,15 @@ test('Gegner: Katze schießt nur in Flugrichtung, Hund 3× gerade und 3× schrä
   s.gegner = []; const h = s.spawn('hase', { x: 500, y: -20, zielY: 120 }); for (let i = 0; i < 6 / DT; i++) s.schritt(leer); assert.ok(h.x === 500 && h.y === 120);
   p.x = 40; p.y = 330; s.feind = []; let lila = 0; for (let i = 0; i < 2 / DT; i++) { s.schritt(leer); lila = Math.max(lila, s.feind.length); } assert.ok(lila >= 3, 'Hase schießt auch aus der Ferne');
 });
+test('Vorspann: wartet auf den Spieler, blättert per Tastendruck, Molindas Abflug läuft erst danach; Fans schauen zum Ziel', async () => {
+  const { Vorspann, BILDER, blick } = await lade('vorspann.js'), { FIGUREN } = await lade('story.js'); let fertig = 0; const v = new Vorspann(FIGUREN, { bilder: {} }, () => {}); v.starte(() => { fertig++; });
+  const lauf = (sek) => { for (let i = 0; i < sek * 30; i++) v.schritt(1 / 30, false, false); };
+  lauf(90); assert.deepStrictEqual([v.nr, v.z], [0, 0], 'von selbst geht nichts weiter');
+  v.starte(() => { fertig++; }); lauf(1.2); v.schritt(1 / 30, true, false); assert.strictEqual(v.z, 0, 'erster Druck schreibt nur fertig'); v.schritt(1 / 30, true, false); assert.strictEqual(v.z, 1);
+  while (v.nr < BILDER.length - 1 || v.z < BILDER[BILDER.length - 1].texte.length - 1) { lauf(1); v.schritt(1 / 30, true, false); }
+  lauf(20); assert.strictEqual(v.geht, null); v.schritt(1 / 30, true, false); lauf(1); assert.ok(v.geht > .9 && v.offen, 'sie fliegt los'); lauf(5); assert.ok(!v.offen && fertig === 1);
+  assert.deepStrictEqual([blick(0, 0, 9, 0), blick(0, 0, 0, 9), blick(0, 0, -9, 0), blick(0, 0, 0, -9)], [0, 2, 4, 6]);
+});
 test('Texte passen in ihre Fenster: Vorspann höchstens 3 Zeilen, Dialoge höchstens 4', async () => {
   const GL = JSON.parse(lies('public/cardgen/glyphs.json')).glyphs, breit = (t) => [...t].reduce((w, c) => w + (c === '♥' ? 8 : (GL[c] || { a: 800 }).a / 200), 0);
   const zeilen = (t, max) => { let n = 1, l = ''; for (const w of t.split(' ')) { const p = l ? l + ' ' + w : w; if (l && breit(p) > max) { n++; l = w; } else l = p; } return n; };
