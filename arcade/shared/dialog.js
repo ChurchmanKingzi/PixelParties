@@ -1,6 +1,6 @@
 // ARCADE, gemeinsam: Dialogfenster auf der Leinwand (Tafel mit Porträt aus dem Kartenbild, Name, Text im Schreibmaschinentakt).
 // Eine Szene ist eine Liste von Zeilen { wer, text } und liegt als Daten im Spielordner; `figuren` bildet `wer` auf { name, bild, farbe, seite } ab
-// (bild = Kartenbild, größere werden 1:1 auf 76×51 beschnitten, `mitte` = [x, y] des Ausschnitts; seite 'l' | 'r'). Weiter: Leertaste, Enter, Pfeil rechts oder Klick; Escape überspringt die ganze Szene.
+// (bild = Kartenbild, größere werden 1:1 auf 76×51 beschnitten, `mitte` = [x, y] des Ausschnitts; seite 'l' | 'r'). Weiter: Leertaste, Enter oder Klick (die ersten 0,3 s nicht, damit Tastendrücke aus dem Kampf nichts überspringen); Escape überspringt die ganze Szene.
 import { text, umbruch } from './schrift.js';
 import { ladeBild } from './sprites.js';
 import { rahmen } from './kasten.js';
@@ -10,12 +10,13 @@ export class Dialog {
   constructor(figuren) { this.figuren = figuren; this.bilder = {}; this.zeilen = null; }
   lade() { return Promise.all(Object.entries(this.figuren).map(async ([k, f]) => { if (f.bild) this.bilder[k] = await ladeBild(f.bild); })); }
   get offen() { return !!this.zeilen; }
-  starte(zeilen, fertig) { this.zeilen = zeilen; this.nr = 0; this.zeit = 0; this.fertig = fertig; if (!zeilen.length) this._ende(); }
+  starte(zeilen, fertig) { this.zeilen = zeilen; this.nr = 0; this.zeit = 0; this.sperre = .3; this.fertig = fertig; if (!zeilen.length) this._ende(); }
   _ende() { const f = this.fertig; this.zeilen = null; this.fertig = null; if (f) f(); }
   schritt(dt, weiter, ueberspringen) {
     if (!this.zeilen) return;
     const z = this.zeilen[this.nr], vor = Math.floor(this.zeit * 45); this.zeit += dt;
-    if (vor < z.text.length && Math.floor(this.zeit * 45 / 3) !== Math.floor(vor / 3)) klang('ui_click', { volume: .07, rate: (this.figuren[z.wer] || {}).stimme || 1.6, dedupe: 45 });
+    if (vor < z.text.length && Math.floor(this.zeit * 45 / 3) !== Math.floor(vor / 3)) klang('ui_click', { volume: .45, rate: (this.figuren[z.wer] || {}).stimme || 1.6, dedupe: 45 });
+    if (this.sperre > 0) { this.sperre -= dt; return; }
     if (ueberspringen) { this._ende(); return; }
     if (weiter) {
       if (this.zeit * 45 < z.text.length) { this.zeit = 99; return; }

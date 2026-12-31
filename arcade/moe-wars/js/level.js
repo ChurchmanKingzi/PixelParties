@@ -14,27 +14,28 @@ const hase = (t, x, y) => [{ t, tu: (s) => {
 } }];
 const bombe = (t, x) => [{ t, tu: (s) => s.beute.push({ x, y: -14, alter: 0 }) }];
 
+// name = Kartenname, bild = Kartenbild (data/card-art/native): Die „Trial“-Karten zeigen Molinda vor genau diesen Bossen.
 export const STUFEN = [
-  { name: 'Puppy Love Skies', boss: 'melissa', musik: 'theme_cute', wellen: [
+  { name: 'Trial of Dominance', bild: 'Trial_of_Dominance', boss: 'melissa', musik: 'theme_cute', wellen: [
     katzen(1.5, 'o', 200, 3, .6, 0), katzen(5, 'o', 440, 3, .6, 0), katzen(9, 'l', 110, 3, .5, 0), katzen(11, 'r', 190, 3, .5, 0),
     voegel(15, 'l', 1), voegel(16.5, 'r', 1), hase(18, 320, 150), katzen(20, 'o', 120, 2, .5, 0), katzen(20, 'o', 520, 2, .5, 0),
     bombe(23, 330), hund(25, 'o', 320), katzen(29, 'lo', 40, 4, .5, 0), hase(32, 170, 190), hase(33, 480, 130), voegel(36, 'o', 3, .5),
     hund(39, 'l', 120), katzen(41, 'r', 260, 3, .5, -40), katzen(44, 'ro', 30, 4, .45, 0), hund(48, 'r', 90), hund(49, 'l', 200), voegel(53, null, 4, .45), bombe(54, 180),
     katzen(56, 'o', 100, 5, .3, 110), hase(58, 320, 180) ] },
-  { name: 'Birdsong Heights', boss: 'monami', musik: 'theme_cute', wellen: [
+  { name: 'Trial of Loyalty', bild: 'Trial_of_Loyalty', boss: 'monami', musik: 'theme_cute', wellen: [
     voegel(1.5, 'l', 3, .35), voegel(4, 'r', 3, .35), katzen(6, 'o', 110, 5, .2, 105), hund(10, 'o', 200), hund(11, 'o', 440), hase(15, 320, 140), voegel(17, 'o', 4, .3),
     katzen(20, 'l', 80, 4, .35, 55), katzen(23, 'r', 300, 4, .35, -55), bombe(25, 460), hase(27, 140, 200), hase(27.6, 500, 200), hund(30, 'o', 320), voegel(33, null, 5, .35),
     katzen(37, 'lo', 0, 4, .4, 0), katzen(37, 'ro', 0, 4, .4, 0), hund(42, 'l', 80), hund(42.5, 'r', 80), hase(46, 320, 210), voegel(48, null, 6, .3), katzen(52, 'u', 80, 5, .3, 120), bombe(54, 240), hund(56, 'o', 320), voegel(59, 'o', 5, .25) ] },
-  { name: 'Hop Islands', boss: 'mini', musik: 'theme_cute', wellen: [
+  { name: 'Trial of Annoyance', bild: 'Trial_of_Annoyance', boss: 'mini', musik: 'theme_cute', wellen: [
     hase(1.5, 160, 120), hase(2, 480, 120), hase(5, 320, 170), voegel(7, null, 3, .4), katzen(9, 'l', 70, 5, .35, 50), hund(13, 'o', 160), hund(13.6, 'o', 480), katzen(17, 'o', 80, 6, .22, 96, 'katze'),
     hase(21, 110, 200), hase(21.5, 530, 200), hase(22, 320, 110), bombe(24, 320), katzen(26, 'r', 90, 3, .5, 70, 'katzeRot'), voegel(29, null, 5, .3), hund(32, 'l', 100), hund(32.5, 'r', 220), hase(35, 320, 150),
     katzen(38, 'lo', 0, 4, .35), katzen(39, 'ro', 0, 4, .35), katzen(43, 'l', 140, 2, 1, 80, 'katzeRot'), hund(46, 'o', 320), hase(48, 200, 180), hase(48.5, 440, 180), voegel(51, null, 6, .28), bombe(53, 160), katzen(55, 'u', 100, 5, .25, 110), hund(58, 'o', 220), hund(58.5, 'o', 420) ] },
-  { name: 'Violet Current', boss: 'magenta', musik: 'theme_cute', wellen: [
+  { name: 'Trial of Knowledge', bild: 'Trial_of_Knowledge', boss: 'magenta', musik: 'theme_cute', wellen: [
     hund(1.5, 'o', 150), hund(2, 'o', 490), katzen(5, 'l', 90, 4, .3, 60, 'katzeRot'), hase(8, 320, 130), voegel(10, null, 6, .26), katzen(14, 'o', 220, 2, .8, 200, 'katzeGold'), hase(18, 120, 170), hase(18.4, 520, 170), hund(21, 'o', 320),
     bombe(23, 420), katzen(25, 'lo', 0, 5, .3), katzen(25, 'ro', 0, 5, .3), voegel(30, null, 5, .3), hund(33, 'l', 70), hund(33.4, 'r', 70), hund(33.8, 'o', 320), hase(38, 220, 200), hase(38.5, 420, 200), katzen(41, 'r', 80, 4, .4, 50, 'katzeRot'),
     katzen(45, 'l', 100, 1, 1, 0, 'katzeGold'), katzen(45, 'r', 180, 1, 1, 0, 'katzeGold'), bombe(48, 200), voegel(49, null, 8, .24), hund(53, 'o', 200), hund(53.4, 'o', 440), katzen(56, 'o', 70, 6, .16, 100), hase(58, 320, 160) ] },
   // Monia hat keine eigene Stufe: sie erscheint, wenn Magenta fällt (ablauf.js). Danach färbt sich der Himmel.
-  { name: 'Princess Sky', boss: 'mary', musik: 'theme_cardinalbeasts', wellen: [
+  { name: 'The Final Trial', bild: 'The_Final_Trial', boss: 'mary', musik: 'theme_cardinalbeasts', wellen: [
     phoenix(1.5, 'o', 320), voegel(6, null, 4, .35), katzen(9, 'o', 90, 5, .25, 115, 'katzeRot'), hund(13, 'o', 200), hund(13.4, 'o', 440), phoenix(17, 'l', 80), hase(20, 460, 170), bombe(22, 320), voegel(24, null, 6, .26),
     katzen(28, 'l', 90, 2, .8, 90, 'katzeGold'), phoenix(31, 'r', 80), hase(33, 180, 190), hase(33.4, 320, 130), katzen(37, 'lo', 0, 4, .35, 0, 'katzeRot'), katzen(37, 'ro', 0, 4, .35, 0, 'katzeRot'), bombe(41, 480), phoenix(42, 'o', 160), phoenix(42.5, 'o', 480), voegel(48, null, 8, .24), hund(52, 'o', 320), katzen(55, 'o', 320, 1, 1, 0, 'katzeNacht') ] },
 ].map(s => ({ ...s, wellen: s.wellen.flat(), dauer: Math.max(...s.wellen.flat().map(w => w.t)) }));

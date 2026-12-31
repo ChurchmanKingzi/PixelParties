@@ -1140,51 +1140,124 @@ SCHRIFT = {
 }
 
 
+def rand_innen(f, n, dy, dx):
+    """Pixel der Fläche f, die höchstens n Pixel von der Kante in Richtung (dy, dx) liegen (Glanz- und Schattenkanten)."""
+    p = np.pad(f, n)
+    m = np.zeros_like(f)
+    H, W = f.shape
+    for k in range(1, n + 1):
+        m |= f & ~p[n + dy * k:n + dy * k + H, n + dx * k:n + dx * k + W]
+    return m
+
+
+def gross(a, k):
+    """Ganzzahlig vergrößern (harte Pixel)."""
+    return np.repeat(np.repeat(a, k, 0), k, 1)
+
+
 def logo():
-    """„MOE WARS“ in dicken Pixelbuchstaben wie das Logo von Pixel Parties; das O ist ein Bombenherz, außen Molindas Flügel."""
-    K, RAND = 6, 38
-    H = 7 * K + 34
-    W = RAND * 2 + (7 * 5 + 6) * K + 22
+    """„MOE WARS“ für das Titelbild: dicke Pixelbuchstaben mit Verlauf, Glanzkanten, Innenschatten, Kontur und Tiefe wie das Logo von
+    Pixel Parties; das O ist ein großes Bombenherz (Form des Original-Herzens) mit Lunte und Funken, außen Molindas Flügel (3-fach)."""
+    K, RAND, LUECKE, OBEN = 10, 66, 28, 26
+    H = 7 * K + OBEN + 30
+    W = RAND * 2 + (7 * 5 + 6) * K + LUECKE
     f = np.zeros((H, W), bool)                               # Buchstabenfläche
-    x, y0, ox = RAND, 18, 0
+    x, y0, ox = RAND, OBEN, 0
     for c in 'MOE WARS':
         if c == ' ':
-            x += 22
+            x += LUECKE
             continue
         if c == 'O':
             ox = x
         else:
             for j, z in enumerate(SCHRIFT[c]):
-                for i, p in enumerate(z):
-                    if p == '#':
+                for i, q in enumerate(z):
+                    if q == '#':
                         f[y0 + j * K:y0 + (j + 1) * K, x + i * K:x + (i + 1) * K] = True
         x += 6 * K
     a = np.zeros((H, W, 4), np.uint8)
     yy, xx = np.mgrid[0:H, 0:W]
-    a[f, :3] = verlauf((yy - y0) / (7 * K) * 3.2 - .1, ['fae5eb', 'f8b4c8', 'fe6794', 'ec2d62', 'c0141c'], B4)[f]
-    p = np.pad(f, 2)
-    a[f & ~(p[1:-3, 2:-2] & p[2:-2, 1:-3]), :3] = h('ffffff')          # Lichtkante oben links
-    a[f & ~(p[4:, 2:-2] & p[2:-2, 4:] & p[3:-1, 2:-2] & p[2:-2, 3:-1]), :3] = h('a60f39')            # Schattenkante unten rechts
+    t = (yy - y0) / (7 * K)
+    # Verlauf Rosa → Rot, darüber ein heller Glanzstreifen im oberen Drittel
+    v = t * 3.7 - .1 - .9 * ((t > .3) & (t < .42)) - .5 * ((t > .46) & (t < .5))
+    a[f, :3] = verlauf(v, ['fae5eb', 'f8b4c8', 'fe6794', 'ec2d62', 'c0141c', 'a60f39'], B4)[f]
+    hell2 = (rand_innen(f, 4, -1, 0) | rand_innen(f, 4, 0, -1)) & f
+    a[hell2 & (gitter(H, W, B2) < .5), :3] = h('fae5eb')                                     # weiche Glanzkante (Raster)
+    dunkel2 = rand_innen(f, 3, 1, 0) | rand_innen(f, 3, 0, 1)
+    a[dunkel2, :3] = verlauf(np.full((H, W), 0.0) + (t > .5) * 1.0 + .5, ['ec2d62', 'c0141c', 'a60f39'], B2)[dunkel2]   # Innenschatten unten rechts
+    a[rand_innen(f, 1, 1, 0) | rand_innen(f, 1, 0, 1), :3] = h('a60f39')
+    a[rand_innen(f, 2, -1, 0) | rand_innen(f, 2, 0, -1), :3] = h('ffffff')                    # harte Glanzkante oben links
     a[f, 3] = 255
-    hz = herz(43, HERZ['tiefrot'])
-    drauf(a, hz, y0 + 7 * K / 2 + 1, ox + 5 * K / 2)
-    for i, (dy, dx) in enumerate(((0, 0), (-1, 1), (-2, 1), (-3, 2), (-4, 3), (-5, 5), (-5, 6), (-4, 8))):   # Lunte
-        a[y0 - 1 + dy:y0 + 1 + dy, ox + 14 + dx:ox + 16 + dx] = (*h('270d0c'), 255)
+    # das O: Bombenherz mit Lunte und Funken
+    hz = herz(73, HERZ['tiefrot'])
+    hy, hx = y0 + 7 * K / 2 + 2, ox + 5 * K / 2
+    drauf(a, hz, hy, hx)
+    for y, x1 in ((int(hy) - 27, int(hx) - 17), (int(hy) - 25, int(hx) - 19)):                # Glanzlicht wie auf der MOE Bomb
+        a[y:y + 3, x1:x1 + 7] = (*h('ff8566'), 255)
+    a[int(hy) - 24:int(hy) - 18, int(hx) - 21:int(hx) - 18] = (*h('ff8566'), 255)
+    lx, ly = int(hx) + 2, y0 - 2
+    for dy, dx in ((2, 0), (0, 0), (-2, 1), (-4, 2), (-6, 4), (-8, 6), (-9, 9), (-10, 12), (-9, 15)):         # Lunte
+        a[ly + dy - 2:ly + dy + 2, lx + dx - 1:lx + dx + 3] = (*h('270d0c'), 255)
+        a[ly + dy - 2:ly + dy - 1, lx + dx - 1:lx + dx + 1] = (*h('59606e'), 255)
+    # Molindas Flügel, dreifach vergrößert
     l, r = lager('fluegel', fluegel_original)
     fl = np.zeros_like(a)
-    drauf(fl, l, y0 + 18, RAND - 19)
-    drauf(fl, r, y0 + 18, x - K + 19)
+    drauf(fl, gross(l, 3), y0 + 30, RAND - 33)
+    drauf(fl, gross(r, 3), y0 + 30, x - K + 33)
     voll = a[..., 3] > 0
     fl[voll] = a[voll]
-    a = umriss(fl, '270d0c', 3)
-    m = a[..., 3] > 0                                        # Schlagschatten nach unten rechts
-    s = np.zeros_like(m)
-    s[4:, 4:] = m[:-4, :-4]
-    a[s & ~m] = (*h('12101f'), 255)
-    a = umriss(a, 'ffffff', 2)
-    funkeln(a, y0 - 7, ox + 24, 'ffeb1a', 3)
-    funkeln(a, y0 - 7, ox + 24, 'ffffff', 1)
+    a = umriss(fl, '270d0c', 4)
+    # Tiefe: nach unten rechts ausgezogen, zwei Töne, dann Kontur und heller Außenrand
+    m = a[..., 3] > 0
+    for k in range(1, 8):
+        s = np.zeros_like(m)
+        s[k:, k:] = m[:-k, :-k]
+        a[s & ~(a[..., 3] > 0)] = (*h('5a023a' if k < 5 else '270d0c'), 255)
+    a = umriss(a, '12101f', 1)
+    a = umriss(a, 'ffffff', 3)
+    fy, fx = ly - 10, lx + 20                                                             # Funken am Luntenende
+    funkeln(a, fy, fx, 'f87420', 7)
+    for d in range(-4, 5):
+        for yy2, xx2 in ((fy + d, fx + d), (fy + d, fx - d)):
+            a[yy2, xx2] = (*h('ffeb1a'), 255)
+    funkeln(a, fy, fx, 'ffeb1a', 5)
+    a[fy - 1:fy + 2, fx - 1:fx + 2] = (*h('ffffff'), 255)
+    funkeln(a, fy, fx, 'ffffff', 2)
+    for dy, dx in ((-9, 6), (5, 10), (-6, -9)):
+        a[fy + dy:fy + dy + 2, fx + dx:fx + dx + 2] = (*h('ffeb1a'), 255)
     png('logo', schnitt(a))
+
+
+# ── Heil-Herz (Beute) ─────────────────────────────────────────────────
+SCHWINGE = [['....o..', '...owo.', '..owwo.', '.owwlo.', 'owwlo..', 'owlo...', '.oo....'],        # gehoben
+            ['.......', '.ooooo.', 'owwwwwo', 'owwlllo', '.ollo..', '..oo...', '.......'],        # gestreckt
+            ['.oo....', 'owlo...', 'owwlo..', '.owwlo.', '..owwo.', '...owo.', '....o..']]        # gesenkt
+
+
+def herz_beute():
+    """Heil-Herz, das besiegte Gegner fallen lassen: Molindas Herz mit weißem Plus und flatternden Flügelchen, schwebt und glitzert."""
+    ZW, ZH, N = 36, 28, 8
+    o = np.zeros((ZH, ZW * N, 4), np.uint8)
+    fb = {'o': 'b278ed', 'w': 'ffffff', 'l': 'd6b3f9'}
+    for k in range(N):
+        a = np.zeros((ZH, ZW, 4), np.uint8)
+        hub = (0, 0, 1, 1, 0, 0, -1, -1)[k]
+        pose = (0, 1, 2, 1)[k % 4]
+        s = muster(SCHWINGE[pose], fb)
+        fy = 12 + hub + (-3, 0, 3)[pose]
+        drauf(a, s, fy, 28)
+        drauf(a, s[:, ::-1], fy, 8)
+        hz = umriss(herz(15, HERZ['molinda']), 'a60f39')
+        cy = 14 + hub
+        drauf(a, hz, cy, 18)
+        a[cy - 1, 15:20] = a[cy - 3:cy + 2, 17] = (*h('ffffff'), 255)                # Plus
+        a[cy, 15:17] = a[cy, 18:20] = a[cy + 2, 17] = (*h('a60f39'), 255)             # sein Schatten
+        for (y, x1), an in (((3, 29), (1, 2)), ((23, 6), (5, 6)), ((22, 30), (3,)), ((4, 5), (7,))):   # Glitzern
+            if k in an:
+                funkeln(a, y, x1, 'ffffff' if k == an[0] else 'fff196', 2 if k == an[0] else 1)
+        o[:, k * ZW:(k + 1) * ZW] = a
+    png('herz-beute', o)
+    meta('herz-beute', {'sheet': 'herz-beute.png', 'frameWidth': ZW, 'frameHeight': ZH, 'frames': N, 'frameMs': 90, 'loop': True, 'layout': 'horizontal', 'reihen': ['schwebt']})
 
 
 if __name__ == '__main__':
@@ -1201,3 +1274,4 @@ if __name__ == '__main__':
     warnung()
     symbole()
     logo()
+    herz_beute()

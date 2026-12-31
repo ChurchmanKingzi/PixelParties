@@ -22,6 +22,9 @@ import sys
 import numpy as np
 from PIL import Image
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import volumen                                           # noqa: E402  („3D zu Pixel“ für Ansichten ohne Originalpose)
+
 HIER = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.normpath(os.path.join(HIER, '..', '..', '..'))
 AUS = os.path.normpath(os.path.join(HIER, '..', 'sprites'))
@@ -158,8 +161,8 @@ def speichern(name, reihen, ms, mehr):
 
 
 # ── Cute Cat ──────────────────────────────────────────────────────────
-# Originalposen: sitzend von vorn mit Flügelschlag (Idle-Sheet der Karte), schräg nach oben fliegend im Profil („Trial of Annoyance“,
-# 14×15) und der flach gestreckte Kater (Kartenbild „Cute Cat“, 20×10). Die Raster unten sind diese Posen Pixel für Pixel, ohne die
+# Originalposen: sitzend von vorn mit Flügelschlag (Idle-Sheet der Karte) und schräg nach oben fliegend im Profil („Trial of
+# Annoyance“, 14×15). Die liegende Katze des Kartenbilds wird NICHT verwendet (Spielgestalter 31.12.2026). Die Raster unten sind diese Posen Pixel für Pixel, ohne die
 # Flügel; wo im Original ein Flügel den Körper verdeckt, ist mit Fellfarbe ergänzt. NEU ist nur die Rückenansicht (Vorderansicht ohne
 # Gesicht, mit Schwanz). Flügel in allen Ansichten: die Phasen des Idle-Sheets.
 KATZE = {'C': '390820', 'E': 'ffacff', 'G': 'e66ae6', 'H': 'eed5ff', 'I': 'fff6ff', 'J': 'c59cf6', 'K': '297b00', 'L': '184100',
@@ -210,107 +213,13 @@ CHC..CHHHIILMC
 ..CIHCCCIC....
 ..CIC.CIC.....
 ..CC...CC.....''',
-    # gestreckt nach links (Original 20×10)
-    'w': '''
-CCC.....C.C.........
-CEGCCHCCHCIC........
-.CEHIIHOOIIC........
-..CISIIHJHIIC..CC...
-.CCHSIIIJHCIHCCHIC..
-CECHIIMIICHHIIICCHC.
-CCCHSHJHIHCIHIIHHCIC
-...CCCCCCICCICHCCCHC
-.........CCIC.CI.CCC
-..........CC......CC''',
 }
-
-# ── Cute Dog ──────────────────────────────────────────────────────────
-# Original gibt es nur die Seitenansicht (Kartenbild, Idle-Sheet). Sie wird Pixel für Pixel übernommen; der Flügel schwingt um die Schulter
-# (im Original hängt er gefaltet am Rücken, das ist Phase 0). NEU gezeichnet nach dem Profil und nur in seinen Farben: von vorn, von
-# hinten und die beiden Dreiviertelansichten – spitze, geknickte Ohren, Auge weiß mit Blaugrau und Schwarz, schwarze Nase, dunkelrotes
-# Maul, rosa Wangenpixel, schlanke Beine, Ringelschwanz mit dunklem Umriss.
-HUND = {'A': '665a3e', 'B': 'eee6b4', 'C': 'cdc594', 'D': '413100', 'E': '3a4557', 'F': 'ffffff', 'G': '15120b', 'H': 'd7739e',
-        'I': '660000', 'J': '7a0000', 'K': 'aca47b', 'L': '3e0000', 'M': '94835a'}
-HUND_K = {
-    's': '''
-.AA......AA.
-.ABA....ABA.
-..ACA..ACA..
-.ABBAAAABBA.
-ABBBBBBBBBBA
-ABEFBBBBFEBA
-ACGFBBBBFGCA
-AHBBBGGBBBHA
-.ACBBIJBBCA.
-..AACLLCAA..
-..ACBBBBCA..
-.ABCBBBBCBA.
-.ABKBBBBKBA.
-.ABACKKCABA.
-.ABA.AA.ABA.
-.ACA....ACA.
-.AAA....AAA.''',
-    'n': '''
-.AA......AA.
-.ABA....ABA.
-..ACA..ACA..
-.ABBAAAABBA.
-ABBBBBBBBBBA
-ABBBBBBBBBBA
-ACBBBBBBBBCA
-ACCBBBBBBCCA
-.ACCCDDDCCA.
-..AADBBCDA..
-..ADBDDBCD..
-.ABDCDKDBDA.
-.ABKDBCDKBA.
-.ABACDDCABA.
-.ABA.AA.ABA.
-.ACA....ACA.
-.AAA....AAA.''',
-    # Dreiviertel von vorn, Kopf nach links unten, Körper schräg dahinter
-    'sw': '''
-..AA....A.......
-..ABA..ABA......
-...ACA.ACA......
-..ABBAAABA......
-.ABBBBBBBA..DDD.
-.AEFBBBFEA.DBBCD
-GGGFBBBFGCA.DDCD
-GBBBBBBHBCA..DCD
-.IJIBBBBCAAAADCD
-..LLAACCABBBBCD.
-....ACBBCBBBBKD.
-....ABBBCBBBCKD.
-....ABKBACKKACD.
-....ABA.A..ABCD.
-....ACA....ACKD.
-....AAA....DDD..''',
-    # Dreiviertel von hinten, Kopf nach links oben
-    'nw': '''
-..AA....A.......
-..ABA..ABA......
-...ACA.ACA......
-..ABBAAABA......
-.ABBBBBBBA.DDD..
-GABBBBBBBADBBCD.
-GBBBBBBBCADCDBD.
-.ACBBBBCCA.DDCD.
-..AACCCCAAAADCD.
-....ACBBBBBBCD..
-....ABBBBBBBKD..
-....ABBCBBBCKD..
-....ABKAACKACD..
-....ABA...ABCD..
-....ACA...ACKD..
-....AAA...DDD...''',
-}
-
 
 # ── Cute Bunny ────────────────────────────────────────────────────────
 # Vorbild ist die schräg fliegende Originalpose (Kartenbild „Cute Bunny“, 28×19): die Flügel bleiben aufrecht wie in der Idle und liegen
 # dicht beieinander VOR dem Körper, nur der Körper legt sich in die Flugrichtung. Raster 'w' ist dieser Körper Pixel für Pixel (unter den
-# Flügeln mit Fell ergänzt). NEU: die Rückenansicht (Vorderansicht ohne Gesicht, mit Blume).
+# Flügeln mit Fell ergänzt). Die Rückenansichten (r5–r7) gibt es nicht als Original: ihr Körper kommt aus dem Volumenmodell
+# (volumen.hase: Knäuel mit V-Ohren, Hinterpfoten und weißer Blume), die Fledermausflügel bleiben die Originalflügel der Idle.
 HASE = {'E': '1f2439', 'F': 'dce1f5', 'G': 'ffb3d4', 'H': 'b7c1ea', 'I': 'eceff9', 'J': '8e9fdf', 'K': 'd7739e', 'L': 'f0f3fb',
         'M': '000100', 'N': 'f4f5fb', 'O': 'cccccc', 'P': 'ffffff', 'Q': 'c8d0ef', 'R': 'd6dcf3', 'S': '7488d7'}
 HASE_K = {
@@ -329,24 +238,7 @@ OPIIIIIQJJFIHE.
 OPHRHRHEEFFHE..
 .EJEEREHFFEE...
 .EE..EEEEE.....''',
-    # von hinten (neu); Farben der Idle: F = f0f3fb usw. über HASE_N
-    'n': '''
-EEEE....EEEE.
-EGFFE..EFFGE.
-.EFFE..EFFE..
-..EFGEEGFE...
-..EGFIIFGE...
-.EGFFFFFFGE..
-.EFFFFFFFFE..
-EGFFFFFFFFGE.
-EGFFFFFFFFGE.
-EGGFFIIFFGGE.
-.ELGIOOIGLE..
-..EMIOOIME...
-..ELEIIELE...
-..EE.EE.EE...''',
 }
-HASE_N = {'E': '1f2439', 'F': 'f0f3fb', 'G': 'd6dcf3', 'I': 'b7c1ea', 'L': '8e9fdf', 'M': '7488d7', 'O': 'ffffff'}
 HASE_FL = ['000000', '404040', '333333', '262626']
 SCHLAG14 = (0, 2, 4, 5, 7, 9, 11, 12)                 # acht Phasen aus dem 14-Bilder-Schlag der Idle
 
@@ -355,11 +247,10 @@ def hasen():
     idle = sheet('creature', 'cute-bunny')
     W, H = 60, 44
     an = {k: [] for k in ('s', 'sw', 'w', 'nw', 'n')}
-    vorn = idle[0].copy()
-    vorn[farbmaske(vorn, HASE_FL)] = 0
-    vorn = vorn[7:21, 15:28]                          # Körper der Idle ohne Flügel, 13×14
-    hinten = raster(HASE_K['n'], HASE_N)
     liegt = raster(HASE_K['w'], HASE)
+    tier = volumen.hase()
+    hinten, schraeg_hinten = volumen.reihe(tier, 6, False)[0], volumen.reihe(tier, 5, False)[0]
+    kx, ky = 31 - tier['gr'] // 2, 24 - tier['gr'] // 2  # Körpermitte der Idle liegt auf der Leinwand bei (31, 24)
     for p, k in enumerate(SCHLAG14):
         f = idle[k]
         fl = nur(f, farbmaske(f, HASE_FL))
@@ -379,10 +270,16 @@ def hasen():
             return o
         # nach links: Originalpose, Flügel wie dort 3 px auseinander vor dem Körper
         an['w'].append(bild(liegt, 23, 15, 9 + 3, 9 - 4, 0))
-        an['n'].append(bild(hinten, 9 + 15, 10 + 7, 9, 9))
-        # Diagonalen: gerade Ansicht, in die Flugrichtung gelehnt und in die Kurve gelegt
+        # von hinten: Körper aus dem Volumenmodell, die Flügel sitzen auf dem Rücken, also davor
+        an['n'].append(bild(hinten, kx, ky, 9, 9))
+        # Diagonalen: nach vorn die gerade Ansicht, in die Flugrichtung gelehnt und in die Kurve gelegt; nach hinten der schräg
+        # gerenderte Körper, nur die Flügel werden gelehnt
         an['sw'].append(schraeg(an['s'][-1], -.25, -.12, 30, 22))
-        an['nw'].append(schraeg(an['n'][-1], .25, -.12, 30, 22))
+        o = leer(H, W)
+        leg(o, schraeg_hinten, kx, ky + hub)
+        fluegel = schraeg(bild(leer(1, 1), 0, 0, 9, 9), .25, -.12, 30, 22)
+        leg(o, fluegel, 0, 0)
+        an['nw'].append(o)
     richtungen('cute-bunny-flug', an, 55, {'creature': 'Cute Bunny'})
 
 
@@ -441,11 +338,8 @@ def katzen():
         leg(o, raster(KATZE_K['ne'], KATZE), 14, 10 + hub)
         leg(o, li, 14 + 6 - 13, 10 + 6 - 11 + hub)
         an['ne'].append(o)
-        # gestreckt nach links
-        o = leer(H, W)
-        leg(o, raster(KATZE_K['w'], KATZE), 9, 13 + hub)
-        leg(o, spiegel(li), 9 + 12 - 17, 13 + 1 - 11 + hub)
-        an['w'].append(o)
+        # nach links: das Idle-Bild gespiegelt (Spielgestalter 31.12.2026: die liegende Katze aus dem Kartenbild wird NICHT verwendet)
+        an['w'].append(spiegel(an['se'][-1]))
     reihen = richtungen('cute-cat-flug', an, 60, {'creature': 'Cute Cat'})
     # Minis stärkere Katzen: Fell, Ohren und Flügel umgefärbt
     VAR = {
@@ -460,62 +354,49 @@ def katzen():
         speichern(n, [(r, [dunkler(f, t) for f in fr]) for r, fr in reihen], 45, {'creature': karte, 'richtungen': 8})
 
 
-def hunde():
-    FL = ['000000', '555555', '6f6f6f', '373737', '232323']
-    f = sheet('creature', 'cute-dog')[0]
-    fl0 = nur(f, farbmaske(f, FL))
-    koerper = f.copy()
-    koerper[fl0[..., 3] > 0] = 0
-    # Rumpfstück, das im Original der Flügel verdeckt (wie im Idle-Skript der Karte: Rückenlinie, Bauchlinie, Bauchschatten im Schachbrett)
-    for x in range(13, 18):
-        koerper[14, x] = koerper[20, x] = (*rgb('413100'), 255)
-        for y in range(15, 20):
-            koerper[y, x] = (*rgb('aca47b' if y >= 18 and (x + y) % 2 == 0 else 'cdc594'), 255)
-    for y in range(15, 20):
-        for x in range(11, 14):
-            if koerper[y, x, 3] == 0:
-                koerper[y, x] = (*rgb('cdc594'), 255)
-    W, H = 80, 70
-    an = {k: [] for k in ('w', 's', 'n', 'sw', 'nw')}
+# ── Cute Dog ──────────────────────────────────────────────────────────
+# Original gibt es nur die Seitenansicht (Kartenbild, Idle-Sheet). r0/r4: dieser Profilkörper Pixel für Pixel (das Rumpfstück, das
+# im Original der Flügel verdeckt, ist wie im Idle-Skript der Karte ergänzt: Rückenlinie, Bauchlinie, Bauchschatten im Schachbrett),
+# dazu der Federflügel des Volumenmodells flach in der Bildebene: hoch → waagerecht nach hinten → tief. Alle anderen Richtungen kommen
+# ganz aus dem Volumenmodell (volumen.hund), das an diesem Profil vermessen ist; das Gesicht dort sind Stempel aus Originalpixeln.
+HUND_FL = ['000000', '555555', '6f6f6f', '373737', '232323']
+HUND_SCHLAG = (64, 50, 24, -6, -30, -20, 6, 40)       # Profil: Winkel des Flügels über der Waagerechten je Phase
 
-    def glatt(a):                                       # gedrehte Zwischenphase: Krümel weg, 1-px-Kontur wieder schließen
-        return umranden(putzen(a, 3, False), '000000')
-    # Seitenansicht: Flügelschlag = Drehung um die Schulter (9, 5), nach hinten oben
-    WINKEL = (0, -22, -45, -68, -90, -68, -45, -22)
-    seit = [drehe(fl0, g, (9.5, 5.5), 60) if g in (0, -90) else glatt(drehe(fl0, g, (9.5, 5.5), 60)) for g in WINKEL]
-    # von vorn/hinten: derselbe Flügel gespiegelt als linker, rechts sein Spiegelbild
-    li = spiegel(fl0)
-    gx, gy = li.shape[1] - 1 - 9, 6
-    quer = [glatt(drehe(li, g, (gx, gy), 60)) for g in (20, 42, 66, 84, 92, 74, 48, 26)]
-    K = {v: raster(HUND_K[v], HUND) for v in HUND_K}
-    # (Ansicht, linke Schulter, rechte Schulter, Flügel vor dem Körper?) im Raster der Ansicht
-    LAGE = (('s', (2, 11), (9, 11), ''), ('n', (2, 10), (9, 10), ''), ('sw', (7, 10), (12, 9), ''), ('nw', (5, 10), (11, 9), ''))
+
+def hund_profil():
+    """Originalprofil (21×21, Blick nach links) ohne den angelegten Flügel."""
+    f = sheet('creature', 'cute-dog')[0][4:25, 3:24]
+    k = f.copy()
+    k[farbmaske(f, HUND_FL)] = 0
+    braun, mitte, schatten = (*rgb('413100'), 255), (*rgb('cdc594'), 255), (*rgb('aca47b'), 255)
+    for x in range(10, 15):
+        k[10, x] = k[16, x] = braun
+        for y in range(11, 16):
+            k[y, x] = schatten if y >= 14 and (x + y) % 2 == 0 else mitte
+    k[13, 9] = mitte
+    k[16:20, 14] = braun                               # linke Kontur des Hinterbeins
+    return k
+
+
+def hunde():
+    tier = volumen.hund()
+    G = tier['gr']
+    koerper = hund_profil()
+    x0, y0 = G // 2 - 11, G // 2 - 11                  # Mitte des Sprites (10,5 | 11) = Bildmitte, wie im Modell
+    sx, sy = x0 + 10 - G // 2, y0 + 10 - G // 2        # Schulter: Sprite (10, 10)
+    profil = []
     for p in range(8):
-        hub = HUB8[p]
-        o = leer(H, W)
-        leg(o, koerper, 25, 21 + hub)
-        r = -WINKEL[p] / 90                             # gehoben wandert der Ansatz vom Nacken auf die Schulter, sonst stünde der Flügel über dem Kopf
-        leg(o, seit[p], 25 + 9 - 30 + int(round(5 * r)), 21 + 5 - 30 + int(round(7 * r)) + hub)
-        an['w'].append(o)
-        for v, (lx, ly), (rx, ry), vorn in LAGE:
-            k = K[v]
-            o = leer(H, W)
-            x0, y0 = W // 2 - k.shape[1] // 2, H // 2 - k.shape[0] // 2 + hub
-            if 'l' not in vorn:
-                leg(o, quer[p], x0 + lx - 30, y0 + ly - 30)
-            if 'r' not in vorn:
-                leg(o, spiegel(quer[p]), x0 + rx - 29, y0 + ry - 30)
-            leg(o, k, x0, y0)
-            if 'l' in vorn:
-                leg(o, quer[p], x0 + lx - 30, y0 + ly - 30)
-            if 'r' in vorn:
-                leg(o, spiegel(quer[p]), x0 + rx - 29, y0 + ry - 30)
-            if v == 'n':                                # der Ringelschwanz sitzt hinten am Rumpf, also vor den Flügeln
-                s = leer(*k.shape[:2])
-                s[8:14, 3:9] = k[8:14, 3:9]
-                leg(o, s, x0, y0)
-            an[v].append(o)
-    richtungen('cute-dog-flug', an, 60, {'creature': 'Cute Dog'})
+        o = leer(G, G)
+        fern = volumen.fluegel_flach(tier, HUND_SCHLAG[(p + 7) % 8], True, True)
+        leg(o, fern, sx - 3, sy - 1)                   # ferner Flügel: eine Phase später, dunkler
+        leg(o, volumen.fluegel_flach(tier, HUND_SCHLAG[p], True), sx, sy)
+        leg(o, koerper, x0, y0)                        # der Hund liegt immer vor beiden Flügeln: er bleibt in jeder Phase ganz zu sehen
+        profil.append(o)
+    reihen = []
+    for r in range(8):
+        fr = profil if r == 4 else [spiegel(f) for f in profil] if r == 0 else volumen.reihe(tier, r)
+        reihen.append(('r%d' % r, [np.roll(f, HUB8[p], axis=0) for p, f in enumerate(fr)]))
+    speichern('cute-dog-flug', reihen, 60, {'creature': 'Cute Dog', 'richtungen': 8})
 
 
 # ── Cute Bird, Cute Phoenix ───────────────────────────────────────────

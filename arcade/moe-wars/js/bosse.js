@@ -48,7 +48,7 @@ function* monami(s, b) {
         t += DT; const r = Math.min(66, t * 150), a = a0 + t * 2.6; g.x = b.x + Math.cos(a) * r; g.y = b.y + 8 + Math.sin(a) * r * .72; g.dir = richtung(-Math.sin(a), Math.cos(a));
         if (g.halt <= 0) {
           const w = art === 0 ? a : art === 1 ? sp.zuSpieler(g) : Math.PI / 2 + (i - (n - 1) / 2) * .16;
-          const tempo = 330 + 70 * wut; g.vx = Math.cos(w) * tempo; g.vy = Math.sin(w) * tempo; g.dir = richtung(g.vx, g.vy); sp.melde('vogel');
+          const tempo = 330 + 70 * wut; g.vx = Math.cos(w) * tempo; g.vy = Math.sin(w) * tempo; g.dir = richtung(g.vx, g.vy); sp.melde('vogel', { x: g.x });
         }
       };
     }
@@ -61,7 +61,8 @@ function* monami(s, b) {
 export function vogelstoss(s, seite, pos) {
   const k = seite || ['l', 'r', 'o'][Math.floor(s.zufall() * 3)];
   const x = k === 'l' ? -24 : k === 'r' ? B + 24 : pos != null ? pos : s.zwischen(60, B - 60), y = k === 'o' ? -24 : k === 'u' ? H + 24 : pos != null ? pos : s.zwischen(40, H - 60);
-  s.warnungen.push({ x: klemm(x, 12, B - 12), y: klemm(y, 34, H - 12), rest: .75, dann: (sp) => { sp.spawn('vogel', { x, y, winkel: Math.atan2(sp.spieler.y - y, sp.spieler.x - x) }); sp.melde('vogel'); } });
+  s.melde('warnung', { x: klemm(x, 0, B) });
+  s.warnungen.push({ x: klemm(x, 12, B - 12), y: klemm(y, 34, H - 12), rest: .75, dann: (sp) => { sp.spawn('vogel', { x, y, winkel: Math.atan2(sp.spieler.y - y, sp.spieler.x - x) }); sp.melde('vogel', { x: klemm(x, 0, B) }); } });
 }
 
 // ── Mini: Katzenflut, auch die stärkeren Farben ──
@@ -164,12 +165,12 @@ function* mary(s, b) {
 }
 
 export const BOSSE = {
-  melissa: { name: 'Cute Meanie Melissa', blatt: 'hero:cute-meanie-melissa', lp: 26, kreise: [[0, 2, 14], [-12, -3, 8], [12, -3, 8]], farben: ['#ff6666', '#c80000', '#780000'], herz: 'tiefrot', lauf: melissa, musik: 'theme_lunatic' },
-  monami: { name: 'Cute Ditz Monami', blatt: 'hero:cute-ditz-monami', lp: 24, kreise: [[0, 14, 11], [-24, -6, 14], [24, -6, 14]], farben: ['#ffffff', '#d6b3f9', '#7e41ba'], herz: 'weiss', lauf: monami, musik: 'theme_harpyformers' },
-  mini: { name: 'Cute Annoyance Mini', blatt: 'hero:cute-annoyance-mini', lp: 28, kreise: [[0, 2, 14]], farben: ['#f8b4df', '#fc69c6', '#c80480'], herz: 'rosa', lauf: mini, musik: 'mini' },
-  magenta: { name: 'Cute Nerd Magenta', blatt: 'hero:cute-nerd-magenta', lp: 60, kreise: [[0, 3, 12], [-19, 0, 7], [19, 0, 7]], farben: ['#c98aff', '#7a2bd0', '#401a66'], herz: 'violett', lauf: magenta, musik: 'theme_dreamlanders' },
-  monia: { name: 'Cool Rescuer Monia', blatt: 'hero:cool-rescuer-monia', ramme: 'arcade:moe-wars/monia-ramme', lp: 48, kreise: [[0, 0, 15]], farben: ['#ffd61a', '#ff7d00', '#b62600'], herz: 'feuer', lauf: monia, musik: 'monia' },
-  mary: { name: 'Cute Princess Mary', blatt: 'hero:cute-princess-mary', lp: 140, kreise: [[0, 18, 15], [0, 0, 15], [-20, 2, 15], [20, 2, 15], [-33, -12, 13], [33, -12, 13]], farben: ['#ffe469', '#ff8b1a', '#cc2b00'], herz: 'pink', lauf: mary, musik: 'mary' },
+  melissa: { name: 'Cute Meanie Melissa', blatt: 'hero:cute-meanie-melissa', lp: 62, kreise: [[0, 2, 14], [-12, -3, 8], [12, -3, 8]], farben: ['#ff6666', '#c80000', '#780000'], herz: 'tiefrot', lauf: melissa, musik: 'theme_lunatic' },
+  monami: { name: 'Cute Ditz Monami', blatt: 'hero:cute-ditz-monami', lp: 58, kreise: [[0, 14, 11], [-24, -6, 14], [24, -6, 14]], farben: ['#ffffff', '#d6b3f9', '#7e41ba'], herz: 'weiss', lauf: monami, musik: 'theme_harpyformers' },
+  mini: { name: 'Cute Annoyance Mini', blatt: 'hero:cute-annoyance-mini', lp: 68, kreise: [[0, 2, 14]], farben: ['#f8b4df', '#fc69c6', '#c80480'], herz: 'rosa', lauf: mini, musik: 'mini' },
+  magenta: { name: 'Cute Nerd Magenta', blatt: 'hero:cute-nerd-magenta', lp: 140, kreise: [[0, 3, 12], [-19, 0, 7], [19, 0, 7]], farben: ['#c98aff', '#7a2bd0', '#401a66'], herz: 'violett', lauf: magenta, musik: 'theme_dreamlanders' },
+  monia: { name: 'Cool Rescuer Monia', blatt: 'hero:cool-rescuer-monia', ramme: 'arcade:moe-wars/monia-ramme', lp: 115, kreise: [[0, 0, 15]], farben: ['#ffd61a', '#ff7d00', '#b62600'], herz: 'feuer', lauf: monia, musik: 'monia' },
+  mary: { name: 'Cute Princess Mary', blatt: 'hero:cute-princess-mary', lp: 320, kreise: [[0, 18, 15], [0, 0, 15], [-20, 2, 15], [20, 2, 15], [-33, -12, 13], [33, -12, 13]], farben: ['#ffe469', '#ff8b1a', '#cc2b00'], herz: 'pink', lauf: mary, musik: 'mary' },
 };
 
 class Boss {
