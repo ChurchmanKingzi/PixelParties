@@ -4,11 +4,11 @@
 //   { dialog: id }  → Szene aus story.js                       { titel, unter } → Einblendung, blockiert nicht
 //   { vorspann: true } → der Vorspann vor Stufe 1 (vorspann.js)
 //   { geschafft: n } → Stufe n (ab 0) besiegt, die nächste wird frei
-//   { wahl: [ids], von: [i, n] } → Verbesserung wählen, Antwort = id        { stand }       → Speicherpunkt am Stufenanfang     { sieg: true } → Abspann
+//   { wahl: [ids], stufe, von, alt } → Verbesserung der Stufe wählen, Antwort = id        { stand }       → Speicherpunkt am Stufenanfang     { sieg: true } → Abspann
 import { B, H, DT } from './spiel.js';
 import { STUFEN } from './level.js';
 import { BOSSE } from './bosse.js';
-import { UPGRADES, ziehe } from './upgrades.js';
+import { POOLS } from './upgrades.js';
 
 /** Tempo der Musikstücke, auf deren Schlag etwas passiert (Schleifen beginnen auf Schlag 1). theme_cute hat 168, gezählt wird halb so schnell. */
 const BPM = { theme_cute: 84, theme_sparkfly: 124, mary: 156 };
@@ -28,7 +28,8 @@ function* sturzHerzen(s, b, dauer = 1.6) {     // besiegt: Herzen blühen übera
   b.blitz = 0;
 }
 function* abgang(s, b, vx, vy, dauer = 1.3) { yield { ruhe: dauer, je: () => { vx *= 1.04; vy *= 1.04; b.x += vx * DT; b.y += vy * DT; } }; b.weg = true; s.bosse = s.bosse.filter(o => o !== b); }
-function* verbesserung(s, von) { const w = ziehe(s); if (!w.length) return; const id = yield { wahl: w, von }; UPGRADES[id].tu(s.werte, s.spieler); s.melde('upgrade'); }
+/** Verbesserung der Stufe n wählen (überschreibt die alte); von = [wievielte, von wie vielen], wenn mehrere nachgeholt werden. */
+function* verbesserung(s, n, von) { const id = yield { wahl: POOLS[n], stufe: n, von, alt: s.upg[n] }; s.nimm(n, id); s.melde('upgrade'); }
 
 
 // ── Zwischenszenen einzelner Stufen ──
@@ -98,13 +99,13 @@ function* verstaerkung(s, b, gaeste, szene) {
   yield { dialog: szene }; s.kampfbeginn(); for (const o of s.bosse) o.wecke();
 }
 
-/** vorwahl: Wer weiter hinten einsteigt, wählt erst die Verbesserungen, die er bis dahin bekommen hätte. */
-export function* ablauf(s, ab = 0, vorwahl = false) {
+/** vorwahl: Start aus der Stufenwahl (mit Vorspann). fehlt: geschaffte Stufen ohne gespeicherte Verbesserung (alte Spielstände); sie wird vorab nachgeholt. */
+export function* ablauf(s, ab = 0, vorwahl = false, fehlt = []) {
   s.wechsle(STUFEN[ab].farbe, true); if (ab === 0 && vorwahl) yield { vorspann: true };
-  if (vorwahl) for (let i = 1; i <= ab; i++) yield* verbesserung(s, [i, ab]);
+  for (const [i, n] of fehlt.entries()) yield* verbesserung(s, n, [i + 1, fehlt.length]);
   for (let n = ab; n < STUFEN.length; n++) {
     const st = STUFEN[n];
-    s.wechsle(st.farbe); yield { stand: n }; yield musik(s, st.musik);
+    s.wechsle(st.farbe); s.zugabe = s.werte.zugabe; yield { stand: n }; yield musik(s, st.musik);
     yield { titel: 'Stage ' + (n + 1), unter: st.name }; yield 1.4;
     if (st.boss === 'megu') {                  // die Gastgeberin eröffnet ihre Show selbst und singt dann aus dem Off
       const m = s.boss('megu', { tanzt: true });
@@ -136,7 +137,7 @@ export function* ablauf(s, ab = 0, vorwahl = false) {
       else if (st.boss === 'melissa') { yield* abschuss(s, b); yield { dialog: 'sturz_melissa' }; }
     }
     yield { geschafft: n };
-    if (n < STUFEN.length - 1) { s.spieler.herzen++; yield* verbesserung(s); }
+    s.spieler.herzen++; yield* verbesserung(s, n);
     yield 1;
   }
   yield { musik: 'win' }; yield { sieg: true };

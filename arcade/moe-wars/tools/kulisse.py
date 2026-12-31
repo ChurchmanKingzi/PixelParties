@@ -86,7 +86,7 @@ THEMEN = {
         nah=['55011a', '710122', '8c0014', 'ae264c', 'e58092'], fern=['55011a', '6a1c14', '8c0014', 'a60f39'], dunst=['270d0c', '3a0000', '5a0c1e', '780014', '8f0a1a', 'a60f39', 'e73b41'],
         gras=['2a0d14', '4b1021', '68332a', '7d3a32', '9d4a3a'], fels=['08060c', '1a1a2e', '282834', '3e3e51', '59606e'], dach=['3a0000', '780014', '8f0000', 'be0e0e', 'e94e53'],
         inseln=[('platz', [('grab', 72, 78), ('grab', 136, 78), ('rubine', 104, 108), ('kreuz', 66, 112), ('kreuz', 142, 112), ('baum_rot', 194, 66), ('rosen', 28, 72)]), ('wiese', [('totenbaum', 104, 78), ('baum_rot', 62, 66), ('baum_rot', 150, 70), ('grab', 84, 104), ('grab', 126, 104), ('kreuz', 40, 58), ('rosen', 184, 74), ('kreuz', 106, 124)]),
-                ('klein', [('totenbaum', 62, 82), ('kreuz', 92, 62), ('grab', 88, 82)]), ('klein_sp', [('baum_rot', 74, 62), ('totenbaum', 48, 82), ('grab', 92, 82)]), ('rund', [('herz_rot', 72, 118)]), ('haus', [('baum_rot', 48, 98), ('rosen', 78, 146), ('baum_rot', 62, 176), ('rubin', 98, 116)])],
+                ('klein', [('totenbaum', 52, 78), ('kreuz', 92, 62)]), ('klein_sp', [('baum_rot', 74, 62), ('totenbaum', 48, 82), ('grab', 92, 82)]), ('rund', [('herz_rot', 72, 118)]), ('haus', [('baum_rot', 48, 98), ('rosen', 78, 146), ('baum_rot', 62, 176), ('rubin', 98, 116)])],
         schwebt=[('herz_rot', 'dunst'), ('mond', ['270d0c', '55011a', '8c0014', 'c0141c', 'e73b41'])], teilchen=('blatt', ['780014', 'c0141c', 'e94e53'], 'fallen')),
     'gelb': dict(                                      # Monami: goldener Morgen
         meer='399edf', welle='7bbeea', flach=['399edf', '7bbeea', 'fbe181', 'fff196'], gruen=['a87c00', 'c79e05', 'e3ce36', 'fbe181'], braun=['886c44', 'b29466', 'd1a148', 'e0c085', 'f7e0b5'],
@@ -273,7 +273,7 @@ def inseln(name, T):
     o, teil = packen(bilder + klein, 760)
     png('himmel/%s-inseln' % name, o)
     n = len(bilder)
-    return {'inseln': [t + m for t, m in zip(teil[:n], mitte)], 'inselnFern': teil[n:], 'stand': stand}
+    return {'inseln': [t + m for t, m in zip(teil[:n], mitte)], 'inselnFern': teil[n:], 'stand': stand, 'formen': [f for f, _ in T['inseln']]}
 
 
 # ── Meer und Land tief unten ──────────────────────────────────────────

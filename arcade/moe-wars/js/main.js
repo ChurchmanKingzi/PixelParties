@@ -9,7 +9,7 @@ import { KlangBank } from '../../shared/klang.js';
 import { Spiel, B, H, DT } from './spiel.js';
 import { ablauf } from './ablauf.js';
 import { STUFEN } from './level.js';
-import { UPGRADES, ziehe, startwerte } from './upgrades.js';
+import { UPGRADES, POOLS, sauber } from './upgrades.js';
 import { FIGUREN, SZENEN } from './story.js';
 import { ladebild } from '../../shared/ladebild.js';
 import { Vorspann } from './vorspann.js';
@@ -23,10 +23,11 @@ const merke = (o) => { try { localStorage.setItem(BEST, JSON.stringify({ ...best
 
 { const b = best(); if (b.frei != null && b.v !== 2) merke({ frei: [0, 1, 2, 4, 6][b.frei] || 0, v: 2 }); else if (b.v !== 2) merke({ v: 2 }); }      // früher fünf Stufen, jetzt sieben
 
-// ── Ganzzahlige Vergrößerung in Gerätepixeln ──
+// ── Größe: so groß, wie das Fenster erlaubt (wie das Brett von Pixel Parties, harte Pixel ohne Glättung). Eine glatte Vergrößerung in Gerätepixeln gewinnt nur,
+// wenn sie den Platz ohnehin fast ausfüllt; sonst bliebe auf vielen Bildschirmen bis zur Hälfte der Fläche leer ──
 function masse() {
-  const d = window.devicePixelRatio || 1, z = Math.max(1, Math.floor(Math.min(innerWidth * d / B, innerHeight * d / H)));
-  const f = Math.min(z / d, innerWidth / B, innerHeight / H);
+  const d = window.devicePixelRatio || 1, voll = Math.min(innerWidth * d / B, innerHeight * d / H), ganz = Math.floor(voll);
+  const f = (ganz >= 1 && ganz / voll > .95 ? ganz : voll) / d;
   leinwand.style.width = B * f + 'px'; leinwand.style.height = H * f + 'px';
 }
 addEventListener('resize', masse); masse();
@@ -39,6 +40,7 @@ const TON = {
   treffer: ['treffer', .55], trefferBoss: ['treffer', .55, .9, 50], einschlag: ['einschlag', 1, 1, 80], bluete: ['bluete', .7, 1, 50], bossBesiegt: ['tod_boss', 1.5],
   verletzt: ['verletzt', 1.4], tot: ['tod_boss', 1.2, 1.2], beute: ['bombe_beute', .8], heilen: ['heilen', 1.1], beuteFaellt: ['beute_faellt', .7], bombeLos: ['bombe_los', .8], moe: ['moe_explosion', 1.7], upgrade: ['upgrade', 1.1],
   licht: ['licht', 1], lichtAus: ['licht', .6, .7], dunkel: ['dunkel', .8], showHerz: ['show', .5, 1, 90], showKanone: ['kanone', .9, 1, 90], megu: ['show', .6, .84, 90], buch: ['buch', .9],
+  zugabe: ['tod_fan', 1.5, 1.1],
   schussFan: ['schuss_fan', .7, 1, 80], fanPlatzt: ['kanone', 1.1, .8], stottern: ['stottern', 1, 1, 90], absturz: ['absturz', 1.5],
   anlauf: ['anlauf', .8], ramme: ['ramme', 1.2], aufprall: ['aufprall', 1.1], sturz: ['vogel', 1.6, .45], aufprallFern: ['aufprall', .7, .6],
   phoenixRuf: { spiel: 'phoenix_cry', volume: 1, rate: 1.15 },      // Klang des Hauptspiels
@@ -61,11 +63,11 @@ buehne.spieler.y = 160; buehne.spieler.blick = buehne.spieler.ziel = 2; buehne.t
 
 function neuesSpiel(ab, st, vorwahl) {
   Z.ladeHimmel(STUFEN[ab].farbe); if (STUFEN[ab + 1]) Z.ladeHimmel(STUFEN[ab + 1].farbe);
-  const w = st ? { ...st.werte } : startwerte();
-  spiel = new Spiel({ saat: (Date.now() & 0xffffff) || 1, werte: w, punkte: st ? st.punkte : 0, helferin: st ? st.helferin : ab >= 2, unverwundbar: adr.has('god') });
+  const frei = best().frei || 0, upg = sauber(st ? st.upg : best().upg), fehlt = vorwahl ? POOLS.map((p, i) => i).filter(i => (i < frei || best().sieg) && !upg[i]) : [];
+  if (!st && !vorwahl) for (let i = 0; i < ab; i++) upg[i] = upg[i] || POOLS[i][0];      // Testeinstieg (?stage=)
+  spiel = new Spiel({ saat: (Date.now() & 0xffffff) || 1, upg, punkte: st ? st.punkte : 0, helferin: st ? st.helferin : ab >= 2, unverwundbar: adr.has('god') });
   if (st) { spiel.spieler.bomben = Math.max(3, st.bomben); spiel.spieler.herzen = Math.max(3, st.herzen); }
-  else if (!vorwahl) for (let i = 0; i < ab; i++) { const [id] = ziehe(spiel, 1); if (id) UPGRADES[id].tu(spiel.werte, spiel.spieler); }
-  faden = ablauf(spiel, ab, !!vorwahl); einbl = null; ende = null; zustand = 'spiel'; weiter();
+  faden = ablauf(spiel, ab, !!vorwahl, fehlt); einbl = null; ende = null; zustand = 'spiel'; weiter();
 }
 /** Nächsten Wunsch des Fadens holen; Sofort-Wünsche (Musik, Einblendung, Speicherpunkt) gleich abarbeiten. */
 function weiter(antwort) {
@@ -75,12 +77,12 @@ function weiter(antwort) {
     const w = r.value;
     if (typeof w === 'object') {
       if (w.titel) { einbl = { titel: w.titel, unter: w.unter, dauer: w.boss ? 1.8 : 2.6 }; einblUhr = 0; continue; }
-      if (w.stand != null) { const p = spiel.spieler; stand = { n: w.stand, werte: { ...spiel.werte }, punkte: spiel.punkte, bomben: p.bomben, herzen: p.herzen, helferin: !!spiel.helferin }; continue; }
+      if (w.stand != null) { const p = spiel.spieler; stand = { n: w.stand, upg: { ...spiel.upg }, punkte: spiel.punkte, bomben: p.bomben, herzen: p.herzen, helferin: !!spiel.helferin }; continue; }
       if (w.geschafft != null) { const neu = w.geschafft + 1; if (neu < STUFEN.length && neu > (best().frei || 0)) { merke({ frei: neu }); einbl = { titel: 'Stage clear!', unter: 'Stage ' + (neu + 1) + ' unlocked', dauer: 2.2 }; einblUhr = 0; } continue; }
       if ('musik' in w) { musik(w.musik || 'score_rare'); continue; }
       if (w.dialog) { zustand = 'dialog'; bombeGewuenscht = false; dialog.starte(SZENEN[w.dialog], () => { zustand = 'spiel'; weiter(); }); return; }
       if (w.vorspann) { zustand = 'vorspann'; vorspann.starte(() => { zustand = 'spiel'; weiter(); }); return; }
-      if (w.wahl) { zustand = 'wahl'; nr = 0; wunsch = w; sperre = .45; bombeGewuenscht = false; klang('reveal', { volume: 1 }); return; }
+      if (w.wahl) { zustand = 'wahl'; nr = Math.max(0, w.wahl.indexOf(w.alt)); wunsch = w; sperre = .45; bombeGewuenscht = false; klang('reveal', { volume: 1 }); return; }
       if (w.sieg) { zustand = 'ende'; ende = 'sieg'; endeUhr = 0; nr = 0; merke({ punkte: Math.max(best().punkte || 0, spiel.punkte), sieg: true }); return; }
     }
     wunsch = w; uhr = 0; return;
@@ -136,7 +138,7 @@ function menueTakt() {
   if (ein.neu('Enter', 'Space')) druecke(nr);
 }
 function druecke(i) { const m = MENU[zustand](); if (m[i]) { klang('ui_click', { volume: 1 }); m[i][1](); } }
-function waehle(i) { const id = wunsch.wahl[i]; if (id) { klang('ui_click', { volume: 1 }); zustand = 'spiel'; weiter(id); } }
+function waehle(i) { const id = wunsch.wahl[i]; if (id) { klang('ui_click', { volume: 1 }); merke({ upg: { ...sauber(best().upg), [wunsch.stufe]: id } }); zustand = 'spiel'; weiter(id); } }
 function mausfeld(e) { const r = leinwand.getBoundingClientRect(), x = (e.clientX - r.left) * B / r.width, y = (e.clientY - r.top) * H / r.height; return knoepfe.findIndex(([a, b, w, h]) => x >= a && x < a + w && y >= b && y < b + h); }
 leinwand.addEventListener('mousemove', (e) => { const i = mausfeld(e); if (i >= 0 && !(zustand === 'stufen' && i > (best().frei || 0))) nr = i; leinwand.style.cursor = i >= 0 ? 'pointer' : 'default'; });
 leinwand.addEventListener('click', (e) => { if (zustand === 'dialog' || zustand === 'vorspann') { klickWeiter = true; return; } const i = mausfeld(e); if (i < 0) return; if (zustand === 'wahl') { if (sperre <= 0) waehle(i); } else if (zustand === 'stufen') waehleStufe(i); else if (MENU[zustand]) druecke(i); });
@@ -148,21 +150,20 @@ function male() {
   const s = spiel && zustand !== 'titel' ? spiel : buehne;
   menueOffen(zustand === 'titel' || zustand === 'stufen' || zustand === 'pause');
   if (zustand === 'vorspann') { vorspann.zeichne(g); return; }
-  if (zustand === 'stufen') { buehne.spieler.sichtbar = false; Z.szene(g, buehne, zeit); knoepfe = Z.stufenwahl(g, STUFEN, best().frei || 0, nr); return; }
+  if (zustand === 'stufen') { buehne.spieler.sichtbar = false; Z.szene(g, buehne, zeit); knoepfe = Z.stufenwahl(g, STUFEN, best().frei || 0, nr, sauber(best().upg)); return; }
   if (zustand === 'titel') {
-    buehne.spieler.sichtbar = false; Z.szene(g, buehne, zeit); Z.titelbild(g, buehne, zeit);
+    buehne.spieler.sichtbar = false; Z.szene(g, buehne, zeit); Z.molinda(g, buehne); Z.titelbild(g, buehne, zeit);
     MENU.titel().forEach(([t], i) => knoepfe.push(Z.knopf(g, t, B / 2 - 110, 192 + i * 27, 220, i === nr)));
     Z.rahmen(g, 128, 252, B - 256, 44, '#7e41ba');
     [['WASD', 'move', 82, 262], ['Arrow keys', 'shoot in 8 directions', 218, 262], ['Space', 'MOE Bomb', 82, 278], ['P / Esc', 'pause', 218, 278]]
       .forEach(([k, was, x, y]) => { Z.text(g, k, x + 64, y, { farbe: '#fbe181' }); Z.text(g, was, x + 64 + breite(k) + 6, y, { farbe: '#ffffff', kontur: null }); });
     const b = best().punkte; if (b) Z.text(g, 'Best ' + String(b).padStart(7, '0'), B - 10, 11, { an: 'r', farbe: '#fbe181' });
-    Z.molinda(g, buehne);      // sie fliegt vor allem anderen
     return;
   }
   Z.szene(g, s, zeit); Z.hud(g, s);
   if (einbl) Z.einblendung(g, einbl, einblUhr);
   if (zustand === 'dialog') dialog.zeichne(g, B, H);
-  if (zustand === 'wahl') knoepfe = Z.wahltafel(g, UPGRADES, wunsch.wahl, nr, umbruch, wunsch.von);
+  if (zustand === 'wahl') knoepfe = Z.wahltafel(g, UPGRADES, wunsch, nr, umbruch, STUFEN);
   if (zustand === 'pause' || zustand === 'ende') {
     Z.abdunkeln(g);
     const t = zustand === 'pause' ? 'Paused' : ende === 'sieg' ? 'You are the cutest being in the sky!' : 'Out of hearts';

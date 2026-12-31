@@ -2,7 +2,8 @@
 import { ladeBlatt, ladeBild, leinwand } from '../../shared/sprites.js';
 import { text, breite } from '../../shared/schrift.js';
 import { rahmen, balken, raster } from '../../shared/kasten.js';
-import { B, H, MAX_BOMBEN, GLUT_WARNUNG, FLAMME_AUS, LICHT_FRIST } from './spiel.js';
+import { LEUTE, LEUTE_PLATZ, B, H, MAX_BOMBEN, GLUT_WARNUNG, FLAMME_AUS, LICHT_FRIST } from './spiel.js';
+import { UPGRADES } from './upgrades.js';
 import { TYPEN } from './gegner.js';
 import { STUFEN } from './level.js';
 import { BOSSE } from './bosse.js';
@@ -11,7 +12,7 @@ const S = '/arcade/moe-wars/sprites/', eigen = (n) => 'arcade:moe-wars/' + n;
 const blatt = {}, bild = {};
 const LEER = { n: 1, m: {}, w: 0, h: 0, frame: () => 0, zeichne() {} };
 export async function lade() {
-  const blaetter = { molinda: eigen('molinda-flug'), monami: eigen('monami-helfer'), helfer: eigen('cute-bird-helfer'), bombe: eigen('moe-bomb'), herzen: eigen('herzen'), flammen: eigen('flammen'), explosion: eigen('explosion'), puff: eigen('puff'), einschlag: eigen('einschlag'), moe: eigen('moe-explosion'), blitz: eigen('moe-blitz'), warnung: eigen('warnung'), herzBeute: eigen('herz-beute'), symbole: eigen('symbole'), buch: eigen('buch'), rauch: eigen('rauch'), grosseHerzen: eigen('grosse-herzen') };
+  const blaetter = { molinda: eigen('molinda-flug'), monami: eigen('monami-helfer'), helfer: eigen('cute-bird-helfer'), bombe: eigen('moe-bomb'), herzen: eigen('herzen'), flammen: eigen('flammen'), explosion: eigen('explosion'), puff: eigen('puff'), einschlag: eigen('einschlag'), moe: eigen('moe-explosion'), blitz: eigen('moe-blitz'), warnung: eigen('warnung'), herzBeute: eigen('herz-beute'), symbole: eigen('symbole'), ...Object.fromEntries(LEUTE.map(n => [n, 'creature:' + n])), buch: eigen('buch'), rauch: eigen('rauch'), grosseHerzen: eigen('grosse-herzen') };
   for (const T of Object.values(TYPEN)) blaetter[T.blatt] = T.blatt.includes(':') ? T.blatt : eigen(T.blatt);
   for (const T of Object.values(BOSSE)) { blaetter[T.blatt] = T.blatt; if (T.ramme) blaetter[T.ramme] = T.ramme; }
   await Promise.all([
@@ -60,7 +61,11 @@ export function kulisse(g, s, T) {
   schicht(g, h.inselnB, h.inselnFern, FERN, s.scroll, 13, 640);
   schicht(g, h.wolkenB, h.wolken, WOLK_N, s.scroll, 19, 820);
   if (s.tiefe) s.tiefe(g);                             // wer abstürzt, verschwindet hinter den nahen Inseln
-  for (const i of s.inseln) stueck(g, h.inselnB, h.inseln[i.v % h.inseln.length], i.x, i.y);
+  for (const i of s.inseln) {
+    stueck(g, h.inselnB, h.inseln[i.v % h.inseln.length], i.x, i.y);
+    const plaetze = LEUTE_PLATZ[(h.formen || [])[i.v % h.inseln.length]] || [];
+    for (const l of i.leute || []) { const b = blatt[l.wer], q = plaetze[l.nr]; if (b && q) b.zeichne(g, 0, b.frame(s.zeit + l.t), Math.round(i.x) + q[0], Math.round(i.y) + q[1] - b.h / 2 + 2); }      // Zuschauer
+  }
   teilchen(g, h, s);
 }
 let _neu = null, _nacht = null;
@@ -177,14 +182,14 @@ export function szene(g, s, zeit) {
   for (const e of s.effekte) if (e.art === 'rauch' && !e.tief) effekt(g, e);          // Rauchfahne hinter der Stürzenden
   for (const b of s.bosse) if (!b.tief) boss(g, s, b);
   if (s.helferin) { const m = blatt.monami; m.zeichne(g, 'r' + s.helferin.blick, m.frame(s.zeit), s.helferin.x, s.helferin.y); }
-  if (!p.tot && p.sichtbar && !(p.schutz > 0 && Math.floor(p.schutz * 12) % 2)) {
+  if (!p.tot && p.sichtbar && !(p.schutz > 0 && !s.ruhe && Math.floor(p.schutz * 12) % 2)) {      // in Zwischenszenen blinkt sie nie
     molinda(g, s);
     hz.zeichne(g, 'molinda', 0, p.x, p.y);          // das kleine Herz zeigt die Trefferstelle
   }
   for (const b of s.bomben) { const q = blatt.bombe; q.zeichne(g, 0, q.frame(b.alter * 2), b.x, b.y, b.alter > .8 && Math.floor(b.alter * 20) % 2 ? '#ffffff' : null); }
   for (const h of s.schuesse) {
     if (h.vogel) blatt.helfer.zeichne(g, h.dir, blatt.helfer.frame(s.zeit), h.x, h.y);
-    else hz.zeichne(g, h.farbe, h.gr, h.x, h.y);
+    else hz.zeichne(g, h.farbe, h.gr, h.x, h.y, h.krit && Math.floor(s.zeit * 20) % 2 ? '#ffffff' : null);
   }
   for (const e of s.effekte) if (e.art !== 'moe' && e.art !== 'rauch' && e.art !== 'punkte' && !e.tief) effekt(g, e);
   for (const h of s.feind) {
@@ -242,28 +247,35 @@ export function titelbild(g, s, zeit) {
   text(g, 'MOE WARS', B / 2, y, { gross: 6, an: 'm', farbe: ['#ffffff', '#fae5eb', '#f8b4df', '#fc69c6', '#ea2f80', '#ec2d62', '#a60f39'], kontur: '#12101f' });
 }
 /** Stufenwahl: eine Tafel je Stufe mit ihrer Karte, umrandet in der Farbe des Bosses; gesperrte sind grau. */
-export function stufenwahl(g, STUFEN, frei, nr) {
+/** upg: { Stufe: Kennung } der gespeicherten Verbesserungen; ihr Symbol steht unter der Stufe, der Text zur gewählten darunter. */
+export function stufenwahl(g, STUFEN, frei, nr, upg = {}) {
   g.fillStyle = raster(g, '#12101f', 9); g.fillRect(0, 0, B, H);
-  text(g, 'Choose a stage', B / 2, 62, { gross: 2, an: 'm', farbe: ['#ffffff', '#f8b4df', '#fc69c6'], kontur: '#4b1021' });
-  text(g, 'Beat a stage to unlock the next one', B / 2, 90, { an: 'm', farbe: '#fbe181' });
+  { const u = UPGRADES[upg[nr]]; text(g, u ? u.name + ': ' + u.text : nr < frei ? 'No upgrade from this stage yet' : 'Beat this stage to earn its upgrade', B / 2, 284, { an: 'm', farbe: u ? '#fff196' : '#d6bbf1' }); if (u) text(g, 'Beat the stage again to swap it', B / 2, 297, { an: 'm', farbe: '#a4a4b4', kontur: null }); }
+  text(g, 'Choose a stage', B / 2, 52, { gross: 2, an: 'm', farbe: ['#ffffff', '#f8b4df', '#fc69c6'], kontur: '#4b1021' });
+  text(g, 'Beat a stage to unlock the next one', B / 2, 80, { an: 'm', farbe: '#fbe181' });
   return STUFEN.map((st, i) => {
-    const w = 86, h = 126, x = Math.round(B / 2 + (i - (STUFEN.length - 1) / 2) * 90 - w / 2), F = BOSSE[st.boss].farben, auf = i <= frei, an = i === nr && auf, y = an ? 116 : 120, b = bild[st.boss];
+    const w = 86, h = 166, x = Math.round(B / 2 + (i - (STUFEN.length - 1) / 2) * 90 - w / 2), F = BOSSE[st.boss].farben, auf = i <= frei, an = i === nr && auf, y = an ? 100 : 104, b = bild[st.boss];
     rahmen(g, x, y, w, h, !auf ? '#535353' : an ? '#fe6794' : F[1], !auf ? '#222222' : an ? '#47117e' : '#1a1a2e');
     text(g, 'Stage ' + (i + 1), x + w / 2, y + 12, { an: 'm', farbe: !auf ? '#7f7f7f' : an ? '#fff196' : '#d6bbf1' });
     g.fillStyle = !auf ? '#535353' : F[0]; g.fillRect(x + 4, y + 27, 78, 53);
     if (auf && b) g.drawImage(b, 0, 0, 76, 51, x + 5, y + 28, 76, 51); else text(g, '?', x + w / 2, y + 42, { gross: 3, an: 'm', farbe: '#535353', kontur: '#08060c' });
     const n = auf ? st.name.split(' ') : ['?????'], k = n.length > 2 ? 2 : 1;
     (auf ? [n.slice(0, k).join(' '), n.slice(k).join(' ')] : n).forEach((l, z) => text(g, l, x + w / 2, y + 90 + z * 11, { an: 'm', farbe: auf ? '#ffffff' : '#7f7f7f', kontur: null }));
+    if (UPGRADES[upg[i]]) blatt.symbole.zeichne(g, UPGRADES[upg[i]].zeichen, 0, x + w / 2, y + 140);
     return [x, y, w, h];
   });
 }
-export function wahltafel(g, UPGRADES, ids, nr, umbruch, von) {
+/** wunsch: { wahl, stufe, von, alt } aus ablauf.js. */
+export function wahltafel(g, UPGRADES, wunsch, nr, umbruch, STUFEN) {
+  const ids = wunsch.wahl, von = wunsch.von;
   g.fillStyle = raster(g, '#12101f', 9); g.fillRect(0, 0, B, H);
   text(g, 'You feel more popular!', B / 2, 66, { gross: 2, an: 'm', farbe: ['#ffffff', '#f8b4df', '#fc69c6'], kontur: '#4b1021' });
-  text(g, von ? 'Choose an upgrade (' + von[0] + ' of ' + von[1] + ')' : 'Choose one', B / 2, 92, { an: 'm', farbe: '#fbe181' });
+  text(g, STUFEN[wunsch.stufe].name + (von && von[1] > 1 ? ' (' + von[0] + ' of ' + von[1] + ')' : '') + ': choose one upgrade to keep', B / 2, 92, { an: 'm', farbe: '#fbe181' });
+  if (wunsch.alt) text(g, 'Your choice replaces ' + UPGRADES[wunsch.alt].name + ' for good', B / 2, 252, { an: 'm', farbe: '#d6bbf1' });
   return ids.map((id, i) => {
     const u = UPGRADES[id], w = 160, x = B / 2 + (i - (ids.length - 1) / 2) * 176 - w / 2, y = i === nr ? 114 : 118, an = i === nr;
     rahmen(g, x, y, w, 122, an ? '#fe6794' : '#7e41ba', an ? '#47117e' : '#1a1a2e');
+    if (id === wunsch.alt) text(g, 'yours', x + w - 6, y + 6, { an: 'r', farbe: '#80e29f' });
     blatt.symbole.zeichne(g, u.zeichen, 0, x + w / 2, y + 36);
     text(g, u.name, x + w / 2, y + 68, { an: 'm', farbe: an ? '#fff196' : '#d6bbf1' });
     umbruch(u.text, w - 22).forEach((l, k) => text(g, l, x + w / 2, y + 84 + k * 11, { an: 'm', farbe: '#ffffff', kontur: null }));

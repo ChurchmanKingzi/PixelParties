@@ -21,6 +21,7 @@ HIER = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.normpath(os.path.join(HIER, '..', '..', '..'))
 AUS = os.path.normpath(os.path.join(HIER, '..', 'sprites'))
 QUELLEN = os.path.join(HIER, 'quellen', 'umwelt')
+QUELLEN_BASIS = os.path.join(HIER, 'quellen')
 PAL = np.array([[int(f['hex'][i:i + 2], 16) for i in (1, 3, 5)] for f in json.load(open(os.path.join(ROOT, 'data', 'palette.json'), encoding='utf-8'))['farben']])
 
 
@@ -630,9 +631,136 @@ def funkeln(a, y, x, farbe='ffffff', g=2):
                 a[yy, xx] = (*h(farbe), 255)
 
 
+def blattbild(name, reihe=None, frame=0, ordner=None):
+    """Ein Bild aus einem fertigen Sprite-Blatt, auf seinen Inhalt beschnitten."""
+    ordner = ordner or os.path.join(HIER, '..', 'sprites')
+    j = json.load(open(os.path.join(ordner, name + '.json'), encoding='utf-8'))
+    w, hh = j['frameWidth'], j['frameHeight']
+    z = j['reihen'].index(reihe) if reihe else 0
+    a = np.array(Image.open(os.path.join(ordner, name + '.png')).convert('RGBA'))[z * hh:(z + 1) * hh, frame * w:(frame + 1) * w]
+    yy, xx = np.nonzero(a[..., 3])
+    return a[yy.min():yy.max() + 1, xx.min():xx.max() + 1].copy()
+
+
+def magnet():
+    """Hufeisen: roter Bogen mit hellen Enden, Licht von oben links, Übergänge im Raster."""
+    H, W = 28, 26
+    yy, xx = np.mgrid[0:H, 0:W]
+    cy, cx = 15.0, 12.5
+    d = np.where(yy > cy, np.abs(xx - cx), np.hypot(yy - cy, xx - cx))
+    m = (d < 12.6) & (d > 5.6)
+    spitze = yy > 21
+    ton = 3.2 - (xx + yy) * .06 - np.abs(d - 8.2) * .35
+    o = np.zeros((H, W, 4), np.uint8)
+    o[..., :3] = verlauf(ton, ['710122', 'ae264c', 'ec2d62', 'fe6794', 'fae5eb'], B4)
+    o[spitze, :3] = verlauf(ton + .6, ['59606e', '9ba3ca', 'd2d2db', 'ffffff'], B4)[spitze]
+    o[..., 3] = m * 255
+    return umriss(np.pad(o, ((1, 1), (1, 1), (0, 0))), '270d0c')
+
+
+def krone():
+    """Goldkrone mit drei Zacken und rosa Steinen."""
+    F = ['.....#.....#.....#.....', '.....#....###....#.....', '#...###...###...###...#', '##..###..#####..###..##', '##.#####.#####.#####.##', '#######################', '#######################', '#######################', '.#####################.', '.#####################.', '.#####################.']
+    m = np.array([[c == '#' for c in z] for z in F])
+    H, W = m.shape
+    yy, xx = np.mgrid[0:H, 0:W]
+    o = np.zeros((H, W, 4), np.uint8)
+    o[..., :3] = verlauf(3.6 - xx * .1 - yy * .12, ['8b5b04', 'c68206', 'f8ca21', 'fff196', 'ffffff'], B4)
+    o[..., 3] = m * 255
+    for x in (5, 11, 17):
+        o[6:8, x - 1:x + 1, :3] = h('ec2d62')
+        o[6, x - 1, :3] = h('fae5eb')
+    return umriss(np.pad(o, ((1, 1), (1, 1), (0, 0))), '270d0c')
+
+
+def symbol_neu(a, name, M):
+    """Symbole der übrigen Verbesserungen, wo möglich aus den Figuren und Requisiten des Spiels zusammengesetzt."""
+    def punkte(liste, farbe, n=2):
+        for y, x in liste:
+            a[y:y + n, x:x + n] = (*h(farbe), 255)
+    deko = os.path.join(QUELLEN_BASIS, 'kulisse', 'deko')
+    if name == 'magnet':
+        drauf(a, magnet(), 15, 23)
+        drauf(a, herz(13, M), 33, 23)
+        punkte([(31, 9), (35, 5), (31, 36), (35, 40)], 'f8b4c8')
+    elif name == 'voegel':
+        b = blattbild('cute-bird-flug', 'r0', 2)
+        for y, x in ((9, 13), (20, 33), (31, 14)):
+            drauf(a, b, y, x)
+    elif name == 'rakete':
+        yy, xx = np.mgrid[0:40, 0:48]
+        l = ((xx - 28) * -.76 + (yy - 18) * .65) / 34                      # 0 am Herz, 1 an der Schweifspitze
+        q = np.abs((xx - 28) * .65 + (yy - 18) * .76)                       # Abstand von der Achse
+        m = (l > 0) & (l < 1) & (q < 8.5 * np.clip(1 - l, 0, 1) ** .8 + 1.2 * np.sin(l * 19) * (l > .25))
+        a[m, :3] = verlauf(4.4 - l * 4.6 - q * .28, ['a60f39', 'e94e53', 'ff7d00', 'ffdd00', 'fffbd2'], B4)[m]
+        a[m, 3] = 255
+        drauf(a, herz(25, M), 16, 30)
+        punkte([(4, 6), (9, 2), (15, 4)], 'fae5eb')
+    elif name == 'klein':
+        b = blattbild('molinda-flug', 'r2', 0)
+        drauf(a, b, 20, 23)
+        for k in range(28):
+            if k % 4 < 2:
+                y, x = 20 + 18 * math.sin(k / 14 * math.pi), 23 + 21 * math.cos(k / 14 * math.pi)
+                punkte([(int(round(y)), int(round(x)))], '7fdfff')
+        drauf(a, herz(7, M), 22, 23)
+    elif name == 'nachbrenner':
+        f = blattbild('flammen', None, 2)
+        for y, x in ((30, 9), (33, 23), (30, 37)):
+            drauf(a, f, y, x)
+        drauf(a, lager('bombe', bombe_original), 16, 23)
+    elif name == 'lenk':
+        for k in range(9):
+            w = k / 8
+            punkte([(int(35 - 30 * w * w), int(4 + 30 * w))], ('ae264c', 'ec2d62', 'fe6794')[min(2, k // 3)], 1 + (k > 2))
+        drauf(a, herz(17, M), 9, 37)
+        punkte([(31, 34), (33, 32), (33, 36), (35, 34)], 'fff196', 1)
+    elif name == 'krit':
+        for k in range(16):
+            l = 19 if k % 2 else 15
+            for t in range(6, l):
+                y, x = 20 + t * math.sin(k / 8 * math.pi), 23 + t * 1.12 * math.cos(k / 8 * math.pi)
+                if 0 <= y < 39.5 and 0 <= x < 47.5:
+                    a[int(y), int(x)] = (*h('fff196' if t > 13 else 'f8ca21'), 255)
+        drauf(a, herz(25, HERZ['gold'] if 'gold' in HERZ else M), 20, 23)
+    elif name == 'punkte':
+        drauf(a, np.array(Image.open(os.path.join(deko, 'buch_rot.png')).convert('RGBA')), 27, 16)
+        drauf(a, np.array(Image.open(os.path.join(deko, 'buch_blau.png')).convert('RGBA')), 33, 28)
+        drauf(a, herz(21, M), 12, 31)
+        funkeln(a, 6, 12, 'fff196')
+    elif name == 'zugabe':
+        drauf(a, np.array(Image.open(os.path.join(deko, 'note_blau.png')).convert('RGBA')), 27, 8)
+        drauf(a, np.array(Image.open(os.path.join(deko, 'note_gelb.png')).convert('RGBA')), 14, 40)
+        drauf(a, herz(25, M), 19, 23)
+        funkeln(a, 34, 36)
+    elif name == 'verehrt':
+        drauf(a, blattbild('super-fan', None, 0, os.path.join(HIER, '..', '..', '..', 'data', 'creature-animations')), 20, 14)
+        drauf(a, herz(13, M), 12, 34)
+        drauf(a, herz(17, M), 28, 37)
+    elif name == 'rampe':
+        yy, xx = np.mgrid[0:40, 0:48]
+        breit = 4 + yy * .42
+        m = (np.abs(xx - 23) < breit) & (yy < 38) & (.72 - np.abs(xx - 23) / breit * .4 - yy * .006 > gitter(40, 48, B4))
+        a[m, :3] = verlauf(2.2 - np.abs(xx - 23) / breit * 2, ['f8ca21', 'fff196', 'fffbd2'], B4)[m]
+        a[m, 3] = 255
+        drauf(a, herz(23, M), 24, 23)
+    elif name == 'hof':
+        drauf(a, herz(15, M), 26, 9)
+        drauf(a, herz(19, M), 15, 23)
+        drauf(a, herz(15, M), 26, 38)
+    elif name == 'krone':
+        drauf(a, herz(27, M), 26, 23)
+        drauf(a, krone(), 8, 23)
+    elif name == 'eskorte':
+        drauf(a, herz(17, M), 9, 36)
+        drauf(a, herz(17, M), 30, 10)
+        drauf(a, herz(9, M), 20, 23)
+        punkte([(15, 29), (23, 17)], 'fae5eb')
+
+
 def symbole():
     ZW, ZH = 48, 40
-    reihen = ['herz', 'schuss', 'fluegel', 'doppelt', 'gross', 'bombe', 'schutz']
+    reihen = ['herz', 'schuss', 'fluegel', 'doppelt', 'gross', 'bombe', 'schutz', 'magnet', 'voegel', 'rakete', 'klein', 'nachbrenner', 'lenk', 'krit', 'punkte', 'zugabe', 'verehrt', 'rampe', 'hof', 'krone', 'eskorte']
     o = np.zeros((ZH * len(reihen), ZW, 4), np.uint8)
     M, Wz = HERZ['molinda'], HERZ['weiss']
     for z, name in enumerate(reihen):
@@ -675,6 +803,10 @@ def symbole():
             a[(r >= 17) & (r < 18) & (xx + yy > 46)] = (*h('8b5b04'), 255)
             drauf(a, herz(19, M), 21, 24)
             funkeln(a, 5, 39, 'ffffff', 2)
+        else:
+            symbol_neu(a, name, M)
+        m = a[..., 3] > 0
+        a[m, :3] = raste(a[m][:, :3].astype(int))
         o[z * ZH:(z + 1) * ZH] = a
     png('symbole', o)
     meta('symbole', {'sheet': 'symbole.png', 'frameWidth': ZW, 'frameHeight': ZH, 'frames': 1, 'frameMs': 0, 'layout': 'horizontal', 'reihen': reihen})
