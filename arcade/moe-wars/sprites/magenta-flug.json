@@ -1,0 +1,21 @@
+{
+  "sheet": "magenta-flug.png",
+  "frameWidth": 60,
+  "frameHeight": 34,
+  "frames": 32,
+  "frameMs": 70,
+  "loop": true,
+  "layout": "horizontal",
+  "reihen": [
+    "r0",
+    "r1",
+    "r2",
+    "r3",
+    "r4",
+    "r5",
+    "r6",
+    "r7"
+  ],
+  "hero": "Cute Nerd Magenta",
+  "richtungen": 8
+}

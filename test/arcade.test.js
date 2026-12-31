@@ -50,7 +50,7 @@ test('Server: /arcade ist öffentlich, die Bauwerkzeuge nicht', () => {
 
 test('Sprites: Blattmaße stimmen, Alpha nur 0/255, acht Richtungen vollständig, Kulisse und Effekte in Palettenfarben', () => {
   const D = path.join(M, 'sprites'), pal = new Set(JSON.parse(lies('data/palette.json')).farben.map(f => parseInt(f.hex.slice(1), 16)));
-  const FIGUR = /^(cute-|molinda|monami|monia|moe-bomb)/;       // Figuren tragen die Originalfarben der Karten
+  const FIGUR = /^(cute-|molinda|monami|monia|melissa|mini|magenta|mary|moe-bomb)/;       // Figuren tragen die Originalfarben der Karten
   for (const d of fs.readdirSync(D).filter(f => f.endsWith('.png'))) {
     const n = d.slice(0, -4), b = png(path.join(D, d)), j = path.join(D, n + '.json');
     if (fs.existsSync(j)) {
@@ -99,6 +99,13 @@ test('Molinda schaut in Schussrichtung, sonst in Flugrichtung, und dreht sich Ac
   assert.deepStrictEqual(lauf({ x: 1, schuss: 6 }), [0, 7, 6]);
   assert.deepStrictEqual(lauf({}), [6]);
   assert.strictEqual(lauf({ x: -1, y: 1 }).at(-1), 3);
+});
+test('Bosse schauen zu Molinda, im Dialog nach vorn; im Profil liegen die Trefferkreise der Flügel hinter ihnen', async () => {
+  const { Spiel } = await lade('spiel.js'), s = new Spiel({}), p = s.spieler, b = s.boss('monami', { x: 320, y: 120 }), warte = (ruhe) => { for (let i = 0; i < 60; i++) { p.schutz = 9; s.schritt(leer, ruhe); } };
+  b.wecke(); b.lauf = (function* () { for (;;) yield 1; })(); p.x = 40; p.y = 125; warte(); assert.strictEqual(b.blick, 4);
+  assert.ok(b.beruehrt(b.x + 30, b.y - 6, 1)); assert.ok(!b.beruehrt(b.x - 34, b.y - 6, 1));
+  p.x = 330; p.y = 320; warte(); assert.strictEqual(b.blick, 2); assert.ok(b.beruehrt(b.x - 34, b.y - 6, 1));
+  p.x = 600; p.y = 125; warte(); assert.strictEqual(b.blick, 0); warte(true); assert.strictEqual(b.blick, 2);
 });
 test('Schaden: jeder Kontakt kostet genau ein Herz, danach kurzer Schutz', async () => {
   const { Spiel } = await lade('spiel.js');

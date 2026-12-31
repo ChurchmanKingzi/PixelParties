@@ -7873,22 +7873,11 @@ function sendGameState(room, playerIdx, extra) {
     // Als Vorgabe 29.9.: Aufstieg auf geliehene Helden (Gegnerspalte).
     fremdAufstiegZiele: room.engine ? room.engine.getFremdAufstiegZiele(playerIdx) : {},
     bakhmSurpriseSlots: room.engine ? (() => {
-      const result = [];
-      const ps2 = gs.players[playerIdx];
-      for (let hi = 0; hi < (ps2?.heroes || []).length; hi++) {
-        const hero = ps2.heroes[hi];
-        if (!hero?.name || hero.hp <= 0) continue;
-        if (frostStumm(room.engine, hero) || (hero.statuses?.stunned || hero.statuses?.webbed) || hero.statuses?.negated || hero.statuses?.bound) continue;
-        if (room.engine._isHeroPiggyfied(playerIdx, hi)) continue;   // Piggyfied Hero: keine Aktionen, Effekt negiert
-        if (room.engine._isHeroMummified(playerIdx, hi)) continue;   // Mummy Token: Bakhms Effekt ist ersetzt
-        const heroScript = heroScriptOf(hero);
-        if (!heroScript?.isBakhmHero) continue;
-        if (room.engine.heroSideOf(playerIdx, hero) !== playerIdx) continue;   // vom Gegner übernommen: das Setzen lehnt der Server ab
-        const freeSlots = [];
-        for (let si = 0; si < (ps2.supportZones[hi] || []).length; si++) {   // auch Zusatzzonen (Flying Island in the Sky)
-          if (((ps2.supportZones[hi] || [])[si] || []).length === 0) freeSlots.push(si);
-        }
-        result.push({ heroIdx: hi, freeSlots });
+      const result = [];   // `owner` = Brettseite: auch ein übernommener Bakhm (Setzen: `doPlaySurpriseFremd`)
+      for (const { physOwner, heroIdx } of room.engine.heroesControlledBy(playerIdx)) {
+        if (physOwner !== playerIdx && !(room.engine.kontrollRechte(physOwner, heroIdx).ausruesten && room.engine.kontrollRechte(physOwner, heroIdx).beschwoeren)) continue;
+        const freeSlots = bakhmPlaetze(room.engine, physOwner, heroIdx);
+        if (freeSlots.length) result.push({ owner: physOwner, heroIdx, freeSlots });
       }
       return result;
     })() : [],
@@ -14645,8 +14634,7 @@ async function doPlaySurprise(room, pi, { cardName, handIndex, heroIdx, bakhmSlo
 
   // Als Vorgabe 29.9.: Surprise an einen geliehenen Gegnerhelden setzen.
   if (heroOwner != null && heroOwner !== pi) {
-    if (bakhmSlot != null && bakhmSlot >= 0) return false;
-    return doPlaySurpriseFremd(room, pi, { cardName, handIndex, heroIdx, fromCreation, heroOwner, script });
+    return doPlaySurpriseFremd(room, pi, { cardName, handIndex, heroIdx, fromCreation, heroOwner, script, cardData, bakhmSlot: bakhmSlot >= 0 ? bakhmSlot : null });
   }
 
   const hero = ps.heroes[heroIdx];
@@ -14723,7 +14711,7 @@ async function doPlaySurprise(room, pi, { cardName, handIndex, heroIdx, bakhmSlo
  * (`kontrollRechte(...).ausruesten`). Die Karte liegt auf der Brettseite
  * (`owner` = heroOwner) und gehoert dem Setzenden (`originalOwner`).
  */
-async function doPlaySurpriseFremd(room, pi, { cardName, handIndex, heroIdx, fromCreation, heroOwner, script }) {
+async function doPlaySurpriseFremd(room, pi, { cardName, handIndex, heroIdx, fromCreation, heroOwner, script, cardData, bakhmSlot = null }) {
   const gs = room.gameState;
   const engine = room.engine;
   const ps = gs.players[pi];
@@ -14732,28 +14720,44 @@ async function doPlaySurpriseFremd(room, pi, { cardName, handIndex, heroIdx, fro
   if (!hero?.name || hero.hp <= 0) return false;
   if (engine.surpriseKontrolleur(heroOwner, heroIdx) !== pi) return false;
   if (!engine.kontrollRechte(heroOwner, heroIdx).ausruesten) return false;
-  if ((hps.surpriseZones[heroIdx] || []).length > 0) return false;
-
-  hps.surpriseZones[heroIdx] = [cardName];
+  // Bakhm: auch seine Support Zones nehmen Surprise-Creatures auf (dieselben Tore wie am eigenen Bakhm, dazu das Beschwörungsrecht am übernommenen Hero).
+  if (bakhmSlot != null) {
+    if (!engine.kontrollRechte(heroOwner, heroIdx).beschwoeren || !bakhmPlaetze(engine, heroOwner, heroIdx).includes(bakhmSlot) || cardData.cardType !== 'Creature') return false;
+    hps.supportZones[heroIdx][bakhmSlot] = [cardName];
+  } else {
+    if ((hps.surpriseZones[heroIdx] || []).length > 0) return false;
+    hps.surpriseZones[heroIdx] = [cardName];
+  }
   const abzug = fromCreation ? 0 : engine.surpriseAbzugLesen(pi, handIndex, heroIdx, heroOwner);   // Sparkfly Queen am übernommenen Hero
   (fromCreation ? ps.creationZone : ps.hand).splice(handIndex, 1);
   engine.notePlayedFromHand(pi);
 
-  const inst = engine._trackCard(cardName, heroOwner, 'surprise', heroIdx, 0);
+  const zone = bakhmSlot != null ? 'support' : 'surprise';
+  const inst = engine._trackCard(cardName, heroOwner, zone, heroIdx, bakhmSlot ?? 0);
   inst.originalOwner = pi;
+  if (bakhmSlot != null) engine.markiereSeitenfremd(inst, pi);   // die Creature gehorcht dem, der sie gelegt hat
   inst.faceDown = true;
   engine.surpriseAbzugSetzen(inst, abzug, heroOwner, heroIdx);
 
   engine.log('surprise_set', { player: ps.username, hero: hero.name, foreignHero: true });
-  broadcastHandToBoard(room, pi, { cardName, handIndex, zoneType: 'surprise', heroIdx, slotIdx: 0, faceDown: true, destOwner: heroOwner });
+  broadcastHandToBoard(room, pi, { cardName, handIndex, zoneType: zone, heroIdx, slotIdx: bakhmSlot ?? 0, faceDown: true, destOwner: heroOwner });
 
   try {
-    await engine.runHooks('onCardEnterZone', { enteringCard: inst, toZone: 'surprise', toHeroIdx: heroIdx, _skipReactionCheck: true });
+    await engine.runHooks('onCardEnterZone', { enteringCard: inst, toZone: zone, toHeroIdx: heroIdx, _skipReactionCheck: true });
   } catch (err) {
     console.error('[Engine] doPlaySurpriseFremd hooks error:', err.message);
   }
   for (let i = 0; i < roomPlayerCount(room); i++) sendGameState(room, i); sendSpectatorGameState(room);
   return true;
+}
+
+/** Freie Support Zones des Bakhm auf (Brettseite `seite`, `heroIdx`), in die er gerade Surprise-Creatures legen lässt; `[]` = kein (wirksamer) Bakhm. Auch Zusatzzonen (Flying Island in the Sky). */
+function bakhmPlaetze(engine, seite, heroIdx) {
+  const ps = engine.gs.players[seite], hero = ps?.heroes?.[heroIdx];
+  if (!hero?.name || hero.hp <= 0 || !heroScriptOf(hero)?.isBakhmHero) return [];
+  if (frostStumm(engine, hero) || hero.statuses?.stunned || hero.statuses?.webbed || hero.statuses?.negated || hero.statuses?.bound) return [];
+  if (engine._isHeroPiggyfied(seite, heroIdx) || engine._isHeroMummified(seite, heroIdx)) return [];   // Effekt negiert (Piggyfied Hero) bzw. ersetzt (Mummy Token)
+  return (ps.supportZones[heroIdx] || []).flatMap((slot, si) => ((slot || []).length === 0 ? [si] : []));
 }
 
 /** Zielsitzung (Ziel-Trank/-Artefakt): nie mehr Pflichtziele als wählbare (`engine._pflichtzahlDeckeln`); Paarwahlen ohne Paar bleiben, wie sie sind — sie sind immer abbrechbar. */

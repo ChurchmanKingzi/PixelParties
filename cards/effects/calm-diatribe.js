@@ -214,6 +214,11 @@ module.exports = {
       entferneCalm(ctx._engine, inst);
     },
 
+    /** Wurde die Action Phase übersprungen, gab es kein Phasenende: das Abzeichen fällt mit dem Zug. */
+    onTurnEnd: async (ctx) => {
+      if (ctx.card?.counters?._calmLive && ctx.card.counters._calmGranted) entferneCalm(ctx._engine, ctx.card);
+    },
+
     // Der Zug Hand → Ablage nach dem Resolve ist kein Verlust; nur das Verlassen der Ablage zaehlt.
     onCardLeaveZone: async (ctx) => {
       if (ctx.leavingCard?.id !== ctx.card?.id) return;

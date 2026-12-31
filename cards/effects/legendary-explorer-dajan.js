@@ -387,7 +387,7 @@ async function _runArtifactResolve(engine, pi, cardName, cost, resolveFn, ketten
   delete engine.gs._spellPlacedOnBoard;
   const aus = async (...args) => {
     const vorher = engine._deckSpielScope;
-    engine._deckSpielScope = { pi, cardName, rabatt: loadCardEffect(cardName)?.manualGoldCost ? COST_REDUCTION : 0 };
+    engine._deckSpielScope = { pi, cardName, rabatt: loadCardEffect(cardName)?.manualGoldCost ? COST_REDUCTION : 0, preis: cost };   // `preis`: was danach dafür gebucht wird (Cool Cheese verdoppelt ihn)
     if (areaInst) engine._gratisArtifactInst = areaInst;
     try { return await resolveFn(...args); }
     finally { engine._deckSpielScope = vorher; if (areaInst) engine._gratisArtifactInst = null; }

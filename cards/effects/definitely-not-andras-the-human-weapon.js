@@ -42,9 +42,9 @@ function hatPoster(engine, seite, heroIdx) {
     && c.heroIdx === heroIdx && (c.owner === seite || c.controller === seite));
 }
 
-/** Sind alle ANDEREN Helden dieser Spalte besiegt? (Vorhandene Helden mit 0 HP; leere Plätze zählen nicht.) */
-function alleAnderenBesiegt(gs, seite, heroIdx) {
-  return (gs.players[seite]?.heroes || []).every((h, i) => i === heroIdx || !h?.name || h.hp <= 0);
+/** Sind alle ANDEREN Helden, die `pi` KONTROLLIERT, besiegt? („all other Heroes you control": abgegebene zählen nicht, übernommene schon; leere Plätze auch nicht.) */
+function alleAnderenBesiegt(engine, pi, held) {
+  return engine.heroesControlledBy(pi).every(({ hero }) => hero === held || hero.hp <= 0);
 }
 
 module.exports = {
@@ -63,7 +63,7 @@ module.exports = {
     const hero = gs.players[seite]?.heroes?.[heroIdx];
     if (hero?.name !== BASIS_NAME || !(hero.hp > 0)) return false;
     if (!hatPoster(engine, seite, heroIdx)) return false;
-    return alleAnderenBesiegt(gs, seite, heroIdx);
+    return alleAnderenBesiegt(engine, pi, hero);
   },
   // Startfähigkeit „Toughness 3".
   async onAscensionBonus(engine, pi, heroIdx, hs) {

@@ -1,0 +1,21 @@
+{
+  "sheet": "mary-flug.png",
+  "frameWidth": 90,
+  "frameHeight": 74,
+  "frames": 32,
+  "frameMs": 70,
+  "loop": true,
+  "layout": "horizontal",
+  "reihen": [
+    "r0",
+    "r1",
+    "r2",
+    "r3",
+    "r4",
+    "r5",
+    "r6",
+    "r7"
+  ],
+  "hero": "Cute Princess Mary",
+  "richtungen": 8
+}

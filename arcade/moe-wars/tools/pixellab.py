@@ -85,6 +85,24 @@ def aendern(bilder, text, saat=1):
 #   Molinda: Originalkörper der Idle ohne Flügel und Herzchen, `drehen` mit Blick south; Flügel aus der Idle (figuren.py).
 MOLINDA = ('chibi angel heroine without wings, big round head with very long glossy black hair down to her waist, bangs over one eye, small ahoge '
            'on top, pink lips, strapless light blue ruffled dress, light blue wrist cuffs, arms held slightly out to the sides, white socks, black shoes')
+# Bosse: Körper ohne Flügel aus dem Idle gelöst (Mary, Melissa: /edit-image-pixen „Remove both … wings completely“), `drehen` mit Blick south;
+# Monia mit ihren Flammenfäusten, danach `bewegen` je Ansicht (MONIA_FLAMMEN). Gewählte Saaten: Melissa 4, Mini 3, Magenta 4, Monami 4, Monia 3, Mary 2.
+BOSSE = {
+    'melissa': ('chibi gothic girl boss without wings, long blonde hair with straight bangs, two tall red demon horns, red eyes, black '
+             'gothic dress with purple gem, arms slightly out, black shoes'),
+    'mini': ('chibi catgirl without wings, big white cat ears with pink insides, very long brown hair, violet eyes, dark blue sailor '
+             'school uniform with white collar and red bow, dark blue skirt, brown shoes'),
+    'magenta': ('chibi nerdy girl in a black cat-eared hood without wings, short dark gray hair, large round light-cyan glasses, big '
+             'red scarf over her mouth, purple hoodie with purple sleeves, black leggings and shoes'),
+    'monami': ('chibi cavegirl without wings, long reddish brown hair with gray headband, brown fur bikini top and brown skirt with '
+             'gold buckle, bare feet'),
+    'monia': ('chibi cool rescuer girl, short dark blue hair with a small side ponytail and blue hair tie, bright cyan blue eyes, '
+             'black jacket suit with white tie and white belt, black trousers, both arms stretched out sideways with burning flames '
+             'streaming down from her fists'),
+    'mary': ('chibi princess without wings, golden crown, curly shoulder-length golden blonde hair, long orange ball gown with light '
+             'blue and white front panel, orange sleeves, hands at her sides'),
+}
+MONIA_FLAMMEN = 'girl hovers in place, body and head stay completely still, only the flames on both fists flicker and burn'
 KATZE = ('cute small white kitten, big square head with two pointed ears with pink insides, large green eyes, tiny pink cheeks, white fur with lilac '
          'shading, dark maroon outline, four short legs, curled tail')
 HASE = ('cute round white bunny with two upright floppy ears with pink insides, happy closed eyes, small black mouth, pink cheeks, tiny feet, '

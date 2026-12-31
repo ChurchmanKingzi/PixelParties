@@ -117,7 +117,7 @@ function andererWaehlbarerHeld(engine, info) {
   for (const { physOwner, heroIdx: hi, hero: h } of engine.heroesControlledBy(kontrolleur)) {
     if (physOwner === info.heroOwner && hi === info.heroIdx) continue;
     if (!h?.name || h.hp <= 0) continue;
-    if (engine.heldWahlGeschuetzt(kontrolleur, h, info.sourceData, info.damageType)) continue;
+    if (engine.heldWahlGeschuetzt(kontrolleur, h, info.sourceData, info.damageType, info.chooserIdx)) continue;
     if (istVerborgen(gs, h)) continue;                 // gleich geschuetzt zaehlt nicht
     // Kennt der Picker die legalen Ziele der Quelle, entscheidet die Liste.
     if (liste && !liste.some(t => t?.type === 'hero' && !t.ineligible && t.owner === physOwner && t.heroIdx === hi)) continue;

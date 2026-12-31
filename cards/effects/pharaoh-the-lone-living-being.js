@@ -152,7 +152,8 @@ module.exports = {
       // eigenen Heroes hängen als Fremdziele im selben Wähler (Muster Teocuilatl). Pharaoh darf sich selbst opfern. Kontrolle statt Seite (Styx 28.9.).
       const heroZiele = engine.heroesControlledBy(pi).filter(h => h.hero.hp > 0)
         // Ruling 1.12.2026: ein per Golden Apple/Charme/Sixth Circle uebernommener Held ist „unaffected by your other cards and effects" — kein Opfer (ausser Pharaoh selbst).
-        .filter(h => h.hero === hero || !engine.heroImmunGegenEigene(h.physOwner, h.heroIdx, pi))
+        // „cannot be defeated" (Deepsea Succubus, Little Lyta) gilt auch für ihn: das Opfer prallte ab, die 2 Karten gäbe es umsonst.
+        .filter(h => !engine.heldNichtBesiegbar(h.hero) && (h.hero === hero || !engine.heroImmunGegenEigene(h.physOwner, h.heroIdx, pi)))
         .map(h => ({ id: `hero-${h.physOwner}-${h.heroIdx}`, type: 'hero', owner: h.physOwner, heroIdx: h.heroIdx, cardName: h.hero.name }));
       const opfer = await engine.resolveSacrificeCost(ctx, {
         minCount: 1, maxCount: 1,
@@ -161,7 +162,8 @@ module.exports = {
         cancellable: false,
         extraTargets: heroZiele,
       });
-      const target = opfer?.extraPicked || null;
+      if (!opfer) return;   // nichts zu opfern: „then remove … and draw" folgt nur auf das Opfer
+      const target = opfer.extraPicked || null;
 
       const source = { name: CARD_NAME, owner: pi, heroIdx, heroOwner: ctx.cardHeroOwner ?? pi };   // Als Befund 29.9.: Brettseite des Wirkers
 
@@ -176,12 +178,13 @@ module.exports = {
             await engine._delay(550);
             // Voluntary self-side sacrifice — must land even under the
             // first-turn grace shield (matches Divine Gift of Sacrifice).
-            await engine.actionDefeatHero(source, victim, {
+            const erg = await engine.actionDefeatHero(source, victim, {
               reason: 'Pharaoh sacrifice',
               respectFirstTurnProtection: false,
               // Flag the voluntary Hero sacrifice (Temple of Sacrifice etc.).
               isSacrifice: true,
             });
+            if (erg?.blocked) { engine.sync(); return; }   // das Opfer ist nicht erbracht
           }
         }
       }
@@ -197,7 +200,7 @@ module.exports = {
 
       engine.log('pharaoh_divinity_payoff', {
         player: ps?.username,
-        sacrificed: target?.cardName || (opfer ? 'Creature' : null),
+        sacrificed: target?.cardName || 'Creature',
         countersLeft: hero._divinityCounters || 0,
       });
       engine.sync();

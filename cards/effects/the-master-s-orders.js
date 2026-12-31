@@ -148,6 +148,7 @@ async function nimmKontrolle(engine, inst) {
   if (inst.counters) inst.counters._ordersVersuch = { turn: gs.turn, owner, heroIdx, ok: !!ok.ok };
   if (!ok.ok) return false;
   if (hero.statuses?.charmed) hero.statuses.charmed.quelle = CARD_NAME;   // engine-direkt-ok: Kontroll-Zustand `charmed` selbst, NACH der Übernahme
+  hero._kontrolleBisZumTod = { by: CARD_NAME, turn: gs.turn };   // fällt der Wirt, geht die Karte in die Ablage: die Kontrolle endet im selben Moment (`kontrolleBeimTodZurueckgeben`)
   await engine.runHooks('onTakeControl', {
     controllerPi: pi, originalOwnerPi: owner,
     targetType: 'hero', targetName: hero.name, targetHero: hero,
