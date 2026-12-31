@@ -3,6 +3,7 @@
 import { B, H, DT, richtung } from './spiel.js';
 import { Finale, sanft, klemm01, SCHNABEL } from './finale.js';
 import { musik, wendet, abgang, freieStelle } from './ablauf.js';
+import { STUFEN } from './level.js';
 
 /** Mehrere Figuren gleichzeitig weich an ihre Plätze: wege = [[figur, x, y], …]. */
 function* reise(dauer, wege, je) {
@@ -27,9 +28,36 @@ export function* hofstaat(s, y) {
   yield { ruhe: 3.6, je: (t) => { const k = sanft(t / 3.5), alt = sanft((t - DT) / 3.5); s.fahrt = Math.max(1, Math.min(4, (k - alt) * 280 / DT / 23.5)); mi.y = ma.y = -214 + 280 * k; b.y = -146 + 280 * k; const q = sanft(t / 1.6); p.x = px + (B / 2 - px) * q; p.y = py + (226 - py) * q; hoch(t); } };
   s.fahrt = 1; mi.geht = ma.geht = null; yield { ruhe: .5 };
   yield { dialog: 'troestet' }; yield { ruhe: .35 }; b.geht = 2; yield { ruhe: .8 }; b.geht = null; yield { dialog: 'vor_mary' };
-  const me = gast(s, 'megu', -50, 120); me.geht = 0; yield* reise(1.3, [[me, 168, 128], [b, B / 2, y]]); me.geht = null; yield { dialog: 'degradiert' };
-  me.geht = 4; mi.geht = 5; ma.geht = 7; yield { ruhe: .35 }; s.melde('abflug'); yield* reise(1.1, [[me, -60, 90], [mi, 120, -60], [ma, 520, -60]]); s.bosse = [b];
+  const me = gast(s, 'megu', 60, -50); me.geht = 1; yield* reise(1.3, [[me, 184, 34], [b, B / 2, y]]);      // schräg von oben, und auch danach schaut sie schräg zu Mary (Spielgestalter 31.12.2026: Von der Seite ist sie am schwächsten)
+  me.geht = null; yield { dialog: 'degradiert' };
+  me.geht = 5; mi.geht = 5; ma.geht = 7; yield { ruhe: .35 }; s.melde('abflug'); yield* reise(1.1, [[me, 60, -60], [mi, 120, -60], [ma, 520, -60]]); s.bosse = [b];
   yield { dialog: 'abdanken' }; return b;
+}
+
+/** Heimflug: noch einmal durch alle Gebiete, von hinten nach vorn (Spielgestalter 31.12.2026: „das Spiel Revue passieren lassen“). In jedem kommt vorbei, wer dort
+    das Sagen hatte. Molinda und Monami schauen die ganze Zeit in Flugrichtung. */
+const REVUE = [['gruen', 'megu', 150], ['lila', 'magenta', 480], ['blau', 'monia', 170], ['weiss', 'mini', 470], ['gelb', null, 0], ['rot', 'melissa', 160]], REVUE_ZEIT = 4.8;
+function* rueckflug(s, f) {
+  const p = s.spieler, schar = []; s.mischDauer = 1.3; p.geht = 6;
+  for (const [thema, id, x] of REVUE) {
+    s.wechsle(thema); f.ort = { text: STUFEN.find(q => q.farbe === thema).name, t: 0 };
+    const o = id && gast(s, id, x, -60), da = []; let sagt = false;
+    if (o) o.ruheblick = 2;
+    if (id === 'magenta' || id === 'mini') for (let i = 0; i < 6; i++) { const g = s.spawn(id === 'mini' ? 'katze' : ['hase', 'katze', 'hund'][i % 3], { x: -99, y: -99, dir: 2 }); g.faellt = false; g.harmlos = true; g.kreis = { x, y: -60, rx: 58, ry: 30, a: i / 6 * Math.PI * 2, v: 1.1 }; da.push(g); }
+    if (id === 'megu') s.scheinwerfer([{ x, y: -112, r: 46, vy: 104 }], 3.8);      // zieht genau mit ihr mit
+    if (id === 'monia') { o.aus = true; o.geht = 2; }                       // sie fällt immer noch
+    if (id === 'melissa') o.qualmt = { rauch: 0, peng: .3 };
+    if (!id) for (let i = 0; i < 7; i++) { const g = s.spawn('vogel', { x: -99, y: H + 40, dir: 6 }); g.harmlos = true; g.faellt = false; g.formation = [(i - 3) * 44, Math.abs(i - 3) * 15]; schar.push(g); }
+    if (!id) s.melde('vogel');
+    yield { ruhe: REVUE_ZEIT, je: (t) => {
+      s.fahrt += (3.2 - s.fahrt) * DT * 2; p.x += (B / 2 - p.x) * DT * 2; p.y += (224 - p.y) * DT * 2;
+      if (!sagt && t > (id ? 1.3 : 1.6)) { sagt = true; s.sprich('revue_' + (id || 'monami')); }
+      if (o) { o.y = -60 + Math.max(0, t - .5) * (id === 'monia' ? 118 : 104); if (id !== 'monia') o.geht = o.y < p.y - 30 ? (o.x < p.x ? 1 : 3) : (o.x < p.x ? 7 : 5); else if (Math.floor(t * 7) !== Math.floor((t - DT) * 7)) s.rauch(o.x, o.y - 22, 0, -30, 1.6, .8); for (const g of da) { g.kreis.x = o.x; g.kreis.y = o.y + 4; } }
+      for (const g of schar) { const hin = thema === 'gelb' ? 86 + Math.max(0, 1.4 - t) * 170 : 86 - t * 150; g.x = p.x + 20 + g.formation[0]; g.y = p.y - 150 + hin + g.formation[1] + Math.sin(t * 3 + g.formation[0]) * 3; g.dir = 6; }
+    } };
+    if (o) s.bosse = s.bosse.filter(q => q !== o); for (const g of da) g.weg = true; if (thema === 'rot') for (const g of schar) g.weg = true;
+  }
+  s.spruch = null; f.ort = null; p.geht = null;
 }
 
 /** Nach dem Kampf. */
@@ -83,8 +111,8 @@ export function* finale(s, b) {
   f.schaedel = null; f.zoom = null; f.nacht = f.nachtZiel = 0; f.blitz = .5; b.gestalt = 'alt';
 
   // ── Alle starren sie an ──
-  const mi = gast(s, 'mini', -50, 120), ma = gast(s, 'magenta', B + 50, 120), me = gast(s, 'megu', -50, 60); yield { musik: null };
-  yield* reise(1.6, [[mi, 168, 128], [ma, 480, 128], [me, 128, 66], [m, b.x + 76, b.y + 30]]); mi.geht = richtung(b.x - mi.x, b.y - mi.y); ma.geht = richtung(b.x - ma.x, b.y - ma.y); me.geht = 0; yield { ruhe: .9 }; mi.geht = ma.geht = me.geht = null;
+  const mi = gast(s, 'mini', -50, 120), ma = gast(s, 'magenta', B + 50, 120), me = gast(s, 'megu', 110, -50); me.geht = 1; yield { musik: null };
+  yield* reise(1.6, [[mi, 168, 128], [ma, 456, 140], [me, 230, 42], [m, b.x + 76, b.y + 30]]); mi.geht = richtung(b.x - mi.x, b.y - mi.y); ma.geht = richtung(b.x - ma.x, b.y - ma.y); yield { ruhe: .9 }; mi.geht = ma.geht = me.geht = null;
   yield { dialog: 'entgeistert' }; s.melde('kreischt'); mi.geht = 5; ma.geht = 7; yield { ruhe: .3 }; s.melde('abflug'); yield* reise(1.1, [[mi, 20, -70], [ma, B - 20, -70]]); s.bosse = s.bosse.filter(o => o !== mi && o !== ma);
   yield { dialog: 'grossmama' }; yield* wendet(me, 0, -1); yield* abgang(s, me, -20, -90, 1.2); yield { dialog: 'nie_mehr' };
 
@@ -98,7 +126,7 @@ export function* finale(s, b) {
 
   // ── Heimkehr ──
   m.frei = false; m.geht = null; s.rede(null);         // beide schauen in Flugrichtung, bis sie zu Hause sind
-  yield musik(s, 'theme_cute'); s.melde('ramme'); s.fahrt = 7; s.wechsle('titel'); yield { ruhe: 2.6, je: (t) => { s.fahrt = t < 1.8 ? 7 : Math.max(1, 7 - (t - 1.8) * 9); } }; s.fahrt = 1;
+  yield musik(s, 'theme_cute'); s.melde('ramme'); yield* rueckflug(s, f); s.fahrt = 4; s.wechsle('titel'); yield { ruhe: 2.8, je: (t) => { s.fahrt = Math.max(1, Math.min(4, 4 - (t - 1.6) * 3)); } }; s.fahrt = 1; s.mischDauer = null;
   const typen = ['katze', 'hund', 'hase', 'katze', 'vogel', 'hase'], da = Array.from({ length: 16 }, (_, i) => { const g = s.spawn(typen[i % 6], { x: -99, y: -99, dir: 2 }); g.faellt = false; g.harmlos = true; g.kreis = { x: B / 2, y: 196, rx: 375, ry: 220, a: i / 16 * Math.PI * 2, v: .42 }; return g; }); s.melde('katzen');
   yield { ruhe: 2.4, je: (t) => { const k = sanft(t / 2.2); p.x += (B / 2 - p.x) * DT * 3; p.y += (200 - p.y) * DT * 3; for (const g of da) { g.kreis.x = p.x + 20; g.kreis.y = p.y - 8; g.kreis.rx = 375 - 185 * k; g.kreis.ry = 220 - 116 * k; } } };
   yield { dialog: 'daheim' }; s.melde('fanPlatzt'); let z = 0;

@@ -122,7 +122,7 @@ export class Spiel {
     const alt = this.beat; this.beat = this.musikZeit != null ? this.musikZeit * this.bpm / 60 : this.beat + DT * this.bpm / 60;
     if (Math.floor(this.beat * 2) !== Math.floor(alt * 2)) this.achtel++;
     this.phase = this.beat - Math.floor(this.beat);
-    if (this.misch < 1) this.misch = Math.min(1, this.misch + DT / 2.4);
+    if (this.misch < 1) this.misch = Math.min(1, this.misch + DT / (this.mischDauer || 2.4));
   }
   /** Scheinwerfer an: liste = [{ x, y, r, vx, vy }], dauer in Sekunden. Die Bühne ringsum wird dunkel; wer nach LICHT_FRIST noch im Dunkeln fliegt,
    *  verliert ein Herz (und danach immer wieder). Mehrere Lichter gleichzeitig: eines genügt. */

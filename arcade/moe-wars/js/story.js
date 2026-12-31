@@ -364,5 +364,12 @@ export const SPRUECHE = {
   maske6: z('mary', 'I will rip your damn wings off, you shriveled old bat!'),
   maske7: z('mary', 'Fall DOWN already! Why will you not fall DOWN, you stupid COW?!'),
   maske8: z('mary', 'No! NO! Not ME! Not to this HAG!'),
+  // Heimflug (schluss.js, REVUE)
+  revue_megu: z('megu', 'And THAT, ladies and gentlecats, was my farewell tour! Until the NEXT one!'),
+  revue_magenta: z('magenta', 'Eep! ... H-hi ... s-sorry ... I s-sneezed again ...'),
+  revue_monia: z('monia', 'Still falling. Pretty cool, actually.'),
+  revue_mini: z('mini', 'That was only the WARM-UP! Next week you are DONE! I already made a new LIST!'),
+  revue_monami: z('monami', 'Birds! We WON, birds! I think!'),
+  revue_melissa: z('melissa', 'What are YOU looking at?! ... Can somebody please put me OUT?!'),
   vogelflut: z('molinda', 'Really, Monami? ONLY birds? How very you, sweetie! ♥'),
 };

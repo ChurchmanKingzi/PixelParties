@@ -145,8 +145,8 @@ function* begegnung(s) {
 function* verstaerkung(s, b, gaeste, szene) {
   s.raeume(); b.wach = false; b.unverwundbar = b.harmlos = true;
   for (const o of s.bosse) if (o !== b) { o.wach = false; o.unverwundbar = o.harmlos = true; }
-  const neu = gaeste.map(([id, x, y]) => [s.boss(id, { gast: true, x: x < B / 2 ? -40 : B + 40, y }), x, x < B / 2 ? -40 : B + 40]);
-  yield { ruhe: 1.3, je: (t) => { const k = 1 - (1 - Math.min(1, t / 1.2)) ** 3; for (const [o, x, x0] of neu) { o.x = x0 + (x - x0) * k; } b.x += (B / 2 - b.x) * DT * 3; } };
+  const neu = gaeste.map(([id, x, y]) => [s.boss(id, { gast: true, x: x < B / 2 ? -40 : B + 40, y: id === 'megu' ? y - 120 : y }), x, x < B / 2 ? -40 : B + 40, y, id === 'megu' ? y - 120 : y]);      // Megu immer schräg von oben: Von der Seite sieht sie am schwächsten aus
+  yield { ruhe: 1.3, je: (t) => { const k = 1 - (1 - Math.min(1, t / 1.2)) ** 3; for (const [o, x, x0, y, y0] of neu) { o.x = x0 + (x - x0) * k; o.y = y0 + (y - y0) * k; if (o.id === 'megu') o.geht = k < .97 ? (x < B / 2 ? 1 : 3) : null; } b.x += (B / 2 - b.x) * DT * 3; } };
   for (const [o] of neu) if (s.restLp[o.id] != null) { o.lp = s.restLp[o.id]; o.spur = o.lp / o.lpMax; }      // was sie unterwegs eingesteckt haben, fehlt ihnen jetzt
   yield { dialog: szene }; s.kampfbeginn(); for (const o of s.bosse) o.wecke();
 }

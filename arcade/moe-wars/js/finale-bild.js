@@ -118,6 +118,7 @@ function endkarte(g, f, blatt) {
 /** Kinostreifen; nach Zoom und Beben, vor dem Dialogfenster. */
 export function streifen(g, f, blatt) {
   if (f.balken > 0) { const n = R(26 * f.balken); g.fillStyle = '#08060c'; g.fillRect(0, 0, B, n); g.fillRect(0, H - n, B, n); }
+  if (f.ort) { const k = klemm01(Math.min(f.ort.t * 3, (4.4 - f.ort.t) * 3)); if (k > 0) { const w = breite(f.ort.text, 1); text(g, f.ort.text, B / 2, H - 17 + R((1 - k) * 16), { an: 'm', farbe: ['#ffffff', '#fbe181'], kontur: '#4b1021' }); for (const r of [-1, 1]) blatt.herzen.zeichne(g, 'gold', 1, B / 2 + r * (w / 2 + 12), H - 13 + R((1 - k) * 16)); } }
   if (f.ende && !f.ende.aus) endkarte(g, f, blatt);
 }
 /** Mary außerhalb des Kampfs, von vorn aus Flügeln und Körper zusammengesetzt. gestalt: 'keucht' | 'altert' (b.wandel 0..1) | 'alt' | 'kahl' (die Flügel vergehen, b.wandel 0..1) | 'stuerzt'. */

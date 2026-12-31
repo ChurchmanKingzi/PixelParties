@@ -65,12 +65,6 @@ function teilchen(g, h, s) {
     stueck(g, h.dekoB, h.teilchen[(i * 7) % n], x, y);
   }
 }
-/** Wie weit hebt sich die Figur in jedem Bild ihrer Idle? Auf den ziehenden Inseln sieht man deren einen Pixel nicht, darum wird die Bewegung dort verdreifacht. */
-function hub(b) {
-  if (b.hub) return b.hub; if (!b.bild) return [0]; const c = leinwand(b.bild.width, b.h), q = c.getContext('2d', { willReadFrequently: true }); q.drawImage(b.bild, 0, 0); const d = q.getImageData(0, 0, c.width, b.h).data, oben = [];
-  for (let f = 0; f < b.n; f++) { let y = 0; for (; y < b.h; y++) { let n = 0; for (let x = 0; x < b.w; x++) if (d[(y * c.width + f * b.w + x) * 4 + 3] > 127) n++; if (n > 1) break; } oben.push(y); }
-  const tief = Math.max(...oben); return b.hub = oben.map(y => Math.min(2, tief - y));
-}
 export function kulisse(g, s, T) {
   const h = satz(T), o = Math.floor(s.scroll * 6) % 720;
   g.drawImage(h.erdeB, 0, o - 720); if (o < H) g.drawImage(h.erdeB, 0, o);
@@ -82,7 +76,7 @@ export function kulisse(g, s, T) {
   if (s.tiefe) s.tiefe(g);                             // wer abstürzt, verschwindet hinter den nahen Inseln
   for (const i of s.inseln) {
     stueck(g, h.inselnB, h.inseln[i.v % h.inseln.length], i.x, i.y);
-    for (const l of i.leute || []) { const b = blatt[l.wer], q = s.wo(i, l); if (b && q) { const f = b.frame((s.zeit + l.t) * 1.7); b.zeichne(g, 0, f, q[0], q[1] - b.h / 2 + 2 - hub(b)[f] * 2, l.blitz > 0 ? '#ffffff/2' : null); } }      // Zuschauer
+    for (const l of i.leute || []) { const b = blatt[l.wer], q = s.wo(i, l); if (b && q) b.zeichne(g, 0, b.frame(s.zeit + l.t), q[0], q[1] - b.h / 2 + 2, l.blitz > 0 ? '#ffffff/2' : null); }      // Zuschauer: ihre Idle aus Pixel Parties, unverändert (Spielgestalter 31.12.2026: nichts dazuerfinden)
   }
   teilchen(g, h, s);
 }
