@@ -12,9 +12,10 @@
 //  `actionDefeatHero`, Betrag = HP) loesen sie aus.
 //
 //  ── DER TREFFER ZAEHLT TROTZDEM ─────────────────────────────────────────
-//  Die Karte VERHINDERT den Tod nicht und ersetzt ihn nicht: `preDamageResolve` besiegt nur die Kreaturen und liefert `{}` — weder
+//  Die Karte VERHINDERT den Tod nicht und ersetzt ihn nicht: `preDamageResolve` besiegt nur die Kreaturen und liefert weder
 //  `negated` noch `amountOverride`. Danach laeuft der Schaden normal weiter, der Nutzer wird besiegt („wird trotzdem ganz normal
-//  besiegt, die Ausfuehrung passiert nur davor").
+//  besiegt, die Ausfuehrung passiert nur davor"). Das gilt auch, wenn die angreifende Creature selbst unter den Besiegten ist: ihr Effekt
+//  fizzelt dann NICHT (Spielgestalter 31.12.2026, Ausnahme zu Entscheidung 192) — Rueckgabe `trefferGilt: true`.
 //
 //  ── „BY AN OPPONENT'S CREATURE EFFECT" ──────────────────────────────────
 //  Quelle ist eine Creature des GEGNERS: Schadensart `creature` oder eine Creature als wirkende Quelle (auch ein von einer Creature
@@ -89,7 +90,7 @@ module.exports = {
     return gegnerKreaturen(engine, engine.opponentOf(targetOwner)).length > 0;
   },
 
-  /** Alle gegnerischen Creatures besiegen — VOR dem Tod des Nutzers. Der Treffer bleibt unberuehrt (`{}`). */
+  /** Alle gegnerischen Creatures besiegen — VOR dem Tod des Nutzers. Der Treffer kommt trotzdem an (`trefferGilt`). */
   async preDamageResolve(engine, targetOwner, target, targetHeroIdx) {
     const gs = engine.gs;
     const ps = gs.players[targetOwner];
@@ -129,7 +130,7 @@ module.exports = {
     });
     engine.sync();
     await engine._delay(NACH_MS);
-    return {};
+    return { trefferGilt: true };
   },
 
   _test: { vonGegnerischerKreatur, gegnerKreaturen },
