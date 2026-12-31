@@ -2064,6 +2064,27 @@ function noteCounterSpend(engine, pi, heroName, tags, fired) {
   } catch { /* nie stoeren */ }
 }
 
+// Freie Effekte ÜBERNOMMENER gegnerischer Heroes (Controlled Attack, Charme Lv3 …): `activateHeroEffects` geht nur die eigenen Sitze durch, die Abilities solcher
+// Heroes nutzte die CPU schon (`fremdeAbilityEintraege`). Legalität kommt aus derselben Liste, die der Mensch im Client sieht; das Wert-Gate entscheidet.
+async function activateForeignHeroEffects(engine, helpers) {
+  const cpuIdx = engine._cpuPlayerIdx, tried = new Set();
+  for (let safety = 0; safety < 6; safety++) {
+    if (!stillCpuTurn(engine, cpuIdx)) return;
+    const e = (engine.getActiveHeroEffects?.(cpuIdx) || []).find(x => {
+      if (x?.charmedOwner == null || x.charmedOwner === cpuIdx || x.trueFormRevert || tried.has(`${x.charmedOwner}|${x.heroIdx}`)) return false;
+      const script = loadCardEffect(x.equippedCard || x.effectName || x.heroName);
+      return !!script && !script.heroEffectActionCost && !script.heroEffectEndsTurn && x.heroName !== COOLDIN_NAME
+        && !Leitplanken.veto(engine, cpuIdx, { art: 'heldEffekt', cardName: x.heroName, heroIdx: x.heroIdx });
+    });
+    if (!e) return;
+    tried.add(`${e.charmedOwner}|${e.heroIdx}`);
+    cpuLog(`      → activate hero effect of controlled hero "${e.heroName}"`);
+    await mctsGatedActivation(engine, helpers, `hero-effect fremd h${e.heroIdx}`,
+      () => helpers.doActivateHeroEffect(helpers.room, cpuIdx, { heroIdx: e.heroIdx, charmedOwner: e.charmedOwner }));
+    await pauseAction(engine);
+  }
+}
+
 async function activateHeroEffects(engine, helpers) {
   const cpuIdx = engine._cpuPlayerIdx;
   const gs = engine.gs;
@@ -2268,7 +2289,7 @@ async function activateHeroEffects(engine, helpers) {
         break;
       }
     }
-    if (pickIdx < 0) return;
+    if (pickIdx < 0) return activateForeignHeroEffects(engine, helpers);
     cpuLog(`      → activate hero effect hero=${pickIdx}`);
     // Formzustand VOR der Aktivierung — siehe Fortschritts-Riegel unten.
     const formBefore = engine.gs?.players?.[cpuIdx]?.heroes?.[pickIdx]?.name || null;
@@ -3442,7 +3463,9 @@ function planArtifactPlay(engine, pi, cardName, handIdx, cardData) {
   // makes the planner skip the play before the MCTS gate even runs —
   // saves the gold + hand card the gate's threshold sometimes lets
   // through on tiny positional deltas.
-  if (typeof script.cpuShouldPlay === 'function') {
+  // Golden Ankh: eine Deck-Leitplanke darf einen Hero auch ohne eigenen Nutzen zurückholen (als Opfer für Divine Gift of Sacrifice).
+  if (typeof script.cpuShouldPlay === 'function'
+    && !(script.cpuMeta?.reviveTemporary && Leitplanken.vorrang(engine, pi, { art: 'artefakt', cardName }) > 0)) {
     let ok = true;
     try { ok = !!script.cpuShouldPlay(engine, pi); }
     catch (err) { console.error(`[cpu] cpuShouldPlay ${cardName} threw:`, err.message); ok = true; }

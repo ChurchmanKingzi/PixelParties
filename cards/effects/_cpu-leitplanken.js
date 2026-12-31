@@ -72,7 +72,7 @@
 //                     und bei Zusatz-Beschwörungen `zoneSlot` (Zielplatz; besetzt = Tausch)
 //                     — auch Abilities, die die Action kosten (Adventurousness): `cardType` 'AbilityAction'
 //    'artefakt'       Artefakt aus der Hand (Main Phase); `vorrang` > 0 zieht es in der Reihenfolge vor
-//                     und am Wert-Gate vorbei
+//                     und am Wert-Gate vorbei (bei vorübergehenden Wiederbelebungen, Golden Ankh, auch an `cpuShouldPlay`)
 //    'kreaturEffekt'  aktiver Effekt einer eigenen Kreatur (`inst`)
 //    'heldEffekt'     Helden-Effekt (`heroIdx`)
 //    'trank'          Trank aus der Hand (Main Phase); `vorrang` > 0 sortiert die Reihenfolge und hebt das Wert-Gate auf
@@ -132,6 +132,7 @@ const LEITPLANKEN = [
   require('./_leitplanke-divinity'),
   require('./_leitplanke-spiders'),
   require('./_leitplanke-hoellentor'),
+  require('./_leitplanke-toras'),
 ];
 
 let _abschalter = null;
