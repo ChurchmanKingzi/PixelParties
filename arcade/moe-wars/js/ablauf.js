@@ -14,12 +14,12 @@ import { POOLS } from './upgrades.js';
 const BPM = { theme_cute: 84, theme_sparkfly: 124, mary: 156 };
 const musik = (s, id) => { s.bpm = BPM[id] || 120; return { musik: id }; };
 
-function* auftritt(s, id, y, szene) {
+function* auftritt(s, id, y, szene, gesehen) {
   s.raeume(); yield { musik: null }; yield 1.6;
   const b = s.boss(id); const y0 = b.y;
   yield { ruhe: 1.5, je: (t) => { b.y = y0 + (y - y0) * (1 - (1 - Math.min(1, t / 1.4)) ** 3); } };
-  yield { dialog: szene };
-  if (id === 'mini') { s.sperreBomben(true); yield { ruhe: 1.5 }; yield { dialog: 'sperre' }; }      // Marys Zauber: In diesem Kampf gibt es keine MOE Bombs
+  const reden = !gesehen.has(szene); if (reden) yield { dialog: szene };
+  if (id === 'mini') { s.sperreBomben(true); yield { ruhe: 1.5 }; if (reden) yield { dialog: 'sperre' }; }      // Marys Zauber: In diesem Kampf gibt es keine MOE Bombs
   yield musik(s, BOSSE[id].musik);
   yield { titel: b.name, unter: null, boss: true }; s.kampfbeginn(); b.wecke();
   return b;
@@ -132,8 +132,9 @@ function* verstaerkung(s, b, gaeste, szene) {
   yield { dialog: szene }; s.kampfbeginn(); for (const o of s.bosse) o.wecke();
 }
 
-/** vorwahl: Start aus der Stufenwahl (mit Vorspann). nochmal: Stufe neu versucht, dann ohne ihre Eröffnungsszene. */
-export function* ablauf(s, ab = 0, vorwahl = false, nochmal = false) {
+/** vorwahl: Start aus der Stufenwahl (mit Vorspann). nochmal: Stufe neu versucht, dann ohne ihre Eröffnungsszene. gesehen: Gespräche vor dem Boss, die er schon
+    kennt (main.js führt die Liste je Durchlauf); sie entfallen beim neuen Versuch. */
+export function* ablauf(s, ab = 0, vorwahl = false, nochmal = false, gesehen = new Set()) {
   s.wechsle(STUFEN[ab].farbe, true); if (ab === 0 && vorwahl) yield { vorspann: true };
   for (let n = ab; n < STUFEN.length; n++) {
     const st = STUFEN[n];
@@ -149,7 +150,7 @@ export function* ablauf(s, ab = 0, vorwahl = false, nochmal = false) {
     s.starteWellen(st.wellen); s.haerte = st.haerte;
     yield { bis: () => s.wellenFertig && !s.spots.length && !s.laeufer.length && !s.bosse.length && (s.gegner.length === 0 || s.wellen.uhr > st.dauer + 9) };
     s.wellen = null; s.haerte = 0;               // Bosse und ihre Helfer bleiben immer gleich stark
-    const b = yield* auftritt(s, st.boss, { mary: 102, monami: 102, megu: 122 }[st.boss] || 86, st.boss === 'megu' ? 'finale_megu' : 'vor_' + st.boss);
+    const b = yield* auftritt(s, st.boss, { mary: 102, monami: 102, megu: 122 }[st.boss] || 86, st.boss === 'megu' ? 'finale_megu' : 'vor_' + st.boss, gesehen);
     if (st.boss === 'mary') {
       yield { bis: () => b.lp <= b.lpMax * .62 };
       if (!b.besiegt) yield* verstaerkung(s, b, [['mini', 110, 100], ['magenta', B - 110, 100]], 'hilfe_mary');

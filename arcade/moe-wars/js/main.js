@@ -55,13 +55,15 @@ let zustand = 'titel', spiel = null, faden = null, wunsch = null, uhr = 0, einbl
 const buehne = new Spiel({ saat: TITEL_SAAT });     // Kulisse des Titelbilds; Molinda fliegt darin frei herum
 buehne.spieler.y = 160; buehne.spieler.blick = buehne.spieler.ziel = 2; buehne.titel = true;      // im Titel schaut sie zum Betrachter
 
+let gesehen = new Set();      // Gespräche dieses Durchlaufs; beim neuen Versuch einer Stufe entfallen die bekannten vor dem Boss
 function neuesSpiel(ab, st, vorwahl) {
+  if (!st) gesehen = new Set();
   Z.ladeHimmel(STUFEN[ab].farbe); if (STUFEN[ab + 1]) Z.ladeHimmel(STUFEN[ab + 1].farbe);
   const upg = sauber(st ? st.upg : best().upg);
   if (!st && !vorwahl) for (let i = 0; i < ab; i++) upg[i] = upg[i] || POOLS[i][0];      // Testeinstieg (?stage=)
   spiel = new Spiel({ saat: (Date.now() & 0xffffff) || 1, upg, punkte: st ? st.punkte : 0, helferin: st ? st.helferin : ab >= 2, unverwundbar: adr.has('god') });
   if (st) { spiel.spieler.bomben = Math.max(3, st.bomben); spiel.spieler.herzen = Math.max(3, st.herzen); }
-  faden = ablauf(spiel, ab, !!vorwahl, !!st); einbl = null; ende = null; zustand = 'spiel'; weiter();
+  faden = ablauf(spiel, ab, !!vorwahl, !!st, new Set(gesehen)); einbl = null; ende = null; zustand = 'spiel'; weiter();
 }
 /** Nächsten Wunsch des Fadens holen; Sofort-Wünsche (Musik, Einblendung, Speicherpunkt) gleich abarbeiten. */
 function weiter(antwort) {
@@ -74,7 +76,7 @@ function weiter(antwort) {
       if (w.stand != null) { const p = spiel.spieler; stand = { n: w.stand, upg: { ...spiel.upg }, punkte: spiel.punkte, bomben: p.bomben, herzen: p.herzen, helferin: !!spiel.helferin }; continue; }
       if (w.geschafft != null) { const neu = w.geschafft + 1; if (neu < STUFEN.length && neu > (best().frei || 0)) { merke({ frei: neu }); einbl = { titel: 'Stage clear!', unter: 'Stage ' + (neu + 1) + ' unlocked', dauer: 2.2 }; einblUhr = 0; } continue; }
       if ('musik' in w) { musik(w.musik || 'score_rare'); continue; }
-      if (w.dialog) { zustand = 'dialog'; bombeGewuenscht = false; dialog.starte(SZENEN[w.dialog], () => { zustand = 'spiel'; weiter(); }); return; }
+      if (w.dialog) { zustand = 'dialog'; gesehen.add(w.dialog); bombeGewuenscht = false; dialog.starte(SZENEN[w.dialog], () => { zustand = 'spiel'; weiter(); }); return; }
       if (w.vorspann) { zustand = 'vorspann'; vorspann.starte(() => { zustand = 'spiel'; weiter(); }); return; }
       if (w.wahl) { zustand = 'wahl'; nr = Math.max(0, w.wahl.indexOf(w.alt)); wunsch = w; sperre = .45; bombeGewuenscht = false; klang('reveal', { volume: 1 }); return; }
       if (w.sieg) { zustand = 'ende'; ende = 'sieg'; endeUhr = 0; nr = 0; merke({ punkte: Math.max(best().punkte || 0, spiel.punkte), sieg: true }); return; }
