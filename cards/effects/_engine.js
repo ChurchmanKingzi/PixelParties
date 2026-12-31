@@ -65901,25 +65901,19 @@ this._deathWatch = (this._deathWatchStack || []).length
    */
   _findHandIndexForInst(inst) {
     if (!inst || inst.zone !== 'hand') return -1;
-    const ps = this.gs.players[inst.owner];
-    if (!ps?.hand) return -1;
-    // Rank of this inst among same-name hand insts, in tracking order.
-    let rank = 0;
-    for (const c of this.cardInstances) {
-      if (c.id === inst.id) break;
-      if (c.zone !== 'hand') continue;
-      if (c.owner !== inst.owner) continue;
-      if (c.name !== inst.name) continue;
-      rank++;
+    const hand = this.gs.players[inst.owner]?.hand;
+    if (!hand) return -1;
+    const plaetze = [];
+    hand.forEach((n, i) => { if (n === inst.name) plaetze.push(i); });
+    // Rang unter den gleichnamigen Handkarten. Überzählige Instanzen (schon entnommene Kopie, Wirk-Instanz) zählen wie in `_findHandInstanceAt` nicht mit — sonst fand der Rückweg die
+    // Karte nicht (−1), obwohl sie auf der Hand lag, und Bottled Flame/Lightning fragten endlos neu (31.12.2026).
+    let alle = this.cardInstances.filter(c => c.zone === 'hand' && c.owner === inst.owner && c.name === inst.name);
+    if (alle.length > plaetze.length) {
+      const echte = alle.filter(c => !c._ausHandEntnommen && !this.istSpielInstanz(c));
+      if (echte.length >= plaetze.length && echte.some(c => c.id === inst.id)) alle = echte;   // trägt sie selbst die Marke (gleichnamige Kopie ging, Santa Klaus' zweites Geschenk), zählt der Rang unter allen
     }
-    // Find the rank-th occurrence of inst.name in the hand.
-    let seen = 0;
-    for (let i = 0; i < ps.hand.length; i++) {
-      if (ps.hand[i] !== inst.name) continue;
-      if (seen === rank) return i;
-      seen++;
-    }
-    return -1;
+    const rang = alle.findIndex(c => c.id === inst.id);
+    return rang >= 0 ? plaetze[rang] ?? -1 : -1;
   }
 
   /**

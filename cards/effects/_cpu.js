@@ -6314,7 +6314,9 @@ async function attachAbilities(engine, helpers) {
 
         // Der Anlegeschaden muss sich lohnen: ohne Nutzen (gesättigter oder toter Stapel, Bewertung 0) bleibt die Karte auf der Hand — außer
         // der Held gehört zur Vorzugsmenge der Karte (`cpuPlacementBias`, Performance: Divinity-Stapel).
-        if (anlegeSchaden > 0 && !bias?.allowedHeroes?.has(hi) && !(scoreAbilityPlacement(engine, cpuIdx, hi, cardName) > 0)) continue;
+        // Der Spielplan des Decks darf ihn ausdrücklich wollen (`vorrang` 'faehigkeitAnlegen': Performance auf Leadership — die Bewertung kennt nur Schulen).
+        if (anlegeSchaden > 0 && !bias?.allowedHeroes?.has(hi) && !(scoreAbilityPlacement(engine, cpuIdx, hi, cardName) > 0)
+          && !(Leitplanken.vorrang(engine, cpuIdx, { art: 'faehigkeitAnlegen', cardName, heroIdx: hi }) > 0)) continue;
 
         const entry = { handIdx, cardName, fromCreation: ausVorrat, heroIdx: hi, zoneSlot: place.zoneSlot, supportSlot: place.supportSlot };
         const thisHeroHasIt = heroHasAbility(ps, hi, cardName);
