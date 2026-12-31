@@ -1,0 +1,11 @@
+{
+ "sheet": "kreuz.png",
+ "frameWidth": 21,
+ "frameHeight": 21,
+ "frames": 1,
+ "frameMs": 100,
+ "layout": "horizontal",
+ "reihen": [
+  "kreuz"
+ ]
+}

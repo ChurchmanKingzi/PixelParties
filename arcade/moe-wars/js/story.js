@@ -1,17 +1,20 @@
 // MOE WARS: Figuren und Dialoge, eine Szene = eine Liste von Zeilen. Szenen-Schlüssel: siehe ablauf.js; der Vorspann steht in vorspann.js. Sprache:
 // Englisch (wie das Spiel). ♥ wird als kleines rosa Herz gezeichnet.
 // `wut: true` an einer Zeile: Die Figur ist außer sich, Fenster und Bild beben. SPRUECHE fallen mitten im Kampf in einem kleinen Fenster (level.js, `sagt`).
-// STAND: Stufe 1 und 2 sind nach den Vorgaben des Spielgestalters geschrieben (31.12.2026). Alles ab Stufe 3 ist noch PLATZHALTER.
+// STAND: Stufe 1 bis 3 (bis zu Minis Flucht) sind nach den Vorgaben des Spielgestalters geschrieben (31.12.2026). Alles ab Monias Auftritt ist noch PLATZHALTER.
 // STIMMEN: Molinda: maßlos arrogant, dabei übertrieben gekünstelt süß; Kosenamen für alle (sweetie-pie, pumpkin, snookums …), spricht von sich als der
 // Schönsten, verpackt jede Gemeinheit in Zuckerguss, oft ein ♥ am Satzende. Melissa: Emporkömmling, neu im Himmel, patzig und gehässig, kein bisschen süß.
 // Monami: Molindas „Assistentin“, nicht die Hellste, grenzenlos naiv und begeistert, hat sich ihr ganz selbstverständlich untergeordnet („Miss Molinda“),
 // nimmt alles wörtlich, merkt nie, wenn sie jemanden kränkt, und verplappert sich. Molinda behandelt sie gnädig von oben herab.
+// Mini: redet sehr schnell (`tempo`) und sehr viel, endlose Sätze, zickig, rechthaberisch, zählt alles nach; kreischt, wenn es schiefgeht. Sie und Molinda haben
+// eine lange Vorgeschichte: Mini begehrt ständig auf und ist nicht wegzukriegen. Sie ist die EINZIGE, die Molinda hemmungslos beleidigt, ganz ohne Zuckerguss und
+// Kosenamen. Hinter ihrer Bombensperre steckt in Wahrheit Mary.
 const karte = (n) => `/data/card-art/native/${n}.png`;
 export const FIGUREN = {
   molinda: { name: 'Molinda', bild: karte('Cute_Angel_Molinda'), farbe: '#fe6794', seite: 'l', stimme: 2.1 },
   melissa: { name: 'Melissa', bild: karte('Cute_Meanie_Melissa'), farbe: '#f03232', seite: 'r', stimme: 1.5 },
   monami: { name: 'Monami', bild: karte('Cute_Ditz_Monami'), farbe: '#ffdd00', seite: 'r', stimme: 1.9 },
-  mini: { name: 'Mini', bild: karte('Cute_Annoyance_Mini'), farbe: '#e5edfa', seite: 'r', stimme: 2.4 },
+  mini: { name: 'Mini', bild: karte('Cute_Annoyance_Mini'), farbe: '#e5edfa', seite: 'r', stimme: 2.4, tempo: 72 },
   magenta: { name: 'Magenta', bild: karte('Cute_Nerd_Magenta'), farbe: '#b278ed', seite: 'r', stimme: 1.4 },
   monia: { name: 'Monia', bild: karte('Cool_Rescuer_Monia'), mitte: [48, 46], farbe: '#4580f6', seite: 'r', stimme: 1.2 },
   megu: { name: 'Megu', bild: karte('Cute_Starlet_Megu'), farbe: '#20ac37', seite: 'r', stimme: 2.2 },
@@ -63,11 +66,39 @@ export const SZENEN = {
     z('monami', 'And what should I do now, Miss Molinda?'),
     z('molinda', 'You? You are coming with me, obviously. And for once in your fluffy little life, make yourself USEFUL! ♥'),
     z('monami', 'Yaaay! Useful! I have never been that before!')],
-  vor_mini: [z('mini', 'You brought ONE friend. I brought ALL the cats.')],
-  nach_mini: [z('mini', 'No fair! The gold ones were expensive!')],
+  // Stufe 3: Mini kesselt Molinda ein, kassiert eine MOE Bomb und flieht ans Ende der Etappe; dort sind die Bomben gesperrt.
+  ueberfall: [
+    z('mini', 'HA! Gotcha, gotcha, GOTCHA! Surrounded! By CATS! MY cats! On every single side, I counted, there is no way out, not up, not down, not even diagonally, so do not even TRY!'),
+    z('molinda', 'Oh, for the love of me. YOU again, you yapping little hairball?'),
+    z('mini', 'Do NOT call me a hairball! I told you I would be back! I told you last week, and the week before that, and the week before THAT, and did you listen? No! You never listen! And now I have WON!'),
+    z('monami', 'Hi, Mini! Did you get taller?'),
+    z('mini', 'NO! I mean YES! Shut UP, Monami! I am finally, officially, totally the winner, and I want that in WRITING! A-ha-ha-ha-HA!'),
+    z('molinda', 'Are you quite done, you flea-ridden little gremlin? Good. Catch.')],
+  kreischen: [z('mini', 'EEEEEEEEEEK!! That is CHEATING! That is SO cheating! I was not READY! That does not count, that does NOT COUNT!!', true)],
+  hinterher: [
+    z('molinda', 'Every. Single. Time. You can swat her as often as you like, and she still keeps buzzing back.'),
+    z('molinda', 'After her! ♥')],
+  vor_mini: [
+    z('mini', 'Okay! Stop! Here! This is EXACTLY where I wanted you! All of this was planned! The running was planned, the SCREAMING was planned, and this time EVERYTHING is going to be different!'),
+    z('molinda', 'You said that the last forty times, you insufferable little wart.'),
+    z('mini', 'Forty-ONE! And this time it is TRUE! Because I have important friends now! Friends with a CROWN! And do you know what I got from her? Do you? DO you?'),
+    z('molinda', 'A personality?'),
+    z('mini', 'THIS!!', true)],
+  sperre: [
+    z('molinda', 'What the ...?! My BOMBS!'),
+    z('mini', 'A-HA-HA-HA! Your lazy little tricks do not work HERE anymore! No more kaboom! Kaboom is CANCELED! Now you have to fight like everybody else, and I looked it up, and you are BAD at it!'),
+    z('monami', 'Miss Molinda, your little hearts all have red kisses on them! Is that good?'),
+    z('molinda', 'You could not cancel a PICNIC, you talentless little pest. Who really did this?'),
+    z('mini', 'ME! It was totally ME! And now: CATS! ALL of you! At ONCE!!')],
+  nach_mini: [
+    z('mini', 'No! No, no, no, NO! I had MORE cats! I counted them! TWICE! You are doing it WRONG! You are supposed to LOSE, that was the whole PLAN!'),
+    z('molinda', 'Look at you. You did not lift ONE finger. You cannot fight even the tiniest little bit, so you shove your Fans in front of you.'),
+    z('molinda', 'Who, by the way, must have the most HORRENDOUS taste in all of creation. Cheering for THAT? Get your eyes checked, kitties.'),
+    z('mini', 'MY FANS HAVE EXCELLENT TASTE!! And you are MEAN, and you are OLD, and I am telling MARY!! EEEEEEEEEK!!', true)],
+  mini_fort: [z('molinda', 'Oh no, you do NOT! Monami, after that shrieking little pimple!')],
   vor_magenta: [z('magenta', 'I have calculated your odds of dodging this. Would you like to hear them?'), z('molinda', 'Numbers? Ew, sweetie! Numbers give me wrinkles! ♥')],
   nach_magenta: [z('magenta', 'Statistically... this should not... have happened... I must inform the princess!')],
-  monia_kommt: [z('monia', 'Hold it right there! The rescue has arrived!'), z('mini', 'I did not call for a rescue.'), z('monia', 'That is what makes it COOL. Now, you: how about a little trip?')],
+  monia_kommt: [z('monia', 'Hold it right there! Chasing somebody half your size? Not cool.'), z('molinda', 'And what are YOU supposed to be, sweetie?'), z('monia', 'The rescue. And you look like you could use a little trip.')],
   monia_fort: [z('monia', 'That should be far enough. Stay cool!')],
   weit_weg: [z('molinda', 'My HAIR! That brute touched my HAIR! ... And where in all my heaven am I?'), z('monami', 'Found you! Look, somebody lost a book. It says "Property of Magenta".')],
   vor_monia: [z('monia', 'You just keep following that trail, huh? End of the line!')],
@@ -85,5 +116,8 @@ export const SZENEN = {
 export const SPRUECHE = {
   autogramme: z('molinda', 'Traitors! Every single one of you! I gave you AUTOGRAPHS!'),
   visitenkarte: z('molinda', 'Cute Birds? Ha! Her calling card! I KNEW it! ♥'),
+  fluchtweg: z('mini', 'Stop FOLLOWING me! I was here first! This is MY escape route, get your OWN!'),
+  staubfluse: z('molinda', 'Run, you shrill little dust bunny! RUN!'),
+  rueckwaerts: z('mini', 'I am not running away, I am advancing BACKWARD! That is a real thing! Look it UP!'),
   vogelflut: z('molinda', 'Really, Monami? ONLY birds? How very you, sweetie! ♥'),
 };
