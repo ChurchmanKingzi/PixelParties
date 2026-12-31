@@ -148,6 +148,37 @@ const SZENEN = {
     }
     return r;
   },
+  // … aber nur der RÜCKZUG: freiwillige Teile bleiben ablehnbar („Take it!", „may discard", „No Sacrifice", „up to"), und wer alle auslässt, bekommt die Karte nicht zurück
+  verzicht: async () => {
+    const r = {};
+    for (const [karte, nr] of [['Bottled Flame', 0], ['Magic Emerald', 0], ['Temple of Sacrifice', 0], ['Mysterious Core', 1], ['Begin the Race!', 0], ['Cleansing of the Land', 0]]) {
+      const g = await game({ hand: [karte, 'Bird', 'Heal'], gold: 40, area: karte === 'Cleansing of the Land' ? 'Slippery Ice' : undefined, deck: ['Bird', 'Beer', 'Glass Sword', 'Tea', 'Castle of the Light Brigade'], heroes: [{ abil: [SM, DM, MA], sup: ['Snake Race Boat'] }, { sup: ['Frog Race Boat'] }, { sup: ['Crocodile Race Boat'] }] },
+        { hand: ["The Master's Plan", 'Bird', 'Heal'], heroes: [{ abil: [DC, FI, SU] }, {}, {}] }, { phase: /Bottled|Magic|Core/.test(karte) ? 2 : 3 });
+      g.on(/Master.s Plan/, { cancelled: true }, { p: 1 }); let n = -1; const re = new RegExp(''); re.test = () => ++n >= nr; g.on(re, 'cancel', { p: 0, always: true });
+      await g.play(0, karte, { hero: 0 });
+      r[karte] = [gefragt(g, /Master.s Plan/, 1) > 0, g.prompts.filter(p => p.pi === 0).every((p, i) => i < nr || !p.forced), g.ps[0].hand.includes(karte)];
+    }
+    return r;
+  },
+  // Great Offensive fragt Guardian Beast Hu / Cute Familiar, die wieder nach Great Offensive fragen: die Prüfung drehte sich endlos und legte den ganzen Server still
+  kreis: async () => {
+    const t0 = Date.now(), an = {};
+    const abl = Array(6).fill('Bird');
+    for (const [k, s] of [['Hu', { hand: ['Great Offensive'], discard: abl, heroes: [{ abil: [DM], sup: ['Guardian Beast Hu'] }, {}, {}] }], ['zwei Hu + Fireball', { hand: ['Great Offensive', 'Fireball'], discard: abl, heroes: [{ abil: [DM], sup: ['Guardian Beast Hu', 'Guardian Beast Hu', 'Cannon Tower'] }, {}, {}] }]]) {
+      const g = await game(s, { heroes: [{}, {}, {}] }, { phase: 2 }); an[k] = (g.state[0].activatableCreatures || []).filter(c => /Hu$/.test(c.cardName || c.name)).map(c => !!c.canActivate);
+    }
+    return [an, Date.now() - t0 < 20000];
+  },
+  // Eine Surprise bleibt auch als Kettenglied keine Action: kein Bleed, kein Zugzähler, weder aufgelöst noch negiert
+  surpriseKette: async () => {
+    const r = [];
+    for (const neg of [false, true]) {
+      const g = await game({ hand: ['Fireball', 'Silence', ...(neg ? ["The Master's Plan"] : [])], heroes: [{ abil: [DM, DC, MA] }, {}, {}] }, { heroes: [{ hp: 300, maxHp: 400, abil: [MA, DC, SM], sur: 'Lunar Eclipse', sup: [MOON], st: BLUTET }, { abil: [DC] }, {}] }, { phase: 3 });
+      g.ps[1]._actionsPlayedThisTurn = 0; g.on(/Fireball/, 'hero-1-0', { kind: 'target', always: true }); g.on(/Silence/, { cancelled: true }, { always: true });
+      await g.play(0, 'Fireball', { hero: 0 }); r.push([gefragt(g, /Lunar/, 1), g.ps[1]._actionsPlayedThisTurn, g.log(/^bleed_damage/).length]);
+    }
+    return r;
+  },
   // Gerrymander entscheidet auch bei „you may", das gleich als Ziel- oder Kartenwahl kommt: „Nein" sperrt, „Ja" ist Pflicht, nur einmal je Zug; auch die Sofortaktion von Coffee
   gerrymander: async () => {
     const r = [], geg = { heroes: [{ sup: [GE] }, {}, {}] };
