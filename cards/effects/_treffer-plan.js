@@ -124,4 +124,22 @@ function naechstes(engine, pi, validTargets, anzahl, opts = {}) {
   return t ? [t.id] : undefined;
 }
 
-module.exports = { plan, naechstes, nutzenJeCreature, creatureErtrag, heldGefahr };
+// ── Ein einzelner großer Treffer (Demon's Gate, Toras) ────────────────────────
+/** Was ist ein Treffer von `schaden` auf dieses Ziel (aus `stand`) wert? */
+function wert(z, schaden, letzter) {
+  const s = Math.min(schaden, z.hp);
+  if (z.art === 'hero') return s >= z.hp ? (letzter ? 2000 : 150 + 90 * z.g) + 0.15 * s : 0.2 * s * (0.7 + 0.7 * z.g);
+  return s >= z.hp ? (z.e >= 15 ? 30 + Math.min(90, z.e) : 8) + z.nutzen : 0.02 * s;
+}
+/** Alle Ziele des Gegners, die Schaden nehmen: Heroes (Gefahr `g`) und Creatures (Ertrag `e`, Nutzen der bloßen Zahl). */
+function stand(engine, pi) {
+  const oi = engine.opponentOf(pi), ps = engine.gs.players[oi], nutzen = nutzenJeCreature(engine, oi);
+  const heroes = (ps.heroes || []).map((h, i) => ({ h, i })).filter(x => lebt(x.h) && !x.h.statuses?.shielded && !x.h.statuses?.immune_damage).map(x => ({ art: 'hero', owner: oi, heroIdx: x.i, hp: x.h.hp, g: heldGefahr(engine, oi, x.i) }));
+  const kreaturen = (engine.cardInstances || []).filter(c => c && c.zone === 'support' && !c.faceDown && (c.controller ?? c.owner) === oi && engine.zaehltAlsCreature(c) && !engine.isOmniImmune?.(c, pi))
+    .map(c => ({ art: 'creature', owner: c.owner, heroIdx: c.heroIdx, slotIdx: c.zoneSlot, id: c.id, hp: hp(engine, c), e: creatureErtrag(engine, c), nutzen }));
+  return [...heroes, ...kreaturen];
+}
+/** Gehört dieses wählbare Ziel zu diesem Eintrag aus `stand`? */
+const passt = (t, z) => t.owner === z.owner && t.heroIdx === z.heroIdx && (z.art === 'hero' ? t.type === 'hero' : t.type !== 'hero' && (t.slotIdx ?? t.zoneSlot) === z.slotIdx);
+
+module.exports = { plan, naechstes, nutzenJeCreature, creatureErtrag, heldGefahr, verringerung, wert, stand, passt };
