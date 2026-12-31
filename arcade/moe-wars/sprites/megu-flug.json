@@ -1,7 +1,7 @@
 {
   "sheet": "megu-flug.png",
   "frameWidth": 56,
-  "frameHeight": 38,
+  "frameHeight": 36,
   "frames": 32,
   "frameMs": 80,
   "loop": true,
