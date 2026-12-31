@@ -31,6 +31,6 @@ gleich("Levelanzeige der Handkarten = Regel (Mana Absorbing Crystal mit Senkunge
 gleich("Terror zählt Spells von Creatures; Abgebrochenes zählt nicht und bleibt dem Gegner verborgen", 'terror', [["Skeleton Wizard", "Teleportal"], [[], true, false], [[], true, false]]);
 gleich("Gerrymanders „Ja“ ist Pflicht (Compulsory Body Swap, Call of the Deepsea)", 'gerrymander', [[true, false], [false, null], "Bird"]);
 gleich("„into the same Support Zone“: Loyal Bone Dog und Hockey Genie bieten nichts an, wenn der Platz nicht leer wird", 'platz', {"boneDog": [true, false], "genie": [true, false]});
-gleich("Compulsory Body Swap: „once per turn“ wandert mit der Ability (Creativity)", 'tausch', [2, -1]);
+gleich("Compulsory Body Swap: „once per turn“ gilt pro Hero, der neu ausgestattete zieht mit Creativity noch einmal", 'tausch', [2, 2]);
 gleich("Bakhm nur auf vorhandene Zonen; dauerhaft Aufgedecktes bleibt beim Umsortieren aufgedeckt", 'server', [true, false, false, ["0"], "Fireball"]);
 gleich("gefrorener Race Boat Captain und Big Gwen Guard wirken nicht auf die Preise der Hand [Captain, Gwen]", 'bretthilfe', [[true, true], [false, false]]);

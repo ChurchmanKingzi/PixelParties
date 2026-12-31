@@ -161,29 +161,20 @@ const HELDEN_STEMPEL = [
   /^gigantisaur-stomp:\d+:(?<seite>\d+):(?<hi>\d+)$/d,
   /^learning:(?<pi>\d+):(?:s(?<seite>\d+)-)?(?<hi>\d+):\d+$/d,   // ohne `s…-`: Brettseite = Spieler
 ];
-/** Die Stempel zweier Plätze `{ owner, heroIdx }` tauschen (auch über beide Brettseiten). `muster`: welche Schlüssel; einer ohne `seite` gehört zur Seite des Spielers `pi`. */
-function tauscheStempel(gs, a, b, muster) {
+function tauscheHeldenStempel(gs, seite, a, b) {
+  const alt = Object.entries(gs.hoptUsed || {});
   const neu = [];
-  for (const [key, zug] of Object.entries(gs.hoptUsed || {})) {
-    const m = muster.map(re => re.exec(key)).find(Boolean);
-    if (!m) continue;
-    const seite = Number(m.groups.seite ?? m.groups.pi), hi = Number(m.groups.hi);
-    const ziel = seite === a.owner && hi === a.heroIdx ? b : seite === b.owner && hi === b.heroIdx ? a : null;
-    if (!ziel || (m.groups.seite === undefined && ziel.owner !== seite)) continue;   // Schlüssel nur mit Spieler: über die Seiten hinweg gehört die Karte jetzt dem anderen
-    let k = key;
-    const stellen = [['hi', ziel.heroIdx], ...(m.groups.seite === undefined ? [] : [['seite', ziel.owner]])].map(([g, wert]) => [...m.indices.groups[g], wert]);
-    for (const [von, bis, wert] of stellen.sort((x, y) => y[0] - x[0])) k = k.slice(0, von) + wert + k.slice(bis);
+  for (const [key, zug] of alt) {
+    const m = HELDEN_STEMPEL.map(re => re.exec(key)).find(Boolean);
+    if (!m || Number(m.groups.seite ?? m.groups.pi) !== seite) continue;
+    const hi = Number(m.groups.hi);
+    if (hi !== a && hi !== b) continue;
+    const [von, bis] = m.indices.groups.hi;
     delete gs.hoptUsed[key];
-    neu.push([k, zug]);
+    neu.push([key.slice(0, von) + (hi === a ? b : a) + key.slice(bis), zug]);
   }
   for (const [key, zug] of neu) gs.hoptUsed[key] = zug;
 }
-/** Davon die der Abilities (Compulsory Body Swap tauscht nur sie). */
-const ABILITY_STEMPEL = [
-  /^(?:biomancy|creativity-draw):(?<seite>\d+):(?<hi>\d+)$/d,
-  /^(?:hunting|cannibalism_eat):(?<seite>\d+)-(?<hi>\d+)$/d,
-  /^learning:(?<pi>\d+):(?:s(?<seite>\d+)-)?(?<hi>\d+):\d+$/d,
-];
 
 /**
  * ★ Der Tausch selbst (Spieler- und Skriptunabhängig, damit Tests ihn direkt rufen können).
@@ -283,7 +274,7 @@ async function tauscheHeldenplaetze(engine, seite, a, b, wirker) {
     tauscheSchluessel(sp._potionBanTemp, `${seite}:${a}`, `${seite}:${b}`);   // geliehener Pinta/Chaos-Diamond
   });
   tauscheSchluessel(gs.heroFlags, `${seite}-${a}`, `${seite}-${b}`);
-  tauscheStempel(gs, { owner: seite, heroIdx: a }, { owner: seite, heroIdx: b }, HELDEN_STEMPEL);
+  tauscheHeldenStempel(gs, seite, a, b);
   for (const inst of engine.cardInstances) {
     // `heroOverlay`: die Kreatur, die ein Held trägt (Hulijing, „Held als Kreatur") — sie liegt auf dem HELDEN und zieht mit ihm; Schaden an ihr wird über den Wirt-Index (`_heldKreatur.heroIdx`) gebucht.
     if ((inst.zone !== 'hero' && inst.zone !== 'ability' && inst.zone !== 'heroOverlay') || engine.physicalSide(inst) !== seite) continue;
@@ -357,7 +348,6 @@ async function tauscheHeldenplaetze(engine, seite, a, b, wirker) {
 }
 
 module.exports = {
-  tauscheStempel, ABILITY_STEMPEL,
   // Entkoppelte Bilder: auch ein negierter Teleport zeigt sein Portal.
   spellVisual: { impact: { type: 'portal_warp' }, impactMs: 400 },
 
