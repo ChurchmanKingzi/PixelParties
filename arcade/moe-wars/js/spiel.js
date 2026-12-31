@@ -7,7 +7,7 @@ import { startwerte } from './upgrades.js';
 
 export const B = 640, H = 360, DT = 1 / 60;
 export const HERZ_R = [2.5, 3, 4, 5, 6.5, 9];            // Trefferradius je Herzgröße (Spalten 0–5 in herzen.json)
-export const MAX_BOMBEN = 9, INSELN = 11;                  // INSELN = Zahl der Varianten in inseln.json
+export const MAX_BOMBEN = 9, INSELN = 8;                   // INSELN = Zahl der Varianten in inseln.json
 const BOMBE_FLUG = 1.15, BOMBE_TEMPO = 85, BOMBE_SCHADEN = 8;      // Bosse: rund 1,5 Sekunden Dauerfeuer der Startfrequenz (wie „drei Schüsse“ bei den früheren 2 Hertz)
 export const GLUT_WARNUNG = .55, FLAMME_AUS = .4;
 export const HERZ_CHANCE = .06, HERZ_CHANCE_BOSS = .025;       // Heil-Herz von besiegten Gegnern; im Bosskampf seltener, sonst ließen sich dort endlos Herzen sammeln
