@@ -11,8 +11,8 @@ const S = '/arcade/moe-wars/sprites/', eigen = (n) => 'arcade:moe-wars/' + n;
 const blatt = {}, bild = {};
 const LEER = { n: 1, m: {}, w: 0, h: 0, frame: () => 0, zeichne() {} };
 export async function lade() {
-  const blaetter = { molinda: eigen('molinda-flug'), monami: eigen('monami-helfer'), helfer: eigen('cute-bird-helfer'), bombe: eigen('moe-bomb'), herzen: eigen('herzen'), flammen: eigen('flammen'), explosion: eigen('explosion'), puff: eigen('puff'), einschlag: eigen('einschlag'), moe: eigen('moe-explosion'), blitz: eigen('moe-blitz'), warnung: eigen('warnung'), herzBeute: eigen('herz-beute'), symbole: eigen('symbole'), buch: eigen('buch') };
-  for (const T of Object.values(TYPEN)) blaetter[T.blatt] = eigen(T.blatt);
+  const blaetter = { molinda: eigen('molinda-flug'), monami: eigen('monami-helfer'), helfer: eigen('cute-bird-helfer'), bombe: eigen('moe-bomb'), herzen: eigen('herzen'), flammen: eigen('flammen'), explosion: eigen('explosion'), puff: eigen('puff'), einschlag: eigen('einschlag'), moe: eigen('moe-explosion'), blitz: eigen('moe-blitz'), warnung: eigen('warnung'), herzBeute: eigen('herz-beute'), symbole: eigen('symbole'), buch: eigen('buch'), rauch: eigen('rauch'), grosseHerzen: eigen('grosse-herzen') };
+  for (const T of Object.values(TYPEN)) blaetter[T.blatt] = T.blatt.includes(':') ? T.blatt : eigen(T.blatt);
   for (const T of Object.values(BOSSE)) { blaetter[T.blatt] = T.blatt; if (T.ramme) blaetter[T.ramme] = T.ramme; }
   await Promise.all([
     ...Object.entries(blaetter).map(async ([k, q]) => { try { blatt[k] = await ladeBlatt(q); } catch (e) { console.warn(e.message); blatt[k] = LEER; } }),       // ein fehlendes Bild hält das Spiel nicht an
@@ -38,7 +38,8 @@ const FERN = [[2, 95, 40], [5, 545, 120], [1, 320, 215], [0, 150, 320], [3, 490,
 const WOLK_F = [[2, 70, 30], [5, 440, 130], [1, 200, 250], [4, 580, 330], [3, 90, 440], [6, 400, 480]];
 const WOLK_N = [[4, 560, 60], [6, 230, 170], [1, 80, 330], [2, 420, 520], [0, 600, 720]];
 const SCHWEBT = [[0, 130, 210], [1, 520, 330], [0, 400, 450]];
-function stueck(g, b, t, x, y) { g.drawImage(b, t[0], t[1], t[2], t[3], Math.round(x - t[2] / 2), Math.round(y - t[3] / 2), t[2], t[3]); }
+/** t = [x, y, Breite, Höhe, Anker x, Anker y] im Blatt; ohne Anker mittig. Bei Inseln liegt der Anker in der Mitte der Grundform, damit Figuren darauf stehen können. */
+function stueck(g, b, t, x, y) { g.drawImage(b, t[0], t[1], t[2], t[3], Math.round(x - (t[4] ?? t[2] / 2)), Math.round(y - (t[5] ?? t[3] / 2)), t[2], t[3]); }
 function schicht(g, b, ts, liste, scroll, tempo, runde) { if (ts.length) for (const [v, x, y] of liste) { const t = ts[v % ts.length], yy = (y + scroll * tempo) % runde - 130; if (yy - t[3] < H) stueck(g, b, t, x, yy); } }
 /** Blätter, Schnee, Glitzer, Funken, Noten: reine Funktion der Zeit, kein Zustand. */
 function teilchen(g, h, s) {
@@ -50,7 +51,7 @@ function teilchen(g, h, s) {
     stueck(g, h.dekoB, h.teilchen[(i * 7) % n], x, y);
   }
 }
-function kulisse(g, s, T) {
+export function kulisse(g, s, T) {
   const h = satz(T), o = Math.floor(s.scroll * 6) % 720;
   g.drawImage(h.erdeB, 0, o - 720); if (o < H) g.drawImage(h.erdeB, 0, o);
   if (h.stern && h.stern.length) stueck(g, h.dekoB, h.stern[0], 505, (70 + s.scroll * 1.4) % (H + 90) - 10);
@@ -102,7 +103,25 @@ function effekt(g, e) {
   const hz = blatt.herzen, k = e.alter / e.dauer, folge = (b, x, y, q = k) => { if (q < 1) b.zeichne(g, 0, Math.min(b.n - 1, Math.floor(q * b.n)), x, y); };
   if (e.art === 'herz') { const [ab, n] = hz.m.bluehen; hz.zeichne(g, e.farbe, ab + Math.min(n - 1, Math.floor(k * n)), e.x, e.y); }
   else if (e.art === 'moe') { folge(blatt.moe, B / 2, H / 2); folge(blatt.blitz, e.x, e.y, k * 3.2); }
+  else if (e.art === 'rauch') { const b = blatt.rauch; b.zeichne(g, e.form, Math.min(b.n - 1, Math.floor(k * b.n)), e.x, e.y); }
+  else if (e.art === 'punkte') text(g, e.text, e.x, e.y - Math.round(aufwaerts(k) * 22), { an: 'm', gross: 2, farbe: Math.floor(e.alter * 12) % 2 ? '#ffffff' : ['#fff196', '#ffdd00', '#ff9b3a'], kontur: '#4b1021' });
   else folge(blatt[e.art], e.x, e.y);
+}
+const aufwaerts = (k) => 1 - (1 - k) ** 2;
+
+// ── Bausteine für den Vorspann (vorspann.js) ──
+/** Figur nach Blattname ('cute-cat-flug', 'melissa-flug', 'super-fan'); r = Blickrichtung 0–7. */
+export function figur(g, n, r, t, x, y, farbe) { const b = blatt[n] || blatt['arcade:moe-wars/' + n] || blatt['creature:' + n] || (n === 'molinda-flug' ? blatt.molinda : LEER); b.zeichne(g, b.m.richtungen ? r : 0, b.frame(t), x, y, farbe); }
+export function punkt(g, farbe, x, y, n) { g.fillStyle = farbe; g.fillRect(Math.round(x), Math.round(y), n, n); }
+/** Das große Herz von den Karten hinter einer Figur. */
+export function grossesHerz(g, farbe, x, y, mal = 1) { const b = blatt.grosseHerzen, r = b.reihen.indexOf(farbe); g.drawImage(b.bild, 0, r * b.h, b.w, b.h, Math.round(x - b.w * mal / 2), Math.round(y - b.h * mal / 2), b.w * mal, b.h * mal); }
+/** Lichtstrahl von (x, y) aus, Winkel a, halbe Öffnung o; im Raster. */
+export function strahl(g, farbe, x, y, a, o) { g.fillStyle = raster(g, farbe, 5);
+  const P = [[x, y], [x + Math.cos(a - o) * 700, y + Math.sin(a - o) * 700], [x + Math.cos(a + o) * 700, y + Math.sin(a + o) * 700]];      // zeilenweise, ohne Kantenglättung
+  for (let z = Math.max(0, Math.floor(Math.min(...P.map(p => p[1])))); z < Math.min(H, Math.max(...P.map(p => p[1]))); z++) {
+    const s = []; for (let i = 0; i < 3; i++) { const [x1, y1] = P[i], [x2, y2] = P[(i + 1) % 3]; if ((y1 <= z) !== (y2 <= z)) s.push(x1 + (z - y1) / (y2 - y1) * (x2 - x1)); }
+    if (s.length === 2) { const l = Math.max(0, Math.round(Math.min(...s))), r = Math.min(B, Math.round(Math.max(...s))); if (r > l) g.fillRect(l, z, r - l, 1); }
+  }
 }
 
 function boss(g, s, b) {
@@ -125,7 +144,8 @@ export function szene(g, s, zeit) {
     fl.zeichne(g, 0, a + (rest < FLAMME_AUS ? Math.min(n - 1, Math.floor((1 - rest / FLAMME_AUS) * n)) : Math.floor(f.alter * 11 + f.x) % n), f.x, f.y - 3);
   }
   for (const b of s.beute) { const q = b.buch ? blatt.buch : b.herz ? blatt.herzBeute : blatt.bombe; q.zeichne(g, 0, q.frame(b.alter), b.x, b.y); }
-  for (const x of s.gegner) if (!x.faellt || x.y > -30) { const q = blatt[TYPEN[x.typ].blatt]; q.zeichne(g, x.dir, q.frame(x.steht ? x.t * .7 : x.t), x.x, x.y, x.blitz > 0 ? '#ffffff/2' : null); }
+  for (const x of s.gegner) if (!x.faellt || x.y > -30) { const q = blatt[TYPEN[x.typ].blatt]; q.zeichne(g, q.m.richtungen ? x.dir : 0, q.frame(x.steht ? x.t * .7 : x.t), x.x, x.y, x.blitz > 0 ? '#ffffff/2' : null); }
+  for (const e of s.effekte) if (e.art === 'rauch') effekt(g, e);          // Rauchfahne hinter der Stürzenden
   for (const b of s.bosse) boss(g, s, b);
   if (s.helferin) { const m = blatt.monami; m.zeichne(g, 'r' + s.helferin.blick, m.frame(s.zeit), s.helferin.x, s.helferin.y); }
   if (!p.tot && p.sichtbar && !(p.schutz > 0 && Math.floor(p.schutz * 12) % 2)) {
@@ -137,10 +157,10 @@ export function szene(g, s, zeit) {
     if (h.vogel) blatt.helfer.zeichne(g, h.dir, blatt.helfer.frame(s.zeit), h.x, h.y);
     else hz.zeichne(g, h.farbe, h.gr, h.x, h.y);
   }
-  for (const e of s.effekte) if (e.art !== 'moe') effekt(g, e);
+  for (const e of s.effekte) if (e.art !== 'moe' && e.art !== 'rauch' && e.art !== 'punkte') effekt(g, e);
   for (const h of s.feind) {
     let gr = h.gr;
-    if (h.glut != null) { const k = 1 - h.glut / GLUT_WARNUNG; gr = Math.floor(k * 14) % 2 ? 5 : 4; hz.zeichne(g, 'feuer', gr, h.x, h.y, Math.floor(k * 14) % 2 ? '#ffffff' : null); } else hz.zeichne(g, h.farbe, gr, h.x, h.y);
+    if (h.glut != null) { const k = 1 - h.glut / GLUT_WARNUNG; gr = Math.floor(k * 14) % 2 ? 5 : 4; hz.zeichne(g, 'feuer', gr, h.x, h.y, Math.floor(k * 14) % 2 ? '#ffffff' : null); } else hz.zeichne(g, h.farbe, gr, h.x, h.y, h.neutral && Math.floor(h.alter * 14 + h.x) % 3 === 0 ? '#ffffff' : null);
   }
   if (s.imDunkel > .12 && !p.tot && Math.floor(s.imDunkel * 9) % 2 === 0) blatt.warnung.zeichne(g, 'ausruf', 0, p.x, p.y - 34);      // raus aus dem Dunkeln!
   for (const w of s.warnungen) blatt.warnung.zeichne(g, 'ausruf', blatt.warnung.frame(s.zeit), w.x, w.y);
@@ -149,6 +169,7 @@ export function szene(g, s, zeit) {
 
 // ── HUD ──
 export function hud(g, s) {
+  for (const e of s.effekte) if (e.art === 'punkte') effekt(g, e);        // Extrapunkte liegen über allen Herzen
   const p = s.spieler, hz = blatt.herzen;
   if (p.herzen <= 9) for (let i = 0; i < p.herzen; i++) hz.zeichne(g, 'molinda', p.herzen === 1 && Math.floor(s.zeit * 4) % 2 ? 5 : 4, 16 + i * 20, 16);
   else { hz.zeichne(g, 'molinda', 5, 18, 17); text(g, 'x' + p.herzen, 34, 10, { gross: 2, farbe: ['#ffffff', '#f8b4df', '#fe6794'], kontur: '#4b1021' }); }      // ab zehn als Zahl
@@ -161,7 +182,7 @@ export function hud(g, s) {
   if (s.dunkel > .5 && s.spots.length) {              // wie lange das Publikum noch wartet
     const k = 1 - Math.min(1, s.imDunkel / LICHT_FRIST); balken(g, Math.round(p.x) - 15, Math.round(p.y) + 22, 30, 3, k, k, ['#feff66', '#ffdd00', '#c68206']);
   }
-  const wach = s.bosse.filter(b => (b.wach || b.besiegt) && !b.stoer);
+  const wach = s.bosse.filter(b => b.wach && !b.besiegt && !b.stoer);
   wach.forEach((b, i) => {
     const T = BOSSE[b.id], gast = b.gast, w = gast ? 130 : 320, platz = { mini: 0, magenta: 2 }[b.id] ?? 1, x = gast ? [60, (B - w) / 2, B - 60 - w][platz] : (B - w) / 2, y = gast ? 66 : 42;
     text(g, b.name, gast ? x + [0, w / 2, w][platz] : B / 2, y - 11, { an: gast ? 'lmr'[platz] : 'm', farbe: [T.farben[0], '#ffffff', T.farben[0]] });

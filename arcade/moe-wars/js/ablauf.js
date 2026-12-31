@@ -2,6 +2,7 @@
 //   zahl            → so viele Sekunden weiterspielen          { bis: fn }     → weiterspielen, bis fn() wahr ist
 //   { ruhe: s }     → Zwischenszene: Kulisse läuft, Steuerung nicht (je = Aufruf je Bild)
 //   { dialog: id }  → Szene aus story.js                       { titel, unter } → Einblendung, blockiert nicht
+//   { vorspann: true } → der Vorspann vor Stufe 1 (vorspann.js)
 //   { geschafft: n } → Stufe n (ab 0) besiegt, die nächste wird frei
 //   { wahl: [ids], von: [i, n] } → Verbesserung wählen, Antwort = id        { stand }       → Speicherpunkt am Stufenanfang     { sieg: true } → Abspann
 import { B, H, DT } from './spiel.js';
@@ -68,6 +69,26 @@ function* absturz(s, m) {
   yield { ruhe: 2.1, je: (t) => { v += 330 * DT; m.y += v * DT; m.x += 26 * DT; m.dir = Math.floor(t * 9) % 8; m.t += DT; spur -= DT; if (spur <= 0 && m.y < H) { spur = .07; s.flamme(m.x, m.y, .7); } } };
   s.bosse = []; s.melde('aufprallFern'); yield .6;
 }
+/** Melissa: Rauch und Fehlzündungen, dann stürzt sie wie ein abgeschossenes Flugzeug aus dem Himmel. */
+function* qualmt(s, b, dauer = 1.7) {
+  const x0 = b.x, y0 = b.y; let rauch = 0, peng = .2;
+  yield { ruhe: dauer, je: () => {
+    b.t += DT; b.x = x0 + s.zwischen(-1, 1); b.y = y0 + s.zwischen(-1, 1); rauch -= DT; peng -= DT;
+    if (rauch <= 0) { rauch = .07; s.rauch(b.x + s.zwischen(-16, 16), b.y - 4, s.zwischen(-10, 10), -46); }
+    if (peng <= 0) { peng = .42; b.blitz = .09; s.effekte.push({ art: 'einschlag', x: b.x + s.zwischen(-14, 14), y: b.y, alter: 0, dauer: .35 }); s.melde('stottern', { x: b.x }); }
+  } };
+  b.x = x0; b.y = y0; b.blitz = 0;
+}
+function* abschuss(s, b) {
+  const r = b.x < B / 2 ? 1 : -1; let vx = r * 30, vy = -70, rauch = 0, feuer = .3; b.stuerzt = true; s.melde('absturz', { x: b.x });
+  yield { ruhe: 3, je: (t) => {
+    vx += r * 55 * DT; vy += 105 * DT; b.x += vx * DT; b.y += vy * DT; b.t += DT; b.blick = b.ziel = (Math.floor(t * (3 + t * 3)) * r + 80) % 8; rauch -= DT; feuer -= DT;
+    if (b.y > H + 60) return;
+    if (rauch <= 0) { rauch = .028; s.rauch(b.x - vx * .05 + s.zwischen(-7, 7), b.y - vy * .05 + s.zwischen(-7, 7), s.zwischen(-14, 14), s.zwischen(-26, -8), 1.9); }
+    if (feuer <= 0) { feuer = .5; s.effekte.push({ art: 'explosion', x: b.x + s.zwischen(-10, 10), y: b.y + s.zwischen(-10, 10), alter: 0, dauer: .4 }); s.melde('stottern', { x: b.x }); }
+  } };
+  s.bosse = s.bosse.filter(o => o !== b); s.melde('aufprallFern'); yield { ruhe: .9 };
+}
 /** Zwei Helferinnen oder eine kommen Mary zu Hilfe: gaeste = [[id, x, y], …], x < Mitte kommt von links. */
 function* verstaerkung(s, b, gaeste, szene) {
   s.raeume(); b.wach = false; b.unverwundbar = b.harmlos = true;
@@ -79,7 +100,7 @@ function* verstaerkung(s, b, gaeste, szene) {
 
 /** vorwahl: Wer weiter hinten einsteigt, wählt erst die Verbesserungen, die er bis dahin bekommen hätte. */
 export function* ablauf(s, ab = 0, vorwahl = false) {
-  s.wechsle(STUFEN[ab].farbe, true);
+  s.wechsle(STUFEN[ab].farbe, true); if (ab === 0 && vorwahl) yield { vorspann: true };
   if (vorwahl) for (let i = 1; i <= ab; i++) yield* verbesserung(s, [i, ab]);
   for (let n = ab; n < STUFEN.length; n++) {
     const st = STUFEN[n];
@@ -106,12 +127,13 @@ export function* ablauf(s, ab = 0, vorwahl = false) {
     else {
       yield* sturzHerzen(s, b, st.boss === 'mary' ? 3 : 1.6);
       for (const o of s.bosse) if (o !== b) { o.besiegt = o.unverwundbar = o.harmlos = true; }
+      if (st.boss === 'melissa') yield* qualmt(s, b);
       yield { dialog: 'nach_' + st.boss };
       if (st.boss === 'monami') { yield* abgang(s, b, 0, 60, 1.6); s.holeHelferin(); s.helferin.x = b.x; s.helferin.y = H + 40; yield { titel: 'Monami joins you!', unter: 'White hearts and Cute Birds fight at your side.' }; yield { ruhe: 1.6 }; }
       else if (st.boss === 'mini') yield* rammflug(s, b);
       else if (st.boss === 'magenta') yield* abgang(s, b, 0, -120, 1.3);        // sie flieht zu Mary; Megu verschafft ihr die Zeit
       else if (st.boss === 'megu') { yield* abgang(s, b, 0, -70, 1.4); s.wechsle('orange'); yield { ruhe: 2.6 }; yield { dialog: 'himmel_pink' }; }
-      else if (st.boss !== 'mary') yield* abgang(s, b, b.x < B / 2 ? -90 : 90, -60);
+      else if (st.boss === 'melissa') { yield* abschuss(s, b); yield { dialog: 'sturz_melissa' }; }
     }
     yield { geschafft: n };
     if (n < STUFEN.length - 1) { s.spieler.herzen++; yield* verbesserung(s); }

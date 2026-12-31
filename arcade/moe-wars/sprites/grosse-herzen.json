@@ -1,0 +1,11 @@
+{
+ "sheet": "grosse-herzen.png",
+ "frameWidth": 70,
+ "frameHeight": 54,
+ "frames": 1,
+ "frameMs": 100,
+ "reihen": [
+  "rosa",
+  "rot"
+ ]
+}
