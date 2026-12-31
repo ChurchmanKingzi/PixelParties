@@ -2,50 +2,98 @@
 import { ladeBlatt, ladeBild, leinwand } from '../../shared/sprites.js';
 import { text, breite } from '../../shared/schrift.js';
 import { rahmen, balken, raster } from '../../shared/kasten.js';
-import { B, H, MAX_BOMBEN, GLUT_WARNUNG, FLAMME_AUS } from './spiel.js';
+import { B, H, MAX_BOMBEN, GLUT_WARNUNG, FLAMME_AUS, LICHT_FRIST } from './spiel.js';
 import { TYPEN } from './gegner.js';
 import { STUFEN } from './level.js';
 import { BOSSE } from './bosse.js';
 
 const S = '/arcade/moe-wars/sprites/', eigen = (n) => 'arcade:moe-wars/' + n;
-const blatt = {}, bild = {}, teile = {};
+const blatt = {}, bild = {};
 const LEER = { n: 1, m: {}, w: 0, h: 0, frame: () => 0, zeichne() {} };
 export async function lade() {
-  const blaetter = { molinda: eigen('molinda-flug'), monami: eigen('monami-helfer'), helfer: eigen('cute-bird-helfer'), bombe: eigen('moe-bomb'), herzen: eigen('herzen'), flammen: eigen('flammen'), explosion: eigen('explosion'), puff: eigen('puff'), einschlag: eigen('einschlag'), moe: eigen('moe-explosion'), blitz: eigen('moe-blitz'), warnung: eigen('warnung'), herzBeute: eigen('herz-beute'), symbole: eigen('symbole') };
+  const blaetter = { molinda: eigen('molinda-flug'), monami: eigen('monami-helfer'), helfer: eigen('cute-bird-helfer'), bombe: eigen('moe-bomb'), herzen: eigen('herzen'), flammen: eigen('flammen'), explosion: eigen('explosion'), puff: eigen('puff'), einschlag: eigen('einschlag'), moe: eigen('moe-explosion'), blitz: eigen('moe-blitz'), warnung: eigen('warnung'), herzBeute: eigen('herz-beute'), symbole: eigen('symbole'), buch: eigen('buch') };
   for (const T of Object.values(TYPEN)) blaetter[T.blatt] = eigen(T.blatt);
   for (const T of Object.values(BOSSE)) { blaetter[T.blatt] = T.blatt; if (T.ramme) blaetter[T.ramme] = T.ramme; }
   await Promise.all([
     ...Object.entries(blaetter).map(async ([k, q]) => { try { blatt[k] = await ladeBlatt(q); } catch (e) { console.warn(e.message); blatt[k] = LEER; } }),       // ein fehlendes Bild hält das Spiel nicht an
-    ...['tag', 'pink'].flatMap(a => ['erde-' + a, 'wolken-nah-' + a, 'wolken-fern-' + a, 'inseln-fern-' + a]).concat('inseln-nah').map(async n => { bild[n] = await ladeBild(S + n + '.png'); }),
+    ladeHimmel('titel'),
     ...STUFEN.map(async st => { bild[st.boss] = await ladeBild('/data/card-art/native/' + st.bild + '.png'); }),
     ladeBild(S + 'logo.png').then(b => { bild.logo = b; }, () => {}),
-    ...['wolken', 'inseln'].map(async n => { const j = await fetch(S + n + '.json').then(r => r.json()); teile[n] = j.teile; if (j.fern) teile[n + 'Fern'] = j.fern; }),
   ]);
 }
 
-// ── Kulisse: Erde tief unten, ferne Inseln und Wolken, dann nahe Wolken und Inseln, jede Schicht mit eigenem Tempo ──
-const FERN = [[2, 95, 40], [5, 545, 120], [7, 320, 215], [0, 150, 320], [3, 490, 400], [1, 250, 500], [6, 590, 560]];
+// ── Himmel: je Stufe ein Satz Bilder (tools/kulisse.py, THEMEN). Von hinten: Land und Meer, Schwebendes, ferne Wolken und Inseln, Teilchen, nahe Wolken
+// und Inseln, jede Schicht mit eigenem Tempo ──
+const himmelSatz = {};
+/** Lädt einen Himmel (einmal). Der Titel kommt vor dem Start, die Stufen lädt main.js danach im Hintergrund, die nächste zuerst. */
+export function ladeHimmel(T) {
+  return himmelSatz[T] = himmelSatz[T] || (async () => {
+    const o = { da: false }, p = S + 'himmel/' + T; himmelSatz[T + '!'] = o;
+    const [j, ...b] = await Promise.all([fetch(p + '.json').then(r => r.json()), ...['erde', 'wolken', 'inseln', 'deko'].map(n => ladeBild(p + '-' + n + '.png'))]);
+    Object.assign(o, j, { erdeB: b[0], wolkenB: b[1], inselnB: b[2], dekoB: b[3], da: true });
+  })().catch((e) => { console.warn('Himmel ' + T + ': ' + e.message); delete himmelSatz[T]; });
+}
+const satz = (T) => { const h = himmelSatz[T + '!']; if (h && h.da) return h; ladeHimmel(T); return himmelSatz['titel!']; };      // noch nicht da: solange der des Titels
+const FERN = [[2, 95, 40], [5, 545, 120], [1, 320, 215], [0, 150, 320], [3, 490, 400], [4, 250, 500], [2, 590, 560]];
 const WOLK_F = [[2, 70, 30], [5, 440, 130], [1, 200, 250], [4, 580, 330], [3, 90, 440], [6, 400, 480]];
 const WOLK_N = [[4, 560, 60], [6, 230, 170], [1, 80, 330], [2, 420, 520], [0, 600, 720]];
+const SCHWEBT = [[0, 130, 210], [1, 520, 330], [0, 400, 450]];
 function stueck(g, b, t, x, y) { g.drawImage(b, t[0], t[1], t[2], t[3], Math.round(x - t[2] / 2), Math.round(y - t[3] / 2), t[2], t[3]); }
-function schicht(g, b, ts, liste, scroll, tempo, runde) { for (const [v, x, y] of liste) { const t = ts[v % ts.length], yy = (y + scroll * tempo) % runde - 130; if (yy - t[3] < H) stueck(g, b, t, x, yy); } }
-function kulisse(g, s, art) {
-  const o = Math.floor(s.scroll * 6) % 720, e = bild['erde-' + art];
-  g.drawImage(e, 0, o - 720); if (o < H) g.drawImage(e, 0, o);
-  schicht(g, bild['wolken-fern-' + art], teile.wolken, WOLK_F, s.scroll, 9, 560);
-  schicht(g, bild['inseln-fern-' + art], teile.inselnFern, FERN, s.scroll, 13, 640);
-  schicht(g, bild['wolken-nah-' + art], teile.wolken, WOLK_N, s.scroll, 19, 820);
-  for (const i of s.inseln) stueck(g, bild['inseln-nah'], teile.inseln[i.v % teile.inseln.length], i.x, i.y);
+function schicht(g, b, ts, liste, scroll, tempo, runde) { if (ts.length) for (const [v, x, y] of liste) { const t = ts[v % ts.length], yy = (y + scroll * tempo) % runde - 130; if (yy - t[3] < H) stueck(g, b, t, x, yy); } }
+/** Blätter, Schnee, Glitzer, Funken, Noten: reine Funktion der Zeit, kein Zustand. */
+function teilchen(g, h, s) {
+  const n = h.teilchen.length; if (!n) return;
+  const auf = h.wind === 'steigen' ? -1 : 1, z = s.scroll * .55 + s.zeit * .45;
+  for (let i = 0; i < 38; i++) {
+    const v = 16 + (i * 37 % 23), y = ((auf * z * v + i * 97) % (H + 20) + H + 20) % (H + 20) - 10, x = ((i * 173 + (h.wind === 'wehen' ? z * (26 + i % 9 * 4) : 0) + Math.sin(s.zeit * (.7 + i % 5 * .2) + i) * 13) % (B + 20) + B + 20) % (B + 20) - 10;
+    if (h.wind === 'wehen' && Math.floor(s.zeit * 3 + i) % 4 === 0) continue;      // Glitzern
+    stueck(g, h.dekoB, h.teilchen[(i * 7) % n], x, y);
+  }
 }
-let _pink = null;
+function kulisse(g, s, T) {
+  const h = satz(T), o = Math.floor(s.scroll * 6) % 720;
+  g.drawImage(h.erdeB, 0, o - 720); if (o < H) g.drawImage(h.erdeB, 0, o);
+  if (h.stern && h.stern.length) stueck(g, h.dekoB, h.stern[0], 505, (70 + s.scroll * 1.4) % (H + 90) - 10);
+  schicht(g, h.dekoB, h.schwebt, SCHWEBT, s.scroll, 8, 560);
+  schicht(g, h.wolkenB, h.wolkenFern, WOLK_F, s.scroll, 9, 560);
+  schicht(g, h.inselnB, h.inselnFern, FERN, s.scroll, 13, 640);
+  schicht(g, h.wolkenB, h.wolken, WOLK_N, s.scroll, 19, 820);
+  for (const i of s.inseln) stueck(g, h.inselnB, h.inseln[i.v % h.inseln.length], i.x, i.y);
+  teilchen(g, h, s);
+}
+let _neu = null, _nacht = null;
 function himmel(g, s) {
-  if (s.himmel >= 1) return kulisse(g, s, 'pink');
-  kulisse(g, s, 'tag');
-  if (s.himmel <= 0) return;
-  _pink = _pink || leinwand(B, H); const q = _pink.getContext('2d');
-  q.globalCompositeOperation = 'source-over'; kulisse(q, s, 'pink');
-  q.globalCompositeOperation = 'destination-in'; q.fillStyle = raster(q, '#ffffff', s.himmel * 16); q.fillRect(0, 0, B, H);
-  g.drawImage(_pink, 0, 0);
+  if (s.misch >= 1) kulisse(g, s, s.thema);
+  else {                                               // Übergang: der neue Himmel wächst im Raster über den alten
+    kulisse(g, s, s.themaAlt);
+    _neu = _neu || leinwand(B, H); const q = _neu.getContext('2d');
+    q.globalCompositeOperation = 'source-over'; kulisse(q, s, s.thema);
+    q.globalCompositeOperation = 'destination-in'; q.fillStyle = raster(q, '#ffffff', s.misch * 16); q.fillRect(0, 0, B, H);
+    g.drawImage(_neu, 0, 0);
+  }
+  if (s.fahrt > 4) {                                   // Rammflug: die Welt rast vorbei
+    const n = Math.min(70, Math.round(s.fahrt)); g.fillStyle = raster(g, '#ffffff', Math.min(13, 3 + s.fahrt / 9));
+    for (let i = 0; i < n; i++) { const l = 40 + i * 31 % 90; g.fillRect(i * 211 % B, Math.round((i * 157 + s.zeit * (900 + i % 7 * 160)) % (H + l * 2)) - l, 1 + i % 2, l); }
+  }
+}
+/** Scheinwerfer: ringsum dunkel (Raster, unter den Figuren, damit nichts unsichtbar wird), Kegel von oben, heller Fleck. */
+function scheinwerfer(g, s) {
+  if (s.dunkel <= 0) return;
+  _nacht = _nacht || leinwand(B, H); const q = _nacht.getContext('2d');
+  q.globalCompositeOperation = 'source-over'; q.clearRect(0, 0, B, H);
+  q.fillStyle = raster(q, '#0f2412', 11 * s.dunkel); q.fillRect(0, 0, B, H);
+  const kreis = (l, r) => { q.beginPath(); for (let y = -r; y <= r; y++) { const w = Math.round(Math.sqrt(r * r - y * y)); q.rect(Math.round(l.x) - w, Math.round(l.y) + y, w * 2, 1); } q.fill(); };
+  q.globalCompositeOperation = 'destination-out';
+  for (const l of s.spots) { const k = Math.min(1, l.alter / .5, (l.dauer - l.alter) / .3), r = Math.max(2, Math.round(l.r * k)); q.fillStyle = raster(q, '#ffffff', 8); kreis(l, r + 5); q.fillStyle = '#ffffff'; kreis(l, r); }
+  g.drawImage(_nacht, 0, 0);
+  for (const [i, l] of s.spots.entries()) {
+    const k = Math.min(1, l.alter / .5, (l.dauer - l.alter) / .3), r = Math.round(l.r * k), farbe = ['#feff66', '#b3f9cf', '#fa6bed'][i % 3]; if (r < 3) continue;
+    const lx = Math.round(l.x + (l.x - B / 2) * .35), ly = -20;                 // Lampe oben, außerhalb des Bilds
+    g.fillStyle = raster(g, farbe, 2.2);
+    for (let y = 0; y < l.y; y += 1) { const t = (y - ly) / (l.y - ly), m = lx + (l.x - lx) * t, w = 5 + (r - 5) * t; g.fillRect(Math.round(m - w), y, Math.round(w * 2), 1); }
+    g.fillStyle = raster(g, farbe, 1); for (let y = -r; y <= r; y++) { const w = Math.round(Math.sqrt(r * r - y * y)); g.fillRect(Math.round(l.x) - w, Math.round(l.y) + y, w * 2, 1); }
+    g.fillStyle = farbe; for (let a = 0; a < 48; a++) if ((a + Math.floor(s.zeit * 8)) % 4 < 2) g.fillRect(Math.round(l.x + Math.cos(a / 24 * Math.PI) * r), Math.round(l.y + Math.sin(a / 24 * Math.PI) * r), 2, 2);
+  }
 }
 
 /** Effekt als Bildfolge über seine Dauer; die Herz-Explosion der MOE Bomb füllt den Schirm, am Zündpunkt blitzt es. */
@@ -64,19 +112,19 @@ function boss(g, s, b) {
     for (let i = 2; i < 40; i++) { const x = Math.round(b.x + Math.cos(b.zielt.a) * i * 16), y = Math.round(b.y + Math.sin(b.zielt.a) * i * 16); if (x < 0 || x > B || y < 0 || y > H) break; q.zeichne(g, 'spur', (an + 40 - i) % q.n, x, y); }
   }
   const q = blatt[T.ramme && b.ramme ? T.ramme : T.blatt];
-  q.zeichne(g, 'r' + (T.ramme && b.ramme ? b.dir : b.blick), q.frame(b.t * (b.ruht ? .6 : 1.3)), b.x, b.y, w);
+  q.zeichne(g, 'r' + (T.ramme && b.ramme ? b.dir : b.blick), q.frame(b.t * (b.ruht ? .6 : 1.3)), b.x + (b.hopp ? b.hopp[0] : 0), b.y + (b.hopp ? b.hopp[1] : 0), w);
 }
 
 export function molinda(g, s) { const p = s.spieler, m = blatt.molinda; m.zeichne(g, 'r' + p.blick, m.frame(s.zeit * (p.vy < 0 ? 1.35 : 1)), p.x, p.y, null); }
 export function szene(g, s, zeit) {
   g.imageSmoothingEnabled = false;
-  himmel(g, s);
+  himmel(g, s); scheinwerfer(g, s);
   const hz = blatt.herzen, fl = blatt.flammen, p = s.spieler;
   for (const f of s.flammen) {
     const rest = f.leben - f.alter, [a, n] = rest < FLAMME_AUS ? fl.m.vergluehen : fl.m.flackern;
     fl.zeichne(g, 0, a + (rest < FLAMME_AUS ? Math.min(n - 1, Math.floor((1 - rest / FLAMME_AUS) * n)) : Math.floor(f.alter * 11 + f.x) % n), f.x, f.y - 3);
   }
-  for (const b of s.beute) { const q = b.herz ? blatt.herzBeute : blatt.bombe; q.zeichne(g, 0, q.frame(b.alter), b.x, b.y); }
+  for (const b of s.beute) { const q = b.buch ? blatt.buch : b.herz ? blatt.herzBeute : blatt.bombe; q.zeichne(g, 0, q.frame(b.alter), b.x, b.y); }
   for (const x of s.gegner) if (!x.faellt || x.y > -30) { const q = blatt[TYPEN[x.typ].blatt]; q.zeichne(g, x.dir, q.frame(x.steht ? x.t * .7 : x.t), x.x, x.y, x.blitz > 0 ? '#ffffff/2' : null); }
   for (const b of s.bosse) boss(g, s, b);
   if (s.helferin) { const m = blatt.monami; m.zeichne(g, 'r' + s.helferin.blick, m.frame(s.zeit), s.helferin.x, s.helferin.y); }
@@ -94,6 +142,7 @@ export function szene(g, s, zeit) {
     let gr = h.gr;
     if (h.glut != null) { const k = 1 - h.glut / GLUT_WARNUNG; gr = Math.floor(k * 14) % 2 ? 5 : 4; hz.zeichne(g, 'feuer', gr, h.x, h.y, Math.floor(k * 14) % 2 ? '#ffffff' : null); } else hz.zeichne(g, h.farbe, gr, h.x, h.y);
   }
+  if (s.imDunkel > .12 && !p.tot && Math.floor(s.imDunkel * 9) % 2 === 0) blatt.warnung.zeichne(g, 'ausruf', 0, p.x, p.y - 34);      // raus aus dem Dunkeln!
   for (const w of s.warnungen) blatt.warnung.zeichne(g, 'ausruf', blatt.warnung.frame(s.zeit), w.x, w.y);
   for (const e of s.effekte) if (e.art === 'moe') effekt(g, e);
 }
@@ -109,10 +158,13 @@ export function hud(g, s) {
     else { g.fillStyle = '#12101f'; g.fillRect(x0 + i * 18 - 2, 15, 4, 4); g.fillStyle = '#b4cff8'; g.fillRect(x0 + i * 18 - 1, 16, 2, 2); }
   }
   text(g, String(s.punkte).padStart(7, '0'), B - 10, 11, { an: 'r', farbe: ['#ffffff', '#fbe181'] });
-  const wach = s.bosse.filter(b => b.wach || b.besiegt);
+  if (s.dunkel > .5 && s.spots.length) {              // wie lange das Publikum noch wartet
+    const k = 1 - Math.min(1, s.imDunkel / LICHT_FRIST); balken(g, Math.round(p.x) - 15, Math.round(p.y) + 22, 30, 3, k, k, ['#feff66', '#ffdd00', '#c68206']);
+  }
+  const wach = s.bosse.filter(b => (b.wach || b.besiegt) && !b.stoer);
   wach.forEach((b, i) => {
-    const T = BOSSE[b.id], gast = b.gast, w = gast ? 130 : 320, x = gast ? (b.id === 'mini' ? 60 : B - 60 - w) : (B - w) / 2, y = gast ? 62 : 42;
-    text(g, b.name, gast ? (b.id === 'mini' ? x : x + w) : B / 2, y - 11, { an: gast ? (b.id === 'mini' ? 'l' : 'r') : 'm', farbe: [T.farben[0], '#ffffff', T.farben[0]] });
+    const T = BOSSE[b.id], gast = b.gast, w = gast ? 130 : 320, platz = { mini: 0, magenta: 2 }[b.id] ?? 1, x = gast ? [60, (B - w) / 2, B - 60 - w][platz] : (B - w) / 2, y = gast ? 66 : 42;
+    text(g, b.name, gast ? x + [0, w / 2, w][platz] : B / 2, y - 11, { an: gast ? 'lmr'[platz] : 'm', farbe: [T.farben[0], '#ffffff', T.farben[0]] });
     balken(g, x, y, w, gast ? 5 : 7, b.lp / b.lpMax, b.spur, T.farben);
   });
 }
@@ -139,17 +191,17 @@ export function titelbild(g, s, zeit) {
   text(g, 'MOE WARS', B / 2 + 3, y + 4, { gross: 6, an: 'm', farbe: '#4b1021', kontur: '#4b1021' });
   text(g, 'MOE WARS', B / 2, y, { gross: 6, an: 'm', farbe: ['#ffffff', '#fae5eb', '#f8b4df', '#fc69c6', '#ea2f80', '#ec2d62', '#a60f39'], kontur: '#12101f' });
 }
-/** Stufenwahl: fünf Tafeln mit dem Bild des Bosses; gesperrte sind grau. */
+/** Stufenwahl: eine Tafel je Stufe mit ihrer Karte, umrandet in der Farbe des Bosses; gesperrte sind grau. */
 export function stufenwahl(g, STUFEN, frei, nr) {
   g.fillStyle = raster(g, '#12101f', 9); g.fillRect(0, 0, B, H);
   text(g, 'Choose a stage', B / 2, 62, { gross: 2, an: 'm', farbe: ['#ffffff', '#f8b4df', '#fc69c6'], kontur: '#4b1021' });
   text(g, 'Beat a stage to unlock the next one', B / 2, 90, { an: 'm', farbe: '#fbe181' });
   return STUFEN.map((st, i) => {
-    const w = 112, h = 122, x = B / 2 + (i - 2) * 120 - w / 2, auf = i <= frei, an = i === nr && auf, y = an ? 116 : 120, b = bild[st.boss];
-    rahmen(g, x, y, w, h, !auf ? '#535353' : an ? '#fe6794' : '#7e41ba', !auf ? '#222222' : an ? '#47117e' : '#1a1a2e');
+    const w = 86, h = 126, x = Math.round(B / 2 + (i - (STUFEN.length - 1) / 2) * 90 - w / 2), F = BOSSE[st.boss].farben, auf = i <= frei, an = i === nr && auf, y = an ? 116 : 120, b = bild[st.boss];
+    rahmen(g, x, y, w, h, !auf ? '#535353' : an ? '#fe6794' : F[1], !auf ? '#222222' : an ? '#47117e' : '#1a1a2e');
     text(g, 'Stage ' + (i + 1), x + w / 2, y + 12, { an: 'm', farbe: !auf ? '#7f7f7f' : an ? '#fff196' : '#d6bbf1' });
-    g.fillStyle = !auf ? '#535353' : an ? '#fe6794' : '#7e41ba'; g.fillRect(x + 16, y + 26, 80, 55); g.fillStyle = '#12101f'; g.fillRect(x + 17, y + 27, 78, 53);
-    if (auf && b) g.drawImage(b, x + 18, y + 28, 76, 51); else text(g, '?', x + w / 2, y + 42, { gross: 3, an: 'm', farbe: '#535353', kontur: '#08060c' });
+    g.fillStyle = !auf ? '#535353' : F[0]; g.fillRect(x + 4, y + 27, 78, 53);
+    if (auf && b) g.drawImage(b, 0, 0, 76, 51, x + 5, y + 28, 76, 51); else text(g, '?', x + w / 2, y + 42, { gross: 3, an: 'm', farbe: '#535353', kontur: '#08060c' });
     const n = auf ? st.name.split(' ') : ['?????'], k = n.length > 2 ? 2 : 1;
     (auf ? [n.slice(0, k).join(' '), n.slice(k).join(' ')] : n).forEach((l, z) => text(g, l, x + w / 2, y + 90 + z * 11, { an: 'm', farbe: auf ? '#ffffff' : '#7f7f7f', kontur: null }));
     return [x, y, w, h];

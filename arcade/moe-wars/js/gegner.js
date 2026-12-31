@@ -2,7 +2,7 @@
 import { B, H, DT, EINHEIT, richtung, klemm } from './spiel.js';
 
 /** Einen Ablauf einen Takt weiterdrehen (auch Bosse nutzen das). */
-export function dreh(o) { o.warte = (o.warte || 0) - DT; if (o.warte > 0) return; const r = o.lauf.next(); if (r.done) { o.lauf = (function* () { for (;;) yield 1; })(); o.warte = 0; return; } o.warte = r.value ? o.warte + r.value : 0; }
+export function dreh(o) { o.warte = (o.warte || 0) - DT; if (o.warte > 0) return; const r = o.lauf.next(); if (r.done) { o.fertig = true; o.lauf = (function* () { for (;;) yield 1; })(); o.warte = 0; return; } o.warte = r.value ? o.warte + r.value : 0; }
 
 const vorwaerts = (g) => { g.x += g.vx * DT; g.y += g.vy * DT; };
 const kurs = (g, d, v) => { g.dir = d; g.vx = EINHEIT[d][0] * v; g.vy = EINHEIT[d][1] * v; };

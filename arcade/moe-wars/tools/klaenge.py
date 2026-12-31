@@ -295,6 +295,37 @@ def bluete():
     return ton(kurve(t, (0, 520), (.05, 1100))) * huell(t, .002, .04) + .4 * tief(rausch(t), 3500) * huell(t, .001, .03)
 
 
+# ── Intermezzo: Bühne und Show (Töne aus C-Dur wie Megus Lied) ─────────
+@klang
+def licht():                     # Schalter klackt, die Scheinwerfer gehen an
+    t = zeit(.5)
+    return 1.3 * puff(t, 1, 3800, .012) + .8 * ton(kurve(t, (0, 95), (.09, 60))) * huell(t, .002, .05) + .5 * ton(kurve(t, (0, 400), (.5, 1250)), 'dreieck') * huell(t, .12, .12, .05)
+
+
+@klang
+def dunkel():                    # Zeit im Dunkeln läuft ab: dumpfes Ticken
+    t = zeit(.16)
+    return ton(kurve(t, (0, 340), (.16, 150)), 'dreieck') * huell(t, .003, .045) + .35 * ton(kurve(t, (0, 175), (.16, 80)), 'rechteck', .3) * huell(t, .003, .04)
+
+
+@klang
+def show():                      # ein heller Synth-Akkordtupfer
+    t = zeit(.3)
+    return sum(note(t, f, i * .012, .06, 'rechteck') * .5 + note(t, f * 2, i * .012, .04) for i, f in enumerate((523.25, 659.26, 783.99)))
+
+
+@klang
+def kanone():                    # Konfettikanone: Knall, dann Glitzern
+    t = zeit(.5)
+    return 1.2 * puff(t, 1, 3200, .05) + ton(kurve(t, (0, 210), (.12, 60))) * huell(t, .002, .06) + .45 * sum(note(t, f, .07 + i * .035, .05) for i, f in enumerate((1568, 2093, 1760, 2637, 2349)))
+
+
+@klang
+def buch():                      # Seiten blättern, dann zwei Glockentöne
+    t = zeit(.45)
+    return .8 * puff(t, 1, 5200, .03) + .7 * tief(rausch(t), 4200) * huell(t, .01, .03, .06) + .8 * note(t, 1174.7, .1, .1) + .7 * note(t, 1760, .18, .12)
+
+
 if __name__ == '__main__':
     os.makedirs(AUS, exist_ok=True)
     for name, f in K.items():

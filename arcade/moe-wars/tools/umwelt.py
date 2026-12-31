@@ -151,8 +151,10 @@ HERZ = {   # Kontur, dunkel, mittel, hell, Glanz
     'gelb': ['5a3c14', 'c79e05', 'ffdd00', 'feff66', 'ffffff'],
     'lila': ['1a0a3a', '702db3', 'b278ed', 'd6b3f9', 'ffffff'],
     'tiefrot': ['270d0c', '8c0014', 'c80000', 'f03232', 'ff8566'],
-    'violett': ['19062d', '50008c', 'a040ff', 'c98aff', 'f1e5fa'],
+    'violett': ['19062d', '7a2bd0', 'b866ff', 'd6b3f9', 'ffffff'],
     'pink': ['5a023a', 'c80480', 'f821e3', 'fa6bed', 'ffffff'],
+    'gruen': ['0f2412', '20ac37', '4ceb70', 'b3f9b8', 'ffffff'],
+    'blau': ['00213f', '02398c', '3866f0', '66b6ff', 'ffffff'],
     'feuer': ['520a0c', 'cc2b00', 'ff8b1a', 'ffdd00', 'fffbd2'],
     'gold': ['4a2a10', 'c68206', 'fad54a', 'fff196', 'ffffff'],
     'leer': ['12101f', '282834', '3e3e51', '3e3e51', '59606e'],
@@ -809,6 +811,32 @@ def herz_beute():
     meta('herz-beute', {'sheet': 'herz-beute.png', 'frameWidth': ZW, 'frameHeight': ZH, 'frames': N, 'frameMs': 90, 'loop': True, 'layout': 'horizontal', 'reihen': ['schwebt']})
 
 
+# ── Magentas Buch (Spur in „Trial of Coolness“) ───────────────────────
+def buch():
+    """Aufgeschlagenes Buch des Spielgestalters, Einband violett; es wippt und funkelt."""
+    v = quelle('buch')
+    da = v[..., 3] > 127
+    blau = da & (v[..., 2] > v[..., 0] + 20)
+    hell = v[..., :3].mean(-1)
+    a = np.zeros(v.shape, np.uint8)
+    a[da, :3] = raste(v[da][:, :3])
+    F = [h(c) for c in ('2e0a51', '58238c', '9544d5', 'c98aff')]
+    for y, x in zip(*np.nonzero(blau)):
+        a[y, x, :3] = F[min(3, int(hell[y, x] / 52))]
+    a[da, 3] = 255
+    H, W, N = 22, 24, 8
+    o = np.zeros((H, W * N, 4), np.uint8)
+    y0, x0 = (H - a.shape[0]) // 2 + 1, (W - a.shape[1]) // 2
+    for k in range(N):
+        dy = int(round(1.4 * math.sin(2 * math.pi * k / N)))
+        z = o[y0 + dy:y0 + dy + a.shape[0], k * W + x0:k * W + x0 + a.shape[1]]
+        z[da] = a[da]
+        if k % 4 < 2:
+            funkeln(o, 4 + 12 * (k // 4), k * W + (20 if k < 4 else 4), 'd6b3f9', 1 + k % 2)
+    png('buch', o)
+    meta('buch', {'sheet': 'buch.png', 'frameWidth': W, 'frameHeight': H, 'frames': N, 'frameMs': 90, 'reihen': ['buch']})
+
+
 if __name__ == '__main__':
     herzen()
     flammen()
@@ -821,3 +849,4 @@ if __name__ == '__main__':
     symbole()
     logo()
     herz_beute()
+    buch()
