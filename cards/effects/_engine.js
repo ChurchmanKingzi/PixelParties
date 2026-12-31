@@ -3676,6 +3676,14 @@ class GameEngine {
         return r;
       }
     }
+    if (hookName === 'onPlay' && hookCtx._onlyCard && hookCtx.zone === 'hand' && hookCtx.playedCard && !hookCtx.playedCard._vorAttacke && this._getCardDB()[hookCtx.cardName]?.cardType === 'Attack') {
+      hookCtx.playedCard._vorAttacke = true;
+      const _w = (this.gs._resolvingPlayWirker || [])[(this.gs._resolvingPlayStack || []).length - 1];
+      await this.vorDerAttacke({ cardName: hookCtx.cardName, heroOwner: _w ? _w.seite : (hookCtx.playedCard.heroOwner ?? hookCtx.playedCard.owner), heroIdx: _w ? _w.heroIdx : hookCtx.heroIdx });
+      const _r = await this.runHooks(hookName, hookCtx);
+      if (this.gs._attackeVerbindlich?.cardName === hookCtx.cardName) { delete this.gs._attackeVerbindlich; this.gs._spellCancelled = false; }   // bezahlt: die Attack ist gespielt
+      return _r;
+    }
     if (hookName === 'onCardLeaveZone' && !hookCtx._isMove && hookCtx.leavingCard) delete hookCtx.leavingCard._angekommen;   // `_neuGekommen`
     if (hookName === 'onTakeControl' || hookName === 'onControlReturned') {
       this.gebundeneAbgleichen();   // Puppets und Bakhms verdeckte Surprises wechseln mit ihrem Hero, bevor jemand zuhört
@@ -3739,6 +3747,7 @@ class GameEngine {
           const _k = baseCardName(hookCtx.enteringCard.name);
           hookCtx._vorherKopien = _map[_k] || 0;
           _map[_k] = (_map[_k] || 0) + 1;
+          (_sumS._beschworenZug || (_sumS._beschworenZug = {}))[_k] = this.gs.turn;   // `diesenZugBeschworen`
         }
       }
     }
@@ -40808,6 +40817,24 @@ this._deathWatch = (this._deathWatchStack || []).length
     if (!ps) return;
     const namen = ps._beschworenNamen || (ps._beschworenNamen = {}), k = baseCardName(cardName);
     namen[k] = (namen[k] || 0) + 1;
+    (ps._beschworenZug || (ps._beschworenZug = {}))[k] = this.gs.turn;
+  }
+
+  /** „if you have not summoned a „X" yet this turn" — jeder Weg zählt (Hand, Effekt, Platzieren, auch negiert). */
+  diesenZugBeschworen(pi, cardName) {
+    return this.gs.players[pi]?._beschworenZug?.[baseCardName(cardName)] === this.gs.turn;
+  }
+
+  /**
+   * ★ „Whenever this Hero performs an Attack, … before the Attack resolves" (Saint Gwen): Hero-Hook `onBeforeAttackResolve` mit { heroOwner, heroIdx, attackName }.
+   * Gerufen auf jedem Weg, VOR dem Rumpf der Attack (dort lesen die Skripte den Angriffswert, oft vor der Zielwahl): gespielte Karte und Sofort-Guss (`runHooks('onPlay')`),
+   * Reaction in der Kette, Surprise, Effekt „zählt als Attack" (`alsAttackKette`). Wer dabei etwas bezahlt, setzt `gs._attackeVerbindlich = { pi, cardName }`: ab dann ist die Zielwahl nicht mehr abbrechbar.
+   */
+  async vorDerAttacke({ cardName, heroOwner, heroIdx }) {
+    if (!Number.isInteger(heroIdx) || heroIdx < 0 || this.gs.result) return;
+    const hero = this.gs.players[heroOwner]?.heroes?.[heroIdx];
+    if (!hero?.name || hero.hp <= 0) return;
+    await this.runHooks('onBeforeAttackResolve', { heroOwner, heroIdx, attackName: cardName, _skipReactionCheck: true });   // `cardName` im Kontext ist der Lauscher
   }
 
   zaehleBeschwoerung(playerIdx, cardName) {
@@ -43943,6 +43970,8 @@ this._deathWatch = (this._deathWatchStack || []).length
     playerIdx = this._frageEmpfaenger(playerIdx, config?.title);
     if (playerIdx == null) return null;
     delete this.gs._zielNegiertDurchSchutz;   // gehört nur zu EINER Zielwahl (gesetzt nach ihr, siehe `promptDamageTarget`/`promptMultiTarget`)
+    const _fest = this.gs._attackeVerbindlich;   // Saint Gwen: schon bezahlt — die laufende Attack lässt sich nicht mehr abbrechen
+    if (_fest && _fest.pi === playerIdx && this._currentResolvingPlayName() === _fest.cardName) config = { ...config, cancellable: false };
     // ★ `anwenderWahl: true`: gefragt wird, WELCHER eigene Hero eine Karte benutzt (Baby Spider/Cute Spider mit Brain Spider, Circles of Hell, Coolness Stack) — kein „choose a target":
     // der Hero wird von nichts getroffen oder gewählt, also öffnet sich kein Surprise-, Reaktions- oder Umleitungsfenster (sonst löste die gerade gewählte Surprise zweimal aus).
     if (config?.anwenderWahl) config = { ...config, _skipSurpriseCheck: true, _skipPostTargetReactions: true, _skipRedirectCheck: true };
@@ -58667,6 +58696,8 @@ this._deathWatch = (this._deathWatchStack || []).length
       this._surpriseLauf = { inst: _sicht, steuerer, cur: this._currentEffectSource, act: this._activationSource };
       const _rahmen = this._rxRahmenAuf(cardName, steuerer, { inst: _sicht, casterIdx: heroIdx, seiten: [playerIdx, _sicht.owner, _sicht.controller] });
       const _effNr = this.effektBeginn();   // eine Surprise = ein Effekt (auch ohne umgebende Klammer, z. B. am Zugende)
+      if (!isBakhmSlot && cardDataForCost?.cardType === 'Attack') await this.vorDerAttacke({ cardName, heroOwner: playerIdx, heroIdx });
+      delete this.gs._attackeVerbindlich;   // eine Surprise lässt sich ohnehin nicht zurücknehmen
       try { result = await script.onSurpriseActivate(ctx, sourceInfo); }
       catch (err) {   // im Trefferfenster negiert (MOE Shield …): der Rest der Surprise entfällt
         if (!err?._reaktionNegiert && !err?._effektNegiert) throw err;
@@ -59377,6 +59408,8 @@ this._deathWatch = (this._deathWatchStack || []).length
    * Ergebnis wie `executeCardWithChain` (`negated`/`fizzled`); `resolve` lief genau dann, wenn weder noch.
    */
   async alsAttackKette({ name, pi, heroIdx, heroOwner, resolve, casterCheck, ziele, wirkName, wiederhole }) {
+    await this.vorDerAttacke({ cardName: name, heroOwner: Number.isInteger(heroOwner) ? heroOwner : pi, heroIdx });
+    delete this.gs._attackeVerbindlich;
     // ★ W34a (Al, 22.10.2026, Punkt 3): EIN Treffer-Ereignis = EIN Zählschritt der Attack-Zähler (`attacksPlayedThisTurn`, `heroesAttackedThisTurn`, `hero._attacksThisTurn`):
     // Quick Attack („first Attack"), Berserk (2), Knife Throw, Rioting Village (1), Blow of the Venom Snake & Co. — wie eine gespielte Attack-Karte (`doPlaySpell`, auch wenn die Kette
     // sie negiert). Die Sperren prüfen die Aufrufer VOR dem Treffer über `heroKannAngreifen`. Hier und nirgends sonst gezählt (kein Doppelzählen mit der Kette).
@@ -61059,6 +61092,10 @@ this._deathWatch = (this._deathWatchStack || []).length
             const _rahmen = (link.isInitialCard || link._zentral || link.cardType === 'Creature') ? null
               : this._rxRahmenAuf(link.cardName, link.owner, { casterIdx: link.casterHeroIdx, seiten: [link.heroOwner] });
             try {
+              if (!link.isInitialCard && link.cardType === 'Attack' && link.casterHeroIdx >= 0) {
+                await this.vorDerAttacke({ cardName: link.cardName, heroOwner: link.heroOwner ?? link.casterOwner ?? link.owner, heroIdx: link.casterHeroIdx });
+                delete this.gs._attackeVerbindlich;
+              }
               result = await link.resolve(chain, i);
               // W16d (A09-09): Nachaufloesung am Glied (Arrow Slit: zweite Aktivierung unmittelbar nach der ersten).
               if (typeof link._nachAufloesung === 'function') await link._nachAufloesung();

@@ -281,7 +281,7 @@ function buildSupportStacks(room) {
 // public/app-shared.jsx — laufen die beiden Listen auseinander, baut
 // der serverseitige Deckgenerator Decks, die der Deckbuilder nicht
 // zulaesst (oder umgekehrt).
-const UNLIMITED_COPY_CARDS = new Set(['Infinitely Reproducing Slime']);
+const UNLIMITED_COPY_CARDS = new Set(['Infinitely Reproducing Slime', 'Ritual Animal']);
 
 // ===== DAILY CHALLENGE =====
 // The most recent 12:00 Europe/Berlin (CET/CEST), as Unix-seconds ≤ nowSec.

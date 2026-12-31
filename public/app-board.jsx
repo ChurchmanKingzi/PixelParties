@@ -48348,6 +48348,17 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
       window.ppAncestralFx(d, { zone, hand });
     };
     socket.on('play_ancestral_fx', onAncestralFx);
+    const onBlutFx = (d) => {
+      if (window._playAnimations === false || !window.ppBlutFx) return;
+      const zone = (o) => {
+        const lbl = ownerLbl(o.owner, myIdx);
+        if (o.zoneSlot >= 0) return document.querySelector(`[data-support-zone][data-support-owner="${lbl}"][data-support-hero="${o.heroIdx}"][data-support-slot="${o.zoneSlot}"]`);
+        return document.querySelector(`[data-hero-zone][data-hero-owner="${lbl}"][data-hero-idx="${o.heroIdx}"]`);
+      };
+      const hand = (sitz) => document.querySelector(ownerLbl(sitz, myIdx) === 'me' ? '.game-hand-me' : '.game-hand-opp');
+      window.ppBlutFx(d, { zone, hand });
+    };
+    socket.on('play_blut_fx', onBlutFx);
 
 
     // ── GROSSER KARTEN-AUFTRITT (1.8.) ──────────────────────────────
@@ -56809,7 +56820,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
       socket.off('reaction_chain_link_negated', onChainLinkNegated); socket.off('reaction_chain_done', onChainDone);
       socket.off('camera_flash', onCameraFlash); socket.off('toughness_hp_change', onToughnessHp); socket.off('kiai_hp_split', onKiaiHpSplit); socket.off('creature_zone_move', onCreatureZoneMove); socket.off('fighting_atk_change', onFightingAtk); socket.off('zhu_skip_turn_animation', onZhuSkipTurn);
       socket.off('summon_effect', onSummon); socket.off('play_sacrifice_summon', onOpferAuftritt); socket.off('burn_tick', onBurnTick); socket.off('bleed_tick', onBleedTick);
-      socket.off('play_zone_animation', onZoneAnim); socket.off('play_talisman_fx', onTalismanFx); socket.off('play_tier_fx', onTierFx); socket.off('play_ancestral_fx', onAncestralFx); socket.off('level_change', onLevelChange); socket.off('applause_gain', onApplauseGain);
+      socket.off('play_zone_animation', onZoneAnim); socket.off('play_talisman_fx', onTalismanFx); socket.off('play_tier_fx', onTierFx); socket.off('play_ancestral_fx', onAncestralFx); socket.off('play_blut_fx', onBlutFx); socket.off('level_change', onLevelChange); socket.off('applause_gain', onApplauseGain);
       socket.off('play_card_showcase', onCardShowcase);
       socket.off('deepsea_spores_activated', onDeepseaSporesActivated);
       socket.off('rain_of_spores_activated', onRainOfSporesActivated);
