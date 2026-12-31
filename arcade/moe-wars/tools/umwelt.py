@@ -21,6 +21,7 @@ HIER = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.normpath(os.path.join(HIER, '..', '..', '..'))
 AUS = os.path.normpath(os.path.join(HIER, '..', 'sprites'))
 QUELLEN = os.path.join(HIER, 'quellen', 'umwelt')
+QUELLEN_BASIS = os.path.join(HIER, 'quellen')
 PAL = np.array([[int(f['hex'][i:i + 2], 16) for i in (1, 3, 5)] for f in json.load(open(os.path.join(ROOT, 'data', 'palette.json'), encoding='utf-8'))['farben']])
 
 
@@ -630,19 +631,161 @@ def funkeln(a, y, x, farbe='ffffff', g=2):
                 a[yy, xx] = (*h(farbe), 255)
 
 
+def blattbild(name, reihe=None, frame=0, ordner=None):
+    """Ein Bild aus einem fertigen Sprite-Blatt, auf seinen Inhalt beschnitten."""
+    ordner = ordner or os.path.join(HIER, '..', 'sprites')
+    j = json.load(open(os.path.join(ordner, name + '.json'), encoding='utf-8'))
+    w, hh = j['frameWidth'], j['frameHeight']
+    z = j['reihen'].index(reihe) if reihe else 0
+    a = np.array(Image.open(os.path.join(ordner, name + '.png')).convert('RGBA'))[z * hh:(z + 1) * hh, frame * w:(frame + 1) * w]
+    yy, xx = np.nonzero(a[..., 3])
+    return a[yy.min():yy.max() + 1, xx.min():xx.max() + 1].copy()
+
+
+def magnet():
+    """Hufeisen: roter Bogen mit hellen Enden, Licht von oben links, Übergänge im Raster."""
+    H, W = 28, 26
+    yy, xx = np.mgrid[0:H, 0:W]
+    cy, cx = 15.0, 12.5
+    d = np.where(yy > cy, np.abs(xx - cx), np.hypot(yy - cy, xx - cx))
+    m = (d < 12.6) & (d > 5.6)
+    spitze = yy > 21
+    ton = 3.2 - (xx + yy) * .06 - np.abs(d - 8.2) * .35
+    o = np.zeros((H, W, 4), np.uint8)
+    o[..., :3] = verlauf(ton, ['710122', 'ae264c', 'ec2d62', 'fe6794', 'fae5eb'], B4)
+    o[spitze, :3] = verlauf(ton + .6, ['59606e', '9ba3ca', 'd2d2db', 'ffffff'], B4)[spitze]
+    o[..., 3] = m * 255
+    return umriss(np.pad(o, ((1, 1), (1, 1), (0, 0))), '270d0c')
+
+
+def krone():
+    """Goldkrone mit drei Zacken und rosa Steinen."""
+    F = ['.....#.....#.....#.....', '.....#....###....#.....', '#...###...###...###...#', '##..###..#####..###..##', '##.#####.#####.#####.##', '#######################', '#######################', '#######################', '.#####################.', '.#####################.', '.#####################.']
+    m = np.array([[c == '#' for c in z] for z in F])
+    H, W = m.shape
+    yy, xx = np.mgrid[0:H, 0:W]
+    o = np.zeros((H, W, 4), np.uint8)
+    o[..., :3] = verlauf(3.6 - xx * .1 - yy * .12, ['8b5b04', 'c68206', 'f8ca21', 'fff196', 'ffffff'], B4)
+    o[..., 3] = m * 255
+    for x in (5, 11, 17):
+        o[6:8, x - 1:x + 1, :3] = h('ec2d62')
+        o[6, x - 1, :3] = h('fae5eb')
+    return umriss(np.pad(o, ((1, 1), (1, 1), (0, 0))), '270d0c')
+
+
+def symbol_neu(a, name, M):
+    """Symbole der übrigen Verbesserungen, wo möglich aus den Figuren und Requisiten des Spiels zusammengesetzt."""
+    def punkte(liste, farbe, n=2):
+        for y, x in liste:
+            a[y:y + n, x:x + n] = (*h(farbe), 255)
+    deko = os.path.join(QUELLEN_BASIS, 'kulisse', 'deko')
+    if name == 'magnet':
+        drauf(a, magnet(), 15, 23)
+        drauf(a, herz(13, M), 33, 23)
+        punkte([(31, 9), (35, 5), (31, 36), (35, 40)], 'f8b4c8')
+    elif name == 'voegel':
+        b = blattbild('cute-bird-flug', 'r0', 2)
+        for y, x in ((9, 13), (20, 33), (31, 14)):
+            drauf(a, b, y, x)
+    elif name == 'rakete':
+        yy, xx = np.mgrid[0:40, 0:48]
+        l = ((xx - 28) * -.76 + (yy - 18) * .65) / 34                      # 0 am Herz, 1 an der Schweifspitze
+        q = np.abs((xx - 28) * .65 + (yy - 18) * .76)                       # Abstand von der Achse
+        m = (l > 0) & (l < 1) & (q < 8.5 * np.clip(1 - l, 0, 1) ** .8 + 1.2 * np.sin(l * 19) * (l > .25))
+        a[m, :3] = verlauf(4.4 - l * 4.6 - q * .28, ['a60f39', 'e94e53', 'ff7d00', 'ffdd00', 'fffbd2'], B4)[m]
+        a[m, 3] = 255
+        drauf(a, herz(25, M), 16, 30)
+        punkte([(4, 6), (9, 2), (15, 4)], 'fae5eb')
+    elif name == 'klein':
+        b = blattbild('molinda-flug', 'r2', 0)
+        drauf(a, b, 20, 23)
+        for k in range(28):
+            if k % 4 < 2:
+                y, x = 20 + 18 * math.sin(k / 14 * math.pi), 23 + 21 * math.cos(k / 14 * math.pi)
+                punkte([(int(round(y)), int(round(x)))], '7fdfff')
+        drauf(a, herz(7, M), 22, 23)
+    elif name == 'nachbrenner':
+        f = blattbild('flammen', None, 2)
+        for y, x in ((30, 9), (33, 23), (30, 37)):
+            drauf(a, f, y, x)
+        drauf(a, lager('bombe', bombe_original), 16, 23)
+    elif name == 'lenk':
+        for k in range(9):
+            w = k / 8
+            punkte([(int(35 - 30 * w * w), int(4 + 30 * w))], ('ae264c', 'ec2d62', 'fe6794')[min(2, k // 3)], 1 + (k > 2))
+        drauf(a, herz(17, M), 9, 37)
+        punkte([(31, 34), (33, 32), (33, 36), (35, 34)], 'fff196', 1)
+    elif name == 'krit':
+        for k in range(16):
+            l = 19 if k % 2 else 15
+            for t in range(6, l):
+                y, x = 20 + t * math.sin(k / 8 * math.pi), 23 + t * 1.12 * math.cos(k / 8 * math.pi)
+                if 0 <= y < 39.5 and 0 <= x < 47.5:
+                    a[int(y), int(x)] = (*h('fff196' if t > 13 else 'f8ca21'), 255)
+        drauf(a, herz(25, HERZ['gold'] if 'gold' in HERZ else M), 20, 23)
+    elif name == 'blick':
+        for k in range(5):                                      # gerade nach oben und schräg daneben
+            punkte([(35 - k * 5, 14)], 'fe6794' if k > 1 else 'ae264c')
+            punkte([(35 - k * 4, 18 + k * 4)], 'c98aff' if k > 1 else '702db3')
+        drauf(a, herz(21, M), 9, 14)
+        drauf(a, herz(15, HERZ['violett']), 13, 38)
+    elif name == 'wolle':
+        drauf(a, np.array(Image.open(os.path.join(deko, 'wolle.png')).convert('RGBA')), 16, 23)
+        drauf(a, herz(13, M), 33, 7)
+        drauf(a, herz(13, M), 33, 40)
+        punkte([(26, 10), (22, 5), (26, 36), (22, 42)], 'fae5eb')
+    elif name == 'teilung':
+        drauf(a, herz(23, M), 28, 23)
+        drauf(a, herz(13, M), 7, 8)
+        drauf(a, herz(13, M), 7, 39)
+        punkte([(14, 14), (11, 11), (14, 32), (11, 35)], 'fae5eb')
+    elif name == 'zugabe':
+        drauf(a, np.array(Image.open(os.path.join(deko, 'note_blau.png')).convert('RGBA')), 27, 8)
+        drauf(a, np.array(Image.open(os.path.join(deko, 'note_gelb.png')).convert('RGBA')), 14, 40)
+        drauf(a, herz(25, M), 19, 23)
+        funkeln(a, 34, 36)
+    elif name == 'taenzer':
+        for k in range(26):
+            if k % 2:
+                punkte([(int(round(19 + 16 * math.sin(k / 13 * math.pi))), int(round(22 + 19 * math.cos(k / 13 * math.pi))))], 'f8b4df')
+        drauf(a, blattbild('molinda-flug', 'r2', 0), 20, 23)
+        drauf(a, herz(15, M), 7, 9)
+        drauf(a, herz(15, M), 33, 38)
+    elif name == 'rampe':
+        yy, xx = np.mgrid[0:40, 0:48]
+        breit = 4 + yy * .42
+        m = (np.abs(xx - 23) < breit) & (yy < 38) & (.72 - np.abs(xx - 23) / breit * .4 - yy * .006 > gitter(40, 48, B4))
+        a[m, :3] = verlauf(2.2 - np.abs(xx - 23) / breit * 2, ['f8ca21', 'fff196', 'fffbd2'], B4)[m]
+        a[m, 3] = 255
+        drauf(a, herz(23, M), 24, 23)
+    elif name == 'hof':
+        drauf(a, herz(15, M), 26, 9)
+        drauf(a, herz(19, M), 15, 23)
+        drauf(a, herz(15, M), 26, 38)
+    elif name == 'knall':
+        for k in range(14):
+            w0, l = k / 7 * math.pi, 23 if k % 2 else 17
+            for q in range(12, l):
+                y, x = 24 + q * .85 * math.sin(w0), 23 + q * math.cos(w0)
+                if 0 <= y < 39 and 0 <= x < 47:
+                    a[int(y):int(y) + 2, int(x)] = (*h('ff9b3a' if q > 17 else 'fff196'), 255)
+        drauf(a, herz(27, M), 26, 23)
+        drauf(a, krone(), 8, 23)
+    elif name == 'eskorte':
+        drauf(a, herz(17, M), 9, 36)
+        drauf(a, herz(17, M), 30, 10)
+        drauf(a, herz(9, M), 20, 23)
+        punkte([(15, 29), (23, 17)], 'fae5eb')
+
+
 def symbole():
     ZW, ZH = 48, 40
-    reihen = ['herz', 'schuss', 'fluegel', 'doppelt', 'gross', 'bombe', 'schutz']
+    reihen = ['schuss', 'fluegel', 'doppelt', 'gross', 'schutz', 'blick', 'magnet', 'voegel', 'wolle', 'rakete', 'klein', 'nachbrenner', 'lenk', 'krit', 'teilung', 'zugabe', 'taenzer', 'rampe', 'hof', 'knall', 'eskorte']
     o = np.zeros((ZH * len(reihen), ZW, 4), np.uint8)
     M, Wz = HERZ['molinda'], HERZ['weiss']
     for z, name in enumerate(reihen):
         a = np.zeros((ZH, ZW, 4), np.uint8)
-        if name == 'herz':                                   # ein Herz mehr
-            drauf(a, herz(27, M), 21, 21)
-            plus = np.zeros((12, 12, 4), np.uint8)
-            plus[5:7, 1:11] = plus[1:11, 5:7] = (*h('ffffff'), 255)
-            drauf(a, umriss(plus, '270d0c'), 9, 39)
-        elif name == 'schuss':                               # Herzen dicht hintereinander
+        if name == 'schuss':                               # Herzen dicht hintereinander
             for gr, y, x in ((9, 31, 9), (11, 25, 17), (13, 18, 26), (17, 10, 36)):
                 drauf(a, herz(gr, M), y, x)
             for y, x in ((36, 13), (33, 21), (27, 30), (37, 4)):
@@ -660,11 +803,6 @@ def symbole():
             drauf(a, herz(35, M), 21, 23)
             funkeln(a, 6, 41)
             funkeln(a, 33, 6, 'fff196', 1)
-        elif name == 'bombe':
-            b = lager('bombe', bombe_original)
-            drauf(a, b, 14, 13)
-            drauf(a, b, 14, 35)
-            drauf(a, b, 26, 24)
         elif name == 'schutz':                               # Herz im goldenen Schein
             yy, xx = np.mgrid[0:ZH, 0:ZW]
             r = np.hypot((xx + .5 - 24) / 1.12, yy + .5 - 20)
@@ -675,6 +813,10 @@ def symbole():
             a[(r >= 17) & (r < 18) & (xx + yy > 46)] = (*h('8b5b04'), 255)
             drauf(a, herz(19, M), 21, 24)
             funkeln(a, 5, 39, 'ffffff', 2)
+        else:
+            symbol_neu(a, name, M)
+        m = a[..., 3] > 0
+        a[m, :3] = raste(a[m][:, :3].astype(int))
         o[z * ZH:(z + 1) * ZH] = a
     png('symbole', o)
     meta('symbole', {'sheet': 'symbole.png', 'frameWidth': ZW, 'frameHeight': ZH, 'frames': 1, 'frameMs': 0, 'layout': 'horizontal', 'reihen': reihen})
@@ -829,16 +971,50 @@ def rauch():
     meta('rauch', {'sheet': 'rauch.png', 'frameWidth': Z, 'frameHeight': Z, 'frames': N, 'frameMs': 90, 'loop': False, 'layout': 'horizontal', 'reihen': ['a', 'b', 'c']})
 
 
+def doppelt(a):
+    """Scale2x: doppelte Größe im selben Pixelraster, Kanten bleiben glatt statt treppig, keine neuen Farben."""
+    v = a[..., 0] << 16 | a[..., 1] << 8 | a[..., 2]
+    v = np.where(a[..., 3] > 127, v, -1)
+    r = np.pad(v, 1, mode='edge')
+    oben, unten, links, rechts = r[:-2, 1:-1], r[2:, 1:-1], r[1:-1, :-2], r[1:-1, 2:]
+    ok = (oben != unten) & (links != rechts)
+    o = np.repeat(np.repeat(v, 2, 0), 2, 1)
+    for y, x, p, q in ((0, 0, oben, links), (0, 1, oben, rechts), (1, 0, unten, links), (1, 1, unten, rechts)):
+        o[y::2, x::2] = np.where(ok & (p == q), p, v)
+    return o
+
+
+HERZTOENE = {'rosa': ['710122', 'ae264c', 'ec2d62', 'fe6794', 'f8b4c8', 'fae5eb'], 'rot': ['4b1021', '7f0a0a', 'be0e0e', 'ff1a1a', 'ff5050']}
+
+
 def grosse_herzen():
-    """Die Herzen hinter den Figuren auf den Karten des Spielgestalters (Originalebenen), für den Vorspann"""
-    a = [quelle('herz_' + n) for n in ('rosa', 'rot')]
-    H, W = max(b.shape[0] for b in a), max(b.shape[1] for b in a)
+    """Die Herzen hinter den Figuren auf den Karten des Spielgestalters (Originalebenen), für den Vorspann verdoppelt; Wölbung und Licht im Raster."""
+    H, W = 108, 140
     o = np.zeros((H * 2, W, 4), np.uint8)
-    for k, b in enumerate(a):
-        m = b[..., 3] > 127
-        z = o[k * H:k * H + b.shape[0], :b.shape[1]]
-        z[m, :3] = raste(b[m][:, :3])
-        z[m, 3] = 255
+    for k, n in enumerate(('rosa', 'rot')):
+        v = doppelt(quelle('herz_' + n))
+        v = v[:H, :W]
+        m = v >= 0
+        stufen = {'rosa': {0x710122: .5, 0xfe6794: 2.9, 0xe58092: 3.5, 0xf8b4c8: 4.2}, 'rot': {0xbe0e0e: 1.8, 0xc80000: 2.3, 0xff1a1a: 3.2}}[n]
+        roh = np.where(m, v, 0)
+        bild = np.stack([roh >> 16, roh >> 8 & 255, roh & 255], -1)
+        bild = raste(bild)
+        w = bild[..., 0] << 16 | bild[..., 1] << 8 | bild[..., 2]
+        f = np.zeros(v.shape)
+        for farbe, s in stufen.items():
+            f[w == farbe] = s
+        g, z = np.where(m, f, 0), m.astype(float)
+        for _ in range(3):                                      # Übergänge weich, aber nur innerhalb des Herzens
+            for ax in (0, 1):
+                g = (np.roll(g, 1, ax) + g + np.roll(g, -1, ax)) / 3
+                z = (np.roll(z, 1, ax) + z + np.roll(z, -1, ax)) / 3
+        f = np.where(m, g / np.maximum(z, 1e-6), 0)
+        yy, xx = np.mgrid[0:v.shape[0], 0:v.shape[1]]
+        dx, dy = (xx - W / 2) / 56, (yy - H / 2) / 48
+        f = f + np.where((dx * dx + dy * dy) < 1.7, .35 - .55 * np.clip(dx * .7 + dy * .9, -1, 1) - .5 * np.clip(dx * dx + dy * dy - .45, 0, 1), 0)
+        s = o[k * H:k * H + v.shape[0], :v.shape[1]]
+        s[m, :3] = verlauf(f, [('%02x%02x%02x' % tuple(c)) for c in raste(np.array([[int(q[i:i + 2], 16) for i in (0, 2, 4)] for q in HERZTOENE[n]]))], B4)[m]
+        s[m, 3] = 255
     png('grosse-herzen', o)
     meta('grosse-herzen', {'sheet': 'grosse-herzen.png', 'frameWidth': W, 'frameHeight': H, 'frames': 1, 'frameMs': 100, 'reihen': ['rosa', 'rot']})
 
