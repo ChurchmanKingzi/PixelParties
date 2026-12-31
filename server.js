@@ -37,6 +37,7 @@
   } catch (e) { console.error('[env] .env load failed:', e.message); }
 })();
 
+const AntwortPruefung = require('./cards/effects/_antwort-pruefung');   // Antworten auf Karten- und Handfragen gegen das Angebot prüfen
 const express = require('express');
 const http = require('http');
 const https = require('https');
@@ -69,6 +70,8 @@ const { spyZugriff } = require('./cards/effects/_spy-shared');   // Spy in the E
 // ★ v1186: „This Hero gains the effects of X" — dieselbe Aufloesung wie
 // in der Engine, ohne Engine-Referenz (siehe _gained-effects-shared).
 const { heroScriptOf, eigenesHeldenSkript } = require('./cards/effects/_gained-effects-shared');   // v1286
+const { kapitaenAktiv } = require('./cards/effects/_race-boat-shared');
+const { selfRevealEffectsSuppressed } = require('./cards/effects/_crystals-shared');
 const { BUFF_EFFECTS, heroCanBeEquipped, hasSpellSchool, baseCardName, hasCardType, frostStumm } = require('./cards/effects/_hooks');
 const { biomancyTokenCounters } = require('./cards/effects/_biomancy-shared');
 const { potionCreatureCounters } = require('./cards/effects/_potion-creature-shared');
@@ -281,7 +284,7 @@ function buildSupportStacks(room) {
 // public/app-shared.jsx — laufen die beiden Listen auseinander, baut
 // der serverseitige Deckgenerator Decks, die der Deckbuilder nicht
 // zulaesst (oder umgekehrt).
-const UNLIMITED_COPY_CARDS = new Set(['Infinitely Reproducing Slime']);
+const UNLIMITED_COPY_CARDS = new Set(['Infinitely Reproducing Slime', 'Ritual Animal']);
 
 // ===== DAILY CHALLENGE =====
 // The most recent 12:00 Europe/Berlin (CET/CEST), as Unix-seconds ≤ nowSec.
@@ -350,9 +353,14 @@ const NON_STARTING_HERO_RE = /cannot be one of your starting heroes/i;
 /** Je Held die erlaubten Ability-Namen (`erlaubteAbilities`, Asar/Balta) oder `null` — fürs Ausgrauen beim Ziehen. */
 function abilityNurJeHeld(room, ps, pi) {
   return (ps.heroes || []).map((h, hi) => {
-    const nur = h?.name && loadCardEffect(h.name)?.erlaubteAbilities;
+    const nur = require('./cards/effects/_gained-effects-shared').erlaubteAbilitiesVon(h);
     return nur && !room.engine?._isHeroEffectSilenced?.(pi, hi) ? nur : null;
   });
+}
+
+/** Private Unterhaltungen eines Raums, an denen `name` selbst beteiligt ist (Absender oder Empfänger). */
+function eigenePrivatChats(room, name) {
+  return Object.fromEntries(Object.entries(room.privateChatHistory || {}).filter(([, liste]) => liste.some(e => e.from === name || e.to === name)));
 }
 
 function isNonStartingHero(cardName) {
@@ -3506,24 +3514,14 @@ function potionTargetingFuer(pt, empfaengerIdx, engine) {
 
 function effectPromptFuer(ep, empfaengerIdx, gs) {
   if (!ep || ep.ownerIdx === empfaengerIdx) return ep || null;
-  // W63d: Frage eines Spielers, dessen Karte noch auf ihren Auftritt wartet (Auswahl noch abbrechbar): Titel, Beschreibung, Karten, Bild — nichts davon darf zum Gegner.
-  // Auch jede ABBRECHBARE Frage (`cancellable`) bekommt der Gegner nur als Hülle: bei Karten, die ihren Auftritt selbst steuern (`deferBroadcast`), gibt es keine Vormerkung, die Frage ist aber ebenso
-  // noch nicht verbindlich — und dem Client des Gegners genügen Typ und Wartetext (`opponentTitle`/`opponentSubtitle`/`showOpponentWaiting`, die Karten ausdrücklich für ihn setzen).
-  if ((gs && gs._pendingCardReveal && gs._pendingCardReveal.ownerIdx === ep.ownerIdx) || ep.cancellable === true) {
-    return { type: ep.type, ownerIdx: ep.ownerIdx, promptId: ep.promptId, title: '', description: '', message: '', cards: [], options: [], hidden: true,
-             opponentTitle: ep.opponentTitle, opponentSubtitle: ep.opponentSubtitle, showOpponentWaiting: ep.showOpponentWaiting };
-  }
-  if (ep.type === 'cardReorder') return { ...ep, cards: [], description: '' };
-  // ★ 11.10. (Create Secret Room, „an keiner Stelle revealed"): eine Abfrage mit `_privat: true` zeigt ihren Inhalt (Kartengalerie, gezeigte Karte, Beschriftungen) nur ihrem
-  // Besitzer; Gegner und Zuschauer sehen eine leere Hülle (Typ und Titel genügen dem Client für „Opponent is deciding …").
-  if (ep._privat === true) {
-    const { showCard, showCardLeft, previewCardName, cardName, ...rest } = ep;
-    return {
-      ...rest, cards: [], description: '', message: '',
-      options: Array.isArray(ep.options) ? ep.options.map(o => ({ id: o.id, label: '…' })) : ep.options,
-    };
-  }
-  return ep;
+  // Karten, die offen vor BEIDEN liegen (Birthday Present, Timeless King Zi, Spice Mortar): der andere sieht dieselbe Auswahl.
+  if (ep.type === 'birthdayPresentPick' || ep.type === 'deckPeekPick') return ep;
+  // Alle übrigen Fragen gehen an Gegner und Zuschauer nur als HÜLLE: Kartengalerien (Restdeck, Hand), Beschriftungen und gezeigte Karten sind Sache des Gefragten. Dem Client genügen Typ und
+  // Wartetext (`opponentTitle`/`opponentSubtitle`/`showOpponentWaiting`, die Karten ausdrücklich für ihn setzen). Neue Felder sind damit von selbst verborgen.
+  // W63d: ist die Karte noch nicht verbindlich gespielt (offene Vormerkung bzw. abbrechbar), entfällt auch der Titel — er ist meist der Kartenname.
+  const offen = (gs && gs._pendingCardReveal && gs._pendingCardReveal.ownerIdx === ep.ownerIdx) || ep.cancellable === true;
+  return { type: ep.type, ownerIdx: ep.ownerIdx, promptId: ep.promptId, title: offen ? '' : ep.title, description: '', message: '', cards: [], options: [], hidden: true,
+           opponentTitle: ep.opponentTitle, opponentSubtitle: ep.opponentSubtitle, showOpponentWaiting: ep.showOpponentWaiting };
 }
 
 function campaignDeckLegal(deck) {
@@ -6815,7 +6813,8 @@ function sendGameState(room, playerIdx, extra) {
         }
         return result;
       })(), room.engine, pi) : [],
-      mainDeckCards: pi === playerIdx ? ps.mainDeck : [], deckCount: ps.mainDeck.length,
+      mainDeckCards: pi === playerIdx ? [...ps.mainDeck].sort() : [],   // sortiert: die echte Reihenfolge kennt auch der Besitzer nicht
+      deckCount: ps.mainDeck.length,
       // Public-knowledge top of deck (Premonition stash, etc.) — sent
       // to both players. Validated against `mainDeck` here so any
       // out-of-band shuffle/mutation that didn't update the array
@@ -6829,7 +6828,7 @@ function sendGameState(room, playerIdx, extra) {
         while (valid < cap && dtv[valid] === ps.mainDeck[valid]) valid++;
         return dtv.slice(0, valid);
       })(),
-      potionDeckCards: pi === playerIdx ? ps.potionDeck : [], potionDeckCount: ps.potionDeck.length,
+      potionDeckCards: pi === playerIdx ? [...ps.potionDeck].sort() : [], potionDeckCount: ps.potionDeck.length,
       discardPile: room.engine?.ablageAnzeige(pi) ?? ps.discardPile, deletedPile: ps.deletedPile,   // samt Spells, die gerade aus der Ablage gewirkt werden
       // Ablage-Eintraege, die gerade eine FREMDE IDENTITAET tragen
       // (Future Tech Copy Device). `{ echterName: aktuelleIdentitaet }`.
@@ -7084,6 +7083,24 @@ function sendGameState(room, playerIdx, extra) {
         }
         return out;
       })() : {},
+      // Aktuelle Stufe je Handkopie, wo sie vom Druck abweicht (Index → Stufe) — fertig gerechnet von der Engine: gesetzte Stufe, Senkungen, Mana Absorbing Crystal, Talismans, samt dem an
+      // einen Hero gebundenen Rabatt (Sid, Sparkfly Queen; der Tooltip nennt den Hero). Nur der Besitzer.
+      handStufen: pi === playerIdx && room.engine ? (() => {
+        const out = {};
+        const cardDB = getCardDB();
+        for (let i = 0; i < (ps.hand || []).length; i++) {
+          const cd = cardDB[ps.hand[i]];
+          if (!cd || cd.level == null) continue;
+          try {
+            const stufe = room.engine.effectiveCardLevel(cd, pi, { handIdx: i, gebunden: true });
+            if (Number.isFinite(stufe) && stufe !== cd.level) out[i] = stufe;
+          } catch { /* ohne Anzeige weiter */ }
+        }
+        return out;
+      })() : {},
+      // Wirken die Karten gerade, die Preise und Stufen auf der Hand verschieben (nicht gefroren, negiert, gestohlen)? Der Client rechnet damit statt die Namen auf dem Brett zu suchen.
+      raceBoatCaptainAktiv: pi === playerIdx && !!room.engine && kapitaenAktiv(room.engine, pi),
+      aufgedeckteEffekteRuhen: pi === playerIdx && !!room.engine && selfRevealEffectsSuppressed(room.engine, pi),
       // 23.10.: absolut gesetzte Stufe je Handkopie (Index → Stufe; Puzzle-Creator, Inconspicuous Lawn Gnome). Nur der Besitzer; der Client malt sie als Basis,
       // auf die die Senkungen darüber weiterwirken.
       handLevelSet: pi === playerIdx && room.engine ? (() => {
@@ -7122,38 +7139,6 @@ function sendGameState(room, playerIdx, extra) {
       handLevelOffsetHeroFilter: pi === playerIdx ? { ...(ps._handLevelOffsetHeroFilter || {}) } : {},
       handLevelOffsetHeroBetrag: pi === playerIdx ? { ...(ps._handLevelOffsetHeroBetrag || {}) } : {},   // gebundener Anteil (fehlt = der ganze Rabatt)
       handLevelOffsetHeroSide: pi === playerIdx ? { ...(ps._handLevelOffsetHeroSide || {}) } : {},   // Brettseite dieses Heroes (fehlt = die eigene)
-      // Dynamic-reduction sibling — populated by the same client-side
-      // badge logic that already merges `handLevelOffsets` /
-      // `handLevelOffsetsTransient`. Sources level reductions from
-      // cards that compute their own offset on the fly via the
-      // `reduceCardLevel` hook (The Bonegrinder counting Skeletons in
-      // discard, plus any future card with similar text), instead of
-      // stamping a stored offset onto a specific hand slot. Computed
-      // here per sendGameState so the badge stays in sync with the
-      // engine's actual gate-check (`_applyCardLevelReductions`) — no
-      // separate client-side reproduction of every reduceCardLevel
-      // implementation needed. Owner-only: the opponent doesn't see
-      // hand contents, so the map is irrelevant to them.
-      handLevelOffsetsDynamic: pi === playerIdx ? (() => {
-        const out = {};
-        if (!room.engine) return out;
-        const cardDB = getCardDB();
-        for (let i = 0; i < (ps.hand || []).length; i++) {
-          const cd = cardDB[ps.hand[i]];
-          if (!cd || !cd.level) continue;
-          // Als Ruling (Al 26.10.): Hand-Abzüge ADDIEREN sich — die Senker-Hooks (`reduceCardLevel`) rechnen wie in der Engine AUF der Stufe nach dem
-          // dauerhaften + transienten Handabzug dieser Kopie (Rocky Slime, Bear Rider …); der Client addiert die drei Maps nur noch.
-          const _gesetzt = room.engine._handLevelSetFor?.(pi, ps.hand[i], i);
-          const _basis = typeof _gesetzt === 'number' ? _gesetzt : cd.level;
-          const _vorher = Math.max(0, _basis + Math.min(0, ((ps._handLevelOffsets || {})[i] || 0) + ((ps._handLevelOffsetsTransient || {})[i] || 0)));
-          if (_vorher <= 0) continue;
-          let reduced;
-          try { reduced = room.engine._applyCardLevelReductions(cd, _vorher, pi); }
-          catch { continue; }
-          if (reduced < _vorher) out[i] = reduced - _vorher; // negative offset
-        }
-        return out;
-      })() : {},
       // Per-instance Artifact cost reductions (Play Money). Owner-only:
       // the opponent shouldn't see which copies are discounted. The
       // client renders an effective-cost badge on each tagged hand
@@ -7193,9 +7178,11 @@ function sendGameState(room, playerIdx, extra) {
         (ps.hand || []).forEach((n, i) => {
           const fest = room.engine._festpreisRabatt(ps, i, n);   // New Moon („becomes 4") unter Rusting Crystal
           if (fest > 0) merged[i] = (merged[i] || 0) + fest;
-          if (frei[n]) merged[i] = Math.max(merged[i] || 0, db[n]?.cost || 0);
+          // Der Client zieht vom Preis NACH Rusting Crystal ab: ein Nullpreis erlässt also den verdoppelten Grundpreis.
+          const voll = applyRustingCrystalCostMultiplier(gs, pi, n, db[n]?.cost || 0, room.engine);
+          if (frei[n]) merged[i] = Math.max(merged[i] || 0, voll);
           // v656: scharfgestellter Gratis-Kauf — jedes Artefakt zeigt 0.
-          if (armed && db[n]?.cardType === 'Artifact' && room.engine.hatFestenPreis(n)) merged[i] = Math.max(merged[i] || 0, db[n]?.cost || 0);
+          if (armed && db[n]?.cardType === 'Artifact' && room.engine.hatFestenPreis(n)) merged[i] = Math.max(merged[i] || 0, voll);
           // Shu'Chakus Rabatt aufs NAECHSTE Artefakt (Als Befund 26.9.):
           // der Server zieht ihn beim Spielen ab (`playerReduction`), der
           // Client kannte ihn aber nicht — er graute das zurueckgeholte
@@ -8165,7 +8152,7 @@ function sendSpectatorGameState(room) {
       handLevelOffsetsTransient: {},
       handZusatzaktion: {},
       handLevelOffsetHeroFilter: {},
-      handLevelOffsetsDynamic: {},
+      handStufen: {},
       creationLevels: {},
       handCostReductions: {},
       comboLockHeroIdx: ps.comboLockHeroIdx ?? null,
@@ -8216,7 +8203,7 @@ function sendSpectatorGameState(room) {
     oppBgm: (room.type === 'singleplayer' || gs.isSkillTest) ? null : (gs.players?.[0]?.battleTrack || null),
     isSkillTest: !!gs.isSkillTest, bgmSet: gs.bgmSet || (gs.isSkillTest ? 'skilltest' : null),
     setScore: room.setScore || [0, 0], format: room.format || 1, winsNeeded: room.winsNeeded || 1,
-    summonBlocked: gs.summonBlocked || [],
+    summonBlocked: [],   // Namen von Handkarten — nur für den, der sie hält
     abilitySupportHeroes: [],
     abilitySupportHeroesBySeat: [],
     customPlacementCards: [],
@@ -10224,7 +10211,6 @@ function isShuffleIntoDeckBlockedByDistractingCrystal(gs, pi, cardName, engine) 
   // Big Gwen Guard's aura suppresses every self-reveal Crystal's
   // in-hand effect for its controller (see _crystals-shared.js).
   if (engine) {
-    const { selfRevealEffectsSuppressed } = require('./cards/effects/_crystals-shared');
     if (selfRevealEffectsSuppressed(engine, pi)) return false;
   }
   const sc = loadCardEffect(cardName);
@@ -13551,10 +13537,11 @@ async function doActivateHeroEffect(room, pi, { heroIdx, charmedOwner, chosenEff
     // Gegenstueck zum Riegel in `getActiveHeroEffects` — sonst bietet
     // der Sammler eine Auswahl an, die dieser Zweig doppelt aufloest.
     if (ci.counters?._suppressEquipHooks) continue;
-    const eqScript = loadCardEffect(ci.name);
+    const effektName = ci.counters._effectOverride || ci.name;   // der angelegte Erbe von Ferns Effekt
+    const eqScript = loadCardEffect(effektName);
     if (!eqScript?.heroEffect || !eqScript?.onHeroEffect) continue;
     if (!room.engine.angelegterEffektGehoert(pi, ci, eqScript)) continue;
-    const hoptKey = room.engine.heroHoptKey(ci.name, pi);
+    const hoptKey = room.engine.heroHoptKey(effektName, pi);
     if (gs.hoptUsed?.[hoptKey] === gs.turn) continue;
     // Spielstart-Schutz: rein schaedliche Helden-Effekte sind gesperrt.
     let ok = !room.engine.isHeroEffectBlockedByGraceShield(eqScript, pi);
@@ -13564,8 +13551,8 @@ async function doActivateHeroEffect(room, pi, { heroIdx, charmedOwner, chosenEff
         ok = eqScript.canActivateHeroEffect(ctx);
       } catch { ok = false; }
     }
-    if (ok && room.engine.oncePerGameEffectUsed(pi, eqScript, ci.name)) ok = false;            // ★ v1030
-    if (ok) availableEffects.push({ name: ci.name, script: eqScript, inst: ci, hoptKey });
+    if (ok && room.engine.oncePerGameEffectUsed(pi, eqScript, effektName)) ok = false;            // ★ v1030
+    if (ok) availableEffects.push({ name: effektName, script: eqScript, inst: ci, hoptKey });
   }
 
   for (let i = availableEffects.length - 1; i >= 0; i--) if (room.engine.aktivierungGesperrt(pi, availableEffects[i].name)) availableEffects.splice(i, 1);   // Cosmic Malfunction
@@ -14654,7 +14641,7 @@ async function doPlaySurprise(room, pi, { cardName, handIndex, heroIdx, bakhmSlo
     if (!heroScript?.isBakhmHero) return false;
     if (cardData.cardType !== 'Creature') return false;
     if (!ps.supportZones[heroIdx]) ps.supportZones[heroIdx] = [[], [], []];
-    if ((ps.supportZones[heroIdx][bakhmSlot] || []).length > 0) return false;
+    if (!bakhmPlaetze(room.engine, pi, heroIdx).includes(bakhmSlot)) return false;   // nur freie Zonen, die es gibt
 
     const abzug = fromCreation ? 0 : room.engine.surpriseAbzugLesen(pi, handIndex, heroIdx);   // Sparkfly Queen
     ps.supportZones[heroIdx][bakhmSlot] = [cardName];
@@ -17895,7 +17882,7 @@ io.on('connection', (socket) => {
             sendGameState(room, pi, { reconnected: true });
             // Send chat history on reconnect
             if (room.chatHistory?.length || Object.keys(room.privateChatHistory || {}).length) {
-              socket.emit('chat_history', { main: room.chatHistory || [], private: room.privateChatHistory || {} });
+              socket.emit('chat_history', { main: room.chatHistory || [], private: eigenePrivatChats(room, currentUser.username) });
             }
             if (room.skillTest) {
               // Skill Test: der Mensch spielt seinen Sitz wieder selbst (die CPU hatte ihn übernommen).
@@ -18082,7 +18069,7 @@ io.on('connection', (socket) => {
         }
         sendSpectatorGameState(room);
         if (room.chatHistory?.length || Object.keys(room.privateChatHistory || {}).length) {
-          socket.emit('chat_history', { main: room.chatHistory || [], private: room.privateChatHistory || {} });
+          socket.emit('chat_history', { main: room.chatHistory || [], private: eigenePrivatChats(room, currentUser.username) });
         }
       }
       return;
@@ -18488,7 +18475,7 @@ io.on('connection', (socket) => {
     const gs = room.gameState;
     const pi = gs.players.findIndex(ps => ps.userId === currentUser.userId);
     if (pi < 0 || gs.mulliganDecisions[pi] !== null) return; // Already decided
-    if (gs.mulliganBusy?.[pi]) return;   // zusätzlicher Mulligan (Academy-Getränk) läuft noch
+    if (gs.mulliganBusy?.[pi]) return;   // der Tausch dieses Spielers läuft noch
 
     const shuffle = (arr) => { for (let i = arr.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [arr[i], arr[j]] = [arr[j], arr[i]]; } };
 
@@ -18509,8 +18496,10 @@ io.on('connection', (socket) => {
     // Academy-Getränk „The Mulligan“: Solange zusätzliche Mulligans übrig sind, legt ein „Ja“ die Entscheidung noch nicht fest —
     // nach dem Neuziehen fragt der Client erneut (mulliganRound zählt hoch).
     const extraMull = !!accept && (gs.mulliganExtra?.[pi] || 0) > 0;
-    if (extraMull) { gs.mulliganBusy = gs.mulliganBusy || [false, false]; gs.mulliganBusy[pi] = true; }
-    else gs.mulliganDecisions[pi] = accept;
+    // Ein Tausch dauert ~4 s (Karten zurück, mischen, neu ziehen): die Entscheidung gilt erst, wenn die neue Hand liegt — sonst startete die Partie,
+    // sobald der ANDERE entscheidet, mitten im Tausch (Karten ohne Instanz, keine Starthand-Effekte). Gegenstück: `maybeStartAfterCpuMulligan`.
+    if (accept) { gs.mulliganBusy = gs.mulliganBusy || [false, false]; gs.mulliganBusy[pi] = true; }
+    else gs.mulliganDecisions[pi] = false;
 
     if (accept) {
       const ps = gs.players[pi];
@@ -18558,8 +18547,12 @@ io.on('connection', (socket) => {
           if (gs.mulliganPending) { sendGameState(room, pi); sendSpectatorGameState(room); }
           return;
         }
+      })().catch(err => console.error('[Mulligan]', err.message)).finally(() => {
+        if (gs.mulliganBusy) gs.mulliganBusy[pi] = false;
+        if (extraMull || !gs.mulliganDecisions) return;
+        gs.mulliganDecisions[pi] = true;
         checkBothReady();
-      })();
+      });
     } else {
       sendGameState(room, pi);
       sendSpectatorGameState(room);
@@ -18677,6 +18670,8 @@ io.on('connection', (socket) => {
     if (!room?.gameState) return;
     const pi = room.gameState.players.findIndex(ps => ps.userId === currentUser.userId);
     if (pi < 0) return;
+    // Solange eine Frage nach Handplätzen offen ist (Kosten, Abwurf, „choose a card from your hand"), liegen die Plätze fest: die Frage trägt sie in sich.
+    if (AntwortPruefung.fragtNachHandplatz(room.gameState.effectPrompt, pi)) { sendGameStateErzwungen(room, pi); return; }
     // Validate: same cards, just reordered.
     const ps = room.gameState.players[pi];
     const current = ps.hand;
@@ -18699,38 +18694,36 @@ io.on('connection', (socket) => {
       }
       if (ok) validMap = indexMap;
     }
+    // Ohne gültige Zuordnung (veralteter Client, Wettlauf): der Reihe nach über die Namen — keine Marke (Herkunft, dauerhaft aufgedeckt, Stufe) geht durch Umsortieren verloren.
+    if (!validMap) {
+      const frei = new Set(current.keys());
+      validMap = hand.map(n => { for (const i of frei) if (current[i] === n) { frei.delete(i); return i; } return -1; });
+    }
     // Per-copy hand-indexed state (Luna Kiai's per-turn reveal flags,
     // Bamboo Shield's permanent reveals, Rocky Slime's level offsets,
     // and any future card-feature that registers via the engine's
     // `_handIndexedFields` registry) gets remapped through the
     // indexMap so each entry follows its physical copy. Both boolean
-    // and numeric value-types are preserved by copying through. With
-    // no permutation provided, we drop the maps rather than risk
-    // misattributing entries — the alternative would silently bind
-    // state to the wrong physical copy.
-    const remapValueMap = (oldMap) => {
+    // and numeric value-types are preserved by copying through.
+    const remapValueMap = (oldMap, istHeldenplatz = false) => {
       if (!oldMap) return oldMap;
-      if (!validMap) return {}; // Drop on no-permutation; safer than misattribution.
       const out = {};
       for (let newIdx = 0; newIdx < hand.length; newIdx++) {
         const v = oldMap[validMap[newIdx]];
-        if (v != null && v !== 0 && v !== false) out[newIdx] = v;
+        if (v != null && v !== false && (v !== 0 || istHeldenplatz)) out[newIdx] = v;   // 0 ist bei `_handLevelOffsetHeroFilter/-Side` ein gültiger Heldenplatz (Sid ganz links)
       }
       return out;
     };
-    // W63c: Die HERKUNFT gestohlener Karten (`_handOriginals`) darf nie still verloren gehen — ohne gueltige Permutation (veralteter Client,
-    // Wettlauf mit einem Diebstahl) verteilt sie sich stattdessen NACH NAMEN auf die Plaetze der neuen Reihenfolge, statt gestrichen zu werden
-    // (sonst landete die Karte beim Abwerfen/Loeschen/Mischen in den Stapeln des Diebs).
-    const alteHerkunft = ps._handOriginals;
     if (room.engine?._handIndexedFields) {
       for (const [fieldName] of room.engine._handIndexedFields) {
         if (ps[fieldName] != null) {
-          ps[fieldName] = (fieldName === '_handOriginals' && !validMap) ? room.engine.herkunftNachNamenVerteilen(alteHerkunft, current, hand) : remapValueMap(ps[fieldName]);
+          ps[fieldName] = remapValueMap(ps[fieldName], /HeroFilter|HeroSide/.test(fieldName));
         }
       }
     }
-    if (validMap) Stufenmarken.umsortieren(room.engine, pi, validMap);   // Rocky Slime: die Marke folgt der Kopie
-    if (validMap) RarityTrack.permute(room.gameState, pi, 'hand', validMap);   // Rarity je Kopie: folgt der Kopie durch das Umsortieren
+    room.engine?.handInstanzenUmordnen(pi, validMap);
+    Stufenmarken.umsortieren(room.engine, pi, validMap);   // Rocky Slime: die Marke folgt der Kopie
+    RarityTrack.permute(room.gameState, pi, 'hand', validMap);   // Rarity je Kopie: folgt der Kopie durch das Umsortieren
     ps.hand = hand;
     // Array reassignment wiped the splice interceptor — re-install.
     if (room.engine) room.engine._installHandRevealInterceptor(pi);
@@ -19421,10 +19414,7 @@ io.on('connection', (socket) => {
     const room = rooms.get(roomId);
     if (!room || !nutzerImRaum(room, currentUser.userId)) return;
     // Private Unterhaltungen nur, wenn der Anfragende selbst daran beteiligt ist (Absender oder Empfänger).
-    const eigene = {};
-    for (const [paar, liste] of Object.entries(room.privateChatHistory || {})) {
-      if (liste.some(e => e.from === currentUser.username || e.to === currentUser.username)) eigene[paar] = liste;
-    }
+    const eigene = eigenePrivatChats(room, currentUser.username);
     socket.emit('chat_history', {
       main: room.chatHistory || [],
       private: eigene,
@@ -19489,6 +19479,8 @@ io.on('connection', (socket) => {
       if (require('./cards/effects/_hand-resolve').aufloesendeIndizes(ps).has(response.handIndex)) return;   // auch eine äußere, noch auflösende Karte
     }
     if (response?.cancelled && room.engine._abbruchGesperrt?.(pi)) return;   // W82: Pflichtwahl — Abbruch abgewiesen, die Frage bleibt offen
+    // Der Server prüft nach, ob die Antwort überhaupt angeboten war (nur ein veränderter Client schickt etwas anderes): abgewiesen, die Frage bleibt offen.
+    if (!AntwortPruefung.zulaessig(room.gameState.effectPrompt, response)) { sendGameStateErzwungen(room, pi); return; }
     room.engine.resolveGenericPrompt(response, promptId);
   });
 

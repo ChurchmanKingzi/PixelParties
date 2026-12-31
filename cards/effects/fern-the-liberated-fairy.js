@@ -52,6 +52,11 @@ function zahlbar(engine, pi, heroIdx, hs) {
   return siebeZiele(engine, targetsFor(engine, pi, heroIdx, ['equip'], andereHelden(engine, pi, heroIdx, hs)), i => !i.counters?._fernAusgeruestet);
 }
 
+/** Trägt diese Karte in der Support Zone Ferns Effekt nur für ihren Hero (gewonnen)? Dann legt sich der HERO an, der ihn gewonnen hat. */
+function nurGewonnen(inst) {
+  return !shared.istAusgeruestet(inst) && !!(inst?.counters?._gainedEffectOnly || inst?.counters?._ritualErbe);
+}
+
 const { ZONEN_CONFIG, zonenZiele, zonenWahl } = require('./_zonen-ziele-shared');
 
 module.exports = {
@@ -119,7 +124,8 @@ module.exports = {
     const engine = ctx._engine;
     const pi = ctx.cardOwner;
     // Angelegt: lösen — geht immer, solange der Heimatplatz leer wartet (sonst fällt `zurueck` auf die Ablage zurück).
-    if (ctx.cardZone === 'support') return shared.istAusgeruestet(ctx.card);
+    if (shared.istAusgeruestet(ctx.card)) return true;
+    if (ctx.cardZone === 'support' && !nurGewonnen(ctx.card)) return false;
     // In der Heldenzone: anlegen — nur unter dauerhafter Kontrolle (eigener oder dauerhaft übernommener Fern), mit einem Wirt.
     const feld = ctx.cardHeroOwner ?? pi;
     const hero = ctx.attachedHero ?? engine.gs.players[feld]?.heroes?.[ctx.cardHeroIdx];
@@ -133,7 +139,7 @@ module.exports = {
     const pi = ctx.cardOwner;
 
     // ── Lösen: Fern liegt als Ausrüstung am Wirt ──
-    if (ctx.cardZone === 'support') {
+    if (ctx.cardZone === 'support' && !nurGewonnen(ctx.card)) {
       const inst = ctx.card;
       if (!inst) return false;
       return await shared.zurueck(engine, inst, { grund: 'unequipped' });
@@ -178,7 +184,7 @@ module.exports = {
   // ── Halber Schaden für den Wirt ──
   hooks: {
     beforeDamage: (ctx) => {
-      if (ctx.cardZone !== 'support') return;                        // nur angelegt
+      if (ctx.cardZone !== 'support' || ctx.card.counters?._gainedEffectOnly) return;   // nur angelegt, nicht als bloß gewonnener Effekt
       const host = ctx.attachedHero;
       if (!host || ctx.target !== host) return;
       const typ = String(ctx.type || '');

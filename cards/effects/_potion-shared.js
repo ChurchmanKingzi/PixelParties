@@ -31,7 +31,7 @@ async function loesePotionAus(engine, pi, potionName, opts = {}) {
   const vorher = engine._potionHerkunft;
   if (opts.herkunft) engine._potionHerkunft = { pi, name: potionName, pile: opts.herkunft };
   let r;
-  try { r = await loesePotionAusKern(engine, pi, potionName); }
+  try { r = await loesePotionAusKern(engine, pi, potionName, opts); }
   finally { engine._potionHerkunft = vorher; }
   // ★ Spielgestalter 20.12.2026 (Potion Launcher + Magnetic Potion unter Kazenas Sperre): eine Potion, die nicht wirken kann, verpufft SICHTBAR —
   // Aufdeck-Anzeige mit dem Negier-Bild (Glitch, 🚫), Negier-Klang und Logzeile, damit man sieht, dass sie zu Recht fehlschlägt.
@@ -56,7 +56,19 @@ async function loesePotionAus(engine, pi, potionName, opts = {}) {
   return r;
 }
 
-async function loesePotionAusKern(engine, pi, potionName) {
+/**
+ * Das Reaktionsfenster einer Potion, die ein Effekt spielt (Local Idol: „when your opponent uses their second Potion"; `opts.wieAusHand`, Colored Snow: „as if you played it from your hand",
+ * auch The Master's Plan & Co.). Negiert: die Karte ist schon entsorgt bzw. beim Dieb — `placed`, der Aufrufer rührt sie nicht mehr an.
+ */
+async function potionFenster(engine, pi, potionName, opts) {
+  if (opts.zaehltNicht || engine._inReactionCheck || engine._inMctsSim) return null;
+  const kette = await engine.executeCardWithChain({ cardName: potionName, owner: pi, cardType: 'Potion', goldCost: 0, resolve: null, fromBoard: !opts.wieAusHand });
+  if (!kette?.negated) return null;
+  await engine.routeNegatedInitialCard(pi, potionName, kette, -1, { spieler: pi });
+  return { gewirkt: true, placed: true, negiert: true };
+}
+
+async function loesePotionAusKern(engine, pi, potionName, opts = {}) {
 
   const script = loadCardEffect(potionName);
   if (!script || typeof script.resolve !== 'function') return false;
@@ -66,6 +78,7 @@ async function loesePotionAusKern(engine, pi, potionName) {
   // (Fizzeln ist ein zulaessiger Ausgang — beide Karten werden trotzdem
   // geloescht, Als Ruling 16.8.)
   if (engine.arePotionsLockedFor(pi)) return false;
+  if (!opts.zaehltNicht && engine.namenGesperrt(pi, potionName)) return false;   // „you cannot play it or cards with the same name" (Alchemic Journal)
 
   const gs = engine.gs;
 
@@ -87,6 +100,8 @@ async function loesePotionAusKern(engine, pi, potionName) {
 
   // Zielwahlfreie Potion — direkt aufloesen, wie im Serverzweig.
   if (!script.getValidTargets || !script.targetingConfig) {
+    const negiert = await potionFenster(engine, pi, potionName, opts);
+    if (negiert) return negiert;
     const ergebnis = await script.resolve(engine, pi, [], []);
     return { gewirkt: true, placed: !!ergebnis?.placed };
   }
@@ -101,6 +116,8 @@ async function loesePotionAusKern(engine, pi, potionName) {
   if (!ziele.length) {
     // Ohne wählbare Ziele, aber immer bestätigbar (Potion of Greed: „Draw 2 cards …"): keine Zielwahl nötig, sie wirkt direkt.
     if (!cfg.alwaysConfirmable) return false;
+    const negiert = await potionFenster(engine, pi, potionName, opts);
+    if (negiert) return negiert;
     const ergebnis = await script.resolve(engine, pi, [], []);
     return { gewirkt: true, placed: !!ergebnis?.placed };
   }
@@ -127,6 +144,8 @@ async function loesePotionAusKern(engine, pi, potionName) {
   if (typeof script.validateSelection === 'function'
       && !script.validateSelection(gewaehlt, ziele)) return false;
 
+  const negiert = await potionFenster(engine, pi, potionName, opts);   // wie aus der Hand: erst die Ziele, dann das Fenster
+  if (negiert) return negiert;
   const ergebnis = await script.resolve(engine, pi, gewaehlt, ziele);
   return { gewirkt: true, placed: !!ergebnis?.placed };
 }

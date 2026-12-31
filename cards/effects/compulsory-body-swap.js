@@ -267,9 +267,9 @@ module.exports = {
       const wirkerImTausch = () => [a, b].some(x => x.owner === userSeite && x.heroIdx === userHeroId);
       const zusatzaktionDesWirkers = async () => {
         if (!wirkerImTausch()) return;
-        if (await engine.gerrymanderMay(pi, CARD_NAME, `Perform an additional Action with ${gs.players[userSeite]?.heroes?.[userHeroId]?.name || 'the user'}?`) === false) return;
         await engine.performImmediateAction(pi, userHeroId, {
           title: CARD_NAME, ...(userSeite !== pi ? { heroOwner: userSeite } : {}),
+          frage: () => engine.gerrymanderMay(pi, CARD_NAME, `Perform an additional Action with ${gs.players[userSeite]?.heroes?.[userHeroId]?.name || 'the user'}?`),
           description: `You may perform an additional Action with ${gs.players[userSeite]?.heroes?.[userHeroId]?.name || 'the user'}!`,
         });
       };
@@ -384,6 +384,8 @@ module.exports = {
       }
       for (const inst of toFlipToB) repoint(inst, b.owner, b.heroIdx);
       for (const inst of toFlipToA) repoint(inst, a.owner, a.heroIdx);
+      // „Once per turn, when … this Hero" (Creativity, Hunting, Biomancy, Cannibalism, Learning) gilt pro HERO (Spielgestalter 31.12.2026): die Stempel bleiben beim Hero, der neu
+      // ausgestattete darf die Ability in diesem Zug noch einmal nutzen. (Teleport verschiebt dagegen den Hero selbst: dort ziehen sie mit ihm.)
       // Die Stapel in den Support Zones: in die Support Zones des anderen Helden (Slot, Instanzen, Seite).
       const verlagert = SM.fuehreVerlagerungAus(engine, supPlan);
 

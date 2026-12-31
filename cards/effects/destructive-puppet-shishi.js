@@ -88,7 +88,7 @@ module.exports = {
     if (!canUsePuppetActive(ctx)) return false;
     const engine = ctx._engine;
     const ps = engine.gs.players[ctx.cardOwner];
-    if (!ps || (ps.hand || []).length < 1) return false;
+    if (!ps || !engine.abwurfKostenTragbar(ctx.cardOwner)) return false;
     return waehlbareNamen(engine, ctx.cardOwner).size >= 3;
   },
 
@@ -103,7 +103,8 @@ module.exports = {
     puppetGlow(engine, pi, inst);   // v707: ohne Wartezeit
 
     // ── Kosten: 1 Handkarte abwerfen ──
-    const pick = await engine.promptGeneric(pi, {
+    const leer = (ps.hand || []).length === 0;   // nichts zum Abwerfen: nur Boris macht den Weg frei
+    const pick = leer ? { handIndex: -1 } : await engine.promptGeneric(pi, {
       type: 'forceDiscard',
       costFor: CARD_NAME,          // ★ v1041: Kosten-Abwurf-Lernkanal
       costKind: 'disrupt',
@@ -115,7 +116,7 @@ module.exports = {
     });
     if (!pick || pick.handIndex == null) return false;
     const discName = pick.cardName || ps.hand[pick.handIndex];
-    const ok = /* v1324: Boris darf auch Abwurf-KOSTEN ignorieren — der Effekt laeuft dann ohne Abwurf */ (await engine.borisVerzicht(pi, 1, { source: CARD_NAME })) || await engine.actionDiscardHandCard(pi, discName, pick.handIndex, { source: CARD_NAME, _noGlow: true });
+    const ok = /* v1324: Boris darf auch Abwurf-KOSTEN ignorieren — der Effekt laeuft dann ohne Abwurf */ (await engine.borisVerzicht(pi, 1, { source: CARD_NAME })) || !leer && await engine.actionDiscardHandCard(pi, discName, pick.handIndex, { source: CARD_NAME, _noGlow: true });
     if (!ok) return false;
 
     // ── 3 Nicht-Helden-Karten mit verschiedenen Namen ──

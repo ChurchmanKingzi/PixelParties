@@ -576,7 +576,7 @@ function anhaengselStatusHooks(CARD_NAME, STATUS_NAME, optionen = {}) {
       const wirt = engine.gs.players[inst.owner]?.heroes?.[inst.heroIdx];
       if (!wirt?.name || (wirt.statuses?.[STATUS_NAME] && !(STATUS_NAME === 'negated' && !wirt.statuses[STATUS_NAME]._fromAttachment))) return;   // W24a (N1-09): eine fremde Negierung steht dem Anlegen nicht im Weg
       // Status-Fenster (Reflection, Cactus Creature): der Wirt würde jetzt betroffen. Zieht die Karte um, legt ihr Eintritt am neuen Wirt den Status an.
-      if (optionen.statusFenster && !wirtStatusImmun(engine, inst.owner, inst.heroIdx, STATUS_NAME, [inst])
+      if (optionen.statusFenster && !ctx._ohneStatusFenster && !wirtStatusImmun(engine, inst.owner, inst.heroIdx, STATUS_NAME, [inst])
           && !(STATUS_NAME === 'negated' && engine.heroIgnoresHaltStatuses?.(inst.owner, inst.heroIdx))
           && await engine.anhaengselStatusFenster?.(inst, STATUS_NAME)) { engine.sync(); return; }
       if (loadCardEffect(CARD_NAME)?.statusFolgtImmunitaet) setzeOderRuhe(engine, inst, STATUS_NAME, optionen.statusExtras, ctx._anhaengselAnleger ?? anhaengselWirker(inst));   // 17.11.2026: Status-Immunität des Wirts → Status ruht

@@ -5761,7 +5761,7 @@
 },
 "Wealth": {
 "name": "Reichtum",
-"effect": "1) Erhalte zu Beginn jedes deiner Züge 4 zusätzliches Gold.\n2) Erhalte zu Beginn jedes deiner Züge 8 zusätzliches Gold.\n3) Erhalte zu Beginn jedes deiner Züge 12 zusätzliches Gold."
+"effect": "1) Erhalte in jeder deiner Ressourcenphasen 4 zusätzliches Gold.\n2) Erhalte in jeder deiner Ressourcenphasen 8 zusätzliches Gold.\n3) Erhalte in jeder deiner Ressourcenphasen 12 zusätzliches Gold."
 },
 "Weapon Absorption": {
 "name": "Waffenabsorption",
@@ -6019,6 +6019,22 @@
 "name": "Fluchwerk der Ahnen",
 "effect": "Dieser Zauber kann nur von einem Helden benutzt werden, der Verfallszauber der Stufe 3 und Zerstörungszauber der Stufe 3 wirken kann. Füge einem Ziel Schaden in Höhe des 30-fachen der Anzahl aller Fähigkeiten zu, die an unbesiegten Helden angelegt sind, die du kontrollierst (höchstens 450). Besiegt dieser Zauber ein Ziel, darfst du sofort eine Kopie von \"Fluchwerk der Ahnen\" aus deinem Deck auf deine Hand nehmen. Andernfalls darfst du sofort ein zweites Ziel wählen und ihm Schaden in Höhe der Hälfte des Schadens zufügen, den das erste Ziel erlitten hat (aufgerundet)."
 },
+"Saint Gwen, the Blood Fanatic": {
+"name": "Heilige Gwen, die Blutfanatikerin",
+"effect": "Immer wenn dieser Held einen Angriff ausführt, darfst du eine Kreatur, die du kontrollierst und die in diesem Zug nicht beschworen wurde, opfern, bevor der Angriff abgehandelt wird. Tust du das, erhöhe den Angriffswert dieses Helden dauerhaft um das 20-Fache der Anzahl der Ziele mit Blutung auf dem Spielfeld."
+},
+"Blood Potion": {
+"name": "Bluttrank",
+"effect": "Opfere eine Kreatur, die du kontrollierst, um 1 Karte zu ziehen. Hast du diese Kreatur nicht in diesem Zug beschworen, ziehe stattdessen 3 Karten."
+},
+"Ritual Animal": {
+"name": "Ritualtier",
+"effect": "Dein Deck darf beliebig viele \"Ritualtier\" enthalten. Hast du in diesem Zug noch kein \"Ritualtier\" beschworen, darf ein Held mit Verfallsmagie 3 diese Kreatur als zusätzliche Aktion beschwören. Wenn diese Kreatur besiegt wird, wähle ein Ziel und lasse es für den Rest des Spiels bluten."
+},
+"Gwen's Altar": {
+"name": "Gwens Altar",
+"effect": "Aller Blutungsschaden wird um 50 erhöht."
+},
 "_archetypes": {
 "Ancestral": "Ahnen",
 "Tiered Spells": "Stufenzauber",
@@ -6083,6 +6099,10 @@
 "War Counselors": "Kriegsberater"
 },
 "_gender": {
+"Saint Gwen, the Blood Fanatic": "f",
+"Blood Potion": "m",
+"Ritual Animal": "n",
+"Gwen's Altar": "m",
 "Asar, the Ancestral Mentor": "m",
 "Balta, the Ancestral Student": "m",
 "Balta, the Ancestral Master": "m",

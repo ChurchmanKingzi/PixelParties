@@ -11,7 +11,7 @@
 // ═══════════════════════════════════════════
 
 const { szene, kartenZone, HARPYIE_MS } = require('./_film-szenen-shared');
-const { harpyformerInherentAction, harpyformerDiscardCost, sucheGesperrt } = require('./_harpyformer-shared');
+const { harpyformerInherentAction, harpyformerDiscardCost, kostenTragbar, sucheGesperrt } = require('./_harpyformer-shared');
 
 const CARD_NAME    = 'Metal Harpyformer';
 const ABILITY_NAME = 'Fighting';
@@ -55,7 +55,7 @@ module.exports = {
 
   canActivateCreatureEffect(ctx) {
     const ps = ctx.players[ctx.cardOwner];
-    return (ps?.hand || []).includes(ABILITY_NAME);
+    return kostenTragbar(ctx._engine, ctx.cardOwner, ABILITY_NAME);
   },
 
   async onCreatureEffect(ctx) {

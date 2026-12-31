@@ -75,7 +75,7 @@ const MAX_PLACEMENTS = 3;
 function hasEligibleCreature(engine, pi, ps, cardDB) {
   return (ps.discardPile || []).some(cn => {
     const cd = cardDB[cn];
-    return cd && isSummonablePileCreature(cd) && engine.kreaturStufeIn(pi, cn, 'discard') === TARGET_LEVEL;
+    return cd && isSummonablePileCreature(cd) && !engine.getSummonBlockedFor(pi, cn) && engine.kreaturStufeIn(pi, cn, 'discard') === TARGET_LEVEL;
   });
 }
 
@@ -122,7 +122,7 @@ module.exports = {
     // W62a: je Karte — die Zone einer gleichnamigen Creature zaehlt mit Alice-Teilung mit.
     return [...new Set(ps.discardPile)].some(cn => {
       const cd = cardDB[cn];
-      return cd && isSummonablePileCreature(cd) && engine.kreaturStufeIn(pi, cn, 'discard') === TARGET_LEVEL && collectFreeZones(engine, pi, cn).length > 0;
+      return cd && isSummonablePileCreature(cd) && !engine.getSummonBlockedFor(pi, cn) && engine.kreaturStufeIn(pi, cn, 'discard') === TARGET_LEVEL && collectFreeZones(engine, pi, cn).length > 0;
     });
   },
 
@@ -141,7 +141,7 @@ module.exports = {
     // glance how many copies a rally would cap at (max 3 regardless).
     const counts = {};
     for (const cn of (ps.discardPile || [])) {
-      if (!engine.darfAusAblageAufsFeld(cn)) continue;   // v1389
+      if (!engine.darfAusAblageAufsFeld(cn) || engine.getSummonBlockedFor(pi, cn)) continue;   // v1389
       const cd = cardDB[cn];
       if (!cd || !isSummonablePileCreature(cd) || engine.kreaturStufeIn(pi, cn, 'discard') !== TARGET_LEVEL) continue;
       if (!counts[cn] && collectFreeZones(engine, pi, cn).length === 0) continue;

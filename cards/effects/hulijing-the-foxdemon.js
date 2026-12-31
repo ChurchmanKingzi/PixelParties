@@ -103,7 +103,7 @@ module.exports = {
 
     // ③ Auflegen.
     const inst = await HC.platzieren(engine, pi, seite, heroIdx, wahl.cardName, pile, {
-      source: CARD_NAME,
+      source: CARD_NAME, maxStufe: stufe - 1,
       beimAuflegen: () => engine._broadcastEvent('play_zone_animation', { type: 'hero_creature_on', owner: seite, heroIdx, zoneSlot: -1, duration: ON_MS }),
     });
     if (!inst) return false;   // `{ negiert }` (Off Duty): der Effekt ist verbraucht

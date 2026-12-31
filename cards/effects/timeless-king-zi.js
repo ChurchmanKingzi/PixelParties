@@ -415,11 +415,13 @@ module.exports = {
         for (const t of (gs._spellDamageLog || [])) {
           if (!seenIds.has(t.id)) { seenIds.add(t.id); uniqueTargets.push(t); }
         }
-        if (!gs._spellNegatedByEffect && !gs._spellCancelled) await engine.runHooks('afterSpellResolved', {   // auch nach der Zielwahl negiert bzw. abgebrochen: nichts aufgelöst
+        const _aufgeloest = !gs._spellNegatedByEffect && !gs._spellCancelled;
+        if (_aufgeloest) await engine.runHooks('afterSpellResolved', {   // auch nach der Zielwahl negiert bzw. abgebrochen: nichts aufgelöst
           spellName: oppChoice, spellCardData: cardDB[oppChoice],
           heroIdx, heroOwner: feld, casterIdx: pi, damageTargets: uniqueTargets,
           isSecondCast: false, _skipReactionCheck: true,
         });
+        if (_aufgeloest) await engine._meldeAusfuehrung(oppChoice, cardDB[oppChoice], pi, feld, heroIdx);   // Nasty Prank
       } catch (err) {
         console.error('[Timeless King Zi] sub-spell error:', err?.message || err);
       } finally {

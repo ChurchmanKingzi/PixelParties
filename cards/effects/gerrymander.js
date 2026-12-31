@@ -36,7 +36,11 @@
 //  / Supply Chain / Magnetic Glove) have neither
 //  flag — they're confirm-to-cast prompts, NOT
 //  "you may" effect-path choices, and are
-//  skipped. After the first redirected "may" this
+//  skipped. Stellt eine Karte ihr „may" im Hook gleich
+//  als Karten-, Ziel- oder Zonenwahl (oder als sofortige
+//  Zusatzaktion), fragt die Engine vorab Ja/Nein; „Ja"
+//  ist Pflicht (`_mayRahmen`, Spielgestalter 31.12.2026).
+//  After the first redirected "may" this
 //  turn, the per-turn flag (`gerry-may-redirected:
 //  ${owner}:${turn}`) is stamped and subsequent
 //  "may" prompts go to opp normally.

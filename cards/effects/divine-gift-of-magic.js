@@ -101,21 +101,20 @@ module.exports = {
         return;
       }
 
-      // ── Screen-wide arcane burst BEFORE the picker so the player
-      // sees the spectacle as the prompt opens. The picker overlays
-      // the screen anyway — the burst is rendered behind it on
-      // z-index 9700 (prompts run higher), so they layer correctly.
-      engine._broadcastEvent('divine_magic_burst');
-      await engine._delay(400);
-      // Mit dem Auftritt ist die Karte zugesagt: ein Effekt, der sie wirkt, zahlt erst jetzt (Aurora Borealis löscht die beiden anderen Spells) — Handplätze neu lesen.
-      eligibleIndices = eligibleTargetIndices(ps, cardDB, engine, pi);
-      if (eligibleIndices.length === 0) { gs._spellCancelled = true; return; }
-
       // ── In-hand pick — the player clicks a Spell directly in their
       // hand row (no gallery). `pickHandCard` is the canonical
       // click-the-card-in-hand prompt; it returns
       // `{ cardName, handIndex }` on confirm or `{ cancelled: true }`
       // on cancel. ──
+      // Das Bild sagt die Karte zu (der Gegner sieht sie, Terror zählt sie): erst NACH der abbrechbaren Wahl. Ausnahme: ein Effekt, der sie wirkt, zahlt mit der Zusage
+      // (Aurora Borealis löscht die beiden anderen Spells) — dann vorher, damit nur noch wählbar ist, was bleibt.
+      const zusagen = async () => { engine._broadcastEvent('divine_magic_burst'); await engine._delay(400); };
+      const zahltDamit = (engine._zusageAuftritte || []).length > 0;
+      if (zahltDamit) {
+        await zusagen();
+        eligibleIndices = eligibleTargetIndices(ps, cardDB, engine, pi);
+        if (eligibleIndices.length === 0) { gs._spellCancelled = true; return; }
+      }
       const handPick = await engine.promptGeneric(pi, {
         type: 'pickHandCard',
         title: CARD_NAME,
@@ -129,6 +128,7 @@ module.exports = {
         gs._spellCancelled = true;
         return;
       }
+      if (!zahltDamit) await zusagen();
       const chosenName = handPick.cardName;
 
       // Reveal to opponent.

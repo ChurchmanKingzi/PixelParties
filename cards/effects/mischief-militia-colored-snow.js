@@ -105,9 +105,10 @@ async function _resolveTopPotion(engine, pi) {
   // Der gemeinsame Weg für Potions, die nicht aus der Hand kommen (`_potion-shared.js`, wie Potion Launcher und Tuscan Mystic): dieselben Sperren wie aus der Hand, `alwaysConfirmable` und die
   // Herkunft „Potion Deck" — ohne sie warteten Potions, die auf ihre Handkarte schauen (`_potion-hand-flight.js`), bzw. zählten eine gleichnamige Handkarte als die gespielte.
   let ergebnis = false;
-  try { ergebnis = await loesePotionAus(engine, pi, cardName, { herkunft: 'potionDeck', ohneSparrow: true }); }   // Sparrow meldet sich über `afterPotionUsed` (unten)
+  try { ergebnis = await loesePotionAus(engine, pi, cardName, { herkunft: 'potionDeck', ohneSparrow: true, wieAusHand: true }); }   // Sparrow meldet sich über `afterPotionUsed` (unten)
   catch (err) { console.error('[Colored Snow] potion resolve threw:', err.message); }
-  if (!ergebnis) {
+  if (ergebnis?.negiert) outcome = 'negated';
+  else if (!ergebnis) {
     engine.legeInStapel(ps, 'deleted', cardName);
     engine.log('colored_snow_fizzle', { potion: cardName });
     outcome = 'fizzle';

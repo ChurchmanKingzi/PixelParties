@@ -2795,7 +2795,7 @@ Regeln, die am Spielplan eines ganzen Decks hängen statt an einer Karte (Reihen
 Paritäten über mehrere Karten), stehen als eigener Baustein `_leitplanke-<name>.js` und werden in `LEITPLANKEN` von
 `_cpu-leitplanken.js` eingetragen. Das Gehirn fragt nur den Verteiler (keine Deck- oder Kartennamen in `_cpu.js`):
 
-**★ Offene CPU-Lücken — vor dem Bauen lesen:** Karten, die die CPU noch nicht (richtig) bedient, tragen im Skript `cpuLuecke: '<was fehlt>'` (`grep -l cpuLuecke cards/effects/*.js`; zurzeit die Talismans of Fate, die Tiered Spells und „Ancestral"). Nennt eine Leitplanke eine solche Karte, muss sie die Lücke behandeln und die Karte in `behandelt: [...]` eintragen (`test/cpu-luecken.test.js`).
+**★ Offene CPU-Lücken — vor dem Bauen lesen:** Karten, die die CPU noch nicht (richtig) bedient, tragen im Skript `cpuLuecke: '<was fehlt>'` (`grep -l cpuLuecke cards/effects/*.js`; zurzeit die Talismans of Fate, die Tiered Spells, „Ancestral" und Saint Gwen). Nennt eine Leitplanke eine solche Karte, muss sie die Lücke behandeln und die Karte in `behandelt: [...]` eintragen (`test/cpu-luecken.test.js`).
 
 | Funktion | Wirkung |
 | --- | --- |
@@ -30089,3 +30089,34 @@ Entscheidungen des Spielgestalters; sie gehen allen früheren Stellen dieser Dat
 * **Buff, der nur mit einem Status gilt** (Medusa's Curse): `faelltMit: '<status>'` am Eintrag in `BUFF_EFFECTS`.
 * **Single Hero:** Schleifen über Nachbar- oder leere Spalten fragen `engine.spalteGibtEs(heroIdx)`.
 * **Tiered Spells** (`nurEigeneZusatzaktion`): `kannSofortWirken`/`effektGussErlaubt` mit `alsZusatzaktion: true` und `_castSpellImmediately` lehnen sie ab.
+* **Log-Zeilen gehen an BEIDE Spieler.** Nennt eine Zeile etwas, das nur einer wissen darf (gezogene Karte, Karte aus dem Gegnerdeck), bekommt sie `_geheim: ["card"]` (Namen der Felder): das Server-Protokoll behält das Feld, auf die Leitung geht es nicht. Entnahme aus einem fremden Deck: `takeFromPileSync(…, { verdecktFuerBesitzer: true })`, Pflichtfragen (`cancellable: false`) mit geheimem Inhalt: `_privat: true`.
+
+## Blut-Karten (PP MBS1, `_blut-shared.js`)
+
+* **„Whenever this Hero performs an Attack … before the Attack resolves":** Hero-Hook `onBeforeAttackResolve` ({ heroOwner, heroIdx, attackName }; `cardName` im Kontext ist der Lauscher). Zentral aus `engine.vorDerAttacke`: gespielte Karte/Sofort-Guss, Reaction, Surprise, „zählt als Attack". Kommt VOR dem Skript der Attack, damit ein neuer Angriffswert schon zählt.
+* **Nach einem bezahlten Preis nicht mehr abbrechbar:** `gs._attackeVerbindlich = { pi, cardName }`.
+* **„have not summoned a „X" yet this turn":** `engine.diesenZugBeschworen(pi, name)` (jeder Weg, auch negiert).
+* **Opfer als Klick aufs Brett:** `opferZiele` / `opfere` in `_blut-shared.js`.
+* **Bleed-Schaden ändern:** Hook `beforeBleedDamage` mit `ctx.modifyAmount` (Gwen's Altar, +50 je Altar).
+* Bild/Ton: `play_blut_fx` → `public/app-fx-155.jsx`.
+
+## Nachträge der zweiten Fehlersuche (31.12.2026)
+
+* **Fragen an einen Spieler** erreichen Gegner und Zuschauer nur als leere Hülle (Typ, Titel, `opponentTitle`/`opponentSubtitle`/`showOpponentWaiting`; `effectPromptFuer`). Antworten prüft der Server gegen das Angebot (`_antwort-pruefung.js`); solange eine Frage Handplätze trägt, ist das Umsortieren der Hand gesperrt.
+* **Wer sich einen Hero über seinen Platz merkt** („that Hero", „the user"), trägt den Merker in `tauscheHeldenplaetze` (`teleport.js`) ein, damit er nach Teleport beim Hero bleibt.
+* **Fristen** (`expiresAtTurn`) enden auch verspätet, wenn ihr Träger beim Ablauf nicht im Spiel war. Einen Status an eine Creature weitergeben: `kreaturAblauf` (`_status-frist-shared.js`), sonst endet er nie.
+* **Eine Karte lässt eine Creature ihren aktiven Effekt benutzen:** `engine.kreaturErneutAktivieren(inst, pi, opts)` — mit Reaktionsfenster.
+* **„Immediately end your turn afterwards" nach der eigenen Beschwörung:** `zugendeNachBeschwoerung` (`_zugende-shared.js`), nie `advanceToPhase` im `onPlay`.
+* **Teil des Schadens geht an ein anderes Ziel:** `ctx.abspalten(n)` statt `modifyAmount(-n)` — spätere Halbierer/Verdoppler rechnen auf dem Rest.
+* **Aus der Hand gespielt** zählt `notePlayedFromHand`: Effekt-Beschwörungen aus der Hand (`summonCreatureWithHooks` mit `fromHand`) und Sofort-Güsse zählen zentral; ein Skript, das seine Karte selbst aus der Hand räumt oder selbst wirkt, ruft es einmal selbst.
+* **Namenssperre** („you cannot play … cards with that name", `engine.namenGesperrt(pi, name)`) gilt für jeden Weg ins Spiel, auch durch Effekte: beschwören/platzieren (`getSummonBlockedFor`, `platzierbar`), anlegen (`anlegenGesperrt`), Areas (`canPlaceAnotherArea`), aus der Hand einsetzen (`handEinsatzGesperrt`). Wer Kandidaten selbst sammelt, fragt eine dieser Prüfungen. Nur eine Sperre, die ausdrücklich die Hand nennt (`_handPlayLock`), bleibt auf die Hand beschränkt.
+* **Abwurfkosten:** Aktivierungs-Tore fragen `engine.abwurfKostenTragbar(pi, n)` statt `hand.length` (Boris erlässt sie auch bei leerer Hand); bezahlt wird mit `zahleAbwurfKosten` bzw. `borisVerzicht`. Verlangen die Kosten eine bestimmte Karte, die fehlt: `unbezahlbar: true`.
+* **Stufe einer Handkarte für die Anzeige:** der Server schickt sie fertig (`handStufen`); an einen Hero gebundene Rabatte (Sid, Sparkfly Queen) zählen in `effectiveCardLevel` nur mit diesem `heroIdx` (`gebunden: true` = Anzeige).
+* **Effekt eines Heroes ersetzt oder negiert?** Immer `engine._isHeroEffectSilenced(seite, heroIdx)` fragen (kennt Mummy Token und Piggyfied Hero), nie die Status von Hand.
+* **`_gainedEffectOnly`** markiert unsichtbare Träger gewonnener Heldeneffekte: keine Karte, in keiner Zielliste.
+* **Reactions sind Actions** (Spielgestalter 31.12.2026): jede Reaction, die ein Hero spielt, ist eine Action dieses Heroes, auch im Reaktionsfenster (Bleed, Zugzähler `_actionsPlayedThisTurn`, Flashbang, Crescent Moon). Gemeldet über `onReactionResolved`; nur die Aktionsfolge der Action Phase („second Action") lässt sie aus.
+* **Eine Creature wirkt einen Spell** („have this Creature perform …"): `meldeGussAlsAktion(…, { kreatur: ctx.card })` und `zaehleAlsArt` mit `heroIdx: -1` — eine Action des Spielers, keine ihres Heroes.
+* **Tod durch Gift, Feuer oder Bleed** zählt bei keiner Karte als „defeated by an opponent's card or effect" (die Quelle hat keinen Besitzer; nie über den Status zurückrechnen).
+* **Zielwahl nach dem Reaktionsfenster:** hat ein Gegner dort abgelehnt, sind die Wahlen der Karte Pflicht (Engine, `_fensterPflicht`). Fragt eine Karte den Gegner selbst, bevor ihr Spieler wählt, setzt sie danach `cancellable: false` (Tail Slap).
+* **Gerrymander und „you may":** die Engine fragt bei jeder abbrechbaren Wahl im Hook einer Karte mit „may" im Text zuerst Gerrymander (`_mayRahmen`). Voraussetzung: `title` oder `source` der Frage nennt die Karte. Kein „may" (reiner Zurück-Knopf): `gerrymanderEligible: false`.
+* **Negierung einer Creature, die als Status zählt** (`actionNegateCreature` mit `cleansable: true`), öffnet das Status-Fenster (Cactus Creature). Legt die Karte an Heroes etwas anderes an, nennt `heldStatus` es (`'bound'`).

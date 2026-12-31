@@ -85,7 +85,7 @@ function anlegbareFeen(engine, pi, heroIdx, feld = pi) {
     if (gesehen.has(name)) continue;
     gesehen.add(name);
     if (schon.has(name)) continue;
-    if (!istFeenHeld(cardDB[name])) continue;
+    if (!istFeenHeld(cardDB[name]) || engine.namenGesperrt(pi, name)) continue;
     // ★ Galerie-Eintraege sind `{ name, source }` — NICHT `cardName`.
     // Die Antwort kommt als `{ cardName, source }` zurueck; die
     // Asymmetrie ist die Falle (siehe CARD_API).

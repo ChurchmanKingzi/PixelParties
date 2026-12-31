@@ -2,18 +2,23 @@
 //   zahl            → so viele Sekunden weiterspielen          { bis: fn }     → weiterspielen, bis fn() wahr ist
 //   { ruhe: s }     → Zwischenszene: Kulisse läuft, Steuerung nicht (je = Aufruf je Bild)
 //   { dialog: id }  → Szene aus story.js                       { titel, unter } → Einblendung, blockiert nicht
+//   { vorspann: true } → der Vorspann vor Stufe 1 (vorspann.js)
 //   { geschafft: n } → Stufe n (ab 0) besiegt, die nächste wird frei
-//   { wahl: [ids], von: [i, n] } → Verbesserung wählen, Antwort = id        { stand }       → Speicherpunkt am Stufenanfang     { sieg: true } → Abspann
+//   { wahl: [ids], stufe, von, alt } → Verbesserung der Stufe wählen, Antwort = id        { stand }       → Speicherpunkt am Stufenanfang     { sieg: true } → Abspann
 import { B, H, DT } from './spiel.js';
 import { STUFEN } from './level.js';
 import { BOSSE } from './bosse.js';
-import { UPGRADES, ziehe } from './upgrades.js';
+import { POOLS } from './upgrades.js';
+
+/** Tempo der Musikstücke, auf deren Schlag etwas passiert (Schleifen beginnen auf Schlag 1). theme_cute hat 168, gezählt wird halb so schnell. */
+const BPM = { theme_cute: 84, theme_sparkfly: 124, mary: 156 };
+const musik = (s, id) => { s.bpm = BPM[id] || 120; return { musik: id }; };
 
 function* auftritt(s, id, y, szene) {
   s.raeume(); yield { musik: null }; yield 1.6;
   const b = s.boss(id); const y0 = b.y;
-  yield { ruhe: 1.5, je: (t) => { b.y = y0 + (y - y0) * (1 - (1 - Math.min(1, t / 1.4)) ** 3); b.t += DT; } };
-  yield { dialog: szene }; yield { musik: BOSSE[id].musik };
+  yield { ruhe: 1.5, je: (t) => { b.y = y0 + (y - y0) * (1 - (1 - Math.min(1, t / 1.4)) ** 3); } };
+  yield { dialog: szene }; yield musik(s, BOSSE[id].musik);
   yield { titel: b.name, unter: null, boss: true }; s.kampfbeginn(); b.wecke();
   return b;
 }
@@ -22,58 +27,117 @@ function* sturzHerzen(s, b, dauer = 1.6) {     // besiegt: Herzen blühen übera
   yield { ruhe: dauer, je: () => { if (++n % 6 === 0) { const [dx, dy, r] = b.kreise[n / 6 % b.kreise.length]; s.bluehen(b.x + dx + s.zwischen(-r, r), b.y + dy + s.zwischen(-r, r), b.herz); s.melde('bluete'); } b.blitz = n % 10 < 5 ? .05 : 0; } };
   b.blitz = 0;
 }
-function* abgang(s, b, vx, vy, dauer = 1.3) { yield { ruhe: dauer, je: () => { vx *= 1.04; vy *= 1.04; b.x += vx * DT; b.y += vy * DT; b.t += DT; } }; b.weg = true; s.bosse = s.bosse.filter(o => o !== b); }
-function* verbesserung(s, von) { const w = ziehe(s); if (!w.length) return; const id = yield { wahl: w, von }; UPGRADES[id].tu(s.werte, s.spieler); s.melde('upgrade'); }
+function* abgang(s, b, vx, vy, dauer = 1.3) { yield { ruhe: dauer, je: () => { vx *= 1.04; vy *= 1.04; b.x += vx * DT; b.y += vy * DT; } }; b.weg = true; s.bosse = s.bosse.filter(o => o !== b); }
+/** Verbesserung der Stufe n wählen (überschreibt die alte); von = [wievielte, von wie vielen], wenn mehrere nachgeholt werden. */
+function* verbesserung(s, n, von) { const id = yield { wahl: POOLS[n], stufe: n, von, alt: s.upg[n] }; s.nimm(n, id); s.melde('upgrade'); }
 
-/** vorwahl: Wer weiter hinten einsteigt, wählt erst die Verbesserungen, die er bis dahin bekommen hätte. */
-export function* ablauf(s, ab = 0, vorwahl = false) {
-  if (vorwahl) for (let i = 1; i <= ab; i++) yield* verbesserung(s, [i, ab]);
+
+// ── Zwischenszenen einzelner Stufen ──
+/** Nach Mini: Monia platzt herein, rammt Molinda und schleppt sie weit weg in einen anderen Himmel. Kein Kampf. */
+function* rammflug(s, mini) {
+  const p = s.spieler, m = s.boss('monia', { x: -50, y: 210, ramme: true, dir: 0 }); s.melde('ramme');
+  let naechste = 0;
+  yield { ruhe: 1.1, je: (t) => { m.x += (B / 2 - 110 - m.x) * DT * 5; m.y += (150 - m.y) * DT * 5; if (t > naechste && t < .8) { naechste = t + .06; s.flamme(m.x - 14, m.y, .9); } } };
+  m.ramme = false; yield { dialog: 'monia_kommt' }; yield* abgang(s, mini, 90, -70, 1);
+  // Anlauf von unten, dann mitten hinein
+  const x0 = p.x;
+  yield { ruhe: .9, je: () => { m.x += (x0 - m.x) * DT * 6; m.y += (H + 40 - m.y) * DT * 5; } };
+  m.ramme = true; m.dir = 6; m.y = H + 30; m.x = p.x; m.zielt = { a: -Math.PI / 2 }; s.melde('anlauf'); yield { ruhe: .7, je: () => { m.x = p.x; } };
+  m.zielt = null; s.melde('ramme');
+  yield { ruhe: .28, je: () => { m.y += (p.y + 20 - m.y) * DT * 14; } };
+  s.melde('aufprall'); s.effekte.push({ art: 'einschlag', x: p.x, y: p.y + 8, alter: 0, dauer: .4 }); p.taumelt = true;
+  const ohne = s.helferin; let spur = 0; if (ohne) ohne.zurueck = 60;
+  yield { ruhe: 3.6, je: (t) => {
+    s.fahrt = t < 2.9 ? Math.min(90, 1 + t * 70) : Math.max(1, 90 - (t - 2.9) * 130);
+    if (t > .8) s.wechsle('blau');
+    p.x += (B / 2 - p.x) * DT * 2 + Math.sin(t * 47) * 1.2; p.y += (170 - p.y) * DT * 3; p.blick = p.ziel = Math.floor(t * 11) % 8;
+    m.x = p.x + Math.sin(t * 31); m.y = p.y + 21;
+    spur -= DT; if (spur <= 0) { spur = .05; s.flamme(m.x + s.zwischen(-5, 5), m.y + 16 + s.zwischen(0, 40), .5); }
+  } };
+  s.fahrt = 1; s.helferin = null; let v = -170;
+  yield { ruhe: 1.3, je: (t) => { v += 260 * DT; p.y = Math.min(250, Math.max(60, p.y + v * DT)); p.blick = p.ziel = t < 1 ? Math.floor(t * 9) % 8 : 6; m.y += (110 - m.y) * DT * 4; m.x += (B / 2 + 90 - m.x) * DT * 4; if (t > .4) m.ramme = false; } };
+  p.taumelt = false; yield { dialog: 'monia_fort' };
+  m.ramme = true; m.dir = 7; s.melde('ramme'); yield* abgang(s, m, 260, -190, 1);
+  if (ohne) { s.holeHelferin(); s.helferin.y = H + 40; yield { ruhe: 1.8 }; }
+  yield { dialog: 'weit_weg' };
+}
+/** Monias „cooler Abgang“: sie trudelt aus dem Himmel, in den sie nie gehörte. */
+function* absturz(s, m) {
+  m.ramme = false; yield* sturzHerzen(s, m, .9);
+  yield { ruhe: .8, je: () => { m.x += (B / 2 - m.x) * DT * 4; m.y += (120 - m.y) * DT * 4; } };
+  yield { dialog: 'nach_monia' };
+  let v = -150, spur = 0; m.ramme = true; s.melde('sturz');
+  yield { ruhe: 2.1, je: (t) => { v += 330 * DT; m.y += v * DT; m.x += 26 * DT; m.dir = Math.floor(t * 9) % 8; spur -= DT; if (spur <= 0 && m.y < H) { spur = .07; s.flamme(m.x, m.y, .7); } } };
+  s.bosse = []; s.melde('aufprallFern'); yield .6;
+}
+/** Melissa brennt: Ab jetzt qualmt und stottert sie ununterbrochen, auch während die beiden reden (Spiel._qualm). Dann stürzt sie in die Tiefe: kreiselt,
+    wird kleiner und ganz langsam durchsichtig (`mal`, `deckung`, gemalt hinter den nahen Inseln), zieht ihre Rauchfahne hinter sich her und schlägt unten auf. */
+function* qualmt(s, b, dauer = 1.7) { b.qualmt = { rauch: 0, peng: .2 }; yield { ruhe: dauer }; }
+function* abschuss(s, b, dauer = 7) {
+  const x0 = b.x, y0 = b.y, r = b.x < B / 2 ? 1 : -1; let ziel = null, weit = -1, rauch = 0, feuer = .4, dreh = 0;
+  for (let x = 90; x <= B - 90; x += 46) for (let y = 175; y <= 265; y += 30) {      // freie Stelle zwischen den nahen Inseln, wie sie am Ende des Sturzes stehen
+    const d = Math.min(150, ...s.inseln.map(i => Math.hypot(i.x - x, i.y + i.tempo * dauer - y) - 120)) - Math.abs(x - x0 - r * 110) * .25; if (d > weit || !ziel) { weit = d; ziel = [x, y]; }
+  }
+  b.qualmt = null; b.stuerzt = true; b.hopp = null; s.melde('absturz', { x: b.x });
+  yield { ruhe: dauer, je: (t) => {
+    const k = Math.min(1, t / dauer), w = k * k * (3 - 2 * k), m = b.mal = 1 / (1 + 6 * k ** 2.2);                       // Fall ins Bild hinein: Größe wie bei echter Entfernung
+    b.tief = b.tief || m < .4 || (m < .85 && s.inseln.every(i => Math.hypot(i.x - b.x, i.y - b.y) > 135));      // erst wenn sie frei fällt, rutscht sie hinter die Inseln
+    b.deckung = 1 - .8 * Math.max(0, (k - .12) / .88);
+    b.x = x0 + (ziel[0] - x0) * w + Math.sin(t * 2.6) * 30 * m * Math.min(1, t) * r; b.y = y0 + (ziel[1] - y0) * w - Math.sin(Math.min(1, t / .9) * Math.PI) * 20 + Math.cos(t * 2.6) * 8 * m * Math.min(1, t);
+    dreh += DT * (3 + k * 8); b.blick = b.ziel = (Math.floor(dreh) * r + 8000) % 8; rauch -= DT; feuer -= DT;
+    if (rauch <= 0) { rauch = .035; s.rauch(b.x + s.zwischen(-7, 7) * m, b.y + s.zwischen(-7, 7) * m, s.zwischen(-12, 12) * m, s.zwischen(-34, -14) * m, 2.4, m, b.tief); }
+    if (feuer <= 0) { feuer = .7; s.effekte.push({ art: 'explosion', x: b.x + s.zwischen(-10, 10) * m, y: b.y + s.zwischen(-10, 10) * m, alter: 0, dauer: .4, mal: m, tief: b.tief }); s.melde('stottern', { x: b.x }); }
+  } };
+  s.effekte.push({ art: 'puff', x: b.x, y: b.y, alter: 0, dauer: .7, mal: .3, tief: true }); s.bosse = s.bosse.filter(o => o !== b); s.melde('aufprallFern'); yield { ruhe: 1.4 };
+}
+/** Zwei Helferinnen oder eine kommen Mary zu Hilfe: gaeste = [[id, x, y], …], x < Mitte kommt von links. */
+function* verstaerkung(s, b, gaeste, szene) {
+  s.raeume(); b.wach = false; b.unverwundbar = b.harmlos = true;
+  for (const o of s.bosse) if (o !== b) { o.wach = false; o.unverwundbar = o.harmlos = true; }
+  const neu = gaeste.map(([id, x, y]) => [s.boss(id, { gast: true, x: x < B / 2 ? -40 : B + 40, y }), x, x < B / 2 ? -40 : B + 40]);
+  yield { ruhe: 1.3, je: (t) => { const k = 1 - (1 - Math.min(1, t / 1.2)) ** 3; for (const [o, x, x0] of neu) { o.x = x0 + (x - x0) * k; } b.x += (B / 2 - b.x) * DT * 3; } };
+  yield { dialog: szene }; s.kampfbeginn(); for (const o of s.bosse) o.wecke();
+}
+
+/** vorwahl: Start aus der Stufenwahl (mit Vorspann). fehlt: geschaffte Stufen ohne gespeicherte Verbesserung (alte Spielstände); sie wird vorab nachgeholt. */
+export function* ablauf(s, ab = 0, vorwahl = false, fehlt = []) {
+  s.wechsle(STUFEN[ab].farbe, true); if (ab === 0 && vorwahl) yield { vorspann: true };
+  for (const [i, n] of fehlt.entries()) yield* verbesserung(s, n, [i + 1, fehlt.length]);
   for (let n = ab; n < STUFEN.length; n++) {
     const st = STUFEN[n];
-    s.himmel = n >= 4 ? 1 : 0;
-    yield { stand: n }; yield { musik: st.musik };
+    s.wechsle(st.farbe); s.zugabe = s.werte.zugabe; yield { stand: n }; yield musik(s, st.musik);
     yield { titel: 'Stage ' + (n + 1), unter: st.name }; yield 1.4;
-    s.starteWellen(st.wellen);
-    yield { bis: () => s.wellenFertig && (s.gegner.length === 0 || s.wellen.uhr > st.dauer + 9) };
-    s.wellen = null;
-    const b = yield* auftritt(s, st.boss, ['mary', 'monami'].includes(st.boss) ? 102 : 86, 'vor_' + st.boss);
+    if (st.boss === 'megu') {                  // die Gastgeberin eröffnet ihre Show selbst und singt dann aus dem Off
+      const m = s.boss('megu', { tanzt: true });
+      yield { ruhe: 1.6, je: (t) => { m.y = -60 + 178 * (1 - (1 - Math.min(1, t / 1.4)) ** 3); } };
+      yield { dialog: 'vor_megu' }; yield* abgang(s, m, 0, -110, 1.2);
+    }
+    s.starteWellen(st.wellen); s.haerte = st.haerte;
+    yield { bis: () => s.wellenFertig && !s.spots.length && !s.laeufer.length && !s.bosse.length && (s.gegner.length === 0 || s.wellen.uhr > st.dauer + 9) };
+    s.wellen = null; s.haerte = 0;               // Bosse und ihre Helfer bleiben immer gleich stark
+    const b = yield* auftritt(s, st.boss, { mary: 102, monami: 102, megu: 122 }[st.boss] || 86, st.boss === 'megu' ? 'finale_megu' : 'vor_' + st.boss);
     if (st.boss === 'mary') {
-      yield { bis: () => b.lp <= b.lpMax * .5 };
-      if (!b.besiegt) {                        // bedrängt: Mini und Magenta kommen dazu
-        s.raeume(); b.wach = false; b.unverwundbar = b.harmlos = true;
-        const mi = s.boss('mini', { gast: true, x: -40, y: 100 }), ma = s.boss('magenta', { gast: true, x: B + 40, y: 100 });
-        yield { ruhe: 1.3, je: (t) => { const k = 1 - (1 - Math.min(1, t / 1.2)) ** 3; mi.x = -40 + 150 * k; ma.x = B + 40 - 150 * k; b.x += (B / 2 - b.x) * DT * 3; mi.t += DT; ma.t += DT; b.t += DT; } };
-        yield { dialog: 'hilfe_mary' };
-        s.kampfbeginn(); mi.wecke(); ma.wecke(); b.wecke();
-      }
+      yield { bis: () => b.lp <= b.lpMax * .62 };
+      if (!b.besiegt) yield* verstaerkung(s, b, [['mini', 110, 100], ['magenta', B - 110, 100]], 'hilfe_mary');
+      yield { bis: () => b.lp <= b.lpMax * .32 };
+      if (!b.besiegt) yield* verstaerkung(s, b, [['megu', s.spieler.x < B / 2 ? B - 84 : 84, 214]], 'hilfe_megu');
     }
     yield { bis: () => b.besiegt };
-    yield { musik: null };
-    yield* sturzHerzen(s, b, st.boss === 'mary' ? 3 : 1.6);
-    for (const o of s.bosse) if (o !== b) { o.besiegt = o.unverwundbar = o.harmlos = true; }
-    yield { dialog: 'nach_' + st.boss };
-    if (st.boss === 'monami') { yield* abgang(s, b, 0, 60, 1.6); s.holeHelferin(); s.helferin.x = b.x; s.helferin.y = H + 40; yield { titel: 'Monami joins you!', unter: 'White hearts and Cute Birds fight at your side.' }; yield { ruhe: 1.6 }; }
-    else if (st.boss === 'magenta') {
-      // ── Monia: keine Stufe, sie platzt herein, um Magenta zu „retten“ ──
-      const m = s.boss('monia', { x: -50, y: 200, ramme: true, dir: 0 }); s.melde('ramme');
-      let naechste = 0;
-      yield { ruhe: 1.1, je: (t) => { m.x += (b.x - 58 - m.x) * DT * 5; m.y += (b.y + 14 - m.y) * DT * 5; m.t += DT; if (t > naechste && t < .8) { naechste = t + .06; s.flamme(m.x - 14, m.y, .9); } } };
-      m.ramme = false;
-      yield { dialog: 'vor_monia' }; yield* abgang(s, b, 130, -70, 1.1);
-      yield { musik: BOSSE.monia.musik }; yield { titel: m.name, unter: null, boss: true }; s.kampfbeginn(); m.wecke();
-      yield { bis: () => m.besiegt };
-      yield { musik: null }; m.ramme = false; yield* sturzHerzen(s, m, .9);
-      yield { ruhe: .8, je: () => { m.x += (B / 2 - m.x) * DT * 4; m.y += (120 - m.y) * DT * 4; m.t += DT; } };
-      yield { dialog: 'nach_monia' };
-      // ihr „cooler Abgang“: sie trudelt aus dem Himmel, in den sie nie gehörte
-      let v = -150, spur = 0; m.ramme = true; s.melde('sturz');
-      yield { ruhe: 2.1, je: (t) => { v += 330 * DT; m.y += v * DT; m.x += 26 * DT; m.dir = Math.floor(t * 9) % 8; m.t += DT; spur -= DT; if (spur <= 0 && m.y < H) { spur = .07; s.flamme(m.x, m.y, .7); } } };
-      s.bosse = []; s.melde('aufprallFern');
-      yield { ruhe: 2.6, je: (t) => { s.himmel = Math.min(1, t / 2.4); } }; s.himmel = 1;
-      yield { dialog: 'himmel_pink' };
-    } else if (st.boss !== 'mary') yield* abgang(s, b, b.x < B / 2 ? -90 : 90, -60);
+    yield { musik: null }; s.raeume();
+    if (st.boss === 'monia') yield* absturz(s, b);
+    else {
+      yield* sturzHerzen(s, b, st.boss === 'mary' ? 3 : 1.6);
+      for (const o of s.bosse) if (o !== b) { o.besiegt = o.unverwundbar = o.harmlos = true; }
+      if (st.boss === 'melissa') yield* qualmt(s, b);
+      yield { dialog: 'nach_' + st.boss };
+      if (st.boss === 'monami') { yield* abgang(s, b, 0, 60, 1.6); s.holeHelferin(); s.helferin.x = b.x; s.helferin.y = H + 40; yield { titel: 'Monami joins you!', unter: 'White hearts and Cute Birds fight at your side.' }; yield { ruhe: 1.6 }; }
+      else if (st.boss === 'mini') yield* rammflug(s, b);
+      else if (st.boss === 'magenta') yield* abgang(s, b, 0, -120, 1.3);        // sie flieht zu Mary; Megu verschafft ihr die Zeit
+      else if (st.boss === 'megu') { yield* abgang(s, b, 0, -70, 1.4); s.wechsle('orange'); yield { ruhe: 2.6 }; yield { dialog: 'himmel_pink' }; }
+      else if (st.boss === 'melissa') { yield* abschuss(s, b); yield { dialog: 'sturz_melissa' }; }
+    }
     yield { geschafft: n };
-    if (n < STUFEN.length - 1) { s.spieler.herzen++; yield* verbesserung(s); }
+    s.spieler.herzen++; yield* verbesserung(s, n);
     yield 1;
   }
   yield { musik: 'win' }; yield { sieg: true };

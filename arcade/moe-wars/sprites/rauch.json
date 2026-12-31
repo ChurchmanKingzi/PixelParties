@@ -1,0 +1,14 @@
+{
+ "sheet": "rauch.png",
+ "frameWidth": 40,
+ "frameHeight": 40,
+ "frames": 8,
+ "frameMs": 90,
+ "loop": false,
+ "layout": "horizontal",
+ "reihen": [
+  "a",
+  "b",
+  "c"
+ ]
+}

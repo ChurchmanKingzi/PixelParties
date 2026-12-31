@@ -60,7 +60,7 @@ function zoneNimmtUhrAuf(engine, z) {
 
 /** Zonen, in die ein Wirker (Brettseite `seite`, Held `heroIdx`) die Uhr legen duerfte — Reihenfolge: eigene, dann gegnerische (nur mit Decay Magic 2). */
 function zonenFuerWirker(engine, pi, seite, heroIdx) {
-  if (engine.areaSpielGesperrt(pi, { direkt: true })) return [];
+  if (engine.areaSpielGesperrt(pi, { direkt: true }) || engine.namenGesperrt(pi, D.CLOCK_NAME)) return [];
   const zonen = [pi];
   const oi = engine.opponentOf(pi);
   if (engine.heroSchoolLevel('Decay Magic', seite, heroIdx) >= 2 && !engine.ersterZugGeschuetzt(oi, pi)) zonen.push(oi);   // Erste-Runden-Immunität; W4a: harte Negierung -> Stufe 0

@@ -108,9 +108,12 @@ module.exports = {
       // Kosten = Stufe beim Aktivieren (`kostenStufe`), gesenkte Stufe = Pflicht-Auflösung. Negiert: die Zusatznutzung ist geschehen (Lab-Stempel gesetzt), die Ability wirkt nicht.
       const fenster = await engine.abilityAktivierungsFenster({ pi, heroIdx: lab.heroIdx, heroOwner: feld, slotHeroIdx: lab.heroIdx, zoneIdx: ctx.zoneIdx, zoneKind, abilityName: ABILITY, level, inst: abInst });
       if (!gs.hoptUsed) gs.hoptUsed = {};
+      // Die Zusatznutzung ist eine eigene Nutzung des aktiven Effekts: Madame Guillotine reagiert auf beide (Spielgestalter 31.12.2026). Die Marke hält die Labs still.
+      const meldung = { kind: 'ability', playerIdx: pi, cardName: ABILITY, heroIdx: lab.heroIdx, heroOwner: feld, zoneIdx: ctx.zoneIdx, zoneKind, level, isActionCost: false, _labZweitnutzung: true };
       if (fenster.negated) {
         gs.hoptUsed[`${hoptKey}:${pi}`] = gs.turn;
         engine.log('secret_lab_extra_use_negated', { player: gs.players[pi]?.username });
+        await engine.meldeAktivEffektVerhindert(meldung);
         engine.sync();
         return;
       }
@@ -122,6 +125,7 @@ module.exports = {
       if (ergebnis === false) { stopp(); return; }             // abgebrochen: Stempel bleibt frei, weitere Labs bieten nichts an
       gs.hoptUsed[`${hoptKey}:${pi}`] = gs.turn;
       engine.log('secret_lab_extra_use', { player: gs.players[pi]?.username, hero: gs.players[feld]?.heroes?.[lab.heroIdx]?.name });
+      await engine.meldeAktivEffekt(meldung);
       engine.sync();
       await zweiterAutoLauf(engine, lab, hoptStempel(gs, hoptKey, pi), () => module.exports.hooks.onActiveEffectUsed(ctx));
     },

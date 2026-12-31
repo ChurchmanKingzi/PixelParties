@@ -151,7 +151,79 @@ function* monia(s, b) {
   }
 }
 
-// ── Mary: riesige Schwingen, Cute Phoenixe, knallpinke Muster; unter Druck kommen Mini und Magenta ──
+/** Monia als Störenfried in ihrer Stufe: Pfeilkette, dann rast sie einmal quer durchs Bild. Unverwundbar, aber sie rammt und hinterlässt Flammen. */
+function* moniaStoert(s, b) {
+  b.ramme = true; const a = s.zuSpieler(b), dx = Math.cos(a), dy = Math.sin(a);
+  b.dir = richtung(dx, dy); b.zielt = { a }; s.melde('anlauf'); yield 1.05;
+  b.zielt = null; b.harmlos = false; s.melde('ramme');
+  for (let spur = 0, weg = 0; weg < 860;) { const v = 430; b.x += dx * v * DT; b.y += dy * v * DT; weg += v * DT; spur -= v * DT; if (spur <= 0 && b.x > -10 && b.x < B + 10 && b.y > -10 && b.y < H + 10) { spur = 15; s.flamme(b.x - dx * 12, b.y - dy * 12, 1.8); } yield 0; }
+  b.weg = true;
+}
+export function moniaStoss(s, seite) {
+  if (s.bosse.length) return;
+  const [x, y] = { l: [16, s.zwischen(60, 220)], r: [B - 16, s.zwischen(60, 220)], o: [s.zwischen(90, B - 90), 26], u: [s.zwischen(90, B - 90), H - 14] }[seite];
+  const b = s.boss('monia', { x, y, stoer: true }); b.wach = true; b.lauf = moniaStoert(s, b);
+}
+
+// ── Megu: Show im Takt der Musik. s.achtel zählt halbe Schläge ──
+/** Warten bis zum n-ten nächsten halben Schlag. */
+function* achtel(s, n = 1) { const z = s.achtel + n; while (s.achtel < z) yield 0; }
+const GRUEN = 'gruen';
+/** Ein Pulk in Herzform, der geschlossen fliegt. */
+function pulk(s, x, y, a, tempo, gross = 15, n = 12) { for (let i = 0; i < n; i++) { const [hx, hy] = HERZFORM[Math.floor(i / n * 30)]; s.strahl(x + hx * gross, y + hy * gross, a, tempo, { farbe: GRUEN, gr: 2 }); } s.strahl(x, y, a, tempo, { farbe: GRUEN, gr: 4 }); }
+/** Muster aus dem Off (Intermezzo; Megu selbst ist nicht zu sehen). Alles auf den Schlag. */
+export const SHOW = {
+  /** La Ola: Eine Welle läuft oben durch die Reihe, die Herzen schlängeln sich herab. */
+  * laola(s, { mal = 2 } = {}) {
+    for (let m = 0; m < mal; m++) {
+      const l = m % 2; for (let i = 0; i < 24; i++) { if (i % 8 < 5) s.herz(l ? B - 14 - i * 27 : 14 + i * 27, -8, 0, 92, { farbe: GRUEN, gr: i % 8 === 2 ? 4 : 2, quer: [1, 0, 16, 3.2, i * .4] }); if (i % 6 === 0) s.melde('showHerz'); yield .055; }
+      yield* achtel(s, 2);
+    }
+  },
+  /** Kreuzfeuer: im Schlag diagonale Reihen von links und rechts. */
+  * kreuz(s, { mal = 6 } = {}) {
+    for (let m = 0; m < mal; m++) { for (const k of [-1, 1]) for (let i = 0; i < 4; i++) s.herz(k < 0 ? -10 - i * 15 : B + 10 + i * 15, 24 + (m % 3) * 46 - i * 9, -k * 128, 74, { farbe: GRUEN, gr: 2 }); s.melde('showHerz'); yield* achtel(s, 2); }
+  },
+  /** Tanzreihen: Säulen rücken im Schlag von einer Seite herein, mit einer Lücke, die mitwandert. */
+  * tanz(s, { mal = 6, seite = 1 } = {}) {
+    let g = klemm(s.spieler.y, 80, H - 70);
+    for (let m = 0; m < mal; m++) { for (let y = 20; y < H; y += 33) if (Math.abs(y - g) > 44) s.herz(seite > 0 ? B + 12 : -12, y, -seite * 96, 0, { farbe: GRUEN, gr: 3, huepf: true }); g = klemm(g + s.zwischen(-52, 52), 64, H - 56); s.melde('showHerz'); yield* achtel(s, 4); }
+  },
+  /** Konfettikanonen: aus beiden unteren Ecken in hohem Bogen. */
+  * kanonen(s, { mal = 4 } = {}) {
+    for (let m = 0; m < mal; m++) { const k = m % 2 ? -1 : 1; for (let i = 0; i < 11; i++) s.herz(k > 0 ? -6 : B + 6, H + 4, k * (70 + i * 27), -330 - s.zwischen(0, 70), { farbe: GRUEN, gr: i % 3 ? 2 : 3, schwer: 235, leben: 7 }); s.melde('showKanone', { x: k > 0 ? 0 : B }); yield* achtel(s, 4); }
+  },
+  /** Ein riesiges Herz sinkt durchs Bild; man passt hindurch. */
+  * herz(s, { mal = 2 } = {}) {
+    for (let m = 0; m < mal; m++) { const x = klemm(s.spieler.x + s.zwischen(-60, 60), 130, B - 130); for (const [hx, hy] of HERZFORM) s.herz(x + hx * 104, -112 + hy * 104, 0, 84, { farbe: GRUEN, gr: 3, weitWeg: 260 }); s.melde('showKanone', { x }); yield* achtel(s, 9); }
+  },
+  /** Der Ring schließt sich von außen, eine Lücke bleibt. */
+  * ring(s, { mal = 2 } = {}) {
+    for (let m = 0; m < mal; m++) { const x = B / 2 + s.zwischen(-110, 110), y = 190, l = s.zufall() * TAU; for (let i = 0; i < 34; i++) { const a = i / 34 * TAU, d = Math.abs(((a - l + 9.42) % TAU) - Math.PI); if (d > .5) s.herz(x + Math.cos(a) * 420, y + Math.sin(a) * 420, -Math.cos(a) * 118, -Math.sin(a) * 118, { farbe: GRUEN, gr: 2, leben: 5.6, weitWeg: 330, verblueht: true }); } s.melde('showHerz'); yield* achtel(s, 7); }
+  },
+};
+/** Der Bosskampf: Megu steht und tanzt auf der Stelle; jeder Schlag schickt Wellen und Pulks. */
+function* megu(s, b) {
+  b.tanzt = true;
+  const mitte = Math.PI / 2, T = {
+    * welle(w) { for (let k = 0; k < 8; k++) { const gross = k % 2 === 0, n = (gross ? 13 : 17) + Math.round(3 * w); for (let i = 0; i < n; i++) s.strahl(b.x, b.y, (i + (k % 4) / 4) / n * TAU, gross ? 72 : 122, { farbe: GRUEN, gr: gross ? 4 : 2 }); s.melde('megu'); yield* achtel(s, 2); } },
+    * pulks(w) { for (let k = 0; k < 8; k++) { const a = s.zuSpieler(b); if (k % 2 === 0) pulk(s, b.x, b.y, a, 138); else for (const d of [-.62, .62]) pulk(s, b.x, b.y, a + d, 112, 13, 10); if (w > .5 && k % 2) pulk(s, b.x, b.y, a, 170, 9, 8); s.melde('megu'); yield* achtel(s, 2); } },
+    * windmuehle(w) { const arme = w > .5 ? 5 : 4, dr = s.zufall() < .5 ? .2 : -.2; let a = s.zufall() * TAU; for (let k = 0; k < 18; k++) { for (let i = 0; i < arme; i++) s.strahl(b.x, b.y, a + i / arme * TAU, 104, { farbe: GRUEN, gr: k % 4 ? 2 : 4 }); a += dr * (k < 9 ? 1 : -1); s.melde('megu'); yield* achtel(s, 1); } },
+    * schunkeln(w) { for (let k = 0; k < 8; k++) { const l = mitte + (k % 2 ? 1 : -1) * (.34 + .1 * (k % 4)); for (let a = .1; a < Math.PI - .1; a += .135) if (Math.abs(a - l) > .23) s.strahl(b.x, b.y, a, 96 + 18 * w, { farbe: GRUEN, gr: 3 }); s.melde('megu'); yield* achtel(s, 2); } },
+    * publikum(w) { const art = ['tanz', 'kanonen', 'kreuz'][Math.floor(s.zufall() * 3)]; s.laufe(SHOW[art](s, { mal: 3, seite: s.spieler.x < B / 2 ? 1 : -1 })); for (let k = 0; k < 6; k++) { if (k % 2 === 0) { const n = 12; for (let i = 0; i < n; i++) s.strahl(b.x, b.y, (i + .5 * (k % 4 ? 1 : 0)) / n * TAU, 84, { farbe: GRUEN, gr: 3 }); s.melde('megu'); } yield* achtel(s, 2); } },
+  };
+  const folge = ['welle', 'pulks', 'schunkeln', 'windmuehle', 'publikum'];
+  yield* achtel(s, 2);
+  for (let i = 0; ; i++) {
+    if (b.gast) {      // an Marys Seite: sparsam, jeden zweiten Schlag
+      for (let k = 0; k < 4; k++) { if (i % 2) pulk(s, b.x, b.y, s.zuSpieler(b), 112, 13, 10); else for (let j = 0; j < 9; j++) s.strahl(b.x, b.y, (j + k * .25) / 9 * TAU, 78, { farbe: GRUEN, gr: 3 }); s.melde('megu'); yield* achtel(s, 5); }
+      yield* achtel(s, 8); continue;
+    }
+    yield* T[folge[i % folge.length]](1 - anteil(b)); yield* achtel(s, anteil(b) > .5 ? 4 : 2);
+  }
+}
+
+// ── Mary: riesige Schwingen, Cute Phoenixe, knallpinke Muster; unter Druck kommen Mini und Magenta, dann Megu ──
 function* mary(s, b) {
   const folge = ['schwingen', 'herzform', 'spirale', 'ringe', 'bluete'];
   for (let i = 0; ; i++) {
@@ -165,11 +237,12 @@ function* mary(s, b) {
 }
 
 export const BOSSE = {
-  melissa: { name: 'Cute Meanie Melissa', blatt: 'arcade:moe-wars/melissa-flug', lp: 62, kreise: [[0, 2, 14], [-12, -3, 8], [12, -3, 8]], farben: ['#ff6666', '#c80000', '#780000'], herz: 'tiefrot', lauf: melissa, musik: 'theme_lunatic' },
-  monami: { name: 'Cute Ditz Monami', blatt: 'arcade:moe-wars/monami-flug', lp: 58, kreise: [[0, 14, 11], [-24, -6, 14], [24, -6, 14]], farben: ['#ffffff', '#d6b3f9', '#7e41ba'], herz: 'weiss', lauf: monami, musik: 'theme_harpyformers' },
-  mini: { name: 'Cute Annoyance Mini', blatt: 'arcade:moe-wars/mini-flug', lp: 68, kreise: [[0, 2, 14]], farben: ['#f8b4df', '#fc69c6', '#c80480'], herz: 'rosa', lauf: mini, musik: 'mini' },
+  melissa: { name: 'Cute Meanie Melissa', blatt: 'arcade:moe-wars/melissa-flug', lp: 50, kreise: [[0, 2, 14], [-12, -3, 8], [12, -3, 8]], farben: ['#ff6666', '#c80000', '#780000'], herz: 'tiefrot', lauf: melissa, musik: 'theme_lunatic' },
+  monami: { name: 'Cute Ditz Monami', blatt: 'arcade:moe-wars/monami-flug', lp: 58, kreise: [[0, 14, 11], [-24, -6, 14], [24, -6, 14]], farben: ['#feff66', '#ffdd00', '#c68206'], herz: 'gelb', lauf: monami, musik: 'theme_harpyformers' },
+  mini: { name: 'Cute Annoyance Mini', blatt: 'arcade:moe-wars/mini-flug', lp: 68, kreise: [[0, 2, 14]], farben: ['#ffffff', '#e5edfa', '#89abdc'], herz: 'weiss', lauf: mini, musik: 'mini' },
   magenta: { name: 'Cute Nerd Magenta', blatt: 'arcade:moe-wars/magenta-flug', lp: 140, kreise: [[0, 3, 12], [-19, 0, 7], [19, 0, 7]], farben: ['#c98aff', '#7a2bd0', '#401a66'], herz: 'violett', lauf: magenta, musik: 'theme_dreamlanders' },
-  monia: { name: 'Cool Rescuer Monia', blatt: 'arcade:moe-wars/monia-flug', ramme: 'arcade:moe-wars/monia-ramme', lp: 115, kreise: [[0, 0, 15]], farben: ['#ffd61a', '#ff7d00', '#b62600'], herz: 'feuer', lauf: monia, musik: 'monia' },
+  monia: { name: 'Cool Rescuer Monia', blatt: 'arcade:moe-wars/monia-flug', ramme: 'arcade:moe-wars/monia-ramme', lp: 115, kreise: [[0, 0, 15]], farben: ['#b4cff8', '#4580f6', '#0351c9'], herz: 'blau', lauf: monia, musik: 'monia' },
+  megu: { name: 'Cute Starlet Megu', blatt: 'arcade:moe-wars/megu-flug', lp: 240, kreise: [[0, 6, 11], [-17, -4, 9], [17, -4, 9]], farben: ['#b3f9cf', '#20ac37', '#167927'], herz: 'gruen', lauf: megu, musik: 'theme_cute' },
   mary: { name: 'Cute Princess Mary', blatt: 'arcade:moe-wars/mary-flug', lp: 320, kreise: [[0, 18, 15], [0, 0, 15], [-20, 2, 15], [20, 2, 15], [-33, -12, 13], [33, -12, 13]], farben: ['#ffe469', '#ff8b1a', '#cc2b00'], herz: 'pink', lauf: mary, musik: 'mary' },
 };
 
@@ -180,6 +253,7 @@ class Boss {
     this.lpMax = this.lp = Math.round(T.lp * (this.gast ? .45 : 1)); this.lauf = T.lauf(s, this);
   }
   tick(s) {
+    if (this.tanzt) { const k = s.achtel % 8; this.hopp = [k < 4 ? -1 : 1, -Math.round(3 * Math.sin(Math.PI * s.phase))]; }      // nur in der Anzeige: ihr Platz bleibt fest
     this.t += DT; this.blitz = Math.max(0, this.blitz - DT); this.spur += (anteil(this) - this.spur) * DT * 3;
     if (this.wach && !this.besiegt) { schaue(this, s.spieler.x - this.x, s.spieler.y - this.y); dreh(this); } else this.ziel = 2;      // im Kampf schaut sie zu Molinda
     wende(this, .06);

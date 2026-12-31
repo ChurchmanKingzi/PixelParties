@@ -60,6 +60,7 @@ function abgleichen(engine, ausserId) {
       }
     }
   }
+  require('./heart-of-ice').abgleichen(engine);   // Heart of Ice hält seinen Träger weiter fest, wenn dieser Stempel fällt
   // Creatures only (not Equipment Artifacts)
   for (const inst of engine.cardInstances) {
     if (inst.zone !== 'support') continue;
@@ -149,6 +150,7 @@ async function verbrennen(engine, ziel, pi, source) {
 // ─── CARD MODULE ─────────────────────────
 
 module.exports = {
+  abgleichen,
   trefferHooks: ['afterDamage', 'afterCreatureDamageBatch'],   // gelten mit dem Stand VOR dem Treffer (Entscheidung 65, `engine._schlagBeginn`)
 
   /**

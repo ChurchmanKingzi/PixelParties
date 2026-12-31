@@ -96,6 +96,12 @@ function heldenEffektWirkt(engine, seite, heroIdx, kartenName) {
  * `inst.zone !== 'hero'` schliesst sie aus. Ihr `heroIdx` ist der des Erben,
  * `hero` also dort der Traeger des Effekts, nicht die Karte, die ihn druckt.
  */
+/** Die Ability-Namen, die dieser Hero nehmen darf (`erlaubteAbilities`: Asar, Balta — auch als gewonnener Effekt; mehrere gelten zugleich), oder `null` = alle. */
+function erlaubteAbilitiesVon(hero) {
+  const listen = heroScriptsOf(hero).map(s => s.erlaubteAbilities).filter(Boolean);
+  return listen.length ? listen.reduce((a, b) => a.filter(n => b.includes(n))) : null;
+}
+
 function istHeldenTraeger(inst) {
   return !!inst && (inst.zone === 'hero' || inst.counters?._gainedEffectFor != null);
 }
@@ -230,6 +236,7 @@ module.exports = {
   gainedNames,
   hatEffekt,
   istHeldenTraeger,
+  erlaubteAbilitiesVon,
   heroEffectSource,
   heroReaktionsQuelle,
   eigenesHeldenSkript,

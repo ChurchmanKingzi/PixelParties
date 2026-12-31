@@ -53,6 +53,7 @@
 //    Zones der Spalte, in die er zieht. Dieselbe Platzregel wie bei den Puppets: das Paar ist nur erlaubt, wenn die Zielspalte sie TRÄGT (genug freie Support Zones,
 //    abzüglich der Plätze, die die eigenen wandernden Karten räumen). Verliert ein Held dadurch seine Erlaubnis (Xalibur bleibt in der alten Spalte liegen), schickt
 //    der Teleport alle diese Abilities NACH dem Tausch auf den Ablagestapel (`_support-ability-move-shared.js`; die Leafagami Snake schützt wie sonst).
+//  ④d ★ BAKHM (Spielgestalter 31.12.2026): seine Support Zones sind Surprise Zones — die verdeckten Surprises darin ziehen mit ihm um, dieselbe Platzregel.
 //  ⑤ „If this is the second Spell you use this turn …":
 //    `inherentAction` als Funktion über `ps.spellsPlayedThisTurn` (der
 //    Server zählt VOR dem Effekt; der zweite Zauber sieht 1).
@@ -88,11 +89,13 @@ function puppetTokensDerSpalte(engine, seite, col) {
 
 const SM = require('./_support-ability-move-shared');
 
-/** Die Mitwanderer einer Spalte: Puppet-Tokens (Tri Fecta / Tri Ad) und Ability-Stapel in den Support Zones (Xal, Xalibur). */
+/** Die Mitwanderer einer Spalte: Puppet-Tokens (Tri Fecta / Tri Ad), Bakhms verdeckte Surprises (Spielgestalter 31.12.2026) und Ability-Stapel in den Support Zones (Xal, Xalibur). */
 function mitwandererDerSpalte(engine, seite, col) {
   const puppets = puppetTokensDerSpalte(engine, seite, col)
     .map(inst => ({ art: 'puppet', seite, col, slot: inst.zoneSlot, namen: [inst.name], insts: [inst] }));
-  return [...puppets, ...SM.supportAbilityStapel(engine, seite, col)];
+  const verdeckt = engine.bakhmSlotSurprisesVon(seite, col)
+    .map(inst => ({ art: 'surprise', seite, col, slot: inst.zoneSlot, namen: [inst.name], insts: [inst] }));
+  return [...puppets, ...verdeckt, ...SM.supportAbilityStapel(engine, seite, col)];
 }
 
 /**
@@ -206,7 +209,9 @@ async function tauscheHeldenplaetze(engine, seite, a, b, wirker) {
       toOwner: seite, toHeroIdx: inst.heroIdx, toZoneSlot: inst.zoneSlot,
       source: CARD_NAME, isMove: true, reason: 'moved',
     });
+    inst.zone = '_umhaengen';   // wie beim Umhängen (`_equip-shared`): der Abgang der zweiten gleichen Karte sieht die erste nicht mehr liegen, sonst behielte der Hero ihre Wirkung ohne Karte
   }
+  for (const inst of traeger) if (inst.zone === '_umhaengen') inst.zone = 'support';
 
   // ── ② Der Tausch: Held + Abilities (+ alles, was am Helden-PLATZ haengt) ──
   [ps.heroes[a], ps.heroes[b]] = [ps.heroes[b], ps.heroes[a]];
@@ -254,6 +259,23 @@ async function tauscheHeldenplaetze(engine, seite, a, b, wirker) {
     if (c?._grantSeite !== seite || (c._unleashHero == null && c._calmHero == null)) continue;
     umgezogen(inst); umgezogen(c, '_unleashHero'); umgezogen(c, '_calmHero');
   }
+  // Gewonnene Heldeneffekte (Pseudonia, Night, Tempeluna, Dangerous Knowledge) hängen an unsichtbaren Trägern: sie gehören dem Hero.
+  for (const inst of engine.cardInstances) if (inst.counters?._gainedEffectOnly && inst.owner === seite) { umgezogen(inst); umgezogen(inst.counters, '_gainedEffectFor'); }
+  // Karten, die sich einen gewählten Hero über seinen Platz merken („that Hero", „the user"): der Merker folgt dem Hero. Neue Karten dieser Art hier eintragen.
+  for (const { counters: c } of engine.cardInstances) {
+    if (!c) continue;
+    if (c._golemTarget?.type === 'hero' && c._golemTarget.owner === seite) umgezogen(c._golemTarget);   // Water Golem
+    if (c.pythiaPlan?.kind === 'hero' && c.pythiaPlan.owner === seite) umgezogen(c.pythiaPlan);   // Infallible Oracle Pythia
+    if (c._necromancyHost?.side === seite) umgezogen(c._necromancyHost);   // Sett: „Creatures summoned by the effect of this Hero's Necromancy"
+    if (c._sirenLinkOwner === seite) umgezogen(c, '_sirenLinkHeroIdx');   // Deepsea Siren
+    if (c._linkedHeroOwner === seite) umgezogen(c, '_linkedHeroIdx');   // Sleeping Beauty
+    if (c.allyOwner === seite) umgezogen(c, 'allyHeroIdx');   // Alliance
+  }
+  gs.players.forEach((sp) => {
+    for (const h of sp.heroes || []) if (h?._skillLockUser?.side === seite) umgezogen(h._skillLockUser);   // Divine Gift of Skill
+    for (const auftrag of [sp._handOfDeathArmed || []].flat()) if (auftrag.casterHeroOwner === seite) umgezogen(auftrag, 'casterHeroIdx');   // Hand of Death
+    tauscheSchluessel(sp._potionBanTemp, `${seite}:${a}`, `${seite}:${b}`);   // geliehener Pinta/Chaos-Diamond
+  });
   tauscheSchluessel(gs.heroFlags, `${seite}-${a}`, `${seite}-${b}`);
   tauscheHeldenStempel(gs, seite, a, b);
   for (const inst of engine.cardInstances) {

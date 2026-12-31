@@ -160,6 +160,8 @@ function collectMovable(engine, pi, movedIds) {
  * dazu. Getauscht wird also nur, wenn beide allein in ihrer Zone liegen oder beide denselben Namen tragen.
  */
 function tauschOhneMischung(engine, a, b) {
+  const { nestedUnder } = require('./_nest-shared');
+  if ([a, b].some(x => nestedUnder(engine, engine.physicalSide(x), x.heroIdx, x.zoneSlot))) return false;   // auf einem Monster Nest: es taucht beim Weggehen auf, die Zone ist dann nicht frei
   if (a.name === b.name) return true;
   const { stackAt } = require('./_alice-shared');
   const tiefe = (x) => stackAt(engine, engine.kontrolleurVon(x), x.heroIdx, x.zoneSlot, engine.physicalSide(x)).length;   // nur Kreaturen (keine Anhaengsel)

@@ -214,6 +214,7 @@ async function castSpellAsArchibald(engine, ctx, hero, cardName, evalResult) {
         isSecondCast: false,
         _skipReactionCheck: true,
       });
+      await engine._meldeAusfuehrung(cardName, cd, ctx.cardOwner, feld, ctx.cardHeroIdx);   // Nasty Prank: „performs an Attack or Spell"
     }
     limitBleibt = !!_pk.kette?.negatedLimitBleibt;
     if (!abgebrochen) await rahmen.negiertMelden({ kette: _pk });

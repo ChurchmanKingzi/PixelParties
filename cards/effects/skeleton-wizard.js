@@ -237,7 +237,7 @@ module.exports = {
 
     // ★ Spielgestalter 14.12.2026 („schon am Start verbuchen"): unter Mission of the Light Brigade geht die Ladung dieses Gusses JETZT (vor Kette und Wirkung); ein Abbruch gibt sie zurück.
     const _ladung = engine.zusatzaktionVorbuchen(pi);
-    let castError = null, limitBleibt = false;
+    let castError = null, limitBleibt = false, negiert = false;
     let platzDanach = -1;   // Platz der gewirkten Karte nach dem Guss
     try {
       const script = loadCardEffect(spellName);
@@ -251,6 +251,7 @@ module.exports = {
         if (!_pk.negated && typeof script?.hooks?.onPlay === 'function') await rumpfAusfuehren(engine, script, spellCtx, { pi, heroIdx, seite: feld });
       });
       limitBleibt = !!_pk.kette?.negatedLimitBleibt;
+      negiert = !!_pk.negated;
       if (gs._spellCancelled !== true) await rahmen.negiertMelden({ kette: _pk, ausHand: true });
     } catch (err) {
       castError = err;
@@ -308,8 +309,9 @@ module.exports = {
     // ★ 14.12.2026: der performte Spell ist ein GESPIELTER Spell als Zusatzaktion (wie Chaorc Friendly Fireballer, W36a): Einmal pro Spiel/Thalia verbraucht, gezaehlt
     // (`spellsPlayedThisTurn`, Teleportal, Eraser Beam …) und als Aktion gemeldet (Madame Guillotine, Bleeding). Vorher blieb ein so gewirktes Divine Gift wiederholbar.
     if (!limitBleibt) engine.effektGussVerbuchen(pi, spellName);
-    await engine.zaehleAlsArt('spell', { pi, heroIdx, heroOwner: feld, name: spellName, karte: true });
-    await engine.meldeGussAlsAktion(pi, heroIdx, spellName, { ...(feld !== pi ? { heroOwner: feld } : {}), ladung: _ladung });
+    if (!negiert && !castError) engine._trackTerrorResolvedEffect(pi, spellName);   // Terror: der direkte `onPlay`-Aufruf feuert kein `afterSpellResolved`
+    await engine.zaehleAlsArt('spell', { pi, heroIdx: -1, heroOwner: feld, name: spellName, karte: true });   // die CREATURE wirkt ihn, nicht ihr Hero
+    await engine.meldeGussAlsAktion(pi, heroIdx, spellName, { kreatur: ctx.card, ladung: _ladung });
 
     engine.log('skeleton_wizard_cast', { player: ps.username, spell: spellName });
     engine.sync();

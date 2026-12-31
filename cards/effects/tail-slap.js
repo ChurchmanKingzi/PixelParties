@@ -109,7 +109,7 @@ module.exports = {
         description: `Deal ${hero.atk || 0} (ATK) + ${PRO_KREATUR} × ${verbleibend} Creature${verbleibend === 1 ? '' : 's'} = ${vorschau} damage to a target.`,
         confirmLabel: `🐍 Tail Slap! (${vorschau})`,
         confirmClass: 'btn-danger',
-        cancellable: besiegt === 0,
+        cancellable: besiegt === 0 && eigene.length === 0,   // der Gegner wurde schon gefragt: kein Rückzug mehr (Spielgestalter 31.12.2026)
         condition: (t) => !(t.type === 'hero' && t.owner === seite && t.heroIdx === heroIdx),
       });
       if (!target) { if (besiegt === 0) gs._spellCancelled = true; return; }

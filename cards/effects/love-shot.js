@@ -512,6 +512,7 @@ module.exports = {
           delete gs._spellNegatedByEffect;
           // v1364: „counts as an additional Action" — als Aktion melden.
           if (!innerCancelled && !gs._spellCancelled) {
+            engine.notePlayedFromHand(pi);   // „card you play from your hand" (Ancestral)
             if (!_pk.kette?.negatedLimitBleibt) engine.effektGussVerbuchen(pi, chosenName);   // ★ 14.12.2026: Einmal pro Spiel (Divine Gift) und Thalia verbraucht — vorher blieb ein so gewirktes Divine Gift wiederholbar
             // W35a (Al, Frage 4): eine so gespielte Attack zaehlt wie jede gespielte Attack (Mirjam, Rioting Village, Quick Attack …).
             if (chosenCd.cardType === 'Attack') await engine.zaehleAlsArt('attack', { pi, heroIdx: sel.heroIdx, heroOwner: heroSeite, name: chosenName, karte: true });

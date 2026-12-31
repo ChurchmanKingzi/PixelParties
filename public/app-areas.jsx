@@ -101,17 +101,18 @@ const AREA_OVERLAYS = {
   'Tearing Mountain':             { tier: 'opaque',      C: () => <TearingMountainOverlay /> },   // 23.10.: Lavaberg mit Wasserfall und Lavafluss
   'The Golden Gate':              { tier: 'opaque',      C: () => <GoldenGateOverlay /> },   // W76: goldenes Tor im Abendlicht
   'Tree of Golden Apples':        { tier: 'opaque',      C: () => <TreeOfGoldenApplesOverlay /> },   // W79: goldener Baum voller glitzernder Äpfel, im Wind schwankend
-  'Gigalopolis, the Mega-City':   { tier: 'opaque',      C: () => <GigalopolisOverlay /> },   // Welle 6b: antike Riesenstadt aus großer Höhe, winzige Menschen
+  'Gigalopolis, the Mega-City':   { tier: 'opaque',      C: () => <GigalopolisOverlay /> },   // 31.12.: das Kartenbild in doppelter Auflösung: antike Riesenstadt mit Hafen, winzige Menschen (PixelLab)
   'Barrel Home':                  { tier: 'opaque',      C: () => <BarrelHomeOverlay /> },   // 31.12.: das Kartenbild in doppelter Auflösung: Krates liegt kopfüber in seinem Fass vor Mauer und Säulen (PixelLab)
   'Bottomless Sand Hole':         { tier: 'opaque',      C: () => <BottomlessSandHoleOverlay /> },   // 6.12.: Wüste mit riesigem, kreisendem Sandtrichter
   'Pyramid of Schemers':          { tier: 'opaque',      C: () => <PyramidOfSchemersOverlay /> },
-  'Castle of the Light Brigade':  { tier: 'opaque',      C: () => <CastleOfTheLightBrigadeOverlay /> },   // 16.12.: schneeweißes Prachtschloss mit Burggraben, Wiesenstreifen und grünen Bannern
+  'Castle of the Light Brigade':  { tier: 'opaque',      C: () => <CastleOfTheLightBrigadeOverlay /> },   // 31.12.: das Kartenbild in doppelter Auflösung: weißes Schloss mit Schieferdach, Bannern und Burggraben (PixelLab)
   'Gloomy Village':               { tier: 'opaque',      C: () => <GloomyVillageOverlay /> },   // 31.12.: das Kartenbild als Landschaft: vier Giebelhäuser zwischen Tannenwald und dunklem See (PixelLab)
   'Ritual Chamber':               { tier: 'opaque',      C: () => <RitualChamberOverlay /> },   // 16.12.: dunkler Kellerraum, zwei Wandfackeln, blutiges Pentagramm mit fünf Kerzen
   'Skulltop Castle':              { tier: 'opaque',      C: () => <SkulltopCastleOverlay /> },   // 31.12.: das Kartenbild in doppelter Auflösung: Schloss auf dem Plateau zwischen Schneebergen (PixelLab)
   'Light Brigade Conference':     { tier: 'opaque',      C: () => <LightBrigadeConferenceOverlay /> },   // 16.12.: mittelalterlicher Saal, roter Teppich, runde Tafel mit neun Helden, flackernde Fackeln
+  'Gwen\'s Altar':                 { tier: 'opaque',      C: () => <GwensAltarOverlay /> },   // 31.12.: Blutkapelle mit Rosettenfenster, gekröntem Schädel und Blutlachen
   'Ancestral Ruins':              { tier: 'opaque',      C: () => <AncestralRuinsOverlay /> },   // 31.12.: überwuchertes Ahnenheiligtum bei Nacht (Mond, Tor mit Jademaske, zwei Ahnenkolosse, Irrlichter, Runenglut, Erscheinungen)
-  'The Salt Dunes':               { tier: 'opaque',      C: () => <TheSaltDunesOverlay /> },   // 14.12.: weiße Salzwüste mit Salzstürmen, Dünen, Salzkruste, treibende Schleier   // 6.12.: umgedrehte Ziegelpyramide in der Wüste, Lichtstrahl mit Mumie, Kaktus
+  'The Salt Dunes':               { tier: 'opaque',      C: () => <TheSaltDunesOverlay /> },   // 31.12.: das Kartenbild auf Brettbreite: weich fließende Salzdünen mit weißer S-Kammlinie (PixelLab)
 };
 
 /** Faserige Diagonale: Punkte von links oben nach rechts unten, leicht gezackt. */
@@ -6215,76 +6216,67 @@ const TreeOfGoldenApplesOverlay = React.memo(function TreeOfGoldenApplesOverlay(
 });
 
 // ═════════════════════════════════════════════════════════════════
-//  GIGALOPOLIS, THE MEGA-CITY — antike griechische Riesenstadt aus großer Höhe (Welle 6b, 26.10.)
+//  GIGALOPOLIS, THE MEGA-CITY — antike griechische Riesenstadt (Welle 6b, 26.10.; neu 31.12.2026)
 //
-//  Al: „eine riesige antike griechische Stadt, die man aus großer Höhe sieht; winzige Menschen als sich bewegende Punkte." Kunsthöhe 100, Blick senkrecht von oben.
-//  Ebenen (public/areas/gigalopolis/, Generator scratchpad gen/gigalopolis.py, nicht im Projekt): tile.png — Kachel 128, nahtlos (Strassenraster mit Häuserblöcken: Terrakotta-,
-//  Marmor- und Lehmdächer, Innenhöfe, Haine, kleine Plätze); acropolis.png — Burgbezirk 160 breit, mittig, mit Alpha (Mauerring mit Türmen, Parthenon-artiger Tempel mit
-//  Säulenkranz, Altar, Theater, Agora mit Stoa, Rundtempel, Prozessionsweg); clouds.png — Wolken (gedithert, nahtlos, treiben); smoke.png — Altarrauch (4 Bilder).
-//  Bewegung (CSS, ganze Pixel, `steps()`): winzige Menschen (1 Kunstpixel, weiß/rot/blau/dunkel) wandern auf den Strassen der Kachel und den Prozessionsweg hinauf; Rauch steigt
-//  vom Altar; Wolken ziehen über die Stadt.
+//  Al: „eine riesige antike griechische Stadt, die man aus großer Höhe sieht; winzige Menschen als sich bewegende Punkte." Motiv: genau das Kartenbild in doppelter Auflösung, zu den Seiten
+//  fortgesetzt — Häuschen mit terrakottaroten Dächern dicht an dicht, Tempel hinter dem Felsgrat, Säulenallee, Hafen mit Segelschiffen am Holzsteg, grüne Kuppe mit Brunnen, helles Pflaster.
+//  Vorlage von PixelLab, gebacken von scripts/grafik/gigalopolis.py (Ebenenliste dort; Palettenfarben, nie von Hand ändern). Kunsthöhe 100, Szene 320 breit; `rand` setzt sie fort.
+//  Bewegung nur in ganzen Kunstpixeln und harten Bildwechseln: Menschen (1×2 Kunstpixel) gehen auf freien Pflasterstrecken hin und her, Schiffe schaukeln, Wellen im Hafen, der Brunnen
+//  plätschert, Rauch über Tempel und drei Dächern, Funkeln auf dem Wasser, drei Möwen mit Schatten.
 // ═════════════════════════════════════════════════════════════════
 const GIG = '/areas/gigalopolis/';
-const GIG_W = 160;                       // Burgbezirk (Versatzstück)
-const GIG_ALTAR_Y = 40;                  // Altar im Burgbezirk (Kunstpixel von oben); x = Mitte
-const GIG_ZEILEN = [1, 26, 51, 76];      // Strassenmitten der Kachel (y)
-const GIG_SPALTEN = [1, 33, 65, 97];     // Strassenmitten der Kachel (x; Kachelmitte = 64)
-const GIG_FARBEN = ['#ffffff', '#e94e53', '#4e77ca', '#323232', '#fff196', '#4ceb70'];
-/** Liegt der Punkt (x neben der Mitte, y von oben) AUSSERHALB des Burgbezirks (Ellipse 77 × 47 um die Mitte)? */
-const gigAusserhalb = (x, y) => (x / 80) ** 2 + ((y - 50) / 49) ** 2 > 1.12;
+const GIG_W = 320;
+const GIG_HAFEN = [205, 0, 115, 34];
+// Laufwege [x, y, Länge, waagerecht]: gerade Strecken über freiem Pflaster, vom Backskript ausgedruckt (zuerst die in der Brettmitte)
+const GIG_WEGE = [[189,57,46,1], [184,3,34,0], [144,63,46,1], [205,52,32,1], [180,66,33,1], [167,59,31,1], [271,61,28,0], [240,35,31,1], [139,67,35,1], [222,62,24,1], [136,71,26,0], [203,48,23,1], [252,35,24,0], [61,85,24,1], [239,70,19,0], [204,44,21,1], [176,53,18,1], [55,77,18,1], [253,71,17,0], [147,71,19,1], [171,3,16,0], [149,71,15,0], [226,94,13,1], [175,49,20,1], [155,49,12,1], [111,83,14,0], [212,61,16,0], [57,81,16,1], [170,28,11,0], [256,85,12,0], [125,97,15,1], [165,29,12,0], [117,73,12,0], [42,58,24,0], [13,71,26,0], [281,35,23,0], [275,35,26,1], [10,47,21,0], [289,70,18,0], [43,84,13,0], [23,57,15,1], [281,57,14,1], [9,67,16,1], [9,71,16,1], [317,85,12,0]];
+const GIG_TUCH = ['#0351c9', '#9d342f', '#3a5a25', '#8066b2', '#5a341a', '#c79e05'];
+const GIG_RAUCH = [[104, 6, 2.0], [68, 38, 2.4], [152, 26, 2.2], [262, 41, 2.6]];              // linke obere Ecke des 12×20-Sprites, Dauer s
+const GIG_FUNKEL = [[246, 5], [252, 20], [241, 13], [289, 9], [286, 22], [312, 28], [233, 26]];
 const GigalopolisOverlay = React.memo(function GigalopolisOverlay() {
-  const leute = useMemo(() => {
-    const r = tmtZufall(2610);
-    const aus = [];
-    const N = ppAreaN(46);
-    for (let versuch = 0; aus.length < N && versuch < 600; versuch++) {
-      const waag = r() < 0.5;
-      const farbe = GIG_FARBEN[Math.floor(r() * GIG_FARBEN.length)];
-      if (waag) {
-        const y = GIG_ZEILEN[Math.floor(r() * GIG_ZEILEN.length)], len = 14 + Math.round(r() * 40), x = Math.round(-190 + r() * 380 - len / 2);
-        if (![x, x + len / 2, x + len].every(px => gigAusserhalb(px, y))) continue;
-        const tempo = 2.5 + r() * 3, dur = len / tempo;
-        aus.push({ waag, x, y, len, dur, delay: -r() * dur * 2, farbe });
-      } else {
-        const sp = GIG_SPALTEN[Math.floor(r() * GIG_SPALTEN.length)], x = sp - 64 + 128 * (Math.floor(r() * 4) - 2), len = 12 + Math.round(r() * 30), y = Math.round(r() * (98 - len));
-        if (![y, y + len / 2, y + len].every(py => gigAusserhalb(x, py))) continue;
-        const tempo = 2.5 + r() * 3, dur = len / tempo;
-        aus.push({ waag, x, y, len, dur, delay: -r() * dur * 2, farbe });
-      }
-    }
-    // Pilger auf dem Prozessionsweg (Burgbezirk): gehen langsam zum Tempel hinauf
-    ppZufall(ppAreaN(6), (i) => {
-      const len = 38 + (i % 3) * 3, dur = 16 + i * 2.5;
-      aus.push({ waag: false, x: -3 + (i % 4) * 2, y: 94 - len, len, dur, delay: -(i * 3.1), farbe: GIG_FARBEN[(i + 1) % GIG_FARBEN.length], rueck: i % 2 === 1 });
-    });
-    return aus;
-  }, []);
-  const rauch = useMemo(() => ppZufall(ppAreaN(3), (i) => ({ delay: -i * 3 })), []);
+  const leute = useMemo(() => ppDuennVon(GIG_WEGE, ([x, y, len, waag], i) => {
+    const dur = len / (2.2 + (i * 7 % 5) * 0.45);
+    return { x, y, len, waag, dur, delay: -((i * 13) % 17) / 17 * dur * 2, tuch: GIG_TUCH[i % 6], haar: ['#5a341a', '#1f0f04', '#6b4a2a'][i % 3] };
+  }), []);
+  const kasten = (x, y, w, h) => ({ left: ppArtX(x, GIG_W), top: ppArt(y), width: ppArt(w), height: ppArt(h) });
   return (
-    <PixelScene artH={100} bg="#b29466" className="gigalopolis-overlay">
-      <PixelBand src={GIG + 'tile.png'} />
-      <PixelPiece src={GIG + 'acropolis.png'} w={GIG_W} />
+    <PixelScene artH={100} bg="#d2d2db" className="gigalopolis-overlay">
+      <PixelPiece src={GIG + 'rand.png'} w={98} x={-(GIG_W + 98) / 2} style={{ backgroundSize: '200% 100%', backgroundPosition: '0 0' }} />
+      <PixelPiece src={GIG + 'rand.png'} w={98} x={(GIG_W + 98) / 2} style={{ backgroundSize: '200% 100%', backgroundPosition: '100% 0' }} />
+      <PixelPiece src={GIG + 'szene.png'} w={GIG_W} />
+      <i className="pp-area-dyn gig-wellen" style={kasten(...GIG_HAFEN)} />
+      <i className="pp-area-dyn gig-schiffe" style={kasten(...GIG_HAFEN)} />
+      <i className="pp-area-dyn gig-brunnen" style={kasten(183, 67, 11, 9)} />
       {leute.map((m, i) => (
-        <i key={'m' + i} className="pp-area-dyn gig-mensch" style={{
-          left: ppArtX(m.x, 0), top: ppArt(m.y), background: m.farbe, '--len': ppArt(m.len),
-          animation: `${m.waag ? 'gigGehH' : 'gigGehV'} ${m.dur}s steps(${m.len}) ${m.delay}s infinite alternate${m.rueck ? '-reverse' : ''}`,
-        }} />
+        <i key={'m' + i} className="pp-area-dyn gig-mensch" style={{ ...kasten(m.x, m.y - 1, 1, 2), background: m.haar, borderBottomColor: m.tuch, '--len': ppArt(m.len - 1),
+          animation: `${m.waag ? 'gigGehH' : 'gigGehV'} ${m.dur}s steps(${m.len - 1}) ${m.delay}s infinite alternate` }} />
       ))}
-      {rauch.map((r, i) => (
-        <i key={'r' + i} className="pp-area-dyn gig-rauch" style={{ left: ppArtX(-4.5, 0), top: ppArt(GIG_ALTAR_Y - 11), animation: `gigRauch 9s steps(24) ${r.delay}s infinite, gigRauchBild 9s steps(1) ${r.delay}s infinite` }} />
+      {GIG_RAUCH.map(([x, y, dur], i) => (
+        <i key={'r' + i} className="pp-area-dyn gig-rauch" style={{ ...kasten(x, y, 12, 20), animationDuration: `${dur}s`, animationDelay: `${-i * 0.8}s` }} />
       ))}
-      <PixelBand src={GIG + 'clouds.png'} className="pp-area-dyn gig-wolken" />
-      <PpRandDim />
+      {GIG_FUNKEL.map(([x, y], i) => (
+        <i key={'g' + i} className="pp-area-dyn gig-funkel" style={{ ...kasten(x - 2, y - 2, 5, 5), animationDuration: `${3.4 + (i % 4) * 0.9}s`, animationDelay: `${-((i * 7) % 11) / 2}s` }} />
+      ))}
+      {[[16, 0], [26, 3], [7, 5]].map(([y, d], i) => (
+        <i key={'v' + i} className="pp-area-dyn gig-moewe" style={{ top: ppArt(y), animation: `gigFluegel ${0.7 + i * 0.12}s steps(1) infinite, gigFlug 36s ${-13 + d / 4}s steps(360) infinite` }} />
+      ))}
       <style>{`
-        .gig-mensch { position: absolute; width: var(--px); height: var(--px); }
+        .gig-wellen { position: absolute; background: url(${GIG}wellen.png) 0 0 / 100% 400% no-repeat; animation: gigWellen 2.4s steps(1) infinite; }
+        @keyframes gigWellen { 0% { background-position: 0 0%; } 25% { background-position: 0 33.3333%; } 50% { background-position: 0 66.6667%; } 75% { background-position: 0 100%; } }
+        .gig-schiffe { position: absolute; background: url(${GIG}schiffe.png) 0 0 / 100% 200% no-repeat; animation: gigSchiffe 3.4s steps(1) infinite; }
+        @keyframes gigSchiffe { 0% { background-position: 0 0%; } 50% { background-position: 0 100%; } }
+        .gig-brunnen { position: absolute; background: url(${GIG}brunnen.png) 0 0 / 400% 100% no-repeat; animation: gigVier .72s steps(1) infinite; }
+        @keyframes gigVier { 0% { background-position: 0% 0; } 25% { background-position: 33.3333% 0; } 50% { background-position: 66.6667% 0; } 75% { background-position: 100% 0; } }
+        /* Mensch: ein Kunstpixel Haar, darunter einer Gewand */
+        .gig-mensch { position: absolute; box-sizing: border-box; border-bottom: var(--px) solid #0351c9; }
         @keyframes gigGehH { from { translate: 0 0; } to { translate: var(--len) 0; } }
         @keyframes gigGehV { from { translate: 0 0; } to { translate: 0 var(--len); } }
-        .gig-rauch { position: absolute; width: calc(9 * var(--px)); height: calc(11 * var(--px)); background: url(${GIG}smoke.png) 0 0 / 400% 100% no-repeat; }
-        @keyframes gigRauch { from { transform: translate(0, 0); } to { transform: translate(calc(10 * var(--px)), calc(-16 * var(--px))); } }
-        @keyframes gigRauchBild { 0% { background-position: 0 0; } 20% { background-position: 33.33% 0; } 55% { background-position: 66.67% 0; } 82% { background-position: 100% 0; } }
-        /* Wolken: eine Kachel (128 Kunstpixel) pro Umlauf, ganze Pixel */
-        .gig-wolken { animation: gigWolken 220s steps(128) infinite; }
-        @keyframes gigWolken { from { background-position: 0 0; } to { background-position: calc(128 * var(--px)) 0; } }
+        .gig-rauch { position: absolute; background: url(${GIG}rauch.png) 0 0 / 800% 100% no-repeat; animation: gigRauch 2s steps(1) infinite; }
+        @keyframes gigRauch { 0% { background-position: 0% 0; } 12.5% { background-position: 14.2857% 0; } 25% { background-position: 28.5714% 0; } 37.5% { background-position: 42.8571% 0; } 50% { background-position: 57.1429% 0; } 62.5% { background-position: 71.4286% 0; } 75% { background-position: 85.7143% 0; } 87.5% { background-position: 100% 0; } }
+        .gig-funkel { position: absolute; background: url(${GIG}funkel.png) 0 0 / 300% 100% no-repeat; animation: gigFunkel 4s steps(1) infinite; visibility: hidden; }
+        @keyframes gigFunkel { 0%, 74% { visibility: hidden; background-position: 0 0; } 75% { visibility: visible; background-position: 0 0; } 80% { visibility: visible; background-position: 50% 0; } 87% { visibility: visible; background-position: 100% 0; } 93%, 100% { visibility: hidden; } }
+        .gig-moewe { position: absolute; left: 0; width: calc(9 * var(--px)); height: calc(20 * var(--px)); background: url(${GIG}moewe.png) 0 0 / 400% 100% no-repeat; }
+        @keyframes gigFluegel { 0% { background-position: 0% 0; } 25% { background-position: 33.3333% 0; } 50% { background-position: 66.6667% 0; } 75% { background-position: 100% 0; } }
+        @keyframes gigFlug { from { translate: calc(-30 * var(--px)) calc(34 * var(--px)); } to { translate: calc(100cqw + 240 * var(--px)) calc(-14 * var(--px)); } }
       `}</style>
     </PixelScene>
   );
@@ -6445,124 +6437,142 @@ const PyramidOfSchemersOverlay = React.memo(function PyramidOfSchemersOverlay() 
 });
 
 // ═════════════════════════════════════════════════════════════════
-//  THE SALT DUNES — weiße Salzwüste mit Salzstürmen (14.12.2026)
+//  THE SALT DUNES — weich fließende Salzdünen (14.12.2026, neu 31.12.2026)
 //
-//  Kartenmotiv: wellige, wehende Salzdünen in Weiß/Grau. Kunsthöhe 100, Töne der Karte (Weiß bis Blaugrau, ein Hauch warmer Eisenflecken), Licht von oben rechts. Ebenen
-//  (public/areas/the-salt-dunes/, Generatoren scratchpad gen/salt-dunes.py + gen/salt-storm.py, nicht im Projekt):
-//   • salz.png     Kachel 128 × 100, nahtlos: asymmetrische Dünenkämme (steile Leeseite im Schatten), Windrippen, Salzkruste aus Voronoi-Platten (erhabene Ränder, Spalten,
-//                  je Platte eigene Neigung), Quarz-Splitter, warme Eisenflecken.
-//   • sturm-a.png  ferne Schleier + feine Windstriche, sturm-b.png nahe, gröbere (dunklere) Schleier mit Köpfen: je 128 × 300 = DREI Dichte-Bilder übereinander (locker / mittel / dicht).
-//   • boe.png      drei Böen-Schleier à 120 × 30 (übereinander), glitzer.png drei Funkel-Bilder à 5 × 5 (nebeneinander).
-//  Bewegung (alles Periode 12 s, ganze Kunstpixel): die zwei Sturmebenen treiben nach rechts (A: 128 px je Umlauf, B: 256 px = zwei Kacheln) und wechseln ihre Dichte
-//  (A: 0 → 25 → 50 → 75 %, B: um ein Drittel versetzt) — der Sturm schwillt an und flaut ab; dazu ziehen Böen-Schleier quer über das Brett, Salzkörner fliegen im Wind und
-//  einzelne Kristalle blitzen auf. Ohne Animationen (Play Animations: aus) bleibt die ruhige Salzwüste stehen.
+//  Motiv: genau das Kartenbild, auf Brettbreite gezogen und zu den Seiten fortgesetzt — Dünen aus weißem Salz und reinem Grau, eine scharfe weiße Kammlinie windet sich als S von unten links nach
+//  hinten, daneben gerippte Hänge, rechts unten die dunkle Leeseite; dazu Salzkristalle. Vorlage von PixelLab, gebacken von scripts/grafik/salt_dunes.py (Ebenenliste dort; Palettenfarben, nie
+//  von Hand ändern). Kunsthöhe 100, Szene 320 breit; `rand` setzt sie auf noch breiteren Brettern fort.
+//  Bewegung nur in ganzen Kunstpixeln und harten Bildwechseln (Wind nach rechts): Windstriche folgen den Formen der Hänge, Salzfahnen wehen von vier Kämmen, zwei lockere Schleier treiben vorbei,
+//  einzelne Körner fliegen, Kämme und Kristalle glitzern, und ab und zu zieht die Rückenflosse eines Salt Shark durch die dunkle Senke.
 // ═════════════════════════════════════════════════════════════════
 const SD = '/areas/the-salt-dunes/';
-const SD_KRISTALLE = [[101, 86], [75, 16], [15, 26], [51, 12], [43, 28], [68, 65], [56, 41], [124, 28], [78, 53], [3, 13], [121, 67], [71, 78]];   // Glanzpunkte auf den Kristallplatten (x, y)
+const SD_W = 320;
+const SD_FAHNEN = [[202, 25, 1.5, 0], [283, 20, 1.7, -0.6], [101, 1, 1.6, -1.1], [38, 17, 1.8, -0.3]];      // linke obere Ecke (44×20; die Fahne beginnt links auf halber Höhe am Kamm), Dauer, Versatz
+const SD_GLITZER = [[261, 82], [254, 88], [267, 87], [198, 37], [180, 38], [120, 57], [88, 70], [60, 84], [105, 9], [281, 33], [250, 5], [34, 28], [142, 34], [230, 46], [16, 92], [292, 44]];
 const TheSaltDunesOverlay = React.memo(function TheSaltDunesOverlay() {
-  const koerner = useMemo(() => ppZufall(ppAreaN(44), (i) => ({
-    y: 3 + ((i * 37) % 94), x: -20 + ((i * 53) % 200), dx: 90 + (i % 5) * 38, dy: 4 + (i % 4) * 3,
-    dur: [1.5, 2.0, 2.6, 3.4][i % 4], delay: -((i * 7) % 17) / 3, k: i % 3,
+  const koerner = useMemo(() => ppZufall(ppAreaN(20), (i) => ({
+    y: 4 + ((i * 37) % 90), x: ((i * 53) % 230) - 130, dx: 90 + (i % 5) * 26, dy: 4 + (i % 4) * 3, dur: [2.4, 3.2, 4.0, 2.8][i % 4], delay: -((i * 7) % 17) / 3, k: i % 3,
   })), []);
-  const boen = useMemo(() => ppZufall(ppAreaN(6), (i) => ({
-    y: 4 + ((i * 29) % 62), dur: [7, 9, 11, 8, 10, 12][i % 6], delay: -((i * 5) % 12), v: i % 3,
-  })), []);
-  const glitzer = useMemo(() => ppDuennVon(SD_KRISTALLE.flatMap(([x, y]) => [-1, 0, 1].map(t => ({ x: x - 64 + t * 128, y: y - 1 }))), (k, i) => ({
-    ...k, dur: [3.6, 4.8, 6.0, 4.2][i % 4], delay: -((i * 11) % 29) / 5,
-  })), []);
+  const glitzer = useMemo(() => ppDuennVon(SD_GLITZER, ([x, y], i) => ({ x, y, dur: [3.6, 4.8, 6.0, 4.2][i % 4], delay: -((i * 11) % 29) / 5 })), []);
+  const kasten = (x, y, w, h) => ({ left: ppArtX(x, SD_W), top: ppArt(y), width: ppArt(w), height: ppArt(h) });
   return (
     <PixelScene artH={100} bg="#b9b9b9" className="the-salt-dunes-overlay">
-      <PixelBand src={SD + 'salz.png'} />
-      <div className="pp-pixel-layer pp-area-dyn sd-sturm sd-sturm-a" />
-      <div className="pp-pixel-layer pp-area-dyn sd-sturm sd-sturm-b" />
-      {boen.map((b, i) => (
-        <div key={'b' + i} className="pp-area-dyn sd-boe" style={{ top: ppArt(b.y), backgroundPosition: `0 ${b.v * 50}%`, animation: `sdBoe ${b.dur}s steps(120) ${b.delay}s infinite` }} />
+      <PixelPiece src={SD + 'rand.png'} w={98} x={-(SD_W + 98) / 2} style={{ backgroundSize: '200% 100%', backgroundPosition: '0 0' }} />
+      <PixelPiece src={SD + 'rand.png'} w={98} x={(SD_W + 98) / 2} style={{ backgroundSize: '200% 100%', backgroundPosition: '100% 0' }} />
+      <PixelPiece src={SD + 'szene.png'} w={SD_W} />
+      <i className="pp-area-dyn sd-wehen" style={kasten(0, 0, SD_W, 100)} />
+      <i className="pp-area-dyn sd-flosse" style={kasten(184, 62, 22, 14)} />
+      {SD_FAHNEN.map(([x, y, dur, delay], i) => (
+        <i key={'f' + i} className="pp-area-dyn sd-fahne" style={{ ...kasten(x, y, 44, 20), animationDuration: `${dur}s`, animationDelay: `${delay}s` }} />
       ))}
+      <div className="pp-pixel-layer pp-area-dyn sd-schleier sd-schleier-a" />
+      <div className="pp-pixel-layer pp-area-dyn sd-schleier sd-schleier-b" />
       {koerner.map((k, i) => (
-        <i key={'k' + i} className={'pp-area-dyn sd-korn sd-korn' + k.k} style={{ left: ppArtX(k.x - 40, 0), top: ppArt(k.y), '--dx': ppArt(k.dx), '--dy': ppArt(k.dy), animation: `sdKorn ${k.dur}s steps(${Math.round(k.dur * 20)}) ${k.delay}s infinite` }} />
+        <i key={'k' + i} className={'pp-area-dyn sd-korn sd-korn' + k.k} style={{ left: ppArtX(k.x, 0), top: ppArt(k.y), '--dx': ppArt(k.dx), '--dy': ppArt(k.dy), animation: `sdKorn ${k.dur}s steps(${Math.round(k.dur * 20)}) ${k.delay}s infinite` }} />
       ))}
       {glitzer.map((g, i) => (
-        <i key={'g' + i} className="pp-area-dyn sd-glitz" style={{ left: ppArtX(g.x - 2, 0), top: ppArt(g.y - 2), animation: `sdGlitz ${g.dur}s steps(1) ${g.delay}s infinite` }} />
+        <i key={'g' + i} className="pp-area-dyn sd-glitz" style={{ left: ppArtX(g.x - 2, SD_W), top: ppArt(g.y - 2), animation: `sdGlitz ${g.dur}s steps(1) ${g.delay}s infinite` }} />
       ))}
       <style>{`
-        .sd-sturm { background-repeat: repeat-x; background-size: calc(128 * var(--px)) 300%; background-position: 0 0; }
-        .sd-sturm-a { background-image: url(${SD}sturm-a.png); animation: sdDriftA 12s steps(128) infinite, sdDichte 12s steps(1) infinite; }
-        .sd-sturm-b { background-image: url(${SD}sturm-b.png); animation: sdDriftB 12s steps(128) infinite, sdDichte 12s steps(1) -4s infinite; }
-        @keyframes sdDriftA { from { background-position-x: 0; } to { background-position-x: calc(128 * var(--px)); } }
-        @keyframes sdDriftB { from { background-position-x: 0; } to { background-position-x: calc(256 * var(--px)); } }
-        @keyframes sdDichte { 0% { background-position-y: 0%; } 25% { background-position-y: 50%; } 50% { background-position-y: 100%; } 75% { background-position-y: 50%; } }
-        .sd-boe { position: absolute; left: 0; width: calc(120 * var(--px)); height: calc(30 * var(--px)); background-image: url(${SD}boe.png); background-repeat: no-repeat; background-size: 100% 300%; }
-        @keyframes sdBoe { from { translate: calc(-130 * var(--px)) 0; } to { translate: calc(100cqw + 10 * var(--px)) 0; } }
-        .sd-korn { position: absolute; width: var(--px); height: var(--px); }
-        .sd-korn0 { background: #ffffff; box-shadow: calc(-1 * var(--px)) 0 0 #e6e6e6; }
-        .sd-korn1 { background: #a5b0c0; }
-        .sd-korn2 { background: #e6e6e6; box-shadow: calc(-2 * var(--px)) 0 0 #b9b9b9; }
-        @keyframes sdKorn { from { translate: 0 0; } to { translate: var(--dx) var(--dy); } }
-        .sd-glitz { position: absolute; width: calc(5 * var(--px)); height: calc(5 * var(--px)); background-image: url(${SD}glitzer.png); background-repeat: no-repeat; background-size: 300% 100%; opacity: 0; }
-        @keyframes sdGlitz {
-          0%, 62% { opacity: 0; background-position: 0 0; }
-          64% { opacity: 1; background-position: 0 0; }
-          68% { opacity: 1; background-position: 50% 0; }
-          76% { opacity: 1; background-position: 100% 0; }
-          84%, 100% { opacity: 0; background-position: 100% 0; }
+        .sd-wehen { position: absolute; background: url(${SD}wehen.png) 0 0 / 100% 400% no-repeat; animation: sdWehen 1.9s steps(1) infinite; }
+        @keyframes sdWehen { 0% { background-position: 0 0%; } 25% { background-position: 0 33.3333%; } 50% { background-position: 0 66.6667%; } 75% { background-position: 0 100%; } }
+        /* Salzfahne: acht Bilder nebeneinander, Bild n liegt bei n/7 */
+        .sd-fahne { position: absolute; background: url(${SD}fahne.png) 0 0 / 800% 100% no-repeat; animation: sdFahne 1.6s steps(1) infinite; }
+        @keyframes sdFahne { 0% { background-position: 0% 0; } 12.5% { background-position: 14.2857% 0; } 25% { background-position: 28.5714% 0; } 37.5% { background-position: 42.8571% 0; } 50% { background-position: 57.1429% 0; } 62.5% { background-position: 71.4286% 0; } 75% { background-position: 85.7143% 0; } 87.5% { background-position: 100% 0; } }
+        .sd-schleier { position: absolute; left: 0; right: 0; height: calc(26 * var(--px)); background: url(${SD}schleier.png) repeat-x; background-size: calc(160 * var(--px)) calc(26 * var(--px)); }
+        .sd-schleier-a { top: calc(8 * var(--px)); animation: sdSchleier 22s steps(160) infinite; }
+        .sd-schleier-b { top: calc(66 * var(--px)); animation: sdSchleier 15s steps(160) -6s infinite; }
+        @keyframes sdSchleier { from { background-position-x: 0; } to { background-position-x: calc(160 * var(--px)); } }
+        /* Flosse (Salt Shark): taucht auf (Bilder 0–2), zieht durch die Senke (3–5), taucht ab; danach lange Ruhe. Bild n liegt bei n/5 */
+        .sd-flosse { position: absolute; visibility: hidden; background: url(${SD}flosse.png) 0 0 / 600% 100% no-repeat; animation: sdFlosseBild 27s steps(1) infinite, sdFlosseWeg 27s steps(1) infinite; }
+        @keyframes sdFlosseBild {
+          0% { visibility: hidden; background-position: 0% 0; } 40% { visibility: visible; background-position: 0% 0; } 41% { visibility: visible; background-position: 20% 0; } 42% { visibility: visible; background-position: 40% 0; }
+          ${Array.from({ length: 24 }, (_, i) => `${43 + i}% { visibility: visible; background-position: ${60 + (i % 3) * 20}% 0; }`).join(' ')}
+          67% { visibility: visible; background-position: 40% 0; } 68% { visibility: visible; background-position: 20% 0; } 69% { visibility: visible; background-position: 0% 0; } 70%, 100% { visibility: hidden; background-position: 0% 0; }
         }
+        @keyframes sdFlosseWeg {
+          0%, 40% { translate: 0 0; }
+          ${Array.from({ length: 60 }, (_, i) => `${(40 + (i + 1) * 0.5).toFixed(1)}% { translate: calc(${i + 1} * var(--px)) calc(${Math.round((i + 1) * 0.2)} * var(--px)); }`).join(' ')}
+        }
+        .sd-korn { position: absolute; width: var(--px); height: var(--px); }
+        .sd-korn0 { background: #ffffff; width: calc(2 * var(--px)); }
+        .sd-korn1 { background: #929292; }
+        .sd-korn2 { background: #e6e6e6; }
+        @keyframes sdKorn { from { translate: 0 0; } to { translate: var(--dx) var(--dy); } }
+        .sd-glitz { position: absolute; width: calc(5 * var(--px)); height: calc(5 * var(--px)); background: url(${SD}glitzer.png) 0 0 / 300% 100% no-repeat; visibility: hidden; }
+        @keyframes sdGlitz { 0%, 70% { visibility: hidden; background-position: 0 0; } 71% { visibility: visible; background-position: 0 0; } 75% { visibility: visible; background-position: 50% 0; } 82% { visibility: visible; background-position: 100% 0; } 88%, 100% { visibility: hidden; } }
       `}</style>
     </PixelScene>
   );
 });
 
 // ═════════════════════════════════════════════════════════════════
-//  CASTLE OF THE LIGHT BRIGADE — schneeweißes Prachtschloss mit Burggraben (16.12.2026)
+//  CASTLE OF THE LIGHT BRIGADE — das weiße Schloss der Karte (16.12.2026, neu 31.12.2026)
 //
-//  Kartenmotiv: ein weißes Schloss von schräg oben (Mauern mit Bogenfenstern, lila Schieferdach mit heller Rampe, Haupttor mit Wegplatten und Holzbrücke),
-//  ringsum tiefblauer Burggraben, ein saftig grüner Wiesenstreifen und überall grüne Banner. Kunsthöhe 100.
-//  Ebenen (public/areas/castle-of-the-light-brigade/): wiese (Kachel 48, Rasen), wehen (Kachel 48, 2 Bilder: Blumen und Halme im Wind), graben (160 breit, 3 Bilder:
-//  Wasser mit wandernden Wellen und Schaumkante), schloss (Versatzstück 160 breit: Insel, Mauern, Dach, Tor, Weg, Sträucher, Brücke), banner (10×20, 3 Bilder:
-//  flatterndes grünes Banner mit Goldwappen), fahne (6×10, 3 Bilder: kleine Dachfahne), twinkle (Funkelsprite, 3 Bilder), taube (9×6, 3 Bilder: Flügelschlag).
-//  Bewegung nur in ganzen Kunstpixeln (steps): Wasser, Blumenwind, Banner und Fahnen, Funkeln auf Wasser, Fenstern und Blüten, zwei Tauben im Überflug.
+//  Motiv: genau das Kartenbild in doppelter Auflösung, zu den Seiten fortgesetzt — das weiße Schloss von schräg oben, streng symmetrisch: hinteres Tor, breite Treppe über dem violetten
+//  Schieferdach, Zinnenmauer mit Haupttor, grün-goldene Banner, Laternen, Buchsbäume, Blumenbeete, tiefblauer Burggraben, Holzbrücke; an den Seitenflügeln Bogenfenster und zwei Rundtürme.
+//  Vorlage von PixelLab, gebacken von scripts/grafik/castle_light_brigade.py (Ebenenliste dort; Palettenfarben, nie von Hand ändern). Kunsthöhe 100, Szene 320 breit, `rand` setzt sie fort.
+//  Bewegung nur in ganzen Kunstpixeln und harten Bildwechseln: wehende Banner und Wimpel, Wellenstriche im Graben, ein Schwan zieht seine Runde, nickende Blüten, flackernde Laternen,
+//  Funkeln auf Gold, Fenstern und Wasser, zwei Falter über den Beeten, zwei weiße Tauben mit Schatten.
 // ═════════════════════════════════════════════════════════════════
 const CLB = '/areas/castle-of-the-light-brigade/';
-const CLB_W = 160;
-const CLB_BANNER = [[43, 50], [107, 50]];
-const CLB_FAHNEN = [[58, 0], [105, 0]];
-const CLB_FUNKEL = [[14, 20], [17, 52], [11, 76], [145, 28], [148, 58], [147, 84], [40, 91], [120, 92], [100, 88], [38, 60], [57, 60], [101, 60], [121, 60], [37, 10], [123, 32], [80, 30], [70, 90], [62, 79], [97, 79], [28, 70], [132, 76]];
+const CLB_W = 320;
+const CLB_BANNER = [[22, 21], [118, 51], [190, 51], [284, 21]];                         // linke obere Ecke des 13×19-Sprites (wie im Backskript)
+const CLB_WIMPEL = [[62, 0], [252, 0]];                                                // 14×9
+const CLB_FUNKEL = [[124, 52], [196, 52], [28, 22], [84, 29], [232, 29], [12, 29], [306, 29], [70, 62], [30, 74], [262, 66], [246, 88], [290, 80], [148, 7], [172, 7], [63, 1], [253, 1]];
+const CLB_FALTER = [[112, 74, 0], [204, 80, -7]];
 const CastleOfTheLightBrigadeOverlay = React.memo(function CastleOfTheLightBrigadeOverlay() {
   const funkel = useMemo(() => ppDuennVon(CLB_FUNKEL, ([x, y], i) => ({ x, y, dur: [3.6, 4.8, 6.0, 4.2][i % 4], delay: -((i * 7) % 23) / 4 })), []);
-  const tauben = useMemo(() => [{ y: 8, dur: 38, delay: -6, rtl: false }, { y: 20, dur: 52, delay: -31, rtl: true }].slice(0, Math.max(1, Math.min(2, ppAreaN(2)))), []);
+  const kasten = (x, y, w, h) => ({ left: ppArtX(x, CLB_W), top: ppArt(y), width: ppArt(w), height: ppArt(h) });
   return (
-    <PixelScene artH={100} bg="#20ac37" className="castle-light-brigade-overlay">
-      <PixelBand src={CLB + 'wiese.png'} />
-      <PixelBand src={CLB + 'wehen.png'} className="clb-wehen" />
-      {/* erstes Bild bleibt stehen (Play Animations: aus), das Wasser läuft in drei Bildern */}
-      <PixelPiece src={CLB + 'graben.png'} w={CLB_W} className="clb-wasser" style={{ backgroundSize: '100% 300%', backgroundPosition: '50% 0%' }} />
-      <PixelPiece src={CLB + 'schloss.png'} w={CLB_W} />
+    <PixelScene artH={100} bg="#0351c9" className="castle-light-brigade-overlay">
+      <PixelPiece src={CLB + 'rand.png'} w={98} x={-(CLB_W + 98) / 2} style={{ backgroundSize: '200% 100%', backgroundPosition: '0 0' }} />
+      <PixelPiece src={CLB + 'rand.png'} w={98} x={(CLB_W + 98) / 2} style={{ backgroundSize: '200% 100%', backgroundPosition: '100% 0' }} />
+      <PixelPiece src={CLB + 'szene.png'} w={CLB_W} />
+      <i className="pp-area-dyn clb-band4 clb-wellen" style={kasten(0, 0, CLB_W, 100)} />
+      <i className="pp-area-dyn clb-band4 clb-blumen" style={kasten(0, 0, CLB_W, 100)} />
+      <i className="pp-area-dyn clb-laternen" style={kasten(0, 0, CLB_W, 100)} />
+      {/* Banner, Wimpel und Schwan gehören zum Bild: ohne `pp-area-dyn` bleiben sie bei „Play Animations: aus" stehen */}
       {CLB_BANNER.map(([x, y], i) => (
-        <i key={'b' + i} className="clb-banner" style={{ left: ppArtX(x, CLB_W), top: ppArt(y), animationDelay: `${-i * 0.37}s` }} />
+        <i key={'b' + i} className="clb-sechs" style={{ ...kasten(x, y, 13, 19), backgroundImage: `url(${CLB}banner.png)`, animationDuration: '1.5s', animationDelay: `${-i * 0.43}s` }} />
       ))}
-      {CLB_FAHNEN.map(([x, y], i) => (
-        <i key={'f' + i} className="clb-fahne" style={{ left: ppArtX(x, CLB_W), top: ppArt(y), animationDelay: `${-0.2 - i * 0.31}s` }} />
+      {CLB_WIMPEL.map(([x, y], i) => (
+        <i key={'w' + i} className="clb-sechs" style={{ ...kasten(x, y, 14, 9), backgroundImage: `url(${CLB}wimpel.png)`, animationDuration: '0.84s', animationDelay: `${-i * 0.35}s` }} />
       ))}
+      <i className="clb-schwan" style={kasten(60, 71, 14, 12)} />
       {funkel.map((f, i) => (
-        <i key={'t' + i} className="pp-area-dyn clb-funkel" style={{ left: ppArtX(f.x - 2, CLB_W), top: ppArt(f.y - 2), animation: `ppSprite3 .5s steps(1) infinite, clbFunkel ${f.dur}s steps(1) ${f.delay}s infinite` }} />
+        <i key={'g' + i} className="pp-area-dyn clb-funkel" style={{ left: ppArtX(f.x - 2, CLB_W), top: ppArt(f.y - 2), animationDuration: `${f.dur}s`, animationDelay: `${f.delay}s` }} />
       ))}
-      {tauben.map((t, i) => (
-        <div key={'d' + i} className="pp-area-dyn pp-quer" style={{ ...ppQuer(t.y, t.dur, t.delay, t.rtl), ...(t.rtl ? { scale: '-1 1' } : null) }}>
-          <i className="clb-taube" />
-        </div>
+      {CLB_FALTER.map(([x, y, d], i) => (
+        <i key={'a' + i} className="pp-area-dyn clb-falter" style={{ ...kasten(x, y, 7, 5), animationDelay: `${-i * 0.15}s, ${d}s` }} />
       ))}
-      <PpRandDim />
+      {[[4, 0], [15, 4]].map(([y, d], i) => (
+        <i key={'t' + i} className="pp-area-dyn clb-taube" style={{ top: ppArt(y), animation: `clbFluegel ${0.6 + i * 0.1}s steps(1) infinite, clbFlug 31s ${-12 + d / 4}s steps(340) infinite` }} />
+      ))}
       <style>{`
-        /* Wiesenwind: Blumen und Halme in zwei Bildern, ein Kunstpixel versetzt */
-        .clb-wehen { background-size: calc(48 * var(--px)) 200%; background-position: 50% 0%; animation: ppBand2 2.4s steps(1) infinite; }
-        /* Wasser: drei Bilder, die Wellen wandern */
-        .clb-wasser { animation: ppBand3 2.1s steps(1) infinite; }
-        .clb-banner { position: absolute; width: calc(10 * var(--px)); height: calc(20 * var(--px)); background: url(${CLB}banner.png) 0 0 / 300% 100% no-repeat; animation: ppSprite3 1.1s steps(1) infinite; }
-        .clb-fahne { position: absolute; width: calc(6 * var(--px)); height: calc(10 * var(--px)); background: url(${CLB}fahne.png) 0 0 / 300% 100% no-repeat; animation: ppSprite3 .9s steps(1) infinite; }
-        /* Funkeln: 5×5-Sprite (Punkt, kleines, großes Kreuz) blitzt kurz auf, sonst unsichtbar */
-        .clb-funkel { position: absolute; width: calc(5 * var(--px)); height: calc(5 * var(--px)); background: url(${CLB}twinkle.png) 0 0 / 300% 100% no-repeat; opacity: 0; }
-        @keyframes clbFunkel { 0%, 68% { opacity: 0; } 69%, 79% { opacity: 1; } 80%, 100% { opacity: 0; } }
-        /* Taube: 3 Bilder Flügelschlag, Blick nach rechts (= ppQuerLtr; Rückflug wird gespiegelt) */
-        .clb-taube { display: block; width: calc(9 * var(--px)); height: calc(6 * var(--px)); background: url(${CLB}taube.png) 0 0 / 300% 100% no-repeat; animation: ppSprite3 .45s steps(1) infinite, ppBob 2.6s steps(2) infinite alternate; --bob: var(--px); }
+        .clb-band4 { position: absolute; background: 0 0 / 100% 400% no-repeat; animation: clbBand4 2.6s steps(1) infinite; }
+        .clb-wellen { background-image: url(${CLB}wellen.png); }
+        .clb-blumen { background-image: url(${CLB}blumen.png); animation-duration: 3.4s; }
+        @keyframes clbBand4 { 0% { background-position: 0 0%; } 25% { background-position: 0 33.3333%; } 50% { background-position: 0 66.6667%; } 75% { background-position: 0 100%; } }
+        .clb-laternen { position: absolute; background: url(${CLB}laternen.png) 0 0 / 100% 300% no-repeat; animation: clbLaternen 2.3s steps(1) infinite; }
+        @keyframes clbLaternen { 0% { background-position: 0 0%; } 24% { background-position: 0 50%; } 45% { background-position: 0 100%; } 58% { background-position: 0 50%; } 77% { background-position: 0 0%; } 88% { background-position: 0 100%; } }
+        /* Sechs Bilder nebeneinander: Bild n liegt bei n/5 */
+        .clb-sechs { position: absolute; background: 0 0 / 600% 100% no-repeat; animation: clbSechs 1.5s steps(1) infinite; }
+        @keyframes clbSechs { 0% { background-position: 0% 0; } 16.6667% { background-position: 20% 0; } 33.3333% { background-position: 40% 0; } 50% { background-position: 60% 0; } 66.6667% { background-position: 80% 0; } 83.3333% { background-position: 100% 0; } }
+        /* Schwan: zieht langsam nach links, wendet, kommt zurück; das Kielwasser wechselt zwischen zwei Bildern */
+        .clb-schwan { position: absolute; background: url(${CLB}schwan.png) 0 0 / 200% 100% no-repeat; animation: ppSprite2 1.4s steps(1) infinite, clbSchwan 36s steps(24) infinite, clbSchwanBlick 36s steps(1) infinite; }
+        @keyframes clbSchwan { 0%, 6% { translate: 0 0; } 48%, 56% { translate: calc(-24 * var(--px)) calc(2 * var(--px)); } 98%, 100% { translate: 0 0; } }
+        @keyframes clbSchwanBlick { 0% { scale: 1 1; } 4% { scale: -1 1; } 53% { scale: 1 1; } }
+        .clb-funkel { position: absolute; width: calc(5 * var(--px)); height: calc(5 * var(--px)); background: url(${CLB}funkel.png) 0 0 / 300% 100% no-repeat; animation: clbFunkel 4s steps(1) infinite; visibility: hidden; }
+        @keyframes clbFunkel { 0%, 78% { visibility: hidden; background-position: 0 0; } 79%, 83% { visibility: visible; background-position: 0 0; } 84%, 90% { visibility: visible; background-position: 50% 0; } 91%, 95% { visibility: visible; background-position: 100% 0; } 96%, 100% { visibility: hidden; } }
+        .clb-falter { position: absolute; background: url(${CLB}falter.png) 0 0 / 200% 100% no-repeat; animation: ppSprite2 .34s steps(1) infinite, clbFalter 14s steps(1) infinite; }
+        @keyframes clbFalter {
+          0%, 22% { translate: 0 0; } 25% { translate: calc(-3 * var(--px)) calc(-4 * var(--px)); } 28% { translate: calc(-7 * var(--px)) calc(-2 * var(--px)); } 31% { translate: calc(-11 * var(--px)) calc(-6 * var(--px)); } 34% { translate: calc(-14 * var(--px)) calc(-1 * var(--px)); }
+          37%, 62% { translate: calc(-16 * var(--px)) calc(2 * var(--px)); } 66% { translate: calc(-12 * var(--px)) calc(-3 * var(--px)); } 70% { translate: calc(-8 * var(--px)) calc(1 * var(--px)); } 74% { translate: calc(-3 * var(--px)) calc(8 * var(--px)); } 78%, 90% { translate: calc(1 * var(--px)) calc(13 * var(--px)); } 94% { translate: calc(4 * var(--px)) calc(6 * var(--px)); } 97% { translate: calc(2 * var(--px)) calc(2 * var(--px)); }
+        }
+        .clb-taube { position: absolute; left: 0; width: calc(9 * var(--px)); height: calc(20 * var(--px)); background: url(${CLB}taube.png) 0 0 / 400% 100% no-repeat; }
+        @keyframes clbFluegel { 0% { background-position: 0% 0; } 25% { background-position: 33.3333% 0; } 50% { background-position: 66.6667% 0; } 75% { background-position: 100% 0; } }
+        @keyframes clbFlug { from { translate: calc(-30 * var(--px)) calc(16 * var(--px)); } to { translate: calc(100cqw + 220 * var(--px)) calc(-4 * var(--px)); } }
       `}</style>
     </PixelScene>
   );
@@ -6841,6 +6851,72 @@ const SkulltopCastleOverlay = React.memo(function SkulltopCastleOverlay() {
 //  irrlicht (9×9, 3 Bilder × 2 Farben), ahne (15×26, 7 Bilder: Rasterdichte steigt und fällt), nebel (128×12).
 //  Bewegung nur in ganzen Kunstpixeln und harten Bildwechseln: treibende Irrlichter (Jade und Altgold), schwingende Ranken, pulsierende Runen und Jadeaugen, zwei langsame Nebelbänder,
 //  aufsteigende Jadefunken, funkelnde Sterne und ab und zu eine Ahnenerscheinung, die im Raster auftaucht, aufsteigt und wieder zerfällt.
+// ═══════════════════════════════════════════════════════════════════
+//  GWEN'S ALTAR (PP MBS1) — Blutkapelle: Rosettenfenster über dem Stufenaltar, Blutrinnen, zwei Lachen.
+//  Grafik: scripts/grafik/gwens_altar.py → public/areas/gwens-altar/.
+// ═══════════════════════════════════════════════════════════════════
+const GAL = '/areas/gwens-altar/';
+const GAL_W = 240;
+const GAL_KERZEN = [[103, 45], [110, 47], [130, 47], [137, 45], [84, 47], [80, 50], [88, 50], [156, 47], [152, 50], [160, 50]];   // Dochte wie im Skript
+const GAL_TROPFEN = [[52, 0, 89, 4.6, 0], [192, 0, 90, 5.8, -2.1], [101, 58, 66, 2.9, -0.7], [133, 60, 66, 3.7, -1.9]];   // [x, von y, bis y, Dauer s, Versatz s]
+const GwensAltarOverlay = React.memo(function GwensAltarOverlay() {
+  const funken = useMemo(() => ppZufall(ppAreaN(16), (i) => ({
+    x: [50, 62, 190, 200, 96, 144, 112, 128, 40, 208, 58, 184, 104, 136, 120, 46][i % 16], y: [88, 84, 88, 86, 60, 60, 36, 36, 92, 92, 90, 90, 66, 66, 30, 86][i % 16],
+    dx: -4 + ((i * 5) % 9), dy: 12 + (i % 4) * 6, dur: [6, 8, 7, 9][i % 4], delay: -((i * 7) % 19) / 2, k: i % 3,
+  })), []);
+  const stueck = { position: 'absolute', top: 0, bottom: 0, left: `calc(50% - ${GAL_W / 2} * var(--px))`, width: ppArt(GAL_W) };
+  return (
+    <PixelScene artH={100} bg="#12101f" className="gwens-altar-overlay">
+      <PixelBand src={GAL + 'rand.png'} />
+      <PixelPiece src={GAL + 'szene.png'} w={GAL_W} />
+      <div className="pp-pixel-layer pp-area-dyn ga-glut" style={{ ...stueck, backgroundImage: `url(${GAL}glut.png)` }} />
+      {[[24, 9, 21, 0], [200, 16, 27, -11]].map(([x, y, dur, delay], i) => (
+        <i key={'fl' + i} className="pp-area-dyn ga-fleder" style={{ left: ppArtX(x, GAL_W), top: ppArt(y), animation: `gaFlug${i} ${dur}s ${delay}s steps(60) infinite, gaFluegel .36s steps(1) infinite` }} />
+      ))}
+      {GAL_KERZEN.map(([x, y], i) => (
+        <i key={'ke' + i} className="pp-area-dyn ga-flamme" style={{ left: ppArtX(x - 2, GAL_W), top: ppArt(y - 6), animationDuration: `${0.5 + (i % 4) * 0.11}s`, animationDelay: `${-i * 0.17}s` }} />
+      ))}
+      {GAL_TROPFEN.map(([x, von, bis, dur, delay], i) => (
+        <React.Fragment key={'tr' + i}>
+          <i className="pp-area-dyn ga-tropfen" style={{ left: ppArtX(x - 1, GAL_W), top: ppArt(von), '--fall': ppArt(bis - von - 4), animationDuration: `${dur}s`, animationDelay: `${delay}s` }} />
+          <i className="pp-area-dyn ga-welle" style={{ left: ppArtX(x - 4, GAL_W), top: ppArt(bis - 3), animationDuration: `${dur}s`, animationDelay: `${delay}s` }} />
+        </React.Fragment>
+      ))}
+      {funken.map((a, i) => (
+        <i key={'fu' + i} className={'pp-area-dyn ga-funke ga-funke' + a.k} style={{ left: ppArtX(a.x, GAL_W), top: ppArt(a.y), '--dx': ppArt(a.dx), '--dy': ppArt(-a.dy), animation: `gaFunke ${a.dur}s ${a.delay}s steps(16) infinite` }} />
+      ))}
+      <div className="pp-pixel-layer pp-area-dyn ga-nebel ga-nebel-a" />
+      <div className="pp-pixel-layer pp-area-dyn ga-nebel ga-nebel-b" />
+      <PpRandDim />
+      <style>{`
+        /* Fensterglut: an, aus, an — harte Wechsel wie Kerzenlicht hinter rotem Glas */
+        .ga-glut { background-repeat: no-repeat; background-size: 100% 100%; visibility: hidden; animation: gaGlut 6.4s steps(1) infinite; }
+        @keyframes gaGlut { 0%, 30% { visibility: hidden; } 31%, 55% { visibility: visible; } 56%, 60% { visibility: hidden; } 61%, 80% { visibility: visible; } 81%, 100% { visibility: hidden; } }
+        .ga-flamme { position: absolute; width: calc(5 * var(--px)); height: calc(7 * var(--px)); background: url(${GAL}flamme.png) 0 0 / 300% 100% no-repeat; animation: gaFlamme .6s steps(1) infinite; }
+        @keyframes gaFlamme { 0% { background-position: 0 0; } 33% { background-position: 50% 0; } 66% { background-position: 100% 0; } }
+        .ga-tropfen { position: absolute; width: calc(3 * var(--px)); height: calc(5 * var(--px)); background: url(${GAL}tropfen.png) 0 0 / 100% 100% no-repeat; visibility: hidden; animation: gaTropfen 4s steps(20) infinite; }
+        @keyframes gaTropfen { 0% { visibility: visible; translate: 0 0; } 45% { visibility: visible; translate: 0 var(--fall); } 45.1%, 100% { visibility: hidden; translate: 0 var(--fall); } }
+        .ga-welle { position: absolute; width: calc(9 * var(--px)); height: calc(5 * var(--px)); background: url(${GAL}welle.png) 0 0 / 400% 100% no-repeat; visibility: hidden; animation: gaWelle 4s steps(1) infinite; }
+        @keyframes gaWelle { 0%, 44% { visibility: hidden; } 45% { visibility: visible; background-position: 0 0; } 49% { visibility: visible; background-position: 33.333% 0; } 53% { visibility: visible; background-position: 66.667% 0; } 57% { visibility: visible; background-position: 100% 0; } 61%, 100% { visibility: hidden; } }
+        .ga-fleder { position: absolute; width: calc(9 * var(--px)); height: calc(5 * var(--px)); background: url(${GAL}fleder.png) 0 0 / 200% 100% no-repeat; }
+        @keyframes gaFluegel { 0% { background-position: 0 0; } 50% { background-position: 100% 0; } }
+        @keyframes gaFlug0 { 0% { translate: 0 0; visibility: visible; } 22% { translate: calc(70 * var(--px)) calc(8 * var(--px)); visibility: visible; } 40% { translate: calc(140 * var(--px)) calc(-4 * var(--px)); visibility: visible; } 41%, 100% { translate: 0 0; visibility: hidden; } }
+        @keyframes gaFlug1 { 0% { translate: 0 0; visibility: visible; } 20% { translate: calc(-60 * var(--px)) calc(7 * var(--px)); visibility: visible; } 36% { translate: calc(-130 * var(--px)) calc(-6 * var(--px)); visibility: visible; } 37%, 100% { translate: 0 0; visibility: hidden; } }
+        .ga-nebel { position: absolute; left: 0; right: 0; height: calc(10 * var(--px)); background: url(${GAL}nebel.png) repeat-x; background-size: calc(128 * var(--px)) calc(10 * var(--px)); }
+        .ga-nebel-a { top: calc(63 * var(--px)); animation: gaNebelR 140s steps(128) infinite; }
+        .ga-nebel-b { top: calc(90 * var(--px)); animation: gaNebelL 100s steps(128) infinite; }
+        @keyframes gaNebelR { from { background-position-x: 0; } to { background-position-x: calc(128 * var(--px)); } }
+        @keyframes gaNebelL { from { background-position-x: calc(128 * var(--px)); } to { background-position-x: 0; } }
+        .ga-funke { position: absolute; width: var(--px); height: var(--px); }
+        .ga-funke0 { background: #ff491a; }
+        .ga-funke1 { background: #c80000; }
+        .ga-funke2 { background: #fad54a; }
+        @keyframes gaFunke { from { translate: 0 0; visibility: visible; } 80% { visibility: visible; } 81%, to { translate: var(--dx) var(--dy); visibility: hidden; } }
+      `}</style>
+    </PixelScene>
+  );
+});
+
 // ═════════════════════════════════════════════════════════════════
 const ANR = '/areas/ancestral-ruins/';
 const ANR_W = 240;

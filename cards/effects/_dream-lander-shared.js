@@ -46,6 +46,7 @@ function heldHolbar(engine, pi, name) {
 /** Woher der Held kommen kann: 'hand' (samt Crestinas Vorrat) und/oder 'deck'. */
 function heldQuellen(engine, pi, name) {
   const out = [];
+  if (engine.namenGesperrt?.(pi, name)) return out;
   if (engine.handUndVorratListe(pi).includes(name)) out.push('hand');
   if ((engine.gs.players[pi]?.mainDeck || []).includes(name) && engine.pileOutAllowed?.(pi, 'deck', { sourceOwner: pi }) !== false) out.push('deck');
   return out;

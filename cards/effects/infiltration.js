@@ -92,7 +92,7 @@ async function _activateLv1(engine, gs, pi, oi, ps, ops) {
   const out = {};
   const cardName = await takeTopFromOpponentDeck(engine, pi, { source: 'Infiltration', out });
   if (!cardName) return false;
-  engine.log('infiltration_take', { player: ps.username, card: cardName, level: 1 });
+  engine.log('infiltration_take', { player: ps.username, card: cardName, level: 1, _geheim: ['card'] });
 
   // „If you do, your opponent draws 1 card": nicht, wenn Vampire on Fire die Karte gelöscht hat.
   if (out.genommen !== false) await engine.actionDrawCards(oi, 1);
@@ -160,7 +160,7 @@ async function _activateLv2or3(engine, gs, pi, oi, ps, ops, level) {
   // Add the picked card to our hand.
   const genommen = await engine.handZugang(ps, pickedName, { von: 'fremdesDeck', source: CARD_NAME });   // v1396: aus dem GEGNERISCHEN Deck — keine Suche, nicht „from your deck“ (Als Ruling 25.9.)
   if (genommen) engine._tagHandCardOrigin(pi, pickedName, oi);   // v693: kehrt zum Besitzer zurueck
-  engine.log('infiltration_take', { player: ps.username, card: pickedName, level });
+  engine.log('infiltration_take', { player: ps.username, card: pickedName, level, _geheim: ['card'] });
 
   // Reveal to OUR side only — same rationale as Lv1.
   const mySid = ps.socketId;

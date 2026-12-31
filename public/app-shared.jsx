@@ -6981,7 +6981,7 @@ const MULTI_TEAM_HEROES = new Set(['Peter Röll, the Protagonist']);
 // Bewusst NICHT ueber `maxCopies` in cards.json geloest — JSON kennt
 // kein Infinity, eine grosse Zahl waere geraten und die Anzeige zeigte
 // „n/999" statt „n/∞".
-const UNLIMITED_COPY_CARDS = new Set(['Infinitely Reproducing Slime']);
+const UNLIMITED_COPY_CARDS = new Set(['Infinitely Reproducing Slime', 'Ritual Animal']);
 
 // ── Helden mit gleichem Vornamen schliessen einander im Team aus ──
 // Als Regel (18.8.): „Heroes mit denselben Namen (Alice) aber

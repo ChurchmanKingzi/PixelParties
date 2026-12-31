@@ -13,6 +13,15 @@ export function klang(name, opts = {}) {
 let _track = null;
 /** Hintergrundmusik: Datei public/music/bgm_<track>.ogg; null = Menümusik. */
 export function musik(track) { if (track === _track) return; _track = track; sende({ type: 'music', track }); }
+let _zeitAlt = null, _steht = 0;
+/** Wo steht die Musik gerade (Sekunden im Stück)? null = unbekannt (Seite direkt geöffnet) oder sie läuft nicht. Einmal je Bild fragen. */
+export function musikZeit() {
+  const p = eltern(); let t = null;
+  try { t = p && typeof p.__ppBgmZeit === 'function' ? p.__ppBgmZeit(_track) : null; } catch (e) { t = null; }
+  if (t == null) { _zeitAlt = null; return null; }
+  _steht = t === _zeitAlt ? _steht + 1 : 0; _zeitAlt = t;
+  return _steht > 12 ? null : t;                   // steht sie (gesperrter Ton), läuft das Spiel nach eigener Uhr weiter
+}
 let _menue = null;
 /** Titel/Pause offen? Dann zeigt das Hauptfenster seinen Lautstärke-Knopf. */
 export function menueOffen(open) { if (open !== _menue) { _menue = open; sende({ type: 'menu', open }); } }

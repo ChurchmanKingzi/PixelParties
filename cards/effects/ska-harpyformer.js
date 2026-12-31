@@ -17,7 +17,7 @@
 //    Reaktionen sehen keinen Handzugang).
 // ═══════════════════════════════════════════
 
-const { harpyformerInherentAction, harpyformerDiscardCost, sucheGesperrt } = require('./_harpyformer-shared');
+const { harpyformerInherentAction, harpyformerDiscardCost, kostenTragbar, sucheGesperrt } = require('./_harpyformer-shared');
 const { hasCardType } = require('./_hooks');
 const { loadCardEffect } = require('./_loader');
 
@@ -242,7 +242,7 @@ module.exports = {
 
   canActivateCreatureEffect(ctx) {
     const ps = ctx.players[ctx.cardOwner];
-    if (!(ps?.hand || []).includes(ABILITY_NAME)) return false;
+    if (!kostenTragbar(ctx._engine, ctx.cardOwner, ABILITY_NAME)) return false;
     // v1356: nur, wenn ein Held sein Anlegen noch frei hat und eine passende Ability im Deck liegt — sonst waere Performance umsonst weg.
     return anlegeHelden(ctx._engine, ctx.cardOwner).length > 0;
   },

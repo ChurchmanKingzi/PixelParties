@@ -17,7 +17,9 @@
 //  2. BORROW HERO EFFECT (`creatureEffect`):
 //     Once per turn, if the linked Hero has
 //     used its hero-effect THIS turn
-//     (`engine.heldHatEffektGenutzt(hero)`), invoke that hero's `onHeroEffect`
+//     (`engine.genutzteHeldenEffekte(hero)`: der eigene
+//     oder ein GEWONNENER Effekt, Spielgestalter 31.12.2026),
+//     invoke that effect's `onHeroEffect`
 //     with the linked Hero's context. Sleeping
 //     Beauty's own creature HOPT is the once-
 //     per-turn lock; the linked Hero's HOPT is
@@ -57,6 +59,35 @@ function _findHeroInst(engine, owner, heroIdx) {
   return engine.cardInstances.find(c =>
     c.zone === 'hero' && c.owner === owner && c.heroIdx === heroIdx
   );
+}
+
+/** „use that effect as if it was its own": Kostet er die Action? Hat der Hero einen kostenlosen und einen, der sie kostet, benutzt, gilt der kostenlose. */
+function kostetAction(engine, inst) {
+  const hero = engine.gs.players[inst.counters?._linkedHeroOwner]?.heroes?.[inst.counters?._linkedHeroIdx];
+  const { loadCardEffect } = require('./_loader');
+  const skripte = engine.genutzteHeldenEffekte(hero).map(n => loadCardEffect(n)).filter(s => s?.heroEffect);
+  return skripte.length > 0 && skripte.every(s => !!s.heroEffectActionCost);
+}
+
+/**
+ * Die Effekte, die der gebundene Hero in diesem Zug benutzt hat und die sie jetzt nachahmen könnte: `[{ name, script, traeger }]` — „THAT Hero": die Nutzung steht am Hero selbst,
+ * nicht an der Namens-Sperre. Träger eines gewonnenen Effekts ist seine eigene Instanz (`counters._gainedEffectFor`).
+ */
+function leihbareEffekte(engine, inst) {
+  const seite = inst.counters?._linkedHeroOwner, hi = inst.counters?._linkedHeroIdx;
+  const hero = engine.gs.players[seite]?.heroes?.[hi];
+  if (!hero?.name) return [];
+  const { loadCardEffect } = require('./_loader');
+  const kostet = kostetAction(engine, inst);
+  return engine.genutzteHeldenEffekte(hero).map(name => ({
+    name, script: loadCardEffect(name),
+    traeger: name === hero.name ? _findHeroInst(engine, seite, hi)
+      : engine.cardInstances.find(c => c.name === name && c.counters?._gainedEffectFor === hi && engine.physicalSide(c) === seite),
+  })).filter(({ script, traeger }) => {
+    if (!traeger || !script?.heroEffect || typeof script.onHeroEffect !== 'function' || !!script.heroEffectActionCost !== kostet) return false;
+    // Defer to the effect's own activation gate — if it can't run right now (e.g. hand empty for Megu-style tutors), Sleeping Beauty can't run it either.
+    try { return !script.canActivateHeroEffect || !!script.canActivateHeroEffect(engine._createContext(traeger, { event: 'sleepingBeautyProbe' })); } catch { return false; }
+  });
 }
 
 module.exports = {
@@ -154,9 +185,8 @@ module.exports = {
   // ── 2. BORROW HERO EFFECT (HOPT) ───────────────────────────────
   creatureEffect: true,
   // „use that effect as if it was its own": kostet er die Action (Champion, Zi, Dajan …), kostet er sie auch hier.
-  creatureActionCostFuer: (engine, inst) => {
-    const held = engine.gs.players[inst.counters?._linkedHeroOwner]?.heroes?.[inst.counters?._linkedHeroIdx];
-    return !!(held?.name && require('./_loader').loadCardEffect(held.name)?.heroEffectActionCost);
+  creatureActionCostFuer(engine, inst) {
+    return kostetAction(engine, inst);
   },
 
   canActivateCreatureEffect(ctx) {
@@ -177,25 +207,7 @@ module.exports = {
         || linkedHero.statuses?.stunned
         || linkedHero.statuses?.negated) return false;
 
-    // „THAT Hero": die Nutzung am Hero selbst, nicht die Namens-Sperre (zwei gleichnamige Heroes teilen sie sich).
-    if (!engine.heldHatEffektGenutzt(linkedHero)) return false;
-
-    const { loadCardEffect } = require('./_loader');
-    const heroScript = loadCardEffect(linkedHero.name);
-    if (!heroScript?.heroEffect || typeof heroScript.onHeroEffect !== 'function') return false;
-
-    // Defer to the linked hero's own activation gate if it has one — if
-    // their effect can't run right now (e.g. hand empty for Megu-style
-    // tutors), Sleeping Beauty can't run it either.
-    if (heroScript.canActivateHeroEffect) {
-      try {
-        const heroInst = _findHeroInst(engine, linkedOwner, linkedIdx);
-        if (!heroInst) return false;
-        const probeCtx = engine._createContext(heroInst, { event: 'sleepingBeautyProbe' });
-        if (!heroScript.canActivateHeroEffect(probeCtx)) return false;
-      } catch { return false; }
-    }
-    return true;
+    return leihbareEffekte(engine, inst).length > 0;
   },
 
   /** „You can only activate the effect of "Sleeping Beauty" once per turn": auch eine NEGIERTE Aktivierung verbraucht das gemeinsame Limit. `true` = zusätzlich die Rundensperre der Kopie. */
@@ -214,12 +226,18 @@ module.exports = {
     const linkedHero = gs.players[linkedOwner]?.heroes?.[linkedIdx];
     if (!linkedHero?.name || linkedHero.hp <= 0) return false;
 
-    const { loadCardEffect } = require('./_loader');
-    const heroScript = loadCardEffect(linkedHero.name);
-    if (!heroScript?.onHeroEffect) return false;
-
-    const heroInst = _findHeroInst(engine, linkedOwner, linkedIdx);
-    if (!heroInst) return false;
+    // Eigener und gewonnener Effekt beide benutzt: der Spieler wählt, welchen sie nachahmt.
+    const liste = leihbareEffekte(engine, inst);
+    if (liste.length === 0) return false;
+    let wahl = liste[0];
+    if (liste.length > 1) {
+      const r = await engine.promptGeneric(ctx.cardOwner, {
+        type: 'optionPicker', title: CARD_NAME, description: `Which effect of ${linkedHero.name} should Sleeping Beauty use?`,
+        options: liste.map(e => ({ id: e.name, label: e.name, color: '#f174ab' })), cancellable: true,
+      });
+      wahl = liste.find(e => e.name === r?.optionId);
+      if (!wahl) return false;
+    }
 
     // Run the linked hero's effect as if THEY were activating it again.
     // The context derives from the hero's own instance, so all
@@ -229,12 +247,12 @@ module.exports = {
     // original use this turn, which is what gated us here in the first
     // place. Sleeping Beauty's own creature HOPT is stamped by the
     // engine after this returns (standard behavior).
-    const heroCtx = engine._createContext(heroInst, {});
+    const heroCtx = engine._createContext(wahl.traeger, {});
     if (!engine.claimHOPT(HARD_KEY, ctx.cardOwner)) return false;   // W13 (Rueckfrage 8): vor dem Lauf stempeln (verschachtelte Ketten sehen die Sperre)
     let result;
     const negStand = engine.negationsStand();
     try {
-      result = await engine.aktiverLauf(linkedHero.name, { inst }, () => heroScript.onHeroEffect(heroCtx));   // sie führt ihn aus: fällt sie in einem Zielfenster aus, fizzelt er (Entscheidung 192/235)
+      result = await engine.aktiverLauf(wahl.name, { inst }, () => wahl.script.onHeroEffect(heroCtx));   // sie führt ihn aus: fällt sie in einem Zielfenster aus, fizzelt er (Entscheidung 192/235)
     } catch (err) {
       console.error(`[Sleeping Beauty] linked hero effect threw for ${linkedHero.name}:`, err.message);
       result = false;
@@ -242,7 +260,7 @@ module.exports = {
 
     if (result === false && gs.hoptUsed && !engine.negiertSeit(negStand)) delete gs.hoptUsed[`${HARD_KEY}:${ctx.cardOwner}`];   // W13: Fehlschlag verbraucht nichts (eine Negation schon)
     engine.log('sleeping_beauty_borrow', {
-      owner: linkedOwner, hero: linkedHero.name,
+      owner: linkedOwner, hero: linkedHero.name, effect: wahl.name,
     });
     engine.sync();
     return result !== false;

@@ -302,20 +302,9 @@ function TriggerCardSlot({ name }) {
 // Mirror of `applyRustingCrystalCostMultiplier` in server.js so the
 // hand-card cost UI matches what the server actually charges. While
 // a copy of "Rusting Crystal" sits in `me`'s hand, the base cost of
-// every OTHER Artifact is doubled — unless "Big Gwen Guard" is in
-// one of `me`'s Support Zones (its passive aura suppresses all self-
-// reveal Crystal effects). Idempotent / non-stacking: multiple
+// every OTHER Artifact is doubled — unless "Big Gwen Guard" is
+// working on my side (`me.aufgedeckteEffekteRuhen`, asked by the server). Idempotent / non-stacking: multiple
 // Rusting Crystals still produce a single ×2.
-function _meControlsBigGwenGuard(me) {
-  if (!me?.supportZones) return false;
-  for (const heroZones of me.supportZones) {
-    if (!Array.isArray(heroZones)) continue;
-    for (const slot of heroZones) {
-      if (Array.isArray(slot) && slot.includes('Big Gwen Guard')) return true;
-    }
-  }
-  return false;
-}
 
 /**
  * ★ Zielheld-Rabatt einer Ausruestung (Als Befund 26.9., Tsu'Ki:
@@ -419,11 +408,11 @@ function equipStapelVersatz(n) {
 
 function applyCrystalCostMods(me, cardName, baseCost) {
   if (!me) return baseCost;
-  // Race Boat Captain (Spiegel von `kapitaenPreis`, _race-boat-shared.js): ein Captain auf meinem Brett setzt den Preis jedes Race Boats auf 4 — VOR Rusting Crystal.
-  if (/\bRace Boat$/.test(cardName || '') && baseCost != null && (me.supportZones || []).some(z => Array.isArray(z) && z.some(sl => Array.isArray(sl) && sl.includes('Race Boat Captain')))) baseCost = 4;
+  // Race Boat Captain (Spiegel von `kapitaenPreis`, _race-boat-shared.js): wirkt er (`me.raceBoatCaptainAktiv`), kosten meine Race Boats 4 — VOR Rusting Crystal.
+  if (/\bRace Boat$/.test(cardName || '') && baseCost != null && me.raceBoatCaptainAktiv) baseCost = 4;
   // Welle 11 (Q58): zwei Rusting Crystals auf der Hand verteuern einander (je Kopie zaehlt die andere als „anderes Artefakt").
   if ((me.hand || []).filter(n => n === 'Rusting Crystal').length < (cardName === 'Rusting Crystal' ? 2 : 1)) return baseCost;
-  if (_meControlsBigGwenGuard(me)) return baseCost;
+  if (me.aufgedeckteEffekteRuhen) return baseCost;
   return baseCost * 2;
 }
 
@@ -43477,8 +43466,12 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
     return rects;
   };
 
+  // Solange eine Frage nach Handplätzen offen ist, liegt die Reihenfolge fest (der Server lehnt das Umsortieren ab: `_antwort-pruefung.js`).
+  const _handFrage = gameState.effectPrompt && gameState.effectPrompt.ownerIdx === myIdx ? gameState.effectPrompt : null;
+  const handFest = !!_handFrage && (['handPick', 'pickHandCard', 'forceDiscard', 'forceDiscardCancellable'].includes(_handFrage.type) || Array.isArray(_handFrage.eligibleIndices) || Array.isArray(_handFrage.excludeIndices));
+
   const shuffleHand = () => {
-    if (hand.length <= 1) return;
+    if (hand.length <= 1 || handFest) return;
     const oldRects = captureHandRects();
     const indices = hand.map((_, i) => i);
     // Fisher-Yates shuffle on indices
@@ -43494,7 +43487,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
   };
 
   const sortHand = () => {
-    if (hand.length <= 1) return;
+    if (hand.length <= 1 || handFest) return;
     const oldRects = captureHandRects();
     const TYPE_ORDER = { Hero: 0, Creature: 1, Ability: 2, Spell: 3, Attack: 4, Artifact: 5, Potion: 6 };
     // Build indexed entries for stable sort
@@ -48348,6 +48341,17 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
       window.ppAncestralFx(d, { zone, hand });
     };
     socket.on('play_ancestral_fx', onAncestralFx);
+    const onBlutFx = (d) => {
+      if (window._playAnimations === false || !window.ppBlutFx) return;
+      const zone = (o) => {
+        const lbl = ownerLbl(o.owner, myIdx);
+        if (o.zoneSlot >= 0) return document.querySelector(`[data-support-zone][data-support-owner="${lbl}"][data-support-hero="${o.heroIdx}"][data-support-slot="${o.zoneSlot}"]`);
+        return document.querySelector(`[data-hero-zone][data-hero-owner="${lbl}"][data-hero-idx="${o.heroIdx}"]`);
+      };
+      const hand = (sitz) => document.querySelector(ownerLbl(sitz, myIdx) === 'me' ? '.game-hand-me' : '.game-hand-opp');
+      window.ppBlutFx(d, { zone, hand });
+    };
+    socket.on('play_blut_fx', onBlutFx);
 
 
     // ── GROSSER KARTEN-AUFTRITT (1.8.) ──────────────────────────────
@@ -56809,7 +56813,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
       socket.off('reaction_chain_link_negated', onChainLinkNegated); socket.off('reaction_chain_done', onChainDone);
       socket.off('camera_flash', onCameraFlash); socket.off('toughness_hp_change', onToughnessHp); socket.off('kiai_hp_split', onKiaiHpSplit); socket.off('creature_zone_move', onCreatureZoneMove); socket.off('fighting_atk_change', onFightingAtk); socket.off('zhu_skip_turn_animation', onZhuSkipTurn);
       socket.off('summon_effect', onSummon); socket.off('play_sacrifice_summon', onOpferAuftritt); socket.off('burn_tick', onBurnTick); socket.off('bleed_tick', onBleedTick);
-      socket.off('play_zone_animation', onZoneAnim); socket.off('play_talisman_fx', onTalismanFx); socket.off('play_tier_fx', onTierFx); socket.off('play_ancestral_fx', onAncestralFx); socket.off('level_change', onLevelChange); socket.off('applause_gain', onApplauseGain);
+      socket.off('play_zone_animation', onZoneAnim); socket.off('play_talisman_fx', onTalismanFx); socket.off('play_tier_fx', onTierFx); socket.off('play_ancestral_fx', onAncestralFx); socket.off('play_blut_fx', onBlutFx); socket.off('level_change', onLevelChange); socket.off('applause_gain', onApplauseGain);
       socket.off('play_card_showcase', onCardShowcase);
       socket.off('deepsea_spores_activated', onDeepseaSporesActivated);
       socket.off('rain_of_spores_activated', onRainOfSporesActivated);
@@ -63847,51 +63851,11 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
                 // `togglePotionTarget` (standard potion picker plumbing).
                 const isPotionHandTargetSelected = isPotionHandTarget
                   && potionSelection.includes(potionHandTargetEntry.id);
-                // Per-instance hand-card level offsets. Merge three maps:
-                //   • `handLevelOffsets`           — Rocky Slime style,
-                //     persistent (carries onto the summoned creature).
-                //   • `handLevelOffsetsTransient`  — Sparkfly Queen's
-                //     in-hand-only rebate; evaporates on splice.
-                //   • `handLevelOffsetsDynamic`    — server-computed
-                //     output of `_applyCardLevelReductions` for cards
-                //     with a `reduceCardLevel` hook (The Bonegrinder
-                //     counting Skeletons in discard, etc.). Recomputed
-                //     each sendGameState; nothing is stored on the
-                //     player state.
-                // Die Abzüge einer Kopie werden ADDIERT (s. u., Ruling Al 26.10.);
-                // über mehrere Kopien gilt serverseitig die am stärksten gesenkte
-                // (`heroMeetsLevelReq`). The hero-filter map
-                // tells us whether the rebate is restricted to one
-                // specific Hero (Queen's "corresponding Hero") so the
-                // badge can flag that limitation in dark green —
-                // distinguishing it from global reductions which stay
-                // in the default light blue.
-                const persistent = (me.handLevelOffsets || {})[item.origIdx] || 0;
-                const transient  = (me.handLevelOffsetsTransient || {})[item.origIdx] || 0;
-                const dynamic    = (me.handLevelOffsetsDynamic || {})[item.origIdx] || 0;
-                // Als Ruling (Al 26.10.): „Bear Rider und Slime sollen sich addieren" — die drei Abzüge dieser Kopie zählen als SUMME (der Server
-                // rechnet `dynamic` schon auf der Stufe nach dem dauerhaften + transienten Abzug, Untergrenzen wie Biseria „minimum of 1" eingerechnet).
-                const handLevelOffset = Math.min(persistent + transient + dynamic, 0);
                 const handCardData = CARDS_BY_NAME[item.card];
-                // Mana Absorbing Crystal — while a copy is in our hand,
-                // every Spell's level reads +1 per copy. Hand-wide boost (not
-                // per-index), so it stacks on top of any per-card
-                // reduction map above.
-                const manaCrystalBoost =
-                  handCardData?.cardType === 'Spell'
-                  ? (me.hand || []).filter(n => n === 'Mana Absorbing Crystal').length : 0;
-                // Floor at 0 — Sparkfly Queen's −3 transient offset on a
-                // Lv1/Lv2 stolen card would otherwise read as "Lv-2" /
-                // "Lv-1". Level requirements never go below 0 in this
-                // game (any Hero can satisfy a Lv0 cast) so the badge
-                // should track that semantic.
-                // 23.10.: absolut gesetzte Stufe dieser Kopie (Puzzle-Creator, Inconspicuous Lawn Gnome) ist die Basis, auf der die Senkungen weiterwirken.
-                const handLevelGesetzt = (me.handLevelSet || {})[item.origIdx];
-                const handLevelTalisman = (me.handLevelTalisman || {})[item.origIdx] || 0;   // Garland of Strength / Scales of Justice (±)
-                const handEffectiveLevel = (handLevelOffset !== 0 || manaCrystalBoost !== 0 || handLevelTalisman !== 0 || handLevelGesetzt != null)
-                  && handCardData?.level != null
-                  ? Math.max(0, (handLevelGesetzt ?? handCardData.level) + handLevelOffset + manaCrystalBoost + handLevelTalisman)
-                  : null;
+                // Aktuelle Stufe dieser Kopie, fertig vom Server (`handStufen`: nur, wo sie vom Druck abweicht).
+                const handEffectiveLevel = (me.handStufen || {})[item.origIdx] ?? null;
+                const manaCrystalBoost = handCardData?.cardType === 'Spell' && !me.aufgedeckteEffekteRuhen
+                  ? (me.hand || []).filter(n => n === 'Mana Absorbing Crystal').length : 0;   // nur für die Erklärung im Tooltip
                 const handLevelHostHeroIdx = (me.handLevelOffsetHeroFilter || {})[item.origIdx];
                 const handLevelIsHeroFiltered = handLevelHostHeroIdx != null;
                 // Per-instance Artifact cost reduction (Play Money). Mirrors
@@ -64083,8 +64047,8 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
           <div className="hand-rechts">
             {!isSpectator && (
               <div className="hand-actions">
-                <button className="btn hand-action-btn" onClick={sortHand} title="Sort hand by type, then name" aria-label="Sort"><span className="knopf-wort">Sort</span><PixelIcon name="sortieren" className="knopf-symbol" /></button>
-                <button className="btn hand-action-btn" onClick={shuffleHand} title="Shuffle hand randomly" aria-label="Shuffle"><span className="knopf-wort">Shuffle</span><PixelIcon name="mischen" className="knopf-symbol" /></button>
+                <button className="btn hand-action-btn" onClick={sortHand} disabled={handFest} title="Sort hand by type, then name" aria-label="Sort"><span className="knopf-wort">Sort</span><PixelIcon name="sortieren" className="knopf-symbol" /></button>
+                <button className="btn hand-action-btn" onClick={shuffleHand} disabled={handFest} title="Shuffle hand randomly" aria-label="Shuffle"><span className="knopf-wort">Shuffle</span><PixelIcon name="mischen" className="knopf-symbol" /></button>
               </div>
             )}
             <div className="game-gold-display">

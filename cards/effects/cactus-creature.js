@@ -14,6 +14,7 @@
 //  Surprise Zone (re-set).
 // ═══════════════════════════════════════════
 
+const { kreaturStatusDaten, kreaturAblauf } = require('./_status-frist-shared');
 const { STATUS_EFFECTS, getCleansableStatuses } = require('./_hooks');
 const { anhaengselQuelle, wirtErlaubt, anhaengselUmlenken } = require('./_attachment-shared');
 
@@ -31,6 +32,7 @@ function istUrsprungKreatur(statusInfo, inst) {
 }
 /** Kann der Held diesen Status (noch) bekommen? Gift immer: Stapel kommen dazu. */
 function heldKannEmpfangen(hero, sName) {
+  if (sName === 'active_locked') return false;   // Unwanted Audience: sperrt nur die aktiven Effekte von Creatures
   return sName === 'poisoned' || !hero.statuses?.[sName];
 }
 
@@ -150,6 +152,8 @@ module.exports = {
 
       // Step 6: move statuses
       const stapel = src.isHero ? (gs.players[src.owner]?.heroes?.[src.heroIdx]?.statuses?.poisoned?.stacks || 1) : (src.cardInstance.counters?.poisonStacks || 1);   // vor dem Abnehmen: ALLE Gift-Stapel gehen mit
+      // „Move all negative status effects": Fristen und Dauer ziehen mit
+      const daten = Object.fromEntries(src.statuses.map(k => [k, src.isHero ? { ...(gs.players[src.owner]?.heroes?.[src.heroIdx]?.statuses?.[k] || {}) } : kreaturStatusDaten(src.cardInstance, k)]));
       for (const sName of src.statuses) {
         // Remove from source (respects unhealable)
         if (src.isHero) {
@@ -178,6 +182,7 @@ module.exports = {
               source: { name: 'Cactus Creature', owner: pi }, sourceOwner: pi,
               ...(sName === 'poisoned' ? { addStacks: true, stacks: stapel } : {}), _fromSurpriseRedirect: true, _skipReactionCheck: true,
             });
+            kreaturAblauf(engine, inst, sName, daten[sName] || {}, { dauerZaehlt: true });
           }
         }
       }

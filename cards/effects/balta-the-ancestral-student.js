@@ -11,6 +11,7 @@
 //  (`app-shared.jsx`) und Server (`pflichtStartheld`) aus dem Kartentext.
 // ═══════════════════════════════════════════
 
+const { istHeldenTraeger } = require('./_gained-effects-shared');
 const A = require('./_ancestral-shared');
 const { SPELL_SCHOOL_ABILITIES } = require('./_hooks');
 
@@ -33,8 +34,8 @@ module.exports = {
   hooks: {
     beforeDamage: async (ctx) => {
       const engine = ctx._engine, inst = ctx.card;
-      if (!inst || inst.zone !== 'hero') return;
-      const seite = inst.owner, hi = inst.heroIdx, hero = engine.gs.players[seite]?.heroes?.[hi];
+      if (!istHeldenTraeger(inst)) return;
+      const seite = engine.physicalSide(inst), hi = inst.heroIdx, hero = engine.gs.players[seite]?.heroes?.[hi];
       if (!hero?.name || hero.hp <= 0 || ctx.target !== hero) return;
       if (!(ctx.amount > 0) || ctx.cancelled || inst.counters._baltaGenutzt === engine.gs.turn) return;
       const ziele = engine.getAbilityTargets(seite, { heroIdx: hi });   // Ability Zones (und Support Zones mit Xalibur)

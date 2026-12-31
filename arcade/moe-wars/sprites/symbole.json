@@ -6,12 +6,26 @@
  "frameMs": 0,
  "layout": "horizontal",
  "reihen": [
-  "herz",
   "schuss",
   "fluegel",
   "doppelt",
   "gross",
-  "bombe",
-  "schutz"
+  "schutz",
+  "blick",
+  "magnet",
+  "voegel",
+  "wolle",
+  "rakete",
+  "klein",
+  "nachbrenner",
+  "lenk",
+  "krit",
+  "teilung",
+  "zugabe",
+  "taenzer",
+  "rampe",
+  "hof",
+  "knall",
+  "eskorte"
  ]
 }

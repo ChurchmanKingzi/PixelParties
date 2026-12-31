@@ -50,7 +50,7 @@ module.exports = {
       const cd = cardDB[cn];
       if (!cd || (cd.subtype || '').toLowerCase() !== 'surprise') continue;
       if (!hatLevel(cd)) continue;   // levellose Surprises (Shield of Wisdom) sind nicht holbar
-      if (engine.effectiveCardLevel(cd, aktivierer, { pileSide: 'deck' }) > level) continue;
+      if (engine.effectiveCardLevel(cd, aktivierer, { pileSide: 'deck' }) > level || engine.namenGesperrt(aktivierer, cn)) continue;
       if (onlyCreatures && cd.cardType !== 'Creature') continue;
       return true; // At least one eligible surprise exists
     }
@@ -88,7 +88,7 @@ module.exports = {
       const cd = cardDB[cn];
       if (!cd || (cd.subtype || '').toLowerCase() !== 'surprise') continue;
       if (!hatLevel(cd)) continue;   // levellose Surprises (Shield of Wisdom) sind nicht holbar
-      if (engine.effectiveCardLevel(cd, activator, { pileSide: 'deck' }) > level) continue;
+      if (engine.effectiveCardLevel(cd, activator, { pileSide: 'deck' }) > level || engine.namenGesperrt(activator, cn)) continue;
       if (onlyCreatures && cd.cardType !== 'Creature') continue;
       seen.add(cn);
       galleryCards.push({ name: cn, source: 'deck' });
