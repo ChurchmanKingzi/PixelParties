@@ -81,7 +81,8 @@ test('Asar: keine Deck-Suche, außer durch Ancestral-Karten; Ablage und Gegner f
 });
 
 test('Balta: eine Ability opfern negiert den Schaden, einmal pro Zug', async () => {
-  const t = neu({ antwort: (p) => (p.type === 'optionPicker' ? { optionId: p.options[0].id } : null) });
+  let cfg = null;
+  const t = neu({ ziel: (ziele, c) => { cfg = c; return [ziele[0].id]; } });
   t.lege(0, 1, 0, 'Destruction Magic', 2);
   const held = t.ich.heroes[1];
   const hau = () => t.e.actionDealDamage({ name: 'Test', owner: 1, heroIdx: 0 }, held, 100, 'other');
@@ -91,6 +92,7 @@ test('Balta: eine Ability opfern negiert den Schaden, einmal pro Zug', async () 
   assert.deepEqual(t.ich.deletedPile, ['Destruction Magic']);
   await hau();
   assert.equal(held.hp, 300, 'zweites Mal im selben Zug nicht');
+  assert.deepEqual([cfg.cancellable, cfg.autoConfirm, cfg.ohneConfirm, cfg.noSpellCancel], [true, true, true, true], 'Klick auf die Ability, sonst nur Cancel');
 });
 
 test('Scroll: nur nach einem Spell, zieht je verschiedener Stufe, wirft unter 3 zwei ab', async () => {
@@ -172,5 +174,21 @@ test('Asar: unterrichtet nach seinem Spell, auch nach einem negierten — nicht 
   await t.e._noteFizzledPlay(0, attacke, 0, 'Attack', 0);
   await wirke(HEAL, 1);
   assert.equal(fragt(), 2, 'keine Attacks, nicht die Spells eines anderen Helden');
+});
+
+test('Asar: Held und Ability-Zone wählt der Spieler', async () => {
+  const t = neu({ antwort: (p) => {
+    if (p.type === 'cardGallery') return { cardName: 'Magic Arts', source: 'deck' };
+    if (p.type === 'abilityAttachTarget') return { heroIdx: 1, zoneSlot: 2 };
+    return null;
+  } });
+  t.ich.mainDeck = ['Magic Arts', 'Magic Arts'];
+  const wirke = () => t.e.runHooks('afterSpellResolved', { heroIdx: 0, heroOwner: 0, casterIdx: 0, spellName: HEAL, spellCardData: DB[HEAL], damageTargets: [], _skipReactionCheck: true });
+  await wirke();
+  assert.deepEqual(t.ich.abilityZones[1], [[], [], ['Magic Arts']], 'die angeklickte freie Zone, nicht die erste');
+  t.fragen.length = 0;
+  await wirke();
+  assert.deepEqual(t.ich.abilityZones[1][2], ['Magic Arts', 'Magic Arts']);
+  assert.equal(t.fragen.some(([, p]) => p.type === 'abilityAttachTarget'), false, 'nur der eine Stapel: keine Frage');
 });
 
