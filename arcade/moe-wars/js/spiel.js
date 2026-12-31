@@ -133,7 +133,7 @@ export class Spiel {
     for (const l of this.spots) {
       l.alter += DT; l.x += l.vx * DT; l.y += l.vy * DT;
       if ((l.x < 60 && l.vx < 0) || (l.x > B - 60 && l.vx > 0)) l.vx *= -1;
-      if ((l.y < 84 && l.vy < 0) || (l.y > H - 64 && l.vy > 0)) l.vy *= -1;
+      if ((l.y < (l.oben || 84) && l.vy < 0) || (l.y > H - 64 && l.vy > 0)) l.vy *= -1;
     }
     const an = this.spots.length > 0; this.spots = this.spots.filter(l => l.alter < l.dauer);
     if (an && !this.spots.length) this.melde('lichtAus');
@@ -218,7 +218,7 @@ export class Spiel {
     if (w.vogel && (this.vogelUhr -= DT) <= 0) { const z = this.naechstes(p.x, p.y); if (z) { this.vogelUhr = w.vogel; const a = Math.atan2(z.y - p.y, z.x - p.x); this.schuesse.push({ x: p.x, y: p.y + 10, vx: Math.cos(a) * 260, vy: Math.sin(a) * 260, r: 11, schaden: 2, vogel: true, farbe: 'weiss', dir: richtung(Math.cos(a), Math.sin(a)) }); this.melde('vogel', { x: p.x }); } }
     if (this.friede) ein.bombe = false;
     if (ein.bombe && this.sperre) { this.sperre.blink = .4; this.melde('gesperrt'); ein.bombe = false; }
-    if (ein.bombe && p.bomben > 0 && !this.bomben.length) { p.bomben--; this.bomben.push({ x: p.x, y: p.y - 18, alter: 0 }); this.melde('bombeLos'); }
+    if (ein.bombe && p.bomben > 0 && this.hitze <= 0) { p.bomben--; this.moe(p.x, p.y - 8); }      // geht sofort hoch (Spielgestalter 31.12.2026); geworfen wird nur noch in Szenen (`bomben`)
   }
 
   _helferin(ruhe) {
@@ -323,17 +323,21 @@ export class Spiel {
     if (Math.hypot(this.spieler.x - x, this.spieler.y - y) < 30) this.verletze();
   }
 
+  /** MOE Bomb: räumt den Schirm. */
+  moe(x, y) {
+    this.effekte.push({ art: 'moe', x: x, y, alter: 0, dauer: 1.25 }); this.melde('moe'); this.hitze = .5; this.rampeUhr = this.werte.rampe; this.spieler.schutz = Math.max(this.spieler.schutz, this.werte.bombeSchutz);
+    for (const h of this.feind) this.bluehen(h.x, h.y, h.farbe);
+    this.feind = [];
+    for (const f of this.flammen) f.alter = Math.max(f.alter, f.leben - FLAMME_AUS);
+    for (const g of this.gegner) if (g.x > -20 && g.x < B + 20 && g.y > -20 && g.y < H + 20) this.besiege(g);
+    for (const i of this.inseln) for (const l of i.leute) { const q = this.wo(i, l); if (q && q[0] > 0 && q[0] < B && q[1] > 0 && q[1] < H) this._zuschauer(q[0], q[1] - 12, 0, 99); }
+    for (const o of this.bosse) o.treffer(this, BOMBE_SCHADEN * this.werte.schaden * this.werte.bombeKraft);
+  }
   _bomben() {
     for (const b of this.bomben) {
       b.alter += DT; b.y -= BOMBE_TEMPO * DT;
       if (b.alter < BOMBE_FLUG && b.y > 40) continue;
-      b.weg = true; this.effekte.push({ art: 'moe', x: b.x, y: b.y, alter: 0, dauer: 1.25 }); this.melde('moe'); this.hitze = .5; this.rampeUhr = this.werte.rampe; this.spieler.schutz = Math.max(this.spieler.schutz, this.werte.bombeSchutz);
-      for (const h of this.feind) this.bluehen(h.x, h.y, h.farbe);
-      this.feind = [];
-      for (const f of this.flammen) f.alter = Math.max(f.alter, f.leben - FLAMME_AUS);
-      for (const g of this.gegner) if (g.x > -20 && g.x < B + 20 && g.y > -20 && g.y < H + 20) this.besiege(g);
-      for (const i of this.inseln) for (const l of i.leute) { const q = this.wo(i, l); if (q && q[0] > 0 && q[0] < B && q[1] > 0 && q[1] < H) this._zuschauer(q[0], q[1] - 12, 0, 99); }
-      for (const o of this.bosse) o.treffer(this, BOMBE_SCHADEN * this.werte.schaden * this.werte.bombeKraft);
+      b.weg = true; this.moe(b.x, b.y);
     }
     this.bomben = this.bomben.filter(b => !b.weg);
   }

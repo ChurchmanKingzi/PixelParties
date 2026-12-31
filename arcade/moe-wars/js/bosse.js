@@ -156,15 +156,22 @@ export const MUSTER = {
   },
 };
 const VERLEGEN = ['S-sorry!', 'E-excuse me!', 'P-please d-dodge!', 'I am s-so sorry!', 'W-watch out!', 'Eep!'];
+/** Zweite Stimme zu Magentas großen Mustern: gezielte Fächer, langsame Ringe oder eine dünne Spirale, damit es keine sichere Ecke gibt. */
+const NEBENHER = {
+  * faecher(s, b, w) { for (let k = 0; k < 5 + Math.round(3 * w); k++) { yield .6 - .18 * w; const a = s.zuSpieler(b); for (let i = -3; i <= 3; i++) s.strahl(b.x, b.y, a + i * .15, 195, { farbe: 'violett', gr: 2 }); s.melde('schussGegner'); } },
+  * kreise(s, b, w) { for (let k = 0; k < 4 + Math.round(2 * w); k++) { yield .7; const a = s.zuSpieler(b); for (let i = 0; i < 18; i++) s.strahl(b.x, b.y, a + (i + k % 2 * .5) / 18 * TAU, 96, { farbe: 'violett', gr: 3 }); s.melde('muster'); } },
+  * faden(s, b, w) { let a = s.zufall() * TAU; for (let k = 0; k < 30; k++) { for (const q of [0, TAU / 3, TAU * 2 / 3]) s.strahl(b.x, b.y, a + q, 150, { farbe: 'violett', gr: 1 }); a -= .27; if (k % 4 === 0) s.melde('schussGegner'); yield .11; } },
+};
 function* magenta(s, b) {
-  const folge = b.gast ? ['ringe', 'herzform', 'bluete'] : ['herzform', 'spirale', 'vorhang', 'bluete', 'ringe'];
+  const folge = b.gast ? ['ringe', 'herzform', 'bluete'] : ['herzform', 'spirale', 'vorhang', 'bluete', 'ringe'], dazu = { herzform: 'faecher', spirale: 'kreise', vorhang: 'faecher', bluete: 'faden', ringe: 'faecher' };
   for (let i = 0; ; i++) {
     const wut = 1 - anteil(b);
-    yield* flug(b, klemm(s.zwischen(110, B - 110), 110, B - 110), s.zwischen(78, 124), 1.0);
-    const m = folge[i % folge.length], mehr = b.gast ? {} : { spirale: { arme: wut > .5 ? 5 : 4 }, herzform: { mal: wut > .5 ? 4 : 3 }, ringe: { mal: wut > .5 ? 7 : 5 } }[m];
+    yield* flug(b, klemm(s.zwischen(110, B - 110), 110, B - 110), s.zwischen(78, 124), b.gast ? 1.0 : .75);
+    const m = folge[i % folge.length], mehr = b.gast ? {} : { spirale: { arme: wut > .5 ? 6 : 5 }, herzform: { mal: wut > .5 ? 5 : 4 }, ringe: { mal: wut > .5 ? 9 : 7, n: 20 }, vorhang: { reihen: 9, luecke: 66 }, bluete: { mal: wut > .5 ? 4 : 3 } }[m];
     s.effekte.push({ art: 'punkte', klein: true, text: VERLEGEN[i % VERLEGEN.length], x: b.x, y: b.y - 32, alter: 0, dauer: 1.5 });      // sie entschuldigt sich für jeden Angriff
+    if (!b.gast) s.laufe(NEBENHER[dazu[m]](s, b, wut));
     yield* MUSTER[m](s, b, 'violett', b.gast ? { mal: 2 } : mehr);
-    yield (b.gast ? 2.2 : 1.1) - .4 * wut;
+    yield b.gast ? 2.2 - .4 * wut : .65 - .3 * wut;
   }
 }
 
@@ -241,6 +248,16 @@ export const SHOW = {
   },
 };
 /** Der Bosskampf: Megu steht und tanzt auf der Stelle; jeder Schlag schickt Wellen und Pulks. */
+/** Megus Scheinwerfer auch im Kampf: jede zweite ihrer Nummern läuft auf dunkler Bühne, dazwischen bleibt es ein paar Sekunden hell. Die Lichter wandern in der unteren Hälfte
+    (oben steht sie selbst); je wütender, desto kleiner und schneller. */
+function buehnenlicht(s, w, i) {
+  const dauer = 13 * 60 / s.bpm, r = 62 - 12 * w, v = 26 + 26 * w, x = s.spieler.x, k = i / 2 % 3, l = x < B / 2 ? 1 : -1;
+  s.scheinwerfer([
+    [{ x: klemm(x + l * 70, 90, B - 90), y: 236, vx: l * v, vy: 0, r: r + 8 }],                                                   // ein großes Licht, das über die Bühne zieht
+    [{ x: 190, y: 220, vx: v, vy: 0, r }, { x: B - 190, y: 256, vx: -v, vy: 0, r }],                                             // zwei, die sich kreuzen
+    [{ x: 130, y: 236, vx: 0, vy: v * .5, r, oben: 190 }, { x: B / 2, y: 262, vx: v * .7, vy: 0, r }, { x: B - 130, y: 236, vx: 0, vy: -v * .5, r, oben: 190 }],
+  ][k], dauer);
+}
 function* megu(s, b) {
   b.tanzt = true;
   const mitte = Math.PI / 2, T = {
@@ -257,6 +274,7 @@ function* megu(s, b) {
       for (let k = 0; k < 4; k++) { if (i % 2) pulk(s, b.x, b.y, s.zuSpieler(b), 112, 13, 10); else for (let j = 0; j < 9; j++) s.strahl(b.x, b.y, (j + k * .25) / 9 * TAU, 78, { farbe: GRUEN, gr: 3 }); s.melde('megu'); yield* achtel(s, 5); }
       yield* achtel(s, 8); continue;
     }
+    if (i % 2 === 0) buehnenlicht(s, 1 - anteil(b), i);
     yield* T[folge[i % folge.length]](1 - anteil(b)); yield* achtel(s, anteil(b) > .5 ? 4 : 2);
   }
 }
@@ -278,9 +296,9 @@ export const BOSSE = {
   melissa: { name: 'Cute Meanie Melissa', blatt: 'arcade:moe-wars/melissa-flug', lp: 50, kreise: [[0, 2, 14], [-12, -3, 8], [12, -3, 8]], farben: ['#ff6666', '#c80000', '#780000'], herz: 'tiefrot', lauf: melissa, musik: 'theme_lunatic' },
   monami: { name: 'Cute Ditz Monami', blatt: 'arcade:moe-wars/monami-flug', lp: 58, kreise: [[0, 14, 11], [-24, -6, 14], [24, -6, 14]], farben: ['#feff66', '#ffdd00', '#c68206'], herz: 'gelb', lauf: monami, musik: 'theme_harpyformers' },
   mini: { name: 'Cute Annoyance Mini', blatt: 'arcade:moe-wars/mini-flug', lp: 68, kreise: [[0, 2, 14]], farben: ['#ffffff', '#e5edfa', '#89abdc'], herz: 'weiss', lauf: mini, musik: 'mini' },
-  magenta: { name: 'Cute Nerd Magenta', blatt: 'arcade:moe-wars/magenta-flug', lp: 140, kreise: [[0, 3, 12], [-19, 0, 7], [19, 0, 7]], farben: ['#c98aff', '#7a2bd0', '#401a66'], herz: 'violett', lauf: magenta, musik: 'theme_dreamlanders' },
+  magenta: { name: 'Cute Nerd Magenta', blatt: 'arcade:moe-wars/magenta-flug', lp: 190, kreise: [[0, 3, 12], [-19, 0, 7], [19, 0, 7]], farben: ['#c98aff', '#7a2bd0', '#401a66'], herz: 'violett', lauf: magenta, musik: 'theme_dreamlanders' },
   monia: { name: 'Cool Rescuer Monia', blatt: 'arcade:moe-wars/monia-flug', ramme: 'arcade:moe-wars/monia-ramme', lp: 115, gibtAuf: .1, kreise: [[0, 0, 15]], farben: ['#b4cff8', '#4580f6', '#0351c9'], herz: 'blau', lauf: monia, musik: 'monia' },
-  megu: { name: 'Cute Starlet Megu', blatt: 'arcade:moe-wars/megu-flug', lp: 240, kreise: [[0, 6, 11], [-17, -4, 9], [17, -4, 9]], farben: ['#b3f9cf', '#20ac37', '#167927'], herz: 'gruen', lauf: megu, musik: 'theme_cute' },
+  megu: { name: 'Cute Starlet Megu', blatt: 'arcade:moe-wars/megu-flug', lp: 300, kreise: [[0, 6, 11], [-17, -4, 9], [17, -4, 9]], farben: ['#b3f9cf', '#20ac37', '#167927'], herz: 'gruen', lauf: megu, musik: 'elana' },
   mary: { name: 'Cute Princess Mary', blatt: 'arcade:moe-wars/mary-flug', lp: 320, kreise: [[0, 18, 15], [0, 0, 15], [-20, 2, 15], [20, 2, 15], [-33, -12, 13], [33, -12, 13]], farben: ['#ffe469', '#ff8b1a', '#cc2b00'], herz: 'pink', lauf: mary, musik: 'mary' },
 };
 

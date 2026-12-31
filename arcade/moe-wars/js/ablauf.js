@@ -11,7 +11,7 @@ import { BOSSE } from './bosse.js';
 import { POOLS } from './upgrades.js';
 
 /** Tempo der Musikstücke, auf deren Schlag etwas passiert (Schleifen beginnen auf Schlag 1). theme_cute hat 168, gezählt wird halb so schnell. */
-const BPM = { theme_cute: 84, theme_sparkfly: 124, mary: 156 };
+const BPM = { theme_cute: 84, elana: 94, mary: 156 };      // elana gemessen: 94 in jedem Abschnitt, die Schleife ist genau 160 Schläge lang
 const musik = (s, id) => { s.bpm = BPM[id] || 120; return { musik: id }; };
 
 function* auftritt(s, id, y, szene, gesehen) {
