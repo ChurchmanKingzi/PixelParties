@@ -41,6 +41,7 @@ const istCreatureSurprise = (engine, link) => !!link.isSurpriseActivation && eng
 /** Piles (hand / deck / discard) that hold ≥1 Idej Projection. */
 function projectionSources(ps, engine, pi) {
   const out = [];
+  if (engine?.namenGesperrt?.(pi, PROJECTION_NAME)) return out;
   if ((ps.hand || []).includes(PROJECTION_NAME) && !engine?.handEinsatzGesperrt?.(pi, PROJECTION_NAME)) out.push('hand');
   // Spielgestalter-Entscheidung 18.11.2026 (ein gesperrter Weg ist nicht wählbar, `_pfad-shared.js`): „from your hand, deck or discard pile" — Deck unter Knight of Kings [B], Ablage unter der
   // Stab-Sperre (Staff of the Teleporter) / Knight of Kings [B] sind als Quelle zu. (Der Projector entnahm die Karte per `splice` direkt und umging die Sperre.)

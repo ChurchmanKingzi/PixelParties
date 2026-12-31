@@ -44,7 +44,7 @@ function istSurprise(engine, name) {
 
 /** Alle Surprises des Hauptdecks (verschiedene Namen, alphabetisch). */
 function surprisesImDeck(engine, pi) {
-  return [...new Set(engine.gs.players[pi]?.mainDeck || [])].filter(n => istSurprise(engine, n)).sort((a, b) => a.localeCompare(b));
+  return [...new Set(engine.gs.players[pi]?.mainDeck || [])].filter(n => istSurprise(engine, n) && !engine.namenGesperrt(pi, n)).sort((a, b) => a.localeCompare(b));
 }
 
 /** Helden, die `pi` kontrolliert, leben und eine freie (echte) Surprise Zone haben. */

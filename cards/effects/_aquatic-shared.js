@@ -62,7 +62,7 @@ async function offerAquaticReplacement(engine, pi, heroIdx, sourceName) {
   for (const n of (ps.mainDeck || [])) {
     if (gesehen.has(n)) continue;
     gesehen.add(n);
-    if (isAquaticSurprise(cardDB, n)) kandidaten.push(n);
+    if (isAquaticSurprise(cardDB, n) && !engine.namenGesperrt(pi, n)) kandidaten.push(n);
   }
   if (kandidaten.length === 0) return false;
 
