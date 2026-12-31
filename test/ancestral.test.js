@@ -157,3 +157,20 @@ test('Balta Meister: nur auf den Studenten mit drei Stufe-3-Abilities; wirkt all
   assert.equal(s.ascensionCondition(t.gs, 0, 0, t.e), false, 'nicht auf Asar');
   assert.equal(s.canBypassLevelReqForCard(t.gs, 0, 1, DB[FLUCH], t.e), true);
 });
+
+test('Asar: unterrichtet nach seinem Spell, auch nach einem negierten — nicht nach Attacks oder fremden Spells', async () => {
+  const t = neu({ antwort: () => null });
+  t.ich.mainDeck = ['Magic Arts'];
+  const fragt = () => t.fragen.filter(([, p]) => p.type === 'cardGallery' && p.title === ASAR).length;
+  const wirke = (name, heroIdx = 0) => t.e.runHooks('afterSpellResolved', { heroIdx, heroOwner: 0, casterIdx: 0, spellName: name, spellCardData: DB[name], damageTargets: [], _skipReactionCheck: true });
+  await wirke(HEAL);
+  assert.equal(fragt(), 1);
+  await t.e._noteFizzledPlay(0, MURDER, 0, 'Spell', 0);
+  assert.equal(fragt(), 2, 'negiert ist benutzt');
+  const attacke = liste.find(c => c.cardType === 'Attack').name;
+  await wirke(attacke);
+  await t.e._noteFizzledPlay(0, attacke, 0, 'Attack', 0);
+  await wirke(HEAL, 1);
+  assert.equal(fragt(), 2, 'keine Attacks, nicht die Spells eines anderen Helden');
+});
+

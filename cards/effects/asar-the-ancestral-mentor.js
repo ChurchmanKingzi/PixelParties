@@ -10,12 +10,13 @@
 //  ① `erlaubteAbilities`: die Engine lässt an diesen Helden nichts anderes anlegen (`heldNimmtAbility`).
 //  ② Suchsperre (`blocksSearchFor`): nur das eigene Deck, nur solange Asar lebt und nicht eingefroren, betäubt oder
 //     negiert ist (Spielgestalter 31.12.2026); Suchen von „Ancestral"-Karten gehen durch.
-//  ③ Nach jedem GELUNGENEN Spell (auch zusätzliche durch Learning; negierte nicht — Spielgestalter 31.12.2026):
-//     „may" eine Ability aus dem Deck an einen ANDEREN eigenen Helden.
+//  ③ Nach jedem Spell, den Asar wirkt — auch zusätzliche durch Learning und auch NEGIERTE (benutzt ist benutzt,
+//     `_action-shared.js`; Spielgestalter 31.12.2026) —, nicht nach Attacks: „may" eine Ability aus dem Deck an einen
+//     ANDEREN eigenen Helden.
 // ═══════════════════════════════════════════
 
 const A = require('./_ancestral-shared');
-const { SPELL_SCHOOL_ABILITIES } = require('./_hooks');
+const { SPELL_SCHOOL_ABILITIES, hasCardType } = require('./_hooks');
 
 const CARD_NAME = 'Asar, the Ancestral Mentor';
 
@@ -70,9 +71,11 @@ module.exports = {
   },
 
   hooks: {
+    afterSpellPrevented: (ctx) => module.exports.hooks.afterSpellResolved(ctx),   // negiert ist benutzt
     afterSpellResolved: async (ctx) => {
       const engine = ctx._engine, inst = ctx.card;
       if (!inst || inst.zone !== 'hero') return;
+      if (!ctx.spellCardData || !hasCardType(ctx.spellCardData, 'Spell')) return;   // derselbe Haken meldet auch Attacks
       const seite = inst.owner, hi = inst.heroIdx;
       if (ctx.heroIdx !== hi || (ctx.heroOwner ?? ctx.casterIdx) !== seite) return;   // „this Hero performs"
       const hero = engine.gs.players[seite]?.heroes?.[hi];
