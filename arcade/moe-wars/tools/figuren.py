@@ -531,7 +531,7 @@ def monia():
 
 # ── Molinda ───────────────────────────────────────────────────────────
 # Flügel: der Schlag der überarbeiteten Idle (animations/cute-angel-molinda/idle.png), Pixel für Pixel, ohne die gefalteten Phasen.
-# In den Rückansichten sitzen sie am Rücken, also VOR Haar und Kleid und hinter dem Kopf; die Wurzeln liegen 2 px neben der Mitte.
+# In den Rückansichten sitzen sie am Rücken, also vor der ganzen Figur; die Wurzeln liegen 2 px neben der Mitte.
 MOL_FLUEGEL = ['f6ffff', 'ccccff', '9999ff', '9966ff']
 
 
@@ -608,18 +608,19 @@ def molinda():
         vorn.append(haelften(fl))
         eng.append(haelften(molinda_paar(fl)))
     fern = {'f6ffff': 'ccccff', 'ccccff': '9999ff', '9999ff': '9966ff'}
-    # je Ansicht: Flügel hinter dem Körper, Flügel davor (aber hinter dem Kopf) als (Seite, dx, dy, fern?)
+    # je Ansicht: Flügel hinter dem Körper, Flügel davor als (Seite, dx, dy, fern?). Davor heißt vor der GANZEN Figur, auch vor Kopf und Haar:
+    # von hinten beide, schräg von hinten und im Profil der dem Betrachter nahe (Spielgestalter 31.12.2026)
     LAGE = {'s': ([('l', 0, 0, 0), ('r', 0, 0, 0)], []),
             'sw': ([('l', 3, 0, 0), ('r', 1, 0, 0)], []),
-            'w': ([('r', 0, -3, 1)], [('r', 3, 0, 0)]),
-            'nw': ([], [('r', 1, 0, 0), ('l', 2, 0, 0)]),
+            'w': ([('r', -1, -3, 1)], [('r', 0, 0, 0)]),
+            'nw': ([('r', 1, -1, 0)], [('l', 3, 1, 0)]),
             'n': ([], [('l', 0, 0, 0), ('r', 0, 0, 0)]),
-            'ne': ([], [('l', -1, 0, 0), ('r', -2, 0, 0)]),
+            'ne': ([('l', -1, -1, 0)], [('r', -3, 1, 0)]),
             'se': ([('l', -1, 0, 0), ('r', -3, 0, 0)], [])}
     an = {}
     for v, (hinten, davor) in LAGE.items():
         kopf, mitte_, beine = leib[v].copy(), leib[v].copy(), leib[v].copy()
-        kopf[32:] = 0                                  # Kopf mit Haar bis zum Nacken: liegt VOR den Flügeln
+        kopf[32:] = 0                                  # Kopf mit Haar bis zum Nacken
         mitte_[:32] = 0                                # langes Haar, Arme, Kleid: schwingt 1 Bild nach
         mitte_[39:] = 0
         beine[:39] = 0                                 # Beine: 2 Bilder nach
@@ -636,8 +637,8 @@ def molinda():
             for teil, h in ((beine, hb), (mitte_, hr)):  # jedes Teil auch eine Zeile höher: beim Nachschwingen geht keine Lücke auf
                 leg(o, teil, 0, h - 1)
                 leg(o, teil, 0, h)
-            fluegel(davor)
             leg(o, kopf, 0, hk)
+            fluegel(davor)
             an[v].append(np.roll(o, -4, axis=0))       # Bildmitte = Trefferstelle: das kleine Herz liegt auf der Brust, nicht auf dem Gesicht
     richtungen('molinda-flug', an, 50, {'hero': 'Cute Angel Molinda'})
 
