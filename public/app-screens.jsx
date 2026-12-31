@@ -1770,7 +1770,7 @@ function MainMenu() {
   // null = not loaded; otherwise the /api/daily payload.
   const [daily, setDaily] = useState(null);
   const [dailyOpen, setDailyOpen] = useState(false);
-  const [singleplayerOpen, setSingleplayerOpen] = useState(false);
+  const [arcadeOpen, setArcadeOpen] = useState(false);
   const [dailyStarting, setDailyStarting] = useState(false);
   const [dailyTick, setDailyTick] = useState(0); // forces re-render of the countdown
 
@@ -2233,10 +2233,14 @@ function MainMenu() {
             <PixelIcon name="pfeil" className="menu-nav-pfeil" />
             <GlanzBand klasse="pp-glanz--knopf" />
           </button>
-          {/* Singleplayer: Auswahl VS CPU / Arcade Games (Fenster in app-arcade.jsx) */}
-          <button data-menu="singleplayer" className="btn btn-big menu-nav-btn" onClick={() => setSingleplayerOpen(true)}>
-            <span className="menu-nav-label">SINGLEPLAYER</span>
-            <PixelIcon name="pfeil" className="menu-nav-pfeil" /></button>
+          {/* Allein spielen: zwei halbe Knöpfe wie beim Puzzle-Paar (Spielgestalter 31.12.2026: kein Zwischenfenster). ARCADE öffnet die Liste aus app-arcade.jsx;
+              schon beim Zeigen auf den Knopf lädt das Startbild und das erste Spiel läuft unsichtbar vor. */}
+          <div className="menu-nav-row">
+            <button data-menu="cpu" className="btn btn-big menu-nav-btn menu-nav-btn--half" onClick={() => setScreen('singleplayer')}>
+              <span className="menu-nav-label">VS CPU</span></button>
+            <button data-menu="arcade" className="btn btn-big menu-nav-btn menu-nav-btn--half" onPointerEnter={() => window.ppArcadeListe && window.ppArcadeListe()} onClick={() => setArcadeOpen(true)}>
+              <span className="menu-nav-label">ARCADE</span></button>
+          </div>
           <button className="btn btn-big menu-nav-btn menu-nav-btn--daily" onClick={openDaily} title="Daily Challenge">
             <span className="menu-nav-label">DAILY{daily?.active && daily?.claimedBig ? ' ✓' : ''}</span>
             <PixelIcon name="pfeil" className="menu-nav-pfeil" />
@@ -2280,8 +2284,8 @@ function MainMenu() {
         </div>
       </div>
 
-      {/* ── Singleplayer: VS CPU oder Arcade Games ── */}
-      {singleplayerOpen && window.SingleplayerModal && <window.SingleplayerModal onClose={() => setSingleplayerOpen(false)} setScreen={setScreen} />}
+      {/* ── Arcade Games ── */}
+      {arcadeOpen && window.ArcadeModal && <window.ArcadeModal onClose={() => setArcadeOpen(false)} setScreen={setScreen} />}
 
       {/* ── Daily Challenge Modal ── */}
       {dailyOpen && (

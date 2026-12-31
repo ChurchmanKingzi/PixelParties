@@ -4,7 +4,7 @@
 import { Eingabe } from '../../shared/eingabe.js';
 import { ladeSchrift, umbruch, breite } from '../../shared/schrift.js';
 import { Dialog } from '../../shared/dialog.js';
-import { klang, musik, musikZeit, verlassen, menueOffen, freigabe } from '../../shared/bruecke.js';
+import { klang, musik, musikZeit, verlassen, menueOffen, freigabe, abschluss, abspann } from '../../shared/bruecke.js';
 import { KlangBank } from '../../shared/klang.js';
 import { Spiel, B, H, DT, TITEL_SAAT } from './spiel.js';
 import { ablauf } from './ablauf.js';
@@ -28,17 +28,18 @@ const merke = (o) => { try { localStorage.setItem(BEST, JSON.stringify({ ...best
 // ── Ton: Ereignis des Kerns → eigener Klang (tools/klaenge.py): [Name, laut, Tonhöhe, Mindestabstand ms] ──
 const bank = new KlangBank('moe-wars');
 const TON = {
-  schuss: ['schuss', .34], schussHelferin: ['schuss_helferin', .16], schussKatze: ['schuss_katze', .6], schussHund: ['schuss_hund', .7], schussHase: ['schuss_hase', .3, 1, 60], schussGegner: ['schuss_boss', .5, 1, 60], muster: ['muster', .7, 1, 120],
-  vogel: ['vogel', 1.1, 1, 70], schwarm: ['vogel', 1.2, .7], katzen: ['schuss_katze', .9, .8], phoenix: ['feuer', .9], zuender: ['zuender', .4, 1, 120], explosion: ['explosion', 1.1, 1, 60], warnung: ['warnung', .45, 1, 90],
+  schuss: ['schuss', .34], schussHelferin: ['schuss_helferin', .16], schussKatze: ['schuss_katze', .5, 1.04, 170], schussHund: ['schuss_hund', .6, 1.05, 120], schussHase: ['schuss_hase', .28, 1, 130], schussGegner: ['schuss_boss', .5, 1, 60], muster: ['muster', .7, 1, 120],
+  vogel: ['vogel', .75, 1, 160], schwarm: ['vogel', .9, .92], katzen: ['katzen', 1], phoenix: ['feuer', .9], zuender: ['zuender', .4, 1, 120], explosion: ['explosion', 1.1, 1, 60], warnung: ['warnung', .45, 1, 90],
   treffer: ['treffer', .55], trefferBoss: ['treffer', .55, .9, 50], einschlag: ['einschlag', 1, 1, 80], bluete: ['bluete', .7, 1, 50], bossBesiegt: ['tod_boss', 1.5],
   verletzt: ['verletzt', 1.4], tot: ['tod_boss', 1.2, 1.2], beute: ['bombe_beute', .8], heilen: ['heilen', 1.1], beuteFaellt: ['beute_faellt', .7], bombeLos: ['bombe_los', .8], moe: ['moe_explosion', 1.7], upgrade: ['upgrade', 1.1],
   licht: ['licht', 1], lichtAus: ['licht', .6, .7], dunkel: ['dunkel', .8], showHerz: ['show', .5, 1, 90], showKanone: ['kanone', .9, 1, 90], megu: ['show', .6, .84, 90], buch: ['buch', .9],
-  zugabe: ['tod_fan', 1.5, 1.1], kreuz: ['aufprall', .9, 1.5, 60], frei: ['bombe_beute', 1.2], kreischt: ['tod_katze', 1.8, 1.7], gesperrt: { spiel: 'ui_error', volume: 1 }, knall: ['kanone', .4, 1.7, 80], teilt: ['bluete', .4, 1.5, 70], taenzer: ['bluete', 1, .8, 60],
+  zugabe: ['tod_fan', 1.5, 1.1], streif: ['licht', .45, 1.7, 90], eep: ['eep', 1.2, 1.5], kreuz: ['aufprall', .9, 1.5, 60], frei: ['bombe_beute', 1.2], kreischt: ['kreischt', 1.6], gesperrt: { spiel: 'ui_error', volume: 1 }, knall: ['kanone', .4, 1.7, 80], teilt: ['bluete', .4, 1.5, 70], taenzer: ['bluete', 1, .8, 60],
   schussFan: ['schuss_fan', .7, 1, 80], fanPlatzt: ['kanone', 1.1, .8], stottern: ['stottern', 1, 1, 90], absturz: ['absturz', 1.5],
-  anlauf: ['anlauf', .8], ramme: ['ramme', 1.2], aufprall: ['aufprall', 1.1], sturz: ['vogel', 1.6, .45], aufprallFern: ['aufprall', .7, .6],
+  anlauf: ['anlauf', .8], ramme: ['ramme', 1.2], aufprall: ['aufprall', 1.1], sturz: ['zisch', 1.6, .45], aufprallFern: ['aufprall', .7, .6],
+  fluchtief: ['explosion', .8, .7], abflug: ['abflug', 1.3, 1, 200], kanone: ['kanone', .8, 1.1, 60], aufladen: ['aufladen', 1.5], phoenixGross: ['phoenix_gross', 1.7], schildAuf: ['schild', 1.3], sturzflug: ['ramme', 1.4, .6], zerschellt: ['zerschellt', 1.9], keucht: ['keuchen', 1], verwandelt: ['verwandlung', 1.3], zurueck: ['verwandlung', 1.2, 1.2], platzt: ['kanone', .9, 1.3], fluch: ['fluch', 1.6], altert: ['altern', 1.3], federn: ['federn', 1.1],
   phoenixRuf: { spiel: 'phoenix_cry', volume: 1, rate: 1.15 },      // Klang des Hauptspiels
 };
-const TOD = { katze: ['tod_katze', 1], katzeRot: ['tod_katze', 1, 1.15], katzeGold: ['tod_katze', 1.1, .9], katzeNacht: ['tod_katze', 1.2, .72], hund: ['tod_hund', 1.1], hase: ['tod_hase', 1], vogel: ['tod_vogel', .9], phoenix: ['tod_phoenix', 1.3], zuschauer: ['tod_fan', .9, 1.3], fan: ['tod_fan', 1.6] };
+const TOD = { katze: ['tod_katze', .85, 1, 90], katzeRot: ['tod_katze', .85, 1.08, 90], katzeGold: ['tod_katze', .9, .96, 90], katzeNacht: ['tod_katze', .95, .9, 90], hund: ['tod_hund', .95, 1, 90], hase: ['tod_hase', .8, 1, 90], vogel: ['tod_vogel', .6, 1, 90], phoenix: ['tod_phoenix', 1.3], zuschauer: ['tod_fan', .9, 1.3], fan: ['tod_fan', 1.6] };
 const vorspann = new Vorspann(FIGUREN, dialog, (n, o) => bank.spiele(n, o));
 const wutTon = () => { bank.spiele('explosion', { laut: 1.3, rate: .7 }); bank.spiele('ramme', { laut: 1, rate: .8 }); };
 function spieleToene(s) {
@@ -74,12 +75,13 @@ function weiter(antwort) {
     if (typeof w === 'object') {
       if (w.titel) { einbl = { titel: w.titel, unter: w.unter, dauer: w.boss ? 1.8 : 2.6 }; einblUhr = 0; continue; }
       if (w.stand != null) { const p = spiel.spieler; stand = { n: w.stand, upg: { ...spiel.upg }, punkte: spiel.punkte, bomben: p.bomben, herzen: p.herzen, helferin: !!spiel.helferin }; continue; }
+      if (w.abschluss) { if (!adr.has('god')) abschluss(); continue; }
       if (w.geschafft != null) { const neu = w.geschafft + 1; if (neu < STUFEN.length && neu > (best().frei || 0)) { merke({ frei: neu }); einbl = { titel: 'Stage clear!', unter: 'Stage ' + (neu + 1) + ' unlocked', dauer: 2.2 }; einblUhr = 0; } continue; }
       if ('musik' in w) { musik(w.musik || 'score_rare'); continue; }
       if (w.dialog) { zustand = 'dialog'; gesehen.add(w.dialog); bombeGewuenscht = false; dialog.starte(SZENEN[w.dialog], () => { zustand = 'spiel'; weiter(); }); return; }
       if (w.vorspann) { zustand = 'vorspann'; vorspann.starte(() => { zustand = 'spiel'; weiter(); }); return; }
       if (w.wahl) { zustand = 'wahl'; nr = Math.max(0, w.wahl.indexOf(w.alt)); wunsch = w; sperre = .45; bombeGewuenscht = false; klang('reveal', { volume: 1 }); return; }
-      if (w.sieg) { zustand = 'ende'; ende = 'sieg'; endeUhr = 0; nr = 0; merke({ punkte: Math.max(best().punkte || 0, spiel.punkte), sieg: true }); return; }
+      if (w.sieg) { abspann(); zustand = 'ende'; ende = 'sieg'; endeUhr = 0; nr = 0; merke({ punkte: Math.max(best().punkte || 0, spiel.punkte), sieg: true }); return; }
     }
     wunsch = w; uhr = 0; return;
   }
@@ -157,8 +159,9 @@ function male() {
     const b = best().punkte; if (b) Z.text(g, 'Best ' + String(b).padStart(7, '0'), B - 10, 11, { an: 'r', farbe: '#fbe181' });
     return;
   }
-  const [bx, by] = zustand === 'dialog' ? dialog.beben : [0, 0]; if (bx || by) { g.save(); g.translate(bx, by); }
-  Z.szene(g, s, zeit); if (bx || by) g.restore(); Z.hud(g, s);
+  const wackelt = s.finale ? Math.round(s.finale.beben) : 0, nw = Math.floor(zeit * 30), [bx, by] = zustand === 'dialog' && (dialog.beben[0] || dialog.beben[1]) ? dialog.beben : wackelt && zustand !== 'pause' ? [(nw * 7 % 3 - 1) * wackelt, (nw * 5 % 3 - 1) * wackelt] : [0, 0];   Z.szene(g, s, zeit); if (bx || by) g.drawImage(leinwand, bx, by);      // Beben: das fertige Bild rutscht über sich selbst, so bleibt am Rand nichts frei
+  { const q = s.finale && s.finale.zoom; if (q) { const w = B / q.n, h = H / q.n; g.drawImage(leinwand, Math.round(Math.max(0, Math.min(B - w, q.x - w / 2))), Math.round(Math.max(0, Math.min(H - h, q.y - h / 2))), w, h, 0, 0, B, H); } }
+  Z.hud(g, s);
   if (s.spruch && zustand === 'spiel') Z.spruch(g, SPRUECHE[s.spruch.id], FIGUREN, dialog.bilder, s.spruch.alter, umbruch);
   if (einbl) Z.einblendung(g, einbl, einblUhr);
   if (zustand === 'dialog') dialog.zeichne(g, B, H);
@@ -202,14 +205,14 @@ function weltTakt() {
 }
 
 const laden = ladebild(document.getElementById('start'), document.getElementById('laden'), leinwand);
-// Erst nur der Titel, dann der Rest. Im Hauptspiel läuft diese Seite schon unsichtbar vor, sobald das Singleplayer-Fenster aufgeht (public/app-arcade.jsx);
+// Erst nur der Titel, dann der Rest. Im Hauptspiel läuft diese Seite schon unsichtbar vor, sobald die Arcade-Liste aufgeht (public/app-arcade.jsx);
 // `freigabe` wartet, bis sie wirklich gezeigt wird, vorher gibt es weder Musik noch Bewegung.
 let alles = null; const st0 = Number(adr.get('stage')), direkt = st0 >= 1 && st0 <= STUFEN.length;
 const ladeAlles = () => alles = alles || Promise.all([Z.ladeRest(), dialog.lade(), bank.lade().catch(e => console.warn('Klänge:', e.message))]);
 const weckerDa = Promise.all([Z.lade(buehne.inseln.flatMap(i => i.leute.map(l => l.wer))), ladeSchrift()]).then(() => { ladeAlles(); });
 weckerDa.then(() => (direkt ? Promise.all([ladeAlles(), Z.ladeHimmel(STUFEN[st0 - 1].farbe)]) : 0)).then(freigabe).then(() => {
   male(); laden.schleier(g, 0); laden.fertig(); leinwand.focus(); musik('theme_cute');
-  alles.then(async () => { const n = best().frei || 0; for (const st of [...STUFEN.slice(n), ...STUFEN.slice(0, n)]) await Z.ladeHimmel(st.farbe); });      // die Himmel der Stufen zuletzt, der wahrscheinlichste zuerst
+  alles.then(Z.ladeFinale); alles.then(async () => { const n = best().frei || 0; for (const st of [...STUFEN.slice(n), ...STUFEN.slice(0, n)]) await Z.ladeHimmel(st.farbe); });      // die Himmel der Stufen zuletzt, der wahrscheinlichste zuerst
   if (direkt) neuesSpiel(st0 - 1);
   window.__moe = { bank, get spiel() { return spiel; }, get zustand() { return zustand; }, dialog, vorspann, waehle, alles, schnell: (n) => { for (let i = 0; i < n; i++) if (zustand === 'spiel') spielTakt(); }, takt: (n) => { for (let i = 0; i < n; i++) { zeit += DT; weltTakt(); } male(); } };     // Testzugang
   requestAnimationFrame((t) => { letzte = t; bildtakt(t); });

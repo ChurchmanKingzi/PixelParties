@@ -143,6 +143,7 @@
   "creature:skeleton-necromancer": {"fuesse": [[5, 18]]},
   "creature:skeleton-reaper": {"schwebt": true, "fuesse": [[8, 28]], "y": 54},
   "creature:skeleton-skull-bat": "schwebt",
+  "creature:sky-archeologist": {"teile": [[13, 34.5, 14, 4]], "ohneHub": true},
   "creature:sorbereus-the-adapting-dragon": "schwebt",
   "creature:sparkfly-architect": "schwebt",
   "creature:sparkfly-attendant": "schwebt",

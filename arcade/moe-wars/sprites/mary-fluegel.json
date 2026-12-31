@@ -1,0 +1,14 @@
+{
+  "sheet": "mary-fluegel.png",
+  "frameWidth": 88,
+  "frameHeight": 70,
+  "frames": 32,
+  "frameMs": 70,
+  "loop": true,
+  "layout": "horizontal",
+  "reihen": [
+    "jung",
+    "grau"
+  ],
+  "hero": "Cute Princess Mary"
+}

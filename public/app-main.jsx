@@ -3267,21 +3267,24 @@ function OpponentUnlockPopup() {
     };
     socket.on('opponents_unlocked', onUnlocked);
     socket.on('skin_unlocked', onSkinUnlocked);
+    const onLokal = (e) => onSkinUnlocked(e.detail); window.addEventListener('pp-skin-unlocked', onLokal);      // Arcade-Belohnung (app-arcade.jsx)
     socket.on('rarity_bonus', onRarityBonus);
-    return () => { socket.off('opponents_unlocked', onUnlocked); socket.off('skin_unlocked', onSkinUnlocked); socket.off('rarity_bonus', onRarityBonus); };
+    return () => { window.removeEventListener('pp-skin-unlocked', onLokal); socket.off('opponents_unlocked', onUnlocked); socket.off('skin_unlocked', onSkinUnlocked); socket.off('rarity_bonus', onRarityBonus); };
   }, []);
 
   const current = queue.length ? queue[0] : null;
   const dismiss = useCallback(() => setQueue(q => q.slice(1)), []);
+  const rahmenRef = useRef(null);                    // läuft gerade ein Spiel im iframe, holt sich das Fenster die Tasten und gibt sie danach zurück
 
   // Celebratory sting + Enter-to-continue, refreshed for each unlock.
   useEffect(() => {
-    if (!current) return;
+    if (!current) { const r = rahmenRef.current; rahmenRef.current = null; if (r && r.isConnected) { try { r.focus(); r.contentWindow.focus(); } catch (e) {} } return; }
+    window.__ppUnlockOffen = true; const ae = document.activeElement; if (ae && ae.tagName === 'IFRAME') { rahmenRef.current = ae; ae.blur(); window.focus(); }
     if (window.playSFX) window.playSFX('ascension');
     if (current.deckAdded && window.playSFX) window.playSFX('shop_purchase', { delay: 650, dedupe: 0 });   // Deck-Geschenk: zweiter Klang hinterher
-    const onKey = (e) => { if (e.key === 'Enter' || e.key === 'Escape') { e.preventDefault(); dismiss(); } };
+    const onKey = (e) => { if (e.key === 'Enter' || e.key === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); dismiss(); } };
     window.addEventListener('keydown', onKey, true);
-    return () => window.removeEventListener('keydown', onKey, true);
+    return () => { window.__ppUnlockOffen = false; window.removeEventListener('keydown', onKey, true); };
   }, [current ? current.id : null, dismiss]);
 
   if (!current) return null;

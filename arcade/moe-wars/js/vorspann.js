@@ -35,11 +35,11 @@ export const BILDER = [
     male(g, t) { for (let i = 0; i < 22; i++) { const v = 34 + i * 13 % 30, y = H - ((t * v + i * 61) % (H + 40)) + 10, x = 40 + i * 149 % (B - 80) + Math.sin(t * 1.4 + i) * 12; for (let k = 1; k < 4; k++) if ((Math.floor(t * 9) + k + i) % 2) Z.punkt(g, '#fae5eb', x + Math.sin(t * 3 + k + i) * 2, y + 6 + k * 7, 2); herz(g, ['rosa', 'molinda', 'weiss'][i % 3], 1 + i % 3, x, y); } } },
   { himmel: 'orange', fahrt: .7, nah: true, toene: [[.15, 'heilen', .8, .8]], immer: [[.4, .8, 'bluete', .4, 1.1], [.2, 3.14, 'muster', .35, .7]], texte: ['Up here, cuteness is everything. Cuteness is power. Cuteness is influence.'],
     male(g, t) { const y = MITTE + 6; Z.grossesHerz(g, 'rosa', M, y - 8 + Math.round(Math.sin(t * 2) * 3)); for (let i = 0; i < 10; i++) { const k = (t * .5 + i / 10) % 1; herz(g, 'rosa', k < .5 ? 2 : 1, M + Math.cos(i * 2.4) * (20 + k * 70), y - 12 + Math.sin(i * 2.4) * (14 + k * 40)); } kreis(g, t, M, y - 4, 118, 48, 10); } },
-  { himmel: 'titel', fahrt: .8, nah: true, toene: [[.1, 'schwarm', .8, .8], ...ANKOMMEN.flatMap((_, i) => [[1.2 + i * .75, 'bluete', .9, .9 + i * .06], [1.22 + i * .75, ['tod_katze', 'tod_hund', 'tod_hase', 'tod_vogel', 'tod_fan'][i], .45, 1.25]])], immer: [[5, 1.7, 'bluete', .22, 1.2], [6.2, 5.1, 'schuss_fan', .35, 1]], texte: ['Most who arrive are ... well, the riffraff. They are given the shape of adorable little animals, and may stay up here as Fans.'],
+  { himmel: 'titel', fahrt: .8, nah: true, toene: [[.1, 'schwarm', .8, .8], ...ANKOMMEN.flatMap((_, i) => [[1.2 + i * .75, 'bluete', .9, .9 + i * .06], [1.22 + i * .75, ['tod_katze', 'tod_hund', 'tod_hase', 'tod_vogel', 'tod_fan'][i], .45, 1.06]])], immer: [[5, 1.7, 'bluete', .22, 1.2], [6.2, 5.1, 'schuss_fan', .35, 1]], texte: ['Most who arrive are ... well, the riffraff. They are given the shape of adorable little animals, and may stay up here as Fans.'],
     male(g, t) { ANKOMMEN.forEach(([n, f], i) => { const x = M + (i - 2) * 58, y = MITTE + (i % 2 ? 16 : -14), k = t - 1.2 - i * .75; if (k < .12) herz(g, f, 4, x, y + (1 - aus(t / 1.1)) * 230 + Math.sin(t * 3 + i) * 3); else tier(g, n, 2, t, x, y + Math.sin(t * 2.6 + i) * 4); puff(g, k, x, y); bluehe(g, f, k - .1, x, y - 20); }); } },
-  { himmel: 'lila', fahrt: .8, nah: true, toene: ALPHAS.flatMap((_, i) => [[.5 + i * .35, 'muster', .6, .8 + i * .1], [.55 + i * .35, 'vogel', .5, .6 + i * .05]]), immer: [[3.4, 1.2, 'vogel', .16, .55]], texte: ['But the very cutest of them all keep their human form, and are granted wings to fly.', 'They are called the Alpha Cutes.'],
+  { himmel: 'lila', fahrt: .8, nah: true, toene: ALPHAS.flatMap((_, i) => [[.5 + i * .35, 'muster', .6, .8 + i * .1], [.55 + i * .35, 'zisch', .5, .6 + i * .05]]), immer: [[3.4, 1.2, 'zisch', .16, .55]], texte: ['But the very cutest of them all keep their human form, and are granted wings to fly.', 'They are called the Alpha Cutes.'],
     male(g, t) { ALPHAS.forEach(([n, f], i) => { const k = aus((t - .5 - i * .35) / .9); if (k > 0) riss(g, n, t + i, M + [-134, -74, 2, 68, 126][i], MITTE + [14, -10, 6, -14, 12][i] - (1 - k) * 130 + Math.sin(t * 1.7 + i) * 4, f); }); } },
-  { himmel: 'gelb', fahrt: .8, nah: true, toene: Array.from({ length: 9 }, (_, i) => { const [x, y] = FANPLATZ(i); return [[.6 + i * .5, 'schuss', .6], [.6 + i * .5 + Math.hypot(x + 92, y) / 340, 'bluete', .8, 1 + i * .03], [1.05 + i * .5 + Math.hypot(x + 92, y) / 340, 'vogel', .4, 1.1]]; }).flat(), immer: [[7, 1.1, 'bluete', .25, 1.2]], texte: ['An Alpha Cute wants only one thing: Fans. As many as she can possibly get.', 'And she wins them over with her Love Shots.'],
+  { himmel: 'gelb', fahrt: .8, nah: true, toene: Array.from({ length: 9 }, (_, i) => { const [x, y] = FANPLATZ(i); return [[.6 + i * .5, 'schuss', .6], [.6 + i * .5 + Math.hypot(x + 92, y) / 340, 'bluete', .8, 1 + i * .03], [1.05 + i * .5 + Math.hypot(x + 92, y) / 340, 'zisch', .4, 1.1]]; }).flat(), immer: [[7, 1.1, 'bluete', .25, 1.2]], texte: ['An Alpha Cute wants only one thing: Fans. As many as she can possibly get.', 'And she wins them over with her Love Shots.'],
     male(g, t) {
       const ax = M - 92, ay = MITTE; riss(g, 'megu-flug', t, ax, ay, '#fe6794');
       for (let i = 0; i < 9; i++) {                    // jedes Tier: getroffen, verliebt, schließt sich an
@@ -70,7 +70,7 @@ export const BILDER = [
     ['monami', 'Miss Molinda! Can I come? I can carry your ... your everything!'], ['molinda', 'No, buttercup. My ever so humble assistant gets to watch over my sky while I am gone! ♥'],
     ['molinda', 'And Monami, darling? Do NOT do anything stupid. ♥'], ['monami', 'Okay! ... How do I know if it is stupid?'], ['molinda', 'If it was YOUR idea, sweetie. ♥'], ['monami', 'Ohhh! That is so easy! You are so smart, Miss Molinda!'],
     ['molinda', 'Do not fret, Fans! Your flawless, humble Molinda will be back before you can say "adorable"! ♥♥']],
-    abgang: 3.6, toene: [[.2, 'schwarm', .5, 1], [.05, 'vogel', 1.1, .9, 1], [.35, 'vogel', .7, 1.2, 1], [.1, 'warnung', .5, .8, 3], [.05, 'bluete', .8, 1.4, 6], [.4, 'tod_vogel', .5, 1.3, 6], [.1, 'heilen', .5, 1.2, 7]], immer: [[1, 1.3, 'bluete', .3, 1.2]],
+    abgang: 3.6, toene: [[.2, 'schwarm', .5, 1], [.05, 'zisch', 1.1, .9, 1], [.35, 'zisch', .7, 1.2, 1], [.1, 'warnung', .5, .8, 3], [.05, 'bluete', .8, 1.4, 6], [.4, 'tod_vogel', .5, 1.3, 6], [.1, 'heilen', .5, 1.2, 7]], immer: [[1, 1.3, 'bluete', .3, 1.2]],
     male(g, t, nr, geht, tz) {
       const weg = sanft(geht / 2.4), rein = nr === 0 ? 0 : nr === 1 ? aus(tz / .7) : 1, mx = M - 44 * rein, my = MITTE - 6 - weg * 150 + Math.sin(t * 2) * 3;
       const hopp = nr === 6 ? Math.abs(Math.sin(tz * 7)) * 9 : nr === 1 ? Math.abs(Math.sin(tz * 6)) * 5 * (tz < 1.6) : 0, nx = M + 52 + (1 - rein) * 150, ny = MITTE + 2 + Math.sin(t * 1.7 + 1) * 3 - hopp;
@@ -101,11 +101,11 @@ export class Vorspann {
     if (this.geht != null) { this.geht += dt; if (this.geht >= this.b.abgang || (weiter && this.geht > .3)) this.raus = 0; return; }
     if (!weiter || this.sperre > 0) return;
     if (this.tz * TEMPO < n) { this.tz = n / TEMPO; return; }
-    if (this.z + 1 < this.b.texte.length) { this.z++; this.tz = 0; } else if (this.b.abgang) { this.geht = 0; this.ton('upgrade', { laut: .8, rate: 1.2 }); this.ton('vogel', { laut: 1.4, rate: .8 }); this.ton('muster', { laut: .8, rate: 1.3, spaeter: 250 }); } else this.raus = 0;
+    if (this.z + 1 < this.b.texte.length) { this.z++; this.tz = 0; } else if (this.b.abgang) { this.geht = 0; this.ton('upgrade', { laut: .8, rate: 1.2 }); this.ton('zisch', { laut: 1.4, rate: .8 }); this.ton('muster', { laut: .8, rate: 1.3, spaeter: 250 }); } else this.raus = 0;
   }
   /** Klänge, deren Zeitpunkt zwischen a und b (Bildzeit) liegt; za, zb: dieselbe Spanne seit Beginn der Textzeile. */
   _toene(a, b, za, zb) {
-    const spiele = (name, laut, rate) => this.ton(name === 'schwarm' ? 'vogel' : name, { laut: laut * (name === 'schwarm' ? 1.2 : 1), rate: rate || 1 });
+    const spiele = (name, laut, rate) => this.ton(name === 'schwarm' ? 'vogel' : name, { laut: laut * (name === 'schwarm' ? .9 : 1), rate: rate || 1 });
     for (const [t, name, laut, rate, nr] of this.b.toene || []) if (nr == null ? t > a && t <= b : nr === this.z && t >= za && t < zb) spiele(name, laut, rate);
     for (const [ab, alle, name, laut, rate, nr] of this.b.immer || []) { const [x, y] = nr == null ? [a, b] : [za, zb]; if ((nr == null || nr === this.z) && y >= ab && Math.floor((y - ab) / alle) > Math.floor((x - ab) / alle)) spiele(name, laut, rate); }
   }

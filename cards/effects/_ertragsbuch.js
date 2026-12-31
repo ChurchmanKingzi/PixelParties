@@ -77,19 +77,38 @@ const COOLDIN = 'Cooldin, King of Coolness';
 /** Schulen: ohne die letzte Kopie im Team sind alle Karten dieser Schule ab Stufe 1 unspielbar. */
 const SCHULEN = new Set(['Destruction Magic', 'Decay Magic', 'Magic Arts', 'Support Magic', 'Summoning Magic', 'Fighting']);
 
-/** Eine Ability verliert ihre OBERSTE Kopie: wie viel des bisher Gewirkten geht mit der niedrigeren Stufe verloren? */
+/** Wie viele Karten seiner Hand und seines Decks kann er ohne diese Stufe nicht mehr wirken? (Die CPU darf das Deck des Gegners kennen.) 0 = keine, 1 = alle */
+function schulBedarf(engine, pi, schule, danach, stapel) {
+  const ps = engine.gs.players[pi], l = [...(ps?.hand || []), ...(ps?.mainDeck || [])];
+  if (!l.length) return 0;
+  const db = engine._getCardDB(), weg = l.filter(n => { const c = db[n]; return c && (c.spellSchool1 === schule || c.spellSchool2 === schule) && (c.level || 0) > danach && (c.level || 0) <= stapel; }).length;   // stufe-ok: gedruckte Stufe, nur Schätzwert für fremde Karten
+  return weg / l.length;
+}
+/** Laufender Ertrag einer Ability auf dieser Stufe laut ihrem Skript (`supportYield`: Gold, Karten, Potions, Schaden je Zug). */
+function abilityErtrag(name, stufe) {
+  if (stufe < 1) return 0;
+  try {
+    const y = require('./_loader').loadCardEffect(name)?.supportYield?.(stufe) || {};
+    return KARTE * ((y.drawsPerTurn || 0) + (y.potionDrawsPerTurn || 0)) + 2 * (y.goldPerTurn || 0) + SCHADEN * (y.damagePerTurn || 0);
+  } catch { return 0; }
+}
+/**
+ * Eine Ability verliert ihre OBERSTE Kopie: wie viel geht mit der niedrigeren Stufe verloren? Schulen: was bisher auf den wegfallenden Stufen gewirkt wurde ODER was er danach nicht mehr wirken
+ * kann (Entscheidung zu Fire Bomb, 1.1.2027). Übrige Abilities: gemessener Nutzen oder der Unterschied ihres laufenden Ertrags (Wealth, Alchemy, Leadership 3 …).
+ */
 function abilityVerlust(engine, pi, inst) {
   const ps = engine.gs.players[pi], held = ps?.heroes?.[inst.heroIdx];
   if (!lebt(held)) return 4;
-  const stapel = (ps.abilityZones?.[inst.heroIdx] || []).find(z => z?.[0] === inst.name)?.length || 1;
-  const sonst = Math.max(0, ...(ps.heroes || []).map((h, i) => (i !== inst.heroIdx && lebt(h) ? (ps.abilityZones?.[i] || []).find(z => z?.[0] === inst.name)?.length || 0 : 0)));
-  const danach = Math.max(sonst, stapel - 1), grund = 16 + 8 * stapel + (!danach && SCHULEN.has(inst.name) ? 14 : 0), nutz = engine._schoolUse?.[pi]?.[inst.name], zuege = Math.max(1, Math.ceil((engine.gs.turn || 1) / 2));
-  if (nutz?.casts) {
-    const weg = (nutz.levels || []).filter(l => l > danach).length / Math.max(1, (nutz.levels || []).length);        // Stufen, die ohne diese Kopie niemand mehr wirkt
-    return grund + ZUEGE * WIRKEN * (nutz.casts / zuege) * (weg + 0.1);
+  const zonen = ps.abilityZones?.[inst.heroIdx] || [], platz = zonen[inst.zoneSlot]?.includes?.(inst.name) ? zonen[inst.zoneSlot] : zonen.find(z => z?.[0] === inst.name), name = platz?.[0] || inst.name;   // Performance zählt als die Ability, auf der sie liegt
+  const stapel = platz?.length || 1;
+  const sonst = Math.max(0, ...(ps.heroes || []).map((h, i) => (i !== inst.heroIdx && lebt(h) ? (ps.abilityZones?.[i] || []).find(z => z?.[0] === name)?.length || 0 : 0)));
+  const danach = Math.max(sonst, stapel - 1), grund = 16 + 8 * stapel + (!danach && SCHULEN.has(name) ? 14 : 0), nutz = engine._schoolUse?.[pi]?.[name], zuege = Math.max(1, Math.ceil((engine.gs.turn || 1) / 2));
+  if (SCHULEN.has(name)) {
+    const weg = nutz?.casts ? (nutz.levels || []).filter(l => l > danach).length / Math.max(1, (nutz.levels || []).length) : 0;       // Stufen, die ohne diese Kopie niemand mehr wirkt
+    return grund + Math.max(nutz?.casts ? ZUEGE * WIRKEN * (nutz.casts / zuege) * (weg + 0.1) : 0, danach < stapel ? Math.min(75, 260 * schulBedarf(engine, pi, name, danach, stapel)) : 0);
   }
-  const g = gebucht(engine, pi, inst);
-  return grund + (g ? ZUEGE * g * (sonst >= stapel ? 0.3 : 1) / stapel : 0);
+  const g = gebucht(engine, pi, name === inst.name ? inst : { ...inst, name }), y = Math.max(0, abilityErtrag(name, stapel) - abilityErtrag(name, stapel - 1));
+  return grund + ZUEGE * Math.max(g ? g * (sonst >= stapel ? 0.3 : 1) / stapel : 0, y);
 }
 
 /** Was verliert der Kontrolleur von `inst`, wenn die Karte das Brett verlässt? */

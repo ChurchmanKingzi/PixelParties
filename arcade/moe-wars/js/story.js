@@ -4,7 +4,15 @@
 // Monia: „cool“. Kurze, trockene Sätze, nie laut, nie aufgeregt, fast nie ein Ausrufezeichen. Bringt sich völlig unnötig in Gefahr, mischt sich in Streit ein,
 // der sie nichts angeht, und verliert am Ende mit Absicht, weil „immer gewinnen unfair wäre“. Hat keine Flügel, nur ein Jetpack. Monami himmelt sie an, das
 // treibt Molinda zur Weißglut.
-// STAND: Stufe 1 bis 4 sind nach den Vorgaben des Spielgestalters geschrieben (31.12.2026). Alles ab Magenta (Stufe 5) ist noch PLATZHALTER.
+// Magenta: extrem schüchtern, stammelt (Silben mit Bindestrich), bringt keinen ganzen Satz heraus, entschuldigt sich für alles, stichelt NIE. Eine Fußmatte, der
+// die Fans nur aus Versehen zulaufen, weil sie dabei so niedlich aussieht. Molinda schüchtert sie seit jeher ein und kann sie nicht leiden, weil sie ihr nebenbei
+// ständig Fans abzwackt. Mary hat ihr Mut gemacht, das reizt Molinda erst recht: Magenta sagt zum ersten Mal „N-no“.
+// Megu: eine Diva durch und durch. Hält sich für den größten Star des Himmels und will mit Mary GLEICHBERECHTIGT herrschen (Mary weiß davon nichts). Sie arbeitet
+// nicht für Mary, sie „tut ihr einen kleinen Gefallen unter Freundinnen“ und wird fuchsig, wenn jemand das anders sieht. Große Gesten, Bühnensprache, „darling“.
+// Mary: ganz neu im Himmel, kennt Molinda nur vom Hörensagen und wollte ihre Stellung, darum die ganze Revolution. War schon immer in allem die Beste und ist die
+// perfekte Lady: diplomatisch, höflich, zuvorkommend; jede Demütigung ist als Kompliment verpackt („dear“, „if you please“). In die Enge getrieben fällt die Maske
+// Stück für Stück (maske1 … maske8): erst spitz, dann vulgär, brutal, hinterhältig. Am Ende kreischt sie nur noch.
+// STAND: alle sieben Stufen sind nach den Vorgaben des Spielgestalters geschrieben (31.12.2026).
 // STIMMEN: Molinda: maßlos arrogant, dabei übertrieben gekünstelt süß; Kosenamen für alle (sweetie-pie, pumpkin, snookums …), spricht von sich als der
 // Schönsten, verpackt jede Gemeinheit in Zuckerguss, oft ein ♥ am Satzende. Melissa: Emporkömmling, neu im Himmel, patzig und gehässig, kein bisschen süß.
 // Monami: Molindas „Assistentin“, nicht die Hellste, grenzenlos naiv und begeistert, hat sich ihr ganz selbstverständlich untergeordnet („Miss Molinda“),
@@ -18,10 +26,12 @@ export const FIGUREN = {
   melissa: { name: 'Melissa', bild: karte('Cute_Meanie_Melissa'), farbe: '#f03232', seite: 'r', stimme: 1.5 },
   monami: { name: 'Monami', bild: karte('Cute_Ditz_Monami'), farbe: '#ffdd00', seite: 'r', stimme: 1.9 },
   mini: { name: 'Mini', bild: karte('Cute_Annoyance_Mini'), farbe: '#e5edfa', seite: 'r', stimme: 2.4, tempo: 72 },
-  magenta: { name: 'Magenta', bild: karte('Cute_Nerd_Magenta'), farbe: '#b278ed', seite: 'r', stimme: 1.4 },
+  magenta: { name: 'Magenta', bild: karte('Cute_Nerd_Magenta'), farbe: '#b278ed', seite: 'r', stimme: 1.85, tempo: 26 },
   monia: { name: 'Monia', bild: karte('Cool_Rescuer_Monia'), mitte: [48, 46], farbe: '#4580f6', seite: 'r', stimme: 1.2 },
   megu: { name: 'Megu', bild: karte('Cute_Starlet_Megu'), farbe: '#20ac37', seite: 'r', stimme: 2.2 },
   mary: { name: 'Mary', bild: karte('Cute_Princess_Mary'), farbe: '#ff8b1a', seite: 'r', stimme: 1.7 },
+  oma: { name: 'Mary', bild: karte('Forbidden_Curse_of_Aging'), farbe: '#aaaaaa', seite: 'r', stimme: 1.1 },      // Mary nach dem Fluch
+  vogel: { name: 'Monami?', bild: karte('Cute_Bird'), farbe: '#ffdd00', seite: 'r', stimme: 2.8 },      // Monami als Cute Bird
 };
 const z = (wer, text, wut) => ({ wer, text, ...(wut && { wut }) });
 /** Zeile an eine bestimmte Figur: Der Sprecher dreht sich zu ihr (sonst zu dem, der vor ihm dran war). */
@@ -101,8 +111,40 @@ export const SZENEN = {
     z('molinda', 'Who, by the way, must have the most HORRENDOUS taste in all of creation. Cheering for THAT? Get your eyes checked, kitties.'),
     z('mini', 'MY FANS HAVE EXCELLENT TASTE!! And you are MEAN, and you are OLD, and I am telling MARY!! EEEEEEEEEK!!', true)],
   mini_fort: [z('molinda', 'Running off to hide behind your precious Mary, are you?! Not THIS time, you shrieking little pimple!'), z('molinda', 'Monami, after her! We are following that screech straight to the so-called princess! ♥')],
-  vor_magenta: [z('magenta', 'I have calculated your odds of dodging this. Would you like to hear them?'), z('molinda', 'Numbers? Ew, sweetie! Numbers give me wrinkles! ♥')],
-  nach_magenta: [z('magenta', 'Statistically... this should not... have happened... I must inform the princess!')],
+  // Stufe 5: Magenta wird beim Lesen ertappt, umschwärmt von Fans, die sie nie wollte.
+  ertappt: [z('molinda', 'MAGENTA!!', true)],
+  gestammel: [
+    z('magenta', 'Eep! M-M-Molinda! I ... um ... h-hi ... s-sorry ...'),
+    z('molinda', 'Those are MY Fans fluttering around you, sweetie. ♥ Again.'),
+    z('magenta', 'I ... I d-did not ... they j-just ... I only s-sneezed, and then they all ... s-sorry ...'),
+    z('molinda', 'She SNEEZED. I spend HOURS on my hair, and she SNEEZES!', true),
+    z('monami', 'It was a REALLY cute sneeze, Miss Molinda!'),
+    an('magenta', z('molinda', 'Not helping, Monami. Now, Magenta, be a good little doormat, say sorry, and give them back. Like always. ♥')),
+    z('magenta', 'Y-yes, of c-course, I ... n-no. I m-mean ... M-Mary said that I ... that I c-can say n-no ... s-sometimes ...'),
+    z('molinda', '... What did you just say to me?'),
+    z('magenta', 'N-nothing! B-but also ... n-no! ... S-SORRY!')],
+  hat_nein: [
+    z('molinda', 'She said NO. To ME. Magenta does not say no! She apologizes to DOORS!'),
+    z('molinda', 'That so-called princess has put IDEAS into her head! After that doormat! ♥')],
+  vor_magenta: [
+    z('magenta', 'O-okay. Um. M-Mary wrote it d-down for me. "M-Molinda, you are a t-ty ... a t-tyr ..." I c-can not say that. That is s-so mean ...'),
+    z('molinda', 'You need a CARD to insult me?'),
+    z('magenta', 'Sh-she said that I am ... b-brave. N-nobody ever ... s-so I ... I have to t-try ...'),
+    z('molinda', 'Brave? YOU? Darling, you once fainted because a BUNNY said hello.'),
+    z('magenta', 'It w-was a very s-sudden hello ...'),
+    z('monami', 'Awwwww!'),
+    an('monami', z('molinda', 'Do NOT "aww" her, Monami! That is exactly how she GETS them!')),
+    an('molinda', z('magenta', 'I ... I am n-not going to m-move ... p-please do not be m-mad ... h-here I g-go ... s-sorry ... s-sorry ... s-sorry ...'))],
+  nach_magenta: [
+    z('magenta', 'I ... I l-lost ... of c-course ... s-sorry for the t-trouble ...'),
+    z('molinda', 'There, there. ♥ Now hand over my Fans, and we shall forget that you ever used that ugly little word.'),
+    z('magenta', '... N-no.'),
+    z('molinda', 'EXCUSE ME?!', true),
+    z('magenta', 'M-Mary has to kn-know that you are c-coming! I p-promised! S-so ... n-no! ... S-SORRY! B-BYE!')],
+  magenta_fort: [
+    z('molinda', 'TWICE! She said it TWICE!'),
+    z('monami', 'She was so BRAVE, Miss Molinda!'),
+    z('molinda', 'When I am done with that princess, nobody will EVER say no to me again! ♥')],
   // Monia mischt sich ein: Der Streit geht sie nichts an, genau darum ist sie da.
   monia_kommt: [
     z('monia', 'Hey. Two against one. Not cool.'),
@@ -121,7 +163,7 @@ export const SZENEN = {
   weit_weg: [
     z('molinda', 'My HAIR! That wingless brute touched my HAIR! ... And where in all of my heaven ARE we?'),
     z('monami', 'Found you, Miss Molinda! And look, somebody lost a book! It says "Property of Magenta"!'),
-    z('molinda', 'Magenta? That insufferable know-it-all is in on this, too? Oh, she is going to wish she could not read! Follow those books! ♥')],
+    z('molinda', 'Magenta? That stuttering little doormat? Since when does SHE dare to be in on anything? Follow those books! ♥')],
   vor_monia: [
     z('monia', 'You are still following those books, huh.'),
     z('molinda', 'Out of my way, you flying toaster! This has NOTHING to do with you! ♥'),
@@ -143,14 +185,150 @@ export const SZENEN = {
     z('molinda', 'She ... turned it OFF? On PURPOSE?'),
     z('monami', 'And she did not even look down! That was the COOLEST thing I have ever ...'),
     z('molinda', 'Finish that sentence and you are WALKING home, buttercup. ♥')],
-  vor_megu: [z('megu', 'Welcome to my show! The nerd needs time to reach Mary, so tonight there will be an INTERMEZZO!'), z('megu', 'One rule: stay in the spotlight, darling.')],
-  finale_megu: [z('megu', 'You are still here? Then it is time for my encore!')],
-  nach_megu: [z('megu', 'What a performance... but the nerd is with the princess by now.')],
-  himmel_pink: [z('monami', 'Um, Molinda? Was the sky always pink?')],
-  vor_mary: [z('mary', 'You came all this way to my sky. How sweet. Now kneel.')],
-  hilfe_mary: [z('mini', 'Hands off our princess!'), z('magenta', 'Recalculating. Three against two.')],
-  hilfe_megu: [z('megu', 'Did somebody say ENCORE?')],
-  nach_mary: [z('mary', 'So this is what it feels like... to be out-cuted.'), z('molinda', 'Welcome to second place, princess! ♥ It is ever so cozy down there! ♥')],
+  // Stufe 6: Megu eröffnet ihre Show und erklärt dabei die Scheinwerfer.
+  vor_megu: [
+    z('megu', 'Good evening, Cute Heaven! Yes, yes, it is really ME! Please, hold your applause! ... I said HOLD it, not STOP it!'),
+    z('molinda', 'Megu. I should have known by the smell of hairspray. ♥'),
+    z('megu', 'That is STARDUST, darling. You would not know.'),
+    z('monami', 'Miss Molinda, it is MEGU! The real Megu! Can I ask her for an autograph?'),
+    an('monami', z('molinda', 'You may ask her for DIRECTIONS, Monami. To Mary.')),
+    an('molinda', z('megu', 'All in good time! Our shy little bookworm needs a head start, so tonight, I shall be keeping you ... entertained.')),
+    z('molinda', 'So the great star is running errands for Mary now? How precious! ♥ Does she pay by the hour?'),
+    z('megu', 'I do not work FOR anybody! I am doing her a tiny favor! Among FRIENDS!', true),
+    z('megu', 'When the heavens are hers, we shall rule them TOGETHER. Side by side. As equals. With my name on top, naturally.'),
+    z('molinda', 'And does SHE know that, sweetie-pie? ♥'),
+    z('megu', '... The contract is being finalized.'),
+    z('megu', 'House rules: Stay in the SPOTLIGHT! Whoever lurks in the dark at MY show does not deserve to be loved! Five, six, seven, EIGHT!')],
+  finale_megu: [
+    z('megu', 'And now, ladies and gentlecats, the moment you have all been waiting for: my GRAND FINALE!'),
+    z('molinda', 'Finally! I was about to ask for my money back. ♥'),
+    z('megu', 'You got in for FREE!'),
+    z('molinda', 'And I STILL feel robbed, darling.'),
+    z('megu', 'Jealousy gives you wrinkles, sweetheart. There is only room for ONE brightest star in the sky!'),
+    z('molinda', 'Only one? I thought it was you and your princess. Side by side. ♥'),
+    z('megu', '... One and a HALF! Maestro! SPOTLIGHTS! From the TOP!', true)],
+  nach_megu: [
+    z('megu', 'My solo! You do not interrupt a SOLO! Do you have any idea who I AM?!', true),
+    z('molinda', 'The opening act? ♥'),
+    z('megu', 'I LET you win! My voice needs its rest! And the bookworm has reached Mary by now, so my little favor is DONE. I was magnificent. Thank you, thank you, no autographs!'),
+    z('monami', 'Aww. Not even one?'),
+    an('monami', z('megu', '... Fine. ONE.')),
+    an('monami', z('molinda', 'MONAMI!')),
+    an('molinda', z('megu', 'See you at my coronation, darlings! ... OUR coronation! I said OUR!'))],
+  himmel_pink: [
+    z('monami', 'Um, Miss Molinda? Was the sky always pink?'),
+    z('molinda', 'No, Monami. No, it was NOT. Pink is MY color!')],
+  // Stufe 7: Mini und Magenta stehen im Weg, Molinda blufft.
+  letzte_huerde: [
+    z('mini', 'STOP! Right there! This is as far as you go! We are the LAST line of defense! Nobody gets past us, nobody gets to Mary, and I made a SIGN that says so, but I LOST it!'),
+    z('magenta', 'P-please t-turn around? It w-would be s-so much n-nicer for everyone ...'),
+    z('molinda', 'Oh, look. The wart and the doormat. ♥ Did your precious princess run out of furniture to hide behind?'),
+    z('mini', 'We are going to hit you with EVERYTHING! From EVERY side! Until you CRY! I have a LIST!'),
+    z('molinda', 'Hit me? You two could not even TOUCH me. Monami here can unleash the ULTIMATE MOE SHIELD! It blocks ANY attack. ANY. ♥'),
+    an('molinda', z('monami', 'I can? ... I CAN! ♥')),
+    z('magenta', 'E-eep! A-any attack ...?'),
+    an('magenta', z('mini', 'That is not a THING! ... Is that a thing? Magenta! You read BOOKS! Is that a THING?!')),
+    an('mini', z('magenta', 'I ... I d-did not get to the l-letter M yet ... s-sorry ...')),
+    an('molinda', z('mini', 'Then we just keep hitting her until it BREAKS! Go, go, GO!'))],
+  // Mary kehrt Molinda den Rücken zu.
+  troestet: [
+    an('mini', z('mary', 'There, there, my dears. You were simply wonderful. Nobody could have asked for more.')),
+    an('mary', z('mini', 'It was UNFAIR! Totally unfair! We hit her, like, a HUNDRED times! But she has that MOE Shield! The ULTIMATE one! It blocks EVERYTHING! How are we supposed to win against THAT?!')),
+    an('mary', z('magenta', 'I ... I t-tried my b-best ... s-sorry ...')),
+    an('magenta', z('mary', 'Of course you did, sweet Magenta. I am so very proud of you both.')),
+    an('mary', z('molinda', 'Excuse me?! I am floating right HERE! You turn AROUND when I am being magnificent at you!', true)),
+    an('mini', z('mary', 'One moment, please. The ladies are talking.')),
+    an('monami', z('molinda', 'She did NOT just ... And what on earth is a MOE Shield supposed to be? Never heard of it. ♥')),
+    an('molinda', z('monami', 'But Miss Molinda, you said that I ...')),
+    an('monami', z('molinda', 'Hush, Monami.')),
+    an('molinda', z('mini', 'WHAT?! But you SAID ...! She SAID! Magenta, she SAID it!'))],
+  vor_mary: [
+    an('molinda', z('mary', 'Ah. A bluff. How perfectly charming. One does like to know what one is dealing with.')),
+    z('mary', 'Good evening. You must be Molinda. I have heard so very much about you. My name is Mary. It is an honor, truly.'),
+    z('molinda', 'How funny. ♥ I have not heard ONE word about you. Who even ARE you, sweetie?'),
+    z('mary', 'Oh, I only arrived recently. You see, I have always been the best at everything. Piano. Fencing. Embroidery. One gets so used to it.'),
+    z('mary', 'And then somebody told me about the Cutest Being in the Sky, and I thought: What a lovely position. I should like to have that.'),
+    z('molinda', 'You started a whole REVOLUTION because you wanted my JOB?!', true),
+    z('mary', 'It is nothing personal, I assure you. You may keep a small cloud, somewhere in the back. With a view.')],
+  degradiert: [
+    z('megu', 'There she is! My co-regent! Mary, darling! We need to talk about the thrones. I was thinking two, and mine just a TINY bit taller.'),
+    an('megu', z('mary', 'Megu, dear! How good of you to come. And how brave of you to wear that. You have been such a help. I could not wish for a more devoted servant.')),
+    an('mary', z('megu', 'Why, thank y... SERVANT?!')),
+    an('megu', z('mary', 'Is that not the word? Lady-in-waiting, then. You may carry my train. It is a great honor, I promise.')),
+    an('mary', z('megu', 'But we are EQUALS! It was a FAVOR! Among FRIENDS! My NAME was going to be on TOP!')),
+    an('megu', z('mary', 'And so it shall be, dear. At the top of the cleaning schedule. Now do step aside. You are standing in my light.')),
+    an('molinda', z('monami', 'Ooh, she is SO polite!')),
+    an('monami', z('molinda', 'That was the meanest thing I have ever heard. I almost LIKE her. ♥'))],
+  abdanken: [
+    z('mary', 'Do forgive the interruption. Now, I would much prefer to settle this like ladies. Abdicate, and nobody needs to be embarrassed.'),
+    z('molinda', 'Abdicate? ME? Oh, honeybun. ♥ I will pluck you like a CHICKEN! ♥'),
+    z('mary', 'What a pity. In that case, please accept my sincere apologies for everything that happens next.')],
+  hilfe_mary: [
+    z('mary', 'Ladies? A little assistance, if you please. NOW.'),
+    z('mini', 'Nobody touches our princess! NOBODY! I have eleven bruises, I COUNTED them, and I am still HERE!'),
+    z('magenta', 'Y-yes! W-what M-Mini said! ... S-sorry!')],
+  hilfe_megu: [
+    z('mary', 'MEGU! Get your glittery backside out here, you useless COW!', true),
+    an('mary', z('megu', 'Excuse ME?! ... Say the magic word.')),
+    an('megu', z('mary', 'NOW!!', true)),
+    z('megu', 'That was not the magic word. ... But the show must go on!')],
+  // Das Finale
+  nach_mary: [
+    z('mary', 'No. No, no, no. I do not LOSE! I have never lost ANYTHING in my entire damn LIFE!', true),
+    z('molinda', 'There is a first time for everything, princess. ♥ It is ever so cozy down there in second place!'),
+    z('mary', 'I will burn you out of MY sky, you moth-eaten old HAG! You, your wings, and that grinning birdbrain of yours!', true),
+    z('mary', 'Everything I have! Every last SPARK! VICTORY! PHOENIX! CANNON!!', true)],
+  schild: [z('molinda', 'MOE Shield. ♥'), an('molinda', z('monami', "'Kay! ♥"))],
+  keucht: [
+    z('mary', 'Hah ... hah ... that was ... my very last ... reserves ... How ... HOW?!'),
+    z('molinda', 'Oh, THAT MOE Shield! ♥ Silly me. It must have slipped my mind.'),
+    z('mary', 'You ... you said it was ... a BLUFF ...'),
+    z('molinda', 'No, no. YOU said that. ♥'),
+    z('molinda', 'Was that all, sweetie? So much fire, and not even one singed little feather! You should sit down. You look so very TIRED. ♥ Almost ... OLD.'),
+    z('mary', 'SHUT UP! Shut UP, shut UP, SHUT UP!! If I can not have your damn THRONE, then I will take your stupid little PET!!', true)],
+  zwitscher: [z('vogel', 'Chirp?'), z('molinda', '... Monami?'), an('mary', z('vogel', 'Chirp! ♥'))],
+  mein_fan: [
+    z('mary', 'Ha ... haha ... HAHAHA! Look at her! She adores ME now! Your one and only friend is MY Fan! What do you say NOW, you old crow?!'),
+    z('molinda', '...'),
+    z('molinda', 'You. TOUCHED. My. THINGS!!', true),
+    z('mary', 'Aww. Were you fond of her?'),
+    z('molinda', 'FOND of her?! I could not care LESS about that featherbrain! But she is MINE! MY assistant! MY property! NOBODY takes what is MINE!', true),
+    z('molinda', 'The NERVE! The unspeakable, bottomless, ABSOLUTE IMPERTINENCE!!', true)],
+  warnung: [
+    z('molinda', '... Ahem. ♥'),
+    z('molinda', 'You know, princess, there is one little spell that I never, ever use. Not on pigeons. Not on pests. Not even on MINI.'),
+    z('molinda', 'It is far too cruel, you see. Even for the most annoying of blowflies.'),
+    z('molinda', 'But you, sweetie-pie ... you have truly EARNED it. ♥'),
+    z('mary', 'W-what are you talking about? What spell? ... Why are you SMILING?!'),
+    z('molinda', 'FORBIDDEN! CURSE! OF AGING!!', true)],
+  entgeistert: [
+    z('oma', 'What ... what did you do? My hands ... my HAIR ... And what are you all STARING at?!'),
+    an('oma', z('vogel', '... Chirp?')),
+    an('oma', z('mini', 'EEEEEEEEK! She is OLD! She is SO old! Look at all the WRINKLES! There are, like, four HUNDRED, and I am only halfway through! I am OUT! I was never even HERE!')),
+    an('oma', z('magenta', 'I ... I am s-so sorry ... I j-just remembered ... I have to r-return a b-book ... B-BYE!'))],
+  grossmama: [
+    z('oma', 'Wait! Come BACK! I am your PRINCESS!'),
+    an('oma', z('megu', 'Well! This has been a LOVELY little engagement, Grandma. But a star does not share the stage with a museum piece.')),
+    an('megu', z('oma', 'Megu! Dear! Darling! Two thrones! Yours can be TALLER!')),
+    an('oma', z('megu', 'Oh, sweetheart. Nobody wants to be equals with THAT. You will never, ever be cute again. Not for ONE single day.')),
+    an('oma', z('megu', 'But do not worry. Somebody will surely let you carry their train. Ta-ta! ♥'))],
+  nie_mehr: [
+    z('oma', 'No ... no, that is not ... I am cute. I AM CUTE! Somebody SAY it! Somebody tell me that I am ...')],
+  oh_oh: [z('oma', '... Fiddlesticks.')],
+  gesetz: [
+    z('monami', '... Chirp? Oh! Hi, Miss Molinda! I had the strangest dream! I was a BIRD!'),
+    z('molinda', 'You WERE a bird, Monami.'),
+    z('monami', 'Really?! ... Was I a good one?'),
+    z('molinda', 'You were adequate.'),
+    z('molinda', 'And there she goes. That is the Law of the Cuter, my dear. Only the cute may stay in the sky. It is a cruel, cruel law. ♥'),
+    z('monami', 'Who made it?'),
+    z('molinda', 'I did. ♥ Come along. We are going home.')],
+  daheim: [
+    z('molinda', 'Home sweet home! ♥ Did you miss me, my darlings? Of COURSE you did!'),
+    z('monami', 'All the Fans are back, Miss Molinda! Even the ones who shot at you!'),
+    z('molinda', 'I shall forgive them. By next century. Now then, everybody, all together: Who is the cutest of them ALL?'),
+    z('monami', 'Ooh, I know this one! It is ...'),
+    z('molinda', 'It is ME, Monami. ♥ It is always ME. ♥♥')],
 };
 /** Zwischenrufe während der Etappen, ohne das Spiel anzuhalten. */
 export const SPRUECHE = {
@@ -164,5 +342,34 @@ export const SPRUECHE = {
   einmischen: z('molinda', 'Would you PLEASE mind your own business?!'),
   umweg: z('monia', 'There was a way around. Looked too safe.'),
   schraube: z('monia', 'Lost another screw. Cool.'),
+  hunde: z('magenta', 'I am s-so sorry about the d-dogs ... they are n-nice, r-really ...'),
+  vonallein: z('magenta', 'I d-did not t-tell them to do this! They j-just ... um ... d-do ...'),
+  niedlich: z('molinda', 'Stop being ADORABLE at me!'),
+  heimgehen: z('magenta', 'Y-you could also m-maybe ... g-go home? ... N-no? O-okay ...'),
+  laecheln: z('megu', 'No, no, NO! You have to SMILE while you dodge!'),
+  fuermich: z('megu', 'This next one is dedicated to somebody very special: ME!'),
+  hund: z('molinda', 'I have heard better singing from a DOG!'),
+  mezzo: z('megu', 'That dog was a trained MEZZO-SOPRANO!'),
+  applaus: z('megu', 'I can HEAR you not applauding!'),
+  schildtest: z('mini', 'Is the shield up NOW? How about NOW? And NOW?!'),
+  buchwurm: z('magenta', 'I am s-supposed to sh-shoot you now ... s-sorry in advance ...'),
+  nichtzurueck: z('mini', 'OW! You are not allowed to hit BACK! That is not on the LIST!'),
+  weissman: z('molinda', 'That is the thing about the Ultimate MOE Shield, hairball. You never KNOW! ♥'),
+  kaputt: z('mini', 'I think I heard it CRACK! Magenta, did you hear it crack?!'),
+  maske1: z('mary', 'Oh, well played. You are really quite good at this.'),
+  maske2: z('mary', 'Please do mind the dress. It is silk.'),
+  maske3: z('mary', 'Would you be so kind as to hold STILL?'),
+  maske4: z('mary', 'I said hold STILL, you ... you PIGEON!'),
+  maske5: z('mary', 'Manners? To hell with manners! Eat THIS!'),
+  maske6: z('mary', 'I will rip your damn wings off, you shriveled old bat!'),
+  maske7: z('mary', 'Fall DOWN already! Why will you not fall DOWN, you stupid COW?!'),
+  maske8: z('mary', 'No! NO! Not ME! Not to this HAG!'),
+  // Heimflug (schluss.js, REVUE)
+  revue_megu: z('megu', 'And THAT, ladies and gentlecats, was my farewell tour! Until the NEXT one!'),
+  revue_magenta: z('magenta', 'Eep! ... H-hi ... s-sorry ... I s-sneezed again ...'),
+  revue_monia: z('monia', 'Still falling. Pretty cool, actually.'),
+  revue_mini: z('mini', 'That was only the WARM-UP! Next week you are DONE! I already made a new LIST!'),
+  revue_monami: z('monami', 'Birds! We WON, birds! I think!'),
+  revue_melissa: z('melissa', 'CURSE YOU, MOLINDA! And curse your stupid FACE!!'),
   vogelflut: z('molinda', 'Really, Monami? ONLY birds? How very you, sweetie! ♥'),
 };

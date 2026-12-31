@@ -1,0 +1,22 @@
+{
+  "sheet": "mary-koerper.png",
+  "frameWidth": 28,
+  "frameHeight": 60,
+  "frames": 16,
+  "frameMs": 90,
+  "loop": true,
+  "layout": "horizontal",
+  "reihen": [
+    "jung",
+    "keucht",
+    "altert0",
+    "altert1",
+    "altert2",
+    "altert3",
+    "alt",
+    "stuerzt"
+  ],
+  "hero": "Cute Princess Mary",
+  "keucht": 8,
+  "stuerzt": 6
+}

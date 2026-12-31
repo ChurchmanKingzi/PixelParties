@@ -1,0 +1,13 @@
+{
+  "sheet": "feder.png",
+  "frameWidth": 10,
+  "frameHeight": 8,
+  "frames": 4,
+  "frameMs": 120,
+  "loop": true,
+  "layout": "horizontal",
+  "reihen": [
+    "faellt"
+  ],
+  "hero": "Cute Princess Mary"
+}

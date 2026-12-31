@@ -1,0 +1,14 @@
+{
+  "sheet": "cute-phoenix-gross.png",
+  "frameWidth": 146,
+  "frameHeight": 368,
+  "frames": 18,
+  "frameMs": 70,
+  "loop": true,
+  "layout": "horizontal",
+  "reihen": [
+    "flug0",
+    "flug1"
+  ],
+  "creature": "Cute Phoenix"
+}

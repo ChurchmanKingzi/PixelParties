@@ -7,6 +7,7 @@ import { UPGRADES } from './upgrades.js';
 import { TYPEN } from './gegner.js';
 import { STUFEN } from './level.js';
 import { BOSSE } from './bosse.js';
+import * as FB from './finale-bild.js';
 
 const S = '/arcade/moe-wars/sprites/', eigen = (n) => 'arcade:moe-wars/' + n;
 const blatt = {}, bild = {};
@@ -23,6 +24,11 @@ const hole = async (k, q) => { try { blatt[k] = await ladeBlatt(q); } catch (e) 
 export async function lade(leute = []) {
   const alle = alleBlaetter(); for (const k of Object.keys(alle)) blatt[k] = blatt[k] || LEER;
   await Promise.all([...new Set(['molinda', 'herzen', ...leute])].map(k => hole(k, alle[k])).concat(ladeHimmel('titel'), ladeBild(S + 'logo.png').then(b => { bild.logo = b; }, () => {})));
+}
+/** Bilder der Schlussszene (gut 1 MB): erst wenn alles andere da ist, gebraucht werden sie frühestens am Ende der letzten Stufe. */
+export async function ladeFinale() {
+  const N = { phoenixGross: 'cute-phoenix-gross', maryAlt: 'mary-alt-flug', maryKoerper: 'mary-koerper', maryFluegel: 'mary-fluegel', schaedel: 'fluch-schaedel', feder: 'feder', verwandlung: 'cute-conversion' };
+  for (const k of Object.keys(N)) blatt[k] = blatt[k] || LEER; await Promise.all(Object.entries(N).filter(([k]) => blatt[k] === LEER).map(([k, n]) => hole(k, eigen(n))));
 }
 /** Alles Übrige; muss da sein, bevor eine Stufe beginnt. Zuerst die Kartenbilder der Stufenwahl. */
 export async function ladeRest() {
@@ -70,7 +76,7 @@ export function kulisse(g, s, T) {
   if (s.tiefe) s.tiefe(g);                             // wer abstürzt, verschwindet hinter den nahen Inseln
   for (const i of s.inseln) {
     stueck(g, h.inselnB, h.inseln[i.v % h.inseln.length], i.x, i.y);
-    for (const l of i.leute || []) { const b = blatt[l.wer], q = s.wo(i, l); if (b && q) b.zeichne(g, 0, b.frame(s.zeit + l.t), q[0], q[1] - b.h / 2 + 2, l.blitz > 0 ? '#ffffff/2' : null); }      // Zuschauer
+    for (const l of i.leute || []) { const b = blatt[l.wer], q = s.wo(i, l); if (!b || !q) continue; const k = b.m.kern, [kx, ky] = k ? [b.w / 2 - k.x - k.w / 2, b.h - 2 - k.y - k.h] : [0, 0]; b.zeichne(g, 0, b.frame(s.zeit + l.t), q[0] + kx, q[1] - b.h / 2 + 2 + ky, l.blitz > 0 ? '#ffffff/2' : null); }      // Zuschauer: ihre Idle aus Pixel Parties, unverändert (Spielgestalter 31.12.2026: nichts dazuerfinden); mit `kern` (Bewegungsraum größer als die Figur, Sky Archeologist) steht die Ruhefigur auf dem Platz
   }
   teilchen(g, h, s);
 }
@@ -142,6 +148,7 @@ function effekt(g, e) {
   if (e.art === 'herz') { const [ab, n] = hz.m.bluehen; hz.zeichne(g, e.farbe, ab + Math.min(n - 1, Math.floor(k * n)), e.x, e.y); }
   else if (e.art === 'moe') { folge(blatt.moe, B / 2, H / 2); folge(blatt.blitz, e.x, e.y, k * 3.2); }
   else if (e.art === 'rauch') { const b = blatt.rauch, f = Math.min(b.n - 1, Math.floor(k * b.n)); if (e.mal < 1) fern(g, b, e.form, f, e.x, e.y, e.mal); else b.zeichne(g, e.form, f, e.x, e.y); }
+  else if (e.art === 'punkte' && e.klein) text(g, e.text, e.x, e.y - Math.round(aufwaerts(k) * 14), { an: 'm', farbe: e.farbe || '#f1e5fa', kontur: '#401a66' });
   else if (e.art === 'punkte') text(g, e.text, e.x, e.y - Math.round(aufwaerts(k) * 22), { an: 'm', gross: 2, farbe: Math.floor(e.alter * 12) % 2 ? '#ffffff' : ['#fff196', '#ffdd00', '#ff9b3a'], kontur: '#4b1021' });
   else folge(blatt[e.art], e.x, e.y);
 }
@@ -162,14 +169,23 @@ export function strahl(g, farbe, x, y, a, o) { g.fillStyle = raster(g, farbe, 5)
   }
 }
 
+/** Monia mit abgeschaltetem Jetpack: dasselbe Blatt ohne die Flammenfarben. */
+let _aus = null;
+function triebwerkAus(b) {
+  if (_aus) return _aus; const c = leinwand(b.bild.width, b.bild.height), q = c.getContext('2d', { willReadFrequently: true }); q.drawImage(b.bild, 0, 0); const d = q.getImageData(0, 0, c.width, c.height), p = d.data;
+  for (let i = 0; i < p.length; i += 4) { const [r, gr, bl] = [p[i], p[i + 1], p[i + 2]]; if (p[i + 3] && r > 190 && ((gr < 70 && bl < 70) || (r > 235 && bl < 100) || (r > 240 && gr > 235 && bl > 150 && bl < 200) || (r === 255 && gr === bl && gr > 140 && gr < 175))) p[i + 3] = 0; }
+  q.putImageData(d, 0, 0); _aus = Object.assign(Object.create(Object.getPrototypeOf(b)), b, { bild: c, m: { ...b.m, sheet: b.m.sheet + '#aus' }, toene: {} }); return _aus;
+}
 function boss(g, s, b) {
+  if (b.gestalt) { FB.mary(g, s, b, blatt, fern); return; }
   const T = BOSSE[b.id], w = b.blitz > 0 ? '#ffffff/2' : null;
   if (b.zielt) {        // Monias Anlauf: Pfeilkette in Stoßrichtung
     const q = blatt.warnung, an = Math.floor(b.t * 14);
     for (let i = 2; i < 40; i++) { const x = Math.round(b.x + Math.cos(b.zielt.a) * i * 16), y = Math.round(b.y + Math.sin(b.zielt.a) * i * 16); if (x < 0 || x > B || y < 0 || y > H) break; q.zeichne(g, 'spur', (an + 40 - i) % q.n, x, y); }
   }
   const q = blatt[T.ramme && b.ramme ? T.ramme : T.blatt];
-  if (b.stuerzt) { fern(g, q, 'r' + b.blick, q.frame(b.t * 1.6), b.x, b.y, b.mal, b.deckung); return; }
+  if (b.aus && !b.stuerzt) { triebwerkAus(q).zeichne(g, 'r' + b.blick, 0, b.x, b.y); return; }
+  if (b.stuerzt) { fern(g, b.aus ? triebwerkAus(q) : q, 'r' + b.blick, q.frame(b.t * 1.6), b.x, b.y, b.mal, b.deckung); return; }
   q.zeichne(g, 'r' + (T.ramme && b.ramme ? b.dir : b.blick), q.frame(b.t * (b.ruht ? .6 : 1.3)), b.x + (b.hopp ? b.hopp[0] : 0), b.y + (b.hopp ? b.hopp[1] : 0), w);
 }
 
@@ -178,7 +194,7 @@ export function molinda(g, s) { const p = s.spieler, m = blatt.molinda; m.zeichn
 export function szene(g, s, zeit) {
   g.imageSmoothingEnabled = false;
   s.tiefe = s.effekte.some(e => e.tief) || s.bosse.some(b => b.tief) ? (q) => { for (const e of s.effekte) if (e.tief && e.art === 'rauch') effekt(q, e); for (const b of s.bosse) if (b.tief) boss(q, s, b); for (const e of s.effekte) if (e.tief && e.art !== 'rauch') effekt(q, e); } : null;
-  himmel(g, s); scheinwerfer(g, s);
+  himmel(g, s); scheinwerfer(g, s); const F = s.finale; if (F) FB.hinten(g, F, strahl, grossesHerz);
   const hz = blatt.herzen, fl = blatt.flammen, p = s.spieler;
   for (const f of s.flammen) {
     const rest = f.leben - f.alter, [a, n] = rest < FLAMME_AUS ? fl.m.vergluehen : fl.m.flackern;
@@ -188,9 +204,12 @@ export function szene(g, s, zeit) {
   for (const x of s.gegner) if (!x.faellt || x.y > -30) { const q = blatt[TYPEN[x.typ].blatt]; const f = q.frame(x.steht ? x.t * .7 : x.t), r = q.m.richtungen ? x.dir : 0, w = x.blitz > 0 ? '#ffffff/2' : null; if (x.typ === 'vogel' && !x.harmlos) q.zeichneRand(g, r, f, x.x, x.y, FEIND, w); else q.zeichne(g, r, f, x.x, x.y, w); }      // Vögel sind Geschosse: wie die Herzen rot umrandet, Molindas eigene nicht
   for (const e of s.effekte) if (e.art === 'rauch' && !e.tief) effekt(g, e);          // Rauchfahne hinter der Stürzenden
   for (const b of s.bosse) if (!b.tief) boss(g, s, b);
-  if (s.helferin) { const m = blatt.monami; m.zeichne(g, 'r' + s.helferin.blick, m.frame(s.zeit), s.helferin.x, s.helferin.y); }
+  if (F) FB.mitte(g, F, blatt);
+  if (s.helferin && s.helferin.verwandelt) { const m = blatt['cute-bird-flug']; m.zeichne(g, s.helferin.blick, m.frame(s.zeit), s.helferin.x, s.helferin.y); }      // Marys Barrage hat sie verwandelt
+  else if (s.helferin) { const m = blatt.monami; m.zeichne(g, 'r' + s.helferin.blick, m.frame(s.zeit), s.helferin.x, s.helferin.y); }
   if (!p.tot && p.sichtbar && !(p.schutz > 0 && !s.ruhe && Math.floor(p.schutz * 12) % 2)) {      // in Zwischenszenen blinkt sie nie
     molinda(g, s);
+    if (s.streifUhr > 0) for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2 + s.zeit * 4; punkt(g, i % 2 ? '#7fdfff' : '#ffffff', p.x + Math.cos(a) * 21 - 1, p.y + Math.sin(a) * 19 - 1, 2); }      // Too Cool to Care: läuft gerade
     hz.zeichne(g, 'molinda', 0, p.x, p.y);          // das kleine Herz zeigt die Trefferstelle
   }
   if (!p.tot && p.sichtbar) for (const q of s.taenzer) if (q.fehlt < 1.2) hz.zeichne(g, 'molinda', q.fehlt > 0 ? Math.floor((1.2 - q.fehlt) / .4) : 3 + Math.floor(s.zeit * 3) % 2, q.x, q.y);
@@ -207,10 +226,13 @@ export function szene(g, s, zeit) {
   if (s.imDunkel > .12 && !p.tot && Math.floor(s.imDunkel * 9) % 2 === 0) blatt.warnung.zeichne(g, 'ausruf', 0, p.x, p.y - 34);      // raus aus dem Dunkeln!
   for (const w of s.warnungen) blatt.warnung.zeichne(g, 'ausruf', blatt.warnung.frame(s.zeit), w.x, w.y);
   for (const e of s.effekte) if (e.art === 'moe') effekt(g, e);
+  if (F) FB.vorn(g, F, blatt);
 }
 
 // ── HUD ──
 export function hud(g, s) {
+  if (s.finale) FB.streifen(g, s.finale, blatt);
+  if (s.finale && s.finale.balken > .3) return;             // Kinostreifen: keine Anzeige
   for (const e of s.effekte) if (e.art === 'punkte') effekt(g, e);        // Extrapunkte liegen über allen Herzen
   const p = s.spieler, hz = blatt.herzen;
   if (p.herzen <= 9) for (let i = 0; i < p.herzen; i++) hz.zeichne(g, 'molinda', p.herzen === 1 && Math.floor(s.zeit * 4) % 2 ? 5 : 4, 16 + i * 20, 16);
@@ -227,9 +249,9 @@ export function hud(g, s) {
   if (s.dunkel > .5 && s.spots.length) {              // wie lange das Publikum noch wartet
     const k = 1 - Math.min(1, s.imDunkel / LICHT_FRIST); balken(g, Math.round(p.x) - 15, Math.round(p.y) + 22, 30, 3, k, k, ['#feff66', '#ffdd00', '#c68206']);
   }
-  const wach = s.bosse.filter(b => b.wach && !b.besiegt && !b.stoer);
+  const wach = s.bosse.filter(b => b.wach && !b.besiegt && (!b.stoer || b.gast));      // Mini und Magenta zeigen ihre Balken auch schon unterwegs
   wach.forEach((b, i) => {
-    const T = BOSSE[b.id], gast = b.gast, w = gast ? 130 : 320, platz = { mini: 0, magenta: 2 }[b.id] ?? 1, x = gast ? [60, (B - w) / 2, B - 60 - w][platz] : (B - w) / 2, y = gast ? 66 : 42;
+    const T = BOSSE[b.id], gast = b.gast, w = gast ? 130 : 320, platz = { mini: 0, magenta: 2 }[b.id] ?? 1, x = gast ? [60, (B - w) / 2, B - 60 - w][platz] : (B - w) / 2, y = b.stoer ? H - 14 : gast ? 66 : 42;      // unterwegs unten, oben stehen die Zwischenrufe
     text(g, b.name, gast ? x + [0, w / 2, w][platz] : B / 2, y - 11, { an: gast ? 'lmr'[platz] : 'm', farbe: [T.farben[0], '#ffffff', T.farben[0]] });
     balken(g, x, y, w, gast ? 5 : 7, b.lp / b.lpMax, b.spur, T.farben);
   });

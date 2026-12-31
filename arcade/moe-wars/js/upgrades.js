@@ -5,7 +5,8 @@
 export const startwerte = () => ({
   herzen: 3, bomben: 3,            // Anfang eines Laufs: Herzen haben keine Obergrenze, Bomben höchstens 9
   tempo: 165, frequenz: 5, schaden: 1, schussTempo: 430, schussGroesse: 2, herzenProSchuss: 1, schutzzeit: 2, magnet: 40,
-  trefferR: 4,                     // Trefferstelle der Spielerin
+  trefferR: 2.5,                   // Trefferstelle: genau das kleine Herz auf Molinda, sonst nichts (Spielgestalter 31.12.2026)
+  streif: 0,                       // so viel schneller schießt sie kurz nach einem Beinahe-Treffer (Faktor)
   durch: 0,                        // so viele Gegner durchschlägt ein Herz
   vogel: 0,                        // alle so viele Sekunden ein Cute Bird (0 = nie)
   bombeKraft: 1, bombeSchutz: 0,   // MOE Bomb: Schaden an Bossen, Schutzsekunden
@@ -35,7 +36,7 @@ export const UPGRADES = {
   wolle: { name: 'Yarn Ball', text: 'Hearts bounce off walls and on to the next Fan.', zeichen: 'wolle', tu: (w) => { w.sprung = 1; } },
   // Monia
   rakete: { name: 'Rocket Hearts', text: 'Hearts fly 40% faster and pierce one enemy.', zeichen: 'rakete', tu: (w) => { w.schussTempo *= 1.4; w.durch++; } },
-  klein: { name: 'Too Cool to Care', text: 'Only hits right on your heart count.', zeichen: 'klein', tu: (w) => { w.trefferR = 2.5; } },
+  klein: { name: 'Too Cool to Care', text: 'Near misses make you shoot 60% faster for a moment.', zeichen: 'klein', tu: (w) => { w.streif = 1.6; } },
   nachbrenner: { name: 'Afterburner', text: 'MOE Bombs hit bosses twice as hard and shield you.', zeichen: 'nachbrenner', tu: (w) => { w.bombeKraft = 2; w.bombeSchutz = 3; } },
   // Magenta
   lenk: { name: 'Calculated Love', text: 'Your hearts curve toward enemies.', zeichen: 'lenk', tu: (w) => { w.lenk = 2.4; } },

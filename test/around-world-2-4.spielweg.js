@@ -122,8 +122,8 @@ const SZENEN = {
   // 160: Idej Sword - Onima — nach Kontrolle: mein Hero beim Gegner löst aus, sein Hero bei mir nicht
   onima: async () => {
     const L = { name: 'Idej Lord Todugawin', abil: [KF], sup: ['Idej Sword - Onima'] }, r = [];
-    { const g = await game({ hand: ['Attack'], heroes: [L, { abil: [['Luck'], ['Wealth']] }] }, {}, { phase: 2 }); await klau(g, 1, 0, 1); await g.phase(3); g.on(/^Attack/, 'hero-0-1', { kind: 'target' }); await g.play(0, 'Attack', { hero: 0 }); r.push(g.find(/Onima/).map(p => p.pi), g.ps[0].abilityZones[1].flat()); }
-    { const g = await game({ hand: ['Attack'], heroes: [L] }, { heroes: [{}, { abil: [['Luck'], ['Wealth']] }] }, { phase: 2 }); await klau(g, 0, 1, 1); await g.phase(3); g.on(/^Attack/, 'hero-1-1', { kind: 'target' }); await g.play(0, 'Attack', { hero: 0 }); r.push(zahl(g, /Onima/)); }
+    { const g = await game({ hand: ['Attack'], heroes: [L, { abil: [['Luck'], ['Wealth'], ['Training']] }] }, {}, { phase: 2 }); await klau(g, 1, 0, 1); await g.phase(3); g.on(/^Attack/, 'hero-0-1', { kind: 'target' }); await g.play(0, 'Attack', { hero: 0 }); r.push(g.find(/Onima/).map(p => p.pi), g.ps[0].abilityZones[1].flat()); }
+    { const g = await game({ hand: ['Attack'], heroes: [L] }, { heroes: [{}, { abil: [['Luck'], ['Wealth'], ['Training']] }] }, { phase: 2 }); await klau(g, 0, 1, 1); await g.phase(3); g.on(/^Attack/, 'hero-1-1', { kind: 'target' }); await g.play(0, 'Attack', { hero: 0 }); r.push(zahl(g, /Onima/)); }
     return r;
   },
   // 177: Off Duty mischt auch eine als Reaktion beschworene Creature (Courtly Kirin) ins Deck

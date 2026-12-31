@@ -37,8 +37,8 @@ test('Liste: fünf Einträge, oben MOE Wars, vier geheim; jedes Spiel hat seinen
   for (const s of l.filter(q => q.id)) { assert.ok(fs.existsSync(path.join(A, s.id, 'index.html')), s.id); assert.ok(fs.existsSync(path.join(R, s.bild.slice(1))), s.bild); }
 });
 
-test('Menü: Singleplayer öffnet VS CPU und Arcade; Daily hat überall die normale Schriftgröße außer im Deutschen', () => {
-  const m = lies('public/app-screens.jsx'); assert.match(m, /data-menu="singleplayer"/); assert.match(lies('public/app-arcade.jsx'), /<VolumeControl \/>/, 'der Regler schaltet im Hintergrund-Tab stumm'); assert.match(m, /<span className="menu-nav-label">SINGLEPLAYER</);
+test('Menü: VS CPU und Arcade teilen sich einen Platz, ohne Zwischenfenster; Daily hat überall die normale Schriftgröße außer im Deutschen', () => {
+  const m = lies('public/app-screens.jsx'); assert.match(m, /<div className="menu-nav-row">\s*<button data-menu="cpu"[^\n]*menu-nav-btn--half[^\n]*setScreen\('singleplayer'\)[\s\S]{0,120}VS CPU[\s\S]{0,60}<button data-menu="arcade"[^\n]*menu-nav-btn--half[^\n]*setArcadeOpen\(true\)/); assert.ok(!m.includes('SingleplayerModal')); assert.match(lies('public/app-arcade.jsx'), /<VolumeControl \/>/, 'der Regler schaltet im Hintergrund-Tab stumm');
   assert.match(lies('public/app-main.jsx'), /screen === 'arcade' \? <ArcadeScreen \/>/); assert.match(lies('public/index.html'), /dist\/app-arcade\.js/);
   for (const r of lies('public/style.css').matchAll(/^(.*)\.menu-nav-btn--daily \.menu-nav-label \{/gm)) assert.match(r[1], /html\[lang="de"\]/);
 });
@@ -81,14 +81,16 @@ test('Klänge, Musik und Bilder, die MOE Wars benutzt, gibt es', async () => {
   const main = lies('arcade/moe-wars/js/main.js');
   const ton = main.slice(main.indexOf('const TON'), main.indexOf('function spieleToene')), eigene = JSON.parse(lies('arcade/moe-wars/klaenge/liste.json'));
   const namen = [...ton.matchAll(/\['([a-z0-9_]+)'/g)].map(m => m[1]); assert.ok(namen.length > 30);
-  for (const n of new Set([...namen, ...eigene])) { assert.ok(eigene.includes(n), 'nicht in liste.json: ' + n); assert.ok(fs.existsSync(path.join(M, 'klaenge', n + '.ogg')), 'Klang ' + n); }
+  const reihe = (n) => eigene.filter(e => new RegExp('^' + n + '_\\d+$').test(e)); for (const n of namen) assert.ok(eigene.includes(n) || reihe(n).length > 1, 'kein Klang: ' + n);
+  for (const n of ['schuss_katze', 'tod_katze', 'schuss_hund', 'tod_hund', 'schuss_hase', 'tod_hase', 'vogel', 'tod_vogel']) assert.ok(reihe(n).length >= 2 && !eigene.includes(n), 'Tierstimmen wechseln sich ab: ' + n);
+  assert.strictEqual(fs.readdirSync(path.join(M, 'klaenge')).filter(f => f.endsWith('.ogg')).length, eigene.length); for (const n of eigene) { assert.ok(fs.existsSync(path.join(M, 'klaenge', n + '.ogg')), 'Klang ' + n); }
   for (const m of [...ton.matchAll(/spiel: '([a-z0-9_]+)'/g), ...main.matchAll(/klang\('([a-z0-9_]+)'/g)]) assert.ok(fs.existsSync(path.join(R, 'public/sounds', m[1] + '.ogg')), 'Klang ' + m[1]);
   const { TYPEN } = await lade('gegner.js'); for (const k of Object.keys(TYPEN)) assert.match(ton, new RegExp('\\b' + k + ': \\[\'tod_'), 'kein Todesklang: ' + k);
   const { BOSSE } = await lade('bosse.js'), { STUFEN } = await lade('level.js'), { FIGUREN } = await lade('story.js');
   for (const m of [...Object.values(BOSSE).map(b => b.musik), ...STUFEN.map(s => s.musik), 'win', 'defeat', 'score_rare']) assert.ok(fs.existsSync(path.join(R, 'public/music/bgm_' + m + '.ogg')), 'Musik ' + m);
   for (const f of Object.values(FIGUREN)) assert.ok(fs.existsSync(path.join(R, f.bild.slice(1))), f.bild);
   const v = lies('arcade/moe-wars/js/vorspann.js'); for (const m of v.matchAll(/musik: '([a-z_]+)'/g)) assert.ok(fs.existsSync(path.join(R, 'public/music/bgm_' + m[1] + '.ogg')), 'Musik ' + m[1]);
-  const { BILDER } = await lade('vorspann.js'); for (const b of BILDER) for (const n of [...(b.toene || []).map(q => q[1]), ...(b.immer || []).map(q => q[2])]) assert.ok(n === 'schwarm' || eigene.includes(n), 'Vorspann, Klang ' + n);
+  const { BILDER } = await lade('vorspann.js'); for (const b of BILDER) for (const n of [...(b.toene || []).map(q => q[1]), ...(b.immer || []).map(q => q[2])]) assert.ok(n === 'schwarm' || eigene.includes(n) || reihe(n).length > 1, 'Vorspann, Klang ' + n);
   assert.ok(BILDER.every(b => (b.toene || []).length && (b.immer || []).length), 'jedes Bild klingt');
   assert.deepStrictEqual(STUFEN.map(s => s.boss), ['melissa', 'monami', 'mini', 'monia', 'magenta', 'megu', 'mary']);
   assert.deepStrictEqual(STUFEN.map(s => s.name), ['Trial of Dominance', 'Trial of Loyalty', 'Trial of Annoyance', 'Trial of Coolness', 'Trial of Knowledge', 'Intermezzo', 'The Final Trial']);
@@ -209,6 +211,79 @@ test('Gespräche: alle wenden sich dem Sprecher zu, der Sprecher dem Gegenüber'
   const { Spiel, DT } = await lade('spiel.js'), s = new Spiel({}), p = s.spieler, lauf = () => { for (let i = 0; i < 1 / DT; i++) s.schritt(leer, true); }; p.x = 160; p.y = 200; const a = s.boss('mini', { x: 460, y: 200 }), b = s.boss('monia', { x: 160, y: 60 });
   s.rede('molinda'); lauf(); assert.strictEqual(a.blick, 4); assert.strictEqual(b.blick, 2); s.rede('mini'); lauf(); assert.strictEqual(p.blick, 0); assert.strictEqual(a.blick, 4); s.rede('monia'); lauf(); assert.strictEqual(p.blick, 6); assert.strictEqual(a.blick, 5, 'Mini schaut zu Monia'); assert.strictEqual(b.blick, 1, 'Monia antwortet Mini'); s.kampfbeginn(); assert.strictEqual(s.gespraech, null);
 });
+test('MOE Bomb geht im selben Augenblick hoch, an Molindas Stelle, und nicht zweimal auf einen Druck', async () => {
+  const { Spiel, DT } = await lade('spiel.js'), s = new Spiel({}), p = s.spieler, k = s.spawn('katze', { x: 100, y: 100, dir: 2 }); s.strahl(400, 100, 0, 10); const n = []; s.melde = (e) => n.push(e); s.schritt({ ...leer, bombe: true }); assert.ok(k.weg && !s.feind.length && p.bomben === 2); const e = s.effekte.find(q => q.art === 'moe'); assert.ok(Math.abs(e.x - p.x) < 2 && Math.abs(e.y - p.y) < 12); assert.strictEqual(n.filter(q => q === 'moe').length, 1);
+  s.schritt({ ...leer, bombe: true }); assert.strictEqual(p.bomben, 2); for (let i = 0; i < .6 / DT; i++) s.schritt(leer); s.schritt({ ...leer, bombe: true }); assert.strictEqual(p.bomben, 1);
+});
+test('Megu: Elanas Stück, im Takt gezählt; ihr Kampf hat Scheinwerfer und helle Pausen dazwischen', async () => {
+  const { Spiel, DT } = await lade('spiel.js'), { STUFEN } = await lade('level.js'), { BOSSE } = await lade('bosse.js'); assert.strictEqual(STUFEN[5].musik, 'elana'); assert.strictEqual(BOSSE.megu.musik, 'elana'); assert.match(lies('arcade/moe-wars/js/ablauf.js'), /elana: 94/);
+  const s = new Spiel({ unverwundbar: true, saat: 2 }), b = s.boss('megu', { x: 320, y: 122 }); s.bpm = 94; b.wecke(); let an = 0, aus = 0, wechsel = 0, vor = false, licht = 0; for (let i = 0; i < 60 / DT; i++) { s.schritt(leer); const l = s.spots.length > 0; if (l) { an++; licht = Math.max(licht, s.spots.length); assert.ok(s.spots.every(q => q.y > 150), 'nicht auf Megu'); } else aus++; if (l !== vor) wechsel++; vor = l; } assert.ok(an * DT > 20 && aus * DT > 10, an * DT + ' s dunkel, ' + aus * DT + ' s hell'); assert.ok(wechsel >= 5 && licht >= 2);
+});
+test('Vor Szenen gibt es keinen Moment mit Steuerung: weder am Stufenanfang noch vor dem Boss; liegende Beute kommt mit', async () => {
+  const { Spiel, DT } = await lade('spiel.js'), { ablauf } = await lade('ablauf.js');
+  for (let n = 0; n < 7; n++) {
+    const s = new Spiel({ unverwundbar: true, helferin: n > 1 }), f = ablauf(s, n), wege = []; let w = f.next(), boss = false, geredet = false;
+    for (let k = 0; k < 400 && !(boss && geredet); k++) {
+      const v = w.value; if (v.ruhe) for (let r = 0; r < v.ruhe; r += DT) { if (v.je) v.je(r); s.schritt({ ...leer, x: 1 }, true); }
+      if (typeof v === 'number') wege.push(['spiel', boss]); if (v.dialog) { wege.push(['dialog', boss]); geredet = boss; }
+      if (s.wellen && v.bis) { s.wellen = null; s.gegner = []; s.beute.push({ x: 60, y: 60, alter: 0 }, { x: 600, y: 300, alter: 0, herz: true }); boss = true; const h = s.spieler.herzen, b = s.spieler.bomben; w = f.next(); while (!w.value.dialog) { assert.notStrictEqual(typeof w.value, 'number', 'Stufe ' + (n + 1) + ' vor dem Boss'); if (w.value.ruhe) for (let r = 0; r < w.value.ruhe; r += DT) { if (w.value.je) w.value.je(r); s.schritt({ ...leer, x: 1 }, true); } w = f.next(); } assert.ok(s.spieler.herzen === h + 1 && s.spieler.bomben === b + 1, 'Beute kommt mit'); continue; }
+      w = f.next();
+    }
+    assert.ok(geredet); const vorn = wege.filter(q => !q[1]).map(q => q[0]); assert.ok(!vorn.includes('dialog') || !vorn.includes('spiel'), 'Stufe ' + (n + 1) + ': ' + vorn);
+  }
+});
+test('Bosse zeigen den Rücken, wenn sie nach oben davonfliegen', async () => {
+  const { Spiel, DT } = await lade('spiel.js'), { ablauf } = await lade('ablauf.js'), { SZENEN } = await lade('story.js'), fort = {};
+  for (let n = 0; n < 6; n++) {
+    const s = new Spiel({ unverwundbar: true, helferin: n > 1 }), f = ablauf(s, n); let w = f.next();
+    for (let k = 0; k < 500 && !w.value.geschafft && w.value.geschafft !== 0; k++) {
+      const v = w.value; if (v.dialog) for (const q of SZENEN[v.dialog]) { s.rede(q.wer, q.an); for (let i = 0; i < 30; i++) s.schritt(leer, true); }
+      if (v.ruhe) for (let r = 0; r < v.ruhe; r += DT) { const y = new Map(s.bosse.map(b => [b, b.y])); if (v.je) v.je(r); s.schritt(leer, true); for (const [b, y0] of y) if (!b.ramme && !b.stuerzt && b.y < 70 && b.y < y0 - .5) { fort[b.id] = (fort[b.id] || 0) + 1; assert.strictEqual(b.blick, 6, b.id + ' schaut nach ' + b.blick); } }
+      if (v.bis) { if (s.wellen) { s.wellen = null; s.gegner = []; } else for (const b of s.bosse) { b.unverwundbar = false; while (!b.besiegt && b.id !== 'x') { b.lp = 1; b.unverwundbar = false; b.treffer(s, 99); if (!b.besiegt) b.t += 1; } } }
+      w = f.next();
+    }
+  }
+  for (const id of ['mini', 'magenta', 'megu']) assert.ok(fort[id] > 10, id + ' fliegt nach oben weg: ' + JSON.stringify(fort));
+});
+test('Letzte Stufe: Mini und Magenta lassen sich unterwegs treffen, aber nicht besiegen; ihr Schaden zählt im Endkampf', async () => {
+  const { Spiel, DT } = await lade('spiel.js'), { stoerflug, BOSSE } = await lade('bosse.js'), s = new Spiel({ unverwundbar: true, saat: 3 }); s.rede(null); s.friede = false; const max = (id) => Math.round(BOSSE[id].lp * .45);
+  stoerflug(s, 'mini', 'l'); stoerflug(s, 'mini', 'r'); assert.strictEqual(s.bosse.length, 1); const b = s.bosse[0]; for (let i = 0; i < 1.2 / DT; i++) s.schritt(leer); b.treffer(s, 5); assert.strictEqual(s.restLp.mini, max('mini') - 5); b.treffer(s, 999); assert.ok(!b.besiegt && b.lp > 0 && b.lp < max('mini') * .35 && b.unverwundbar); for (let i = 0; i < 6 / DT && s.bosse.length; i++) s.schritt(leer); assert.strictEqual(s.bosse.length, 0, 'sie fliegt davon');
+  stoerflug(s, 'mini', 'r'); assert.ok(s.bosse[0].unverwundbar && s.bosse[0].lp === s.restLp.mini); s.bosse = []; stoerflug(s, 'magenta', 'r'); for (let i = 0; i < 20 / DT && s.bosse.length; i++) s.schritt(leer); assert.ok(!s.bosse.length && s.restLp.magenta == null); assert.match(lies('arcade/moe-wars/js/ablauf.js'), /o\.lp = s\.restLp\[o\.id\]/);
+  const { STUFEN } = await lade('level.js'); const n = new Spiel({}), da = []; n.boss = (id) => { da.push(id); return { wecke() {} }; }; for (const w of STUFEN[6].wellen) { n.bosse = []; w.tu(n); } assert.ok(da.filter(x => x === 'mini').length >= 3 && da.filter(x => x === 'magenta').length >= 3);
+});
+test('Finale: MOE Shield zwischen Phönix und Molinda, Monami wird ein Cute Bird und wieder sie selbst, Mary altert, verliert die Flügel und stürzt', async () => {
+  const { Spiel, DT } = await lade('spiel.js'), { finale } = await lade('schluss.js'), { SZENEN } = await lade('story.js'), s = new Spiel({ unverwundbar: true, helferin: true, saat: 4 }), b = s.boss('mary', { x: 200, y: 100 }); s.boss('megu', { gast: true, x: 84, y: 200 }); b.besiegt = true; s.wechsle('orange', true);
+  const f = finale(s, b), folge = [], sah = {}; let w = f.next(), sek = 0;
+  const merke = () => { const q = s.finale; if (!q) return; assert.ok(q.teile.length <= 1500); if (q.phoenix && q.phoenix.art === 'schlag' && q.phoenix.t < 1.5) { assert.ok(q.phoenix.y < q.schild.y && q.schild.y < s.helferin.y && s.helferin.y < s.spieler.y - 30, 'Reihenfolge am Schild'); sah.schild = true; } if (s.helferin.verwandelt) sah.vogel = true; if (b.gestalt) sah[b.gestalt] = true; if (q.zoom) assert.ok(Number.isInteger(q.zoom.n)); };
+  while (!w.done) { const v = w.value; if (v.dialog) { folge.push(v.dialog); assert.ok(SZENEN[v.dialog]); if (v.dialog === 'zwitscher' || v.dialog === 'entgeistert') assert.ok(s.helferin.verwandelt); if (v.dialog === 'gesetz') assert.ok(!s.helferin.verwandelt && !s.bosse.length); if (v.dialog === 'entgeistert') assert.deepStrictEqual(s.bosse.map(q => q.id).sort(), ['magenta', 'mary', 'megu', 'mini']); if (v.dialog === 'nie_mehr') assert.strictEqual(s.bosse.length, 1); for (let i = 0; i < 20; i++) { s.schritt(leer, true); merke(); } } if (v.ruhe) for (let r = 0; r < v.ruhe; r += DT) { if (v.je) v.je(r); s.schritt(leer, true); merke(); sek += DT; } assert.ok(typeof v !== 'number' && !v.bis, 'nie mit Steuerung'); w = f.next(); }
+  assert.deepStrictEqual(folge, ['nach_mary', 'schild', 'keucht', 'zwitscher', 'mein_fan', 'warnung', 'entgeistert', 'grossmama', 'nie_mehr', 'oh_oh', 'gesetz', 'daheim']); for (const k of ['schild', 'vogel', 'keucht', 'altert', 'alt', 'kahl', 'stuerzt']) assert.ok(sah[k], k); assert.ok(s.thema === 'titel' && s.gegner.length === 16 && sek < 100, sek + ' s');
+});
+test('Vor Marys Kampf: Die drei sind schon da und kommen mit der Landschaft ins Bild; wen Mary anspricht, den schaut sie auch weiter an; Layns Stück', async () => {
+  const { Spiel, DT } = await lade('spiel.js'), { hofstaat } = await lade('schluss.js'), { SZENEN } = await lade('story.js'), s = new Spiel({ helferin: true, unverwundbar: true }), f = hofstaat(s, 102); let w = f.next(), scroll = false, gruss = false; assert.strictEqual(w.value.musik, 'layn'); w = f.next();
+  while (!w.done) {
+    const v = w.value; if (v.ruhe) for (let r = 0; r < v.ruhe; r += DT) { const vor = s.bosse.map(b => [b, b.x, b.y]); if (v.je) v.je(r); s.schritt(leer, true); if (!scroll && s.bosse.length === 3 && s.fahrt > 2) for (const [b, x, y] of vor) assert.ok(b.x === x && b.y > y, b.id + ' kommt von oben, nicht von der Seite'); }
+    if (v.dialog) { scroll = true; assert.strictEqual(s.bosse.length >= 3 || v.dialog === 'abdanken', true); const m = s.bosse.find(b => b.id === 'mary'); for (const q of SZENEN[v.dialog]) { s.rede(q.wer, q.an); for (let i = 0; i < .8 / DT; i++) s.schritt(leer, true); if (v.dialog === 'troestet') assert.strictEqual(m.blick, 6, 'Rücken zu Molinda'); if (v.dialog === 'vor_mary' && q.wer === 'mary') { assert.strictEqual(m.blick, 2, q.text); gruss = true; } } }
+    w = f.next();
+  }
+  assert.ok(scroll && gruss && s.fahrt === 1);
+});
+test('Finale: triumphale Musik, wenn Mary fällt; Abflüge rauschen; auf dem Heimweg schauen beide nach vorn; der Phönix ist das Idle der Karte', async () => {
+  assert.match(lies('arcade/moe-wars/js/ablauf.js'), /st\.boss === 'mary' \? musik\(s, 'theme_loyals'\)/); assert.match(lies('arcade/moe-wars/tools/finale.py'), /F\.sheet\('creature', 'cute-phoenix'\)/); assert.ok(!fs.existsSync(path.join(M, 'tools/quellen/pixellab/phoenix_flug.png')));
+  const { Spiel, DT } = await lade('spiel.js'), { finale } = await lade('schluss.js'), s = new Spiel({ helferin: true, unverwundbar: true, saat: 5 }), b = s.boss('mary', { x: 320, y: 100 }), n = []; b.besiegt = true; s.wechsle('orange', true); s.melde = (e) => n.push(e); const f = finale(s, b); let w = f.next(), heim = 0, karte = false; const orte = []; let seite = 0, fluch = false;
+  while (!w.done) { const v = w.value; if (v.ruhe) for (let r = 0; r < v.ruhe; r += DT) { if (v.je) v.je(r); s.schritt(leer, true); if (s.bosse.every(q => q.id !== 'mary') && s.fahrt > 1.5 && r > .6) { heim++; if (!orte.includes(s.thema)) orte.push(s.thema); if (s.bosse[0] && s.bosse[0].id === 'megu') seite += s.bosse[0].blick % 4 ? 0 : 1; if (s.thema === 'blau' && s.finale.ort && s.finale.ort.t > .3) assert.ok(s.bosse[0].id === 'monia' && s.bosse[0].stuerzt && s.bosse[0].mal < .7 && s.bosse[0].deckung < 1, 'Monia ist schon tief gefallen'); if (s.thema === 'rot') { assert.strictEqual(s.bosse.length, 0, 'Melissa selbst sieht man nicht'); if (s.finale.blase) { fluch = true; assert.ok(s.finale.blase.steigt && /MOLINDA/.test(s.finale.blase.text)); } } assert.ok(s.spieler.blick === 6 && s.helferin.blick === 6, 'Flugrichtung'); } if (s.finale && s.finale.ende && s.finale.ende.t > 2) { karte = true; assert.ok(s.spieler.blick === 2 && s.helferin.blick === 2); } } if (v.dialog) { const { SZENEN } = await lade('story.js'); for (const q of SZENEN[v.dialog]) { s.rede(q.wer, q.an); s.schritt(leer, true); } } w = f.next(); }
+  assert.ok(fluch); assert.ok(seite < 9, 'Megu nur beim Umdrehen kurz von der Seite: ' + seite); assert.deepStrictEqual(orte, ['gruen', 'lila', 'blau', 'weiss', 'gelb', 'rot', 'titel']); assert.ok(heim > 1500 && karte && s.finale.ende.aus); assert.ok(n.filter(e => e === 'abflug').length >= 2);
+});
+test('Trefferstelle ist nur das kleine Herz; Beinahe-Treffer beschleunigen mit „Too Cool to Care“; Monami ist von Anfang an da', async () => {
+  const { Spiel, DT, HERZ_R } = await lade('spiel.js'), { startwerte } = await lade('upgrades.js'); assert.strictEqual(startwerte().trefferR, HERZ_R[0]);
+  const probe = (dx) => { const s = new Spiel({}), p = s.spieler; s.herz(p.x + dx, p.y - 40, 0, 120, { gr: 0 }); for (let i = 0; i < .8 / DT; i++) s.schritt(leer); return p.herzen; }; assert.strictEqual(probe(3), 2, 'aufs Herz'); assert.strictEqual(probe(8), 3, 'an der Hüfte vorbei'); assert.strictEqual(probe(20), 3, 'durch den Flügel');
+  const s = new Spiel({ upg: { 3: 'klein' } }), p = s.spieler; s.herz(p.x + 12, p.y - 40, 0, 160, { gr: 0 }); let streif = 0; const melde = s.melde.bind(s); s.melde = (n, d) => { streif += n === 'streif' ? 1 : 0; melde(n, d); }; for (let i = 0; i < .6 / DT; i++) s.schritt(leer); assert.strictEqual(streif, 1); assert.ok(s.streifUhr > 0 && p.herzen === 3);
+  const m = new Spiel({ helferin: true }); assert.ok(Math.abs(m.helferin.x - m.spieler.x) < 80 && Math.abs(m.helferin.y - m.spieler.y) < 30);
+});
+test('Monia fällt wie Melissa in die Ferne: kleiner, durchsichtiger, ohne Trudeln, Motor aus', async () => {
+  const { Spiel, DT } = await lade('spiel.js'), { ablauf } = await lade('ablauf.js'), s = new Spiel({ helferin: true, unverwundbar: true }), f = ablauf(s, 3, false, true); let w = f.next(), sturz = [], t = 0; const spiele = (v) => { if (v.ruhe) for (let r = 0; r < v.ruhe; r += DT) { if (v.je) v.je(r); s.schritt(leer, true); const b = s.bosse.find(q => q.stuerzt); if (b) sturz.push([b.mal, b.deckung, b.blick, b.aus]); } };
+  while (!w.done && t++ < 400 && w.value.dialog !== 'sturz_monia') { if (s.wellen) { s.wellen.nr = s.wellen.liste.length; s.gegner = []; s.laeufer = []; } const b = s.bosse.find(q => q.wach && !q.stoer); if (b && !b.besiegt) b.treffer(s, 999); if (w.value.bis && !w.value.bis()) { s.schritt(leer); continue; } spiele(w.value); w = f.next(); }
+  assert.strictEqual(w.value.dialog, 'sturz_monia'); assert.ok(sturz.length > 200); assert.ok(sturz[0][0] > .95 && sturz.at(-1)[0] < .2 && sturz.at(-1)[1] < .3); for (let i = 1; i < sturz.length; i++) assert.ok(sturz[i][0] <= sturz[i - 1][0] + 1e-9); assert.ok(sturz.every(q => q[2] === 2 && q[3]));
+});
 test('Monia gibt mit einem Rest auf, statt besiegt zu werden', async () => {
   const { Spiel } = await lade('spiel.js'), s = new Spiel({}), b = s.boss('monia', { x: 320, y: 100 }); b.wecke(); b.treffer(s, b.lpMax * .89); assert.ok(!b.besiegt); b.treffer(s, 3); assert.ok(b.besiegt && b.lp > 0);
 });
@@ -225,9 +300,9 @@ test('Sprecher dreht sich zu dem, den er meint, auch wenn vorher jemand anders g
   const z = SZENEN.sperre.find(q => q.text.includes('PICNIC')); assert.strictEqual(z.an, 'mini'); s.rede('mini'); s.rede('monami', 'molinda'); for (let i = 0; i < 1 / DT; i++) s.schritt(leer, true); assert.strictEqual(p.blick, 4, 'hört Monami zu'); s.rede(z.wer, z.an); for (let i = 0; i < 1 / DT; i++) s.schritt(leer, true); assert.strictEqual(p.blick, 0, 'antwortet Mini');
   for (const q of Object.values(SZENEN).flat()) if (q.an) assert.ok(FIGUREN[q.an] && q.an !== q.wer);
 });
-test('Stufe neu versucht: keine Eröffnungsszene; keine MOE Bomb am Stufenanfang oder in Szenen, eine fliegende kommt zurück', async () => {
+test('Stufe neu versucht: keine Eröffnungsszene; keine MOE Bomb am Stufenanfang oder in Szenen', async () => {
   const { Spiel, DT } = await lade('spiel.js'), { ablauf } = await lade('ablauf.js');
-  for (const [n, szene] of [[1, 'heimkehr'], [2, 'ueberfall'], [5, 'vor_megu']]) for (const nochmal of [false, true]) { const s = new Spiel({ unverwundbar: true, helferin: n > 1 }), f = ablauf(s, n, false, nochmal), da = []; let w = f.next(); while (!s.wellen) { const v = w.value; if (v.dialog) da.push(v.dialog); if (typeof v === 'number') { for (let r = 0; r < v; r += DT) s.schritt({ ...leer, bombe: true }); assert.ok(!s.bomben.length && s.spieler.bomben === 3, 'Stufe ' + (n + 1) + ': am Anfang keine Bombe'); } else if (v.ruhe) for (let r = 0; r < v.ruhe; r += DT) { if (v.je) v.je(r); s.schritt(leer, true); } w = f.next(); } assert.strictEqual(da.includes(szene), !nochmal, szene); assert.strictEqual(da.length === 0, nochmal); s.schritt({ ...leer, bombe: true }); assert.strictEqual(s.bomben.length, 1, 'in der Etappe wieder'); s.raeume(); assert.ok(!s.bomben.length && s.spieler.bomben === 3, 'die fliegende kommt zurück'); }
+  for (const [n, szene] of [[1, 'heimkehr'], [2, 'ueberfall'], [4, 'gestammel'], [5, 'vor_megu']]) for (const nochmal of [false, true]) { const s = new Spiel({ unverwundbar: true, helferin: n > 1 }), f = ablauf(s, n, false, nochmal), da = []; let w = f.next(); while (!s.wellen) { const v = w.value; if (v.dialog) da.push(v.dialog); if (typeof v === 'number') { for (let r = 0; r < v; r += DT) s.schritt({ ...leer, bombe: true }); assert.ok(!s.bomben.length && s.spieler.bomben === 3, 'Stufe ' + (n + 1) + ': am Anfang keine Bombe'); } else if (v.ruhe) for (let r = 0; r < v.ruhe; r += DT) { if (v.je) v.je(r); s.schritt(leer, true); } w = f.next(); } assert.strictEqual(da.includes(szene), !nochmal, szene); assert.strictEqual(da.length === 0, nochmal); s.schritt({ ...leer, bombe: true }); assert.ok(s.spieler.bomben === 2 && s.hitze > 0, 'in der Etappe wieder'); }
   const bisBoss = (n, gesehen) => { const s = new Spiel({ unverwundbar: true, helferin: n > 1 }), f = ablauf(s, n, false, true, gesehen), da = []; let w = f.next(); for (let k = 0; k < 400; k++) { const v = w.value; if (v.dialog) da.push(v.dialog); if (s.wellen) { s.wellen.nr = s.wellen.liste.length; s.gegner = []; } if (v.bis && !v.bis()) break; if (v.ruhe) for (let r = 0; r < v.ruhe; r += DT) { if (v.je) v.je(r); s.schritt(leer, true); } w = f.next(); } return [da, s]; };
   assert.deepStrictEqual(bisBoss(2, new Set())[0], ['vor_mini', 'sperre'], 'noch nie beim Boss gewesen: das Gespräch kommt'); const [da, s] = bisBoss(2, new Set(['vor_mini', 'sperre'])); assert.deepStrictEqual(da, []); assert.ok(s.sperre && s.bosse[0].wach, 'gesperrt wird trotzdem'); assert.deepStrictEqual(bisBoss(5, new Set(['finale_megu']))[0], []); assert.deepStrictEqual(bisBoss(1, new Set(['vor_mini']))[0], ['vor_monami']);
   const m = lies('arcade/moe-wars/js/main.js'); assert.match(m, /ablauf\(spiel, ab, !!vorwahl, !!st, new Set\(gesehen\)\)/); assert.match(m, /if \(!st\) gesehen = new Set\(\)/); assert.match(m, /gesehen\.add\(w\.dialog\)/);
@@ -313,7 +388,7 @@ test('Bosse: Mini endet mit Monias Rammflug (kein Kampf), Mary holt Mini, Magent
   const { Spiel, DT, B, H } = await lade('spiel.js'), { ablauf } = await lade('ablauf.js'), { SZENEN } = await lade('story.js'), { BOSSE } = await lade('bosse.js');
   const s = new Spiel({ saat: 5, unverwundbar: true }), f = ablauf(s), dialoge = [], geschafft = [], gaeste = new Map(), bosse = []; let a = f.next(), t = 0, sieg = false, stufe = -1;
   const bot = () => { const p = s.spieler, z = s.naechstes(p.x, p.y); return { x: z ? Math.sign(Math.round((z.x - p.x) / 12)) : 0, y: Math.sign(Math.round((H * .72 - p.y) / 12)), schuss: z ? (Math.round(Math.atan2(z.y - p.y, z.x - p.x) / (Math.PI / 4)) + 8) % 8 : null, bombe: false }; };
-  const takt = (ruhe) => { s.schritt(bot(), ruhe); s.ereignisse.length = 0; t += DT; assert.ok(s.feind.length < 400 && s.gegner.length < 80, 'Feld läuft voll'); for (const b of s.bosse) { if (b.stoer) continue; if (b.gast) gaeste.set(b.id, b.lpMax); else if (b.wach && !bosse.includes(b.id)) { bosse.push(b.id); assert.strictEqual(stufe, { melissa: 0, monami: 1, mini: 2, monia: 3, magenta: 4, megu: 5, mary: 6 }[b.id], b.id + ' kämpft in ihrer Stufe'); } } };
+  const takt = (ruhe) => { s.schritt(bot(), ruhe); s.ereignisse.length = 0; t += DT; assert.ok(s.feind.length < 400 && s.gegner.length < 80, 'Feld läuft voll'); for (const b of s.bosse) { if (b.stoer) continue; if (b.gast) { if (b.wach) gaeste.set(b.id, b.lpMax); } else if (b.wach && !bosse.includes(b.id)) { bosse.push(b.id); assert.strictEqual(stufe, { melissa: 0, monami: 1, mini: 2, monia: 3, magenta: 4, megu: 5, mary: 6 }[b.id], b.id + ' kämpft in ihrer Stufe'); } } };
   while (!a.done) {
     const w = a.value; let antwort; assert.ok(t < 2400, 'Durchlauf hängt');
     if (typeof w === 'number') for (let r = 0; r < w; r += DT) takt();

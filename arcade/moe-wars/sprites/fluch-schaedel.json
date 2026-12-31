@@ -1,0 +1,13 @@
+{
+  "sheet": "fluch-schaedel.png",
+  "frameWidth": 90,
+  "frameHeight": 96,
+  "frames": 8,
+  "frameMs": 90,
+  "loop": true,
+  "layout": "horizontal",
+  "reihen": [
+    "lacht"
+  ],
+  "spell": "Forbidden Curse of Aging"
+}
