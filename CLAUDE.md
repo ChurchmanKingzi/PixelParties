@@ -8,6 +8,8 @@ Ins Git-Projekt gehört **nur, was zum Spiel selbst gehört** (Server, Client, `
 
 Spielgestalter 22.12.2026: Wer mit einem Auftrag fertig ist, darf ihn **immer direkt nach `main` mergen**, ohne Rückfrage und ohne Pull-Request. Ablauf: Arbeitsbranch committen, `origin/main` hineinmergen, auf dem gemeinsamen Stand `npm test` (bei Kampagnen-Änderungen auch die Bau-Kette samt `node tools/check.js`) laufen lassen, dann ohne Force-Push nach `main` pushen. Nicht mergen, solange Tests rot sind, der Auftrag nur halb fertig ist oder ein Merge-Konflikt eine Entscheidung des Spielgestalters braucht.
 
+**Ausnahme Arcade** (Spielgestalter 31.12.2026): Reine Arcade-Änderungen (`arcade/`, dazu ihr Menü `public/app-arcade.jsx`, die `.arcade-`Regeln in `style.css` und `test/arcade.test.js`) gehen **sofort** nach `main`, sobald auf dem gemeinsamen Stand die schnellen Tests grün sind (`node --test test/arcade.test.js test/palette.test.js test/hart-css.test.js test/scripts-verweise.test.js`); `npm test` läuft danach, ein Fehler wird gleich nachgebessert.
+
 ## Werkzeug-Skripte (`scripts/`): Ordnerstruktur
 
 Direkt in `scripts/` liegt nur `build.js` (Bundles) mit `vendor/`. Alles andere hat einen Ordner — neue Skripte kommen in den passenden:
