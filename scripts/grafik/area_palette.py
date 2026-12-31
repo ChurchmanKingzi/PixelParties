@@ -66,3 +66,26 @@ def speichern(ordner, name, a):
     a = a.copy(); a[a[..., 3] == 0] = 0
     os.makedirs(ordner, exist_ok=True); Image.fromarray(a, 'RGBA').save(os.path.join(ordner, name), optimize=True)
     return a
+
+
+def bewegt(szene_roh, bilder, ab, mische, schwelle=48, maske=None):
+    """PixelLab-Animation (/animate-with-text-v3 auf einen Ausschnitt der Szene) auf die wirklich bewegten Pixel eindampfen.
+
+    bilder: Einzelbilder (Bild 0 = Ruhelage), ab: linke obere Ecke des Ausschnitts, maske(x, y): welche Szenenpixel sich ueberhaupt bewegen duerfen.
+    Rueckgabe: Kasten [x, y, Breite, Hoehe] und Blatt (Bilder nebeneinander). Stehende Pixel kommen exakt aus der Szene, damit am Rand nichts springt.
+    """
+    F = [np.asarray(b.convert('RGB'), int) for b in bilder]; h, w = F[0].shape[:2]; x0, y0 = ab
+    basis = np.asarray(szene_roh.convert('RGB').crop((x0, y0, x0 + w, y0 + h)), int); yy, xx = np.mgrid[:h, :w]
+    darf = np.ones((h, w), bool) if maske is None else maske(xx + x0, yy + y0)
+    anders = [(np.abs(f - basis).sum(-1) > schwelle) & darf for f in F]; U = np.any(anders, 0); ys, xs = np.where(U)
+    a, b, c, d = xs.min(), xs.max() + 1, ys.min(), ys.max() + 1; n = b - a; blatt = leer(n * len(F), d - c)
+    for i, f in enumerate(F):
+        p = mische(Image.fromarray(np.where(anders[i][..., None], f, basis).astype('uint8')), x0, y0)
+        blatt[:, i * n:(i + 1) * n] = np.dstack([p, np.where(U, 255, 0)]).astype('uint8')[c:d, a:b]
+    return [int(x0 + a), int(y0 + c), int(n), int(d - c)], blatt
+
+
+def streifen(pfad, n=8):
+    """Bilder eines Quellstreifens (nebeneinander)."""
+    b = Image.open(pfad).convert('RGB'); w = b.width // n
+    return [b.crop((i * w, 0, (i + 1) * w, b.height)) for i in range(n)]
