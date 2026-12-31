@@ -65,8 +65,21 @@ export const BILDER = [
           for (let i = 0; i < 14; i++) { const a = (i + n % 2 * .5) / 14 * Math.PI * 2; herz(g, 'tiefrot', i % 2 ? 3 : 2, M + Math.cos(a) * (18 + alt * 105), y + Math.sin(a) * (18 + alt * 105)); }
         } }
     } },
-  { himmel: 'titel', fahrt: .9, nah: true, musik: 'theme_cute', texte: [['molinda', 'Awww! Somebody parked her grumpy little tushy in MY sky? How precious! ♥'], ['molinda', 'Do not fret, Fans! Your flawless, humble Molinda will be back before you can say "adorable"! ♥♥']],
-    abgang: 3.6, toene: [[.2, 'schwarm', .5, 1], [.1, 'heilen', .5, 1.2, 1]], immer: [[1, 1.3, 'bluete', .3, 1.2]], male(g, t, nr, geht) { const weg = sanft(geht / 2.4), my = MITTE - 6 - weg * 150 + Math.sin(t * 2) * 3; kreis(g, t, M, MITTE, 112, 44, 11, [M, my]); tier(g, 'molinda-flug', weg > 0 ? 6 : 2, t, M, my); if (weg > 0) for (let i = 0; i < 7; i++) herz(g, 'molinda', i % 3, M + Math.sin(i * 2.1 + t * 4) * 7, my + 20 + i * 12); for (let i = 0; i < 4; i++) bluehe(g, 'molinda', (t + i * .3) % 1.3, M + Math.cos(i * 4 + 1) * 40, my - 4 + Math.sin(i * 3) * 30); } },
+  // Molinda bricht auf und lässt ihre Assistentin zurück; das rächt sich in Stufe 2 (scheinbar).
+  { himmel: 'titel', fahrt: .9, nah: true, musik: 'theme_cute', texte: [['molinda', 'Awww! Somebody parked her grumpy little tushy in MY sky? How precious! ♥'],
+    ['monami', 'Miss Molinda! Can I come? I can carry your ... your everything!'], ['molinda', 'No, buttercup. My ever so humble assistant gets to watch over my sky while I am gone! ♥'],
+    ['molinda', 'And Monami, darling? Do NOT do anything stupid. ♥'], ['monami', 'Okay! ... How do I know if it is stupid?'], ['molinda', 'If it was YOUR idea, sweetie. ♥'], ['monami', 'Ohhh! That is so easy! You are so smart, Miss Molinda!'],
+    ['molinda', 'Do not fret, Fans! Your flawless, humble Molinda will be back before you can say "adorable"! ♥♥']],
+    abgang: 3.6, toene: [[.2, 'schwarm', .5, 1], [.05, 'vogel', 1.1, .9, 1], [.35, 'vogel', .7, 1.2, 1], [.1, 'warnung', .5, .8, 3], [.05, 'bluete', .8, 1.4, 6], [.4, 'tod_vogel', .5, 1.3, 6], [.1, 'heilen', .5, 1.2, 7]], immer: [[1, 1.3, 'bluete', .3, 1.2]],
+    male(g, t, nr, geht, tz) {
+      const weg = sanft(geht / 2.4), rein = nr === 0 ? 0 : nr === 1 ? aus(tz / .7) : 1, mx = M - 44 * rein, my = MITTE - 6 - weg * 150 + Math.sin(t * 2) * 3;
+      const hopp = nr === 6 ? Math.abs(Math.sin(tz * 7)) * 9 : nr === 1 ? Math.abs(Math.sin(tz * 6)) * 5 * (tz < 1.6) : 0, nx = M + 52 + (1 - rein) * 150, ny = MITTE + 2 + Math.sin(t * 1.7 + 1) * 3 - hopp;
+      kreis(g, t, M, MITTE, 134, 50, 12, [mx, my]);
+      if (rein > 0) { tier(g, 'monami-flug', blick(nx, ny, mx, my), t, nx, ny); if (nr === 6) for (let i = 0; i < 3; i++) bluehe(g, 'weiss', (tz * 1.4 + i * .3) % 1, nx + Math.cos(i * 2.3) * 34, ny - 14 + Math.sin(i * 3) * 16); }
+      tier(g, 'molinda-flug', weg > 0 ? 6 : nr > 0 && nr < 7 ? 0 : 2, t, mx, my);
+      if (weg > 0) for (let i = 0; i < 7; i++) herz(g, 'molinda', i % 3, mx + Math.sin(i * 2.1 + t * 4) * 7, my + 20 + i * 12);
+      if (nr === 0 || nr === 7) for (let i = 0; i < 4; i++) bluehe(g, 'molinda', (t + i * .3) % 1.3, mx + Math.cos(i * 4 + 1) * 40, my - 4 + Math.sin(i * 3) * 30);
+    } },
 ];
 
 const TEMPO = 26, BLENDE = .8, LANGSAM = .6;        // Zeichen je Sekunde, Schwarzblende, Tempo der Handlung in den Bildern
@@ -109,7 +122,7 @@ export class Vorspann {
     if (this.raus != null || (t < BLENDE && !this.z)) return;
     const f = r.wer && this.figuren[r.wer], bild = r.wer && this.dialog.bilder[r.wer], x0 = bild ? 104 : 24, zeilen = umbruch(r.text, (B - x0 - 24) / 2); let rest = Math.floor(this.tz * TEMPO);
     if (bild) { g.fillStyle = f.farbe; g.fillRect(14, H - UNTEN + 11, 80, 55); g.fillStyle = '#12101f'; g.fillRect(15, H - UNTEN + 12, 78, 53); g.drawImage(bild, Math.round(bild.width / 2 - 38), Math.round(Math.min(bild.height, 135) / 2 - 25), Math.min(76, bild.width), 51, 16, H - UNTEN + 13, 76, 51); }
-    zeilen.forEach((l, i) => { if (rest > 0) text(g, l.slice(0, rest), bild ? x0 : M, H - UNTEN / 2 - zeilen.length * 10 + 3 + i * 20 + (rest >= l.length ? 0 : 0), { gross: 2, an: bild ? 'l' : 'm', farbe: f ? '#f8b4df' : '#ffffff', kontur: null }); rest -= l.length + 1; });
+    zeilen.forEach((l, i) => { if (rest > 0) text(g, l.slice(0, rest), bild ? x0 : M, H - UNTEN / 2 - zeilen.length * 10 + 3 + i * 20 + (rest >= l.length ? 0 : 0), { gross: 2, an: bild ? 'l' : 'm', farbe: f ? (r.wer === 'monami' ? '#fff196' : '#f8b4df') : '#ffffff', kontur: null }); rest -= l.length + 1; });
     if (rest >= 0 && this.geht == null && Math.floor(this.tz * 3) % 2 === 0) { g.fillStyle = f ? f.farbe : '#fe6794'; for (let i = 0; i < 5; i++) g.fillRect(B - 24 + i, H - 14 + i, 10 - i * 2, 1); }      // weiter
   }
 }

@@ -203,9 +203,16 @@ test('Zuschauer auf den Inseln: alle fünf kommen vor, stehen fest auf der Insel
 });
 test('Etappen: Härte steigt fest je Stufe, mehr Gegner und Schüsse; im Bosskampf und gegen Upgrades wächst nichts mit', async () => {
   const { STUFEN } = await lade('level.js'), { Spiel, DT } = await lade('spiel.js'), { ablauf } = await lade('ablauf.js'); assert.strictEqual(STUFEN[0].haerte, 1); assert.ok(STUFEN.slice(1).every(s => s.haerte > 1) && STUFEN[6].haerte === 6);
-  const gegner = STUFEN.map(st => { const s = new Spiel({}); let n = 0; s.spawn = () => { n++; return { }; }; for (const w of st.wellen) w.tu(s); return n; }); assert.ok(gegner[0] > 55 && gegner.slice(1).every(n => n > gegner[0] * 1.3) && Math.max(...gegner) === gegner[6], gegner.join());
+  const gegner = STUFEN.map(st => { const s = new Spiel({}); let n = 0; s.spawn = () => { n++; return { }; }; for (const w of st.wellen) w.tu(s); return n + s.warnungen.length; }); assert.ok(gegner[0] > 55 && gegner.slice(1).every(n => n > gegner[0] * 1.3) && Math.max(...gegner) === gegner[6], gegner.join());
   const schuesse = (h) => { const s = new Spiel({ saat: 3 }); s.haerte = h; s.spieler.y = 330; for (const [t, x] of [['katze', 200], ['hund', 320], ['hase', 440]]) { const g = s.spawn(t, { x, y: 60, dir: 2, zielY: 80 }); g.lp = 99; } let n = 0; const alt = s.herz.bind(s); s.herz = (...a) => { n++; return alt(...a); }; for (let i = 0; i < 4 / DT; i++) { s.schritt(leer); s.spieler.schutz = 9; } return n; }, z = [0, 2, 4, 6].map(schuesse); assert.ok(z[0] < z[1] && z[1] < z[2] && z[2] < z[3], z.join());
   for (const upg of [{}, { 0: 'blick', 2: 'doppelt', 6: 'hof' }]) { const s = new Spiel({ upg, unverwundbar: true }), f = ablauf(s, 0); let w = f.next().value; while (!s.wellen) { if (w.ruhe || typeof w === 'number') s.schritt(leer); w = f.next().value; } assert.strictEqual(s.haerte, 1); s.wellen.nr = s.wellen.liste.length; f.next(); assert.strictEqual(s.haerte, 0); for (let k = 0; k < 9 && !s.bosse.length; k++) f.next(); assert.strictEqual(s.bosse.find(b => b.id === 'melissa').lpMax, 50); }
+});
+test('Stufe 2: Empfang durch die eigenen Fans, erst alles außer Cute Birds, am Ende fast nur noch Vögel, Zwischenrufe vorhanden', async () => {
+  const { STUFEN } = await lade('level.js'), { Spiel, DT } = await lade('spiel.js'), { ablauf } = await lade('ablauf.js'), { SPRUECHE, SZENEN, FIGUREN } = await lade('story.js'); const s = new Spiel({}), zeit = []; let jetzt = 0;
+  s.spawn = () => { zeit.push([jetzt, 'anders']); return {}; }; for (const w of STUFEN[1].wellen) { jetzt = w.t; const n = s.warnungen.length, v = s.spruch; w.tu(s); if (s.warnungen.length > n) zeit.push([jetzt, 'vogel']); if (s.spruch !== v) assert.ok(SPRUECHE[s.spruch.id], s.spruch.id); }
+  const teil = (a, b, art) => zeit.filter(([t, x]) => t >= a && t < b && x === art).length; assert.strictEqual(teil(0, 46, 'vogel'), 0); assert.ok(teil(0, 46, 'anders') > 60); assert.ok(teil(47, 99, 'vogel') > 8 * teil(47, 99, 'anders'), 'am Ende Vögel');
+  const e = new Spiel({}), f = ablauf(e, 1), folge = []; let w = f.next(); while (!e.wellen) { const v = w.value; if (v.dialog) { folge.push(v.dialog); assert.strictEqual(e.gegner.length, 5); } else if (v.ruhe) for (let r = 0; r < v.ruhe; r += DT) { if (v.je) v.je(r); e.schritt(leer, true); } w = f.next(); } assert.deepStrictEqual(folge, ['heimkehr', 'verrat']); assert.strictEqual(e.spieler.herzen, 3, 'die Szene kostet nichts');
+  for (const z of [...Object.values(SZENEN).flat(), ...Object.values(SPRUECHE)]) assert.ok(FIGUREN[z.wer]);
 });
 test('Texte passen in ihre Fenster: Vorspann höchstens 3 Zeilen, Dialoge höchstens 4', async () => {
   const GL = JSON.parse(lies('public/cardgen/glyphs.json')).glyphs, breit = (t) => [...t].reduce((w, c) => w + (c === '♥' ? 8 : (GL[c] || { a: 800 }).a / 200), 0);
@@ -213,6 +220,7 @@ test('Texte passen in ihre Fenster: Vorspann höchstens 3 Zeilen, Dialoge höchs
   const { BILDER } = await lade('vorspann.js'), { SZENEN } = await lade('story.js');
   for (const b of BILDER) for (const x of b.texte) assert.ok(zeilen(typeof x === 'string' ? x : x[1], typeof x === 'string' ? 296 : 256) <= 3, 'zu lang: ' + x);
   for (const u of Object.values((await lade('upgrades.js')).UPGRADES)) assert.ok(zeilen(u.text, 138) <= 3 && breit(u.name) <= 150, 'Verbesserung zu lang: ' + u.name);
+  for (const q of Object.values((await lade('story.js')).SPRUECHE)) assert.ok(zeilen(q.text, 260) <= 3, q.text);
   for (const [k, s] of Object.entries(SZENEN)) for (const z of s) { assert.ok(zeilen(z.text, 444) <= 4, k + ': ' + z.text); assert.ok([...z.text].every(c => c === '♥' || c === ' ' || GL[c]), 'Zeichen fehlt: ' + z.text); }
 });
 test('In Zwischenszenen ruht nur der Kampf: Flügel schlagen weiter, die brennende Melissa qualmt weiter', async () => {
