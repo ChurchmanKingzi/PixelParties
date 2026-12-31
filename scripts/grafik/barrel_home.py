@@ -4,15 +4,18 @@
 
 Aufruf:  python3 scripts/grafik/barrel_home.py [vorschau-ordner]
 
-Motiv: das Kartenbild (data/card-art/native/Barrel_Home.png) in doppelter Aufloesung, zu den Seiten fortgesetzt: Diogenes schaut mit dem Kopf voran aus seinem
-liegenden Fass, dahinter Steinmauer und Saeulenreihe, davor fliederfarbenes Kopfsteinpflaster (Kachel der Karte 16x16, Mauer 8x8). Dazugekommen sind Hund,
+Motiv: das Kartenbild (data/card-art/native/Barrel_Home.png) in doppelter Aufloesung, zu den Seiten fortgesetzt: Krates, the Smartass liegt
+in seinem Fass auf dem Ruecken, der Kopf haengt heraus: Kinn oben, das wilde weisse Haar unten auf dem Pflaster (ein JUNGE, kein alter Mann; die Karte zeigt genau
+seinen auf den Kopf gestellten Sprite). Dahinter Steinmauer und Saeulenreihe, davor fliederfarbenes Kopfsteinpflaster (Kachel der Karte 16x16, Mauer 8x8). Dazugekommen sind Hund,
 Laterne, Stab, Schale, Amphoren und Olivenbaum. Vorlagen quellen/barrel-home/ von PixelLab, Rezept im Kopf von skulltop_castle.py: Entwurf aus Kartenteilen,
 zweimal /edit-images-v2 (zuerst Neuzeichnung, dann nur Requisiten), Bewegung mit /animate-with-text-v3 auf Ausschnitte (gross genug: hier taugt sie).
+Kopfstehende Figuren richtet PixelLab eigenmaechtig auf: Krates darum im um 180 Grad gedrehten Ausschnitt gezeichnet und animiert, dann zurueckgedreht.
 
 Ebenen (Komponente `BarrelHomeOverlay` in public/app-areas.jsx, Kunsthoehe 100):
   szene.png    320x100  Versatzstueck (deckend)
   rand.png     168x100  84x100 links und 84x100 rechts fuer sehr breite Bretter; die Saeulen laufen im 64er-Abstand weiter
-  diogenes.png, hund.png, laterne.png, olivenbaum.png  je 8 Bilder nebeneinander, nur die bewegten Pixel (Kaesten druckt das Skript aus)
+  krates.png   12 Bilder nebeneinander: 0-7 doesen, 8-11 die Augen oeffnen, grinsen, schliessen
+  hund.png, laterne.png, olivenbaum.png  je 8 Bilder nebeneinander; ueberall nur die bewegten Pixel (Kaesten druckt das Skript aus)
   schein.png   64x40 x 3 Bilder untereinander: warmer Lichtschein der Laterne auf dem Pflaster
   z.png        5x5 x 2 Groessen (Schnarchen), falter.png 7x5 x 2 Bilder
 """
@@ -34,7 +37,8 @@ GRUEN = ['#0f2412', '#18300a', '#1a4128', '#2f4e1d', '#3a5a25', '#5b9438']
 def satt(s): return lambda a: a.mean(-1, keepdims=True) + (a - a.mean(-1, keepdims=True)) * s
 stein = Mischer(GRAU + FLIEDER, 0.3, lambda a: satt(1.3)(a) + np.array([5, -3, 0]))      # Schuss Rot: das Pflaster der Karte ist flieder, nicht blau
 warm = Mischer(WARM, 0.6, satt(1.05))
-haut = Mischer(HAUT, 0.12)
+haut = Mischer(HAUT, 0.9, lambda a: a * np.array([.985, .86, .73]))      # waermer, wie Krates' Sprite
+AUGEN = ['#3866f0', '#0351c9']
 laub = Mischer(GRUEN + ['#80bf59', '#5a341a'], 0.5, satt(1.15))
 
 
@@ -44,8 +48,9 @@ def mische(bild, x0=0, y0=0):
     w = r - b >= 34; l = (g - r >= 3) & (g - b >= 8)
     aus[w] = warm(bild, x0, y0)[w]; aus[l] = laub(bild, x0, y0)[l]
     yy, xx = np.mgrid[:a.shape[0], :a.shape[1]]; xx += x0; yy += y0
-    d = w & (r > 150) & (((xx > 143) & (xx < 177) & (yy > 62) & (yy < 84)) | ((yy > 51) & (yy < 68) & (((xx > 143) & (xx < 154)) | ((xx > 166) & (xx < 177)))))      # Gesicht und Arme
+    d = w & (r > 150) & (xx > 143) & (xx < 178) & (yy > 52) & (yy < 80) & ~((yy < 60) & (xx > 153) & (xx < 167))      # Gesicht und Arme, nicht die Fasskante
     aus[d] = haut(bild, x0, y0)[d]
+    for h in AUGEN: aus[(a == rgb(h)).all(-1)] = rgb(h)
     return aus
 
 
@@ -53,10 +58,10 @@ def speichern(name, a): return area_palette.speichern(ZIEL, name, a)
 
 
 def bewegungen(roh):
-    M = {'diogenes': ((128, 44), lambda x, y: (x > 139) & (x < 178) & (y > 57)), 'hund': ((80, 52), lambda x, y: (x < 134) & (y > 60) & (y < 91)),
+    M = {'krates': ((128, 40), lambda x, y: (x > 138) & (x < 184) & (y > 61)), 'hund': ((80, 52), lambda x, y: (x < 134) & (y > 60) & (y < 91)),
          'laterne': ((176, 40), lambda x, y: (x > 191) & (x < 208) & (y > 57) & (y < 75)), 'olivenbaum': ((224, 0), lambda x, y: (x < 268) & (y < 34))}
     for n, (ab, m) in M.items():
-        k, blatt = bewegt(roh, streifen(os.path.join(QUELLE, n + '.png')), ab, mische, 54, m); speichern(n + '.png', blatt); print(n, k)
+        k, blatt = bewegt(roh, streifen(os.path.join(QUELLE, n + '.png'), 12 if n == 'krates' else 8), ab, mische, 54, m); speichern(n + '.png', blatt); print(n, k)
 
 
 def schein(szene):

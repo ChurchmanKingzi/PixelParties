@@ -102,7 +102,7 @@ const AREA_OVERLAYS = {
   'The Golden Gate':              { tier: 'opaque',      C: () => <GoldenGateOverlay /> },   // W76: goldenes Tor im Abendlicht
   'Tree of Golden Apples':        { tier: 'opaque',      C: () => <TreeOfGoldenApplesOverlay /> },   // W79: goldener Baum voller glitzernder Äpfel, im Wind schwankend
   'Gigalopolis, the Mega-City':   { tier: 'opaque',      C: () => <GigalopolisOverlay /> },   // Welle 6b: antike Riesenstadt aus großer Höhe, winzige Menschen
-  'Barrel Home':                  { tier: 'opaque',      C: () => <BarrelHomeOverlay /> },   // 31.12.: das Kartenbild in doppelter Auflösung: Diogenes in seinem Fass vor Mauer und Säulen (PixelLab)
+  'Barrel Home':                  { tier: 'opaque',      C: () => <BarrelHomeOverlay /> },   // 31.12.: das Kartenbild in doppelter Auflösung: Krates liegt kopfüber in seinem Fass vor Mauer und Säulen (PixelLab)
   'Bottomless Sand Hole':         { tier: 'opaque',      C: () => <BottomlessSandHoleOverlay /> },   // 6.12.: Wüste mit riesigem, kreisendem Sandtrichter
   'Pyramid of Schemers':          { tier: 'opaque',      C: () => <PyramidOfSchemersOverlay /> },
   'Castle of the Light Brigade':  { tier: 'opaque',      C: () => <CastleOfTheLightBrigadeOverlay /> },   // 16.12.: schneeweißes Prachtschloss mit Burggraben, Wiesenstreifen und grünen Bannern
@@ -6291,18 +6291,24 @@ const GigalopolisOverlay = React.memo(function GigalopolisOverlay() {
 });
 
 // ═════════════════════════════════════════════════════════════════
-//  BARREL HOME — Diogenes in seinem Fass (Welle 6b, 26.10.; neu 31.12.2026)
+//  BARREL HOME — Krates in seinem Fass (Welle 6b, 26.10.; neu 31.12.2026)
 //
-//  Motiv: genau das Kartenbild in doppelter Auflösung, zu den Seiten fortgesetzt — das hölzerne Fass liegt auf der Seite, der alte Philosoph schaut mit dem Kopf voran heraus; dahinter
+//  Motiv: genau das Kartenbild in doppelter Auflösung, zu den Seiten fortgesetzt — das hölzerne Fass liegt auf der Seite, Krates, the Smartass liegt darin auf dem Rücken und lässt den
+//  Kopf heraushängen (Junge mit wildem weißem Haar, das Gesicht steht auf dem Kopf: Kinn oben, Haare unten — so zeigt es die Karte, nicht umdrehen!); dahinter
 //  Steinmauer und Säulenreihe, davor fliederfarbenes Kopfsteinpflaster. Dazu sein Hund, Laterne, Stab, Schale, Amphoren und ein Olivenbaum. Vorlagen von PixelLab, gebacken von
 //  scripts/grafik/barrel_home.py (Ebenenliste dort; Palettenfarben, nie von Hand ändern). Kunsthöhe 100, Szene 320 breit; `rand` setzt die Säulenreihe auf noch breiteren Brettern fort.
-//  Bewegung nur in ganzen Kunstpixeln und harten Bildwechseln: Diogenes blinzelt, sein Bart wogt; der Hund atmet und schnarcht; die Laterne flackert samt Lichtschein; der Olivenbaum rauscht
+//  Bewegung nur in ganzen Kunstpixeln und harten Bildwechseln: Krates döst, linst ab und zu mit blauen Augen und grinst; der Hund atmet und schnarcht; die Laterne flackert samt Lichtschein; der Olivenbaum rauscht
 //  und verliert Blätter; Staub im Licht und ein Falter.
 // ═════════════════════════════════════════════════════════════════
 const BRH = '/areas/barrel-home/';
 const BRH_W = 320, BRH_RAND = 84;
-const BRH_BEWEGT = [['diogenes', [144, 58, 33, 38], 3.4], ['hund', [80, 63, 52, 28], 3.8], ['laterne', [195, 64, 8, 8], 0.9], ['olivenbaum', [233, 3, 31, 28], 2.6]];   // Blatt, Kasten x/y/Breite/Höhe (druckt das Backskript), Dauer s
+const BRH_KRATES = [142, 62, 35, 37];
+const BRH_BEWEGT = [['hund', [80, 63, 52, 28], 3.8], ['laterne', [195, 64, 8, 8], 0.9], ['olivenbaum', [233, 3, 31, 28], 2.6]];   // Blatt, Kasten x/y/Breite/Höhe (druckt das Backskript), Dauer s
 const BRH_SCHEIN = [167, 54, 64, 40];
+// Krates (krates.png, 12 Bilder): dreimal dösen (0–7), dann Augen auf (8), grinsen (9), schauen (10), schließen (11). [Bild, Dauer in s]
+const BRH_ABLAUF = [...[0, 1, 2].flatMap(() => [0, 1, 2, 3, 4, 5, 6, 7].map(b => [b, 0.36])), [11, 0.2], [8, 0.9], [9, 1.1], [10, 0.6], [8, 0.3], [11, 0.3]];
+const BRH_ABLAUF_S = BRH_ABLAUF.reduce((n, a) => n + a[1], 0);
+const BRH_ABLAUF_CSS = (() => { let t = 0; return BRH_ABLAUF.map(([b, d]) => { const z = `${(t / BRH_ABLAUF_S * 100).toFixed(3)}% { background-position: ${(b / 11 * 100).toFixed(4)}% 0; }`; t += d; return z; }).join(' '); })();
 const BRH_SCHATTEN = [62, 62, 81];                                                        // Randabdunklung im Fugenton des Pflasters statt Schwarz
 const BarrelHomeOverlay = React.memo(function BarrelHomeOverlay() {
   const staub = useMemo(() => ppZufall(ppAreaN(14), (i) => ({
@@ -6316,6 +6322,7 @@ const BarrelHomeOverlay = React.memo(function BarrelHomeOverlay() {
       <PixelPiece src={BRH + 'rand.png'} w={BRH_RAND} x={(BRH_W + BRH_RAND) / 2} style={{ backgroundSize: '200% 100%', backgroundPosition: '100% 0' }} />
       <PixelPiece src={BRH + 'szene.png'} w={BRH_W} />
       <i className="pp-area-dyn brh-schein" style={kasten(...BRH_SCHEIN)} />
+      <i className="pp-area-dyn brh-krates" style={kasten(...BRH_KRATES)} />
       {BRH_BEWEGT.map(([bild, k, dur], i) => (
         <i key={bild} className="pp-area-dyn brh-acht" style={{ ...kasten(...k), backgroundImage: `url(${BRH}${bild}.png)`, animationDuration: `${dur}s`, animationDelay: `${-i * 0.7}s` }} />
       ))}
@@ -6334,6 +6341,8 @@ const BarrelHomeOverlay = React.memo(function BarrelHomeOverlay() {
         /* Acht Bilder nebeneinander: Bild n liegt bei n/7 */
         .brh-acht { position: absolute; background: 0 0 / 800% 100% no-repeat; animation: brhAcht 3s steps(1) infinite; }
         @keyframes brhAcht { 0% { background-position: 0% 0; } 12.5% { background-position: 14.2857% 0; } 25% { background-position: 28.5714% 0; } 37.5% { background-position: 42.8571% 0; } 50% { background-position: 57.1429% 0; } 62.5% { background-position: 71.4286% 0; } 75% { background-position: 85.7143% 0; } 87.5% { background-position: 100% 0; } }
+        .brh-krates { position: absolute; background: url(${BRH}krates.png) 0 0 / 1200% 100% no-repeat; animation: brhKrates ${BRH_ABLAUF_S.toFixed(2)}s steps(1) infinite; }
+        @keyframes brhKrates { ${BRH_ABLAUF_CSS} }
         .brh-schein { position: absolute; background: url(${BRH}schein.png) 0 0 / 100% 300% no-repeat; animation: brhSchein 1.7s steps(1) infinite; }
         @keyframes brhSchein { 0% { background-position: 0 50%; } 24% { background-position: 0 100%; } 45% { background-position: 0 50%; } 58% { background-position: 0 0%; } 74% { background-position: 0 50%; } 86% { background-position: 0 100%; } }
         /* Schnarchen: steigt schräg auf und verschwindet hart (kein Alpha) */
