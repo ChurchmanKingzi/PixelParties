@@ -17,6 +17,8 @@ const bombe = (t, x) => [{ t, tu: (s) => s.beute.push({ x, y: -14, alter: 0 }) }
 const spur = (t, x, n = 5, bogen = 40) => Array.from({ length: n }, (_, i) => ({ t: t + i * .55, tu: (s) => s.buch(x + Math.sin(i * .8) * bogen, -14) }));
 /** Superfan: steht auf der nächsten Insel, die oben ins Bild kommt (im Bild ist er rund 10–18 Sekunden später). */
 const fan = (...ts) => ts.map(t => ({ t, tu: (s) => { s.fanWartet++; } }));
+/** Zwischenruf, siehe SPRUECHE in story.js. */
+const sagt = (t, id) => [{ t, tu: (s) => s.sprich(id) }];
 const monia = (t, seite) => [{ t, tu: (s) => moniaStoss(s, seite) }];
 /** Scheinwerfer (Intermezzo): lichter = [[x, y, vx, vy, r], …] */
 const licht = (t, dauer, ...lichter) => [{ t, tu: (s) => s.scheinwerfer(lichter.map(([x, y, vx = 0, vy = 0, r = 50]) => ({ x, y, vx, vy, r })), dauer) }];
@@ -35,8 +37,7 @@ const rudel = (t, ...xs) => xs.flatMap((x, i) => hund(t + i * .35, 'o', x));
 // Je Stufe eine zweite Schicht Wellen über der ersten, dazu `haerte` = Schießfreude der Fans (gegner.js).
 const MEHR = {
   rot: { haerte: 1, wellen: [katzen(7, 'o', 320, 3, .5), voegel(13, null, 2), katzen(22.5, 'l', 150, 3), hase(27, 480, 160), reihe(35, 4), katzen(46.5, 'r', 120, 3), hund(51, 'o', 480), zange(60, 90, 3), reihe(63, 5), hund(64.5, 'o', 320)] },
-  gelb: { haerte: 2, wellen: [reihe(3, 5), zange(8.5, 120, 3), hase(13, 180, 170), reihe(14.5, 5), reihe(19, 6), hund(22, 'r', 120), voegel(24.5, 'o', 4), zange(29, 200, 4), hase(32, 450, 150), hund(35, 'l', 220), reihe(40, 6), voegel(44, null, 5), hase(45, 160, 150), zange(50.5, 80, 4),
-    rudel(55, 160, 480), katzen(61, 'lo', 0, 4), katzen(61, 'ro', 0, 4), reihe(64, 6), voegel(66, null, 6), rudel(67, 220, 420)] },
+  gelb: { haerte: 2, wellen: [reihe(3.5, 5), zange(7, 120, 3), hase(11, 180, 170), reihe(12.5, 5), hund(15, 'r', 120), reihe(20, 6), zange(24.5, 200, 4), hase(26, 450, 150), hund(29, 'l', 220), reihe(33, 6), hase(34, 160, 150), zange(37, 80, 4), rudel(40, 160, 480), reihe(43.5, 7), hund(45, 'o', 320), katzen(56, 'o', 220, 2, .1, 200), hase(68, 320, 170)] },
   weiss: { haerte: 3, wellen: [reihe(4, 6), zange(7, 220, 4), voegel(11.5, null, 5), hund(15, 'o', 320), katzen(16, 'l', 100, 3, .5, 60, 'katzeRot'), reihe(20, 6), rudel(23.5, 120, 520), zange(28, 80, 3, .5, 60, 'katzeRot'), paar(30.5, [160, 160], [480, 160], hase), voegel(34, null, 6), reihe(37, 7),
     hund(41, 'l', 220), hund(41.4, 'r', 90), hase(44.5, 320, 120), zange(49.5, 150, 4), katzen(53, 'o', 320, 1, 1, 0, 'katzeGold'), reihe(57, 7), reihe(61, 7), paar(62, [200, 170], [440, 170], hase), zange(64, 100, 4, .3, 50, 'katzeRot'), rudel(66, 160, 480), voegel(68, null, 8)] },
   blau: { haerte: 4, wellen: [zange(4.5, 120, 4), hund(7.5, 'o', 320), reihe(10, 6), voegel(14, null, 5), paar(15, [480, 170], [160, 170], hase), reihe(18.5, 7), zange(21.5, 90, 3, .5, 60, 'katzeRot'), hund(25, 'l', 120), hund(25.4, 'r', 220), reihe(29, 5, 'katzeRot'), katzen(35, 'o', 200, 2, .1, 240, 'katzeGold'),
@@ -61,9 +62,10 @@ export const STUFEN = [
     hund(39, 'l', 120), katzen(41, 'r', 260, 3, .5, -40), katzen(44, 'ro', 30, 4, .45, 0), hund(48, 'r', 90), hund(49, 'l', 200), voegel(53, null, 4, .45), bombe(54, 180),
     katzen(56, 'o', 100, 5, .3, 110), hase(58, 320, 180) ] },
   { farbe: 'gelb', name: 'Trial of Loyalty', bild: 'Trial_of_Loyalty', boss: 'monami', musik: 'theme_cute', wellen: [
-    fan(3, 20, 36), voegel(1.5, 'l', 3, .35), voegel(4, 'r', 3, .35), katzen(6, 'o', 110, 5, .2, 105), hund(10, 'o', 200), hund(11, 'o', 440), hase(15, 320, 140), voegel(17, 'o', 4, .3),
-    katzen(20, 'l', 80, 4, .35, 55), katzen(23, 'r', 300, 4, .35, -55), bombe(25, 460), hase(27, 140, 200), hase(27.6, 500, 200), hund(30, 'o', 320), voegel(33, null, 5, .35),
-    katzen(37, 'lo', 0, 4, .4, 0), katzen(37, 'ro', 0, 4, .4, 0), hund(42, 'l', 80), hund(42.5, 'r', 80), hase(46, 320, 210), voegel(48, null, 6, .3), katzen(52, 'u', 80, 5, .3, 120), bombe(54, 240), hund(56, 'o', 320), voegel(59, 'o', 5, .25) ] },
+    // Spielgestalter 31.12.2026: erst alles AUSSER Cute Birds, gegen Ende fast nur noch Vögel (Monamis Visitenkarte)
+    fan(3, 20, 36), hund(2, 'o', 320), katzen(5, 'o', 110, 5, .2, 105), hund(9, 'o', 200), hund(9.6, 'o', 440), hase(13, 320, 140), katzen(16, 'l', 80, 4, .35, 55), katzen(18, 'r', 300, 4, .35, -55), bombe(21, 460), hase(23, 140, 200), hase(23.6, 500, 200), hund(27, 'o', 320),
+    katzen(31, 'lo', 0, 4, .4, 0), katzen(31, 'ro', 0, 4, .4, 0), hund(35, 'l', 80), hund(35.5, 'r', 80), hase(39, 320, 210), katzen(41, 'u', 80, 5, .3, 120), sagt(12, 'autogramme'),
+    voegel(46.5, 'l', 4, .35), sagt(47.5, 'visitenkarte'), voegel(49, 'r', 4, .35), bombe(51, 240), voegel(52, 'o', 6, .25), voegel(55, null, 7, .26), voegel(58.5, 'l', 5, .22), voegel(59.5, 'r', 5, .22), sagt(60.5, 'vogelflut'), voegel(63, 'o', 8, .2), voegel(66.5, null, 10, .2), voegel(70, 'l', 6, .18), voegel(70.4, 'r', 6, .18), voegel(73, 'o', 10, .15) ] },
   { farbe: 'weiss', name: 'Trial of Annoyance', bild: 'Trial_of_Annoyance', boss: 'mini', musik: 'theme_cute', wellen: [
     fan(2, 18, 34), hase(1.5, 160, 120), hase(2, 480, 120), hase(5, 320, 170), voegel(7, null, 3, .4), katzen(9, 'l', 70, 5, .35, 50), hund(13, 'o', 160), hund(13.6, 'o', 480), katzen(17, 'o', 80, 6, .22, 96, 'katze'),
     hase(21, 110, 200), hase(21.5, 530, 200), hase(22, 320, 110), bombe(24, 320), katzen(26, 'r', 90, 3, .5, 70, 'katzeRot'), voegel(29, null, 5, .3), hund(32, 'l', 100), hund(32.5, 'r', 220), hase(35, 320, 150),

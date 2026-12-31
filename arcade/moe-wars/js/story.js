@@ -1,8 +1,11 @@
 // MOE WARS: Figuren und Dialoge, eine Szene = eine Liste von Zeilen. Szenen-Schlüssel: siehe ablauf.js; der Vorspann steht in vorspann.js. Sprache:
 // Englisch (wie das Spiel). ♥ wird als kleines rosa Herz gezeichnet.
-// STAND: Stufe 1 ist nach den Vorgaben des Spielgestalters geschrieben (31.12.2026). Alles ab Stufe 2 ist noch PLATZHALTER, bis er die Vorgaben liefert.
+// `wut: true` an einer Zeile: Die Figur ist außer sich, Fenster und Bild beben. SPRUECHE fallen mitten im Kampf in einem kleinen Fenster (level.js, `sagt`).
+// STAND: Stufe 1 und 2 sind nach den Vorgaben des Spielgestalters geschrieben (31.12.2026). Alles ab Stufe 3 ist noch PLATZHALTER.
 // STIMMEN: Molinda: maßlos arrogant, dabei übertrieben gekünstelt süß; Kosenamen für alle (sweetie-pie, pumpkin, snookums …), spricht von sich als der
 // Schönsten, verpackt jede Gemeinheit in Zuckerguss, oft ein ♥ am Satzende. Melissa: Emporkömmling, neu im Himmel, patzig und gehässig, kein bisschen süß.
+// Monami: Molindas „Assistentin“, nicht die Hellste, grenzenlos naiv und begeistert, hat sich ihr ganz selbstverständlich untergeordnet („Miss Molinda“),
+// nimmt alles wörtlich, merkt nie, wenn sie jemanden kränkt, und verplappert sich. Molinda behandelt sie gnädig von oben herab.
 const karte = (n) => `/data/card-art/native/${n}.png`;
 export const FIGUREN = {
   molinda: { name: 'Molinda', bild: karte('Cute_Angel_Molinda'), farbe: '#fe6794', seite: 'l', stimme: 2.1 },
@@ -14,7 +17,7 @@ export const FIGUREN = {
   megu: { name: 'Megu', bild: karte('Cute_Starlet_Megu'), farbe: '#20ac37', seite: 'r', stimme: 2.2 },
   mary: { name: 'Mary', bild: karte('Cute_Princess_Mary'), farbe: '#ff8b1a', seite: 'r', stimme: 1.7 },
 };
-const z = (wer, text) => ({ wer, text });
+const z = (wer, text, wut) => ({ wer, text, ...(wut && { wut }) });
 export const SZENEN = {
   vor_melissa: [
     z('melissa', 'Ugh. Who let the pigeon in? This is MY sky now. Buzz off!'),
@@ -29,8 +32,36 @@ export const SZENEN = {
   sturz_melissa: [
     z('molinda', 'Oopsie-daisy! ♥ And she was almost a solid six out of ten!'),
     z('molinda', 'Now then, my precious Fans: who is the cutest of them ALL? ♥ ... Correct! ♥♥')],
-  vor_monami: [z('monami', 'Oh! A visitor! Birds, look, a visitor! ... Wait. Were we fighting?')],
-  nach_monami: [z('monami', 'That was fun! Where are we going next?'), z('molinda', 'We? Oh, how precious! ♥ Fine, you may carry my train, buttercup.')],
+  // Stufe 2: Molinda kommt heim und wird von ihren eigenen Fans beschossen; sie hält es für einen Putsch ihrer Assistentin.
+  heimkehr: [
+    z('molinda', 'Home sweet home! ♥ Oh, how my precious little sky must have wept without me!'),
+    z('molinda', 'And look, a welcoming committee! ♥ Come here, my darlings! You may adore me now!')],
+  verrat: [
+    z('molinda', 'EXCUSE me?! My own Fans? Shooting at MOI?!'),
+    z('molinda', 'I run ONE teensy-weensy little errand, and ... wait. Whom did I leave in charge?'),
+    z('molinda', '... MONAMI!!', true),
+    z('molinda', 'That feather-brained little traitor is staging a COUP! In MY heaven! Oh, buttercup, you are going to be SO sorry! ♥')],
+  vor_monami: [
+    z('monami', 'Miss Molinda! You are BACK! Yaaay! Birds, look! She is back, she is back, she is BACK!'),
+    z('molinda', 'Oh, save the act, you treacherous little pigeon! ♥ How DARE you steal my Fans?!'),
+    z('monami', 'Steal? No, no! I was holding the fort, just like you said! We do not have a fort, though. So I held a cloud.'),
+    z('molinda', 'I told you not to do anything STUPID, and you stage a COUP?!'),
+    z('monami', 'A soup? I did not make any soup! But, Miss Molinda, there is this new ...'),
+    z('molinda', 'SILENCE! You shall be punished, sweetie-pie. Thoroughly. And adorably. ♥'),
+    z('monami', 'Ooh, a game! Okay! Birds, we are playing with Miss Molinda!')],
+  nach_monami: [
+    z('monami', 'Hihi! You win! You always win! ... Can I tell you about the princess now?'),
+    z('molinda', '... What princess?'),
+    z('monami', 'The new one! Cute Princess Mary! She is SO pretty! Way, WAY cuter than that Melissa! She has a crown and everything!'),
+    z('monami', 'And she got all of your old rivals together! "To topple the tyrant and free the heavens!" ... Allegedly.'),
+    z('monami', 'I asked who the tyrant is, but everybody just laughed. Do you know her, Miss Molinda?'),
+    z('monami', 'Then almost all of your Fans went with her. And mine, too! I only have my birds left. That is why everybody is shooting at you!'),
+    z('molinda', 'A princess. In MY sky. With MY Fans.'),
+    z('molinda', 'That FAKE, frilly, bargain-bin PRINCESS!! I will rip her out ROOT AND BRANCH! There will not be a single speck of GLITTER left of her!!', true),
+    z('molinda', '... Ahem. ♥'),
+    z('monami', 'And what should I do now, Miss Molinda?'),
+    z('molinda', 'You? You are coming with me, obviously. And for once in your fluffy little life, make yourself USEFUL! ♥'),
+    z('monami', 'Yaaay! Useful! I have never been that before!')],
   vor_mini: [z('mini', 'You brought ONE friend. I brought ALL the cats.')],
   nach_mini: [z('mini', 'No fair! The gold ones were expensive!')],
   vor_magenta: [z('magenta', 'I have calculated your odds of dodging this. Would you like to hear them?'), z('molinda', 'Numbers? Ew, sweetie! Numbers give me wrinkles! ♥')],
@@ -48,4 +79,10 @@ export const SZENEN = {
   hilfe_mary: [z('mini', 'Hands off our princess!'), z('magenta', 'Recalculating. Three against two.')],
   hilfe_megu: [z('megu', 'Did somebody say ENCORE?')],
   nach_mary: [z('mary', 'So this is what it feels like... to be out-cuted.'), z('molinda', 'Welcome to second place, princess! ♥ It is ever so cozy down there! ♥')],
+};
+/** Zwischenrufe während der Etappen, ohne das Spiel anzuhalten. */
+export const SPRUECHE = {
+  autogramme: z('molinda', 'Traitors! Every single one of you! I gave you AUTOGRAPHS!'),
+  visitenkarte: z('molinda', 'Cute Birds? Ha! Her calling card! I KNEW it! ♥'),
+  vogelflut: z('molinda', 'Really, Monami? ONLY birds? How very you, sweetie! ♥'),
 };
