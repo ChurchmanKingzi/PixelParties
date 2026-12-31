@@ -6204,6 +6204,7 @@ function busyInRoom(userId) {
   for (const room of rooms.values()) {
     if (!room.players.some(p => p.userId === userId) && !room.spectators.some(s => s.userId === userId)) continue;
     if (room.type !== 'ranked' && room.type !== 'unranked') continue;
+    if (!room.skillTest && !room.cubeDraft && room.gameState?.players?.some(ps => ps.userId === userId && ps.left)) continue;   // hat das Ergebnis schon verlassen
     if (!roomIsOpenLobby(room)) return room.cubeDraft ? 'in a draft' : (room.skillTest ? 'in a Skill Test' : 'in a game');
   }
   return null;
@@ -7449,6 +7450,9 @@ function sendGameState(room, playerIdx, extra) {
       return [...names];
     })(),
     awaitingFirstChoice: gs.awaitingFirstChoice || false,
+    // Startspieler-Wahl und Side-Deck-Phase stehen auch im Zustand: ihre Ereignisse kommen nur einmal, nach einem Neuladen fehlten sie sonst.
+    firstChoicePending: !!(gs.awaitingFirstChoice && room._pendingRematch?.loserIdx === playerIdx),
+    sideDeck: sideDeckAnsicht(room, playerIdx),
     // Surfaced so the client can lock the hand whenever a card / chain
     // is mid-resolution. Engine increments on every spell/attack/artifact
     // resolution AND every chain link; decrements when the link finishes.
@@ -8465,7 +8469,7 @@ async function endGame(room, winnerIdx, reason, opts = {}) {
     setScore: [...room.setScore], setOver, format: room.format,
   };
   gs.rematchRequests = [];
-  if (setOver) room.status = 'finished';
+  if (setOver) { room.status = 'finished'; delete room._pendingRematch; }   // eine offene Startspieler-Wahl gehört zum beendeten Satz
   // ★★ v1167: einen noch offenen Fortschritts-Timer des vorigen Spiels
   // abraeumen — sonst startet er nach einem vorzeitigen Satzende (Aufgabe,
   // Verbindungsabbruch) ein ungewolltes neues Spiel.
@@ -8523,6 +8527,7 @@ async function endGame(room, winnerIdx, reason, opts = {}) {
     const hasSideDeck = room._currentDecks && room._currentDecks.some(d => d && (d.sideDeck || []).length > 0);
     room._setAdvanceTimer = setTimeout(async () => {
       delete room._setAdvanceTimer;
+      if (rooms.get(room.id) !== room) return;   // Raum inzwischen abgebaut
       room._pendingLoserIdx = loserIdx;
 
       if (hasSideDeck && room.format > 1) {
@@ -8541,14 +8546,7 @@ async function endGame(room, winnerIdx, reason, opts = {}) {
         for (let i = 0; i < 2; i++) {
           const sid = gs.players[i]?.socketId;
           if (sid) {
-            io.to(sid).emit('side_deck_phase', {
-              currentDeck: room._currentDecks[i],
-              originalDeck: room._originalDecks[i],
-              opponentDone: room._sideDeckDone[i === 0 ? 1 : 0],
-              setScore: [...room.setScore],
-              format: room.format,
-              autoDone: room._sideDeckDone[i],
-            });
+            io.to(sid).emit('side_deck_phase', sideDeckAnsicht(room, i));
           }
         }
 
@@ -8654,9 +8652,46 @@ function potionenProblem(cardDB, vorher, nachher) {
   if (n > 15 && n > PotionDeckClauses.countedPotions(vorher, cardDB)) return 'Main and Potion Deck may contain at most 15 Potions combined.';
   return null;
 }
+/** Die offene Zielwahl abbrechen (`cancel_potion`; im Skill Test auch, wenn der Gefragte aufgibt oder geht). */
+function zielwahlAbbrechen(room) {
+  room.gameState.potionTargeting = null;
+  // Resolve the engine's pending prompt so the play_spell handler can reach its cancel path
+  if (room.engine) room.engine.resolveEffectPrompt(null, { cancelled: true });
+  if (room.gameState._waageOffen) setImmediate(() => waageSpieleAusfuehren(room).catch(err => console.error('[Scales of Justice]', err.message)));   // abgebrochene Zielwahl: Leihgabe zurück
+  for (let i = 0; i < roomPlayerCount(room); i++) sendGameState(room, i); sendSpectatorGameState(room);
+}
 /** Kopie des Decks (nur die Stapel) für die Probe eines Tauschs. */
 function deckProbe(deck) {
   return { ...deck, heroes: [...(deck.heroes || [])], mainDeck: [...(deck.mainDeck || [])], potionDeck: [...(deck.potionDeck || [])], sideDeck: [...(deck.sideDeck || [])] };
+}
+
+/** Läuft ein Best-of-3/5-Satz noch, während das letzte Spiel schon ein Ergebnis hat (Ergebnisbild, Side-Deck-Phase)? */
+function satzOffen(room) {
+  const r = room?.gameState?.result;
+  return !!(r && !r.setOver && room.status === 'playing' && (room.type === 'ranked' || room.type === 'unranked') && !room.skillTest);
+}
+/** Side-Deck-Phase aus Sicht von Sitz `i` (Ereignis `side_deck_phase` und Spielzustand, damit sie ein Neuladen übersteht) oder null. */
+function sideDeckAnsicht(room, i) {
+  if (!room?._sideDeckPhase || !room._currentDecks?.[i] || !room._sideDeckDone) return null;
+  return {
+    currentDeck: room._currentDecks[i], originalDeck: room._originalDecks?.[i],
+    opponentDone: !!room._sideDeckDone[i === 0 ? 1 : 0], autoDone: !!room._sideDeckDone[i],
+    setScore: [...room.setScore], format: room.format,
+  };
+}
+/**
+ * Ein Spieler hat das ERGEBNIS eines entschiedenen Satzes verlassen (Knopf oder Verbindung weg): er gilt als gegangen, der andere behält sein
+ * Ergebnisbild. Der Raum wird abgebaut, sobald beide weg sind.
+ */
+function nachErgebnisGegangen(room, pi) {
+  const gs = room.gameState, ps = gs?.players?.[pi];
+  if (!ps || ps.left) return;
+  ps.left = true;
+  if (activeGames.get(ps.userId) === room.id) activeGames.delete(ps.userId);
+  gs.rematchRequests = (gs.rematchRequests || []).filter(u => u !== ps.userId);
+  if (gs.players.every(p => p.left)) { cleanupRoom(room.id); return; }
+  gs.players.forEach((p, i) => { if (!p.left) sendGameState(room, i); });
+  sendSpectatorGameState(room);
 }
 
 async function advanceToNextGame(room, loserIdx) {
@@ -17280,7 +17315,9 @@ async function setupGameState(room) {
       // send time so any unhandled mutation just degrades visibility
       // instead of leaking a stale name.
       deckTopVisible: [],
-      hand:[], mainDeck, potionDeck, sideDeck, discardPile:[], deletedPile:[], disconnected:false, left:false, gold:0,
+      hand:[], mainDeck, potionDeck, sideDeck, discardPile:[], deletedPile:[],
+      disconnected: !!room.gameState?.players?.some(q => q.userId === p.userId && q.disconnected),   // wer im Satz gerade weg ist, ist es auch im nächsten Spiel
+      left:false, gold:0,
       abilityGivenThisTurn:[false,false,false], islandZoneCount:[0,0,0],
       damageLocked:false, itemLocked:false, dealtDamageToOpponent:false, potionLocked:false, potionsUsedThisTurn:0,
       permanents:[], coolnessStack:[], creationZone:[], _oncePerGameUsed: new Set(), _resolvingCard: null, deckSkins: deck?.skins || {},
@@ -18581,7 +18618,11 @@ io.on('connection', (socket) => {
     // und wird erst abgebaut, wenn kein Mensch mehr da ist.
     if (room.skillTest && room.gameState) {
       const spi = room.gameState.players.findIndex(ps => ps.userId === currentUser.userId);
-      if (spi >= 0 && !hadResult) await skillTest.surrender(room, spi, skillTestHost);
+      if (spi >= 0 && !hadResult) {
+        await skillTest.surrender(room, spi, skillTestHost);
+        // Auch wer schon ausgeschieden war: seine Creatures handeln weiter, also übernimmt die CPU den Sitz (sonst blieb die Partie an seinem Zug stehen).
+        skillTest.seatAway(room, spi, skillTestHost);
+      }
       socket.leave('room:' + roomId);
       activeGames.delete(currentUser.userId);
       if (spi >= 0) {
@@ -18620,11 +18661,23 @@ io.on('connection', (socket) => {
       return;
     }
 
+    // Zwischen zwei Spielen eines Satzes: gehen heißt den Satz aufgeben
+    if (satzOffen(room)) {
+      const spi = room.gameState.players.findIndex(ps => ps.userId === currentUser.userId);
+      if (spi >= 0) await endGame(room, spi === 0 ? 1 : 0, 'surrender', { nurSatzende: true });
+    }
+
     // Singleplayer post-result: clean up immediately — the CPU never calls leave_game
     // itself, so the "every player left" check used by PvP games can never fire.
     if (hadResult && room.gameState && room.type === 'singleplayer') {
       socket.leave('room:' + roomId);
       cleanupRoom(roomId);
+      return;
+    }
+    // Puzzle/Tutorial genauso: die Gegenseite ist nie ein Mensch, der Raum bliebe sonst bis zum Neustart des Servers im Speicher.
+    if (hadResult && room.type === 'puzzle') {
+      socket.leave('room:' + roomId);
+      if (activeGames.get(currentUser.userId) === roomId) cleanupRoom(roomId); else destroyRoom(roomId);
       return;
     }
     // If game already had a result, this is a post-result LEAVE
@@ -19462,11 +19515,7 @@ io.on('connection', (socket) => {
     const pi = room.gameState.players.findIndex(ps => ps.userId === currentUser.userId);
     if (pi !== room.gameState.potionTargeting.ownerIdx) return;
     if (room.engine?._abbruchGesperrt?.(pi)) return;   // W82: Pflichtwahl (Zwangs-Kontext, `cancellable: false`) — der Abbruch wird abgewiesen, die Frage bleibt offen
-    room.gameState.potionTargeting = null;
-    // Resolve the engine's pending prompt so the play_spell handler can reach its cancel path
-    if (room.engine) room.engine.resolveEffectPrompt(null, { cancelled: true });
-    if (room.gameState._waageOffen) setImmediate(() => waageSpieleAusfuehren(room).catch(err => console.error('[Scales of Justice]', err.message)));   // abgebrochene Zielwahl: Leihgabe zurück
-    for (let i = 0; i < roomPlayerCount(room); i++) sendGameState(room, i); sendSpectatorGameState(room);
+    zielwahlAbbrechen(room);
   });
 
   // General-purpose effect prompt response (confirm, card gallery, zone pick)
@@ -19841,6 +19890,7 @@ io.on('connection', (socket) => {
         for (let i=0;i<2;i++) sendGameState(room, i);
         return;
       }
+      room.setScore = [0, 0];   // die Revanche ist ein neuer Satz (`_scSetVerlauf` leert sich beim Stand 0:0 selbst)
       for(let i=0;i<2;i++) sendGameState(room, i); sendSpectatorGameState(room);
       // Now ask the loser who goes first — no time limit
       const loserPs = room.gameState.players[loserIdx];
@@ -23387,7 +23437,7 @@ io.on('connection', (socket) => {
     const activeRoomId = activeGames.get(currentUser.userId);
     if (activeRoomId) {
       const room = rooms.get(activeRoomId);
-      if (room?.gameState && !room.gameState.result) {
+      if (room?.gameState && (!room.gameState.result || satzOffen(room))) {
         // Skill Test: eigener Verbindungsverlust-Ablauf (kein Zwei-Spieler-Forfait).
         if (room.skillTest) {
           skillTest.onSeatLeft(room, currentUser, socket, skillTestHost);
@@ -23434,10 +23484,16 @@ io.on('connection', (socket) => {
           const oi = pi===0?1:0;
           sendGameState(room, oi);
           sendSpectatorGameState(room);
-          const timer = setTimeout(() => {
+          // Wer nach 60 s nicht zurück ist, verliert den ganzen SATZ — auch zwischen zwei Spielen (Ergebnisbild, Side-Deck-Phase, Startspieler-Wahl).
+          // Früher endete nur das laufende Spiel, und im nächsten wartete der Gegner für immer auf den Verschwundenen.
+          const timer = setTimeout(async () => {
             disconnectTimers.delete(currentUser.userId);
-            if (room.gameState && !room.gameState.result) endGame(room, oi, 'disconnect_timeout').catch(e => console.error('[endGame] error:', e.message));
-            activeGames.delete(currentUser.userId);
+            if (rooms.get(activeRoomId) !== room || !room.gameState) return;
+            try {
+              if (satzOffen(room)) await endGame(room, oi, 'disconnect_timeout', { nurSatzende: true });
+              else if (!room.gameState.result) await endGame(room, oi, 'disconnect_timeout', { satzEnde: true });
+            } catch (e) { console.error('[endGame] error:', e.message); }
+            if (room.gameState.players[pi]?.disconnected) nachErgebnisGegangen(room, pi);   // (kam er während der Wertung zurück, bleibt er)
           }, 60000);
           disconnectTimers.set(currentUser.userId, timer);
         }
@@ -23447,7 +23503,19 @@ io.on('connection', (socket) => {
       // disconnects (socket.io heartbeat blips, tab backgrounding) so the
       // user's rematch opportunity isn't destroyed. Explicit leave_game /
       // rematch_cpu_battle handlers handle cleanup on purpose.
-      if (room && (room.type === 'singleplayer' || room.type === 'puzzle')) return;
+      // Kommt er nicht zurück, wird der Raum nach derselben Frist abgebaut wie im laufenden Spiel: vorher blieb er bis zum Neustart des
+      // Servers liegen und zählte gegen `soloGrenzeErreicht` („The server is very busy“ für alle hinter derselben IP).
+      if (room && (room.type === 'singleplayer' || room.type === 'puzzle')) {
+        const pi = room.gameState ? room.gameState.players.findIndex(ps => ps.userId === currentUser.userId) : -1;
+        if (pi >= 0 && room.players[pi]?.socketId !== socket.id) return;   // eine neuere Verbindung spielt weiter
+        const alt = disconnectTimers.get(currentUser.userId);
+        if (alt) clearTimeout(alt);
+        disconnectTimers.set(currentUser.userId, setTimeout(() => {
+          disconnectTimers.delete(currentUser.userId);
+          if (rooms.get(activeRoomId) === room) cleanupRoom(activeRoomId);
+        }, 3 * 60 * 1000));
+        return;
+      }
     }
     for (const [rid, room] of rooms) {
       if (room.players.some(p => p.username === currentUser.username) || room.spectators.some(s => s.username === currentUser.username))
@@ -23519,6 +23587,25 @@ function handleLeaveRoom(socket, roomId, user) {
     return;
   }
 
+  // ★ Normale Partie, die schon begonnen hat.
+  if (room.gameState && (room.type === 'ranked' || room.type === 'unranked') && !room.cubeDraft && !room.skillTest) {
+    const sitz = room.players.findIndex(p => p.userId === user.userId);
+    // Ein ZUSCHAUER geht — auch wenn er der Gastgeber ist: die Partie der beiden Spieler läuft weiter, die Gastgeberrolle geht an einen von ihnen.
+    if (sitz < 0) {
+      room.spectators = room.spectators.filter(s => s.username !== user.username);
+      if (room.hostId === user.userId && room.players.length) { room.hostId = room.players[0].userId; room.host = room.players[0].username; }
+      io.to('room:' + roomId).emit('room_update', sanitizeRoom(room));
+      raumlisteSenden();
+      return;
+    }
+    // Ein Spieler verlässt das Ergebnis eines entschiedenen Satzes: der andere behält sein Ergebnisbild.
+    if (room.gameState.result?.setOver) {
+      nachErgebnisGegangen(room, sitz);
+      raumlisteSenden();
+      return;
+    }
+  }
+
   if (room.hostId === user.userId) {
     // Cube Draft rooms in the LOBBY phase: promote the next-joined human
     // to host instead of destroying the room. The cube itself was
@@ -23572,6 +23659,7 @@ const skillTestHost = {
   get doActivateHeroEffect() { return doActivateHeroEffect; },
   get doUsePotion() { return doUsePotion; },
   get doConfirmPotion() { return doConfirmPotion; },
+  zielwahlAbbrechen: (room) => zielwahlAbbrechen(room),
   get doPlayAbility() { return doPlayAbility; },
   get doActivateAbility() { return doActivateAbility; },
   get doActivateFreeAbility() { return doActivateFreeAbility; },

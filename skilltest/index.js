@@ -321,4 +321,5 @@ module.exports = {
   PHASES, startPrep, onSeatLeft, onRejoin, act, scheduleBotTurn, isGameplayEvent, setPhaseFor, publicState,
   buildRoomConfig, isSkillTestRoom, isLobbyPhase, summary, seatsOf,
   makeCpuSeat, registerLobbyHandlers, surrender: (room, seat, host) => require('./battle').surrender(room, seat, host),
+  seatAway: (room, seat, host) => require('./battle').seatAway(room, seat, host, { permanent: true }),
 };
