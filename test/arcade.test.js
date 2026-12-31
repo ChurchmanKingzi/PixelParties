@@ -217,6 +217,19 @@ test('Megu: Elanas Stück, im Takt gezählt; ihr Kampf hat Scheinwerfer und hell
   const { Spiel, DT } = await lade('spiel.js'), { STUFEN } = await lade('level.js'), { BOSSE } = await lade('bosse.js'); assert.strictEqual(STUFEN[5].musik, 'elana'); assert.strictEqual(BOSSE.megu.musik, 'elana'); assert.match(lies('arcade/moe-wars/js/ablauf.js'), /elana: 94/);
   const s = new Spiel({ unverwundbar: true, saat: 2 }), b = s.boss('megu', { x: 320, y: 122 }); s.bpm = 94; b.wecke(); let an = 0, aus = 0, wechsel = 0, vor = false, licht = 0; for (let i = 0; i < 60 / DT; i++) { s.schritt(leer); const l = s.spots.length > 0; if (l) { an++; licht = Math.max(licht, s.spots.length); assert.ok(s.spots.every(q => q.y > 150), 'nicht auf Megu'); } else aus++; if (l !== vor) wechsel++; vor = l; } assert.ok(an * DT > 20 && aus * DT > 10, an * DT + ' s dunkel, ' + aus * DT + ' s hell'); assert.ok(wechsel >= 5 && licht >= 2);
 });
+test('Vor Szenen gibt es keinen Moment mit Steuerung: weder am Stufenanfang noch vor dem Boss; liegende Beute kommt mit', async () => {
+  const { Spiel, DT } = await lade('spiel.js'), { ablauf } = await lade('ablauf.js');
+  for (let n = 0; n < 7; n++) {
+    const s = new Spiel({ unverwundbar: true, helferin: n > 1 }), f = ablauf(s, n), wege = []; let w = f.next(), boss = false, geredet = false;
+    for (let k = 0; k < 400 && !(boss && geredet); k++) {
+      const v = w.value; if (v.ruhe) for (let r = 0; r < v.ruhe; r += DT) { if (v.je) v.je(r); s.schritt({ ...leer, x: 1 }, true); }
+      if (typeof v === 'number') wege.push(['spiel', boss]); if (v.dialog) { wege.push(['dialog', boss]); geredet = boss; }
+      if (s.wellen && v.bis) { s.wellen = null; s.gegner = []; s.beute.push({ x: 60, y: 60, alter: 0 }, { x: 600, y: 300, alter: 0, herz: true }); boss = true; const h = s.spieler.herzen, b = s.spieler.bomben; w = f.next(); while (!w.value.dialog) { assert.notStrictEqual(typeof w.value, 'number', 'Stufe ' + (n + 1) + ' vor dem Boss'); if (w.value.ruhe) for (let r = 0; r < w.value.ruhe; r += DT) { if (w.value.je) w.value.je(r); s.schritt({ ...leer, x: 1 }, true); } w = f.next(); } assert.ok(s.spieler.herzen === h + 1 && s.spieler.bomben === b + 1, 'Beute kommt mit'); continue; }
+      w = f.next();
+    }
+    assert.ok(geredet); const vorn = wege.filter(q => !q[1]).map(q => q[0]); assert.ok(!vorn.includes('dialog') || !vorn.includes('spiel'), 'Stufe ' + (n + 1) + ': ' + vorn);
+  }
+});
 test('Trefferstelle ist nur das kleine Herz; Beinahe-Treffer beschleunigen mit „Too Cool to Care“; Monami ist von Anfang an da', async () => {
   const { Spiel, DT, HERZ_R } = await lade('spiel.js'), { startwerte } = await lade('upgrades.js'); assert.strictEqual(startwerte().trefferR, HERZ_R[0]);
   const probe = (dx) => { const s = new Spiel({}), p = s.spieler; s.herz(p.x + dx, p.y - 40, 0, 120, { gr: 0 }); for (let i = 0; i < .8 / DT; i++) s.schritt(leer); return p.herzen; }; assert.strictEqual(probe(3), 2, 'aufs Herz'); assert.strictEqual(probe(8), 3, 'an der Hüfte vorbei'); assert.strictEqual(probe(20), 3, 'durch den Flügel');

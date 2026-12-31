@@ -15,7 +15,9 @@ const BPM = { theme_cute: 84, elana: 94, mary: 156 };      // elana gemessen: 94
 const musik = (s, id) => { s.bpm = BPM[id] || 120; return { musik: id }; };
 
 function* auftritt(s, id, y, szene, gesehen) {
-  s.raeume(); yield { musik: null }; yield 1.6;
+  // Ab hier läuft die Szene, gesteuert wird nicht mehr (Spielgestalter 31.12.2026). Was noch an Beute liegt, fliegt Molinda zu, damit nichts verloren geht.
+  s.raeume(); yield { musik: null }; const p = s.spieler;
+  yield { ruhe: 1.6, je: (t) => { for (const q of s.beute) { const k = Math.min(1, t / 1.1) ** 2 * .3; q.x += (p.x - q.x) * k; q.y += (p.y - q.y) * k; } } };
   const b = s.boss(id); const y0 = b.y;
   yield { ruhe: 1.5, je: (t) => { b.y = y0 + (y - y0) * (1 - (1 - Math.min(1, t / 1.4)) ** 3); } };
   const reden = !gesehen.has(szene); if (reden) yield { dialog: szene };
@@ -149,8 +151,8 @@ export function* ablauf(s, ab = 0, vorwahl = false, nochmal = false, gesehen = n
   for (let n = ab; n < STUFEN.length; n++) {
     const st = STUFEN[n];
     s.wechsle(st.farbe); s.zugabe = s.werte.zugabe; s.haltein(); yield { stand: n }; yield musik(s, st.musik);
-    yield { titel: 'Stage ' + (n + 1), unter: st.name }; yield 1.4;
-    const szene = !(nochmal && n === ab);
+    const szene = !(nochmal && n === ab) && ['monami', 'mini', 'magenta', 'megu'].includes(st.boss);      // diese Stufen beginnen mit einer Szene: vom ersten Bild an keine Steuerung
+    yield { titel: 'Stage ' + (n + 1), unter: st.name }; yield szene ? { ruhe: 1.4 } : 1.4;
     if (st.boss === 'megu' && szene) {                  // die Gastgeberin eröffnet ihre Show selbst und singt dann aus dem Off
       const m = s.boss('megu', { tanzt: true });
       yield { ruhe: 1.6, je: (t) => { m.y = -60 + 178 * (1 - (1 - Math.min(1, t / 1.4)) ** 3); } };
@@ -183,7 +185,7 @@ export function* ablauf(s, ab = 0, vorwahl = false, nochmal = false, gesehen = n
     }
     yield { geschafft: n };
     s.spieler.herzen++; yield* verbesserung(s, n);
-    yield 1;
+    yield { ruhe: 1 };
   }
   yield { musik: 'win' }; yield { sieg: true };
 }
