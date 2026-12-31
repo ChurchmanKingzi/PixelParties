@@ -32,7 +32,7 @@ const SCHLURF_MS = 2400;   // spiegelt PP_FX119.SCHLURF_MS (app-fx-119.jsx)
 
 /** Anzahl der Kreaturen, die `pi` kontrolliert (Brett, offen; Kontrolle statt Seite). */
 function kontrollierte(engine, pi) {
-  return engine.cardInstances.filter(c => c.zone === 'support' && !c.faceDown && (c.controller ?? c.owner) === pi
+  return engine.creaturesMitHeld().filter(c => c.zone === 'support' && !c.faceDown && (c.controller ?? c.owner) === pi
     && engine.zaehltAlsCreature(c) && !engine.kreaturImAbgang(c));
 }
 

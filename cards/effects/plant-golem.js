@@ -59,7 +59,7 @@ module.exports = {
   canActivateCreatureEffect(ctx) {
     const inst = ctx.card;
     const ctrl = inst?.controller ?? inst?.owner;
-    return (ctx._engine.gs.players[ctrl]?.hand || []).length > 0;
+    return ctx._engine.abwurfKostenTragbar(ctrl);
   },
 
   async onCreatureEffect(ctx) {
@@ -68,7 +68,7 @@ module.exports = {
     const inst = ctx.card;
     const ctrl = inst.controller ?? inst.owner;
     const ps = gs.players[ctrl];
-    if (!ps || (ps.hand || []).length === 0) return false;
+    if (!ps || !engine.abwurfKostenTragbar(ctrl)) return false;
     const yes = await engine.promptGeneric(ctrl, {
       type: 'confirm', title: CARD_NAME, showCard: CARD_NAME,
       message: 'Spend your Action and discard a card to defeat the Plant Golem?',

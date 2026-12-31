@@ -162,7 +162,8 @@ module.exports = {
     // nutzbar, obwohl seine Kosten ohnehin entfallen. Gilt auch fuer die
     // leere Hand (vorher stieg die Funktion dort aus und der Abwurf lief
     // regulaer weiter ins Leere).
-    if ((ps.hand || []).length < count) {
+    // `unbezahlbar`: die Kosten verlangen eine bestimmte Karte, die nicht auf der Hand liegt (Unholy Combination, Harpyformers).
+    if ((ps.hand || []).length < count || opts.unbezahlbar) {
       engine.claimHOPT(HOPT, pi);   // v1376
       engine.log('boris_discard_skipped', {
         player: ps.username, skipped: count,

@@ -68,7 +68,7 @@ module.exports = {
     const pi = ctx.cardOwner;
     const ps = engine.gs.players[pi];
     if (!ps) return false;
-    if ((ps.hand || []).length < 1) return false;   // need a card to discard
+    if (!engine.abwurfKostenTragbar(pi)) return false;   // need a card to discard
     if (engine._isSearchBlocked(pi, {}, 'deck')) return false;   // Hand- oder Such-Sperre (Siege, Cats of the Pharaoh): der Abwurf brächte nichts
     return deckLunaticCycleNames(engine, pi).length > 0;
   },
@@ -82,11 +82,12 @@ module.exports = {
 
     const targets = deckLunaticCycleNames(engine, pi);
     if (targets.length === 0) return false;
-    if ((ps.hand || []).length < 1) return false;
+    if (!engine.abwurfKostenTragbar(pi)) return false;
+    const leer = (ps.hand || []).length === 0;   // nichts zum Abwerfen: nur Boris macht den Weg frei
 
     // ── Step 1: choose a hand card to discard ──
     const eligibleIndices = (ps.hand || []).map((_, i) => i);
-    const pick = await engine.promptGeneric(pi, {
+    const pick = leer ? { cardName: '' } : await engine.promptGeneric(pi, {
       type: 'pickHandCard',
       title: CARD_NAME,
       description: 'Discard 1 card from your hand to search a "Lunatic Cycle" card.',
@@ -96,7 +97,7 @@ module.exports = {
     });
     if (!pick || pick.cancelled || pick.cardName == null) return false;
     // Flug vom Hand-Slot zur Ablage kommt seit v696 aus dem Helfer.
-    const ok = /* v1324: Boris darf auch Abwurf-KOSTEN ignorieren — der Effekt laeuft dann ohne Abwurf */ (await engine.borisVerzicht(pi, 1, { source: CARD_NAME })) || await engine.actionDiscardHandCard(pi, pick.cardName, pick.handIndex, {
+    const ok = /* v1324: Boris darf auch Abwurf-KOSTEN ignorieren — der Effekt laeuft dann ohne Abwurf */ (await engine.borisVerzicht(pi, 1, { source: CARD_NAME })) || !leer && await engine.actionDiscardHandCard(pi, pick.cardName, pick.handIndex, {
       source: CARD_NAME,
     });
     if (!ok) return false;

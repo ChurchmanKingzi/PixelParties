@@ -55,7 +55,7 @@ module.exports = {
     if (!ps) return false;
     // D1 (A07-21, Regel von Al): "discard a card to draw 3" ist ein Mischeffekt (der Abwurf ist eigenstaendig - es gibt Decks, die
     // abwerfen wollen): unter Hand-/Zieh-Sperre bleibt die Aktivierung moeglich, man wirft dann nur ab (frueher: handLocked sperrte).
-    if ((ps.hand?.length || 0) < 1) return false; // need 1 card to pay the discard cost
+    if (!engine.abwurfKostenTragbar(ctx.cardOwner)) return false; // 1 Karte zum Abwerfen
     return true;
   },
 

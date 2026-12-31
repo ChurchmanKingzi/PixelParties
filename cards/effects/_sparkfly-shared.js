@@ -230,6 +230,7 @@ function collectNonHeroBoardTargets(gs, engine) {
       inst.zone === 'deleted' || inst.zone === 'hero' || inst.zone === 'deck'
     ) continue;
     if (inst.counters?.immovable) continue;
+    if (inst.counters?._gainedEffectOnly) continue;   // unsichtbarer Träger eines gewonnenen Heldeneffekts: keine Karte
     if (seen.has(inst.id)) continue;
     seen.add(inst.id);
 

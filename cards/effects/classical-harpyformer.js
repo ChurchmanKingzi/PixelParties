@@ -30,7 +30,7 @@
 //     achtet auf die Goldsperre (Golden Arrow).
 // ═══════════════════════════════════════════
 
-const { harpyformerInherentAction, harpyformerDiscardCost, sucheGesperrt } = require('./_harpyformer-shared');
+const { harpyformerInherentAction, harpyformerDiscardCost, kostenTragbar, sucheGesperrt } = require('./_harpyformer-shared');
 
 const { goldGainWouldBeBlocked } = require('./_gold-block-shared');
 const CARD_NAME    = 'Classical Harpyformer';
@@ -82,7 +82,7 @@ module.exports = {
     // Z6 (A07-22): der Gold-Gewinn ist der einzige Nutzen - bei Tuscan Aristocrat/Gold-Sperre gesperrt (wie Country Harpyformer).
     if (goldGainWouldBeBlocked(ctx._engine, ctx.cardOwner)) return false;
     const ps = ctx.players[ctx.cardOwner];
-    return (ps?.hand || []).includes(ABILITY_NAME);
+    return kostenTragbar(ctx._engine, ctx.cardOwner, ABILITY_NAME);
   },
 
   async onCreatureEffect(ctx) {

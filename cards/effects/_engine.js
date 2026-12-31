@@ -4914,6 +4914,7 @@ class GameEngine {
       const _g = hookCtx.leavingCard || hookCtx.card;
       if (_g?.name) require('./_multizone-shared').raeumeZonen(this, _g, { seite: hookCtx.fromOwner ?? this.physicalSide(_g), heroIdx: hookCtx.fromHeroIdx ?? _g.heroIdx, slot: hookCtx.fromZoneSlot ?? _g.zoneSlot });
       require('./_skullmael-shared').abgleichen(this);
+      if (_g?.counters?._ritualErbe) this.nachAbgangEinmal(_g, 'ritualErbe', () => this.angelegteHeldenEffekteAbgleichen());   // jetzt liegt sie noch in der Zone
       if (this._ritualErben) this.angelegteHeldenEffekteAbgleichen();
     } else if (hookName === HOOKS.ON_CARD_ENTER_ZONE || hookName === HOOKS.ON_PLAY) {
       const _e = hookCtx?.enteringCard || hookCtx?.playedCard;
@@ -24907,7 +24908,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     if (slotGenau) {
       const o = this._handOriginAt(ps, handIdx);
       originalOwner = (o != null && o !== holderIdx) ? o : holderIdx;
-      inst = this._pickHandInstByOrigin(holderIdx, cardName, originalOwner !== holderIdx);
+      inst = this._findHandInstanceAt(holderIdx, handIdx) || this._pickHandInstByOrigin(holderIdx, cardName, originalOwner !== holderIdx);
     } else {
       // Find tracked instance to determine original owner — v1261: siehe
       // `_handInstanzFuer`; der alte Ersatzgriff traf die Instanz des
@@ -24957,25 +24958,6 @@ this._deathWatch = (this._deathWatchStack || []).length
    * Ablage des URSPRUENGLICHEN Besitzers; `actionMulliganCards` legt
    * sie in DESSEN Deck zurueck. Fuer gestohlene Karten (Key).
    */
-  /**
-   * W63c: Umsortieren der Hand OHNE gueltige Permutation (`reorder_hand`): die Herkunftsmarken gestohlener Karten werden NACH NAMEN
-   * (in alter Reihenfolge) auf die Plaetze der neuen Reihenfolge verteilt, statt gestrichen zu werden.
-   */
-  herkunftNachNamenVerteilen(alteMarken, alteHand, neueHand) {
-    const out = {};
-    if (!alteMarken) return out;
-    const proName = new Map();
-    for (const k of Object.keys(alteMarken).map(Number).sort((a, b) => a - b)) {
-      const v = alteMarken[k];
-      if (v && v.n === alteHand[k] && Number.isInteger(v.o)) { if (!proName.has(v.n)) proName.set(v.n, []); proName.get(v.n).push(v); }
-    }
-    for (let i = 0; i < neueHand.length; i++) {
-      const liste = proName.get(neueHand[i]);
-      if (liste && liste.length) out[i] = liste.shift();
-    }
-    return out;
-  }
-
   /**
    * W63c: NUR die Platz-Herkunftsmarke (`_handOriginals`) setzen — ohne Instanz anzufassen. Fuer Wege, die die Hand-INSTANZ selbst
    * mitnehmen (`actionStealFromHand`, `actionTransferCardToOppHand`): ein zweites `_trackCard` wuerde eine doppelte Instanz anlegen.
@@ -25039,7 +25021,8 @@ this._deathWatch = (this._deathWatchStack || []).length
   _pickHandInstByOrigin(pi, cardName, foreign) {
     const all = this.findCards({ owner: pi, zone: ZONES.HAND, name: cardName });
     const tagged = c => c.originalOwner != null && c.originalOwner !== pi;
-    return (foreign ? all.find(tagged) : all.find(c => !tagged(c))) || all[0] || null;
+    const gerade = all.findLast(c => c._ausHandEntnommen && tagged(c) === !!foreign);   // die eben entnommene Kopie selbst, nicht die erste gleichnamige (gesetzte Stufe hängt an ihr)
+    return gerade || (foreign ? all.find(tagged) : all.find(c => !tagged(c))) || all[0] || null;
   }
 
   // ── Skulltop-Abgangsbuch (wie das Fremd-Abgangsbuch): `ps._skulltopAbgang` = [{ name, turn }] der Spielerin, deren HAND (oder Brett) eine markierte Karte gerade verlassen hat. Der Eintrag lebt, bis die Karte
@@ -33527,6 +33510,13 @@ this._deathWatch = (this._deathWatchStack || []).length
       return { played: false };
     }
 
+    // `config.frage`: eine vorgeschaltete Ja/Nein-Frage (Gerrymander), erst jetzt — ohne nutzbare Aktion gibt es nichts zu entscheiden. false = keine Aktion, true = sie ist Pflicht.
+    if (_repromptGuard === 1 && config.frage) {
+      const antwort = await config.frage();
+      if (antwort === false) return { played: false };
+      if (antwort === true) config = { ...config, cancellable: false };
+    }
+
     // Show hero-action prompt
     const actionResult = await this.promptSpellAuswahl(playerIdx, {   // W48a: Zeitfenster der Spell-Auswahl (keine Surprise aktivierbar)
       type: 'heroAction',
@@ -34566,12 +34556,6 @@ this._deathWatch = (this._deathWatchStack || []).length
     if (fromZone === 'deck') {
       pool.splice(poolIndex, 1);
     }
-    if (fromZone === 'deck') {
-      // v1263: `castOnly` — die Karte landet NICHT in der Hand; der Client
-      // darf sie nicht fuer einen offenen Ziehflug vormerken.
-      this._broadcastEvent('deck_search_add', { cardName, playerIdx, castOnly: true });
-      this.log('spell_cast_from_deck', { player: ps.username, card: cardName, by: opts.by || null });
-    }
     const inst = this._trackCard(cardName, playerIdx, 'hand', heroIdx, -1);
     inst._spielInstanz = true;   // neben der Handinstanz (`istSpielInstanz`)
     if (opts.stackInst) inst.vomCoolnessStack = opts.stackInst;   // Bifab, String of Fine: wirken nur vom Coolness Stack
@@ -34627,6 +34611,13 @@ this._deathWatch = (this._deathWatchStack || []).length
     let _buddyTicket = null;   // W67a: Inyas Fantasy Buddy (gesetzt vor `afterSpellResolved`)
     let _platzJetzt = heroIdx;
     const _auftritt = this.gussAuftrittBeginnen(cardName, playerIdx);   // v1339: gemeinsamer Helfer
+    if (fromZone === 'deck') {
+      // v1263: `castOnly` — die Karte landet NICHT in der Hand; der Client darf sie nicht fuer einen offenen Ziehflug vormerken.
+      // Gegner und Zuschauer sehen sie erst mit der Zusage: bricht der Spieler die Zielwahl ab, war nichts (Call for Help) — die Sendung wartet im Auftritts-Puffer.
+      this._auftrittSchrittAus = (this._auftrittSchrittAus || 0) + 1;
+      try { this._broadcastEvent('deck_search_add', { cardName, playerIdx, castOnly: true }); } finally { this._auftrittSchrittAus--; }
+      this.log('spell_cast_from_deck', { player: ps.username, card: cardName, by: opts.by || null });
+    }
     // Als Vorgabe 29.9.: Wirker-Seite fuer Stufenabfragen (wie doPlaySpell).
     const _wirkerVorher = this.gs._wirkerSeite;
     this.gs._wirkerSeite = { pi: playerIdx, heroIdx, heroOwner: wirkerSeite };
@@ -40174,7 +40165,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     const ps = this.gs.players[playerIdx];
     const hero = ps?.heroes?.[heroIdx];
     if (!hero?.name) return false;
-    const name = hero.name;
+    const name = hero._shapeshiftBase || hero.name;   // die KARTE: ein verwandelter ??? ist weiter ???, seine Gestalt liegt als angelegte Karte daneben
 
     // ── Erst die Karten AM Helden, dann er selbst (v765/766) ─────────
     // GELOESCHT wird nur, was der Kartentext nennt: die ABILITY ZONES.
@@ -65670,6 +65661,23 @@ this._deathWatch = (this._deathWatchStack || []).length
   }
 
   /**
+   * Die Hand wird umsortiert (`permutation[neu] = alt`): die Instanzen gleichnamiger Karten ziehen mit, denn ihr Platz ergibt sich aus dem Rang unter den Kopien (`_findHandInstanceAt`).
+   * VOR dem Umlegen von `ps.hand` aufrufen.
+   */
+  handInstanzenUmordnen(pi, permutation) {
+    const hand = this.gs.players[pi]?.hand || [];
+    const jePlatz = hand.map((_, i) => this._findHandInstanceAt(pi, i));
+    const namen = new Set(hand.filter((n, i) => hand.indexOf(n) !== i));
+    for (const name of namen) {
+      const neu = permutation.filter(alt => hand[alt] === name).map(alt => jePlatz[alt]);
+      if (neu.some(c => !c)) continue;   // noch ohne Instanz: nichts zuzuordnen
+      const stellen = neu.map(c => this.cardInstances.indexOf(c)).sort((a, b) => a - b);
+      if (stellen[0] < 0) continue;
+      stellen.forEach((stelle, k) => { this.cardInstances[stelle] = neu[k]; });
+    }
+  }
+
+  /**
    * Spells, die aus der Ablage gewirkt werden (Chaos-Diamond, Sparrow, Potion-Deck-Güsse), liegen dort nur zur ANSICHT: sie kommen erst nach ihrer Auflösung in die Ablage. Solange sind
    * sie aus `discardPile` genommen (sonst wählte Meditation sich selbst) und stehen in `gs._ablageNurAnzeige`; `ablageAnzeige` liefert dem Client beides zusammen.
    * Ohne Stapel-Haken (direkter Zugriff): die Karte bewegt sich nicht, nur die Regel sieht sie nicht.
@@ -68391,7 +68399,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     if (!hero?.name || hero.hp <= 0) return false;
     const s = hero.statuses || {};
     if (geber) return !s.bound && !s.webbed && !this._isHeroAbilityPassiveSilenced(playerIdx, heroIdx);
-    return !(frostStumm(this, hero) || s.stunned || s.negated || s.bound);
+    return !(this._isHeroEffectSilenced(playerIdx, heroIdx) || s.bound);   // auch Mummy Token (Effekt ersetzt) und Piggyfied Hero
   }
 
   /**
@@ -70611,6 +70619,12 @@ this._deathWatch = (this._deathWatchStack || []).length
       if (ps.hand[handIdx] === cardData.name) {
         const k = String(handIdx);
         best = ((ps._handLevelOffsets && ps._handLevelOffsets[k]) || 0) + ((ps._handLevelOffsetsTransient && ps._handLevelOffsetsTransient[k]) || 0);
+        // Sid, Sparkfly Queen („THIS Hero may use …", „The corresponding Hero may use …"): dieser Anteil gilt nur, wenn genau dieser Hero sie benutzt (wie `_spielRohStufe`).
+        // `opts.gebunden`: samt diesem Anteil (Anzeige auf der Handkarte).
+        const wer = ps._handLevelOffsetHeroFilter?.[k];
+        if (wer != null && !opts.gebunden && !(heroIdx === wer && this.heldSeiteFuer(playerIdx, heroIdx) === (ps._handLevelOffsetHeroSide?.[k] ?? playerIdx))) {
+          best -= ps._handLevelOffsetHeroBetrag?.[k] ?? ps._handLevelOffsetsTransient?.[k] ?? 0;
+        }
       }
       if (best < 0) raw = Math.max(0, raw + best);
     }
@@ -71110,14 +71124,16 @@ this._deathWatch = (this._deathWatchStack || []).length
    * an der Handgroesse scheitern lassen — die Kosten entfallen ja.
    */
   discardCostWaived(playerIdx) {
-    const heroes = this.gs?.players?.[playerIdx]?.heroes || [];
-    for (const h of heroes) {
-      if (!h?.name) continue;
-      const script = this.heroScript(playerIdx, heroes.indexOf(h));
-      if (typeof script?.waivesDiscardCosts !== 'function') continue;
-      try { if (script.waivesDiscardCosts(this, playerIdx)) return true; } catch { /* eine Karte darf die Liste nicht kippen */ }
-    }
-    return false;
+    if (!this.gs?.players?.[playerIdx]) return false;
+    return this.heroesControlledBy(playerIdx).some(({ physOwner, heroIdx }) => this.heroScriptsFor(physOwner, heroIdx).some(script => {   // auch ein übernommener oder als Effekt gewonnener Boris
+      try { return typeof script?.waivesDiscardCosts === 'function' && !!script.waivesDiscardCosts(this, playerIdx); }
+      catch { return false; }   // eine Karte darf die Liste nicht kippen
+    }));
+  }
+
+  /** Sind Abwurfkosten von `count` Handkarten zahlbar — oder erlässt sie Boris? Aktivierungs-Tore fragen hier statt `hand.length`; bezahlt wird mit `zahleAbwurfKosten`/`borisVerzicht`. */
+  abwurfKostenTragbar(playerIdx, count = 1) {
+    return (this.gs?.players?.[playerIdx]?.hand || []).length >= count || this.discardCostWaived(playerIdx);
   }
 
   // ═══════════════════════════════════════════════════════════════════════
@@ -71191,6 +71207,11 @@ this._deathWatch = (this._deathWatchStack || []).length
   async zahleAbwurfKosten(pi, count, opts = {}) {
     const ps = this.gs.players[pi];
     if (!ps) return { bezahlt: false, erlassen: false, abgeworfen: 0 };
+    // Zu wenige (oder gar keine passenden) Handkarten: zahlbar nur, wenn Boris die Kosten erlässt — `actionPromptForceDiscard` steigt bei leerer Hand vorher aus.
+    if (opts.unbezahlbar || (opts.eligibleIndices === undefined ? this.handSizeWithoutResolving(pi) : (ps.hand || []).length) < count) {
+      const frei = !opts._borisGefragt && await this.borisVerzicht(pi, count, { ...opts, unbezahlbar: true });
+      if (frei || opts.unbezahlbar) return { bezahlt: frei, erlassen: frei, abgeworfen: 0 };
+    }
     const stempelVor = this._borisStempelHeute(pi);
     const vor = (ps.hand || []).length;
     const ersetztVor = this.gs._abwurfErsetztZaehler || 0;
@@ -78448,6 +78469,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       if (!Array.isArray(hero._formStack)) hero._formStack = [];
       hero._formStack.push(hero._shapeshiftBase || oldName);   // ein verwandelter ??? liegt darunter, nicht seine geliehene Gestalt
     }
+    if (opts.trueForm && hero._shapeshiftBase) hero._gestaltUnter = { tiefe: hero._formStack.length, name: oldName };   // True Form nimmt ihm die Gestalt nur, solange sie liegt (`performDescend`)
     require('./the-shapeshifter').aufstiegGefestigt(this, hs, heroIdx);   // die neue Form ist seine eigene: keine Rückverwandlung mehr
     // v707 (Puppets, Als Befund): der Formwechsel ist ab HIER im Gang —
     // die Zeit bis `onPlainFormPlaced` (Flourish + 800 ms) war ein
@@ -79064,9 +79086,14 @@ this._deathWatch = (this._deathWatchStack || []).length
     if (!stack || stack.length === 0) return { success: false };
 
     const oldName = hero.name;
-    const newName = stack[stack.length - 1];
+    let newName = stack[stack.length - 1];
     let newCardData = cardDB[newName];
     if (!newCardData) return { success: false };
+    // ???, the Shapeshifter lag verwandelt unter True Form: trägt er die Karte der Gestalt noch, ist er wieder sie (Werte bleiben die seiner eigenen Karte).
+    const _gestalt = hero._gestaltUnter?.tiefe === stack.length ? require('./the-shapeshifter').gestaltDarunter(this, hs, heroIdx, hero._gestaltUnter.name) : null;
+    if (hero._gestaltUnter?.tiefe === stack.length) delete hero._gestaltUnter;
+    const _basis = newName;
+    if (_gestalt) newName = _gestalt.name;
     // Night unter fremdem Namen: die Karte darunter ist weiter Night, ihr Grundwert also Nights Attack-Wert, nicht der der namensgebenden Karte.
     if (hero._umbenannt?.name === newName && typeof cardDB[hero._umbenannt.karte]?.atk === 'number') newCardData = { ...newCardData, atk: cardDB[hero._umbenannt.karte].atk };
 
@@ -79175,7 +79202,8 @@ this._deathWatch = (this._deathWatchStack || []).length
     // Ascension does — otherwise the descended-from form's hooks keep
     // firing on the reverted Hero.
     { const inst = this.heldInstanz(hs, heroIdx);   // Als Vorgabe 29.9.: Brettseite
-      if (inst) { inst.name = newName; inst.script = null; } }
+      if (inst) { inst.name = newName; inst.script = null; }
+      if (_gestalt) require('./the-shapeshifter').gestaltZurueck(hero, inst, _gestalt, _basis); }
 
     // Was nur die abgelegte Form ihrem Träger gab (Tempeluna: „gains the effects of …" samt angehängter Feen), geht mit ihr.
     { const _alt = loadCardEffect(oldName); if (typeof _alt?.onDescendFrom === 'function') { try { await _alt.onDescendFrom(this, hs, heroIdx, hero); } catch (err) { console.error('[onDescendFrom]', oldName, err.message); } } }
