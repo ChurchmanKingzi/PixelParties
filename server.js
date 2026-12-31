@@ -18488,7 +18488,7 @@ io.on('connection', (socket) => {
     const gs = room.gameState;
     const pi = gs.players.findIndex(ps => ps.userId === currentUser.userId);
     if (pi < 0 || gs.mulliganDecisions[pi] !== null) return; // Already decided
-    if (gs.mulliganBusy?.[pi]) return;   // zusätzlicher Mulligan (Academy-Getränk) läuft noch
+    if (gs.mulliganBusy?.[pi]) return;   // der Tausch dieses Spielers läuft noch
 
     const shuffle = (arr) => { for (let i = arr.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [arr[i], arr[j]] = [arr[j], arr[i]]; } };
 
@@ -18509,8 +18509,10 @@ io.on('connection', (socket) => {
     // Academy-Getränk „The Mulligan“: Solange zusätzliche Mulligans übrig sind, legt ein „Ja“ die Entscheidung noch nicht fest —
     // nach dem Neuziehen fragt der Client erneut (mulliganRound zählt hoch).
     const extraMull = !!accept && (gs.mulliganExtra?.[pi] || 0) > 0;
-    if (extraMull) { gs.mulliganBusy = gs.mulliganBusy || [false, false]; gs.mulliganBusy[pi] = true; }
-    else gs.mulliganDecisions[pi] = accept;
+    // Ein Tausch dauert ~4 s (Karten zurück, mischen, neu ziehen): die Entscheidung gilt erst, wenn die neue Hand liegt — sonst startete die Partie,
+    // sobald der ANDERE entscheidet, mitten im Tausch (Karten ohne Instanz, keine Starthand-Effekte). Gegenstück: `maybeStartAfterCpuMulligan`.
+    if (accept) { gs.mulliganBusy = gs.mulliganBusy || [false, false]; gs.mulliganBusy[pi] = true; }
+    else gs.mulliganDecisions[pi] = false;
 
     if (accept) {
       const ps = gs.players[pi];
@@ -18558,8 +18560,12 @@ io.on('connection', (socket) => {
           if (gs.mulliganPending) { sendGameState(room, pi); sendSpectatorGameState(room); }
           return;
         }
+      })().catch(err => console.error('[Mulligan]', err.message)).finally(() => {
+        if (gs.mulliganBusy) gs.mulliganBusy[pi] = false;
+        if (extraMull || !gs.mulliganDecisions) return;
+        gs.mulliganDecisions[pi] = true;
         checkBothReady();
-      })();
+      });
     } else {
       sendGameState(room, pi);
       sendSpectatorGameState(room);

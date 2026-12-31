@@ -25,12 +25,21 @@ function alsLeihgabe(engine, pi, name, fn) {
   const idx = ps.hand.length;
   const alt = ps._waageLeihe;
   const ablage = ps.discardPile, platz = (ablage || []).lastIndexOf(name);
-  if (platz >= 0) ps.discardPile = ablage.filter((_, i) => i !== platz);   // engine-direkt-ok: reine Probe, der echte Stapel kommt unten unverändert zurück
+  // Was parallel zur Ablage geführt wird, geht mit: der Zug-Stempel je Eintrag („was not sent there this turn", Teal Fishing Rod) und die Stufenmarken (Rocky Slime).
+  const stempel = ps._ablageStamps, marken = engine.gs._stufenMarken && structuredClone(engine.gs._stufenMarken);
+  if (platz >= 0) {
+    ps.discardPile = ablage.filter((_, i) => i !== platz);   // engine-direkt-ok: reine Probe, der echte Stapel kommt unten unverändert zurück
+    if (Array.isArray(stempel)) ps._ablageStamps = stempel.slice(0, ablage.length).filter((_, i) => i !== platz);
+  }
   ps.hand.push(name);   // engine-direkt-ok: reine Probe, wird sofort zurückgenommen
   ps._waageLeihe = { ...(alt || {}), [idx]: { name, turn: engine.gs.turn } };
   try { return fn(idx); } finally {
     ps.hand.pop();   // engine-direkt-ok: siehe oben
-    if (platz >= 0) ps.discardPile = ablage;
+    if (platz >= 0) { ps.discardPile = ablage; if (stempel) ps._ablageStamps = stempel; else delete ps._ablageStamps; }
+    if (marken) {
+      engine.gs._stufenMarken = marken;
+      for (const feld of ['_handLevelOffsets', '_handLevelOffsetsMarke']) if (ps[feld]) delete ps[feld][idx];
+    }
     if (alt) ps._waageLeihe = alt; else delete ps._waageLeihe;
   }
 }
