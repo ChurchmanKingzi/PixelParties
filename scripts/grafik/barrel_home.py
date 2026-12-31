@@ -50,6 +50,18 @@ def haut(a, xx, yy):
     return np.array([rgb(h) for h in HAUT], 'uint8')[i]
 
 
+FELL = ['#6b4a2a', '#9d612f', '#ca874e', '#f4ae64']
+
+
+def fell(a, xx, yy):
+    """Hundefell wie `haut`: Rumpf und Kopf als zwei Woelbungen, Licht von oben links, gerasterte Uebergaenge."""
+    s = a.sum(-1); t = np.interp(s, [290, 350, 410, 470], [0, .9, 1.9, 2.2]); kopf = (xx - 121) ** 2 / 110 + (yy - 76) ** 2 / 100 < 1
+    u = np.where(kopf, (xx - 120) / 11 * .7 + (yy - 74) / 10, (xx - 101) / 20 * .6 + (yy - 72) / 11)
+    t = np.where(s > 380, t - np.sign(u) * np.clip(np.abs(u) - .12, 0, 1) * 1.15, t)
+    i = np.clip(np.floor(t), 0, 3).astype(int)
+    return np.array([rgb(h) for h in FELL], 'uint8')[np.clip(i + (np.clip((t - i - .32) / .36, 0, 1) > BAYER[yy % 4, xx % 4]), 0, 3)]      # Raster nur in schmalen Baendern zwischen den Toenen
+
+
 def mische(bild, x0=0, y0=0):
     """Stein/Bart, Holz/Haut/Ton und Laub bekommen je eigene Farblisten; so wird das Pflaster fliederfarben, ohne dass die Haut vergilbt."""
     a = np.asarray(bild.convert('RGB'), int); r, g, b = a[..., 0], a[..., 1], a[..., 2]; aus = stein(bild, x0, y0)
@@ -58,17 +70,37 @@ def mische(bild, x0=0, y0=0):
     yy, xx = np.mgrid[:a.shape[0], :a.shape[1]]; xx += x0; yy += y0
     d = w & (r > 150) & (xx > 143) & (xx < 178) & (yy > 52) & (yy < 80) & ~((yy < 60) & (xx > 153) & (xx < 167))      # Gesicht und Arme, nicht die Fasskante
     aus[d] = haut(a, xx, yy)[d]
+    f = w & (r > 105) & (xx > 85) & (xx < 134) & (yy > 58) & (yy < 92)                              # Hund (die dunkle Kontur bleibt)
+    aus[f] = fell(a, xx, yy)[f]
     return aus
 
 
 def speichern(name, a): return area_palette.speichern(ZIEL, name, a)
 
 
+KAESTEN = {'krates': (140, 61, 40, 38), 'hund': (84, 60, 34, 16), 'laterne': (192, 58, 16, 17), 'olivenbaum': (230, 2, 36, 32)}      # x, y, Breite, Hoehe; stehen so in der Komponente
+
+
+def hund(roh):
+    """Der Hund atmet: Rueckenpartie samt Kontur um einen Pixel anheben (selbst gebaut: PixelLab verschluckte in einem Bild die Kontur, das Atmen war kaum zu sehen)."""
+    a = np.asarray(roh); x0, y0, w, h = KAESTEN['hund']; fell = (a[..., 0].astype(int) - a[..., 2]) >= 34
+    oben = {x: next(y for y in range(56, 80) if fell[y, x]) for x in range(89, 120)}
+    flach = [x for x in range(90, 119) if oben[x] == oben[x - 1]]                  # nur an waagerechten Stellen der Kontur absetzen, sonst reisst sie auf
+    def heben(von, bis):
+        l, r = min(flach, key=lambda x: abs(x - von)), min(flach, key=lambda x: abs(x - bis)); b = a.copy()
+        for x in range(l, r):
+            for y in range(oben[x] - 1, 73): b[y, x] = a[y + 1, x]
+        return b
+    B = [a, heben(95, 110), heben(90, 114)]; blatt = leer(w * 8, h); szene = mische(roh)[y0:y0 + h, x0:x0 + w]
+    P = [mische(Image.fromarray(b))[y0:y0 + h, x0:x0 + w] for b in B]; U = np.any([(p != szene).any(-1) for p in P], 0)
+    for i, n in enumerate((0, 0, 1, 2, 2, 2, 1, 0)): blatt[:, i * w:(i + 1) * w] = np.dstack([P[n], np.where(U, 255, 0)]).astype('uint8')
+    speichern('hund.png', blatt)
+
+
 def bewegungen(roh):
-    M = {'krates': ((128, 40), lambda x, y: (x > 138) & (x < 184) & (y > 61)), 'hund': ((80, 52), lambda x, y: (x < 134) & (y > 60) & (y < 91)),
-         'laterne': ((176, 40), lambda x, y: (x > 191) & (x < 208) & (y > 57) & (y < 75)), 'olivenbaum': ((224, 0), lambda x, y: (x < 268) & (y < 34))}
+    M = {'krates': ((128, 40), lambda x, y: (x > 138) & (x < 184) & (y > 61)), 'laterne': ((176, 40), lambda x, y: (x > 191) & (x < 208) & (y > 57) & (y < 75)), 'olivenbaum': ((224, 0), lambda x, y: (x < 268) & (y < 34))}
     for n, (ab, m) in M.items():
-        k, blatt = bewegt(roh, streifen(os.path.join(QUELLE, n + '.png')), ab, mische, 54, m); speichern(n + '.png', blatt); print(n, k)
+        k, blatt = bewegt(roh, streifen(os.path.join(QUELLE, n + '.png')), ab, mische, 54, m, KAESTEN[n]); speichern(n + '.png', blatt); print(n, k)
 
 
 def schein(szene):
@@ -98,7 +130,7 @@ def kleinteile():
 def main():
     roh = Image.open(os.path.join(QUELLE, 'szene.png')).convert('RGB'); szene = mische(roh); speichern('szene.png', szene)
     speichern('rand.png', np.hstack([szene[:, 44:64], szene[:, :64], szene[:, :64], szene[:, :20]]))
-    bewegungen(roh); schein(szene); kleinteile()
+    bewegungen(roh); hund(roh); schein(szene); kleinteile()
     if len(sys.argv) > 1:
         os.makedirs(sys.argv[1], exist_ok=True); k = Image.fromarray(szene).convert('RGBA'); s = Image.open(os.path.join(ZIEL, 'schein.png')).crop((0, 40, 64, 80)); k.paste(s, (167, 54), s)
         k.resize((1920, 600), 0).save(os.path.join(sys.argv[1], 'bild.png'))

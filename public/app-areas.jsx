@@ -6302,7 +6302,7 @@ const GigalopolisOverlay = React.memo(function GigalopolisOverlay() {
 // ═════════════════════════════════════════════════════════════════
 const BRH = '/areas/barrel-home/';
 const BRH_W = 320, BRH_RAND = 84;
-const BRH_BEWEGT = [['krates', [142, 62, 35, 34], 3.6], ['hund', [80, 63, 52, 28], 3.8], ['laterne', [195, 64, 8, 8], 0.9], ['olivenbaum', [233, 3, 31, 28], 2.6]];   // Blatt, Kasten x/y/Breite/Höhe (druckt das Backskript), Dauer s
+const BRH_BEWEGT = [['krates', [140, 61, 40, 38], 3.6], ['hund', [84, 60, 34, 16], 3.8], ['laterne', [192, 58, 16, 17], 0.9], ['olivenbaum', [230, 2, 36, 32], 2.6]];   // Blatt, Kasten x/y/Breite/Höhe (wie KAESTEN im Backskript), Dauer s
 const BRH_SCHEIN = [167, 54, 64, 40];
 const BRH_SCHATTEN = [62, 62, 81];                                                        // Randabdunklung im Fugenton des Pflasters statt Schwarz
 const BarrelHomeOverlay = React.memo(function BarrelHomeOverlay() {
