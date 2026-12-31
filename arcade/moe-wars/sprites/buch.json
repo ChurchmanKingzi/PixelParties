@@ -1,0 +1,10 @@
+{
+ "sheet": "buch.png",
+ "frameWidth": 24,
+ "frameHeight": 22,
+ "frames": 8,
+ "frameMs": 90,
+ "reihen": [
+  "buch"
+ ]
+}

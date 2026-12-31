@@ -1,10 +1,10 @@
 // MOE WARS: Takt, Zustände (Titel, Spiel, Dialog, Wahl, Pause, Ende), Steuerung und Ton.
 // Aufbau: spiel.js Kern · gegner.js / bosse.js Verhalten · level.js Stufen · upgrades.js Verbesserungen · story.js Dialoge · ablauf.js roter Faden ·
-// zeichnen.js Anzeige. Testhilfe in der Adresse: ?stage=1…5 (startet dort, mit passenden Verbesserungen), &god (unverwundbar).
+// zeichnen.js Anzeige. Testhilfe in der Adresse: ?stage=1…7 (startet dort, mit passenden Verbesserungen), &god (unverwundbar).
 import { Eingabe } from '../../shared/eingabe.js';
 import { ladeSchrift, umbruch, breite } from '../../shared/schrift.js';
 import { Dialog } from '../../shared/dialog.js';
-import { klang, musik, verlassen, menueOffen } from '../../shared/bruecke.js';
+import { klang, musik, musikZeit, verlassen, menueOffen } from '../../shared/bruecke.js';
 import { KlangBank } from '../../shared/klang.js';
 import { Spiel, B, H, DT } from './spiel.js';
 import { ablauf } from './ablauf.js';
@@ -18,6 +18,8 @@ const ein = new Eingabe(window), dialog = new Dialog(FIGUREN), adr = new URLSear
 const BEST = 'pp_arcade_moe_wars';
 const best = () => { try { return JSON.parse(localStorage.getItem(BEST)) || {}; } catch (e) { return {}; } };
 const merke = (o) => { try { localStorage.setItem(BEST, JSON.stringify({ ...best(), ...o })); } catch (e) { /* ohne Speicher */ } };
+
+{ const b = best(); if (b.frei != null && b.v !== 2) merke({ frei: [0, 1, 2, 4, 6][b.frei] || 0, v: 2 }); else if (b.v !== 2) merke({ v: 2 }); }      // früher fünf Stufen, jetzt sieben
 
 // ── Ganzzahlige Vergrößerung in Gerätepixeln ──
 function masse() {
@@ -34,6 +36,7 @@ const TON = {
   vogel: ['vogel', 1.1, 1, 70], schwarm: ['vogel', 1.2, .7], katzen: ['schuss_katze', .9, .8], phoenix: ['feuer', .9], zuender: ['zuender', .4, 1, 120], explosion: ['explosion', 1.1, 1, 60], warnung: ['warnung', .45, 1, 90],
   treffer: ['treffer', .55], trefferBoss: ['treffer', .55, .9, 50], einschlag: ['einschlag', 1, 1, 80], bluete: ['bluete', .7, 1, 50], bossBesiegt: ['tod_boss', 1.5],
   verletzt: ['verletzt', 1.4], tot: ['tod_boss', 1.2, 1.2], beute: ['bombe_beute', .8], heilen: ['heilen', 1.1], beuteFaellt: ['beute_faellt', .7], bombeLos: ['bombe_los', .8], moe: ['moe_explosion', 1.7], upgrade: ['upgrade', 1.1],
+  licht: ['licht', 1], lichtAus: ['licht', .6, .7], dunkel: ['dunkel', .8], showHerz: ['show', .5, 1, 90], showKanone: ['kanone', .9, 1, 90], megu: ['show', .6, .84, 90], buch: ['buch', .9],
   anlauf: ['anlauf', .8], ramme: ['ramme', 1.2], aufprall: ['aufprall', 1.1], sturz: ['vogel', 1.6, .45], aufprallFern: ['aufprall', .7, .6],
   phoenixRuf: { spiel: 'phoenix_cry', volume: 1, rate: 1.15 },      // Klang des Hauptspiels
 };
@@ -53,6 +56,7 @@ const buehne = new Spiel({ saat: 9 });     // Kulisse des Titelbilds; Molinda fl
 buehne.spieler.y = 160; buehne.spieler.blick = buehne.spieler.ziel = 2; buehne.titel = true;      // im Titel schaut sie zum Betrachter
 
 function neuesSpiel(ab, st, vorwahl) {
+  Z.ladeHimmel(STUFEN[ab].farbe); if (STUFEN[ab + 1]) Z.ladeHimmel(STUFEN[ab + 1].farbe);
   const w = st ? { ...st.werte } : startwerte();
   spiel = new Spiel({ saat: (Date.now() & 0xffffff) || 1, werte: w, punkte: st ? st.punkte : 0, helferin: st ? st.helferin : ab >= 2, unverwundbar: adr.has('god') });
   if (st) { spiel.spieler.bomben = Math.max(3, st.bomben); spiel.spieler.herzen = Math.max(3, st.herzen); }
@@ -89,6 +93,7 @@ function steuerung() {
 function spielTakt() {
   const e = steuerung(); e.bombe = e.bombe || bombeGewuenscht; bombeGewuenscht = false;
   const w = wunsch, ruhe = typeof w === 'object' && w.ruhe;
+  spiel.musikZeit = musikUhr;
   if (ruhe && w.je) w.je(uhr);
   spiel.schritt(e, !!ruhe); uhr += DT; if (einbl) { einblUhr += DT; if (einblUhr > einbl.dauer) einbl = null; }
   if (spiel.spieler.tot) { if (!ende) { ende = 'tot'; endeUhr = 0; merke({ punkte: Math.max(best().punkte || 0, spiel.punkte) }); musik('defeat'); } endeUhr += DT; if (endeUhr > 1.6) { zustand = 'ende'; nr = 0; } return; }
@@ -102,7 +107,8 @@ const MENU = {
   ende: () => (ende === 'sieg' ? [['Play again', zumTitel], ['Back to Pixel Parties', verlassen]] : [['Try this stage again', () => neuesSpiel(stand.n, stand)], ['Back to title', zumTitel]]),
 };
 function zumTitel() { zustand = 'titel'; nr = 0; spiel = null; musik('theme_cute'); }
-function waehleStufe(i) { if (i <= (best().frei || 0)) { klang('ui_click', { volume: 1 }); neuesSpiel(i, null, true); } else klang('ui_error', { volume: 1 }); }
+let wartet = false;      // der Himmel der Stufe muss da sein, bevor sie beginnt
+function waehleStufe(i) { if (wartet) return; if (i <= (best().frei || 0)) { klang('ui_click', { volume: 1 }); wartet = true; Z.ladeHimmel(STUFEN[i].farbe).then(() => { wartet = false; if (zustand === 'stufen') neuesSpiel(i, null, true); }); } else klang('ui_error', { volume: 1 }); }
 function menueTakt() {
   if (zustand === 'stufen') {
     const n = Math.min(best().frei || 0, STUFEN.length - 1) + 1;
@@ -160,7 +166,7 @@ function male() {
   }
 }
 
-let letzte = 0, rest = 0;
+let letzte = 0, rest = 0, musikUhr = null;
 function bildtakt(jetzt) {
   requestAnimationFrame(bildtakt);
   rest = Math.min(rest + (jetzt - letzte) / 1000, .1); letzte = jetzt;
@@ -172,6 +178,7 @@ function bildtakt(jetzt) {
   else if (zustand === 'pause' && ein.neu('Escape', 'KeyP')) zustand = pauseVon;
   else if (zustand !== 'spiel') menueTakt();
   klickWeiter = false; ein.bildEnde();
+  { const t = musikZeit(); musikUhr = t; }
   while (rest >= DT * .5) {
     rest -= DT; zeit += DT;
     if (zustand === 'spiel') spielTakt();
@@ -183,8 +190,9 @@ function bildtakt(jetzt) {
   male();
 }
 
-Promise.all([Z.lade(), ladeSchrift(), dialog.lade(), bank.lade().catch(e => console.warn('Klänge:', e.message))]).then(() => {
+Promise.all([Z.lade(), ladeSchrift(), dialog.lade(), bank.lade().catch(e => console.warn('Klänge:', e.message)), adr.get('stage') && STUFEN[adr.get('stage') - 1] ? Z.ladeHimmel(STUFEN[adr.get('stage') - 1].farbe) : 0]).then(() => {
   leinwand.focus(); musik('theme_cute');
+  (async () => { const n = best().frei || 0; for (const st of [...STUFEN.slice(n), ...STUFEN.slice(0, n)]) await Z.ladeHimmel(st.farbe); })();      // die übrigen Himmel im Hintergrund, der wahrscheinlichste zuerst
   const st = Number(adr.get('stage')); if (st >= 1 && st <= STUFEN.length) neuesSpiel(st - 1);
   window.__moe = { bank, get spiel() { return spiel; }, get zustand() { return zustand; }, dialog, waehle, schnell: (n) => { for (let i = 0; i < n; i++) if (zustand === 'spiel') spielTakt(); }, takt: (n) => { for (let i = 0; i < n; i++) { if (zustand === 'spiel') spielTakt(); } male(); } };     // Testzugang
   requestAnimationFrame((t) => { letzte = t; bildtakt(t); });

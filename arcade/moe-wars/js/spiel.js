@@ -1,15 +1,16 @@
 // MOE WARS: Spielkern (ohne Zeichnen, ohne Ton; läuft auch in Node, siehe test/arcade.test.js).
 // Fester Takt DT = 1/60 s. Maße in Spielfeld-Pixeln (640×360, 1 Pixel = 1 Hero-Pixel). Alles, was klingt oder nur schön aussieht, meldet der Kern
 // als Ereignis (`melde`), die Anzeige holt die Liste je Bild ab.
-import { TYPEN, neuerGegner } from './gegner.js';
+import { TYPEN, neuerGegner, dreh } from './gegner.js';
 import { neuerBoss } from './bosse.js';
 import { startwerte } from './upgrades.js';
 
 export const B = 640, H = 360, DT = 1 / 60;
 export const HERZ_R = [2.5, 3, 4, 5, 6.5, 9];            // Trefferradius je Herzgröße (Spalten 0–5 in herzen.json)
-export const MAX_BOMBEN = 9, INSELN = 8;                   // INSELN = Zahl der Varianten in inseln.json
+export const MAX_BOMBEN = 9, INSELN = 6;                   // INSELN = Zahl der Inseln je Himmel (THEMEN in tools/kulisse.py)
 const BOMBE_FLUG = 1.15, BOMBE_TEMPO = 85, BOMBE_SCHADEN = 8;      // Bosse: rund 1,5 Sekunden Dauerfeuer der Startfrequenz (wie „drei Schüsse“ bei den früheren 2 Hertz)
 export const GLUT_WARNUNG = .55, FLAMME_AUS = .4;
+export const LICHT_AN = 1.5, LICHT_FRIST = 1.1;                  // Scheinwerfer: Zeit bis es ernst wird; so lange darf man im Dunkeln fliegen
 export const HERZ_CHANCE = .06, HERZ_CHANCE_BOSS = .025;       // Heil-Herz von besiegten Gegnern; im Bosskampf seltener, sonst ließen sich dort endlos Herzen sammeln
 const quad = (x) => x * x;
 export const klemm = (x, a, b) => Math.max(a, Math.min(b, x));
@@ -34,7 +35,11 @@ export function wuerfel(saat) { let a = saat >>> 0; return () => { a = (a + 0x6D
 export class Spiel {
   constructor({ saat = 1, werte = startwerte(), punkte = 0, helferin = false, unverwundbar = false } = {}) {
     this.zufall = wuerfel(saat); this.werte = werte; this.punkte = punkte; this.unverwundbar = unverwundbar;
-    this.zeit = 0; this.scroll = 0; this.himmel = 0;                      // himmel: 0 = blau, 1 = pink
+    this.zeit = 0; this.scroll = 0; this.fahrt = 1;                       // fahrt: Tempo der Kulisse (Monias Rammflug: sehr hoch)
+    this.thema = this.themaAlt = 'titel'; this.misch = 1;                 // Himmel der Stufe; misch 0..1 = Übergang vom alten zum neuen
+    this.spots = []; this.dunkel = 0; this.lichtUhr = 0; this.imDunkel = 0;      // Scheinwerfer (Intermezzo)
+    this.laeufer = [];                                                   // Muster aus dem Off, unabhängig von Gegnern und Bossen
+    this.bpm = 120; this.beat = 0; this.achtel = 0; this.phase = 0; this.musikZeit = null;      // Takt der Musik, siehe _takt
     this.spieler = { x: B / 2, y: H - 70, vx: 0, vy: 0, r: 4, herzen: werte.herzen, bomben: werte.bomben, schussPause: 0, schutz: 0, blick: 6, ziel: 6, dreh: 0, tot: false, sichtbar: true };
     this.schuesse = []; this.gegner = []; this.bosse = []; this.feind = []; this.flammen = []; this.beute = []; this.bomben = []; this.effekte = []; this.warnungen = [];
     this.inseln = []; this.inselUhr = 2; this.helferin = null; this.ereignisse = []; this.wellen = null; this.hitze = 0;
@@ -51,6 +56,7 @@ export class Spiel {
   herz(x, y, vx, vy, o = {}) { const h = { x, y, vx, vy, gr: 2, farbe: 'rosa', leben: 12, alter: 0, ...o }; h.r = HERZ_R[h.gr]; this.feind.push(h); return h; }
   strahl(x, y, winkel, tempo, o) { return this.herz(x, y, Math.cos(winkel) * tempo, Math.sin(winkel) * tempo, o); }
   zuSpieler(o) { return Math.atan2(this.spieler.y - o.y, this.spieler.x - o.x); }
+  buch(x, y) { this.beute.push({ x, y, alter: 0, buch: true }); }
   flamme(x, y, leben = 2.4) { this.flammen.push({ x, y, alter: 0, leben, r: 6 }); }
   bluehen(x, y, farbe) { this.effekte.push({ art: 'herz', x, y, farbe, alter: 0, dauer: .31 }); }
   holeHelferin() { this.helferin = { x: -50, y: H - 40, pause: 1.5, vogel: 5, seite: 1, blick: 6, ziel: 6, dreh: 0 }; }
@@ -59,13 +65,52 @@ export class Spiel {
     this.inseln.push({ v, x: links ? this.zwischen(-10, B * .36) : this.zwischen(B * .64, B + 10), y, tempo: this.zwischen(20, 27) });
   }
 
-  // ── Takt ─────────────────────────────────────────────────────────────
+  // ── Himmel, Takt der Musik, Scheinwerfer ─────────────────────────────
+  wechsle(thema, sofort = false) { if (thema === this.thema) return; this.themaAlt = this.thema; this.thema = thema; this.misch = sofort ? 1 : 0; }
+  /** Schläge aus der Musik: musikZeit (Sekunden im Stück) setzt main.js, wenn das Hauptfenster sie kennt; sonst läuft eine eigene Uhr.
+   *  `achtel` zählt halbe Schläge (läuft über das Schleifenende hinweg weiter), `phase` 0..1 = Lage im Schlag. */
+  _takt() {
+    const alt = this.beat; this.beat = this.musikZeit != null ? this.musikZeit * this.bpm / 60 : this.beat + DT * this.bpm / 60;
+    if (Math.floor(this.beat * 2) !== Math.floor(alt * 2)) this.achtel++;
+    this.phase = this.beat - Math.floor(this.beat);
+    if (this.misch < 1) this.misch = Math.min(1, this.misch + DT / 2.4);
+  }
+  /** Scheinwerfer an: liste = [{ x, y, r, vx, vy }], dauer in Sekunden. Die Bühne ringsum wird dunkel; wer nach LICHT_FRIST noch im Dunkeln fliegt,
+   *  verliert ein Herz (und danach immer wieder). Mehrere Lichter gleichzeitig: eines genügt. */
+  scheinwerfer(liste, dauer) {
+    if (!this.spots.length) { this.lichtUhr = 0; this.imDunkel = 0; }
+    for (const l of liste) this.spots.push({ r: 50, vx: 0, vy: 0, ...l, alter: 0, dauer });
+    this.melde('licht');
+  }
+  imLicht(x, y) { return this.spots.some(l => quad(l.x - x) + quad(l.y - y) < quad(l.r)); }
+  lichtAus() { for (const l of this.spots) l.dauer = Math.min(l.dauer, l.alter + .01); }
+  _licht(ruhe) {
+    for (const l of this.spots) {
+      l.alter += DT; l.x += l.vx * DT; l.y += l.vy * DT;
+      if ((l.x < 60 && l.vx < 0) || (l.x > B - 60 && l.vx > 0)) l.vx *= -1;
+      if ((l.y < 84 && l.vy < 0) || (l.y > H - 64 && l.vy > 0)) l.vy *= -1;
+    }
+    const an = this.spots.length > 0; this.spots = this.spots.filter(l => l.alter < l.dauer);
+    if (an && !this.spots.length) this.melde('lichtAus');
+    this.dunkel = klemm(this.dunkel + (this.spots.length ? DT / LICHT_AN : -DT / .5), 0, 1);
+    if (!this.spots.length || ruhe) { this.imDunkel = 0; return; }
+    this.lichtUhr += DT; const p = this.spieler;
+    if (p.tot || this.imLicht(p.x, p.y)) { this.imDunkel = 0; return; }
+    if (this.lichtUhr < LICHT_AN) return;
+    const vorher = this.imDunkel; this.imDunkel += DT;
+    if (Math.floor(vorher / .3) !== Math.floor(this.imDunkel / .3)) this.melde('dunkel');
+    if (this.imDunkel >= LICHT_FRIST) { this.imDunkel = LICHT_FRIST * .4; this.verletze(); }
+  }
+  /** Muster aus dem Off starten (Generator wie bei Bossen). */
+  laufe(gen) { this.laeufer.push({ lauf: gen, warte: 0 }); }
+
+  // ── Schritt ──────────────────────────────────────────────────────────
   /** ein: { x, y (−1..1), schuss: Richtung 0..7 oder null, bombe }. ruhe = Dialog/Zwischenszene: keine Steuerung, nichts trifft; was in der Luft ist,
    *  fliegt weiter (Geschosse, Beute, fliehende Gegner). */
   schritt(ein, ruhe = false) {
-    this.zeit += DT; this.scroll += DT;
-    this.ruhe = ruhe; this._kulisse(); this._effekte();
-    if (ruhe) { const p = this.spieler; if (!this.titel) p.ziel = 6; wende(p); for (const b of this.bosse) { b.ziel = 2; wende(b, .06); } if (p.y > 232 && !this.titel) p.y += (232 - p.y) * DT * 3;      // über dem Dialogfenster bleiben
+    this.zeit += DT; this.scroll += DT * this.fahrt;
+    this.ruhe = ruhe; this._takt(); this._kulisse(); this._effekte(); this._licht(ruhe);
+    if (ruhe) { const p = this.spieler; if (!this.titel && !p.taumelt) p.ziel = 6; wende(p); for (const b of this.bosse) { b.ziel = 2; wende(b, .06); } if (p.y > 232 && !this.titel) p.y += (232 - p.y) * DT * 3;      // über dem Dialogfenster bleiben
       if (this.helferin) this._helferin(true);
       for (const g of this.gegner) if (!g.weg && g.flieht) TYPEN[g.typ].tick(this, g);
       this._geschosse(); this._bomben(); this._aufraeumen(); return; }
@@ -73,6 +118,8 @@ export class Spiel {
     if (this.wellen) this._wellen();
     for (const g of this.gegner) if (!g.weg) TYPEN[g.typ].tick(this, g);
     for (const b of this.bosse) b.tick(this);
+    for (const l of this.laeufer) dreh(l);
+    this.laeufer = this.laeufer.filter(l => !l.fertig);
     if (this.helferin) this._helferin(false);
     this._geschosse(); this._bomben(); this._treffer();
     this._aufraeumen();
@@ -83,9 +130,9 @@ export class Spiel {
   }
 
   _kulisse() {
-    for (const i of this.inseln) i.y += i.tempo * DT;
+    for (const i of this.inseln) i.y += i.tempo * DT * Math.min(this.fahrt, 26);
     this.inseln = this.inseln.filter(i => i.y < H + 190);
-    this.inselUhr -= DT;
+    this.inselUhr -= DT * Math.min(this.fahrt, 26);
     if (this.inselUhr <= 0) { this.inselUhr = this.zwischen(5.5, 8.5); this._insel(-190); }
   }
   _effekte() {
@@ -160,9 +207,13 @@ export class Spiel {
         else { h.glut -= DT; if (h.glut <= 0) { h.weg = true; this.explosion(h.x, h.y); } }
       }
       if (h.brems) { const v = Math.hypot(h.vx, h.vy), z = Math.max(h.brems.auf, v - h.brems.je * DT) / (v || 1); h.vx *= z; h.vy *= z; }
-      h.x += h.vx * DT; h.y += h.vy * DT;
+      // Tanzschritte: huepf = Bewegung ruckt im Schlag (im Mittel gleich schnell), quer = Schlängeln [nx, ny, Weite, Tempo, Phase], schwer = Fallkraft
+      const f = h.huepf ? 3.6 * Math.max(0, 1 - 1.8 * this.phase) : 1;
+      if (h.schwer) h.vy += h.schwer * DT;
+      h.x += h.vx * f * DT; h.y += h.vy * f * DT;
+      if (h.quer) { const [nx, ny, weit, tempo, ph] = h.quer, q = weit * tempo * Math.cos(tempo * h.alter + ph) * DT; h.x += nx * q; h.y += ny * q; }
       if (h.alter > h.leben) { h.weg = true; if (h.verblueht) this.bluehen(h.x, h.y, h.farbe); }
-      if (draussen(h, 60)) h.weg = true;
+      if (draussen(h, h.weitWeg || 60)) h.weg = true;
     }
     for (const f of this.flammen) { f.alter += DT; if (f.alter > f.leben) f.weg = true; }
     for (const b of this.beute) {
@@ -172,7 +223,8 @@ export class Spiel {
       if (b.y > H + 20) b.weg = true;
       else if (d < 22 && !this.spieler.tot) {
         b.weg = true;
-        if (b.herz) { this.spieler.herzen++; this.bluehen(b.x, b.y, 'molinda'); this.melde('heilen', { x: b.x }); }      // beliebig viele Herzen, es gibt keine Obergrenze
+        if (b.buch) { this.punkte += 300; this.melde('buch', { x: b.x }); }
+        else if (b.herz) { this.spieler.herzen++; this.bluehen(b.x, b.y, 'molinda'); this.melde('heilen', { x: b.x }); }      // beliebig viele Herzen, es gibt keine Obergrenze
         else { if (this.spieler.bomben < MAX_BOMBEN) this.spieler.bomben++; else this.punkte += 500; this.melde('beute', { x: b.x }); }
       }
     }
@@ -239,7 +291,8 @@ export class Spiel {
 
   /** Kampfpause (vor und nach Bossen): Gegner fliehen, Geschosse und Flammen bleiben in der Luft, treffen aber nicht mehr. */
   raeume() {
-    this.warnungen = [];
+    this.warnungen = []; this.laeufer = []; this.lichtAus();
+    this.bosse = this.bosse.filter(b => !b.stoer);
     for (const h of this.feind) h.harmlos = true;
     for (const f of this.flammen) f.harmlos = true;
     for (const g of this.gegner) g.flieht = true;
