@@ -1867,14 +1867,14 @@ window.ppPixeliererAnhaengen = ppPixeliererAnhaengen;
  * Gleiche Form wie vorher (`radial-gradient(ellipse 75% 70%, 0 bei 55 %, 30 % Schwarz am Rand)`), aber jede Kachel ist ein Kunstpixel
  * (`nx` x `ny` Pixel, vom Aufrufer auf die Szenenpixel gelegt). Wird je Groesse gemerkt.
  */
-function ppRandDimUrl(nx, ny) {
+function ppRandDimUrl(nx, ny, farbe = [0, 0, 0]) {
   nx = Math.max(8, Math.min(1024, Math.round(nx))); ny = Math.max(8, Math.min(1024, Math.round(ny)));
-  return ppPxBild('rd:' + nx + 'x' + ny, nx, ny, (setze) => {
+  return ppPxBild('rd:' + nx + 'x' + ny + ':' + farbe.join('.'), nx, ny, (setze) => {
     for (let y = 0; y < ny; y++) {
       for (let x = 0; x < nx; x++) {
         const t = Math.hypot(((x + 0.5) / nx - 0.5) / 0.75, ((y + 0.5) / ny - 0.5) / 0.70);   // 1 = Ellipsenrand
         const a = 0.3 * Math.max(0, Math.min(1, (t - 0.55) / 0.45));
-        if (a > 0 && a > ppBayer(x, y)) setze(x, y, [0, 0, 0, 1]);
+        if (a > 0 && a > ppBayer(x, y)) setze(x, y, [farbe[0], farbe[1], farbe[2], 1]);
       }
     }
   }, 1);
