@@ -77,7 +77,7 @@
 //    'heldEffekt'     Helden-Effekt (`heroIdx`)
 //    'trank'          Trank aus der Hand (Main Phase); `vorrang` > 0 sortiert die Reihenfolge und hebt das Wert-Gate auf
 //    'faehigkeit'     frei aktivierbare Fähigkeit (`heroIdx`, Main Phase); `vorrang` > 0 hebt das Wert-Gate auf
-//    'faehigkeitAnlegen'  Ability aus der Hand an Held `heroIdx` anlegen (Main Phase)
+//    'faehigkeitAnlegen'  Ability aus der Hand an Held `heroIdx` anlegen (Main Phase); `vorrang` > 0 nimmt auch Anlegeschaden in Kauf, den die Bewertung nicht lohnend findet (Performance auf Leadership)
 //    'ueberraschung'  verdeckte Surprise bei Held `heroIdx` setzen (je Held; `placeSurprises`); `vorrang` > 0 legt sie auch zu einem Helden, der sie noch nicht benutzen kann
 //    'areaEffekt'     Effekt einer liegenden Area (`veto`; `vorrang` > 0 hebt das Wert-Gate auf)
 //    'ausruesten'     Equipment-Artefakt an Held `heroIdx` (nur `veto`, je Held; `pickHeroForEquip`)
@@ -134,6 +134,7 @@ const LEITPLANKEN = [
   require('./_leitplanke-hoellentor'),
   require('./_leitplanke-toras'),
   require('./_leitplanke-idej'),
+  require('./_leitplanke-steamdwarfs'),
 ];
 
 let _abschalter = null;
