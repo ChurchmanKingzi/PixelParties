@@ -656,6 +656,7 @@ def molinda():
 #           Megu (Zeile, Spalten neben der Mitte) = Oberkante des Flügels dort – oder None): wurzelfluegel. Ohne `wurzel` und `fluegel`: gerade Kante.
 #           `saum` = Ton der Innenkante
 #   aussen  Wurzeln der eigenen Flügel vor der Figur so viele Pixel weiter außen
+#   arm     (rechte Spalte, Zeilen von, bis) des gehobenen Arms schräg rechts oben: der ferne Flügel liegt darüber
 #   fern    False: im Profil keinen zweiten Flügel dahinter zeichnen
 #   saum_davor  Ton der Innenkante, wenn der Flügel vor der Figur liegt
 #   schraeg schräg von hinten sitzt der Flügel vor der Figur so viele Pixel weiter außen
@@ -674,8 +675,8 @@ BOSS = {
              'blitz': (['ffffff', 'ffef93', 'ffd900'], (22, 6, 42, 24), {v: (0, 0) for v in BOSS_SEITEN})},
     'megu': {'blatt': 'cute-starlet-megu', 'mitte': (28, 21), 'rein': 5, 'hinten': 2, 'ab': 1, 'funken': True,
              'wurzel': (2, 35, .2, .3, (18, 10)), 'saum': '040000', 'fern': False},
-    'mirjam': {'blatt': 'mirjam-the-fallen-cute-angel', 'mitte': (15, 17), 'rein': 3, 'hinten': 1, 'ab': 2, 'schraeg': 1,
-               'wurzel': (2, 31, .5, .5, None), 'ganz': True, 'saum': '0a081a', 'saum_davor': '272267',
+    'mirjam': {'blatt': 'mirjam-the-fallen-cute-angel', 'mitte': (15, 17), 'rein': 0, 'hinten': 0, 'ab': 0, 'schraeg': 1, 'arm': (27, 26, 37),
+               'wurzel': (1, 31, .16, .3, None), 'ganz': True, 'saum': '0a081a', 'saum_davor': '272267',
                'schmuck': ['a15cff', '7a3cdc', 'd9a8ff', '5a2a9e', '3a1a70', 'ffffff'], 'schatten': 46},
 }
 BOSS_L = 160                                           # Kantenlänge der Arbeitsleinwand
@@ -788,7 +789,7 @@ def wurzelfluegel(fl, leib, rein, frei, ya, ueber, unter, oben, ton, ganz=False)
                     o[y, kante] = (*rgb(ton), 255)
                 continue
             rand = np.nonzero(b[y - dy, :, 3])[0]
-            am_koerper = weit <= 4 or (len(rand) and x.max() >= rand.min() - 2)
+            am_koerper = ganz or weit <= 4 or (len(rand) and x.max() >= rand.min() - 2)
             ende = kante if am_koerper else min(kante, x.max() + rein)
             if ganz:
                 ende = max(x.max() + rein, kante if am_koerper else 0)
@@ -961,6 +962,12 @@ def boss(name, ziel=None, mit_schmuck=True):
                         if not vor:
                             leg(o, winkt, 0, 0)
                     leg(o, leib[v], 0, 0)
+                    if 'arm' in B and v == 'ne':       # der ferne Flügel liegt über dem gehobenen Arm, aber hinter Kopf und Rücken
+                        x1, y0, y1 = B['arm']
+                        arm = leib[v][ky + y0:ky + y1, kx:kx + x1, 3] > 0
+                        fern_l = np.roll(bild[('hinten', 'l', 'L')], (-1, -1 - sx), (0, 1))[ky + y0:ky + y1, kx:kx + x1]
+                        m = arm & (fern_l[..., 3] > 0)
+                        o[ky + y0:ky + y1, kx:kx + x1][m] = fern_l[m]
                     if name == 'megu' and vor:
                         leg(o, winkt, 0, 0)
                     if lacht and v in MINI_MUND:
@@ -995,21 +1002,20 @@ MONIA_ZWINKERT = {'sw': ((31, 32), 28), 'se': ((35, 36), 28), 'w': ((29, 28), 29
 MONIA_BEINE = {'sw': (0, False), 'se': (2, False), 'n': (-1, True), 'ne': (-1, True)}
 MONIA_FEUER = ['ca2c29', 'f47b22', 'f6e70e', 'f7f5b8', 'ffa5a5']
 MONIA_RUECKEN = raster('''
-KKKKKKKKKK
-GGGGGGGGGG
-DDKGHGKDDD
-KKKGGGKKKK
-..KDDDK...
-...KKK....''', {'K': '000200', 'G': '383937', 'H': '5c5e5b', 'D': '1f201e'})   # schmaler Träger zwischen den Triebwerken, kleiner Kasten
+KKKKKKKK
+GGGHHGGG
+KDGGGGDK
+.KDDDDK.
+..KKKK..''', {'K': '000200', 'G': '383937', 'H': '5c5e5b', 'D': '1f201e'})   # kleiner Kasten zwischen den Triebwerken
 # Jetpack je Ansicht: (Seite, dx, dy, vor dem Körper?, fern?); 'r' = Rückenteil
 MONIA_PACK = {
     'sw': [('l', 4, -1, 0, 0), ('r', -1, 1, 0, 0)],
     'se': [('r', -4, -1, 0, 0), ('l', 3, 1, 0, 0)],
     'w': [('r', -4, -2, 0, 1), ('P', 36, 32, 0, 0), ('r', -1, 0, 1, 0)],
     'e': [('l', 4, -2, 0, 1), ('P', 18, 32, 0, 0), ('l', 1, 0, 1, 0)],
-    'nw': [('r', -1, -1, 1, 0), ('P', 28, 32, 1, 0), ('l', 3, 1, 1, 0)],
-    'ne': [('l', 1, -1, 1, 0), ('P', 26, 32, 1, 0), ('r', -3, 1, 1, 0)],
-    'n': [('l', 0, 0, 1, 0), ('r', 0, 0, 1, 0), ('P', 27, 32, 1, 0)],
+    'nw': [('r', -1, -1, 1, 0), ('l', 3, 1, 1, 0), ('P', 29, 30, 1, 0)],
+    'ne': [('l', 1, -1, 1, 0), ('r', -3, 1, 1, 0), ('P', 27, 30, 1, 0)],
+    'n': [('l', 0, 0, 1, 0), ('r', 0, 0, 1, 0), ('P', 28, 30, 1, 0)],
 }
 
 
@@ -1084,6 +1090,11 @@ def monia_boss():
                     q = pack[s]
                     if v in ('n', 'nw', 'ne'):         # von hinten: linkes Bildteil ist ihr linkes Triebwerk
                         q = np.roll(spiegel(pack['r' if s == 'l' else 'l']), 2 * kx + 64 - BOSS_L, 1)
+                        # Ausleger bis zum Kasten verlängern: Von hinten liegt das ganze Jetpack über Haar, Armen und Jacke
+                        mitte = kx + 32 - ax
+                        for z, c in enumerate(('000200', '383937', '000200')):
+                            sp = slice(kx + 20, mitte) if s == 'l' else slice(mitte, kx + 44)
+                            q[ky + 30 + z, sp] = (*rgb(c), 255)
                     if fern:
                         q = q.copy()
                         q[..., :3] = (q[..., :3] * .8).astype(np.uint8)
