@@ -1,0 +1,83 @@
+# -*- coding: utf-8 -*-
+"""Pixelart über die Schnittstelle von PixelLab (https://api.pixellab.ai/v2/docs): fehlende Ansichten und Bewegungen aus Originalfiguren.
+
+Braucht ein PixelLab-Konto mit Guthaben. Schlüssel: Umgebungsvariable PIXELLAB_API_KEY; in den Cloud-Sitzungen setzt ihn der Netz-Proxy selbst ein
+(gespeichertes Geheimnis für api.pixellab.ai), dann bleibt die Variable leer. Zum Bauen der Blätter ist PixelLab NICHT nötig: Die ausgewählten
+Ergebnisse liegen als Streifen (8 × 64×64) in quellen/pixellab/, figuren.py setzt sie zusammen.
+
+REZEPT (so entstand der Cute Dog, rund 60 Generierungen samt Fehlversuchen):
+1. Vorlage: Originalfigur auf 64×64, ohne Anhängsel, die eine Drehung missversteht (der angelegte Flügel wurde sonst zu Haaren).
+2. `drehen`: acht Richtungen aus der einen Ansicht, 1 Generierung je Versuch. Mehrere Startwerte, beste Ansichten einzeln auswählen; die
+   Reihenfolge der gelieferten Bilder nicht glauben, sondern ansehen.
+3. `aendern`: alle gewählten Ansichten in EINEM Auftrag bearbeiten (Flügel ansetzen), sonst passen die Ansichten nicht zusammen. 10 Generierungen.
+4. `bewegen`: je Ansicht 8 Bilder mit Anfang = Ende, das ergibt eine saubere Schleife. 2 Generierungen.
+"""
+import base64
+import io
+import json
+import os
+import time
+import urllib.request
+
+from PIL import Image
+
+URL = 'https://api.pixellab.ai/v2'
+HUND = ('cute small cream-colored dog, floppy pointed ears, curled tail over the back, open dark red mouth, pink cheeks')
+HUND_FLUEGEL = ("Add a pair of large black feathered bird wings growing from the dog's shoulders, raised and spread wide open as if flying. Dark charcoal gray "
+                'feathers with light gray highlights and a one pixel black outline, long separate flight feathers. Keep the dog itself exactly unchanged.')
+HUND_SCHLAG = ('The small dog hovers in place in the air. Its two large black feathered wings flap powerfully: from raised high, sweeping all the way down '
+               "below the body, and back up again, one smooth wing beat. The dog's head keeps facing exactly the same way, body, legs and tail keep the same "
+               'position and shape, only bobbing by one pixel. Static camera.')
+
+
+def ruf(pfad, daten=None):
+    kopf = {'Content-Type': 'application/json', 'User-Agent': 'curl/8'}
+    if os.environ.get('PIXELLAB_API_KEY'):
+        kopf['Authorization'] = 'Bearer ' + os.environ['PIXELLAB_API_KEY']
+    r = urllib.request.Request(URL + pfad, data=json.dumps(daten).encode('utf-8') if daten is not None else None, headers=kopf)
+    with urllib.request.urlopen(r, timeout=90) as a:
+        return json.load(a)
+
+
+def b64(im):
+    b = io.BytesIO()
+    im.save(b, 'PNG')
+    return {'type': 'base64', 'base64': base64.b64encode(b.getvalue()).decode(), 'format': 'png'}
+
+
+def bild(d):
+    roh = base64.b64decode(d['base64'])
+    return Image.open(io.BytesIO(roh)).convert('RGBA') if roh[:4] == b'\x89PNG' else Image.frombytes('RGBA', (d['width'], len(roh) // 4 // d['width']), roh)
+
+
+def auftrag(pfad, daten, sek=240):
+    """Auftrag abschicken und auf die Bilder warten."""
+    nr = ruf(pfad, daten)['background_job_id']
+    ende = time.time() + sek
+    while time.time() < ende:
+        r = ruf('/background-jobs/' + nr)
+        if r['status'] in ('completed', 'failed'):
+            if r['status'] == 'failed':
+                raise RuntimeError(r['last_response'].get('detail') or r)
+            a = r['last_response']
+            return [bild(x) for x in a.get('quantized_images') or a['images']]
+        time.sleep(3)
+    raise TimeoutError(nr)
+
+
+def drehen(im, blick, text, saat=1):
+    return auftrag('/generate-8-rotations-v3', {'first_frame': b64(im), 'first_frame_direction': blick, 'description': text, 'no_background': True, 'seed': saat})
+
+
+def aendern(bilder, text, saat=1):
+    g = {'width': bilder[0].width, 'height': bilder[0].height}
+    return auftrag('/edit-images-v2', {'method': 'edit_with_text', 'edit_images': [dict(g, image=b64(i)) for i in bilder], 'image_size': g, 'description': text, 'no_background': True, 'seed': saat})
+
+
+def bewegen(im, text, saat=1, bilder=8):
+    """Schleife: Anfangsbild = Endbild; das doppelte letzte Bild fällt weg."""
+    return auftrag('/animate-with-text-v3', {'first_frame': b64(im), 'last_frame': b64(im), 'action': text, 'frame_count': bilder, 'no_background': True, 'seed': saat})[:bilder]
+
+
+if __name__ == '__main__':
+    print(ruf('/balance'))
