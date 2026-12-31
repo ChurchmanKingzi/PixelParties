@@ -102,6 +102,37 @@ const sz = {
     }
     return r;
   },
+  // „Start" doppelt geklickt und ein Start mitten im Spiel: eine Partie, je 5 Karten; Zuschauen mitten im Spiel geht nicht; wer den Raum mitten im Spiel verlässt, gibt auf
+  riegel: async () => {
+    const a = await user(), b = await user(); a.emit('create_room', { type: 'unranked', format: 1 }); await until(() => a.rj); const id = a.rj.id, room = P.rooms.get(id);
+    b.emit('join_room', { roomId: id }); await until(() => room.players.length === 2); a.emit('start_game', { roomId: id }); a.emit('start_game', { roomId: id });
+    const g = { a, b, id, room, gs: () => room.gameState }; await until(() => room.gameState?.mulliganPending); await sleep(100); const haende = room.gameState.players.map(p => p.hand.length); await los(g);
+    const e = room.engine; a.emit('start_game', { roomId: id }); a.emit('swap_to_spectator', { roomId: id }); await sleep(150); const gleich = room.engine === e, sitze = room.players.length;
+    a.emit('leave_room', { roomId: id }); await until(() => room.gameState.result); return [haende, gleich, sitze, room.gameState.result?.winnerIdx, room.gameState.result?.reason, b.has('room_closed')];
+  },
+  // Doppelklick auf „Confirm": die zweite Antwort trägt die Nummer der ersten Zielwahl und beantwortet die nächste nicht; Antworten ohne Nummer gelten weiter
+  doppelklick: async () => {
+    const r = [];
+    for (const alt of [false, true]) {
+      const g = await partie(1), gs = g.gs(), pi = gs.activePlayer, u = pi === 0 ? g.a : g.b, e = g.room.engine;
+      const frage = (n) => e.promptEffectTarget(pi, e.getControlledHeroTargets(pi), { title: n, description: n, maxTotal: 1, minRequired: 1, cancellable: true, _skipRedirectCheck: true, _skipSurpriseCheck: true, _skipPostTargetReactions: true });
+      let zweite = 'offen'; const p = frage('Eins').then(x => { const q = frage('Zwei').then(y => { zweite = y; }); return [x, q]; });
+      await until(() => gs.potionTargeting && u.st?.potionTargeting?.nr); const nr = u.st.potionTargeting.nr, id = gs.potionTargeting.validTargets[0].id;
+      u.emit('confirm_potion', { roomId: g.id, zielNr: nr, selectedIds: [id] }); await p; await until(() => gs.potionTargeting?.nr > nr);
+      u.emit('confirm_potion', { roomId: g.id, ...(alt ? {} : { zielNr: nr }), selectedIds: [id] }); await sleep(120); r.push(zweite === 'offen' ? 'offen' : 'beantwortet');
+    }
+    return r;
+  },
+  // Single Hero: ein gebannter äußerer Hero lässt sich nicht ins Side Deck tauschen (Spiel 2 startete sonst nicht)
+  singlehero: async () => {
+    const r = [];
+    for (const aussen of ['Kohta, Master of Super-Killing', 'Gon, the Frostbringer']) {
+      const g = await partie(3, true); g.room.singleHero = true; g.b.emit('surrender_game', { roomId: g.id }); await until(() => g.b.has('side_deck_phase'));
+      const d = g.room._currentDecks[0]; d.heroes[0] = { hero: aussen, ability1: null, ability2: null }; d.sideDeck = ['Zamorin, the Spice Rajah'];
+      g.a.emit('side_deck_swap', { roomId: g.id, from: 'hero', fromIdx: 0, to: 'side', toIdx: 0 }); await until(() => g.a.has('side_deck_rejected') || g.a.has('side_deck_update'), 1500); r.push(d.sideDeck[0] === aussen);
+    }
+    return r;
+  },
   // Skill Test: der Spieler am Zug geht mit offener Zielwahl (Aufgabe, LEAVE, Verbindung weg) → niemand hängt, der Nächste greift an
   skilltest: async () => {
     const r = {}, x3 = s => [s, s, s], Rules = require(R + 'public/skilltest-rules.js'), battle = require(R + 'skilltest/battle.js'), { CardPool } = require(R + 'skilltest/pool.js'), { getCardDB } = require(R + 'cards/effects/_card-db');
@@ -109,18 +140,22 @@ const sz = {
     const kampf = async (sup) => {
       const us = [await user(), await user(), await user()]; us[0].emit('create_room', { type: 'unranked', skillTest: { prepTimerDisabled: true, turnTimerDisabled: true } }); await until(() => us[0].rj);
       const id = us[0].rj.id, room = P.rooms.get(id); for (let i = 1; i < 3; i++) { us[i].emit('join_room', { roomId: id }); await until(() => room.players.length === i + 1); }
-      const players = us.map((_, i) => { const p = Rules.emptyPlayer(); HD.forEach((h, k) => { p.heroes[k] = h; p.supportZones[k] = [i === 1 && !k && sup ? [sup] : [], [], []]; }); Object.assign(p, { hand: i ? ['Bird'] : ['Fireball', 'Heal'], areaZone: [], recycled: i ? 0 : 5, recycledCards: [], ready: true }); return p; });
+      const players = us.map((_, i) => { const p = Rules.emptyPlayer(); HD.forEach((h, k) => { p.heroes[k] = h; p.supportZones[k] = [i === 1 && !k && sup ? [sup] : [], [], []]; }); Object.assign(p, { hand: i ? ['Bird'] : ['Smoke Vial', 'Fireball', 'Heal'], areaZone: [], recycled: i ? 0 : 5, recycledCards: [], ready: true }); return p; });
       const prep = { pool: new CardPool(getCardDB()), done: true, autoTimers: {}, players }; Object.assign(room.skillTest, { phase: 'prep', prep }); room.status = 'playing'; us.forEach(u => P.activeGames.set(u.id, id));
       const ab = Rules.abilityStacks; Rules.abilityStacks = () => [0, 1, 2].map(() => ['Destruction Magic', 'Magic Arts', 'Support Magic'].map(x3));
       try { await battle.start(room, P.skillTestHost, prep); } finally { Rules.abilityStacks = ab; }
       const e = room.engine, d = e._delay; e._delay = () => d.call(e, 0); return { us, id, gs: room.gameState, st: room.gameState.skillTest, e };
     };
     for (const art of ['surrender_game', 'leave_game', 'weg']) {
-      const g = await kampf(); g.us[0].emit('play_spell', { roomId: g.id, cardName: 'Fireball', handIndex: 0, heroIdx: 0 }); const offen = !!(await until(() => g.gs.potionTargeting));
+      const g = await kampf(); g.us[0].emit('play_spell', { roomId: g.id, cardName: 'Fireball', handIndex: 1, heroIdx: 0 }); const offen = !!(await until(() => g.gs.potionTargeting));
       if (art === 'weg') await g.us[0].off(); else g.us[0].emit(art, { roomId: g.id });
       const weiter = !!(await until(() => g.gs.activePlayer === 1 && !g.st.busy && !g.gs.potionTargeting, 4000)); g.us[1].emit('st_attack', { roomId: g.id, heroIdx: 0 });
       r[art] = [offen, weiter, !!(await until(() => g.gs.potionTargeting?.ownerIdx === 1, 2000)), g.st.eliminated.length]; g.us.forEach(u => u.ws.close());
     }
+    // „your opponent": der Wirker wählt, wen er meint (hier den Übernächsten) — betroffen ist nur er
+    { const g = await kampf(); g.us[0].emit('use_potion', { roomId: g.id, cardName: 'Smoke Vial', handIndex: 0 }); const f = await until(() => g.gs.effectPrompt);
+      g.us[0].emit('effect_prompt_response', { roomId: g.id, promptId: f?.promptId, response: { playerIdx: 2 } }); await until(() => g.gs.players[2].heroes[0].statuses?.blinded);
+      r.gegnerwahl = [f?.type, ...g.gs.players.map(p => p.heroes.filter(h => h.statuses?.blinded).length)]; g.us.forEach(u => u.ws.close()); }
     // LEAVE nach dem Ausscheiden: die CPU führt die Creature (Haressassin) weiter
     const g = await kampf('Haressassin'); for (const h of g.gs.players[1].heroes) h.hp = 0; await g.e.checkAllHeroesDead(); g.us[1].emit('leave_game', { roomId: g.id });
     await until(() => g.gs.players[1].left); g.us[0].emit('st_pass_round', { roomId: g.id });

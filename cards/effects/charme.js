@@ -547,6 +547,7 @@ async function _activateLv2(engine, gs, pi, heroIdx, hero, oi, ops) {
     instruction: 'Click a card in your hand to give it away.',
     opponentTitle: '💕 Opponent is choosing a card to give you...',
     opponentSubtitle: 'Waiting for opponent to select a card...',
+    cancellable: false,   // „make your opponent add …": Pflicht, kein Abbruch (Esc verschenkte sonst ungefragt die letzte Handkarte)
   });
 
   let cardName;

@@ -3501,8 +3501,10 @@ function mainDeckSizeOk(main, side) {
  * hätten sonst schon VOR dem Commit verraten, welche Karte gespielt wird (ein Abbruch verriete verdeckte Information). Dem Client genügt
  * „jemand wählt gerade" (`ownerIdx`); der Besitzer bekommt alles wie bisher.
  */
+let _zielwahlNr = 0;
 function potionTargetingFuer(pt, empfaengerIdx, engine) {
   if (!pt) return null;
+  if (pt.nr == null) pt.nr = ++_zielwahlNr;   // Nummer DIESER Zielwahl: der Client schickt sie mit der Antwort zurück (`zielwahlVeraltet`)
   // Als Ruling (Al 26.10., Sun Beam / The Yeeting): der Wähler sieht verdeckte, ihm unbekannte Karten in der Zielliste nur maskiert (Name und Karteninstanz entfallen).
   if (pt.ownerIdx === empfaengerIdx) {
     return (engine && Array.isArray(pt.validTargets))
@@ -6539,7 +6541,8 @@ function sendGameState(room, playerIdx, extra) {
           via: 'terrorForceEndTurn',
         });
       } else {
-        gs._terrorProcessing = true;
+        gs._terrorProcessing = terrorSrc.name || true;
+        delete gs._terrorEntfallen;
         delete gs._terrorForceEndTurn;
         delete gs._terrorForceEndSource;
         // ★ 5.12.2026: Ein Creature-Effekt (Infected Greatmaw) zaehlt seinen Namen schon beim ersten bestaetigten Ziel — die Marke
@@ -6556,6 +6559,7 @@ function sendGameState(room, playerIdx, extra) {
           // Handlimit und Zugende-Effekte doppelt laufen oder schnitt den Zug des Gegners ab.
           if (gs.turn !== zug || gs.activePlayer !== terrorPi || gs.currentPhase < 2 || gs.currentPhase > 4) { gs._terrorProcessing = false; return; }
           if (belegt() && ++versuche < 6000) { setTimeout(feuern, 100); return; }
+          if (gs._terrorEntfallen === zug) { delete gs._terrorEntfallen; gs._terrorProcessing = false; return; }   // der Effekt, der die Schwelle erreichte, wurde noch negiert (`_terrorZuruecknehmen`)
           gs._terrorProcessing = false;
           if (engine._phasenWechselLauf?.zug === zug) { engine._phasenWechselLauf.nach = 5; return; }   // ein Phasenwechsel läuft gerade: er geht in die End Phase
           room.engine.runPhase(5).then(() => { // PHASES.END = 5
@@ -8639,6 +8643,16 @@ function potionenProblem(cardDB, vorher, nachher) {
   const n = PotionDeckClauses.countedPotions(nachher, cardDB);
   if (n > 15 && n > PotionDeckClauses.countedPotions(vorher, cardDB)) return 'Main and Potion Deck may contain at most 15 Potions combined.';
   return null;
+}
+/**
+ * Antwort auf eine FRÜHERE Zielwahl (Doppelklick auf „Confirm", Lag)? Sie darf die inzwischen offene nächste nicht beantworten — wie `promptId` bei `effect_prompt_response`. Der Absender bekommt den
+ * aktuellen Stand. Antworten ohne Nummer (ältere Seiten) gelten wie bisher.
+ */
+function zielwahlVeraltet(room, pi, params) {
+  const pt = room.gameState?.potionTargeting;
+  if (!pt || params?.zielNr == null || pt.nr == null || pt.nr === params.zielNr) return false;
+  sendGameStateErzwungen(room, pi);
+  return true;
 }
 /** Die offene Zielwahl abbrechen (`cancel_potion`; im Skill Test auch, wenn der Gefragte aufgibt oder geht). */
 function zielwahlAbbrechen(room) {
@@ -11785,6 +11799,7 @@ async function doActivateCreatureEffect(room, pi, { heroIdx, zoneSlot, charmedOw
       }
       delete gs._pendingCardReveal;
       delete gs._pendingPlayLog;
+      room.engine._terrorZuruecknehmen(pi, creatureName);   // Terror zählt nur, was auch AUFGELÖST ist (der Auftritt im Kettenfenster hat ihn schon gebucht)
       // ★ Spielgestalter-Entscheidung 16.11.2026: die Aktivierung hat BEGONNEN — die negierte Aktivierung (Spearman …) verbraucht die Rundensperre (HOPT), „1 pro Spiel" und bei
       // „up to N times per turn" (3-Headed Giant, `chargesPerTurn`) eine Nutzung; bezahlte Kosten bleiben bezahlt. (Früher Z7b: ganz negiert = nie aufgelöst = nichts verbraucht.)
       room.engine.negierteAktivierungStempeln(pi, script, effectName, hoptKey, inst, { modus: _modus });
@@ -11936,6 +11951,7 @@ async function doActivateCreatureEffect(room, pi, { heroIdx, zoneSlot, charmedOw
         // ★ Spielgestalter-Entscheidung 16.11.2026: die Aktivierung wurde NACH der Zielwahl NEGIERT (Rolling Boulder, Frost Rune, Chaorc Interception, Cool Tech Jetpack …; der Picker lieferte
         // `null`, das Skript brach ab) — kein Abbruch durch den Spieler: wie bei der Negation in der Kette sind Einmal-Limits (Rundensperre, „1 pro Spiel", Ladung) und Action verbraucht.
         room.engine.negierteAktivierungStempeln(pi, script, effectName, hoptKey, inst, { ziele: _negZiele, modus: _modus });
+        room.engine._terrorZuruecknehmen(pi, creatureName);   // nicht aufgelöst: zählt nicht für Terror
         await _aktionBezahlen(true);
       } else if (consumedAdditionalCreatureInst) {
         // Standard cancel — refund the additional-action provider
@@ -14106,6 +14122,7 @@ async function doActivateEquipEffect(room, pi, { heroIdx, zoneSlot, heroOwner: h
         // der Picker lieferte `null`, das Skript brach ab) — kein Abbruch durch den Spieler: wie bei Kreatur-/Helden-/Ability-Aktivierungen ist die Einmal-pro-Zug-Sperre verbraucht.
         // (Ausrüstungs-Effekte haben kein Kettenfenster, außer sie zählen als Ability; Abbruch/„Nein" gibt die Sperre weiter frei.)
         hoptReserved = false; // keep HOPT consumed
+        room.engine._terrorZuruecknehmen(pi, cardName);   // nicht aufgelöst: zählt nicht für Terror
       } else {
         releaseHopt();
       }
@@ -17357,7 +17374,11 @@ async function startGameEngine(room, roomId, activePlayer, afterInit) {
   room.gameState.activePlayer = activePlayer;
   room.gameState.turn = 1;
   room.gameState.awaitingFirstChoice = false;
-  room.engine = new GameEngine(room, io, sendGameState, endGame, sendSpectatorGameState);
+  // Ein Sieg gehört dem Spiel, in dem er fällt: meldet die Engine ihn erst nach einer Siegfeier (vier Cardinal Beasts, The Final Trial, Duel) und hat der Gegner
+  // inzwischen aufgegeben, läuft im Best-of-3 schon das nächste Spiel — das darf er nicht beenden.
+  const diesesSpiel = room.gameState;
+  const spielende = (r, ...rest) => (r.gameState === diesesSpiel ? endGame(r, ...rest) : undefined);
+  room.engine = new GameEngine(room, io, sendGameState, spielende, sendSpectatorGameState);
   room.engine.init();
 
   // Optional hook: callers (e.g. singleplayer) use this to configure the
@@ -17704,6 +17725,27 @@ async function waageSpieleAusfuehren(room) {
   } finally { gs._waageLaeuft = false; }
   for (let i = 0; i < roomPlayerCount(room); i++) sendGameState(room, i);
   sendSpectatorGameState(room);
+}
+
+// ★ SKILL TEST: „your opponent" je Karte bestimmen, bevor sie gespielt wird (skilltest/gegner-wahl.js). Im normalen Spiel ein Durchgriff.
+{
+  const vorher = (fn, nameVon) => (room, pi, params, ...rest) => {
+    if (!room?.skillTest || !room.engine) return fn(room, pi, params, ...rest);
+    return require('./skilltest/gegner-wahl').vorKarte(room.engine, pi, nameVon(room, pi, params || {})).then(ok => (ok ? fn(room, pi, params, ...rest) : false));
+  };
+  const karte = (_r, _pi, p) => p.cardName;
+  const amBrett = (room, pi, p) => room.engine.cardInstances.find(c => (p.instId != null ? c.id === p.instId : c.zone === 'support' && c.heroIdx === p.heroIdx && c.zoneSlot === p.zoneSlot && room.engine.physicalSide(c) === (p.charmedOwner ?? p.heroOwner ?? pi)))?.name;
+  const ability = (room, pi, p) => (room.gameState.players[p.charmedOwner ?? p.borrowedFromOwner ?? pi]?.abilityZones?.[p.heroIdx]?.[p.zoneIdx] || []).at(-1);
+  doPlaySpell = vorher(doPlaySpell, karte);                       // eslint-disable-line no-func-assign
+  doPlayCreature = vorher(doPlayCreature, karte);                 // eslint-disable-line no-func-assign
+  doPlayArtifact = vorher(doPlayArtifact, karte);                 // eslint-disable-line no-func-assign
+  doUseArtifactEffect = vorher(doUseArtifactEffect, karte);       // eslint-disable-line no-func-assign
+  doUsePotion = vorher(doUsePotion, karte);                       // eslint-disable-line no-func-assign
+  doActivateAbility = vorher(doActivateAbility, ability);         // eslint-disable-line no-func-assign
+  doActivateFreeAbility = vorher(doActivateFreeAbility, ability); // eslint-disable-line no-func-assign
+  doActivateCreatureEffect = vorher(doActivateCreatureEffect, amBrett);   // eslint-disable-line no-func-assign
+  doActivateEquipEffect = vorher(doActivateEquipEffect, amBrett); // eslint-disable-line no-func-assign
+  doActivateHeroEffect = vorher(doActivateHeroEffect, (room, pi, p) => p.chosenEffectName || room.gameState.players[p.charmedOwner ?? pi]?.heroes?.[p.heroIdx]?.name);   // eslint-disable-line no-func-assign
 }
 
 const _equipOhneWaage = doActivateEquipEffect, _potionOhneWaage = doConfirmPotion;
@@ -18177,6 +18219,7 @@ io.on('connection', (socket) => {
   socket.on('swap_to_spectator', ({ roomId } = {}) => {
     if (!currentUser) return;
     const room = rooms.get(roomId); if (!room) return;
+    if (!roomIsOpenLobby(room)) return;   // Sitze werden nur in der Lobby getauscht (mitten im Spiel verlöre der Gegner seinen Spielzustand)
     room.players = room.players.filter(p => p.username !== currentUser.username);
     room.spectators.push({ username: currentUser.username, userId: currentUser.userId, socketId: socket.id, color: currentUser.color || '#888', avatar: currentUser.avatar || null });
     io.to('room:' + roomId).emit('room_update', sanitizeRoom(room));
@@ -18234,15 +18277,18 @@ io.on('connection', (socket) => {
     if (!room || room.hostId !== currentUser.userId || room.players.length < 2) return;
     if (room.cubeDraft) return; // Cube Draft rooms use start_cube_draft
     if (room.skillTest) return; // Skill Test rooms use st_start
+    if (room._startLaeuft || room.gameState) return;   // Doppelklick auf „Start" (beide bekamen 10 Karten) bzw. eine schon laufende Partie
+    room._startLaeuft = true;
     const activePlayer = Math.random() < 0.5 ? 0 : 1;
     try {
       await setupGameState(room);
     } catch (err) {
+      room._startLaeuft = false;
       // Single Hero: gebannte Karten im Deck → die Partie startet nicht, beide im Raum erfahren warum
       if (err && err.singleHeroBanned) { io.to('room:' + roomId).emit('join_error', err.message); return; }
       throw err;
     }
-    await startGameEngine(room, roomId, activePlayer);
+    try { await startGameEngine(room, roomId, activePlayer); } finally { room._startLaeuft = false; }
   });
 
   // Host-only kickoff for a Cube Draft. Fills empty seats with bots,
@@ -19306,6 +19352,7 @@ io.on('connection', (socket) => {
     if (!room?.gameState) return;
     const pi = room.gameState.players.findIndex(ps => ps.userId === currentUser.userId);
     if (pi < 0) return;
+    if (zielwahlVeraltet(room, pi, params)) return;
     doConfirmPotion(room, pi, params).catch(err => console.error('[confirm_potion] error:', err.message)).finally(() => room.engine?._runPostChainActions?.());   // W72a: Trank mit Zielwahl, der Karten aus Deck/Ablage holt (Control Monitors)
   });
 
@@ -19496,12 +19543,13 @@ io.on('connection', (socket) => {
   });
 
   // Cancel potion targeting
-  socket.on('cancel_potion', ({ roomId } = {}) => {
+  socket.on('cancel_potion', ({ roomId, zielNr } = {}) => {
     if (!currentUser) return;
     const room = rooms.get(roomId);
     if (!room?.gameState?.potionTargeting) return;
     const pi = room.gameState.players.findIndex(ps => ps.userId === currentUser.userId);
     if (pi !== room.gameState.potionTargeting.ownerIdx) return;
+    if (zielwahlVeraltet(room, pi, { zielNr })) return;
     if (room.engine?._abbruchGesperrt?.(pi)) return;   // W82: Pflichtwahl (Zwangs-Kontext, `cancellable: false`) — der Abbruch wird abgewiesen, die Frage bleibt offen
     zielwahlAbbrechen(room);
   });
@@ -19608,6 +19656,12 @@ io.on('connection', (socket) => {
       // hineindurfen — sonst erst herausnehmen (wie die Potions im Main Deck ohne Nicolas).
       const erlaubnisGrund = PotionDeckClauses.swapPotionDeckProblem(deck, oldHeroName, sideCardName, simHeroes, (n) => cardDB[n]);
       if (erlaubnisGrund) return sideDeckAblehnen(socket, erlaubnisGrund);
+      // Single Hero: ein äußerer Hero steht nie im Spiel und darf gebannt sein — im Side Deck oder in der Mitte nicht (sonst startete das nächste Spiel nicht mehr).
+      if (room.singleHero) {
+        const nachher = { ...deck, heroes: deck.heroes.map((h, i) => (i === heroSlotIdx ? { hero: sideCardName, ability1: newAbility1, ability2: newAbility2 } : h)), sideDeck: deck.sideDeck.map((c, i) => (i === sideIdx ? oldHeroName : c)) };
+        const neuGebannt = SingleHero.bannedInDeck(nachher).filter(n => !SingleHero.bannedInDeck(deck).includes(n));
+        if (neuGebannt.length) return sideDeckAblehnen(socket, SingleHero.bannedMessage(neuGebannt));
+      }
       const klauselGrund = potionClauseHeldentausch(cardDB, deck, oldHeroName, sideCardName);
       if (klauselGrund) return sideDeckAblehnen(socket, klauselGrund);
 
@@ -23586,12 +23640,13 @@ function handleLeaveRoom(socket, roomId, user) {
       raumlisteSenden();
       return;
     }
-    // Ein Spieler verlässt das Ergebnis eines entschiedenen Satzes: der andere behält sein Ergebnisbild.
-    if (room.gameState.result?.setOver) {
-      nachErgebnisGegangen(room, sitz);
-      raumlisteSenden();
-      return;
-    }
+    // Ein Spieler verlässt das Ergebnis eines entschiedenen Satzes: der andere behält sein Ergebnisbild. Wer mitten im Satz geht, gibt ihn auf (früher
+    // verschwand der Raum ohne Ergebnis und ohne Wertung).
+    if (room.gameState.result?.setOver) { nachErgebnisGegangen(room, sitz); raumlisteSenden(); return; }
+    endGame(room, sitz === 0 ? 1 : 0, 'surrender', room.gameState.result ? { nurSatzende: true } : { satzEnde: true })
+      .catch(e => console.error('[endGame] error:', e.message))
+      .finally(() => { nachErgebnisGegangen(room, sitz); raumlisteSenden(); });
+    return;
   }
 
   if (room.hostId === user.userId) {

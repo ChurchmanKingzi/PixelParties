@@ -88,6 +88,22 @@ module.exports = {
         return handleHandTrigger(ctx);
       }
     },
+
+    /** White Sacrificial Bull „is also treated as a Hero": fällt er als letzter Hero, steigt Quetzahuitl ebenfalls herab. */
+    onCreatureDeath: async (ctx) => {
+      if (ctx.cardZone !== 'hand' && ctx.cardZone !== 'creationZone') return;
+      const engine = ctx._engine, gs = engine.gs, pi = ctx.cardOwner;
+      if (ctx.isMyTurn || gs._quetzahuitlAscending) return;
+      const tot = ctx.creature;
+      if (!tot || (tot.controller ?? tot.owner) !== pi || !loadCardEffect(tot.name)?.alsoTreatedAsHero) return;
+      if (engine.heroesControlledBy(pi).some(({ hero }) => hero?.name && hero.hp > 0)) return;
+      if (engine.cardInstances.some(c => c.id !== tot.instId && engine.zaehltAlsHeld(c) && engine.dauerKontrolleurVon(c) === pi)) return;
+      if (require('./_fern-liberated-shared').haeltAmLeben(engine, pi)) return;
+      const platz = (gs.players[pi]?.heroes || []).find(h => h?.name && engine.heroSideOf(pi, h) === pi) || gs.players[pi]?.heroes?.[0];
+      if (!platz) return;
+      gs._quetzahuitlAscending = true;
+      try { await performDescent(engine, pi, platz, ctx.card); } finally { delete gs._quetzahuitlAscending; }
+    },
   },
 };
 
@@ -182,6 +198,7 @@ function isLastLivingHero(engine, pi, dyingHero) {
     if (h === dyingHero) continue;
     if (h?.name && h.hp > 0) return false;
   }
+  if (engine.heldKreaturenAmLeben(pi)) return false;                                 // White Sacrificial Bull zählt als Hero, solange er lebt
   if (require('./_fern-liberated-shared').haeltAmLeben(engine, pi)) return false;   // angelegte Fern bleibt sein Hero und kehrt zurück (Entscheidung 120)
   return true;
 }

@@ -47,8 +47,10 @@ module.exports = {
     if (letzte.owner === pi && engine.isCpuPlayer?.(pi)) return false;
     if (SCHADENSUMLEITER_NAMEN.has(letzte.cardName) && letzte.cardType === 'TriggeredEffect') return true;   // „you may redirect that damage" (Johanna, Bubbles, Mean Cute Cat …): das Ziel nähme ihn nicht
     if (!istNegationsEffekt(letzte.cardName) || !wuerdeGeradeNegieren(engine, letzte, chain[chain.length - 2])) return false;
-    // Eine gerade beschworene Kreatur (Spearman, Winged Skeleton …) negiert mit ihrer Beschwörung nichts — nur Reaktions-/Surprise-/Ausloese-Glieder.
-    if (letzte.cardType === 'Creature' && letzte.isInitialCard && !letzte._zentral && !letzte.negiertGerade) return false;
+    // Eine Karte, die gerade erst AUSGESPIELT wird (Spearman, Winged Skeleton, Energy Aura, Castling, Cool Tech Jetpack, eine frei gespielte See through the Ruse …), negiert damit noch nichts —
+    // nur Reaktions-/Surprise-/Auslöse-Glieder tun es.
+    if (letzte.isInitialCard && !letzte._zentral && !letzte.negiertGerade && !letzte.isSurpriseActivation
+        && (letzte.cardType === 'Creature' || (!letzte.fromBoard && letzte.cardType !== 'TriggeredEffect'))) return false;
     if (letzte.negiertArt ? letzte.negiertArt === 'schaden' : negiertSchaden(letzte.cardName)) return true;                              // „any damage one or more targets would take"
     // Sonst muss es EINE EIGENE Karte/ein eigener Effekt sein, den sie negieren würde.
     const darunter = chain.length >= 2 ? chain[chain.length - 2] : null;

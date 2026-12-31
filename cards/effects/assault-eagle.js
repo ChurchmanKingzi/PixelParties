@@ -170,7 +170,8 @@ module.exports = {
     // ② „Then, your opponent may choose up to the same number of targets": der Gegner waehlt — auch das Eagle
     // selbst ist ein erlaubtes Ziel.
     // ★ INFIGHTING: die „Antwort" (Retaliation) des Gegners bleibt — der Infighting-Spieler ist dieser Gegner und profitiert zusätzlich davon.
-    const answer = await ctx.promptMultiTarget({
+    const muss = await engine.gerrymanderMay(oppPi, CARD_NAME, `Choose up to ${first.length} target${first.length > 1 ? 's' : ''} on the board and deal ${ANSWER_DAMAGE} damage to them?`);
+    const answer = muss === false ? null : await ctx.promptMultiTarget({
       chooser: oppPi,
       types: ['hero', 'creature'],
       side: 'any',
@@ -182,7 +183,7 @@ module.exports = {
       description: `${username}'s Assault Eagle: you may deal ${ANSWER_DAMAGE} damage to up to ${first.length} target${first.length > 1 ? 's' : ''} on the board.`,
       confirmLabel: `🌊 ${ANSWER_DAMAGE} each!`,
       confirmClass: 'btn-danger',
-      cancellable: true,        // „may": verzichten ist erlaubt
+      cancellable: !muss,       // „may": verzichten ist erlaubt (außer Gerrymander hat Ja gesagt)
       noSpellCancel: true,
     });
     if (answer && answer.length > 0) {

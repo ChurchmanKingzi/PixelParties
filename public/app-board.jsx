@@ -42980,6 +42980,21 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
     return !!h && (h.charmedBy ?? h.permaControlBy ?? h.controlledBy ?? myIdx) !== myIdx;
   };
 
+  /** Klickweg einer Ausrüstung: darf sie an diesen Hero? Gegenstück zu `sideFor` des Ziehwegs — eigene, übernommene (`kontrollAusruestZiele`), freiseitige und „a Hero your opponent controls"-Artefakte
+   *  (`crossSidePlayableArtifacts`, Future Tech Control Device: auch besiegte/eingefrorene). */
+  const equipZielOk = (cardName, card, handIdx, owner, hi) => {
+    const hero = gameState.players?.[owner]?.heroes?.[hi];
+    if (!hero?.name) return false;
+    const fuehrt = hero.charmedBy ?? hero.permaControlBy ?? owner;
+    if ((gameState.crossSidePlayableArtifacts || []).includes(cardName)) { if (fuehrt === myIdx) return false; }
+    else {
+      if (hero.hp <= 0 || hero.statuses?.frozen) return false;
+      if (!(gameState.freeSideEquipArtifacts || []).includes(cardName)
+          && (owner === myIdx ? fuehrt !== myIdx : !((gameState.kontrollAusruestZiele || {})[cardName] || []).some(z => z.owner === owner && z.heroIdx === hi))) return false;
+    }
+    return equipHeldErlaubt(gameState, myIdx, cardName, owner, hi) && equipBezahlbarAuf(me, myIdx, cardName, card, handIdx, owner, hi);
+  };
+
   // Card graying logic based on phase
   const ACTION_TYPES = ['Attack', 'Spell', 'Creature'];
 
@@ -43748,6 +43763,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
       }
     }
     setCrossSidePlayPick(prev => (prev && prev.isHeroActionArm) ? null : prev);
+    if (ap?.type !== 'heroAction') setPendingBouncePick(prev => (prev && prev.isHeroAction) ? null : prev);
   }, [gameState.effectPrompt, myIdx, (me.hand || []).length]);
 
   // Play a single open cue whenever any hand-card target picker appears.
@@ -43915,9 +43931,13 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
   // (`engine.darfFremdAbilityAnlegen`).
   const canForeignHeroReceiveAbility = (heroIdx, abilityName) => {
     const h = opp?.heroes?.[heroIdx];
-    if (!h?.name || h.hp <= 0 || h.charmedBy !== myIdx || ppJackDurchsicht(h, gameState.turn) === 2) return false;
+    if (!h?.name || h.hp <= 0 || (h.charmedBy ?? h.permaControlBy ?? h.controlledBy) !== myIdx || ppJackDurchsicht(h, gameState.turn) === 2) return false;
     const ch = h.statuses?.charmed;
-    if (!ch?.abilitiesErlaubt || ch.abilityZug === gameState.turn) return false;
+    // Spiegel von `kontrollRechteVon` (_hooks.js): eine dauerhafte Übernahme (Mind Control, Paraseed Control …) zählt wie ein eigener Hero.
+    const erlaubt = h.permaControlBy === myIdx || (h._kontrollRechte ? !!h._kontrollRechte.abilities : !!ch?.abilitiesErlaubt);
+    if (!erlaubt) return false;
+    const bonus = h._skillBonus?.zug === gameState.turn ? h._skillBonus.n : 0;   // Divine Gift of Skill
+    if ((h._abilityZug ?? ch?.abilityZug) === gameState.turn && !(bonus > 0)) return false;
     return canHeroReceiveAbility(opp, heroIdx, abilityName, { skipAbilityGiven: true, supportHeroes: (gameState.abilitySupportHeroesBySeat || [])[oppIdx] || [] });
   };
 
@@ -44281,6 +44301,20 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
   const findAutoSummonSlot = (playerData, heroIdx, cardName) => {
     const sz = cardName ? findShareableSupportSlot(playerData, heroIdx, cardName) : -1;
     return sz >= 0 ? sz : findFreeSupportSlot(playerData, heroIdx);
+  };
+
+  // Zusatzaktion (Coffee, Guardian Beast Hu …), alle Support Zones der möglichen Heroes voll: die Karte legt sich selbst beim Gegner ab (Hot Skull Potato, 500 Piranhas …) oder nimmt den Platz eines
+  // Bewohners (Suspicious Monster, Teocuilatl …) — dann den Platz anklicken lassen, wie in der normalen Aktion. `nurSelbst`: gezogen und nirgends getroffen.
+  const zusatzaktionOhnePlatz = ({ cardName, handIndex, fromCreation, card }, heroIdxs, nurSelbst = false) => {
+    const helden = (heroIdxs || []).filter(hi => me.heroes?.[hi]?.name && me.heroes[hi].hp > 0);
+    if (!helden.length) return;
+    if ((gameState.selbstPlatzierendCards || []).includes(cardName)) {
+      if (helden.some(hi => findFreeSupportSlot(me, hi) >= 0)) return;
+      ppSendePromptAntwort(gameState, { cardName, handIndex, fromCreation, heroIdx: helden[0], zoneSlot: 0 });
+    } else if (!nurSelbst) {
+      const plaetze = ((gameState.bouncePlacementTargets || {})[cardName] || []).filter(t => (t.owner ?? myIdx) === myIdx && helden.includes(t.heroIdx));
+      if (plaetze.length) setPendingBouncePick({ cardName, handIndex, fromCreation, card, bounceTargets: plaetze, isHeroAction: true });
+    }
   };
 
   // Eligible summoners for a `playOnAnyHeroSide` Creature — own Heroes
@@ -45796,14 +45830,8 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
             // their free Zones light up; click a Hero → its left-most
             // free Zone; click a Zone → that Zone.
             const _cspFreeSide = (gameState.freeSideEquipArtifacts || []).includes(cardName);
-            const _hostFree = (sidePs) => [0, 1, 2].some(hi => {
-              const h = sidePs?.heroes?.[hi];
-              if (!h || !h.name || h.hp <= 0 || h.statuses?.frozen) return false;
-              return equipHeldHatPlatz(sidePs, hi, cardName);   // freie Basis-Zone ODER Equip-Stapel (Darion)
-            });
-            // Free-side equips also light up the opponent's eligible
-            // Heroes (no inherent canEquipToHero restriction).
-            const anyTarget = _hostFree(me) || (_cspFreeSide && _hostFree(opp));
+            const anyTarget = [myIdx, oppIdx].some(o => [0, 1, 2].some(hi => equipZielOk(cardName, card, fromCreation ? -1 : idx, o, hi)
+              && equipHeldHatPlatz(gameState.players[o], hi, cardName)));   // freie Basis-Zone ODER Equip-Stapel (Darion)
             if (anyTarget) {
               setCrossSidePlayPick({ cardName, handIndex: idx, fromCreation, card, isEquip: true, isFreeSideEquip: _cspFreeSide });
             }
@@ -45909,7 +45937,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
                 const lockedSlot = findAutoSummonSlot(me, lockedHi, cardName);
                 if (lockedSlot >= 0) {
                   ppSendePromptAntwort(gameState, { cardName, handIndex: idx, fromCreation, heroIdx: lockedHi, zoneSlot: lockedSlot });
-                }
+                } else zusatzaktionOhnePlatz({ cardName, handIndex: idx, fromCreation, card }, [lockedHi]);
               } else {
                 // Any-hero mode — narrow heroes to those the SERVER
                 // already validated as eligible for this Creature (level
@@ -45937,6 +45965,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
                   if (slot < 0) continue;
                   eligible.push({ idx: f.heroIdx, name: h.name, zoneSlot: slot, charmedOwner: f.heroOwner });
                 }
+                if (eligible.length === 0) zusatzaktionOhnePlatz({ cardName, handIndex: idx, fromCreation, card }, allowedHeroIdxs);
                 if (eligible.length === 1) {
                   ppSendePromptAntwort(gameState, { cardName, handIndex: idx, fromCreation, heroIdx: eligible[0].idx, zoneSlot: eligible[0].zoneSlot, ...(eligible[0].charmedOwner != null ? { heroOwner: eligible[0].charmedOwner } : {}) });
                 } else if (eligible.length > 1) {
@@ -46096,7 +46125,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
               // die Beschwörung ("500 Piranhas in a Monster Suit" per
               // Design immer) — dann bleibt die alte Liste stehen.
               const strictMap = gameState.heroStrictLevelCards || {};
-              const strictEligible = eligible.filter(e => (strictMap[e.idx] || []).includes(cardName));
+              const strictEligible = eligible.filter(e => (((e.charmedOwner != null ? strictMap.fremd : strictMap) || {})[e.idx] || []).includes(cardName));   // `fremd`: übernommene Heroes
               const pickList = strictEligible.length > 0 ? strictEligible : eligible;
               // Cards that opt into a custom host picker (Waitress) skip
               // the generic spellHeroPick panel — their `beforeSummon`
@@ -46248,7 +46277,10 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
 
           if (prev.targetHero < 0 || prev.targetSlot < 0) {
             // Eine Karte, die sich selbst anderswo platziert (500 Piranhas), braucht keinen freien eigenen Platz: sind alle belegt, gilt der Zug aufs Feld trotzdem.
-            if ((gameState.selbstPlatzierendCards || []).includes(prev.cardName) && !isHeroAction) {
+            if (isHeroAction) {
+              zusatzaktionOhnePlatz({ cardName: prev.cardName, handIndex: prev.idx, fromCreation: prev.fromCreation, card: prev.card || card },
+                heroActionPrompt.heroIdx !== undefined ? [heroActionPrompt.heroIdx] : (heroActionPrompt.heroIndicesByCard || {})[prev.cardName], true);
+            } else if ((gameState.selbstPlatzierendCards || []).includes(prev.cardName)) {
               const _hi = (me.heroes || []).findIndex((h, i) => h?.name && canHeroPlayCard(me, i, prev.card || card, prev.fromCreation ? null : prev.idx));
               if (_hi >= 0 && !(me.heroes || []).some((h, i) => h?.name && canHeroPlayCard(me, i, prev.card || card, prev.fromCreation ? null : prev.idx) && findFreeSupportSlot(me, i) >= 0)) {
                 socket.emit('play_creature', {
@@ -46265,7 +46297,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
           // picker (so the player can credit a Hero OTHER than the
           // drop-target as the actual summoner). The destination is
           // the dropped slot.
-          if ((gameState.crossSidePlayableCards || []).includes(prev.cardName)) {
+          if (!isHeroAction && (gameState.crossSidePlayableCards || []).includes(prev.cardName)) {
             routeCrossSideSummon(prev.cardName, prev.idx, prev.card, {
               ownerIdx: myIdx, heroIdx: prev.targetHero, slotIdx: prev.targetSlot,
             });
@@ -57808,7 +57840,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
         ppSendePromptAntwort(gameState, { cancelled: true });
       } else if (gameState.potionTargeting && gameState.potionTargeting.ownerIdx === myIdx) {
         if (gameState.potionTargeting.config?.cancellable === false) return;
-        socket.emit('cancel_potion', { roomId: gameState.roomId });
+        socket.emit('cancel_potion', { roomId: gameState.roomId, zielNr: gameState.potionTargeting?.nr });
         setPotionSelection([]);
       } else if (pileViewer) setPileViewer(null);
       else if (pendingAdditionalPlay) { setPendingAdditionalPlay(null); socket.emit('pending_placement_clear', { roomId: gameState.roomId }); }
@@ -57854,7 +57886,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
         // Check min required
         const minReq = pt?.config?.minRequired || 0;
         if (potionSelection.length >= minReq) {
-          socket.emit('confirm_potion', { roomId: gameState.roomId, selectedIds: potionSelection }); return;
+          socket.emit('confirm_potion', { roomId: gameState.roomId, zielNr: pt?.nr, selectedIds: potionSelection }); return;
         }
       }
       if (mulliganActive) {
@@ -58638,7 +58670,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
     if (config.autoConfirm) {
       const maxTotal = config.maxTotal ?? 1;
       if (next.length === maxTotal) {
-        socket.emit('confirm_potion', { roomId: gameState.roomId, selectedIds: next });
+        socket.emit('confirm_potion', { roomId: gameState.roomId, zielNr: pt?.nr, selectedIds: next });
       }
     }
   };
@@ -60404,14 +60436,11 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
           // only and excludes Frozen Heroes (server rejects equipping to
           // Frozen); cross-side Creature picks keep the both-sides rule.
           const _csppIsEquip = !!crossSidePlayPick?.isEquip;
-          const _csppIsFreeSideEquip = !!crossSidePlayPick?.isFreeSideEquip;
           const _csppArmOk = !crossSidePlayPick?.isHeroActionArm
             || (!isOpp && ((gameState.effectPrompt?.heroIndicesByCard || {})[crossSidePlayPick.cardName] || []).includes(i));
-          const _csppHeroEligible = !!crossSidePlayPick && _csppArmOk && hero?.hp > 0
-            && (!(gameState.oppSideOnlyCards || []).includes(crossSidePlayPick.cardName) || (isOpp ? hero.charmedBy !== myIdx : eigenerHeldAbgegeben(i)))
-            && (!_csppIsEquip || ((!isOpp || _csppIsFreeSideEquip) && !hero?.statuses?.frozen
-              && equipHeldErlaubt(gameState, myIdx, crossSidePlayPick.cardName, pi, i)
-              && equipBezahlbarAuf(me, myIdx, crossSidePlayPick.cardName, crossSidePlayPick.card, crossSidePlayPick.handIndex, pi, i)));
+          const _csppHeroEligible = !!crossSidePlayPick && _csppArmOk && (_csppIsEquip
+            ? equipZielOk(crossSidePlayPick.cardName, crossSidePlayPick.card, crossSidePlayPick.handIndex, pi, i)
+            : hero?.hp > 0 && (!(gameState.oppSideOnlyCards || []).includes(crossSidePlayPick.cardName) || (isOpp ? hero.charmedBy !== myIdx : eigenerHeldAbgegeben(i))));
           const _csppHeroFreeSlot = _csppHeroEligible
             ? (() => {
                 // Darion: eine Ausruestung faellt bei einem Helden mit Equip-Stapel in den Stapel.
@@ -60428,10 +60457,10 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
           // ist die Karte jedes waehlbaren Helden selbst klickbar —
           // gleichwertig zum Namens-Button.
           const spellPickEntry = (spellHeroPick && ownerLabel === 'me')
-            ? (spellHeroPick.eligible || []).find(e => e.creatureInstId == null && e.charmedOwner == null && e.idx === i) || null
+            ? (spellHeroPick.eligible || []).find(e => e.creatureInstId == null && (e.charmedOwner ?? e.heroOwner ?? myIdx) === myIdx && e.idx === i) || null
             : (spellHeroPick && ownerLabel === 'opp')
               // geliehene (charmed) Caster der Gegenspalte sind ebenfalls anklickbar
-              ? (spellHeroPick.eligible || []).find(e => e.creatureInstId == null && e.charmedOwner === pi && e.idx === i) || null
+              ? (spellHeroPick.eligible || []).find(e => e.creatureInstId == null && (e.charmedOwner ?? e.heroOwner) === pi && e.idx === i) || null   // `heroOwner`: Surprise, Aufstieg
               : null;
           // ★★ v1164: traegt ein Status dieses Helden eine Klick-Option
           // fuer MICH (`_klickHeilung.by`), ist er in meinem Zug
@@ -61792,7 +61821,6 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
               // Equip click-to-place is OWN-side only and skips Frozen
               // Heroes; cross-side Creature picks keep the both-sides rule.
               const _csppSlotIsEquip = !!crossSidePlayPick?.isEquip;
-              const _csppSlotIsFreeSideEquip = !!crossSidePlayPick?.isFreeSideEquip;
               const _csppSlotArmOk = !crossSidePlayPick?.isHeroActionArm
                 || (!isOpp && ((gameState.effectPrompt?.heroIndicesByCard || {})[crossSidePlayPick.cardName] || []).includes(i));
               // Darion: bei einem Helden mit Equip-Stapel leuchtet fuer eine Ausruestung nur der Stapelplatz (er ist belegt, nimmt aber weitere auf).
@@ -61803,12 +61831,11 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
               const isCsppEmptySlot = !!crossSidePlayPick
                 && _csppSlotArmOk
                 && (_csppEqStapel >= 0 ? z === _csppEqStapel : cards.length === 0)
-                && (_csppSide.heroes?.[i]?.hp > 0)
+                && (_csppSlotIsEquip || _csppSide.heroes?.[i]?.hp > 0)
                 && _csppNurGegnerOk
                 && z < ((_csppSide.supportZones?.[i] || []).length || 3)
-                && (!_csppSlotIsEquip || ((!isOpp || _csppSlotIsFreeSideEquip) && !_csppSide.heroes?.[i]?.statuses?.frozen && z < equipPlatzZahl(_csppSide, i, crossSidePlayPick.cardName)
-                  && equipHeldErlaubt(gameState, myIdx, crossSidePlayPick.cardName, pi, i)
-                  && equipBezahlbarAuf(me, myIdx, crossSidePlayPick.cardName, crossSidePlayPick.card, crossSidePlayPick.handIndex, pi, i)));
+                && (!_csppSlotIsEquip || (z < equipPlatzZahl(_csppSide, i, crossSidePlayPick.cardName)
+                  && equipZielOk(crossSidePlayPick.cardName, crossSidePlayPick.card, crossSidePlayPick.handIndex, pi, i)));
               // Creature-originated ram (Bear Rider's dash, etc.) —
               // hide the Creature inside this Support Zone for the
               // duration of the flight so the player only sees ONE
@@ -61918,6 +61945,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
                     setPendingBouncePick(null);
                     const currentIdx = ps.fromCreation ? hand.findIndex(c => c === ps.cardName) : resolveHandCopy(ps.cardName, ps.handIndex, i);
                     if (currentIdx < 0) return;
+                    if (ps.isHeroAction) { ppSendePromptAntwort(gameState, { cardName: ps.cardName, handIndex: currentIdx, fromCreation: ps.fromCreation, heroIdx: i, zoneSlot: z }); return; }
                     socket.emit('play_creature', {
                       roomId: gameState.roomId, cardName: ps.cardName,
                       handIndex: currentIdx, heroIdx: i, zoneSlot: z,
@@ -66646,13 +66674,13 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
             {/* `ohneConfirm` (mit `autoConfirm`): der Klick aufs Ziel wählt sofort — das Popup hat nur „Cancel" (Balta). */}
             {!pt.config?.ohneConfirm && <button className={'btn ' + (pt.config?.confirmClass || 'btn-success')} style={{ padding: '8px 24px', fontSize: 12 }}
               disabled={!canConfirmPotion}
-              onClick={() => { socket.emit('confirm_potion', { roomId: gameState.roomId, selectedIds: potionSelection }); }}>
+              onClick={() => { socket.emit('confirm_potion', { roomId: gameState.roomId, zielNr: pt?.nr, selectedIds: potionSelection }); }}>
               {pt.config?.confirmLabel || 'Confirm'}
               {pt.config?.dynamicCostPerTarget > 0 && ` (${Math.max(0, pt.config.dynamicCostPerTarget * potionSelection.length - (pt.config.dynamicCostRabatt || 0))} Gold)`}
             </button>}
             {pt.config?.cancellable !== false && (
               <button className="btn" style={{ padding: '8px 24px', fontSize: 12 }}
-                onClick={() => { socket.emit('cancel_potion', { roomId: gameState.roomId }); setPotionSelection([]); }}>
+                onClick={() => { socket.emit('cancel_potion', { roomId: gameState.roomId, zielNr: gameState.potionTargeting?.nr }); setPotionSelection([]); }}>
                 {pt.config?.cancelLabel || 'Cancel'}
               </button>
             )}

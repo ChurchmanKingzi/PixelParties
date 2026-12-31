@@ -78,7 +78,10 @@ async function maybeKeepGemInHand(engine, pi, gemName) {
   const erlaubt = engine._handIndizesOhneAufloesende(ps);
   if (erlaubt.length === 0) return { keepInHand: false };
 
+  const muss = await engine.gerrymanderMay(pi, gemName, `Discard a card to keep ${gemName} in your hand?`);
+  if (muss === false) return { keepInHand: false };
   const result = await engine.promptGeneric(pi, {
+    _mayGeprueft: true,
     type: 'forceDiscardCancellable',
     // ★ v1041: „eine Karte abwerfen, um das Juwel zu BEHALTEN" ist
     // eine Kostenentscheidung — und zwar fuer alle sieben Gems
@@ -90,7 +93,7 @@ async function maybeKeepGemInHand(engine, pi, gemName) {
     description: `You may discard a card to keep ${gemName} in your hand. Click a card to pay, or cancel to send ${gemName} to the discard pile.`,
     cancelLabel: 'Send to Discard',
     eligibleIndices: erlaubt,
-    cancellable: true,
+    cancellable: !muss,
   });
 
   if (!result || result.cancelled) return { keepInHand: false };

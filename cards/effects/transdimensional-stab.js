@@ -71,9 +71,7 @@ module.exports = {
       const engine  = ctx._engine;
       const gs      = engine.gs;
       const pi      = ctx.cardOwner;
-      const oi      = engine.opponentOf(pi);
       const ps      = gs.players[pi];
-      const ops     = gs.players[oi];
       const heroIdx = ctx.cardHeroIdx;
       const hero    = ctx.attachedHero || ps?.heroes?.[heroIdx];   // v1364: geliehener Held (Love Shot, Charme) — physische Seite
       if (!hero?.name || hero.hp <= 0) return;
@@ -94,6 +92,8 @@ module.exports = {
         condition: (t) => !(t.type === 'hero' && t.owner === (ctx.cardHeroOwner ?? pi) && t.heroIdx === heroIdx),   // der Angreifer ist kein Ziel seiner Attack
       });
       if (!target) return;
+      const oi = engine.opponentOf(pi);   // erst nach der Zielwahl: im Skill Test ist „your opponent" der Besitzer des Ziels
+      const ops = gs.players[oi];
 
       // ── Hand-empty negation gate ──
       // Resolved AFTER `promptDamageTarget` (so all post-target

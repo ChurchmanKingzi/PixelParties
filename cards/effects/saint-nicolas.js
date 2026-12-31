@@ -58,6 +58,7 @@
 
 const { gegnerHandGesperrt } = require('./_gegnerhand-sperre');
 const CARD_NAME = 'Saint Nicolas';
+const { hasCardType } = require('./_hooks');
 const { hatEffekt } = require('./_gained-effects-shared');   // eigener Name ODER gewonnener Effekt (Night, Pseudonia …)
 
 /**
@@ -95,18 +96,22 @@ function _gegnerKannAnnehmen(engine, gs, ps) {
  * `canPerformAction` gate (zero-length → block Actions) and the
  * pay-cost picker (one entry → auto-mark, multiple → prompt).
  */
-function _potionIndicesInHand(ps, cardDB, engine) {
+function _potionIndicesInHand(ps, cardDB, engine, nurFreie = false) {
   const out = [];
   for (let i = 0; i < (ps.hand || []).length; i++) {
     const cd = cardDB[ps.hand[i]];
     if (cd?.cardType === 'Potion' && !engine?._istAufloesendeHandkarte?.(ps, i)) out.push(i);   // die gerade gespielte Potion (Monster in a Bottle) ist keine Handkarte mehr
   }
+  // Seine Reactions, die noch unaufgelöst in der Kette liegen, zahlen jede ihre Potion beim Auflösen: so viele sind schon vergeben.
+  const gs = engine?.gs, sitz = gs ? gs.players.indexOf(ps) : -1;
+  const vergeben = sitz < 0 || !engine.offeneReactions ? 0
+    : engine.offeneReactions((l, seite) => l.owner === sitz && l.cardType !== 'Creature' && hatEffekt(gs.players[seite]?.heroes?.[l.casterHeroIdx], CARD_NAME) && !engine._isHeroEffectSilenced(seite, l.casterHeroIdx)).length;
   // Schon versprochene Potions (Aktion in einer Aktion: Coffee, Learning …) zählen nicht noch einmal.
   for (let e = ps._stNicolasEscrow; e; e = e.vorher) {
     const j = out.indexOf(e.handIdx) >= 0 && ps.hand[e.handIdx] === e.cardName ? out.indexOf(e.handIdx) : out.findIndex(i => ps.hand[i] === e.cardName);
     if (j >= 0) out.splice(j, 1);
   }
-  return out;
+  return nurFreie && vergeben > 0 ? out.slice(0, Math.max(0, out.length - vergeben)) : out;
 }
 
 /**
@@ -175,6 +180,8 @@ module.exports = {
     // ★ Spielgestalter 14.12.2026: „place" ist keine Action dieses Helden (Deepsea-Tauschplatz, 500 Piranhas) — keine Potion-Steuer, keine Sperre
     // (`herkunft.platzieren` aus `engine.validateActionPlay`; die Steuer selbst überspringt server.js `doPlayCreature`).
     if (herkunft?.platzieren) return true;
+    // Eine Surprise zu aktivieren ist keine Action (Spielgestalter 31.12.2026): keine Potion nötig, keine fällig.
+    if (herkunft && !herkunft.fromHand && hasCardType(cd, 'Surprise')) return true;
     const t = cd.cardType;
     if (t !== 'Spell' && t !== 'Attack' && t !== 'Creature') return true;
     const { hero, ps, seite } = heldUndHand(gs, pi, hi);
@@ -182,7 +189,7 @@ module.exports = {
     if (!ps) return true;
     if (!_gegnerKannAnnehmen(engine, gs, ps)) return false;   // W7b (H03-14)
     const db = engine._getCardDB();
-    return _potionIndicesInHand(ps, db, engine).length > 0;
+    return _potionIndicesInHand(ps, db, engine, true).length > 0;
   },
 
   /**
@@ -198,7 +205,7 @@ module.exports = {
     if (!ps) return true;
     if (!_gegnerKannAnnehmen(engine, gs, ps)) return false;   // W7b (H03-14)
     const db = engine._getCardDB();
-    return _potionIndicesInHand(ps, db, engine).length > 0;
+    return _potionIndicesInHand(ps, db, engine, true).length > 0;
   },
 
   /**

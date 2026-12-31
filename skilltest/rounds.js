@@ -232,6 +232,7 @@ async function beginTurn(engine, seat) {
   const gs = engine.gs, st = stOf(engine);
   gs.activePlayer = seat;
   gs.currentPhase = PHASE_ACTION;
+  require('./gegner-wahl').fokusEnde(engine);
   if (gs.stFocus) delete gs.stFocus[seat];      // der Fokus-Gegner gilt nur für den einen Zug
   st.turnSeat = seat;
   st.turnStartedAt = Date.now();
