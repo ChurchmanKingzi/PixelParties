@@ -68,5 +68,5 @@ test('Client: Flugstil „arkan" (blaue Partikel, Klang), Area-Hintergrund, Eben
   const ui = lies('public/app-board.jsx'); assert.match(ui, /flightStyle === 'arkan'/); assert.match(ui, /elem_ice/);
   const areas = lies('public/app-areas.jsx');
   assert.match(areas, /'Skulltop Castle':\s*\{ tier: 'opaque',\s*C: \(\) => <SkulltopCastleOverlay \/> \}/); assert.match(areas, /const SkulltopCastleOverlay = React\.memo/);
-  for (const f of ['szene', 'rand', 'fahne', 'auge', 'dampf', 'funkel', 'nebel']) assert.ok(fs.existsSync(path.join(__dirname, '..', 'public', 'areas', 'skulltop-castle', f + '.png')), f);
+  for (const f of ['szene', 'rand', 'fahnen', 'boee-a', 'boee-b', 'boee-c', 'bach', 'mulden', 'vogel', 'funkel', 'nebel']) assert.ok(fs.existsSync(path.join(__dirname, '..', 'public', 'areas', 'skulltop-castle', f + '.png')), f);
 });
