@@ -257,12 +257,16 @@ async function _pickAttachmentHostMitFenstern(ctx, CARD_NAME, opts = {}) {
  * Wirte, deren Hero `pi` mit dieser Karte nicht WÄHLEN darf (Stealth, Dive Down, Perfect Disguise, Invisibility …) → Set `seite-heroIdx`. Gilt auch für seine freien Zonen, den Drop-Hinweis und
  * die Automatik, die den Ziel-Prompt umgehen.
  */
-function gesperrteWirte(engine, pi, hosts, cardName, casterHeroIdx = -1) {
+function gesperrteWirte(engine, pi, hosts, cardName, casterHeroIdx = -1, heroDim = null) {
   if (!engine?.gesperrteHeldenZiele || !cardName) return new Set();
   const ziele = [];
   for (const h of hosts) {
     const id = `hero-${h.side}-${h.heroIdx}`;
-    if (!ziele.some(z => z.id === id)) ziele.push({ id, type: 'hero', owner: h.side, heroIdx: h.heroIdx, cardName: engine.gs.players[h.side]?.heroes?.[h.heroIdx]?.name });
+    if (!ziele.some(z => z.id === id)) {
+      const hero = engine.gs.players[h.side]?.heroes?.[h.heroIdx];
+      // Was die Karte selbst ausgraut, ist kein Ausweichziel: sind alle übrigen geschützt, bricht der Schutz zusammen (Curse of Aging gegen den einzigen noch ungetroffenen, unsichtbaren Hero).
+      ziele.push({ id, type: 'hero', owner: h.side, heroIdx: h.heroIdx, cardName: hero?.name, ...(heroDim?.(hero, h.heroIdx, h.side, engine) ? { ineligible: true } : {}) });
+    }
   }
   const g = engine.gesperrteHeldenZiele(pi, ziele, { srcData: engine._getCardDB()[cardName] || null, cardName, chooserHeroIdx: casterHeroIdx });
   return new Set(ziele.filter(z => g.has(z.id)).map(z => `${z.owner}-${z.heroIdx}`));
@@ -282,7 +286,7 @@ async function _pickAttachmentHostRaw(ctx, CARD_NAME, opts = {}) {
   //     Zusatz-Aktion").
   // Blinded (Spielgestalter-Entscheidung 16.11.2026): der Wirt eines Anhaengsels ist ein gewaehltes Ziel — ein geblendeter Wirker darf nur Helden waehlen, die sein Kontrolleur
   // kontrolliert. Hier (vor Drop-Hinweis, Caster-Standard und Automatik, die den Picker umgehen) ausgegraut; der Picker markiert dasselbe noch einmal.
-  const unwaehlbar = gesperrteWirte(engine, pi, alle, CARD_NAME, ctx.cardHeroIdx);
+  const unwaehlbar = gesperrteWirte(engine, pi, alle, CARD_NAME, ctx.cardHeroIdx, opts.heroDim);
   if (opts.nutzer) unwaehlbar.delete(`${ctx.cardHeroOwner ?? pi}-${ctx.cardHeroIdx}`);   // „Attach this card to the user" wählt niemanden: „cannot be chosen by any cards" (Jack) hält sie nicht auf
   const gedimmt = (h) => !!opts.heroDim?.(gs.players[h.side]?.heroes?.[h.heroIdx], h.heroIdx, h.side, engine)
     || unwaehlbar.has(`${h.side}-${h.heroIdx}`)

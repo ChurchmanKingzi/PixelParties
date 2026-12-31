@@ -112,7 +112,7 @@ module.exports = {
 
       // Find eligible creatures in hand for this hero
       const cardDB   = engine._getCardDB();
-      const eligible = engine.getHeroEligibleActionCards(pi, heroIdx, ctx.cardHeroOwner ?? pi)
+      const eligible = engine.getHeroEligibleActionCards(pi, heroIdx, ctx.cardHeroOwner ?? pi, { effektBeschwoerung: true })
         .filter(cn => hasCardType(cardDB[cn], 'Creature'));
 
       if (eligible.length === 0) {

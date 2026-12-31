@@ -161,6 +161,8 @@ async function ausleihen(engine, pi, quelle, ziel) {
     ...(inst._sparrowTrank ? { sparrowTrank: inst._sparrowTrank } : {}),   // Sparrow: die Kopie ist in Wahrheit eine Potion und bleibt es
   };
   liste(gs).push(eintrag);
+  const opfer = gs.players[opp]?.heroes?.[quelle.heroIdx];
+  if (opfer) { (opfer._zweiOpfer ||= []).push(eintrag.id); eintrag.gestempelt = true; }   // die Rückgabe geht an DIESEN Hero: Quetzahuitl, der seinen Platz einnimmt, ist ein anderer
   const traeger = engine.abilityOrtBelegen(ziel.owner, ziel.heroIdx, TRAEGER, ort);
   traeger.counters.zweiLeihe = eintrag;   // VOR den Hooks: `performance.js` überspringt dann den Anlegeschaden
   eintrag.traegerId = traeger.id;
@@ -181,7 +183,9 @@ async function zurueckgeben(engine, e) {
   const traeger = _traegerFinden(engine, e);
   const ps = gs.players[e.seite];
   const hero = ps?.heroes?.[e.heroIdx];
-  const lebt = !!hero?.name && hero.hp > 0;
+  const derselbe = !e.gestempelt || !!hero?._zweiOpfer?.includes(e.id);
+  if (hero?._zweiOpfer) { hero._zweiOpfer = hero._zweiOpfer.filter(id => id !== e.id); if (!hero._zweiOpfer.length) delete hero._zweiOpfer; }
+  const lebt = derselbe && !!hero?.name && hero.hp > 0;
   // Zielort der Rückgabe: derselbe Platz, sonst irgendein Platz, der die Ability aufnimmt (Stapel < Level 3 …).
   let ort = null;
   if (lebt) ort = e.gilt ? geltendOrt(engine, e.seite, e.heroIdx, e.name, e.slotIdx) : engine.abilityZielOrt(e.seite, e.heroIdx, e.name, e.zoneKind === 'support' ? { wunschSupport: e.slotIdx, wunschArt: 'support', ohneAufstufSperre: true } : { wunschZone: e.slotIdx, ohneAufstufSperre: true });
@@ -293,5 +297,5 @@ async function vomBrett(engine, inst, ziel, { source = CARD_NAME, sourceOwner, o
 }
 
 module.exports = {
-  vomBrett, CARD_NAME, KEY, liste, istTraeger, obersteKopie, raubbar, eigeneStapel, ausleihen, faelligAbarbeiten, zurueckgeben, traegerAbgang,
+  vomBrett, CARD_NAME, KEY, TRAEGER, liste, istTraeger, obersteKopie, raubbar, eigeneStapel, ausleihen, faelligAbarbeiten, zurueckgeben, traegerAbgang,
 };

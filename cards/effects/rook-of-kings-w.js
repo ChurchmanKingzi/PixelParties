@@ -55,7 +55,7 @@ module.exports = {
       const inst = ctx.card;
       const pi = ctx.cardController ?? ctx.cardOwner;
       const victim = ctx.creature;
-      if (!victim || !String(victim.name || '').startsWith(PAWN)) return;
+      if (!victim || !anyName(victim, (n) => String(n || '').startsWith(PAWN))) return;
       if ((victim.controller ?? victim.owner) !== pi) return;
       // „when you sacrifice a Pawn of Kings": erst wenn er wirklich weg ist — ein gerettetes Opfer löst nichts aus.
       await engine.nachOpfer(victim, async () => {

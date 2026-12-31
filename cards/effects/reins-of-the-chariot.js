@@ -64,17 +64,19 @@ module.exports = {
     }
     if (!gewaehlt.length) return false;
     await T.zeige(engine, 'reins', { from: T.ort(engine, inst), targets: gewaehlt.map(z => ({ owner: z.owner, heroIdx: z.heroIdx, zoneSlot: z.slotIdx, zoneType: z.type })) }, 800);
-    let weg = 0;
+    const weg = new Set();
     await engine.gemeinsamerAbgang(gewaehlt.map(z => z.cardInstance).filter(Boolean), async () => {
       for (const z of gewaehlt) {
         const ok = z._ability && z.zoneKind === 'ability'
           ? await engine.discardAbilityTopCopy(z, { source: CARD_NAME, sourceOwner: pi })
           : await engine.sendBoardCardToDiscard(z.cardInstance, { source: CARD_NAME, sourceOwner: pi });
-        if (ok) weg++;
+        if (ok) weg.add(z);
       }
     });
-    engine.log('talisman', { player: ps.username, card: CARD_NAME, what: `sent ${weg} card${weg === 1 ? '' : 's'}` });
-    if (weg > 0) await engine.actionDrawCards(pi, weg, { source: CARD_NAME });
+    // Was eine andere gewählte Karte schon mitgenommen hat (Xalibur und die Abilities in seinen Support Zones), zählt mit.
+    for (const z of gewaehlt) if (z.cardInstance && !engine.cardInstances.some(c => c === z.cardInstance && [ZONES.SUPPORT, ZONES.ABILITY].includes(c.zone))) weg.add(z);
+    engine.log('talisman', { player: ps.username, card: CARD_NAME, what: `sent ${weg.size} card${weg.size === 1 ? '' : 's'}` });
+    if (weg.size > 0) await engine.actionDrawCards(pi, weg.size, { source: CARD_NAME });
     engine.sync();
     return true;
   },

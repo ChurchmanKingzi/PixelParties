@@ -109,9 +109,11 @@ test('„only control 1": Cap, Scepter und Garland je Kontrolleur nur einmal', (
     const s = loadCardEffect(n);
     assert.equal(s.canPlayWithHero(t.gs, 0, 1, karte(n), t.e), true, n);
     t.leg(0, 0, 0, n);
-    assert.equal(s.canPlayWithHero(t.gs, 0, 1, karte(n), t.e), false, n);
+    assert.equal(s.canPlayWithHero(t.gs, 0, 1, karte(n), t.e), true, n + ': noch an einen gegnerischen Hero');
     assert.equal(s.canEquipToHero(t.gs, 0, 1, t.e), false, n);
     assert.equal(s.canEquipToHero(t.gs, 1, 0, t.e), true, n + ': der Gegner darf eine eigene');
+    t.leg(1, 0, 0, n);
+    assert.equal(s.canPlayWithHero(t.gs, 0, 1, karte(n), t.e), false, n + ': beide Seiten haben schon eine');
   }
 });
 

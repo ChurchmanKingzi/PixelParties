@@ -56,18 +56,23 @@ function kopieStapelSumme(gs, cardName) {
   return n;
 }
 
+const kopieZahl = (arr, cardName) => (Array.isArray(arr) ? arr.reduce((n, c) => n + (c === cardName ? 1 : 0), 0) : 0);
+/** Einträge `cardName` je Stapel eines Spielers (vor dem Wirken der Kopie gemerkt). */
+const kopieStaende = (ps, cardName) => Object.fromEntries(KOPIE_STAPEL.map(z => [z, kopieZahl(ps?.[z], cardName)]));
+
 /**
  * Spielgestalter-Entscheidung 16.11.2026: die Kopie ist keine Karte. Hat das Wirken (ein Zauber, der „this card" selbst ablegt/löscht/zurücklegt) zusätzliche Einträge
- * `cardName` hinterlassen, werden beim Spiegel-Besitzer genau so viele wieder entfernt (Ablage, Gelöscht-Stapel, Hand, Deck — in dieser Reihenfolge, von hinten).
+ * `cardName` hinterlassen, werden beim Spiegel-Besitzer genau so viele wieder entfernt (Ablage, Gelöscht-Stapel, Hand, Deck — in dieser Reihenfolge, von hinten):
+ * zuerst aus dem Stapel, der seit `staende` gewachsen ist — dort liegt die Kopie; eine echte Karte gleichen Namens in einem anderen Stapel bleibt liegen.
  */
-function kopieStapelBereinigen(engine, pi, cardName, summeVorher) {
+function kopieStapelBereinigen(engine, pi, cardName, summeVorher, staende = {}) {
   const gs = engine.gs;
   const ps = gs.players[pi];
   let ueberschuss = kopieStapelSumme(gs, cardName) - summeVorher;
   if (!ps || ueberschuss <= 0) return;
-  for (const z of KOPIE_STAPEL) {
+  for (const nurGewachsene of [true, false]) for (const z of KOPIE_STAPEL) {
     const arr = ps[z];
-    while (ueberschuss > 0 && Array.isArray(arr)) {
+    while (ueberschuss > 0 && Array.isArray(arr) && (!nurGewachsene || kopieZahl(arr, cardName) > (staende[z] || 0))) {
       const i = arr.lastIndexOf(cardName);
       if (i < 0) break;
       arr.splice(i, 1);
@@ -247,7 +252,7 @@ module.exports = {
       gs._immediateActionContext = true;
       gs._magicMirrorBypassLevel = true; // Advisory flag for future use
       const _kopieVorher = engine._spiegelKopieName;
-      const _stapelVorher = kopieStapelSumme(gs, sourceCard);
+      const _stapelVorher = kopieStapelSumme(gs, sourceCard), _staende = kopieStaende(gs.players[ownerIdx], sourceCard);
       const protokollZurueck = engine.eigenesZielprotokoll(sourceCard);   // die Kopie wählt ihre eigenen Ziele, nicht die des (negierten) Originals
       engine._spiegelKopieName = sourceCard;   // `_trackCard` stempelt die beim Wirken entstehende Brettinstanz (Anhängsel) als Kopie
 
@@ -268,7 +273,7 @@ module.exports = {
         engine._spiegelKopieName = _kopieVorher;
         protokollZurueck();
         delete gs._magicMirrorBypassLevel;
-        kopieStapelBereinigen(engine, ownerIdx, sourceCard, _stapelVorher);   // Selbst-Ablage/-Löschen der Kopie (Forbidden Zone …) hinterlässt keine Karte
+        kopieStapelBereinigen(engine, ownerIdx, sourceCard, _stapelVorher, _staende);   // Selbst-Ablage/-Löschen der Kopie (Forbidden Zone …) hinterlässt keine Karte
         // Die synthetische Instanz ist eine KOPIE, keine Karte: sie verschwindet nach der Ausführung.
         // ★ W16b (A01-pollution-15, Text „performs a copy of it"): sie landet NICHT in der Ablage des Spiegel-Besitzers
         // (sonst Kartenvermehrung + Rückholfutter); das Original liegt in der Ablage seines Spielers. Auf dem Brett

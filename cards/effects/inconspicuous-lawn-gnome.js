@@ -171,8 +171,7 @@ module.exports = {
     const ich = ctx.card;
     const pi = ctx.cardOwner;                    // Z1 (C03-02): fragen/entscheiden darf der KONTROLLEUR (bei Diebstahl nicht der Besitzer)
     const seite = engine.physicalSide(ich) ?? pi;   // Bild auf die BRETTSEITE
-    const cd = engine.getEffectiveCardData(ich) || engine._getCardDB()[CARD_NAME];
-    const aktuell = cd?.level || 0;   // stufe-ok: Kreatur (Gnom auf dem Brett)
+    const aktuell = engine.kreaturLevelJetzt(ich);   // samt Brett-Abzug (Rocky Slime)
 
     const wahl = await engine.promptGeneric(pi, {
       type: 'optionPicker',
