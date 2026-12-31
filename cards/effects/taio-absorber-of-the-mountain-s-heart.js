@@ -350,6 +350,7 @@ async function _castAsAdditionalAction(engine, pi, heroIdx, picked, feld = pi) {
         isSecondCast: true,
         _skipReactionCheck: true,
       });
+      await engine._meldeAusfuehrung(cardName, cardData, pi, feld, heroIdx);   // Nasty Prank (performs an Attack or Spell)
     }
     // v1364: „as an additional Action" — als ausgefuehrte Aktion melden.
     // W36a (Al, 22.10.2026): der Nachguss ist eine GESPIELTE Attack bzw. ein gespielter Spell — er zaehlt wie jede gespielte Karte (Attack-Zaehler W35a, Spell-Zaehler W36a).

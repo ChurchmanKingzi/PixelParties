@@ -206,7 +206,9 @@ async function tauscheHeldenplaetze(engine, seite, a, b, wirker) {
       toOwner: seite, toHeroIdx: inst.heroIdx, toZoneSlot: inst.zoneSlot,
       source: CARD_NAME, isMove: true, reason: 'moved',
     });
+    inst.zone = '_umhaengen';   // wie beim Umhängen (`_equip-shared`): der Abgang der zweiten gleichen Karte sieht die erste nicht mehr liegen, sonst behielte der Hero ihre Wirkung ohne Karte
   }
+  for (const inst of traeger) if (inst.zone === '_umhaengen') inst.zone = 'support';
 
   // ── ② Der Tausch: Held + Abilities (+ alles, was am Helden-PLATZ haengt) ──
   [ps.heroes[a], ps.heroes[b]] = [ps.heroes[b], ps.heroes[a]];
@@ -254,6 +256,23 @@ async function tauscheHeldenplaetze(engine, seite, a, b, wirker) {
     if (c?._grantSeite !== seite || (c._unleashHero == null && c._calmHero == null)) continue;
     umgezogen(inst); umgezogen(c, '_unleashHero'); umgezogen(c, '_calmHero');
   }
+  // Gewonnene Heldeneffekte (Pseudonia, Night, Tempeluna, Dangerous Knowledge) hängen an unsichtbaren Trägern: sie gehören dem Hero.
+  for (const inst of engine.cardInstances) if (inst.counters?._gainedEffectOnly && inst.owner === seite) { umgezogen(inst); umgezogen(inst.counters, '_gainedEffectFor'); }
+  // Karten, die sich einen gewählten Hero über seinen Platz merken („that Hero", „the user"): der Merker folgt dem Hero. Neue Karten dieser Art hier eintragen.
+  for (const { counters: c } of engine.cardInstances) {
+    if (!c) continue;
+    if (c._golemTarget?.type === 'hero' && c._golemTarget.owner === seite) umgezogen(c._golemTarget);   // Water Golem
+    if (c.pythiaPlan?.kind === 'hero' && c.pythiaPlan.owner === seite) umgezogen(c.pythiaPlan);   // Infallible Oracle Pythia
+    if (c._necromancyHost?.side === seite) umgezogen(c._necromancyHost);   // Sett: „Creatures summoned by the effect of this Hero's Necromancy"
+    if (c._sirenLinkOwner === seite) umgezogen(c, '_sirenLinkHeroIdx');   // Deepsea Siren
+    if (c._linkedHeroOwner === seite) umgezogen(c, '_linkedHeroIdx');   // Sleeping Beauty
+    if (c.allyOwner === seite) umgezogen(c, 'allyHeroIdx');   // Alliance
+  }
+  gs.players.forEach((sp) => {
+    for (const h of sp.heroes || []) if (h?._skillLockUser?.side === seite) umgezogen(h._skillLockUser);   // Divine Gift of Skill
+    for (const auftrag of [sp._handOfDeathArmed || []].flat()) if (auftrag.casterHeroOwner === seite) umgezogen(auftrag, 'casterHeroIdx');   // Hand of Death
+    tauscheSchluessel(sp._potionBanTemp, `${seite}:${a}`, `${seite}:${b}`);   // geliehener Pinta/Chaos-Diamond
+  });
   tauscheSchluessel(gs.heroFlags, `${seite}-${a}`, `${seite}-${b}`);
   tauscheHeldenStempel(gs, seite, a, b);
   for (const inst of engine.cardInstances) {

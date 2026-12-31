@@ -125,7 +125,7 @@ async function _activateLv2or3(engine, gs, pi, oi, ps, ops, level) {
     description: `Choose 1 card from the top ${peekCount} of ${ops.username}'s deck. The rest go to the bottom of their deck.`,
     confirmLabel: '🎯 Take',
     confirmClass: 'btn-info',
-    cancellable: false, _privat: true,   // der Bestohlene sieht seine obersten Karten nicht
+    cancellable: false,
   });
   if (!choice?.cardName) return false;
   const pickedName = choice.cardName;

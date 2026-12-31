@@ -214,7 +214,11 @@ async function _heldUmleitung(ctx, istTrue) {
   // mutated the local copy, so the original target still took
   // full damage AND Johanna ate the redirected half on top.
   // (Bei `cannotBeReduced` ist `modifyAmount(-n)` ein No-op, bei True Damage senken wir gar nicht.)
-  if (!istTrue) ctx.modifyAmount(-redirected);
+  if (!istTrue) {
+    const anteil = Math.min(redirected, ctx.amount);   // was der Zuschlag nach der Hook-Runde beiträgt, wird flach abgezogen
+    ctx.abspalten(anteil);
+    if (redirected > anteil) ctx.modifyAmount(anteil - redirected);
+  }
   await _dashZumZiel(engine, ownerIdx, johannaInst.heroIdx,
     gs.players[tgtOwner].heroes.indexOf(target), null, tgtOwner);
 

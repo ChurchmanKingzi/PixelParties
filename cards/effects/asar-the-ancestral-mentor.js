@@ -16,6 +16,7 @@
 //     Helden oder gezielt auf eine freie Zone bzw. den Stapel dieser Ability (< 3).
 // ═══════════════════════════════════════════
 
+const { istHeldenTraeger } = require('./_gained-effects-shared');
 const A = require('./_ancestral-shared');
 const { SPELL_SCHOOL_ABILITIES, hasCardType } = require('./_hooks');
 
@@ -73,11 +74,11 @@ module.exports = {
   erlaubteAbilities: [...SPELL_SCHOOL_ABILITIES, 'Learning', 'Training'],
 
   blocksSearchFor(gs, pi, quelle, engine, inst, stapelBesitzer = pi, opts = {}) {
-    if (quelle !== 'deck' || stapelBesitzer !== pi || inst.zone !== 'hero') return false;
+    if (quelle !== 'deck' || stapelBesitzer !== pi || !istHeldenTraeger(inst)) return false;
     if (/Ancestral/.test(opts.source || '')) return false;
-    const h = gs.players[inst.owner]?.heroes?.[inst.heroIdx];
-    if (!h?.name || h.hp <= 0 || engine.heroSideOf(inst.owner, h) !== pi) return false;
-    return !engine._isHeroEffectSilenced(inst.owner, inst.heroIdx);
+    const seite = engine.physicalSide(inst), h = gs.players[seite]?.heroes?.[inst.heroIdx];
+    if (!h?.name || h.hp <= 0 || engine.heroSideOf(seite, h) !== pi) return false;
+    return !engine._isHeroEffectSilenced(seite, inst.heroIdx);
   },
 
   cpuResponse(engine, art, daten) {
@@ -92,9 +93,9 @@ module.exports = {
     afterSpellPrevented: (ctx) => module.exports.hooks.afterSpellResolved(ctx),   // negiert ist benutzt
     afterSpellResolved: async (ctx) => {
       const engine = ctx._engine, inst = ctx.card;
-      if (!inst || inst.zone !== 'hero') return;
+      if (!istHeldenTraeger(inst)) return;
       if (!ctx.spellCardData || !hasCardType(ctx.spellCardData, 'Spell')) return;   // derselbe Haken meldet auch Attacks
-      const seite = inst.owner, hi = inst.heroIdx;
+      const seite = engine.physicalSide(inst), hi = inst.heroIdx;
       if (ctx.heroIdx !== hi || (ctx.heroOwner ?? ctx.casterIdx) !== seite) return;   // „this Hero performs"
       const hero = engine.gs.players[seite]?.heroes?.[hi];
       if (!hero?.name || hero.hp <= 0) return;

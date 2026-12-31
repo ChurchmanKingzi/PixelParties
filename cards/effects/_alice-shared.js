@@ -170,6 +170,7 @@ function canShareInto(engine, pi, heroIdx, slotIdx, cardName, feld = pi) {
   // `feld` (Styx 28.9.): physische Seite des Platzes, `pi` der Beschwoerer.
   const stack = stackAt(engine, pi, heroIdx, slotIdx, feld);
   if (stack.length === 0) return false;
+  if (require('./_nest-shared').nestedUnder(engine, feld, heroIdx, slotIdx)) return false;   // darunter liegt ein verdecktes Monster Nest: es taucht wieder auf und braucht den Platz
   return stack.every(i => teilName(i) === name || i.name === name);   // `i.name === name`: Rueckwaertsverstaendnis — wer den Zaubernamen eines Buddys uebergibt, trifft weiter seine eigene Zone
 }
 

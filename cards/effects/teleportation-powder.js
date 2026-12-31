@@ -303,7 +303,7 @@ module.exports = {
     // Support Zones: Ausruestung und Anhaenge mitnehmen, Creatures nicht.
     for (let si = 0; si < require('./_hooks').grundZonen(ops, hi); si++) {
       const slot = (ops.supportZones?.[hi] || [])[si] || [];
-      if (slot.length === 0) continue;
+      if (slot.length === 0 || slot[0].startsWith('_Zone')) continue;   // Siegel (Barrel Home, Ice) sind keine Karten: sie gehören der Zone
       const inst = engine.cardInstances.find(c =>
         c.zone === 'support' && c.heroIdx === hi && c.zoneSlot === si
         && ((c.controller ?? c.owner) === oi || c.owner === oi));
@@ -485,6 +485,13 @@ async function zurueckstellen(engine, auftrag) {
   // W18b (Al 19.10.: „via Teleport Powder zurueckkehrende Heroes bekommen automatisch den Status/Debuff"): laeuft eine Anti Magic Zone,
   // ist der Rueckkehrer gesperrt. Keine Eintritts-Hooks (Regel 11.9.) — nur der Zonen-Status.
   const zurueck = bull ? engine.cardInstances.find(c => c.id === auftrag.instanzen[0].daten.id) : null;
+  // Was in der Abwesenheit endete, gilt am Rückkehrer nicht weiter: überfällige Gestalten gehen jetzt (Buffs und Status beim Ablauf dieses Zugbeginns), Dauerwirkungen werden abgeglichen.
+  if (!bull) {
+    await engine._expireBorrowedIdentities({ nurUeberfaellig: true });
+    await require('./the-throne-robber').fristAblauf?.(engine, { nurUeberfaellig: true });
+  }
+  require('./the-sun-sword').abgleichen(engine);
+  await require('./_zonen-welt-shared').abgleichen(engine);
   if (!bull) await engine.amzFensterAufHeldAnwenden(auftrag.besitzer, hi);
   else if (zurueck && gs._amzFenster?.length) await engine.amzFensterAufKreaturAnwenden(zurueck);
 

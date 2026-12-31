@@ -345,13 +345,8 @@ module.exports = {
       if (!sourceName) return;
       const damageSourceNames = new Set(getStatusDamageSourceNames());
       if (!damageSourceNames.has(sourceName)) return;
-      const amount = ctx.amount || 0;
-      ctx.cancel();
-      if (amount <= 0 || hero.hp <= 0) return;
-      await ctx.healHero(hero, amount);
-      ctx._engine.log('karian_status_heal', {
-        hero: hero.name, source: sourceName, amount,
-      });
+      if (hero.hp <= 0) { ctx.cancel(); return; }
+      ctx.setFlag('_statusHealsInstead', ctx.card);   // die Engine heilt nach allen Hooks den ENDBETRAG (Goff, Bloom, Paraseed, Bulwark Snake), wie bei Continent Corruptor
     },
   },
 };

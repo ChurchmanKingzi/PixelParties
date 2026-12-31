@@ -216,6 +216,11 @@ async function wecken(engine) {
     await engine.runHooks('onPlay', { ...daten });
     if (inst.zone === ZONES.SUPPORT) wirte.add(`${engine.physicalSide(inst)}:${inst.heroIdx}`);
     if (inst.zone === ZONES.SUPPORT && !engine.istAbilityImSupport(inst)) await engine.runHooks('onEquipGained', { ...daten, equipCard: inst, equipHeroIdx: inst.heroIdx });
+    // Anhängsel, die einen Status oder eine Dauerwirkung am Hero halten (Curse, Shrink, Invisibility, Polymorph …), legen sie über denselben Vertrag wieder an wie nach einem Umzug.
+    const seite = engine.physicalSide(inst), umzug = inst.zone === ZONES.SUPPORT && loadCardEffect(inst.name)?.attachmentMovedToHost;
+    if (umzug) await umzug.call(loadCardEffect(inst.name), engine, inst, { fromOwner: seite, fromHeroIdx: inst.heroIdx, toOwner: seite, toHeroIdx: inst.heroIdx });
+    // Ohne diesen Vertrag legt der Eintritts-Haken den Status an (Decisive Defeat, Forbidden Curse of Aging); `_ohneStatusFenster`: die Karte liegt längst, Reflection lenkt sie nicht um.
+    else if (inst.zone === ZONES.SUPPORT && loadCardEffect(inst.name)?.attachmentStatus) await engine.runHooks('onCardEnterZone', { ...daten, _teleportBewegung: true, _ohneStatusFenster: true });
   }
   for (const w of wirte) await engine.syncSupportAbilities(...w.split(':').map(Number));   // Xalibur gilt wieder: die Abilities in den Support Zones auch
   if (area) await areaWirkungGeaendert(engine, null, false);

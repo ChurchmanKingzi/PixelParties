@@ -164,7 +164,6 @@ module.exports = {
       // host's `summonLocked` flag isn't set yet (we apply it after the
       // loop), so the engine doesn't reject these summons.
       engine.rxNimm(ps, quelle);
-      engine.notePlayedFromHand(pi);
 
       engine._broadcastEvent('card_reveal', { cardName: chosenName, playerIdx: pi });
 

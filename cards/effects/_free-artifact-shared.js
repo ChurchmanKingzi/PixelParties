@@ -97,6 +97,7 @@ function spielweg(engine, pi, name, o = {}) {
   if (!ps || !cd || !hasCardType(cd, 'Artifact')) return null;
   // Boomerangs „no Artifacts for the rest of this turn" sperrt jedes Spielen eines Artifacts.
   if (ps._artifactLockTurn === gs.turn) return null;
+  if (engine.namenGesperrt(pi, name)) return null;   // „you cannot play cards with that name this turn" (Inventing, Divine Gift of Creation, Tamed Hell Fox …)
   // Item Lock: jedes Artifact kostet das Löschen einer Handkarte — ohne Handkarte kein Spiel.
   if (ps.itemLocked && (ps.hand || []).length < 1) return null;
   // Die Karte verlässt das Deck.

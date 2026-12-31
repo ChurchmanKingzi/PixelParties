@@ -133,7 +133,8 @@ module.exports = {
     // Infighting (fremde Zielwahl): der kopierte Effekt laeuft weiter unter der Zielwahl des Infighting-Nutzers; das Skelett selbst ist dort kein Ziel (`fremdeZielwahlGast`).
     const gastEnde = engine.fremdeZielwahlGast ? engine.fremdeZielwahlGast(targetInst) : () => {};
     try {
-      resolved = await engine.reactivateCreatureEffect(targetInst, pi, { abbrechbar: true });
+      const erg = await engine.kreaturErneutAktivieren(targetInst, pi, { abbrechbar: true });
+      resolved = erg.gewirkt || erg.negiert;
     } catch (err) {
       console.error(`[Skeleton Bard] re-fire of '${targetInst.name}' threw:`, err.message);
     } finally { gastEnde(); }

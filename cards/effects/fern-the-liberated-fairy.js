@@ -178,7 +178,7 @@ module.exports = {
   // ── Halber Schaden für den Wirt ──
   hooks: {
     beforeDamage: (ctx) => {
-      if (ctx.cardZone !== 'support') return;                        // nur angelegt
+      if (ctx.cardZone !== 'support' || ctx.card.counters?._gainedEffectOnly) return;   // nur angelegt, nicht als bloß gewonnener Effekt
       const host = ctx.attachedHero;
       if (!host || ctx.target !== host) return;
       const typ = String(ctx.type || '');

@@ -34,7 +34,7 @@ function abgleichen(ctx) {
   const hero = engine?.gs?.players?.[pi]?.heroes?.[hi];
   if (!hero?.name || hero.hp <= 0) return;
   if (engine._isHeroEffectSilenced(pi, hi)) {
-    if (hero.statuses?.freeze_immune?.source === CARD_NAME) { delete hero.statuses.freeze_immune; engine.sync?.(); }   // engine-direkt-ok: eigener Stempel ruht (W8)
+    if (hero.statuses?.freeze_immune?.source === CARD_NAME) { delete hero.statuses.freeze_immune; require('./heart-of-ice').abgleichen(engine); engine.sync?.(); }   // engine-direkt-ok: eigener Stempel ruht (W8)
   } else if (!hero.statuses?.freeze_immune) {
     applyFreezeImmunity(hero);
   }
@@ -167,7 +167,7 @@ module.exports = {
     // Unfreezable-Marke ab (H01-heroes-02).
     onIdentityLost: (ctx) => {
       const hero = ctx.gameState.players[ctx.cardOriginalOwner]?.heroes?.[ctx.cardHeroIdx];
-      if (hero?.statuses?.freeze_immune?.source === CARD_NAME) delete hero.statuses.freeze_immune;   // engine-direkt-ok: Aufräumen — Gestalt verloren
+      if (hero?.statuses?.freeze_immune?.source === CARD_NAME) { delete hero.statuses.freeze_immune; require('./heart-of-ice').abgleichen(ctx._engine); }   // engine-direkt-ok: Aufräumen — Gestalt verloren
     },
   },
 };

@@ -37,6 +37,7 @@
   } catch (e) { console.error('[env] .env load failed:', e.message); }
 })();
 
+const AntwortPruefung = require('./cards/effects/_antwort-pruefung');   // Antworten auf Karten- und Handfragen gegen das Angebot prüfen
 const express = require('express');
 const http = require('http');
 const https = require('https');
@@ -350,9 +351,14 @@ const NON_STARTING_HERO_RE = /cannot be one of your starting heroes/i;
 /** Je Held die erlaubten Ability-Namen (`erlaubteAbilities`, Asar/Balta) oder `null` — fürs Ausgrauen beim Ziehen. */
 function abilityNurJeHeld(room, ps, pi) {
   return (ps.heroes || []).map((h, hi) => {
-    const nur = h?.name && loadCardEffect(h.name)?.erlaubteAbilities;
+    const nur = require('./cards/effects/_gained-effects-shared').erlaubteAbilitiesVon(h);
     return nur && !room.engine?._isHeroEffectSilenced?.(pi, hi) ? nur : null;
   });
+}
+
+/** Private Unterhaltungen eines Raums, an denen `name` selbst beteiligt ist (Absender oder Empfänger). */
+function eigenePrivatChats(room, name) {
+  return Object.fromEntries(Object.entries(room.privateChatHistory || {}).filter(([, liste]) => liste.some(e => e.from === name || e.to === name)));
 }
 
 function isNonStartingHero(cardName) {
@@ -3506,24 +3512,14 @@ function potionTargetingFuer(pt, empfaengerIdx, engine) {
 
 function effectPromptFuer(ep, empfaengerIdx, gs) {
   if (!ep || ep.ownerIdx === empfaengerIdx) return ep || null;
-  // W63d: Frage eines Spielers, dessen Karte noch auf ihren Auftritt wartet (Auswahl noch abbrechbar): Titel, Beschreibung, Karten, Bild — nichts davon darf zum Gegner.
-  // Auch jede ABBRECHBARE Frage (`cancellable`) bekommt der Gegner nur als Hülle: bei Karten, die ihren Auftritt selbst steuern (`deferBroadcast`), gibt es keine Vormerkung, die Frage ist aber ebenso
-  // noch nicht verbindlich — und dem Client des Gegners genügen Typ und Wartetext (`opponentTitle`/`opponentSubtitle`/`showOpponentWaiting`, die Karten ausdrücklich für ihn setzen).
-  if ((gs && gs._pendingCardReveal && gs._pendingCardReveal.ownerIdx === ep.ownerIdx) || ep.cancellable === true) {
-    return { type: ep.type, ownerIdx: ep.ownerIdx, promptId: ep.promptId, title: '', description: '', message: '', cards: [], options: [], hidden: true,
-             opponentTitle: ep.opponentTitle, opponentSubtitle: ep.opponentSubtitle, showOpponentWaiting: ep.showOpponentWaiting };
-  }
-  if (ep.type === 'cardReorder') return { ...ep, cards: [], description: '' };
-  // ★ 11.10. (Create Secret Room, „an keiner Stelle revealed"): eine Abfrage mit `_privat: true` zeigt ihren Inhalt (Kartengalerie, gezeigte Karte, Beschriftungen) nur ihrem
-  // Besitzer; Gegner und Zuschauer sehen eine leere Hülle (Typ und Titel genügen dem Client für „Opponent is deciding …").
-  if (ep._privat === true) {
-    const { showCard, showCardLeft, previewCardName, cardName, ...rest } = ep;
-    return {
-      ...rest, cards: [], description: '', message: '',
-      options: Array.isArray(ep.options) ? ep.options.map(o => ({ id: o.id, label: '…' })) : ep.options,
-    };
-  }
-  return ep;
+  // Karten, die offen vor BEIDEN liegen (Birthday Present, Timeless King Zi, Spice Mortar): der andere sieht dieselbe Auswahl.
+  if (ep.type === 'birthdayPresentPick' || ep.type === 'deckPeekPick') return ep;
+  // Alle übrigen Fragen gehen an Gegner und Zuschauer nur als HÜLLE: Kartengalerien (Restdeck, Hand), Beschriftungen und gezeigte Karten sind Sache des Gefragten. Dem Client genügen Typ und
+  // Wartetext (`opponentTitle`/`opponentSubtitle`/`showOpponentWaiting`, die Karten ausdrücklich für ihn setzen). Neue Felder sind damit von selbst verborgen.
+  // W63d: ist die Karte noch nicht verbindlich gespielt (offene Vormerkung bzw. abbrechbar), entfällt auch der Titel — er ist meist der Kartenname.
+  const offen = (gs && gs._pendingCardReveal && gs._pendingCardReveal.ownerIdx === ep.ownerIdx) || ep.cancellable === true;
+  return { type: ep.type, ownerIdx: ep.ownerIdx, promptId: ep.promptId, title: offen ? '' : ep.title, description: '', message: '', cards: [], options: [], hidden: true,
+           opponentTitle: ep.opponentTitle, opponentSubtitle: ep.opponentSubtitle, showOpponentWaiting: ep.showOpponentWaiting };
 }
 
 function campaignDeckLegal(deck) {
@@ -6815,7 +6811,8 @@ function sendGameState(room, playerIdx, extra) {
         }
         return result;
       })(), room.engine, pi) : [],
-      mainDeckCards: pi === playerIdx ? ps.mainDeck : [], deckCount: ps.mainDeck.length,
+      mainDeckCards: pi === playerIdx ? [...ps.mainDeck].sort() : [],   // sortiert: die echte Reihenfolge kennt auch der Besitzer nicht
+      deckCount: ps.mainDeck.length,
       // Public-knowledge top of deck (Premonition stash, etc.) — sent
       // to both players. Validated against `mainDeck` here so any
       // out-of-band shuffle/mutation that didn't update the array
@@ -6829,7 +6826,7 @@ function sendGameState(room, playerIdx, extra) {
         while (valid < cap && dtv[valid] === ps.mainDeck[valid]) valid++;
         return dtv.slice(0, valid);
       })(),
-      potionDeckCards: pi === playerIdx ? ps.potionDeck : [], potionDeckCount: ps.potionDeck.length,
+      potionDeckCards: pi === playerIdx ? [...ps.potionDeck].sort() : [], potionDeckCount: ps.potionDeck.length,
       discardPile: room.engine?.ablageAnzeige(pi) ?? ps.discardPile, deletedPile: ps.deletedPile,   // samt Spells, die gerade aus der Ablage gewirkt werden
       // Ablage-Eintraege, die gerade eine FREMDE IDENTITAET tragen
       // (Future Tech Copy Device). `{ echterName: aktuelleIdentitaet }`.
@@ -7193,9 +7190,11 @@ function sendGameState(room, playerIdx, extra) {
         (ps.hand || []).forEach((n, i) => {
           const fest = room.engine._festpreisRabatt(ps, i, n);   // New Moon („becomes 4") unter Rusting Crystal
           if (fest > 0) merged[i] = (merged[i] || 0) + fest;
-          if (frei[n]) merged[i] = Math.max(merged[i] || 0, db[n]?.cost || 0);
+          // Der Client zieht vom Preis NACH Rusting Crystal ab: ein Nullpreis erlässt also den verdoppelten Grundpreis.
+          const voll = applyRustingCrystalCostMultiplier(gs, pi, n, db[n]?.cost || 0, room.engine);
+          if (frei[n]) merged[i] = Math.max(merged[i] || 0, voll);
           // v656: scharfgestellter Gratis-Kauf — jedes Artefakt zeigt 0.
-          if (armed && db[n]?.cardType === 'Artifact' && room.engine.hatFestenPreis(n)) merged[i] = Math.max(merged[i] || 0, db[n]?.cost || 0);
+          if (armed && db[n]?.cardType === 'Artifact' && room.engine.hatFestenPreis(n)) merged[i] = Math.max(merged[i] || 0, voll);
           // Shu'Chakus Rabatt aufs NAECHSTE Artefakt (Als Befund 26.9.):
           // der Server zieht ihn beim Spielen ab (`playerReduction`), der
           // Client kannte ihn aber nicht — er graute das zurueckgeholte
@@ -17895,7 +17894,7 @@ io.on('connection', (socket) => {
             sendGameState(room, pi, { reconnected: true });
             // Send chat history on reconnect
             if (room.chatHistory?.length || Object.keys(room.privateChatHistory || {}).length) {
-              socket.emit('chat_history', { main: room.chatHistory || [], private: room.privateChatHistory || {} });
+              socket.emit('chat_history', { main: room.chatHistory || [], private: eigenePrivatChats(room, currentUser.username) });
             }
             if (room.skillTest) {
               // Skill Test: der Mensch spielt seinen Sitz wieder selbst (die CPU hatte ihn übernommen).
@@ -18082,7 +18081,7 @@ io.on('connection', (socket) => {
         }
         sendSpectatorGameState(room);
         if (room.chatHistory?.length || Object.keys(room.privateChatHistory || {}).length) {
-          socket.emit('chat_history', { main: room.chatHistory || [], private: room.privateChatHistory || {} });
+          socket.emit('chat_history', { main: room.chatHistory || [], private: eigenePrivatChats(room, currentUser.username) });
         }
       }
       return;
@@ -18683,6 +18682,8 @@ io.on('connection', (socket) => {
     if (!room?.gameState) return;
     const pi = room.gameState.players.findIndex(ps => ps.userId === currentUser.userId);
     if (pi < 0) return;
+    // Solange eine Frage nach Handplätzen offen ist (Kosten, Abwurf, „choose a card from your hand"), liegen die Plätze fest: die Frage trägt sie in sich.
+    if (AntwortPruefung.fragtNachHandplatz(room.gameState.effectPrompt, pi)) { sendGameStateErzwungen(room, pi); return; }
     // Validate: same cards, just reordered.
     const ps = room.gameState.players[pi];
     const current = ps.hand;
@@ -18714,13 +18715,13 @@ io.on('connection', (socket) => {
     // no permutation provided, we drop the maps rather than risk
     // misattributing entries — the alternative would silently bind
     // state to the wrong physical copy.
-    const remapValueMap = (oldMap) => {
+    const remapValueMap = (oldMap, istHeldenplatz = false) => {
       if (!oldMap) return oldMap;
       if (!validMap) return {}; // Drop on no-permutation; safer than misattribution.
       const out = {};
       for (let newIdx = 0; newIdx < hand.length; newIdx++) {
         const v = oldMap[validMap[newIdx]];
-        if (v != null && v !== 0 && v !== false) out[newIdx] = v;
+        if (v != null && v !== false && (v !== 0 || istHeldenplatz)) out[newIdx] = v;   // 0 ist bei `_handLevelOffsetHeroFilter/-Side` ein gültiger Heldenplatz (Sid ganz links)
       }
       return out;
     };
@@ -18731,7 +18732,7 @@ io.on('connection', (socket) => {
     if (room.engine?._handIndexedFields) {
       for (const [fieldName] of room.engine._handIndexedFields) {
         if (ps[fieldName] != null) {
-          ps[fieldName] = (fieldName === '_handOriginals' && !validMap) ? room.engine.herkunftNachNamenVerteilen(alteHerkunft, current, hand) : remapValueMap(ps[fieldName]);
+          ps[fieldName] = (fieldName === '_handOriginals' && !validMap) ? room.engine.herkunftNachNamenVerteilen(alteHerkunft, current, hand) : remapValueMap(ps[fieldName], /HeroFilter|HeroSide/.test(fieldName));
         }
       }
     }
@@ -19427,10 +19428,7 @@ io.on('connection', (socket) => {
     const room = rooms.get(roomId);
     if (!room || !nutzerImRaum(room, currentUser.userId)) return;
     // Private Unterhaltungen nur, wenn der Anfragende selbst daran beteiligt ist (Absender oder Empfänger).
-    const eigene = {};
-    for (const [paar, liste] of Object.entries(room.privateChatHistory || {})) {
-      if (liste.some(e => e.from === currentUser.username || e.to === currentUser.username)) eigene[paar] = liste;
-    }
+    const eigene = eigenePrivatChats(room, currentUser.username);
     socket.emit('chat_history', {
       main: room.chatHistory || [],
       private: eigene,
@@ -19495,6 +19493,8 @@ io.on('connection', (socket) => {
       if (require('./cards/effects/_hand-resolve').aufloesendeIndizes(ps).has(response.handIndex)) return;   // auch eine äußere, noch auflösende Karte
     }
     if (response?.cancelled && room.engine._abbruchGesperrt?.(pi)) return;   // W82: Pflichtwahl — Abbruch abgewiesen, die Frage bleibt offen
+    // Der Server prüft nach, ob die Antwort überhaupt angeboten war (nur ein veränderter Client schickt etwas anderes): abgewiesen, die Frage bleibt offen.
+    if (!AntwortPruefung.zulaessig(room.gameState.effectPrompt, response)) { sendGameStateErzwungen(room, pi); return; }
     room.engine.resolveGenericPrompt(response, promptId);
   });
 

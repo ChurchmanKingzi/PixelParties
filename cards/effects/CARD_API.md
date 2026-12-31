@@ -30099,3 +30099,13 @@ Entscheidungen des Spielgestalters; sie gehen allen früheren Stellen dieser Dat
 * **Opfer als Klick aufs Brett:** `opferZiele` / `opfere` in `_blut-shared.js`.
 * **Bleed-Schaden ändern:** Hook `beforeBleedDamage` mit `ctx.modifyAmount` (Gwen's Altar, +50 je Altar).
 * Bild/Ton: `play_blut_fx` → `public/app-fx-155.jsx`.
+
+## Nachträge der zweiten Fehlersuche (31.12.2026)
+
+* **Fragen an einen Spieler** erreichen Gegner und Zuschauer nur als leere Hülle (Typ, Titel, `opponentTitle`/`opponentSubtitle`/`showOpponentWaiting`; `effectPromptFuer`). Antworten prüft der Server gegen das Angebot (`_antwort-pruefung.js`); solange eine Frage Handplätze trägt, ist das Umsortieren der Hand gesperrt.
+* **Wer sich einen Hero über seinen Platz merkt** („that Hero", „the user"), trägt den Merker in `tauscheHeldenplaetze` (`teleport.js`) ein, damit er nach Teleport beim Hero bleibt.
+* **Fristen** (`expiresAtTurn`) enden auch verspätet, wenn ihr Träger beim Ablauf nicht im Spiel war. Einen Status an eine Creature weitergeben: `kreaturAblauf` (`_status-frist-shared.js`), sonst endet er nie.
+* **Eine Karte lässt eine Creature ihren aktiven Effekt benutzen:** `engine.kreaturErneutAktivieren(inst, pi, opts)` — mit Reaktionsfenster.
+* **„Immediately end your turn afterwards" nach der eigenen Beschwörung:** `zugendeNachBeschwoerung` (`_zugende-shared.js`), nie `advanceToPhase` im `onPlay`.
+* **Teil des Schadens geht an ein anderes Ziel:** `ctx.abspalten(n)` statt `modifyAmount(-n)` — spätere Halbierer/Verdoppler rechnen auf dem Rest.
+* **Aus der Hand gespielt** zählt `notePlayedFromHand`: Effekt-Beschwörungen aus der Hand (`summonCreatureWithHooks` mit `fromHand`) und Sofort-Güsse zählen zentral; ein Skript, das seine Karte selbst aus der Hand räumt oder selbst wirkt, ruft es einmal selbst.

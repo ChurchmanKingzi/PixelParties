@@ -156,7 +156,7 @@ async function ausleihen(engine, pi, quelle, ziel) {
   const eintrag = {
     id: `${gs.turn}:${Date.now().toString(36)}:${Math.random().toString(36).slice(2, 7)}`,
     name, basis, stapelBesitzer, seite: opp, heroIdx: quelle.heroIdx, zoneKind, slotIdx: quelle.slotIdx, heroName,
-    zugspieler: opp, armedOnTurn: gs.turn, traegerId: null, nehmer: pi,
+    zugspieler: engine.opponentOf(pi), armedOnTurn: gs.turn, traegerId: null, nehmer: pi,
     ...(nurGeltend(engine, quelle) ? { gilt: true } : {}),
     ...(inst._sparrowTrank ? { sparrowTrank: inst._sparrowTrank } : {}),   // Sparrow: die Kopie ist in Wahrheit eine Potion und bleibt es
   };
