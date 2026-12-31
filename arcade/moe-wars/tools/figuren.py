@@ -265,10 +265,10 @@ def katzen():
         kopf = [y for y in range(20) if farbmaske(idle[k], ['297b00'])[y].any()][0]
         leg(o, idle[k], 16, 21 + augen - kopf)         # die Idle wippt selbst: Augenhöhe festhalten, das Auf und Ab kommt nur aus h
         an['se'].append(np.roll(o, h, axis=0))
-        an['s'].append(aufbauen(leib['s'], [(li, 27, 35), (re, 35, 35)], [], h))
+        an['s'].append(aufbauen(leib['s'], [(li, 28, 35), (re, 34, 35)], [], h))
         an['w'].append(aufbauen(leib['w'], [(dunkler(re, KATZE_FERN), 30, 29)], [(re, 33, 31)], h))
-        an['nw'].append(aufbauen(leib['nw'], [(re, 36, 34)], [(li, 29, 36)], h))
-        an['n'].append(aufbauen(leib['n'], [], [(li, 27, 36), (re, 35, 36)], h, (30, 32, 4, 6)))
+        an['nw'].append(aufbauen(leib['nw'], [(re, 36, 32)], [(li, 29, 34)], h))
+        an['n'].append(aufbauen(leib['n'], [], [(li, 28, 33), (re, 34, 33)], h, (30, 32, 4, 6)))
     reihen = richtungen('cute-cat-flug', an, 60, {'creature': 'Cute Cat'})
     # Minis stärkere Katzen: Fell, Ohren und Flügel umgefärbt
     VAR = {
