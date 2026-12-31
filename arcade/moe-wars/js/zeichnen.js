@@ -186,6 +186,7 @@ export function szene(g, s, zeit) {
     molinda(g, s);
     hz.zeichne(g, 'molinda', 0, p.x, p.y);          // das kleine Herz zeigt die Trefferstelle
   }
+  if (!p.tot && p.sichtbar) for (const q of s.taenzer) if (q.fehlt < 1.2) hz.zeichne(g, 'molinda', q.fehlt > 0 ? Math.floor((1.2 - q.fehlt) / .4) : 3 + Math.floor(s.zeit * 3) % 2, q.x, q.y);
   for (const b of s.bomben) { const q = blatt.bombe; q.zeichne(g, 0, q.frame(b.alter * 2), b.x, b.y, b.alter > .8 && Math.floor(b.alter * 20) % 2 ? '#ffffff' : null); }
   for (const h of s.schuesse) {
     if (h.vogel) blatt.helfer.zeichne(g, h.dir, blatt.helfer.frame(s.zeit), h.x, h.y);

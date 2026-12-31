@@ -171,12 +171,12 @@ test('Verbesserungen: jede Stufe hat ihren eigenen Pool, die Wahl gilt überall 
   const { UPGRADES, POOLS, werteAus, startwerte, sauber } = await lade('upgrades.js'), { STUFEN } = await lade('level.js'), { Spiel } = await lade('spiel.js'), { ablauf } = await lade('ablauf.js');
   assert.strictEqual(POOLS.length, STUFEN.length); assert.ok(POOLS.every(p => p.length === 3)); const alle = POOLS.flat(); assert.strictEqual(new Set(alle).size, alle.length); assert.deepStrictEqual([...alle].sort(), Object.keys(UPGRADES).sort());
   const zeichen = JSON.parse(lies('arcade/moe-wars/sprites/symbole.json')).reihen; for (const [k, u] of Object.entries(UPGRADES)) { assert.ok(zeichen.includes(u.zeichen), k); const w = startwerte(), v = JSON.stringify(w); u.tu(w); assert.notStrictEqual(JSON.stringify(w), v, k + ' wirkt'); }
-  assert.deepStrictEqual(sauber({ 0: 'tempo', 1: 'tempo', 9: 'krone' }), { 1: 'tempo' }, 'nur aus dem Pool der eigenen Stufe');
-  const s = new Spiel({ upg: { 0: 'frequenz', 6: 'krone' } }); assert.strictEqual(s.werte.frequenz, 6.5); assert.strictEqual(s.spieler.herzen, 6);
-  s.nimm(0, 'beliebt'); assert.strictEqual(s.werte.frequenz, 5, 'die alte ist weg'); assert.strictEqual(s.spieler.herzen, 8); assert.strictEqual(s.werte.herzen, 8); s.nimm(1, 'tempo'); assert.deepStrictEqual(s.upg, { 0: 'beliebt', 1: 'tempo', 6: 'krone' });
+  assert.deepStrictEqual(sauber({ 0: 'tempo', 1: 'tempo', 9: 'hof' }), { 1: 'tempo' }, 'nur aus dem Pool der eigenen Stufe'); assert.ok(Object.values(UPGRADES).every(u => { const w = startwerte(); u.tu(w); return w.herzen === 3 && w.bomben === 3; }), 'keines schenkt nur Herzen oder Bomben');
+  const s = new Spiel({ upg: { 0: 'frequenz', 6: 'hof' } }); assert.strictEqual(s.werte.frequenz, 6.5); assert.strictEqual(s.werte.herzenProSchuss, 2);
+  s.nimm(0, 'gross'); assert.strictEqual(s.werte.frequenz, 5, 'die alte ist weg'); assert.strictEqual(s.werte.schaden, 1.5); s.nimm(5, 'taenzer'); assert.strictEqual(s.taenzer.length, 2); s.nimm(5, 'rampe'); assert.strictEqual(s.taenzer.length, 0); s.nimm(1, 'tempo'); assert.deepStrictEqual(s.upg, { 0: 'gross', 1: 'tempo', 5: 'rampe', 6: 'hof' });
   const f = ablauf(new Spiel({ upg: { 1: 'tempo' } }), 3, true, [0, 2]); assert.deepStrictEqual(f.next().value, { wahl: POOLS[0], stufe: 0, von: [1, 2], alt: undefined }); assert.strictEqual(f.next('gross').value.stufe, 2, 'nur Fehlendes wird nachgeholt');
 });
-test('Verbesserungen wirken: Durchschlag, Lenken, dritter Treffer, Vogel, Rückschuss, Zugabe, Punkte-Herz, Scheinwerfer', async () => {
+test('Verbesserungen wirken: Durchschlag, Lenken, fünfter Schuss, Vogel, Rückschuss, Zugabe, Schrägschuss, Abprallen, Teilen, Platzen, Tänzer, Scheinwerfer', async () => {
   const { Spiel, DT } = await lade('spiel.js'), neu = (upg) => new Spiel({ upg, saat: 3 }), lauf = (s, sek, e = leer) => { for (let i = 0; i < sek / DT; i++) s.schritt(e); }, hoch = { x: 0, y: 0, schuss: 6 };
   const katze = (s, x, y) => { const k = s.spawn('katze', { x, y, dir: 2 }); k.vx = k.vy = 0; k.steht = true; return k; };
   let s = neu({ 3: 'rakete' }), p = s.spieler; const hinter = [katze(s, p.x, p.y - 60), katze(s, p.x, p.y - 100)]; s.schritt(hoch); const h = s.schuesse[0]; assert.strictEqual(h.durch, 1); s.schuesse = [h]; for (const k of hinter) { k.x = p.x; } lauf(s, .3); assert.ok(hinter.every(k => k.weg || k.lp < 2), 'trifft beide');
@@ -185,7 +185,11 @@ test('Verbesserungen wirken: Durchschlag, Lenken, dritter Treffer, Vogel, Rücks
   s = neu({ 1: 'voegel' }); katze(s, 320, 100); let vogel = 0; s.melde = (e) => { vogel += e === 'vogel' ? 1 : 0; }; lauf(s, 2.2); assert.strictEqual(vogel, 1);
   s = neu({ 6: 'eskorte' }); s.schritt(hoch); assert.ok(s.schuesse.some(q => q.vy > 0) && s.schuesse.some(q => q.vy < 0));
   s = neu({ 5: 'zugabe' }); p = s.spieler; p.herzen = 1; s.verletze(); assert.ok(!p.tot && p.herzen === 2); p.herzen = 1; p.schutz = 0; s.verletze(); assert.ok(p.tot, 'nur einmal je Stufe');
-  s = neu({ 4: 'punkte' }); s.punkte = 4900; s.schritt(leer); assert.strictEqual(s.spieler.herzen, 3); s.punkte = 5100; s.schritt(leer); s.schritt(leer); assert.strictEqual(s.spieler.herzen, 4);
+  s = neu({ 0: 'blick' }); s.schritt(hoch); assert.strictEqual(s.schuesse.length, 2); assert.ok(Math.abs(s.schuesse[1].vx) > 50); const seite = Math.sign(s.schuesse[1].vx); lauf(s, .22, hoch); assert.strictEqual(Math.sign(s.schuesse[s.schuesse.length - 1].vx), -seite, 'abwechselnd links und rechts');
+  s = neu({ 2: 'wolle' }); p = s.spieler; const a1 = katze(s, p.x, p.y - 60), a2 = katze(s, p.x + 90, p.y - 100); s.schritt(hoch); s.schuesse.length = 1; lauf(s, .5); assert.ok(a1.lp < 2 || a1.weg); assert.ok(a2.lp < 2 || a2.weg, 'springt weiter'); s = neu({ 2: 'wolle' }); s.spieler.y = 60; s.schritt(hoch); lauf(s, .3); assert.ok(s.schuesse[0].vy > 0, 'prallt oben ab');
+  s = neu({ 4: 'teilung' }); p = s.spieler; katze(s, p.x, p.y - 60).lp = 9; s.schritt(hoch); lauf(s, .12); assert.strictEqual(s.schuesse.filter(q => q.splitter).length, 2); lauf(s, 1); assert.strictEqual(s.schuesse.length, 0, 'Splitter verblühen');
+  s = neu({ 6: 'knall' }); p = s.spieler; const nah = katze(s, p.x + 30, p.y - 64), fern = katze(s, p.x + 110, p.y - 64); nah.lp = fern.lp = katze(s, p.x, p.y - 60).lp = 9; s.schritt(hoch); lauf(s, .3); assert.ok(nah.lp < 9 && fern.lp === 9, 'reißt nur die Nahen mit');
+  s = neu({ 5: 'taenzer' }); p = s.spieler; s.schritt(leer); for (let k = 0; k < 24; k++) s.strahl(p.x + Math.cos(k / 12 * Math.PI) * 60, p.y + Math.sin(k / 12 * Math.PI) * 60, k / 12 * Math.PI + Math.PI, 40); let geblockt = 0; s.melde = (e) => { geblockt += e === 'taenzer' ? 1 : 0; }; lauf(s, 1); assert.strictEqual(geblockt, 2); assert.ok(s.taenzer.every(q => q.fehlt > 0)); s.feind = []; lauf(s, 3.6); assert.ok(s.taenzer.every(q => q.fehlt === 0), 'wachsen nach');
   s = neu({ 5: 'rampe' }); const zahl = () => { let c = 0; s.melde = (e) => { c += e === 'schuss' ? 1 : 0; }; lauf(s, 2, hoch); return c; }, a = zahl(); s.rampeUhr = 6; assert.ok(zahl() > a * 1.6);
 });
 test('Treffer kurz vor einer Zwischenszene: Molinda bleibt sichtbar, die Schutzzeit läuft ab', async () => {
@@ -202,6 +206,7 @@ test('Texte passen in ihre Fenster: Vorspann höchstens 3 Zeilen, Dialoge höchs
   const zeilen = (t, max) => { let n = 1, l = ''; for (const w of t.split(' ')) { const p = l ? l + ' ' + w : w; if (l && breit(p) > max) { n++; l = w; } else l = p; } return n; };
   const { BILDER } = await lade('vorspann.js'), { SZENEN } = await lade('story.js');
   for (const b of BILDER) for (const x of b.texte) assert.ok(zeilen(typeof x === 'string' ? x : x[1], typeof x === 'string' ? 296 : 256) <= 3, 'zu lang: ' + x);
+  for (const u of Object.values((await lade('upgrades.js')).UPGRADES)) assert.ok(zeilen(u.text, 138) <= 3 && breit(u.name) <= 150, 'Verbesserung zu lang: ' + u.name);
   for (const [k, s] of Object.entries(SZENEN)) for (const z of s) { assert.ok(zeilen(z.text, 444) <= 4, k + ': ' + z.text); assert.ok([...z.text].every(c => c === '♥' || c === ' ' || GL[c]), 'Zeichen fehlt: ' + z.text); }
 });
 test('In Zwischenszenen ruht nur der Kampf: Flügel schlagen weiter, die brennende Melissa qualmt weiter', async () => {

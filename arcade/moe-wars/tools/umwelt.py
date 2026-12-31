@@ -723,20 +723,34 @@ def symbol_neu(a, name, M):
                 if 0 <= y < 39.5 and 0 <= x < 47.5:
                     a[int(y), int(x)] = (*h('fff196' if t > 13 else 'f8ca21'), 255)
         drauf(a, herz(25, HERZ['gold'] if 'gold' in HERZ else M), 20, 23)
-    elif name == 'punkte':
-        drauf(a, np.array(Image.open(os.path.join(deko, 'buch_rot.png')).convert('RGBA')), 27, 16)
-        drauf(a, np.array(Image.open(os.path.join(deko, 'buch_blau.png')).convert('RGBA')), 33, 28)
-        drauf(a, herz(21, M), 12, 31)
-        funkeln(a, 6, 12, 'fff196')
+    elif name == 'blick':
+        for k in range(5):                                      # gerade nach oben und schräg daneben
+            punkte([(35 - k * 5, 14)], 'fe6794' if k > 1 else 'ae264c')
+            punkte([(35 - k * 4, 18 + k * 4)], 'c98aff' if k > 1 else '702db3')
+        drauf(a, herz(21, M), 9, 14)
+        drauf(a, herz(15, HERZ['violett']), 13, 38)
+    elif name == 'wolle':
+        drauf(a, np.array(Image.open(os.path.join(deko, 'wolle.png')).convert('RGBA')), 16, 23)
+        drauf(a, herz(13, M), 33, 7)
+        drauf(a, herz(13, M), 33, 40)
+        punkte([(26, 10), (22, 5), (26, 36), (22, 42)], 'fae5eb')
+    elif name == 'teilung':
+        drauf(a, herz(23, M), 28, 23)
+        drauf(a, herz(13, M), 7, 8)
+        drauf(a, herz(13, M), 7, 39)
+        punkte([(14, 14), (11, 11), (14, 32), (11, 35)], 'fae5eb')
     elif name == 'zugabe':
         drauf(a, np.array(Image.open(os.path.join(deko, 'note_blau.png')).convert('RGBA')), 27, 8)
         drauf(a, np.array(Image.open(os.path.join(deko, 'note_gelb.png')).convert('RGBA')), 14, 40)
         drauf(a, herz(25, M), 19, 23)
         funkeln(a, 34, 36)
-    elif name == 'verehrt':
-        drauf(a, blattbild('super-fan', None, 0, os.path.join(HIER, '..', '..', '..', 'data', 'creature-animations')), 20, 14)
-        drauf(a, herz(13, M), 12, 34)
-        drauf(a, herz(17, M), 28, 37)
+    elif name == 'taenzer':
+        for k in range(26):
+            if k % 2:
+                punkte([(int(round(19 + 16 * math.sin(k / 13 * math.pi))), int(round(22 + 19 * math.cos(k / 13 * math.pi))))], 'f8b4df')
+        drauf(a, blattbild('molinda-flug', 'r2', 0), 20, 23)
+        drauf(a, herz(15, M), 7, 9)
+        drauf(a, herz(15, M), 33, 38)
     elif name == 'rampe':
         yy, xx = np.mgrid[0:40, 0:48]
         breit = 4 + yy * .42
@@ -748,7 +762,13 @@ def symbol_neu(a, name, M):
         drauf(a, herz(15, M), 26, 9)
         drauf(a, herz(19, M), 15, 23)
         drauf(a, herz(15, M), 26, 38)
-    elif name == 'krone':
+    elif name == 'knall':
+        for k in range(14):
+            w0, l = k / 7 * math.pi, 23 if k % 2 else 17
+            for q in range(12, l):
+                y, x = 24 + q * .85 * math.sin(w0), 23 + q * math.cos(w0)
+                if 0 <= y < 39 and 0 <= x < 47:
+                    a[int(y):int(y) + 2, int(x)] = (*h('ff9b3a' if q > 17 else 'fff196'), 255)
         drauf(a, herz(27, M), 26, 23)
         drauf(a, krone(), 8, 23)
     elif name == 'eskorte':
@@ -760,17 +780,12 @@ def symbol_neu(a, name, M):
 
 def symbole():
     ZW, ZH = 48, 40
-    reihen = ['herz', 'schuss', 'fluegel', 'doppelt', 'gross', 'bombe', 'schutz', 'magnet', 'voegel', 'rakete', 'klein', 'nachbrenner', 'lenk', 'krit', 'punkte', 'zugabe', 'verehrt', 'rampe', 'hof', 'krone', 'eskorte']
+    reihen = ['schuss', 'fluegel', 'doppelt', 'gross', 'schutz', 'blick', 'magnet', 'voegel', 'wolle', 'rakete', 'klein', 'nachbrenner', 'lenk', 'krit', 'teilung', 'zugabe', 'taenzer', 'rampe', 'hof', 'knall', 'eskorte']
     o = np.zeros((ZH * len(reihen), ZW, 4), np.uint8)
     M, Wz = HERZ['molinda'], HERZ['weiss']
     for z, name in enumerate(reihen):
         a = np.zeros((ZH, ZW, 4), np.uint8)
-        if name == 'herz':                                   # ein Herz mehr
-            drauf(a, herz(27, M), 21, 21)
-            plus = np.zeros((12, 12, 4), np.uint8)
-            plus[5:7, 1:11] = plus[1:11, 5:7] = (*h('ffffff'), 255)
-            drauf(a, umriss(plus, '270d0c'), 9, 39)
-        elif name == 'schuss':                               # Herzen dicht hintereinander
+        if name == 'schuss':                               # Herzen dicht hintereinander
             for gr, y, x in ((9, 31, 9), (11, 25, 17), (13, 18, 26), (17, 10, 36)):
                 drauf(a, herz(gr, M), y, x)
             for y, x in ((36, 13), (33, 21), (27, 30), (37, 4)):
@@ -788,11 +803,6 @@ def symbole():
             drauf(a, herz(35, M), 21, 23)
             funkeln(a, 6, 41)
             funkeln(a, 33, 6, 'fff196', 1)
-        elif name == 'bombe':
-            b = lager('bombe', bombe_original)
-            drauf(a, b, 14, 13)
-            drauf(a, b, 14, 35)
-            drauf(a, b, 26, 24)
         elif name == 'schutz':                               # Herz im goldenen Schein
             yy, xx = np.mgrid[0:ZH, 0:ZW]
             r = np.hypot((xx + .5 - 24) / 1.12, yy + .5 - 20)
