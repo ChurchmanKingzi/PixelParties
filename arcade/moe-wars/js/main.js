@@ -45,7 +45,7 @@ const TON = {
   anlauf: ['anlauf', .8], ramme: ['ramme', 1.2], aufprall: ['aufprall', 1.1], sturz: ['vogel', 1.6, .45], aufprallFern: ['aufprall', .7, .6],
   phoenixRuf: { spiel: 'phoenix_cry', volume: 1, rate: 1.15 },      // Klang des Hauptspiels
 };
-const TOD = { katze: ['tod_katze', 1], katzeRot: ['tod_katze', 1, 1.15], katzeGold: ['tod_katze', 1.1, .9], katzeNacht: ['tod_katze', 1.2, .72], hund: ['tod_hund', 1.1], hase: ['tod_hase', 1], vogel: ['tod_vogel', .9], phoenix: ['tod_phoenix', 1.3], fan: ['tod_fan', 1.6] };
+const TOD = { katze: ['tod_katze', 1], katzeRot: ['tod_katze', 1, 1.15], katzeGold: ['tod_katze', 1.1, .9], katzeNacht: ['tod_katze', 1.2, .72], hund: ['tod_hund', 1.1], hase: ['tod_hase', 1], vogel: ['tod_vogel', .9], phoenix: ['tod_phoenix', 1.3], zuschauer: ['tod_fan', .9, 1.3], fan: ['tod_fan', 1.6] };
 const vorspann = new Vorspann(FIGUREN, dialog, (n, o) => bank.spiele(n, o));
 const wutTon = () => { bank.spiele('explosion', { laut: 1.3, rate: .7 }); bank.spiele('ramme', { laut: 1, rate: .8 }); };
 function spieleToene(s) {
@@ -64,11 +64,11 @@ buehne.spieler.y = 160; buehne.spieler.blick = buehne.spieler.ziel = 2; buehne.t
 
 function neuesSpiel(ab, st, vorwahl) {
   Z.ladeHimmel(STUFEN[ab].farbe); if (STUFEN[ab + 1]) Z.ladeHimmel(STUFEN[ab + 1].farbe);
-  const frei = best().frei || 0, upg = sauber(st ? st.upg : best().upg), fehlt = vorwahl ? POOLS.map((p, i) => i).filter(i => (i < frei || best().sieg) && !upg[i]) : [];
+  const upg = sauber(st ? st.upg : best().upg);
   if (!st && !vorwahl) for (let i = 0; i < ab; i++) upg[i] = upg[i] || POOLS[i][0];      // Testeinstieg (?stage=)
   spiel = new Spiel({ saat: (Date.now() & 0xffffff) || 1, upg, punkte: st ? st.punkte : 0, helferin: st ? st.helferin : ab >= 2, unverwundbar: adr.has('god') });
   if (st) { spiel.spieler.bomben = Math.max(3, st.bomben); spiel.spieler.herzen = Math.max(3, st.herzen); }
-  faden = ablauf(spiel, ab, !!vorwahl, fehlt); einbl = null; ende = null; zustand = 'spiel'; weiter();
+  faden = ablauf(spiel, ab, !!vorwahl); einbl = null; ende = null; zustand = 'spiel'; weiter();
 }
 /** Nächsten Wunsch des Fadens holen; Sofort-Wünsche (Musik, Einblendung, Speicherpunkt) gleich abarbeiten. */
 function weiter(antwort) {
@@ -201,7 +201,7 @@ function bildtakt(jetzt) {
 /** Ein Takt der Welt, in jedem Zustand außer der Pause: In Gesprächen, bei der Wahl und am Ende ruht nur der Kampf, alles andere lebt weiter. */
 function weltTakt() {
     if (zustand === 'spiel') spielTakt();
-    else if (zustand === 'dialog' || zustand === 'wahl' || zustand === 'ende') spiel.schritt({ x: 0, y: 0, schuss: null }, true);
+    else if (zustand === 'dialog' || zustand === 'wahl' || zustand === 'ende') { if (zustand === 'dialog') spiel.rede(dialog.zeile && dialog.zeile.wer); spiel.schritt({ x: 0, y: 0, schuss: null }, true); }
     else if (zustand === 'titel' || zustand === 'stufen') { const e = zustand === 'titel' ? steuerung() : { x: 0, y: 0 }; buehne.schritt({ x: 0, y: 0, schuss: null }, true); buehne._spieler({ x: e.x, y: e.y, schuss: null }); }
 }
 

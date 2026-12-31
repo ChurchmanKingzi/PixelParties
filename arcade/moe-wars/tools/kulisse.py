@@ -100,8 +100,8 @@ THEMEN = {
         meer='9ba3ca', welle='b4cff8', wolkenmeer=['8792c0', '9ba3ca', '9ba3ca', '9ba3ca', 'b4cff8', 'b4cff8'], land=[],
         nah=['b4cff8', 'd2d2db', 'e5edfa', 'f1e5fa', 'ffffff'], fern=['9ba3ca', 'b4cff8', 'd2d2db', 'e5edfa'], dunst=['59606e', '6b78ad', '8792c0', '89abdc', '9ba3ca', 'b4cff8', 'd2d2db'],
         gras=['89abdc', 'b4cff8', 'd2d2db', 'e5edfa', 'ffffff'], fels=['2d4362', '59606e', '7f7f7f', '9ba3ca', 'd2d2db'], dach=['59606e', '9ba3ca', 'b4cff8', 'e5edfa', 'ffffff'],
-        inseln=[('platz', [('eisthron', 104, 68), ('katze', 104, 104), ('wolle', 188, 66), ('baum_weiss', 30, 66), ('baum_weiss', 206, 62)]), ('wiese', [('schnee', 104, 82), ('baum_weiss', 52, 72), ('baum_weiss', 164, 78), ('schneemann', 72, 106), ('wolle', 128, 112), ('baum_weiss', 192, 58), ('baum_weiss', 104, 126)]),
-                ('klein', [('schneemann', 58, 74), ('wolle', 86, 70)]), ('klein_sp', [('katze', 74, 66), ('baum_weiss', 42, 84), ('geschenke', 88, 92)]), ('rund', [('herz_weiss', 72, 118)]), ('haus', [('schneemann', 46, 96), ('schnee', 66, 150), ('baum_weiss', 98, 116), ('katze', 66, 182)])],
+        inseln=[('platz', [('eisthron', 104, 68), ('geschenke', 74, 102), ('schneemann', 138, 104), ('wolle', 188, 66), ('baum_weiss', 30, 66), ('baum_weiss', 206, 62)]), ('wiese', [('schnee', 104, 82), ('baum_weiss', 52, 72), ('baum_weiss', 164, 78), ('schneemann', 72, 106), ('wolle', 128, 112), ('baum_weiss', 192, 58), ('baum_weiss', 104, 126)]),
+                ('klein', [('schneemann', 58, 74), ('wolle', 86, 70)]), ('klein_sp', [('schnee', 78, 62), ('baum_weiss', 42, 84), ('geschenke', 88, 92)]), ('rund', [('herz_weiss', 72, 118)]), ('haus', [('schneemann', 46, 96), ('schnee', 66, 150), ('baum_weiss', 98, 116), ('geschenke', 58, 178)])],
         schwebt=[('herz_weiss', 'dunst'), ('wolle', 'dunst')], teilchen=('flocke', ['ffffff', 'e5edfa', 'ffffff'], 'fallen')),
     'blau': dict(                                      # Monia: Eisnacht am anderen Ende des Himmels
         meer='14285a', welle='223962', flach=['14285a', '2b457e', '4e82cb', '7bbeea', 'b4cff8'], gruen=['2b457e', '405f8c', '4e82cb', '89abdc'], braun=['223962', '2f539d', '4e82cb', '7bbeea', 'bddcef'], sterne=True,
@@ -205,7 +205,16 @@ def grund(form):
 
 
 # Hier steht der Superfan (Fußpunkt in der Grundform). Requisiten, die dort stünden, entfallen; FAN_PLATZ in js/spiel.js sind dieselben Plätze.
-STAND = {'platz': (182, 82), 'wiese': (112, 112), 'klein': (36, 94), 'klein_sp': (92, 94), 'rund': (102, 130), 'haus': (84, 204)}
+STAND = {'platz': (182, 82), 'wiese': (112, 112), 'klein': (36, 84), 'klein_sp': (92, 84), 'rund': (102, 128), 'haus': (84, 200)}
+# Fußpunkte der Zuschauer je Inselform, von der Mitte aus (LEUTE_PLATZ in js/spiel.js sind dieselben).
+LEUTE = {'platz': [(-84, -46), (-20, 6)], 'relikt': [(-84, -46), (-20, 6)], 'wiese': [(-48, -12), (34, -30)], 'wald': [(-66, -40), (66, -48)], 'klein': [(16, -62)], 'klein_sp': [(-28, -56)], 'rund': [(-36, 28), (-2, 27)], 'haus': [(-14, 36), (80, 10)], 'tarleinn': [(30, 0), (96, 24)]}
+
+
+def boden_da(a, x, y):
+    """Steht man bei (x, y) wirklich auf der Insel? Rund um die Füße kein Fels, keine Luft (Spielgestalter: niemand steht in der Kante)."""
+    k = a[y - 6:y + 6, x - 10:x + 11]
+    r, g, b, da = k[..., 0], k[..., 1], k[..., 2], k[..., 3] > 0
+    return k.shape[:2] == (12, 21) and da.all() and ((r > b + 22) & (g < r - 6) & (r < 215)).mean() < .12
 
 
 def reihe(a, m, tone, sanft=0.0):
@@ -248,6 +257,8 @@ def inseln(name, T):
         a = grund(form)
         gh, gw = a.shape[:2]
         sx, sy = STAND.get(form, (gw // 2, gh // 2))
+        for x, y in ([STAND[form]] if form in STAND else []) + [(x + gw // 2, y + gh // 2) for x, y in LEUTE[form]]:
+            assert boden_da(a, x, y), f'{form}: kein Boden bei {x}, {y}'
         stand.append([sx - gw // 2, sy - gh // 2 - 19])
         faerbe(a, T)
         a = np.pad(a, ((60, 0), (0, 0), (0, 0)))       # hohe Requisiten ragen über den Rand
@@ -273,7 +284,7 @@ def inseln(name, T):
     o, teil = packen(bilder + klein, 760)
     png('himmel/%s-inseln' % name, o)
     n = len(bilder)
-    return {'inseln': [t + m for t, m in zip(teil[:n], mitte)], 'inselnFern': teil[n:], 'stand': stand, 'formen': [f for f, _ in T['inseln']]}
+    return {'inseln': [t + m for t, m in zip(teil[:n], mitte)], 'inselnFern': teil[n:], 'stand': stand, 'formen': [f for f, _ in T['inseln']], 'leute': [LEUTE[f] for f, _ in T['inseln']]}
 
 
 # ── Meer und Land tief unten ──────────────────────────────────────────

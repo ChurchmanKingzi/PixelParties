@@ -4,7 +4,7 @@
 //   { dialog: id }  → Szene aus story.js                       { titel, unter } → Einblendung, blockiert nicht
 //   { vorspann: true } → der Vorspann vor Stufe 1 (vorspann.js)
 //   { geschafft: n } → Stufe n (ab 0) besiegt, die nächste wird frei
-//   { wahl: [ids], stufe, von, alt } → Verbesserung der Stufe wählen, Antwort = id        { stand }       → Speicherpunkt am Stufenanfang     { sieg: true } → Abspann
+//   { wahl: [ids], stufe, alt } → Verbesserung der Stufe wählen, Antwort = id        { stand }       → Speicherpunkt am Stufenanfang     { sieg: true } → Abspann
 import { B, H, DT } from './spiel.js';
 import { STUFEN } from './level.js';
 import { BOSSE } from './bosse.js';
@@ -28,8 +28,8 @@ function* sturzHerzen(s, b, dauer = 1.6) {     // besiegt: Herzen blühen übera
   b.blitz = 0;
 }
 function* abgang(s, b, vx, vy, dauer = 1.3) { yield { ruhe: dauer, je: () => { vx *= 1.04; vy *= 1.04; b.x += vx * DT; b.y += vy * DT; } }; b.weg = true; s.bosse = s.bosse.filter(o => o !== b); }
-/** Verbesserung der Stufe n wählen (überschreibt die alte); von = [wievielte, von wie vielen], wenn mehrere nachgeholt werden. */
-function* verbesserung(s, n, von) { const id = yield { wahl: POOLS[n], stufe: n, von, alt: s.upg[n] }; s.nimm(n, id); s.melde('upgrade'); }
+/** Verbesserung der Stufe n wählen, immer nur direkt nach dem Sieg über ihren Boss; sie gilt, bis man ihn wieder besiegt. */
+function* verbesserung(s, n) { const id = yield { wahl: POOLS[n], stufe: n, alt: s.upg[n] }; s.nimm(n, id); s.melde('upgrade'); }
 
 
 // ── Zwischenszenen einzelner Stufen ──
@@ -90,7 +90,7 @@ function* abschuss(s, b, dauer = 7) {
   } };
   s.effekte.push({ art: 'puff', x: b.x, y: b.y, alter: 0, dauer: .7, mal: .3, tief: true }); s.bosse = s.bosse.filter(o => o !== b); s.melde('aufprallFern'); yield { ruhe: 1.4 };
 }
-/** Stufe 2: Fünf Katzen kommen als „Empfangskomitee“ angeflogen und schießen auf Molinda. Sie bleiben da und eröffnen danach die Etappe. */
+/** Stufe 2: Fünf Katzen kommen als „Empfangskomitee“ angeflogen und schießen auf Molinda. Molinda putzt sie noch in der Szene weg. */
 function* empfang(s) {
   yield { musik: 'score_strand_ruhig_tag' }; yield { ruhe: .5 }; const p = s.spieler, x0 = p.x, y0 = p.y;
   const da = Array.from({ length: 5 }, (_, i) => s.spawn('katze', { x: B / 2 + (i - 2) * 72, y: -24 - Math.abs(i - 2) * 14, dir: 2 })), y = da.map(g => g.y);
@@ -102,7 +102,14 @@ function* empfang(s) {
     if (n < 3 && t > n * .55) { n++; for (const g of da) s.strahl(g.x, g.y + 10, s.zuSpieler(g) + s.zwischen(-.09, .09), 210, { farbe: 'rosa', gr: 2, harmlos: true }); s.melde('schussKatze', { x: B / 2 }); }
     if (t > .5) { p.x = p1[0] + Math.sin(t * 13) * 16; p.y = p1[1] + Math.min(20, (t - .5) * 60); for (const h of s.feind) if (Math.hypot(h.x - p.x, h.y - p.y) < 13) { h.weg = true; s.bluehen(h.x, h.y, h.farbe); s.melde('verletzt'); } s.feind = s.feind.filter(h => !h.weg); }
   } };
-  yield { dialog: 'verrat' }; s.kampfbeginn(); yield musik(s, STUFEN[1].musik);
+  yield { dialog: 'verrat' }; n = 0;                   // Sie macht kurzen Prozess: Keine der Katzen überlebt die Szene, sonst träfe sie Molinda gleich zu Kampfbeginn
+  yield { ruhe: 1.9, je: (t) => {
+    if (n < da.length && t > .1 + n * .24) { const g = da[n++], a = Math.atan2(g.y - p.y, g.x - p.x); s.schuesse.push({ x: p.x, y: p.y - 10, vx: Math.cos(a) * 430, vy: Math.sin(a) * 430, gr: 3, r: 7, schaden: 1, farbe: 'molinda', opfer: g }); s.melde('schuss', { x: p.x }); }
+    for (const h of s.schuesse) if (h.opfer && !h.opfer.weg && Math.hypot(h.x - h.opfer.x, h.y - h.opfer.y) < 16) { h.weg = true; h.opfer.weg = true; s.effekte.push({ art: 'puff', x: h.opfer.x, y: h.opfer.y, alter: 0, dauer: .45 }); s.bluehen(h.opfer.x, h.opfer.y, 'rosa'); s.melde('besiegt', { typ: 'katze', x: h.opfer.x }); }
+    s.schuesse = s.schuesse.filter(h => !h.weg);
+  } };
+  for (const g of da) if (!g.weg) { g.weg = true; s.effekte.push({ art: 'puff', x: g.x, y: g.y, alter: 0, dauer: .45 }); } s.schuesse = [];
+  yield { dialog: 'putsch' }; s.kampfbeginn(); yield musik(s, STUFEN[1].musik);
 }
 /** Zwei Helferinnen oder eine kommen Mary zu Hilfe: gaeste = [[id, x, y], …], x < Mitte kommt von links. */
 function* verstaerkung(s, b, gaeste, szene) {
@@ -113,10 +120,9 @@ function* verstaerkung(s, b, gaeste, szene) {
   yield { dialog: szene }; s.kampfbeginn(); for (const o of s.bosse) o.wecke();
 }
 
-/** vorwahl: Start aus der Stufenwahl (mit Vorspann). fehlt: geschaffte Stufen ohne gespeicherte Verbesserung (alte Spielstände); sie wird vorab nachgeholt. */
-export function* ablauf(s, ab = 0, vorwahl = false, fehlt = []) {
+/** vorwahl: Start aus der Stufenwahl (mit Vorspann). */
+export function* ablauf(s, ab = 0, vorwahl = false) {
   s.wechsle(STUFEN[ab].farbe, true); if (ab === 0 && vorwahl) yield { vorspann: true };
-  for (const [i, n] of fehlt.entries()) yield* verbesserung(s, n, [i + 1, fehlt.length]);
   for (let n = ab; n < STUFEN.length; n++) {
     const st = STUFEN[n];
     s.wechsle(st.farbe); s.zugabe = s.werte.zugabe; yield { stand: n }; yield musik(s, st.musik);
