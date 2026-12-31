@@ -87,9 +87,9 @@ module.exports = {
       }
       for (let zi = 0; zi < abz.length; zi++) {
         const slot = abz[zi] || [];
-        for (let ci = 0; ci < slot.length; ci++) {
+        for (let ci = slot.length - 1; ci >= 0; ci--) {   // oberste Kopie zuerst: sie geht, wenn der Stapel gewählt wird
           targets.push({
-            id: `ability-${oppIdx}-${tHeroIdx}-${zi}-${ci}`,
+            id: `ability-${oppIdx}-${tHeroIdx}-${zi}`,
             type: 'ability', owner: oppIdx, heroIdx: tHeroIdx,
             slotIdx: zi, cardName: slot[ci],
           });
@@ -99,21 +99,34 @@ module.exports = {
 
       // "must choose up to 2" — the opponent is FORCED to return the
       // maximum possible: 2 if at least 2 are attached, otherwise 1.
-      // The picker is non-cancellable and requires exactly that many.
+      // The pickers are non-cancellable.
       const requireN = Math.min(2, targets.length);
-      const picked = await engine.promptEffectTarget(waehler, targets, {
-        title: CARD_NAME,
-        description: `Choose ${requireN} ${requireN === 1 ? 'Ability' : 'Abilities'} `
-          + `attached to this Hero to add back to ${waehler === oppIdx ? 'your' : "their owner's"} hand.`,
-        confirmLabel: '↩ Return!',
-        confirmClass: 'btn-info',
-        minRequired: requireN,
-        maxTotal: requireN,
-        alwaysConfirmable: false,
-        cancellable: false,
-      });
-      const ids = Array.isArray(picked) ? picked.slice(0, requireN) : [];
-      if (ids.length === 0) { engine.sync(); return; }
+      // Gewählt wird STAPELWEISE auf dem Brett: der Client kennt je Ability Zone nur EIN Ziel (`ability-<Seite>-<Hero>-<Zone>`), einzelne Kopien darin
+      // haben keine eigene Kennung. (Früher trugen die Ziele eine Kopie-Nummer: nichts war anklickbar, und die Pflichtfrage ließ die Partie stehen.)
+      // Darum eine Frage je Ability; ein Stapel mit zwei Kopien darf zweimal gewählt werden. Müssen ohnehin alle weg, wird nicht gefragt.
+      const gewaehlt = [];
+      if (targets.length <= requireN) gewaehlt.push(...targets);
+      else {
+        const rest = targets.slice();
+        for (let k = 0; k < requireN; k++) {
+          const stapel = rest.filter((t, i) => rest.findIndex(x => x.id === t.id) === i);
+          let id = stapel[0].id;
+          if (stapel.length > 1) {
+            const picked = await engine.promptEffectTarget(waehler, stapel, {
+              title: CARD_NAME,
+              description: `Choose Ability ${k + 1} of ${requireN} `
+                + `attached to this Hero to add back to ${waehler === oppIdx ? 'your' : "their owner's"} hand.`,
+              confirmLabel: '↩ Return!',
+              confirmClass: 'btn-info',
+              minRequired: 1,
+              maxTotal: 1,
+              cancellable: false,
+            });
+            if (Array.isArray(picked) && stapel.some(t => t.id === picked[0])) id = picked[0];
+          }
+          gewaehlt.push(rest.splice(rest.findIndex(t => t.id === id), 1)[0]);
+        }
+      }
 
       // Return each chosen Ability copy to the opponent's hand. Resolve
       // one at a time — re-finding the slot index — so removals don't
@@ -122,19 +135,18 @@ module.exports = {
       // Hand size once every chosen Ability has been returned — both
       // flights are emitted before the single sync, so each must
       // project against this SAME final size or land half a card off.
-      const finalHandSize = oppPs.hand.length + ids.length;
+      const finalHandSize = oppPs.hand.length + gewaehlt.length;
       let returned = 0;
       const gehalten = new Set();   // von der Leafagami Snake gehaltene Instanzen dieses Effekts
-      for (let k = 0; k < ids.length; k++) {
-        const t = targets.find(x => x.id === ids[k]);
-        if (!t) continue;
+      for (let k = 0; k < gewaehlt.length; k++) {
+        const t = gewaehlt[k];
         // Ability in einer Support Zone (Cloak of Edge, Xal, Xalibur): der eine Brett→Hand-Weg.
         if (t.type === 'equip') {
           const st = (engine.collectSupportZoneAbilities(oppIdx, tHeroIdx) || []).find(e => e.inst === t.cardInstance);
           if (!st) continue;
           await engine.actionMoveCard(st.inst, 'hand', -1, -1, { source: { name: CARD_NAME, owner: ctx.cardOwner }, sourceOwner: ctx.cardOwner });
           if (st.inst.zone !== 'support') returned++;
-          if (k < ids.length - 1) await engine._delay(420);
+          if (k < gewaehlt.length - 1) await engine._delay(420);
           continue;
         }
         const slot = (oppPs.abilityZones?.[tHeroIdx] || [])[t.slotIdx] || [];
@@ -147,7 +159,7 @@ module.exports = {
             c.zone === 'ability' && c.owner === oppIdx && c.heroIdx === tHeroIdx && c.zoneSlot === t.slotIdx && c.name === t.cardName && !gehalten.has(c.id));
           if (kopie && await engine.abilityEntfernungVerhindert(kopie, 'hand', { source: { name: CARD_NAME, owner: ctx.cardOwner } })) {
             gehalten.add(kopie.id);
-            if (k < ids.length - 1) await engine._delay(420);
+            if (k < gewaehlt.length - 1) await engine._delay(420);
             continue;
           }
         }
@@ -157,7 +169,7 @@ module.exports = {
           if (_sparrowTk) {
             await engine.sparrowKopieLoeschen(_sparrowTk, { ziel: 'hand', source: CARD_NAME, sourceOwner: ctx.cardOwner });
             returned++;
-            if (k < ids.length - 1) await engine._delay(420);
+            if (k < gewaehlt.length - 1) await engine._delay(420);
             continue;
           }
         }
@@ -188,7 +200,7 @@ module.exports = {
         });
         returned++;
         // Cascade a second return rather than overlapping the flights.
-        if (k < ids.length - 1) await engine._delay(420);
+        if (k < gewaehlt.length - 1) await engine._delay(420);
       }
 
       if (returned > 0) {

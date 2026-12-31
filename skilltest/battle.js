@@ -190,7 +190,7 @@ async function start(room, host, prep) {
   };
   const engine = new host.GameEngine(room, host.io, host.sendGameState, onOver, host.sendSpectatorGameState);
   room.engine = engine;
-  ext.installBotSeats(engine, (pi) => skillGs.botSeats.includes(pi));
+  ext.installBotSeats(engine, (pi) => skillGs.botSeats.includes(pi) || (skillGs.surrendered || []).includes(pi));   // wer aufgegeben hat, beantwortet auch keine Fragen mehr
   ext.installBotBrain(engine);
   ext.installDraws(engine);
   ext.installPlayerChoice(engine);
@@ -277,10 +277,21 @@ function startPromptWatchdog(room, host) {
         console.warn(`[skilltest] Raum ${room.id}: Aktion von Sitz ${gs.activePlayer} aufgegeben (hängt > ${Math.round((limitMs + 30000) / 1000)} s)`);
         const seat = gs.activePlayer;
         st.actToken = (st.actToken || 0) + 1; st.busy = false; st.acting = null; st._busySeen = null; gs.effectPrompt = null;
+        if (gs.potionTargeting) host.zielwahlAbbrechen(room);   // sonst nähme der Server von allen anderen Sitzen keine Aktion mehr an
         require('./rounds').passRound(room, seat, host).catch(() => {});
         return;
       }
     } else st._busySeen = null;
+    // Offene Zielwahl (sie hat keine Nummer wie `effectPrompt`): dieselbe Frist, dann wählt die CPU.
+    const pt = gs.potionTargeting;
+    if (!pt) st._zielwahlSeit = null;
+    else if (!st._zielwahlSeit || st._zielwahlSeit.pt !== pt) hide(st, '_zielwahlSeit', { pt, since: Date.now() });
+    else if (Date.now() - st._zielwahlSeit.since >= limitMs && (timed || st.botSeats.includes(pt.ownerIdx))) {
+      console.warn(`[skilltest] Zielwahl von Sitz ${pt.ownerIdx} abgelaufen — Standardantwort`);
+      st._zielwahlSeit = null;
+      zielwahlAlsCpu(room, pt.ownerIdx, host);
+      return;
+    }
     const ep = gs.effectPrompt;
     if (!ep) { st._promptSeen = null; return; }
     if (!st._promptSeen || st._promptSeen.id !== ep.promptId) { st._promptSeen = { id: ep.promptId, since: Date.now() }; return; }
@@ -419,12 +430,29 @@ function answerPromptAsCpu(room, seat) {
   } catch (e) { console.error('[skilltest] Prompt-Übernahme:', e && e.message); }
 }
 
+/**
+ * Eine offene Zielwahl des Sitzes auflösen. Zielwahlen aus einem Effekt beantwortet die CPU; eine Zielsitzung aus der Hand (Trank/Artifact, noch nicht
+ * bestätigt) und, mit `abbrechen` (Aufgabe), jede abbrechbare Zielwahl wird zurückgenommen.
+ */
+async function zielwahlAlsCpu(room, seat, host, { abbrechen = false } = {}) {
+  const gs = room.gameState, engine = room.engine, pt = gs && gs.potionTargeting;
+  if (!pt || pt.ownerIdx !== seat || !engine) return;
+  if (!pt.isEffectPrompt || (abbrechen && !engine._abbruchGesperrt?.(seat))) { host.zielwahlAbbrechen(room); return; }
+  let ids = [];
+  try { ids = await engine._getCpuTargetResponse((pt.validTargets || []).filter(t => t && !t.ineligible), pt.config || {}, seat); }
+  catch (e) { console.error('[skilltest] Zielwahl-Übernahme:', e && e.message); }
+  if (gs.potionTargeting !== pt) return;                 // inzwischen beantwortet
+  if ((!Array.isArray(ids) || !ids.length) && !engine._abbruchGesperrt?.(seat)) { host.zielwahlAbbrechen(room); return; }
+  engine.resolveEffectPrompt(Array.isArray(ids) ? ids : []);
+  engine.sync();
+}
+
 /** Mensch weg (Verbindung weg / verlassen): die CPU übernimmt den Sitz. `permanent`: kommt nicht zurück. */
 function seatAway(room, seat, host, { permanent = false } = {}) {
   const gs = room.gameState, st = gs && gs.skillTest;
   if (!st || gs.result || seat < 0 || !gs.players[seat]) return;
   if (!st.botSeats.includes(seat)) st.botSeats.push(seat);
-  if (!st.eliminated.includes(seat) && !st.deserters.includes(seat)) st.deserters.push(seat);   // lebend gegangen (Ranked: zählt als Aufgabe)
+  if (!st.eliminated.includes(seat) && !(st.surrendered || []).includes(seat) && !st.deserters.includes(seat)) st.deserters.push(seat);   // lebend gegangen (Ranked: zählt als Aufgabe)
   gs.players[seat].disconnected = true;
   if (permanent) {
     gs.players[seat].left = true;
@@ -432,7 +460,8 @@ function seatAway(room, seat, host, { permanent = false } = {}) {
     if (uid) host.activeGames.delete(uid);
   }
   answerPromptAsCpu(room, seat);
-  if (gs.activePlayer === seat && !st.busy) host.scheduleBotTurn(room, seat, { forced: true });
+  zielwahlAlsCpu(room, seat, host);
+  if (gs.activePlayer === seat) { if (st.busy) st._uebernahme = seat; else host.scheduleBotTurn(room, seat, { forced: true }); }   // `_uebernahme`: rounds.act führt den Zug nach der laufenden Aktion weiter
   if (room.engine) room.engine.sync();
 }
 
@@ -456,10 +485,11 @@ async function surrender(room, seat, host) {
   for (const h of gs.players[seat].heroes || []) if (h && h.name) h.hp = 0;
   room.engine.log('skilltest_surrender', { seat, name: gs.players[seat].username });
   answerPromptAsCpu(room, seat);
+  await zielwahlAlsCpu(room, seat, host, { abbrechen: true });
   await room.engine.checkAllHeroesDead();
   if (gs.result) return;
   if (gs.activePlayer === seat && !st.busy) await rounds.passRound(room, seat, host);
-  else room.engine.sync();
+  else { if (gs.activePlayer === seat) st._uebernahme = seat; room.engine.sync(); }
 }
 
 module.exports = { start, pickStarter, finishGame, placementsOf, armTurnTimer, seatAway, seatBack, surrender };

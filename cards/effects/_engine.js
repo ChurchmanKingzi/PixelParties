@@ -76062,8 +76062,12 @@ this._deathWatch = (this._deathWatchStack || []).length
       // lookup, the static DB returns the Potion's data and the death-
       // cleanup filter would discard the token alongside the Hero.
       const cardDB = this._getCardDB();
+      // Die Brettseite entscheidet, nicht der Besitzer: Crimson Web hängt am Hero des GEGNERS und gehört weiter seinem Wirker. Nach `owner` gefragt, räumte der Tod
+      // des eigenen Heroes derselben Spalte das Netz ab (Karte in der Ablage UND weiter beim Gegner), der des gefesselten Heroes ließ es liegen.
+      const liegtBei = (c, s) => (this.gs.players[s]?.supportZones?.[c.heroIdx]?.[c.zoneSlot] || []).includes(c.name);
+      const brettseite = (c) => { const s = this.physicalSide(c); return s === c.owner || liegtBei(c, s) ? s : c.owner; };
       const destroyableInstances = this.cardInstances.filter(c => {
-        if (c.owner !== pi || c.zone !== 'support' || c.heroIdx !== hi) return false;
+        if (c.zone !== 'support' || c.heroIdx !== hi || brettseite(c) !== pi) return false;
         if (c.counters?.immovable) return false; // Immovable cards stay even on dead heroes
         // ★ v1275: die UNSICHTBARE Traegerinstanz eines gewonnenen
         // Heldeneffekts (`grantHeroEffect`, Zone support ohne Platz) ist
@@ -76100,7 +76104,7 @@ this._deathWatch = (this._deathWatchStack || []).length
         if (!loadCardEffect(inst.name)?.returnsToHandWhenSentToDiscard || this._isSearchBlocked(this.kartenBesitzerVon(inst), {}, 'discard')) for (const beob of this.cardInstances.filter(c => c.zone === 'support' && !c.faceDown && c.id !== inst.id && loadCardEffect(c.name)?.seesEquipLeaveOnHeroDeath)) {
           await this.runHooks(HOOKS.ON_CARD_LEAVE_ZONE, {
             _onlyCard: beob, card: beob, leavingCard: inst,
-            fromZone: 'support', toZone: 'discard', fromHeroIdx: hi, fromOwner: inst.owner, fromZoneSlot: inst.zoneSlot ?? -1,
+            fromZone: 'support', toZone: 'discard', fromHeroIdx: hi, fromOwner: pi, fromZoneSlot: inst.zoneSlot ?? -1,
             _bypassDeadHeroFilter: true,
           });
         }
@@ -76114,7 +76118,7 @@ this._deathWatch = (this._deathWatchStack || []).length
         // seinen ATK-Bonus nicht zurueck.
         await this.runHooks(HOOKS.ON_CARD_LEAVE_ZONE, {
           _onlyCard: inst, card: inst, leavingCard: inst,
-          fromZone: 'support', fromHeroIdx: hi, fromOwner: inst.owner, fromZoneSlot: inst.zoneSlot ?? -1,
+          fromZone: 'support', fromHeroIdx: hi, fromOwner: pi, fromZoneSlot: inst.zoneSlot ?? -1,
           ...(inst._returnToHand ? { toZone: ZONES.HAND } : {}),
           _equipGrund: 'hostDefeated',   // W52a: `onEquipLost` (Verteiler in `runHooks`): Wirt besiegt
           _bypassDeadHeroFilter: true,
@@ -76143,14 +76147,14 @@ this._deathWatch = (this._deathWatchStack || []).length
           const zuHand = !isToken && !!inst._returnToHand && !!this.gs.players[inst.originalOwner];
           const handPs = zuHand ? this.gs.players[inst.originalOwner] : null;
           this._broadcastEvent('play_pile_transfer', {
-            owner: zuHand ? inst.originalOwner : inst.owner,
+            owner: zuHand ? inst.originalOwner : pi,
             cardName: inst.name,
             from: 'support',
             to: zuHand ? 'hand' : ((isToken || inst._swagdriRouteToDelete || inst.counters?._skulltop) ? 'deleted' : 'discard'),   // W18a (Swagdri): von Swagdri ausgespielte Ausrüstung wird gelöscht
             fromHeroIdx: hi,
             fromSlotIdx: slotIdx,
-            ...(zuHand ? { ...(inst.originalOwner !== inst.owner ? { fromOwner: inst.owner, toOwner: inst.originalOwner } : {}), toHandIdx: handPs.hand.length, finalHandSize: handPs.hand.length + 1 } : {}),
-            ...(!zuHand && inst.originalOwner != null && inst.originalOwner !== inst.owner ? { fromOwner: inst.owner, toOwner: inst.originalOwner } : {}),   // fremde Karte: Flug zum Stapel des Besitzers
+            ...(zuHand ? { ...(inst.originalOwner !== pi ? { fromOwner: pi, toOwner: inst.originalOwner } : {}), toHandIdx: handPs.hand.length, finalHandSize: handPs.hand.length + 1 } : {}),
+            ...(!zuHand && inst.originalOwner != null && inst.originalOwner !== pi ? { fromOwner: pi, toOwner: inst.originalOwner } : {}),   // fremde Karte: Flug zum Stapel des Besitzers
           });
           supZones[slotIdx].splice((supZones[slotIdx] || []).indexOf(inst.name), 1);
         }
@@ -76212,8 +76216,8 @@ this._deathWatch = (this._deathWatchStack || []).length
       const NACHWIRKUNGEN = new Set(['blessed_skill', 'second_action_grant', 'calm', 'calm_ready', 'doomed']);   // `doomed`: die ATK-Sperre (Doomed Pirate) bleibt über den Tod hinaus
       if (hero.buffs && typeof hero.buffs === 'object') {
         const bleibtAmHelden = (quelle) => typeof quelle === 'string' && quelle
-          && this.cardInstances.some(c => c.owner === pi && c.zone === 'support' && !c.faceDown
-            && c.heroIdx === hi && c.name === quelle);
+          && this.cardInstances.some(c => c.zone === 'support' && !c.faceDown
+            && c.heroIdx === hi && c.name === quelle && brettseite(c) === pi);
         let geraeumt = false;
         for (const key of Object.keys(hero.buffs)) {
           const daten = hero.buffs[key];

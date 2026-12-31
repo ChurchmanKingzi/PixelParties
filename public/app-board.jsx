@@ -57583,6 +57583,14 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
     socket.on('rematch_choose_first', onChooseFirst);
     return () => socket.off('rematch_choose_first', onChooseFirst);
   }, []);
+  // Beide Ereignisse kommen nur einmal; nach einem Neuladen stehen die Startspieler-Wahl und die Side-Deck-Phase im Spielzustand.
+  useEffect(() => { if (gameState.firstChoicePending) setShowFirstChoice(true); }, [gameState.firstChoicePending]);
+  const sideDeckOffen = !!gameState.sideDeck;
+  useEffect(() => {
+    if (!sideDeckOffen) return;
+    setSideDeckPhase(prev => prev || gameState.sideDeck);
+    if (gameState.sideDeck.autoDone) setSideDeckDone(true);
+  }, [sideDeckOffen]);
 
   // Listen for side-deck phase events (Bo3/Bo5)
   useEffect(() => {
@@ -57623,6 +57631,23 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
       socket.off('side_deck_complete', onSideDeckComplete);
     };
   }, []);
+
+  // Karten in der Bildmitte (Birthday Present, Timeless King Zi, Spice Mortar) entstehen sonst nur aus dem einmaligen Aufdeck-Ereignis. Wer während der Wahl neu lädt,
+  // hat es verpasst: die Pflichtfrage wäre ohne anklickbare Karten nicht zu beantworten. Die Frage trägt ihre Karten mit, daraus wird die Anzeige nachgebaut.
+  const mittenFrage = gameState.effectPrompt;
+  useEffect(() => {
+    const karten = mittenFrage?.cards;
+    if (!Array.isArray(karten) || !karten.length) return;
+    if (mittenFrage.type === 'birthdayPresentPick') {
+      const meine = mittenFrage.menuOwnerIdx != null ? mittenFrage.menuOwnerIdx === myIdx : mittenFrage.ownerIdx !== myIdx;   // wessen Deck
+      setBdayPresent(prev => prev || {
+        cards: karten.slice(0, 3), ownerIdx: meine ? myIdx : oppIdx, oppIdx: meine ? oppIdx : myIdx,
+        cardbackUrl: meine ? me.cardback : opp.cardback, sourceX: window.innerWidth / 2, sourceY: window.innerHeight / 2, chosen: null, flights: null,
+      });
+    } else if (mittenFrage.type === 'deckPeekPick') {
+      setDeckPeek(prev => prev || { cards: karten, title: mittenFrage.description || mittenFrage.title || '', src: null, chosen: null, leaving: false, takeTo: null });
+    }
+  }, [mittenFrage?.type, mittenFrage?.promptId]);
 
   // Letztes Tutorial geschafft? Dann folgt dem Epilog das Finale (Feuerwerk,
   // langsames Ausblenden) und erst danach der Tutorial-Skin.
