@@ -808,6 +808,29 @@ def wurzelfluegel(fl, leib, rein, frei, ya, ueber, unter, oben, ton, ganz=False)
     return haelften
 
 
+def gefieder(fl):
+    """Mirjams Flügel bekommen Federn: versetzte Reihen kleiner Bögen auf den dunklen Flächen, unten heller Saum, oben Licht. Nur ihre eigenen
+    Blautöne; hellere Pixel des Originals bleiben. Das Muster wandert außen mit dem Flügelschlag mit, an der Wurzel steht es still."""
+    o = fl.copy()
+    dunkel = farbmaske(fl, ['0a081a', '0f0d28', '0c0b20'])
+    halb = BOSS_L // 2
+    ys, xs = np.nonzero(fl[..., 3])
+    if not len(ys):
+        return o
+    innen, aussen = (xs.max(), xs.min()) if xs.mean() < halb else (xs.min(), xs.max())
+    oben = int(ys.min())
+    for y, x in zip(*np.nonzero(dunkel)):
+        d = abs(int(x) - innen)
+        if d == 0 or not (fl[y - 1, x, 3] and fl[y + 1, x, 3]):
+            continue                                   # Kante bleibt dunkel
+        hub = int(round((oben - 62) * min(1, d / max(1, abs(aussen - innen)))))
+        reihe, z = divmod(int(y) - hub + d // 3, 4)
+        s = (d + 2 * (reihe % 2)) % 4
+        if (z == 3 and s in (1, 2)) or (z == 2 and s in (0, 3)):
+            o[y, x] = (*rgb('272267' if z == 3 else '16133a'), 255)
+    return o
+
+
 def mini_fluegel():
     """Minis Flügelfächer, acht Bilder: drei kleine Katzenflügel (Idle der Cute Cat, samt Wurzel) übereinander am Rücken, jeder schlägt ein Bild
     später als der über ihm. Die Wurzeln bewegen sich nicht."""
@@ -917,6 +940,8 @@ def boss(name, ziel=None, mit_schmuck=True):
                                        B.get('saum_davor', B['saum']) if ebene == 'davor' else B['saum'], 'ganz' in B)
             else:
                 li, re = boss_fluegel(fl, mitte, rein, frei)
+            if 'ganz' in B:
+                li, re = gefieder(li), gefieder(re)
             bild.update({(ebene, 'l', 'R'): li, (ebene, 'r', 'L'): re, (ebene, 'r', 'R'): spiegel(li), (ebene, 'l', 'L'): spiegel(re)})
         if name == 'megu':
             arm = nur(ruhig, farbmaske(ruhig, ['311800', 'f6be9e', 'f5ce88']))
@@ -1025,6 +1050,18 @@ def monia_boss():
 
     def zopf(a, v, k):                                 # Spalten hinter dem Haargummi heben und senken sich, außen mehr: drei Schläge je Schleife
         x0, r, unten = MONIA_ZOPF[v]
+        hand = leer(BOSS_L, BOSS_L)
+        if v == 'ne':                                  # der salutierende Arm liegt hinter dem Kopf und schwingt nicht mit dem Zopf
+            m = farbmaske(a, ['311800', 'f5ce88', 'f7bc97', '40413f', '4d4f4c', '000200'])
+            m[ky + 30:] = False
+            m[:, kx + 26:] = False
+            hand = nur(a, m)
+            for y in range(ky + 25, ky + 30):          # Haarschatten dahinter: hebt sich der Zopf, blitzt kein Hintergrund durch
+                for x in range(kx + 24, kx + 27):
+                    if not hand[y, x, 3]:
+                        hand[y, x] = (*rgb('001a33'), 255)
+            a = a.copy()
+            a[m] = 0
         o = a.copy()
         for d in range(0, 9):
             x = kx + x0 + r * d
@@ -1035,7 +1072,8 @@ def monia_boss():
                 for y in range(len(sp)):
                     if sp[y, 3]:
                         o[ky + 12 + y + hub, x] = sp[y]
-        return o
+        leg(hand, o, 0, 0)
+        return hand
     an = {v: [] for v in BOSS_SEITEN}
     for k, (f, (dx, dy)) in enumerate(zip(idle, versatz)):
         ruhig = np.roll(f, (-dy, -dx), (0, 1))
