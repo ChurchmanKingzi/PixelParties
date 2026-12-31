@@ -100,7 +100,7 @@ const AREA_OVERLAYS = {
   'Spatial Crevice':              { tier: 'opaque',      C: () => <SpatialCreviceOverlay /> },   // v1440: Kartenstil
   'Tearing Mountain':             { tier: 'opaque',      C: () => <TearingMountainOverlay /> },   // 23.10.: Lavaberg mit Wasserfall und Lavafluss
   'The Golden Gate':   { tier: 'opaque',      C: () => <GoldenGateOverlay /> },   // 31.12.: das Kartenbild in doppelter Auflösung: offenes goldenes Tor, davor Sas'Za von hinten (PixelLab)
-  'Tree of Golden Apples':        { tier: 'opaque',      C: () => <TreeOfGoldenApplesOverlay /> },   // W79: goldener Baum voller glitzernder Äpfel, im Wind schwankend
+  'Tree of Golden Apples':        { tier: 'opaque',      C: () => <TreeOfGoldenApplesOverlay /> },   // 31.12.: das Kartenbild in doppelter Auflösung: goldener Baum mit drei großen Äpfeln, davor Heragas von hinten (PixelLab)
   'Gigalopolis, the Mega-City':   { tier: 'opaque',      C: () => <GigalopolisOverlay /> },   // 31.12.: das Kartenbild in doppelter Auflösung: antike Riesenstadt mit Hafen, winzige Menschen (PixelLab)
   'Barrel Home':                  { tier: 'opaque',      C: () => <BarrelHomeOverlay /> },   // 31.12.: das Kartenbild in doppelter Auflösung: Krates liegt kopfüber in seinem Fass vor Mauer und Säulen (PixelLab)
   'Bottomless Sand Hole':         { tier: 'opaque',      C: () => <BottomlessSandHoleOverlay /> },   // 6.12.: Wüste mit riesigem, kreisendem Sandtrichter
@@ -6162,57 +6162,52 @@ const GoldenGateOverlay = React.memo(function GoldenGateOverlay() {
 });
 
 // ═════════════════════════════════════════════════════════════════
-//  TREE OF GOLDEN APPLES — goldener Baum voller glitzernder Äpfel (W79)
+//  TREE OF GOLDEN APPLES — der Baum mit den goldenen Äpfeln (W79; neu 31.12.2026)
 //
-//  Kartenmotiv: ein riesiger Baum mit goldener Krone, in der gelbe Äpfel hängen, auf einer grünen Wiese, Glitzerkreuze ringsum. Kunsthöhe 100.
-//  Ebenen (public/areas/tree-of-golden-apples/): sky (Kachel, Bayer-Verlauf), forest (Kachel, ferne Baumkronen), ground (Kachel, Wiese mit Blümchen),
-//  glow (2 Bilder, Heiligenschein „atmet"), crown_back (Krone, Versatzstück 160 breit), trunk (Stamm mit Wurzeln), crown_front (vordere Blätter + 16 Äpfel),
-//  twinkle (Funkelsprite, 3 Bilder). Der WIND: Krone hinten und vorn schwanken in ganzen Pixeln um den Stamm, mit versetzter Phase (wie Tiefe); dazu fallen
-//  goldene Blätter schräg zu Boden und Funkelkreuze blitzen an den Äpfeln auf.
+//  Motiv: genau das Kartenbild in doppelter Auflösung, zu den Seiten fortgesetzt — von schräg oben der riesige Baum mit goldener Krone und drei großen Äpfeln auf dunkelgrüner Wiese, rechts der
+//  Blütenbusch, ringsum Funkelkreuze; vor dem Stamm von HINTEN, vom Bildrand angeschnitten, Heragas, the Monster Slayer, mit der Löwenhaut über dem Kopf. Gebacken von
+//  scripts/grafik/tree_of_golden_apples.py (Ebenenliste dort; Palettenfarben, nie von Hand ändern; Baumvorlage von PixelLab). Kunsthöhe 100, Szene 320 breit; `rand` setzt sie fort.
+//  Bewegung nur in ganzen Kunstpixeln und harten Bildwechseln: Krone und Äpfel wiegen sich im Wind (8 Bilder), Grasbüschel neigen sich, Goldblätter treiben nach rechts zu Boden, Funkelkreuze
+//  an den Stellen der Karte, Heragas atmet.
 // ═════════════════════════════════════════════════════════════════
 const TGA = '/areas/tree-of-golden-apples/';
-const TGA_W = 160;
-const TGA_FUNKEL = [[34, 40], [52, 52], [70, 44], [88, 54], [108, 42], [124, 50], [46, 28], [64, 34], [84, 28], [102, 30], [122, 32], [28, 52], [98, 58], [60, 60], [78, 20], [112, 54], [14, 40], [146, 44]];
+const TGA_W = 320;
+// Funkelkreuze [x, y, klein]: die der Karte (Kartenpixel × 2 + 84), dazu je Seite ein paar über der Wiese
+const TGA_FUNKEL = [[98, 8, 1], [154, 8, 0], [224, 8, 0], [100, 42, 0], [136, 34, 1], [182, 18, 1], [150, 60, 0], [218, 38, 1], [120, 82, 1], [200, 82, 0], [196, 40, 1], [72, 24, 1], [62, 64, 0], [252, 30, 0], [262, 84, 1], [20, 18, 0], [304, 60, 1]];
 const TreeOfGoldenApplesOverlay = React.memo(function TreeOfGoldenApplesOverlay() {
-  const funkel = useMemo(() => TGA_FUNKEL.slice(0, ppAreaN(TGA_FUNKEL.length)).map(([x, y], i) => ({ x, y, dur: [3.4, 4.6, 5.8][i % 3], delay: -((i * 7) % 13) / 2 })), []);
-  const blaetter = useMemo(() => ppZufall(ppAreaN(12), (i) => ({
-    x: Math.round(-60 + ((i * 41) % 121)), y: 30 + (i % 4) * 6, fall: 40 + (i * 9) % 22, drift: 16 + (i * 5) % 14,
-    dur: [7, 9, 11][i % 3], delay: -((i * 3) % 14), farbe: ['#fad54a', '#f29a3e', '#fff196'][i % 3],
+  const funkel = useMemo(() => ppDuennVon(TGA_FUNKEL, ([x, y, klein], i) => ({ x, y, klein, dur: [3.4, 4.6, 5.8][i % 3], delay: -((i * 7) % 13) / 2 })), []);
+  const blaetter = useMemo(() => ppZufall(ppAreaN(14), (i) => ({
+    x: 100 + ((i * 41) % 112), y: 34 + ((i * 17) % 38), fall: 24 + (i * 9) % 18, drift: 26 + (i * 11) % 34, dur: [8, 10, 12][i % 3], delay: -((i * 3) % 14),
   })), []);
+  const kasten = (x, y, w, h) => ({ left: ppArtX(x, TGA_W), top: ppArt(y), width: ppArt(w), height: ppArt(h) });
   return (
-    <PixelScene artH={100} bg="#167927" className="tree-golden-apples-overlay">
-      <PixelBand src={TGA + 'sky.png'} />
-      <PixelBand src={TGA + 'forest.png'} />
-      <PixelBand src={TGA + 'ground.png'} />
-      <PixelPiece src={TGA + 'glow.png'} w={TGA_W} style={{ backgroundSize: '100% 200%', backgroundPosition: '50% 0%' }} />
-      <PixelPiece src={TGA + 'glow.png'} w={TGA_W} className="pp-area-dyn" style={{ backgroundSize: '100% 200%', animation: 'ppBand2 3.2s steps(1) infinite' }} />
-      <PixelPiece src={TGA + 'crown_back.png'} w={TGA_W} className="tga-wind-hinten" />
-      <PixelPiece src={TGA + 'trunk.png'} w={TGA_W} />
-      <PixelPiece src={TGA + 'crown_front.png'} w={TGA_W} className="tga-wind-vorn" />
-      {funkel.map((f, i) => (
-        <i key={'f' + i} className="pp-area-dyn tga-funkel" style={{ left: ppArtX(f.x - 2, 0), top: ppArt(f.y - 2), animation: `ppSprite3 .5s steps(1) infinite, tgaFunkel ${f.dur}s steps(1) ${f.delay}s infinite` }} />
-      ))}
+    <PixelScene artH={100} bg="#2f4e1d" className="tree-golden-apples-overlay">
+      <PixelPiece src={TGA + 'rand.png'} w={98} x={-(TGA_W + 98) / 2} style={{ backgroundSize: '200% 100%', backgroundPosition: '0 0' }} />
+      <PixelPiece src={TGA + 'rand.png'} w={98} x={(TGA_W + 98) / 2} style={{ backgroundSize: '200% 100%', backgroundPosition: '100% 0' }} />
+      <PixelPiece src={TGA + 'szene.png'} w={TGA_W} />
+      <i className="pp-area-dyn tga-gras" style={kasten(0, 0, TGA_W, 100)} />
+      <i className="pp-area-dyn tga-krone" style={kasten(102, 0, 120, 80)} />
+      <i className="pp-area-dyn tga-heragas" style={kasten(132, 68, 56, 32)} />
       {blaetter.map((f, i) => (
-        <i key={'b' + i} className="pp-area-dyn tga-blatt" style={{
-          left: ppArtX(f.x, 0), top: ppArt(f.y), background: f.farbe, '--dx': ppArt(f.drift), '--fall': ppArt(f.fall),
-          animation: `tgaFall ${f.dur}s steps(${f.fall}) ${f.delay}s infinite`,
-        }} />
+        <i key={'b' + i} className="pp-area-dyn tga-blatt" style={{ ...kasten(f.x, f.y, 4, 4), '--dx': ppArt(f.drift), '--fall': ppArt(f.fall), animation: `tgaVier ${0.8 + (i % 3) * 0.2}s steps(1) infinite, tgaFall ${f.dur}s steps(${f.drift}) ${f.delay}s infinite` }} />
       ))}
-      <PpRandDim />
+      {funkel.map((f, i) => (
+        <i key={'f' + i} className="pp-area-dyn tga-funkel" style={{ ...kasten(f.x - 8, f.y - 8, 17, 17), '--z': f.klein ? '100%' : '0%', animationDuration: `${f.dur}s`, animationDelay: `${f.delay}s` }} />
+      ))}
       <style>{`
-        /* Wind: die Krone schwankt in ganzen Kunstpixeln (links – Mitte – rechts – Mitte), hinten und vorn mit versetzter Phase */
-        .tga-wind-hinten { animation: tgaWind 7s steps(1) infinite; }
-        .tga-wind-vorn { animation: tgaWind 7s steps(1) -1.2s infinite; }
-        @keyframes tgaWind {
-          0%, 100% { translate: 0 0; } 14% { translate: calc(var(--px)) 0; } 28% { translate: calc(2 * var(--px)) 0; } 42% { translate: calc(var(--px)) 0; }
-          57% { translate: 0 0; } 71% { translate: calc(-1 * var(--px)) 0; } 85% { translate: calc(-2 * var(--px)) 0; }
-        }
-        /* Funkeln: 5×5-Sprite (Punkt, kleines, grosses Kreuz) blitzt kurz auf, sonst unsichtbar */
-        .tga-funkel { position: absolute; width: calc(5 * var(--px)); height: calc(5 * var(--px)); background: url(${TGA}twinkle.png) 0 0 / 300% 100% no-repeat; opacity: 0; }
-        @keyframes tgaFunkel { 0%, 68% { opacity: 0; } 69%, 80% { opacity: 1; } 81%, 100% { opacity: 0; } }
-        /* Goldblatt: 2×1 Kunstpixel, treibt schräg zu Boden und blinkt am Ende weg */
-        .tga-blatt { position: absolute; width: calc(2 * var(--px)); height: var(--px); opacity: 0; }
-        @keyframes tgaFall { 0% { opacity: 0; transform: translate(0, 0); } 4%, 90% { opacity: 1; } 97%, 100% { opacity: 0; transform: translate(var(--dx), var(--fall)); } }
+        .tga-krone { position: absolute; background: url(${TGA}krone.png) 0 0 / 100% 800% no-repeat; animation: tgaKrone 6.4s steps(1) infinite; }
+        @keyframes tgaKrone { 0% { background-position: 0 0; } 12.5% { background-position: 0 14.2857%; } 25% { background-position: 0 28.5714%; } 37.5% { background-position: 0 42.8571%; } 50% { background-position: 0 57.1429%; } 62.5% { background-position: 0 71.4286%; } 75% { background-position: 0 85.7143%; } 87.5% { background-position: 0 100%; } }
+        .tga-heragas { position: absolute; background: url(${TGA}heragas.png) 0 0 / 300% 100% no-repeat; animation: tgaHeragas 3s steps(1) infinite; }
+        @keyframes tgaHeragas { 0% { background-position: 0 0; } 50% { background-position: 100% 0; } }
+        .tga-gras { position: absolute; background: url(${TGA}gras.png) 0 0 / 100% 200% no-repeat; animation: tgaGras 3.2s steps(1) infinite; }
+        @keyframes tgaGras { 0% { background-position: 0 0; } 45% { background-position: 0 100%; } 72% { background-position: 0 0; } 84% { background-position: 0 100%; } 92% { background-position: 0 0; } }
+        /* Goldblatt: vier Drehbilder, treibt in ganzen Pixeln nach rechts unten und verschwindet hart */
+        .tga-blatt { position: absolute; background: url(${TGA}blatt.png) 0 0 / 400% 100% no-repeat; }
+        @keyframes tgaVier { 0% { background-position: 0% 0; } 25% { background-position: 33.3333% 0; } 50% { background-position: 66.6667% 0; } 75% { background-position: 100% 0; } }
+        @keyframes tgaFall { 0% { translate: 0 0; visibility: visible; } 92% { visibility: visible; } 93%, 100% { visibility: hidden; } 100% { translate: var(--dx) var(--fall); } }
+        /* Funkelkreuz: Punkt, mittel, groß, Ausklang; sonst unsichtbar */
+        .tga-funkel { position: absolute; background: url(${TGA}funkel.png) 0 var(--z) / 400% 200% no-repeat; animation: tgaFunkel 4s steps(1) infinite; visibility: hidden; }
+        @keyframes tgaFunkel { 0%, 59% { visibility: hidden; background-position: 0 var(--z); } 60% { visibility: visible; background-position: 0 var(--z); } 64% { visibility: visible; background-position: 33.3333% var(--z); } 69% { visibility: visible; background-position: 66.6667% var(--z); } 84% { visibility: visible; background-position: 100% var(--z); } 89% { visibility: visible; background-position: 0 var(--z); } 93%, 100% { visibility: hidden; } }
       `}</style>
     </PixelScene>
   );
