@@ -2,7 +2,7 @@
 import { ladeBlatt, ladeBild, leinwand } from '../../shared/sprites.js';
 import { text, breite } from '../../shared/schrift.js';
 import { rahmen, balken, raster } from '../../shared/kasten.js';
-import { LEUTE, B, H, MAX_BOMBEN, GLUT_WARNUNG, FLAMME_AUS, LICHT_FRIST } from './spiel.js';
+import { LEUTE, KREUZ_TAKT, B, H, MAX_BOMBEN, GLUT_WARNUNG, FLAMME_AUS, LICHT_FRIST } from './spiel.js';
 import { UPGRADES } from './upgrades.js';
 import { TYPEN } from './gegner.js';
 import { STUFEN } from './level.js';
@@ -12,7 +12,7 @@ const S = '/arcade/moe-wars/sprites/', eigen = (n) => 'arcade:moe-wars/' + n;
 const blatt = {}, bild = {};
 const LEER = { n: 1, m: {}, w: 0, h: 0, frame: () => 0, zeichne() {} };
 export async function lade() {
-  const blaetter = { molinda: eigen('molinda-flug'), monami: eigen('monami-helfer'), helfer: eigen('cute-bird-helfer'), bombe: eigen('moe-bomb'), herzen: eigen('herzen'), flammen: eigen('flammen'), explosion: eigen('explosion'), puff: eigen('puff'), einschlag: eigen('einschlag'), moe: eigen('moe-explosion'), blitz: eigen('moe-blitz'), warnung: eigen('warnung'), herzBeute: eigen('herz-beute'), symbole: eigen('symbole'), ...Object.fromEntries(LEUTE.map(n => [n, 'creature:' + n])), buch: eigen('buch'), rauch: eigen('rauch'), grosseHerzen: eigen('grosse-herzen') };
+  const blaetter = { molinda: eigen('molinda-flug'), monami: eigen('monami-helfer'), helfer: eigen('cute-bird-helfer'), bombe: eigen('moe-bomb'), herzen: eigen('herzen'), flammen: eigen('flammen'), explosion: eigen('explosion'), puff: eigen('puff'), einschlag: eigen('einschlag'), moe: eigen('moe-explosion'), blitz: eigen('moe-blitz'), warnung: eigen('warnung'), herzBeute: eigen('herz-beute'), symbole: eigen('symbole'), ...Object.fromEntries(LEUTE.map(n => [n, 'creature:' + n])), buch: eigen('buch'), rauch: eigen('rauch'), kreuz: eigen('kreuz'), grosseHerzen: eigen('grosse-herzen') };
   for (const T of Object.values(TYPEN)) blaetter[T.blatt] = T.blatt.includes(':') ? T.blatt : eigen(T.blatt);
   for (const T of Object.values(BOSSE)) { blaetter[T.blatt] = T.blatt; if (T.ramme) blaetter[T.ramme] = T.ramme; }
   await Promise.all([
@@ -211,6 +211,9 @@ export function hud(g, s) {
   for (let i = 0; i < MAX_BOMBEN; i++) {
     if (i < p.bomben) blatt.bombe.zeichne(g, 0, 0, x0 + i * 18, 14);
     else { g.fillStyle = '#12101f'; g.fillRect(x0 + i * 18 - 2, 15, 4, 4); g.fillStyle = '#b4cff8'; g.fillRect(x0 + i * 18 - 1, 16, 2, 2); }
+    if (s.sperre && i < Math.max(3, p.bomben)) {        // gesperrt: rotes Kreuz, stempelt sich von oben auf
+      const a = s.sperre.alter - i * KREUZ_TAKT; if (a > 0) blatt.kreuz.zeichne(g, 0, 0, x0 + i * 18 + (s.sperre.blink > 0 ? (Math.floor(s.sperre.blink * 30) % 2 ? 1 : -1) : 0), 16 - (a < .07 ? 5 : 0), a < .1 || (s.sperre.blink > 0 && Math.floor(s.sperre.blink * 15) % 2) ? '#ffffff' : null);
+    }
   }
   text(g, String(s.punkte).padStart(7, '0'), B - 10, 11, { an: 'r', farbe: ['#ffffff', '#fbe181'] });
   if (s.dunkel > .5 && s.spots.length) {              // wie lange das Publikum noch wartet
@@ -249,8 +252,8 @@ export function titelbild(g, s, zeit) {
 /** Stufenwahl: eine Tafel je Stufe mit ihrer Karte, umrandet in der Farbe des Bosses; gesperrte sind grau. */
 /** Zwischenruf mitten im Kampf: kleines Fenster oben, schreibt sich selbst und verschwindet; das Spiel läuft weiter. */
 export function spruch(g, z, figuren, bilder, t, umbruch) {
-  const dauer = z.text.length / 34 + 2.6; if (t > dauer) return;
-  const f = figuren[z.wer], b = bilder[z.wer], w = 330, h = 43, x = Math.round((B - w) / 2), y = Math.round(28 - Math.max(0, .15 - t, t - dauer + .15) / .15 * 74); let rest = Math.floor(t * 34);
+  const dauer = z.text.length / (figuren[z.wer].tempo || 34) + 2.6; if (t > dauer) return;
+  const f = figuren[z.wer], b = bilder[z.wer], w = 330, h = 43, x = Math.round((B - w) / 2), y = Math.round(28 - Math.max(0, .15 - t, t - dauer + .15) / .15 * 74); let rest = Math.floor(t * (f.tempo || 34));
   rahmen(g, x, y, w, h, f.farbe); if (b) { const [mx, my] = f.mitte || [b.width / 2, b.height / 2]; g.drawImage(b, Math.round(mx - 24), Math.round(my - 16), 48, 33, x + 5, y + 5, 48, 33); }
   umbruch(z.text, w - 70).slice(0, 3).forEach((l, i) => { if (rest > 0) text(g, l.slice(0, rest), x + 60, y + 9 + i * 11, { farbe: '#ffffff', kontur: null }); rest -= l.length + 1; });
 }

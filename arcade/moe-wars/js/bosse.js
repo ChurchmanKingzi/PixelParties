@@ -70,21 +70,52 @@ export function vogelstoss(s, seite, pos) {
   s.warnungen.push({ x: klemm(x, 12, B - 12), y: klemm(y, 34, H - 12), rest: .75, dann: (sp) => { sp.spawn('vogel', { x, y, winkel: Math.atan2(sp.spieler.y - y, sp.spieler.x - x) }); sp.melde('vogel', { x: klemm(x, 0, B) }); } });
 }
 
-// ── Mini: Katzenflut, auch die stärkeren Farben ──
+// ── Mini: Katzenflut, auch die stärkeren Farben. Sie selbst tut nichts, sie schickt nur ihre Fans; darum müssen es sehr viele sein ──
+const KATZEN_MAX = 26;
+/** Überwiegend ganz normale Cute Cats; die zähen Sorten mit Rundumschuss bleiben wenige, sonst wird aus dem Katzen-Spam ein Herzen-Spam. */
+const katzenWahl = (s, wut, runde) => {
+  const da = (typ) => s.gegner.filter(g => g.typ === typ).length, w = s.zufall();
+  if (wut > .6 && w < .05 && !da('katzeNacht')) return 'katzeNacht'; if (wut > .3 && w < .14 && da('katzeGold') < 2) return 'katzeGold';
+  return runde > 0 && w > .78 ? 'katzeRot' : 'katze';
+};
+/** Neben den großen Angriffen tröpfeln ständig einzelne Katzen vom Rand herein, immer schneller. */
+function* rieseln(s, b) {
+  for (let i = 0; !b.besiegt; i++) {
+    const wut = 1 - anteil(b), typ = katzenWahl(s, wut, i > 8 ? 1 : 0), k = Math.floor(s.zufall() * 5);
+    if (s.gegner.length < KATZEN_MAX) s.spawn(typ, k < 2 ? { x: -20, y: s.zwischen(50, H - 40), dir: 0 } : k < 4 ? { x: B + 20, y: s.zwischen(50, H - 40), dir: 4 } : { x: s.zwischen(40, B - 40), y: H + 20, dir: 6 });
+    yield .85 - .45 * wut;
+  }
+}
+/** Angriffe: Haufen aus Mini heraus, Reihe über die ganze Breite, Zange von beiden Seiten, Kessel aus acht Richtungen. */
+const ANGRIFFE = [
+  function* (s, b, n, typ) { for (let i = 0; i < n; i++) { const d = [1, 2, 3, 0, 4][i % 5]; s.spawn(typ(), { x: b.x + EINHEIT[d][0] * 20, y: b.y + 10 + EINHEIT[d][1] * 18, dir: d }); yield .09; } },
+  function* (s, b, n, typ) { const l = s.zufall() < .5; for (let i = 0; i < n; i++) { const x = (i + .5) / n * B; s.spawn(typ(), { x: l ? x : B - x, y: -20, dir: 2 }); yield .06; } },
+  function* (s, b, n, typ) { for (let i = 0; i < n / 2; i++) { const y = klemm(s.spieler.y + (i - n / 4) * 34, 45, H - 30); s.spawn(typ(), { x: -20, y, dir: 0 }); s.spawn(typ(), { x: B + 20, y: klemm(y + 17, 45, H - 25), dir: 4 }); yield .1; } },
+  function* (s, b, n, typ) { const { x, y } = s.spieler; for (let i = 0; i < n; i++) { const d = i % 8, w = 250 + Math.floor(i / 8) * 46; s.spawn(typ(), { x: x - EINHEIT[d][0] * w, y: y - EINHEIT[d][1] * w, dir: d }); } s.melde('katzen'); yield .3; },
+];
 function* mini(s, b) {
-  for (let runde = 0; ; runde++) {
-    const wut = 1 - anteil(b), da = () => s.gegner.filter(g => !g.flieht).length, max = b.gast ? 7 : 15;
+  if (!b.gast) {
+    s.laufe(rieseln(s, b));
+    for (let runde = 0; ; runde++) {
+      const wut = 1 - anteil(b), n = Math.min(KATZEN_MAX - s.gegner.length, 7 + Math.round(6 * wut));
+      yield* flug(b, s.zwischen(80, B - 80), s.zwischen(74, 122), .8); s.melde('katzen');
+      if (n > 2) yield* ANGRIFFE[runde % 4](s, b, n, () => katzenWahl(s, wut, runde));
+      yield 1.35 - .6 * wut;
+    }
+  }
+  for (let runde = 0; ; runde++) {      // als Marys Helferin kommt sie mit weniger
+    const wut = 1 - anteil(b), da = () => s.gegner.filter(g => !g.flieht).length, max = 7;
     yield* flug(b, klemm(s.zwischen(80, B - 80), 80, B - 80), s.zwischen(74, 122), .95);
-    const topf = ['katze', 'katze', 'katze']; if (runde > 0 || b.gast) topf.push('katzeRot', 'katzeRot'); if (wut > .25) topf.push('katzeGold', 'katzeGold'); if (wut > .55) topf.push('katzeNacht');
+    const topf = ['katze', 'katze', 'katze']; topf.push('katzeRot', 'katzeRot'); if (wut > .25) topf.push('katzeGold', 'katzeGold'); if (wut > .55) topf.push('katzeNacht');
     s.melde('katzen');
-    const n = Math.min(max - da(), b.gast ? 3 : 5 + Math.round(3 * wut));
+    const n = Math.min(max - da(), 3);
     for (let i = 0; i < n; i++) {
       const typ = topf[Math.floor(s.zufall() * topf.length)];
       if (i % 2 === 0) { const d = [1, 2, 3, 0, 4][Math.floor(s.zufall() * 5)]; s.spawn(typ, { x: b.x + EINHEIT[d][0] * 20, y: b.y + 10 + EINHEIT[d][1] * 18, dir: d }); }
       else { const l = s.zufall() < .5; s.spawn(typ, { x: l ? -20 : B + 20, y: klemm(s.spieler.y + s.zwischen(-90, 70), 45, H - 30), dir: l ? 0 : 4 }); }
       yield .16;
     }
-    yield (b.gast ? 2.6 : 1.7) - .5 * wut;
+    yield 2.6 - .5 * wut;
   }
 }
 
