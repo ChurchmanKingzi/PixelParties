@@ -16,7 +16,7 @@ export async function lade() {
   for (const T of Object.values(BOSSE)) { blaetter[T.blatt] = T.blatt; if (T.ramme) blaetter[T.ramme] = T.ramme; }
   await Promise.all([
     ...Object.entries(blaetter).map(async ([k, q]) => { try { blatt[k] = await ladeBlatt(q); } catch (e) { console.warn(e.message); blatt[k] = LEER; } }),       // ein fehlendes Bild hält das Spiel nicht an
-    ...['tag', 'pink'].flatMap(a => ['erde-' + a, 'wolken-nah-' + a, 'wolken-fern-' + a, 'inseln-nah-' + a, 'inseln-fern-' + a]).map(async n => { bild[n] = await ladeBild(S + n + '.png'); }),
+    ...['tag', 'pink'].flatMap(a => ['erde-' + a, 'wolken-nah-' + a, 'wolken-fern-' + a, 'inseln-fern-' + a]).concat('inseln-nah').map(async n => { bild[n] = await ladeBild(S + n + '.png'); }),
     ...STUFEN.map(async st => { bild[st.boss] = await ladeBild('/data/card-art/native/' + st.bild + '.png'); }),
     ladeBild(S + 'logo.png').then(b => { bild.logo = b; }, () => {}),
     ...['wolken', 'inseln'].map(async n => { const j = await fetch(S + n + '.json').then(r => r.json()); teile[n] = j.teile; if (j.fern) teile[n + 'Fern'] = j.fern; }),
@@ -35,7 +35,7 @@ function kulisse(g, s, art) {
   schicht(g, bild['wolken-fern-' + art], teile.wolken, WOLK_F, s.scroll, 9, 560);
   schicht(g, bild['inseln-fern-' + art], teile.inselnFern, FERN, s.scroll, 13, 640);
   schicht(g, bild['wolken-nah-' + art], teile.wolken, WOLK_N, s.scroll, 19, 820);
-  for (const i of s.inseln) stueck(g, bild['inseln-nah-' + art], teile.inseln[i.v % teile.inseln.length], i.x, i.y);
+  for (const i of s.inseln) stueck(g, bild['inseln-nah'], teile.inseln[i.v % teile.inseln.length], i.x, i.y);
 }
 let _pink = null;
 function himmel(g, s) {
