@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""ARENA (Arbeitstitel): Figuren backen (Monia, Bartas): je Bewegung ein Blatt sprites/<figur>-<bewegung>.png + .json in acht Richtungen.
+"""THE PIXEL CUP: Figuren backen (Monia, Bartas): je Bewegung ein Blatt sprites/<figur>-<bewegung>.png + .json in acht Richtungen.
 
     python3 arcade/the-pixel-cup/tools/figuren.py            (braucht PIL, numpy; kein PixelLab, keine weiteren Zutaten)
 

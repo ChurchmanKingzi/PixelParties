@@ -13,7 +13,7 @@ export const ART = {
 export class Figur {
   constructor(id, blaetter, x, y, blick = 2) {
     Object.assign(this, { id, art: ART[id], blaetter, x, y, blick, z: 0, vx: 0, vy: 0, uhr: Math.random() * 5, will: null, ereignisse: [] });
-    this.hoehe = this.art.schwebt; this.starte('idle');
+    this.hoehe = this.art.schwebt; this.cd = { w: 0, a: 0, s: 0, d: 0 }; this.schutz = 0; this.starte('idle');
   }
   get blatt() { return this.blaetter[this.anim]; }
   get reihe() { const r = this.blatt.reihen.indexOf('r' + this.blick); return r < 0 ? 0 : r; }
@@ -25,13 +25,13 @@ export class Figur {
 
   starte(anim, dauer = 0) {
     this.anim = anim; this.schleife = dauer; this.plan = Object.entries(this.blatt.teile).sort((a, b) => a[1][0] - b[1][0]).map(q => q[0]);
-    this.seit = 0; this.nachlauf = null; this.aufprall = false; this._teil(0);
+    this.seit = 0; this.nachlauf = null; this.aufprall = this.zugeschlagen = false; this._teil(0);
   }
   _teil(n) {
     this.nr = n; this.teil = this.plan[n]; this.imTeil = 0; const [a, k] = this.blatt.teile[this.teil];
     this.a = a; this.k = this.teil === 'schleife' && this.blatt.zahl ? this.blatt.zahl[this.reihe] : k; this._bild(0);
   }
-  _bild(i) { this.i = i; this.t = 0; this.bild = this.a + i; if (this.blatt.marken.schlag === this.bild && !this.nachlauf) this.ereignisse.push('schlag'); }
+  _bild(i) { this.i = i; this.t = 0; this.bild = this.a + i; if (this.blatt.marken.schlag === this.bild && !this.nachlauf && !this.zugeschlagen) { this.zugeschlagen = true; this.ereignisse.push('schlag'); } }
   get bildDauer() { return (this.blatt.zyklus && this.teil === 'schleife' ? this.blatt.zyklus / this.k : this.blatt.dauer[this.bild]) / 1000; }
 
   /** Laufen/Fliegen beenden: den Anlauf rückwärts zurück in die Grundhaltung. */
@@ -43,7 +43,9 @@ export class Figur {
     this.blick = richtung(x, y); this.vx = x / l * this.art.tempo; this.vy = y / l * this.art.tempo * .8;
     if (this.anim !== this.art.gang || this.nachlauf) this.starte(this.art.gang, Infinity); else if (this.teil === 'schleife' && this.blatt.zahl) { this.k = this.blatt.zahl[this.reihe]; if (this.i >= this.k) this._bild(0); }
   }
-  aktion(anim, dauer = 0) { if (!this.frei && !(this.aktiv && this.teil === 'aus')) return false; this.vx = this.vy = 0; this.starte(anim, dauer); return true; }
+  /** Darf gerade eine neue Aktion beginnen? Auch im Ausklang der vorigen. */
+  get bereit() { return this.frei || (this.aktiv && this.teil === 'aus'); }
+  aktion(anim, dauer = 0) { if (!this.bereit) return false; this.vx = this.vy = 0; this.starte(anim, dauer); return true; }
   /** Treffer: bricht jede eigene Aktion ab. stoss [x, y] in Pixeln je Sekunde. */
   treffe(stoss, anim = 'treffer', dauer = .15) {
     if (this.anim === 'ko') return; const l = Math.hypot(...stoss);

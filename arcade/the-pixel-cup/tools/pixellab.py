@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""ARENA (Arbeitstitel): Rohbilder mit PixelLab erzeugen. Zum Backen der Blätter NICHT nötig: Die ausgewählten Ergebnisse liegen in quellen/ (figuren.py, effekte.py).
+"""THE PIXEL CUP: Rohbilder mit PixelLab erzeugen. Zum Backen der Blätter NICHT nötig: Die ausgewählten Ergebnisse liegen in quellen/ (figuren.py, effekte.py).
 Schlüssel und Aufruf wie in arcade/moe-wars/tools/pixellab.py (dort: ruf, b64, bild).
 
 REZEPT für eine neue Figur (rund 250 Generierungen je Figur):

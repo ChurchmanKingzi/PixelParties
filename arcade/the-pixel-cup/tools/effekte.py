@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""ARENA (Arbeitstitel): Effekt-Blätter backen (sprites/fx-<name>.png + .json, eine Reihe, `anker` = Mittelpunkt am Boden bzw. Körpermitte).
+"""THE PIXEL CUP: Effekt-Blätter backen (sprites/fx-<name>.png + .json, eine Reihe, `anker` = Mittelpunkt am Boden bzw. Körpermitte).
 
     python3 arcade/the-pixel-cup/tools/effekte.py
 

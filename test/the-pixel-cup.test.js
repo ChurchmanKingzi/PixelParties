@@ -66,3 +66,43 @@ test('Bartas: Kreuze treffen auch ihn, die Entladung nicht; Rückstoß bricht da
   ({ k, m, b } = await duell(162, 180)); k.faehigkeit(b, 'a'); for (let i = 0; i < 30; i++) k.schritt(); k.faehigkeit(m, 'd'); assert.ok(bis(k, () => b.anim === 'treffer', 1)); assert.ok(!bis(k, () => b.anim === 'los', 3));
   ({ k, m, b } = await duell(160, 180)); k.faehigkeit(b, 'd'); assert.ok(bis(k, () => m.anim === 'schleudern' && b.anim === 'schleudern', 1)); assert.ok(m.vx < 0 && b.vx > 0);
 });
+
+// ── Das Spiel um die Figuren herum ──
+const WURZEL = path.join(__dirname, '..'), lies = (p) => fs.readFileSync(path.join(A, p), 'utf8');
+const wuerfel = (a) => () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+const modul = (n) => import(pathToFileURL(path.join(A, 'js', n + '.js')).href);
+
+test('CPU gegen CPU: Jede Paarung endet in jeder Arena, niemand verlässt die Kampffläche, keiner ist chancenlos', async () => {
+  const { Duell, SIEGE } = await modul('duell'), { DT } = await modul('figur'), { ARENEN, draussen } = await modul('arenen'), B = blaetter(), siege = [0, 0];
+  for (const arena of Object.keys(ARENEN)) for (const [ich, gegner] of [['monia', 'bartas'], ['bartas', 'monia'], ['monia', 'monia'], ['bartas', 'bartas']]) for (let n = 0; n < 4; n++) {
+    const o = { zufall: wuerfel(n * 91 + 7) }, d = new Duell(B, { ich, gegner, arena }, [{ ...o }, { ...o }]); let t = 0; assert.strictEqual(d.gegner.ersatz, ich === gegner, 'nur im Spiegelkampf Ersatzfarben');
+    for (; t < 900 && d.phase !== 'ende'; t += DT) { d.schritt(DT); d.k.klaenge.length = 0; for (const f of d.k.figuren) { assert.ok(!draussen(ARENEN[arena], f.x, f.y, .01)); assert.ok(f.lp >= 0 && f.lp <= f.lpMax); } for (const k of d.k.kreuze) assert.ok(!draussen(ARENEN[arena], k.x, k.y, .01)); }
+    assert.strictEqual(d.phase, 'ende', `${ich} gegen ${gegner} in ${arena} hängt`); assert.strictEqual(Math.max(...d.siege), SIEGE); if (ich !== gegner) { siege[ich === 'monia' ? 0 : 1] += d.siege[0]; siege[ich === 'monia' ? 1 : 0] += d.siege[1]; }
+  }
+  const anteil = siege[0] / (siege[0] + siege[1]); assert.ok(anteil > .2 && anteil < .8, 'Monia gewinnt ' + siege.join(':') + ' Runden');
+});
+
+test('Abklingzeit sperrt genau ihre Fähigkeit, jeder Treffer zählt einmal, wer aufsteht, ist kurz geschützt', async () => {
+  const { HELDEN } = await modul('helden'); let { k, m, b } = await duell(100, 150); const voll = b.lp;
+  assert.ok(k.faehigkeit(m, 's')); assert.ok(bis(k, () => m.anim === 'idle')); assert.strictEqual(voll - b.lp, HELDEN.monia.faehig.s.schaden, 'der Dash trifft nur einmal');
+  assert.ok(m.cd.s > 3); assert.ok(!k.faehigkeit(m, 's')); assert.ok(k.faehigkeit(m, 'w')); assert.ok(bis(k, () => m.cd.s === 0, 8)); assert.ok(bis(k, () => m.frei)); assert.ok(k.faehigkeit(m, 's'));
+  ({ k, m, b } = await duell(60, 200)); k.trifft(b, 10, [50, 0], 'schleudern', .2); assert.ok(bis(k, () => b.anim === 'idle')); assert.ok(b.schutz > 0); assert.ok(!k.trifft(b, 10, [50, 0], 'treffer', .1)); assert.ok(bis(k, () => b.schutz === 0, 1)); assert.ok(k.trifft(b, 10, [50, 0], 'treffer', .1));
+  ({ k, m, b } = await duell(160, 180)); const [vm, vb] = [m.lp, b.lp]; k.faehigkeit(b, 'd'); assert.ok(bis(k, () => m.lp < vm && b.lp < vb, 1), 'die Sprengfaust tut beiden weh');
+});
+
+test('Runden: Doppel-K.O. zählt für niemanden; eine zu früh gedrückte Taste wird kurz gemerkt; vor „Fight!“ bewegt sich niemand', async () => {
+  const { Duell } = await modul('duell'), d = new Duell(blaetter(), { ich: 'monia', gegner: 'bartas', arena: 'ring' }, [null, null]), x = d.ich.x; for (let i = 0; i < 60; i++) d.schritt(1 / 60, { x: 1, taste: 'w' }); assert.strictEqual(d.ich.x, x); assert.strictEqual(d.ich.anim, 'idle');
+  while (d.phase === 'auftakt') d.schritt(); d.schritt(1 / 60, { taste: 'd' }); while (!(d.ich.teil === 'schleife' || d.ich.teil === 'aus') || d.ich.bereit) { if (d.ich.anim === 'idle') break; d.schritt(); }
+  for (const f of d.k.figuren) d.k.trifft(f, 999, [0, 0], 'treffer', .1); while (d.phase !== 'auftakt') d.schritt(); assert.strictEqual(d.runde, 2); assert.deepStrictEqual(d.siege, [0, 0]);
+  while (d.phase === 'auftakt') d.schritt(); d.schritt(1 / 60, { taste: 'd' }); for (let i = 0; i < 90 && !d.ich.bereit; i++) { d.schritt(1 / 60, { taste: i % 5 ? null : 'w' }); } for (let i = 0; i < 15; i++) d.schritt(); assert.ok(d.ich.cd.w > 0, 'W kam nach dem Haken');
+});
+
+test('Dateien: Eintrag in der Arcade-Liste, Startbild, Arenen, Klänge, Musik und vorgeladene Module sind da', async () => {
+  const sp = JSON.parse(fs.readFileSync(path.join(WURZEL, 'arcade/spiele.json'), 'utf8')).spiele.find(q => q.id === 'the-pixel-cup'); assert.strictEqual(sp.name, 'The Pixel Cup'); for (const p of [sp.bild, sp.start]) assert.ok(fs.existsSync(path.join(WURZEL, p)), p); assert.deepStrictEqual(require('../arcade-belohnung').skinsVon('the-pixel-cup'), []);
+  const { ARENEN, WELT } = await modul('arenen'), { HELDEN, ERSATZ, KOEPFE } = await modul('helden'); for (const a of Object.values(ARENEN)) { const b = fs.readFileSync(path.join(S, a.bild + '.png')); assert.deepStrictEqual([b.readUInt32BE(16), b.readUInt32BE(20)], WELT); assert.ok(fs.existsSync(path.join(S, a.bild + '-klein.png'))); }
+  for (const k of KOEPFE) { assert.ok(fs.existsSync(path.join(WURZEL, `public/music/bgm_${HELDEN[k].musik}.ogg`))); assert.deepStrictEqual(Object.keys(HELDEN[k].faehig), ['w', 'a', 's', 'd']); const farben = new Set(); for (const a of FIGUREN[k]) { const b = png(path.join(S, `${k}-${a}.png`)); for (let y = 0; y < b.h; y++) for (let x = 0; x < b.w; x++) farben.add(b.px(x, y)); } if (k === 'monia') { const b = png(path.join(S, 'monia-flamme.png')); for (let y = 0; y < b.h; y++) for (let x = 0; x < b.w; x++) farben.add(b.px(x, y)); } for (const f of Object.keys(ERSATZ[k])) assert.ok(farben.has(parseInt(f, 16)), `${k}: Ersatzfarbe für ${f}, das es nicht gibt`); }
+  const ton = lies('js/ton.js'), kern = lies('js/kampf.js') + lies('js/duell.js') + lies('js/main.js'), namen = [...ton.matchAll(/(\w+): (?:\['(\w+)'|\{ spiel: '(\w+)')/g)]; assert.ok(namen.length > 15); for (const [, , moe, spiel] of namen) assert.ok(fs.existsSync(path.join(WURZEL, moe ? `arcade/moe-wars/klaenge/${moe}.ogg` : `public/sounds/${spiel}.ogg`)) || (moe && fs.existsSync(path.join(WURZEL, `arcade/moe-wars/klaenge/${moe}_1.ogg`))), moe || spiel);
+  for (const [, n] of kern.matchAll(/(?:klang|ton)\('(\w+)'/g)) assert.ok(n === 'ui_click' || namen.some(q => q[1] === n), 'Klang ohne Eintrag: ' + n);
+  for (const [, m] of lies('js/main.js').matchAll(/musik\((?:duell\.gewonnen \? )?'(\w+)'/g)) assert.ok(fs.existsSync(path.join(WURZEL, `public/music/bgm_${m}.ogg`)), m);
+  const h = lies('index.html'); assert.ok(h.includes('<img id="start" src="sprites/titel-start.png"')); for (const f of fs.readdirSync(path.join(A, 'js'))) assert.ok(h.includes(`"js/${f}"`), f);
+});
