@@ -13,7 +13,7 @@
 //    • Dauer-Auslöser („your opponent" ohne Zielwahl: Bomb Mite, Mimic, Tree of Golden Apples) fragen den Besitzer bei jedem
 //      Auslösen (`engine.mitGewaehltemGegner`, Spielgestalter 1.1.2027). Auslöser „at the start/end of your opponent's turn" (Gathering Storm, Moonlight Butterfly) meinen
 //      JEDEN Gegner, und zwar den, dessen Zug gerade beginnt oder endet (`gs.activePlayer`).
-//  Der Fokus einer Karte endet mit dem Zug; wer dann nicht fragt, meint den nächsten Sitz.
+//  Der Fokus einer Karte endet mit ihr (rounds.weiterNachAktion), spätestens mit dem Zug; wer dann nicht fragt, meint den nächsten Sitz.
 //
 //  NEUE KARTE, die „your opponent" sagt und ihn nicht über ein Ziel am ganzen Tisch bestimmt: hier in `FRAGT` eintragen.
 // ═══════════════════════════════════════════
@@ -49,7 +49,7 @@ const lebende = (gs, pi) => gs.players.map((_, i) => i).filter(i => i !== pi && 
  * „Ist die Karte überhaupt spielbar?" fragt die Engine, BEVOR der Gegner gewählt ist (Ausgrauen, Server-Tore). Die Bedingungen der `FRAGT`-Karten gelten darum, wenn sie gegen irgendeinen
  * Gegner erfüllt sind; steht der Gegner fest (Fokus, Antwort), zählt nur er. Hüllt die Skripte einmal ein; im Duell (`gs.skillTest` leer) läuft unverändert das Original.
  */
-const BEDINGUNGEN = ['canActivate', 'spellPlayCondition', 'canSummon', 'canActivateCreatureEffect', 'canActivateHeroEffect', 'canFreeActivate', 'canActivateAction', 'hasLegalTargetForOffer'];
+const BEDINGUNGEN = ['canActivate', 'spellPlayCondition', 'canSummon', 'canActivateCreatureEffect', 'canActivateHeroEffect', 'canFreeActivate', 'canActivateAction', 'hasLegalTargetForOffer', 'canPlayWithHero'];
 function bedingungenHuellen() {
   for (const name of [...FRAGT, ...NUR_BEDINGUNG]) {
     const script = loadCardEffect(name);
@@ -72,7 +72,7 @@ function bedingungenHuellen() {
   }
 }
 
-/** Der Fokus einer Karte endet mit ihrem Zug (spätere Auslöser meinen wieder den nächsten Sitz). */
+/** Der Fokus einer Karte endet mit ihr bzw. ihrem Zug (spätere Auslöser meinen wieder den nächsten Sitz). */
 function fokusEnde(engine) {
   const gs = engine.gs;
   for (const pi of Object.keys(engine._stKartenFokus || {})) if (gs.stFocus) delete gs.stFocus[pi];

@@ -6498,7 +6498,7 @@ function sendGameState(room, playerIdx, extra) {
   // response — the effect then resumes during the *next* turn. The flag
   // stays set, so the next `sendGameState` after the effect / chain fully
   // resolves picks it up.
-  if (gs._terrorForceEndTurn != null && !gs._terrorProcessing && room.engine) {
+  if (gs._terrorForceEndTurn != null && !gs._terrorProcessing && room.engine && !gs.skillTest) {   // Skill Test: endet mit der laufenden Aktion (skilltest/rounds.js `zugendeEinloesen`)
     const phase = gs.currentPhase;
     const engine = room.engine;
     const heroEffectActive = gs._heroEffectInProgress
@@ -17836,6 +17836,28 @@ doConfirmPotion = async function doConfirmPotion(room, pi, ...rest) {   // eslin
   return r;
 };
 
+// ★ SKILL TEST: Solange eine freie Karte läuft, ist der Sitz beschäftigt (skilltest/rounds.js `freieAktion`): kein Passen, kein Zugwechsel, kein CPU-Zug mitten hinein. Im normalen Spiel ein Durchgriff.
+function stFrei(room, pi, fn) { return room?.skillTest && room.engine ? require('./skilltest/rounds').freieAktion(room, pi, fn, skillTestHost) : fn(); }
+{
+  const frei = (fn) => (room, pi, ...rest) => stFrei(room, pi, () => fn(room, pi, ...rest));
+  /* eslint-disable no-func-assign */
+  doPlayAbility = frei(doPlayAbility);
+  doPlaySurprise = frei(doPlaySurprise);
+  doPlayArtifact = frei(doPlayArtifact);
+  doUseArtifactEffect = frei(doUseArtifactEffect);
+  doUsePotion = frei(doUsePotion);
+  doActivateFreeAbility = frei(doActivateFreeAbility);
+  doActivateAreaEffect = frei(doActivateAreaEffect);
+  doActivateDiscardEffect = frei(doActivateDiscardEffect);
+  doActivateEquipEffect = frei(doActivateEquipEffect);
+  doActivatePermanent = frei(doActivatePermanent);
+  doTriggerTreacherousCrystal = frei(doTriggerTreacherousCrystal);
+  steigeAuf = frei(steigeAuf);
+  const bestaetigen = doConfirmPotion, bestaetigenFrei = frei(doConfirmPotion);   // die Antwort auf eine Frage der Engine ist keine eigene Karte
+  doConfirmPotion = (room, pi, ...rest) => (room?.gameState?.potionTargeting?.isEffectPrompt ? bestaetigen : bestaetigenFrei)(room, pi, ...rest);
+  /* eslint-enable no-func-assign */
+}
+
 // ───────────────────────────────────────────────────────────────
 //  VERBINDUNGS-/EREIGNIS-LIMITS (Sicherheitsaudit 25.11.)
 //  Gemessen: 3000 Sockets einer IP = +623 MB RSS und 1,4 s Loop-Stillstand; 5000 `get_rooms` = 1,9 s CPU; ein Client erzeugte 500
@@ -18973,7 +18995,7 @@ io.on('connection', (socket) => {
   });
 
   // Summon a creature placed by Ushabti from surprise zone
-  socket.on('summon_ushabti', async ({ roomId, heroIdx, heroOwner } = {}) => {
+  const ushabtiBeschwoeren = async ({ roomId, heroIdx, heroOwner } = {}) => {
     if (!currentUser) return;
     const room = rooms.get(roomId);
     if (!room?.engine || !room.gameState) return;
@@ -19120,7 +19142,7 @@ io.on('connection', (socket) => {
       type: 'gold_sparkle', owner: seite, heroIdx, zoneSlot: freeSlot,
     });
 
-    (async () => {
+    await (async () => {
       try {
         await room.engine.runHooks('onPlay', { _onlyCard: inst, playedCard: inst, cardName, zone: 'support', heroIdx, zoneSlot: freeSlot, _skipReactionCheck: true, ..._tribExtra });
         await room.engine.runHooks('onCardEnterZone', { enteringCard: inst, toZone: 'support', toHeroIdx: heroIdx, ..._tribExtra });
@@ -19144,6 +19166,10 @@ io.on('connection', (socket) => {
       }
       for (let i = 0; i < roomPlayerCount(room); i++) sendGameState(room, i); sendSpectatorGameState(room);
     })();
+  };
+  socket.on('summon_ushabti', (params) => {
+    const room = currentUser && rooms.get(params?.roomId);
+    stFrei(room, room?.gameState ? room.gameState.players.findIndex(ps => ps.userId === currentUser.userId) : -1, () => ushabtiBeschwoeren(params)).catch(err => console.error('[summon_ushabti]', err.message));
   });
 
   // Activate an action-costing ability on the board
@@ -19310,7 +19336,7 @@ io.on('connection', (socket) => {
     if (_gsC.result || pi !== _gsC.activePlayer || _gsC.currentPhase < 2 || _gsC.currentPhase > 4) return;
     (async () => {
       try {
-        await room.engine.actionPlayTopOfCoolnessStack(pi);
+        await stFrei(room, pi, () => room.engine.actionPlayTopOfCoolnessStack(pi));
       } catch (err) {
         console.error('[play_from_coolness_stack]', err.message);
       }
@@ -19338,7 +19364,7 @@ io.on('connection', (socket) => {
     if (typeof handIndex !== 'number' || handIndex < 0) return;
     (async () => {
       try {
-        await room.engine.doHandActivate(pi, cardName, handIndex, !!params?.fromCreation);
+        await stFrei(room, pi, () => room.engine.doHandActivate(pi, cardName, handIndex, !!params?.fromCreation));
         await effektgrenzeNachAktion(room);
       } catch (err) {
         console.error('[activate_hand_card]', err.message);

@@ -242,7 +242,8 @@ function publicState(gs, engine) {
     round: st.round, order: st.order, starter: st.starter, turnSeat: st.turnSeat,
     exhaustedHeroes: st.exhaustedHeroes, exhaustedCreatures: st.exhaustedCreatures, passed: st.passed,
     eliminated: st.eliminated, botSeats: st.botSeats, phase: st.phase,
-    turnDeadline: st.turnDeadline || null, turnTimerSec: st.turnTimerSec || 0, serverNow: Date.now(),
+    turnDeadline: (!require('./battle').fremdeFrage(gs, gs.activePlayer) && st.turnDeadline) || null,   // die Uhr steht, solange ein anderer antwortet
+    turnTimerSec: st.turnTimerSec || 0, serverNow: Date.now(),
     busy: require('./rounds').beschaeftigt(st),
     bonusHeroes: bonusHeroesOf(gs, engine),
     exhaustedSlots: exhaustedSlotsOf(gs, engine),
@@ -259,16 +260,21 @@ function scheduleBotTurn(room, seat, host, opts = {}) {
   const gs = room.gameState, st = gs && gs.skillTest;
   if (!st || gs.result) return;
   const delay = opts.forced ? 50 : (opts.delayMs ?? parseInt(process.env.PP_ST_BOT_DELAY_MS || '700', 10));
-  setTimeout(() => {
-    if (!room.gameState || room.gameState.result || room.gameState.activePlayer !== seat) return;
-    if (!opts.forced && !st.botSeats.includes(seat)) return;   // der Mensch ist zurück
-    require('./bot').takeTurn(room, seat, host, opts).catch(err => console.error('[skilltest] Bot-Zug:', err && err.stack || err));
-  }, delay);
+  const { cpuSpielt } = require('./battle');
+  const darf = () => cpuSpielt(st, seat);                      // false: der Mensch ist zurück und spielt selbst weiter
+  const plan = room._stBotPlan = {};                           // der jüngste Plan gilt
+  const los = () => {
+    if (room._stBotPlan !== plan || !room.gameState || room.gameState.result || room.gameState.activePlayer !== seat || !darf()) return;
+    if (require('./rounds').beschaeftigt(st)) { setTimeout(los, 150); return; }   // die vorige Karte läuft noch aus (Animation, Antwort eines anderen)
+    require('./bot').takeTurn(room, seat, host, { ...opts, darf }).catch(err => console.error('[skilltest] Bot-Zug:', err && err.stack || err));
+  };
+  setTimeout(los, delay);
 }
 
 /** Wiederverbinden (auth/join_room): Sicht der aktuellen Phase erneut senden. */
 function onRejoin(room, user, socket, host) {
   if (!room.skillTest) return;
+  if (room.skillTest.weg) delete room.skillTest.weg[room.players.findIndex(p => p.userId === user.userId && !p.isBot)];
   if (room.gameState) {
     const seat = room.players.findIndex(p => p.userId === user.userId && !p.isBot);
     if (seat >= 0) require('./battle').seatBack(room, seat, host);
@@ -282,6 +288,7 @@ function onSeatLeft(room, user, socket, host, opts = {}) {
   const seat = room.players.findIndex(p => p.userId === user.userId && !p.isBot);
   if (seat >= 0) {
     if (room.players[seat].socketId === socket.id) room.players[seat].socketId = null;
+    if (!room.gameState?.skillTest && !room.players[seat].socketId) (room.skillTest.weg || (room.skillTest.weg = {}))[seat] = Date.now();   // in der Vorbereitung gegangen: battle.start übergibt den Sitz der CPU
   } else {
     room.spectators = room.spectators.filter(s => s.username !== user.username);
   }

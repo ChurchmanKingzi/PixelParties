@@ -20,6 +20,7 @@ const handIdx = (ps, pred) => ps.hand.findIndex(pred);
 /** Fehlende Heroes aus der Hand nachziehen (stärkste zuerst), bis das Board voll ist. */
 function autoFillHeroes(env, ps, heroScore) {
   const score = heroScore || ((n, c) => c.hp || 0);
+  const gesetzt = ps.heroes.slice();          // selbst aufgestellte Heroes bleiben nach Möglichkeit stehen
   for (let guard = 0; guard < 12 && !Rules.boardFull(ps); guard++) {
     // Kandidaten: Heroes auf der Hand, nach Wert absteigend (Standard: HP; Zhigao nur, wenn nötig).
     const cands = ps.hand
@@ -34,6 +35,15 @@ function autoFillHeroes(env, ps, heroScore) {
       if (next) { ps = next; placed = true; break; }
     }
     if (!placed) break;
+  }
+  // Genau zwei andere Heroes stehen und nur Zhigao ist noch übrig: Er verlangt genau einen Mitstreiter, also ersetzt er den schwächeren der beiden.
+  const zi = ps.hand.indexOf(Rules.ZHIGAO);
+  if (!Rules.boardFull(ps) && zi >= 0) {
+    const wert = (hi) => (gesetzt[hi] ? 1e6 : 0) + score(ps.heroes[hi], env.cards[ps.heroes[hi]] || {});
+    for (const hi of [0, 1, 2].filter(h => ps.heroes[h]).sort((a, b) => wert(a) - wert(b))) {
+      const next = tryMove(env, ps, { type: 'place', from: { kind: 'hand', idx: zi }, to: { kind: 'hero', hi } });
+      if (next && Rules.boardFull(next)) return next;
+    }
   }
   return ps;
 }

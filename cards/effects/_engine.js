@@ -69365,11 +69365,12 @@ this._deathWatch = (this._deathWatchStack || []).length
     if (!this._leiheWirkt(playerIdx, heroIdx)) return [];
     if (this.netzSperrtAbilities(leiher)) return [];   // Webbed negiert die Abilities des Leihers — auch die geliehenen
     if (!this._heroBorrowsAbilities(playerIdx, heroIdx, mode)) return [];
-    const oppIdx = this.opponentOf(kontrolleur);
-    if (!this.gs.players[oppIdx]) return [];
     const out = [];
-    for (const { physOwner, heroIdx: hi } of this.heroesControlledBy(oppIdx)) {
-      if (this._leiheWirkt(physOwner, hi, { geber: true })) out.push({ playerIdx: physOwner, heroIdx: hi });
+    for (const oppIdx of this.opponentsOf(kontrolleur)) {   // Skill Test: „your opponent" ist bei einem Dauereffekt jeder Gegner (wie beim Fighting-Bonus)
+      if (!this.gs.players[oppIdx]) continue;
+      for (const { physOwner, heroIdx: hi } of this.heroesControlledBy(oppIdx)) {
+        if (this._leiheWirkt(physOwner, hi, { geber: true })) out.push({ playerIdx: physOwner, heroIdx: hi });
+      }
     }
     return out;
   }
