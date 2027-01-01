@@ -32,3 +32,8 @@ gleich('Fallen die Letzten gleichzeitig, gewinnt der Wirker der Karte', 'gleichs
 gleich('Saint Nicolas: die Potion geht an den getroffenen Gegner, sonst wählt der Benutzer', 'nicolas', { 'Acid Vial': [0, [0, 0, 1, 0]], 'Healing Potion': [1, [0, 0, 0, 1]] });
 gleich('Looting nimmt aus jeder Ablage am Tisch', 'looting', [['Cloak of Edge/discard_opp_3', 'Cute Crown/discard'], false, true]);
 gleich('Nach einem Verbindungsabbruch übernimmt die CPU erst nach der Frist, beim Verlassen sofort', 'wegFrist', [false, false, false, true, false, true]);
+test('Oberfläche: freie Handkarten hängen im Skill Test nicht an der Main Phase (app-board.jsx, `hauptphase`)', () => {
+  const quelle = require('node:fs').readFileSync(path.join(__dirname, '../public/app-board.jsx'), 'utf-8');
+  assert.match(quelle, /const hauptphase = .*gameState\.skillTest && currentPhase === 3/);
+  assert.ok(!/isMyTurn && \(currentPhase === 2 \|\| currentPhase === 4\) && card/.test(quelle), 'neue Handkarten-Prüfung mit `hauptphase` statt fester Phasen schreiben');
+});

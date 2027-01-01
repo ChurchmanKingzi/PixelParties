@@ -66180,7 +66180,7 @@ this._deathWatch = (this._deathWatchStack || []).length
   _handAktivierFenster(playerIdx) {
     const gs = this.gs;
     if (gs.potionTargeting || gs.effectPrompt) return null;
-    if (gs.activePlayer === playerIdx && (gs.currentPhase === 2 || gs.currentPhase === 4)) return 'normal';
+    if (gs.activePlayer === playerIdx && (gs.currentPhase === 2 || gs.currentPhase === 4 || gs.skillTest)) return 'normal';   // Skill Test: freie Effekte jederzeit im Zug
     return this.equipEffektJederzeitFrei(playerIdx) ? 'jederzeit' : null;
   }
 
