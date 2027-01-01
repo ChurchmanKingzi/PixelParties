@@ -30130,6 +30130,6 @@ Entscheidungen des Spielgestalters; sie gehen allen früheren Stellen dieser Dat
 * **Preis einer Reaction** (Saint Nicolas, Santa Klaus, eine Action je Zug): offene Glieder derselben Kette sind schon versprochen — `engine.offeneReactions(passt)`; ob ein Hero noch reagieren darf, sagt `reactionAktionGesperrt`.
 * **`alwaysConfirmable: true`** in einer Brett-Zielwahl: „any number (or none)" lässt sich auch ohne Ziel bestätigen.
 * **Ein zweites „you may" im selben Hook** (Slippery Narw): die Wahl trägt `neuesMay: true`, sonst macht Gerrymanders „Ja" zum ersten auch sie zur Pflicht.
-* **Reaction-Creature als Kettenglied** (Front Soldier, Rebelliokai Courtly Kirin): `reactionHelden(engine, pi)` nennt die möglichen Beschwörer; wird sie negiert, bucht die Engine Preis und Action auf einen davon.
+* **Reaction-Creature als Kettenglied** (Front Soldier, Rebelliokai Courtly Kirin): `reactionHelden(engine, pi)` nennt die möglichen Beschwörer; wird sie negiert, wählt der Spieler, welcher es war (bei einem einzigen ohne Frage); Preis und Action zählen für ihn.
 * **`promptDamageTarget` ohne Schaden** (Heilung, Status): immer `dealsDamage: false`, sonst werden Bamboo Shield & Co. gefragt.
 * **„into the free Support Zone of any Hero"**: `...ohneEigenenPlatz(CARD_NAME)` (`_jeder-held-shared.js`) macht die Karte auch bei vollen eigenen Zonen spielbar.

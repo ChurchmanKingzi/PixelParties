@@ -65,6 +65,18 @@ const sz = {
     g.on(/Silence/, 'yes', { p: 0 }); g.on(/Off Duty/, 'yes', { p: 0 }); g.on(/Master|Front/, 'yes', { p: 1 }); await g.play(0, 'Fireball', { hero: 0 });
     return [g.sup(1).flat().includes('Front Soldier'), g.ps[1]._actionsPlayedThisTurn];
   },
+  // … kommen mehrere Heroes infrage, wählt der Spieler den verhinderten Beschwörer: ihn trifft Bleed, nicht den anderen [Fragen, abbrechbar, angebotene Heroes, HP Hero 0, HP Hero 2]
+  offDutyWahl: async () => {
+    const r = {};
+    for (const wer of [0, 2]) {
+      const b = { st: { bleeding: { appliedTurn: 1 } } };
+      const g = await game({ hand: ['Fireball', 'Silence', 'Off Duty'], heroes: [H({ abil: [DM, DC] }), H(), H()] }, { hand: ["The Master's Plan", 'Front Soldier'], heroes: [H({ abil: [SM, FI], ...b }), H({ abil: [DC] }), H({ abil: [SM, FI], ...b })] }, { phase: 3 });
+      g.on(/Silence/, 'yes', { p: 0 }); g.on(/Off Duty/, 'yes', { p: 0 }); g.on(/Master/, 'yes', { p: 1 }); g.on(/Front/, 'yes', { p: 1, kind: 'confirm' }); g.on(/Front/, 'hero-1-' + wer, { p: 1, kind: 'target' });
+      g.on(/Fireball/, 'hero-1-1', { p: 0, kind: 'target' }); await g.play(0, 'Fireball', { hero: 0 });
+      const f = g.prompts.filter(p => p.pi === 1 && p.kind === 'target' && /Front/.test(p.title)); r[wer] = [f.length, f[0]?.cancellable !== false, f[0]?.ids, g.hp(1, 0), g.hp(1, 2)];
+    }
+    return r;
+  },
   // Stowaway bei vollen eigenen Support Zones: direkt in die gewählte Zone beim Gegner [Zone, Kontrolle, Besitzer, Hero negiert]
   stowaway: async () => {
     const g = await game({ hand: ['Stowaway'], heroes: [H({ abil: [SM, DC], sup: voll }), H({ sup: voll }), H({ sup: voll })] }, { heroes: [H({ sup: voll }), H({ sup: ['Bird', 'Bird'] }), H({ sup: voll })] }, { phase: 3 });

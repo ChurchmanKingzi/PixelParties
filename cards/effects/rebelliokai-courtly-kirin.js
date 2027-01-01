@@ -70,20 +70,25 @@ function _eligibleCostCards(engine, pi) {
     .sort((a, b) => a.name.localeCompare(b.name));
 }
 
+/** Alle Plätze, auf die Kirin jetzt beschworen werden könnte. */
+function _freiePlaetze(engine, pi) {
+  return eligibleSummonZones(engine, pi, CARD_NAME, { nachKontrolle: true, alsAktion: false })
+    .filter(z => !engine.reactionAktionGesperrt(pi, z.owner ?? pi, z.heroIdx))   // eine Reaction ist eine Action
+    .map(z => ({ owner: z.owner ?? pi, heroIdx: z.heroIdx, slotIdx: z.slotIdx, ...(z.shared ? { shared: true } : {}) }));
+}
+
 /**
  * Erster Platz, auf den Kirin beschworen werden darf (`_summon-eligibility`: lebender, handlungsfähiger Held unter Kontrolle von `pi` mit passender Stufe; Beschwörungssperren,
  * Grinning Cat, Webbed, Berserk …). Eigene Spalte zuerst; mit Alice-Teilung die Zone eines gleichnamigen Kirin vor der ersten freien (Al 18.12.2026).
  */
 function _findFreeSupportSlot(engine, pi) {
-  const frei = eligibleSummonZones(engine, pi, CARD_NAME, { nachKontrolle: true, alsAktion: false })
-    .filter(z => !engine.reactionAktionGesperrt(pi, z.owner ?? pi, z.heroIdx))   // eine Reaction ist eine Action
-    .map(z => ({ owner: z.owner ?? pi, heroIdx: z.heroIdx, slotIdx: z.slotIdx, ...(z.shared ? { shared: true } : {}) }));
+  const frei = _freiePlaetze(engine, pi);
   const rang = (z) => (z.shared ? 0 : 2) + (z.owner === pi ? 0 : 1);
   return frei.sort((x, y) => rang(x) - rang(y))[0] || null;   // stabil: innerhalb eines Rangs bleibt die Reihenfolge der Helden/Zonen
 }
 
 module.exports = {
-  reactionHelden: (engine, pi) => [_findFreeSupportSlot(engine, pi)].filter(Boolean),   // wer ihn beschwört (die Engine bucht eine negierte Reaction auf diesen Hero)
+  reactionHelden: _freiePlaetze,   // wer ihn beschwören könnte: wird er negiert, wählt der Spieler unter ihnen
   selfDeleteOnExternalDiscard: true,
   // Kirin is a Reaction Creature — `isReaction` opens the chain-
   // reaction window for it, and the engine's hand-eligibility scan

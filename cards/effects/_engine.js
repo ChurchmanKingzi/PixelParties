@@ -58225,6 +58225,26 @@ this._deathWatch = (this._deathWatchStack || []).length
     return [...new Set(out)];
   }
 
+  /**
+   * Eine Reaction-Creature, deren Hero erst beim Auflösen feststeht (Front Soldier, Rebelliokai Courtly Kirin), wurde vorher negiert: welcher Hero hat sie beschwören wollen? Kommen mehrere infrage,
+   * wählt der Spieler (Spielgestalter 1.1.2027); eine CPU nimmt einen ohne Bleed.
+   * @param {{owner?:number, heroIdx:number}[]} zonen  mögliche Plätze (`reactionHelden`)
+   */
+  async _verhindertenBeschwoererWaehlen(pi, cardName, zonen) {
+    const held = (z) => this.gs.players[z.owner ?? pi]?.heroes?.[z.heroIdx];
+    const id = (z) => `hero-${z.owner ?? pi}-${z.heroIdx}`;
+    const moeglich = [...new Map(zonen.filter(z => held(z)?.name).map(z => [id(z), z])).values()];
+    if (moeglich.length < 2) return moeglich[0] || null;
+    if (this.isCpuPlayer(pi) || this._inMctsSim || this._fastMode) return moeglich.find(z => !held(z).statuses?.bleeding) || moeglich[0];
+    const wahl = await this.promptEffectTarget(pi, moeglich.map(z => ({ id: id(z), type: 'hero', owner: z.owner ?? pi, heroIdx: z.heroIdx, cardName: held(z).name })), {
+      title: cardName, source: cardName, description: `${cardName} was negated. Choose the Hero that tried to summon it — it has performed an Action.`,
+      confirmLabel: 'Confirm', confirmClass: 'btn-success', greenSelect: true, maxTotal: 1, minRequired: 1, maxPerType: { hero: 1 },
+      cancellable: false,   // pflichtwahl
+      ignoreUntargetable: true, ignoreFirstTurnProtection: true, _skipRedirectCheck: true, _skipSurpriseCheck: true, _skipPostTargetReactions: true,   // es wird nur festgestellt, nichts getroffen
+    });
+    return moeglich.find(z => id(z) === wahl?.[0]) || moeglich[0];
+  }
+
   /** Liegt gerade ein eigener „Trial of …" in der Kette? „You cannot play other Attacks or Spells the turn you play this card" gilt ab dem Ausspielen, gestempelt wird erst beim Auflösen. */
   _eigenerTrialLaeuft(pi) {
     const { isTrialOfName } = require('./_trials-shared');
@@ -61413,9 +61433,8 @@ this._deathWatch = (this._deathWatchStack || []).length
           await this._meldeAusfuehrung(link.cardName, this._getCardDB()[link.cardName], link.owner, _seite, link.casterHeroIdx);   // Nasty Prank: ausgeführt, auch negiert
         } else if (!link.isInitialCard && !link._zentral && !link.fromHero && !link.fromCreature && !link.fromSurprise && link.cardType === 'Creature') {
           // Front Soldier, Rebelliokai Courtly Kirin (legen sich erst in ihrer Auflösung): negiert ist benutzt — Preis und Action des Heroes wie bei den übrigen Reaction-Creatures.
-          // Der Hero steht erst bei der Zonenwahl fest: kommen mehrere infrage, einer, dem es nicht schadet (kein Bleed).
           const _wer = link.casterHeroIdx >= 0 ? [{ owner: link.heroOwner ?? link.owner, heroIdx: link.casterHeroIdx }] : (loadCardEffect(link.cardName)?.reactionHelden?.(this, link.owner) || []);
-          const _held = _wer.find(z => !this.gs.players[z.owner ?? link.owner]?.heroes?.[z.heroIdx]?.statuses?.bleeding) || _wer[0];
+          const _held = await this._verhindertenBeschwoererWaehlen(link.owner, link.cardName, _wer);
           const _seite = _held?.owner ?? link.owner;
           if (_held) {
             await this.beschwoerpreisSofort(_seite, _held.heroIdx, link.cardName);

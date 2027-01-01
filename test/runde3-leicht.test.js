@@ -24,3 +24,5 @@ gleich('Lethe spielt nach einer Niederlage im Gegnerzug keine Reaction [vorher, 
 gleich('kein weiterer Spell in der Kette auf den eigenen Trial [Silence, Unguarded Gate]', 'trial', { 'Trial of Coolness': [1, 0], Fireball: [1, 1] });
 gleich('von Off Duty negierter Front Soldier zählt als Action [auf dem Brett, Zugzähler]', 'offDuty', [false, 2]);
 gleich('Stowaway mit vollen eigenen Zonen geht direkt zum Gegner [gespielt, Zone, Kontrolle, Besitzer, Hero negiert]', 'stowaway', [true, 'Stowaway', 1, 0, true]);
+gleich('… und bei mehreren möglichen Heroes wählt der Spieler den verhinderten Beschwörer, nur ihn trifft Bleed [Fragen, abbrechbar, angeboten, HP Hero 0, HP Hero 2]', 'offDutyWahl',
+  { 0: [1, false, ['hero-1-0', 'hero-1-1', 'hero-1-2'], 350, 400], 2: [1, false, ['hero-1-0', 'hero-1-1', 'hero-1-2'], 400, 350] });
