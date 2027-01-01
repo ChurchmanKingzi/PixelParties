@@ -12,13 +12,13 @@ module.exports = {
     pot: {},
   },
   zieht: [
-    { main: [SM, NIM, CRIM, BAN, MIMIC, /* Z1 */ TRUHE, /* Z3 */ WEALTH, /* Z5 */ TRUHE], pot: [] },
+    { main: [SM, NIM, CRIM, BAN, MIMIC, /* Z1 */ WEALTH, /* Z3 */ TRUHE, /* Z5 */ TRUHE], pot: [] },
     { main: [SM, SM, BLOB, MO, WW, /* Z2 */ WW, /* Teppes */ WI, /* Z3 Pillage */ PI, /* Z4 */ SM, /* Teppes */ PR, MO, MU, /* Z5 Pillage */ BAT, /* Z6 */ SM, /* Teppes */ JACK, CHEESE, SM, SM], pot: [] },
   ],
   zuege: {
-    async 1(z) { await z.A(SM, LO, 2); await z.N(BAN); await z.N(TRUHE); await z.PH(3); await z.S(MIMIC, LO, 2); await z.PH(4); await z.H(LO, 'Logan', [alles(6)]); },
-    async 2(z) { await z.A(SM, BA, 0); await z.A(SM, TE, 0); await z.PH(3); await z.S(BLOB, BA, 1); await z.S(MO, BA, 2, [ja, platz(BA, 0), ja, H(0, LO)]); await z.S(WW, BA, 0, [H(0, GU), H(0, LO)]); },
-    async 3(z) { await z.FA(RO, 0, 'Pillage'); await z.A(WEALTH, GU, 1); await z.PH(3); await z.H(GU, 'Güldefaber'); await z.PH(4); await z.H(LO, 'Logan', [alles(7)]); },
+    async 1(z) { await z.A(SM, LO, 2); await z.A(WEALTH, GU, 1); await z.N(BAN); await z.PH(3); await z.S(MIMIC, LO, 2); await z.PH(4); await z.H(LO, 'Logan', [alles(1)]); },
+    async 2(z) { await z.A(SM, BA, 0); await z.A(SM, TE, 0); await z.PH(3); await z.S(BLOB, SI, 0); await z.S(MO, BA, 2, [ja, platz(BA, 0), ja, H(0, LO)]); await z.S(WW, BA, 0, [H(0, GU), H(0, LO)]); },
+    async 3(z) { await z.FA(RO, 0, 'Pillage'); await z.N(TRUHE); await z.PH(3); await z.H(GU, 'Güldefaber'); await z.PH(4); await z.H(LO, 'Logan', [alles(7)]); },
     async 4(z) { await z.A(SM, TE, 0); await z.FA(TE, 1, 'Necromancy', [hol(PI, 'discard'), platz(TE, 0)]); await z.PH(3); await z.S(PR, TE, 1, [ja, H(0, LO)]); await z.S(WW, BA, 2, [H(0, GU), H(0, RO)]); await z.S(MO, BA, 0, [ja, platz(BA, 2), H(0, GU), H(0, RO)]); await z.S(WI, BA, 2, [ja, hol(GOTT)]); await z.H(SI, 'Siphem', [wahl('n-4'), H(0, LO)]); },
     async 5(z) { await z.FA(RO, 0, 'Pillage'); await z.N(TRUHE); await z.PH(3); await z.H(GU, 'Güldefaber'); },
     async 6(z) { await z.S(PR, TE, 1, [ja, H(0, GU)]); await z.S(WW, TE, 0, [H(0, GU), H(0, GU)]); await z.S(MO, TE, 2, [ja, platz(TE, 0), H(0, GU), H(0, RO)]); await z.H(SI, 'Siphem', [wahl('n-3'), H(0, RO)]); await z.PH(3); await z.S(GOTT, BA, 0, [[E(1, BA, 0), E(1, BA, 2)], platz(BA, 0)]); },
