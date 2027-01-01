@@ -8,6 +8,7 @@
 //      (`merkeZiel`, gerufen aus `installTargetWatch`).
 //    • Die Karte meint „den Gegner", ohne dass ihre Zielwahl ihn bestimmt (Arcane Lamp, Cool Presents, Deepsea Pirate …: `FRAGT`): bei mehreren lebenden Gegnern
 //      fragt sie vorher, gegen wen (`vorKarte`, gerufen vor jedem Spielweg in server.js). Bots entscheiden über die Policy (`choosePlayer`).
+//    • Wer auf die Karte eines anderen antwortet (Reaction, Surprise), meint dessen Spieler: `antwort-gegner.js`, geht dem Fokus vor.
 //    • Flächen und Sonderfälle fragen selbst (`_stChooseAoePlayer`, `_stChooseOpponent`: Chain Lightning, Cardinal Beast Qinglong …).
 //    • Dauer-Auslöser („your opponent" ohne Zielwahl: Bomb Mite, Mimic, Tree of Golden Apples) fragen den Besitzer bei jedem
 //      Auslösen (`engine.mitGewaehltemGegner`, Spielgestalter 1.1.2027). Auslöser „at the start/end of your opponent's turn" (Gathering Storm, Moonlight Butterfly) meinen
@@ -55,7 +56,9 @@ function setzen(engine, pi, sitz) {
 /** `pi` hat ein Ziel von Spieler `sitz` gewählt: „your opponent" dieser Karte ist er. */
 function merkeZiel(engine, pi, sitz) {
   const gs = engine.gs;
-  if (!gs?.skillTest || !Number.isInteger(sitz) || sitz === pi || gs.activePlayer !== pi || !gs.players[sitz]) return;
+  if (!gs?.skillTest || !Number.isInteger(sitz) || sitz === pi || !gs.players[sitz]) return;
+  if (gs._stAntwort) { require('./antwort-gegner').wahlMerken(gs, pi, sitz); return; }   // in einer Antwort: gilt nur für sie
+  if (gs.activePlayer !== pi) return;
   setzen(engine, pi, sitz);
 }
 

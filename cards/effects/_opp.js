@@ -15,7 +15,8 @@
 //  es wird nicht einmal `gs.players.length` gelesen. Genau das sichert
 //  der Regressionslauf `scripts/regress/compare.sh`.
 //
-//  SKILL TEST (`gs.skillTest` gesetzt): der Gegner ist der Fokus des
+//  SKILL TEST (`gs.skillTest` gesetzt): in einer Antwort der Spieler,
+//  auf dessen Karte geantwortet wird (`gs._stAntwort`), sonst der Fokus des
 //  Spielers (`gs.stFocus[pi]`), sonst der nächste Spieler (zyklisch),
 //  der noch im Spiel ist (mindestens ein lebender Held).
 //
@@ -41,8 +42,14 @@ function opponentOfGs(gs, pi) {
   if (!gs || !gs.skillTest) return pi === 0 ? 1 : 0;
   const n = gs.players.length;
   if (!Number.isInteger(pi)) return 0;
+  const a = gs._stAntwort;   // Antwort auf die Karte eines anderen (skilltest/antwort-gegner.js)
+  if (a) {
+    if (Number.isInteger(a.wahl[pi])) return a.wahl[pi];
+    if (pi !== a.von) return a.von;
+  }
   const fokus = gs.stFocus?.[pi];
   if (Number.isInteger(fokus) && fokus >= 0 && fokus < n && fokus !== pi) return fokus;
+  if (a && Number.isInteger(a.auf) && a.auf !== pi) return a.auf;
   for (let k = 1; k < n; k++) {
     const i = (pi + k) % n;
     if (imSpiel(gs.players[i])) return i;
