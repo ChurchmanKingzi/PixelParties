@@ -76,10 +76,10 @@ async function crash(engine, pi, kandidaten, { casterSeite, casterIdx, quelleNam
   }
 
   // Schaden = ATK des Wirkers
-  const atk = Math.max(0, wirker?.atk || 0);
+  let atk = Math.max(0, wirker?.atk || 0);
   if (zielHeld && zielHeld.hp > 0 && atk > 0) {
     const quelle = { name: CARD_NAME, owner: pi, controller: pi, heroIdx: casterIdx, heroOwner: seite, cardType: 'Attack', usesHeroAtk: true };
-    await require('./_arrows-shared').reaktionsAttackSchlag(engine, { name: CARD_NAME, pi, heroIdx: casterIdx, heroOwner: seite, ziel: { id: `hero-${ziel.owner}-${ziel.heroIdx}`, type: 'hero', owner: ziel.owner, heroIdx: ziel.heroIdx, cardName: zielHeld.name } }, () => engine.actionDealDamage(quelle, zielHeld, atk, 'attack'));
+    await require('./_arrows-shared').reaktionsAttackSchlag(engine, { name: CARD_NAME, pi, heroIdx: casterIdx, heroOwner: seite, ziel: { id: `hero-${ziel.owner}-${ziel.heroIdx}`, type: 'hero', owner: ziel.owner, heroIdx: ziel.heroIdx, cardName: zielHeld.name } }, () => engine.actionDealDamage(quelle, zielHeld, atk = Math.max(0, wirker.atk || 0), 'attack'));
   }
   engine.log('party_crasher', { player: ps?.username, hero: wirker?.name || null, negated: quelleName || 'an effect', target: zielHeld?.name || ziel.cardName, damage: atk });
 

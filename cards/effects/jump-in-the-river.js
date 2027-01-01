@@ -303,9 +303,9 @@ module.exports = {
       const pi = ctx.cardOwner;
 
       // Deduplication: only the first Jump instance fires per turn
-      const zug = require('./_opp').zugSchluessel(gs, pi);
-      if (gs._jumpPromptDone === zug) return;
-      gs._jumpPromptDone = zug;
+      const feld = `_jumpPromptDone${gs.skillTest ? `${require('./_opp').zugFeld(gs)}:${pi}` : ''}`;   // Skill Test: je Zug und je Spieler, der die Karte hält
+      if (gs[feld] === gs.turn) return;
+      gs[feld] = gs.turn;
 
       // Pre-check: any eligible heroes at all?
       // Als Vorgabe 29.9. (Runde 3) / W20c: auch uebernommene Helden (dauerhaft oder temporaer).

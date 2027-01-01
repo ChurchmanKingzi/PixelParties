@@ -19,7 +19,8 @@ function ursprungsKarte(hero, cardDB) {
 
 /** Ability-Instanzen (samt Cloak of Edge und Abilities in Support Zones) am Hero `heroIdx` der Brettseite `seite`, die KEINE Starting Abilities sind. */
 function zusatzAbilities(engine, seite, heroIdx) {
-  const karte = ursprungsKarte(engine.gs.players[seite]?.heroes?.[heroIdx], engine._getCardDB());
+  const hero = engine.gs.players[seite]?.heroes?.[heroIdx];
+  const karte = ursprungsKarte(hero?._fernVakant?.snap || hero, engine._getCardDB());
   const bleibt = {};
   for (const n of [karte?.startingAbility1, karte?.startingAbility2]) if (n) bleibt[n] = (bleibt[n] || 0) + 1;
   // `cardInstances` ist nach Entstehung geordnet: die mitgebrachten Kopien stehen vorn.

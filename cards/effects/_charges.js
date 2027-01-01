@@ -57,7 +57,9 @@
  * unauffaellig.
  * ───────────────────────────────────────────────────────────────────── */
 
-function felder(key) {
+/** `jeZug`: „the first time every turn" — im Skill Test in jedem Spielerzug neu (`zugFeld`); sonst („once per turn") je Round. */
+function felder(key, jeZug, gs) {
+  if (jeZug) key += require('./_opp').zugFeld(gs);
   return { stempel: `_ptu${key}Turn`, zaehler: `_ptu${key}Used` };
 }
 
@@ -80,8 +82,8 @@ function tasche(traeger, anlegen) {
 }
 
 /** Wie oft darf diese Instanz in DIESER Runde noch? (nur lesen) */
-function usesLeft(traeger, gs, { key, max }) {
-  const { stempel, zaehler } = felder(key);
+function usesLeft(traeger, gs, { key, max, jeZug }) {
+  const { stempel, zaehler } = felder(key, jeZug, gs);
   const c = tasche(traeger, false) || {};
   const verbraucht = c[stempel] === gs?.turn ? (c[zaehler] || 0) : 0;
   return Math.max(0, max - verbraucht);
@@ -92,9 +94,9 @@ function usesLeft(traeger, gs, { key, max }) {
  * war — die Karte kann das als Gate benutzen und braucht keine eigene
  * Vorabpruefung mehr.
  */
-function spendUse(traeger, gs, { key, max }) {
-  if (usesLeft(traeger, gs, { key, max }) <= 0) return false;
-  const { stempel, zaehler } = felder(key);
+function spendUse(traeger, gs, { key, max, jeZug }) {
+  if (usesLeft(traeger, gs, { key, max, jeZug }) <= 0) return false;
+  const { stempel, zaehler } = felder(key, jeZug, gs);
   const c = tasche(traeger, true);
   if (!c) return false;
   if (c[stempel] !== gs?.turn) {

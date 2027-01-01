@@ -115,7 +115,7 @@ module.exports = {
       // animation + damage. Listeners may mutate the about-to-deal
       // damage.
       const attackSource = { name: 'Strong Ox Headbutt', owner: pi, heroIdx, controller: pi, heroOwner: ctx.cardHeroOwner ?? pi, usesHeroAtk: true };   // Als Befund 29.9.: Brettseite des Angreifers
-      const finalDmg = await engine._fireAttackDeclare(attackSource, target, baseAtk);
+      const finalDmg = await engine._fireAttackDeclare(attackSource, target, () => hero.baseAtk || 0);
 
       // Sprung-Kopfstoß: EIN Ereignis (kein Ram-Anlauf, keine Explosion mehr). `von`: der angreifende Held (Brettseite), `pow`: 1./2./3. Angriff der Runde.
       // `cardName`: nur für den Rückfall im Client (alter Ram-Anlauf). Der Schaden fällt bei Bild 2 der Animation (Hit-Stop vorbei), Mount-Vorlauf eingerechnet.

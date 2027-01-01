@@ -16,11 +16,15 @@ const { sitzLebt } = require('../cards/effects/_opp');
  * Die Prüfung der „ausgelöschten Seite" ist die der Engine (`seiteAusgeloescht`).
  */
 function installElimination(engine) {
+  // Jede Zustandsmeldung bemerkt eine Wiederbelebung, auch eine ohne folgende Todesprüfung.
+  const origSync = engine.sync;
+  engine.sync = function (...a) { zurueckInsSpiel(this); return origSync.apply(this, a); };
   engine.checkAllHeroesDead = async function () {
     const gs = this.gs, st = gs.skillTest;
     if (gs.result || gs._endGameLaeuft) return;
     if (gs._deferGameOverCheck > 0) { gs._gameOverCheckPending = true; return; }
     gs._gameOverCheckPending = false;
+    zurueckInsSpiel(this);
 
     const newly = [];
     for (let pi = 0; pi < gs.players.length; pi++) {
@@ -31,11 +35,12 @@ function installElimination(engine) {
     // wer gleichzeitig mit ihm fällt, scheidet danach gemeinsam aus (teilt sich den Platz). Siehe quetzahuitl-receiver-of-sacrifices.js.
     const firstOut = (gs._quetzaLosers || []).filter(pi => !st.eliminated.includes(pi));
     gs._quetzaLosers = [];
+    if (firstOut.length) st.verloren = [...(st.verloren || []), ...firstOut];   // „you immediately lose the game": endgültig, auch wenn später ein Hero aufersteht
     const rest = newly.filter(pi => !firstOut.includes(pi));
     if (!firstOut.length && !rest.length) return;
 
     const eliminate = (group) => {
-      const gruppe = st.eliminated.length;
+      const gruppe = st.gruppenNr = (st.gruppenNr || 0) + 1;
       for (const pi of group) {
         st.eliminated.push(pi);
         st.eliminatedRound[pi] = st.round;
@@ -61,8 +66,33 @@ function installElimination(engine) {
       if (this.onGameOver) this.onGameOver(this.room, winner, 'last_standing');
       return;
     }
+    await baihuAbraeumen(this, [...firstOut, ...rest]);
     this.sync();
   };
+}
+
+/**
+ * Spielgestalter 1.1.2027: Hat ein Ausgeschiedener wieder einen lebenden Hero (Divine Gift of Death …), ist er wieder voll im Spiel: eigene Züge, Sieg und Platz wie alle anderen.
+ * Wer aufgegeben oder durch Quetzahuitl verloren hat, bleibt draußen.
+ */
+function zurueckInsSpiel(engine) {
+  const gs = engine.gs, st = gs.skillTest;
+  if (!st || !st.eliminated.length || gs.result || gs._endGameLaeuft) return;
+  for (const pi of st.eliminated.slice()) {
+    if ((st.surrendered || []).includes(pi) || (st.verloren || []).includes(pi)) continue;
+    if (!engine.heroesControlledBy(pi, { permanentOnly: true }).some(({ hero }) => hero?.name && hero.hp > 0)) continue;
+    st.eliminated = st.eliminated.filter(s => s !== pi);
+    for (const buch of [st.eliminatedRound, st.eliminatedWith, st.eliminatedGroup]) if (buch) delete buch[pi];
+    engine.log('skilltest_returned', { seat: pi, name: gs.players[pi].username, round: st.round });
+  }
+}
+
+/** Spielgestalter 1.1.2027: Cardinal Beast Baihu verlässt das Brett, wenn sein Besitzer ausscheidet — sonst versteinerte er jede Round den letzten Hero eines anderen, bis zum Rundenlimit. */
+async function baihuAbraeumen(engine, sitze) {
+  for (const inst of engine.cardInstances.slice()) {
+    if (inst.name !== 'Cardinal Beast Baihu' || inst.zone !== 'support' || !sitze.includes(inst.controller ?? inst.owner)) continue;
+    await engine.actionMoveCard(inst, 'discard', -1, -1, { sourceName: 'Elimination', unaufhaltsam: true, ohneNiederlage: true });
+  }
 }
 
 /** Meter für die Zugerkennung: sieht Aktions-Hooks vorbeigehen. */

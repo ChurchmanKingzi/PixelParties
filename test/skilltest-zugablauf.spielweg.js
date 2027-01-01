@@ -81,6 +81,13 @@ const SZENEN = {
     const g = await tisch(4); await g.aufgeben(2); await g.e.actionReviveHero?.(2, 0, 200, { source: 'Test' }); if (!(g.ps[2].heroes[0].hp > 0)) g.ps[2].heroes[0].hp = 200;
     const zuege = []; for (let k = 0; k < 8; k++) { zuege.push(g.gs.activePlayer); if ((await g.pass()).haengt) break; } const r = [g.ps[2].heroes[0].hp > 0, zuege, g.stt.round]; g.zu(); return r;
   },
+  // Regelentscheidungen 1.1.2027: ein Ausgeschiedener mit wiederbelebtem Hero ist zurück im Spiel [ausgeschieden davor, danach, seine Züge, Plätze]; Cardinal Beast Baihu verlässt mit seinem Besitzer das Brett
+  wiederda: async () => {
+    const g = await tisch(4, { 1: { heroes: [{ sup: ['Cardinal Beast Baihu', 'Bird'] }, {}, {}] }, 2: { heroes: [{ sup: ['Cardinal Beast Baihu'] }, {}, {}] } });
+    for (const h of g.ps[1].heroes) h.hp = 0; await g.run(g.e.checkAllHeroesDead()); const r = [[...g.stt.eliminated], g.ps[1].supportZones[0].map(z => z[0] || ''), !!g.inst(2, 0, 0)];
+    await g.run(g.e.actionReviveHero(1, 0, 200, { source: 'Test' })); r.push([...g.stt.eliminated]); const zuege = []; for (let k = 0; k < 4; k++) { zuege.push(g.gs.activePlayer); if ((await g.pass()).haengt) break; } r.push(zuege);
+    for (const p of [3, 1]) { for (const h of g.ps[p].heroes) h.hp = 0; await g.run(g.e.checkAllHeroesDead()); } r.push(battle.placementsOf(g.gs, 0)); g.zu(); return r;
+  },
   // Nr. 2: in der Vorbereitung gegangen → die CPU spielt den Sitz; rechtzeitig zurück → er selbst
   vorbereitung: async () => {
     Rules.abilityStacks = STAPEL; const r = [], { GameEngine } = require('../cards/effects/_engine.js'), H = require('../server.js').skillTestHandlers;
@@ -126,9 +133,13 @@ const SZENEN = {
   },
   // Nr. 4, 40: „every turn the turn player …" gilt jedem Spieler in seinem Zug
   jederZug: async () => {
-    const g = await tisch(3, { 0: { hand: ['Fireball', 'Bird', 'Bird'] }, 1: { hand: ['Fireball', 'Bird', 'Bird'], area: 'Acid Rain' }, 2: { hand: ['Fireball', 'Bird', 'Bird'] } }), r = { regen: [], ghazma: null };
-    for (let k = 0; k < 3; k++) { const pi = g.gs.activePlayer, x = await g.play(pi, 'Fireball', { heroIdx: 0 }); r.regen.push([pi, x.spur.some(f => f[1] === pi && /Acid Rain/.test(f[2] || ''))]); } g.zu();
-    const q = await tisch(3, { 2: { heroes: [{ name: 'Ghazma, the Worm Feeder' }, {}, {}] } }); q.ps.forEach(p => { p.deletedPile = ['Bird', 'Cute Dog', 'Bird']; p.hand = []; }); await q.runde(2); r.ghazma = q.ps.map(p => [p.hand.length, p.deletedPile.length]); q.zu(); return r;
+    const g = await tisch(3, { 0: { hand: ['Bird', 'Bird', 'Fireball', 'Fireball'] }, 1: { hand: ['Bird', 'Bird', 'Fireball', 'Fireball'], area: 'Acid Rain' }, 2: { hand: ['Bird', 'Bird', 'Fireball', 'Fireball'] } }), r = { regen: [], ghazma: null, abwehr: [] };
+    for (let k = 0; k < 6; k++) { const pi = g.gs.activePlayer, x = await g.play(pi, 'Fireball', { heroIdx: k < 3 ? 0 : 1 }); r.regen.push([pi, x.spur.some(f => f[1] === pi && /Acid Rain/.test(f[2] || ''))]); } g.zu();
+    const q = await tisch(3, { 2: { heroes: [{ name: 'Ghazma, the Worm Feeder' }, {}, {}] } }); q.ps.forEach(p => { p.deletedPile = ['Bird', 'Cute Dog', 'Bird']; p.hand = []; }); await q.runde(2); r.ghazma = q.ps.map(p => [p.hand.length, p.deletedPile.length]); q.zu();
+    // Resistance 1: der erste Effekt in jedem Spielerzug [am Zug, gefroren]; S1 ist vor S2 und danach noch einmal dran
+    const w = await tisch(3, { 0: { heroes: [{ abil: [['Resistance'], x3('Fighting'), x3('Magic Arts')] }, {}, {}] }, 1: { hand: ['Icebolt', 'Icebolt'] }, 2: { hand: ['Icebolt'] } });
+    await w.attack(0, 1); for (const [pi, hi] of [[1, 0], [2, 0], [0, 2], [1, 1]]) { if (!pi) { await w.attack(0, hi); continue; } await w.play(pi, 'Icebolt', { heroIdx: hi }, f => f.art === 'ziel' ? ['hero-0-0'] : undefined); r.abwehr.push([pi, !!w.ps[0].heroes[0].statuses?.frozen]); } w.zu();
+    return r;
   },
   // Aufgeschobene Folgen einer CPU-Karte (Spielweg ohne den Nachlauf der Sockets in server.js): Skeleton Demon fragt, bevor die CPU weiterspielt [Frage im Zug von, am Zug, Schaden]
   folgen: async () => {

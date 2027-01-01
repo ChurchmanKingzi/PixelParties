@@ -282,7 +282,7 @@ function tryResistanceBlock(ctx) {
   const engine = ctx._engine;
   // EIN Zähler mit der eigenen Resistance (`resistance.js`): eigene und geliehene Kopie zählen dieselben Karten, es gilt die höhere Stufe.
   const zaehler = engine.gs._resistanceBlocks || (engine.gs._resistanceBlocks = {});
-  const schluessel = `${ctx.cardHeroOwner ?? ctx.cardOwner}:${ctx.cardHeroIdx}`;
+  const schluessel = `${ctx.cardHeroOwner ?? ctx.cardOwner}:${ctx.cardHeroIdx}${require('./_opp').zugFeld(engine.gs)}`;
   const used = zaehler[schluessel] || 0;
   if (used >= max) return false;
   zaehler[schluessel] = used + 1;

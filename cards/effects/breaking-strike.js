@@ -113,7 +113,7 @@ module.exports = {
       if (!target) return;
 
       const quelle = { name: CARD_NAME, owner: pi, heroIdx, controller: pi, heroOwner: ctx.cardHeroOwner ?? pi };   // Als Befund 29.9.: Brettseite des Angreifers
-      const endgueltig = await engine._fireAttackDeclare(quelle, target, dmg);
+      const endgueltig = await engine._fireAttackDeclare(quelle, target, () => (hero.atk || 0) * res.sent);
       const slot = target.type === 'hero' ? -1 : target.slotIdx;
       engine._broadcastEvent('play_zone_animation', {
         type: 'glass_blade_shatter',

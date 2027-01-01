@@ -65,7 +65,7 @@ module.exports = {
       // animation + damage. Listeners may mutate the about-to-deal
       // damage.
       const attackSource = { name: 'Quick Attack', owner: pi, heroIdx, controller: pi, heroOwner: ctx.cardHeroOwner ?? pi };   // Als Befund 29.9.: Brettseite des Angreifers
-      const finalDmg = await engine._fireAttackDeclare(attackSource, target, baseAtk);
+      const finalDmg = await engine._fireAttackDeclare(attackSource, target, () => hero.baseAtk || 0);
 
       // Fast ram animation
       engine._broadcastEvent('play_ram_animation', {

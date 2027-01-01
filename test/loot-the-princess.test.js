@@ -88,7 +88,7 @@ test('onPlay: Schlag richtet ATK-Schaden an, danach wird geplündert', async () 
     attachedHero: t.gs.players[0].heroes[0],
     promptDamageTarget: async () => ({ type: 'hero', owner: 1, heroIdx: 0, cardName: 'Gegner' }),
   };
-  t.e._fireAttackDeclare = async (_q, _z, d) => d;
+  t.e._fireAttackDeclare = async (_q, _z, d) => (typeof d === 'function' ? d() : d);   // der Betrag wird erst nach den Pfeilen gelesen
   t.e.promptEffectTarget = waehleBeute;
   await S.hooks.onPlay(ctx);
   assert.equal(t.gs.players[1].heroes[0].hp, 550, '600 − 50 ATK');

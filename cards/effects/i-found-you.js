@@ -155,7 +155,7 @@ async function schaden(ctx, engine, pi, heroSeite, heroIdx) {
   const tgtZoneSlot = target.type === 'hero' ? undefined : target.slotIdx;
   const impactSlot = target.type === 'hero' ? -1 : target.slotIdx;
   const attackSource = { name: CARD_NAME, owner: pi, heroIdx, controller: pi, heroOwner: heroSeite, usesHeroAtk: true };
-  const finalDmg = await engine._fireAttackDeclare(attackSource, target, atk);
+  const finalDmg = await engine._fireAttackDeclare(attackSource, target, () => hero.atk || 0);
 
   engine._broadcastEvent('play_ram_animation', {
     sourceOwner: heroSeite, sourceHeroIdx: heroIdx,

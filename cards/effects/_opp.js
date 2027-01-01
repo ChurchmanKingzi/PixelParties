@@ -71,14 +71,12 @@ function opponentsOfGs(gs, pi) {
 }
 
 /**
- * Marke für „dieser Zug DIESES Spielers": Auslöser, die in jedem Zug einmal gelten (Acid Rain „every turn the turn player …", Ghazma „at the end of every turn", Fenster „at the beginning of
- * your opponent's turn"). Im Skill Test trägt die ganze Round EIN `gs.turn`, alle Sitze haben ihren Zug darin; `halter`: fragt je Kartenhalter (mehrere Spieler können die Karte halten).
- * Normalspiel: genau `gs.turn`. „Once per turn" des Besitzers bleibt bei `gs.turn` (im Skill Test je Round).
+ * Anhang für den Namen eines „je Zug"-Merkers, der in jedem Zug eines Spielers neu gilt („the first time every turn", „at the end of every turn", Fenster „at the beginning of your opponent's turn").
+ * Im Skill Test trägt die ganze Round EIN `gs.turn`, und die Spieler wechseln sich darin mehrmals ab (1, 2, 3, 1, 2 …): je Spieler am Zug ein eigenes Feld, der Wert bleibt `gs.turn`. So gilt der
+ * Merker je Round genau einmal im Zug JEDES Spielers (Spielgestalter 1.1.2027); eine Marke „zuletzt aktiver Spieler" griffe beim zweiten Mal wieder. Normalspiel: leer.
+ * „Once per turn" des Besitzers bleibt bei `gs.turn` allein (im Skill Test je Round).
  */
-function zugSchluessel(gs, halter = null) {
-  if (!gs.skillTest) return gs.turn;
-  return `${gs.turn}:${gs.activePlayer}${halter == null ? '' : ':' + halter}`;
-}
+function zugFeld(gs) { return gs?.skillTest ? `@${gs.activePlayer}` : ''; }
 
 /** Alle Sitze, `pi` zuerst: Karten, die ein Ziel auf dem GANZEN Brett wählen („the Hero this card is attached to", Book of Doom). Duell: `[pi, Gegner]`. */
 function alleSeitenGs(gs, pi) { return [pi, ...opponentsOfGs(gs, pi)]; }
@@ -117,4 +115,4 @@ function emitToOpponentsGs(gs, io, pi, event, payload) {
   }
 }
 
-module.exports = { opponentOfGs, opponentsOfGs, playerCountGs, emitToOpponentsGs, isSeat, sitzLebt, alleSeitenGs, zugSchluessel };
+module.exports = { opponentOfGs, opponentsOfGs, playerCountGs, emitToOpponentsGs, isSeat, sitzLebt, alleSeitenGs, zugFeld };

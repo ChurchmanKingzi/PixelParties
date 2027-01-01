@@ -111,7 +111,11 @@ module.exports = {
       // Darges Pfeil-Bonus und alles andere „wenn dieser Held
       // angreift" haengt hier dran und darf den Betrag noch aendern.
       const attackSource = { name: CARD_NAME, owner: pi, heroIdx, controller: pi, heroOwner: ctx.cardHeroOwner ?? pi };   // Als Befund 29.9.: Brettseite des Angreifers
-      const finalDmg = await engine._fireAttackDeclare(attackSource, target, schaden);
+      const finalDmg = await engine._fireAttackDeclare(attackSource, target, () => {   // ATK und Creatures im Moment des Schadens, nach allen Pfeilen
+        const n = engine.gs._alleZieleLaeuft && folge?.creatures !== undefined ? folge.creatures : creaturesAufDemBrett(engine);
+        hauptwurfMerken(gs, { creatures: n });
+        return Math.max(0, hero.atk || 0) + n * PRO_CREATURE;
+      });
 
       engine._broadcastEvent('play_zone_animation', {
         type: 'massacre', owner: tgtOwner,

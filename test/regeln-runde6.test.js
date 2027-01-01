@@ -31,3 +31,12 @@ gleich('Nach Bamboo Shield wird Spectral Armor nicht mehr angeboten', 'bambus', 
 gleich('Verlässt Toughness Ferns Spalte, während sie angelegt ist, kommt der Bonus nicht zurück', 'fern', [[1, 2, 0], 200, 0]);
 gleich('Hero-Effekte leuchten nur, wenn sie gehen: neben Dajans Gratis-Artifact und mit Piggyfied Hero nicht', 'leuchten', [['Dajan', 'Zwei'], ['Dajan'], ['Zwei'], []]);
 gleich('Hat Night Little Lytas Wahl geerbt, fragt sie am Spielbeginn nicht noch einmal', 'lyta', [[1, 0], [0, 2]]);
+
+// Regelentscheidungen des Spielgestalters vom 1.1.2027
+gleich('ATK und Zahl der Creatures zählen erst beim Schaden, nach den Pfeilen', 'zaehlzeit', { Massacre: [0, 130], Attack: [0, 80, 0, 90], 'Critical Strike': [0, 160, 0, 180], 'Rocket Fist': [0, 80, 0, 90] });
+gleich('Besiegt ein Pfeil das Ziel vorher, verpufft die Attack auch bei einem Hero', 'verpufft', [0, 1, [0, 900, 900]]);
+gleich('Aquatic Shield, dann Cloud in a Bottle: 25 von 150; umgekehrt 0', 'wolke', [[0, 25], [0, 0]]);
+gleich('Smug Coin und Elixir of Rage retten Monia Bot auch vor umgeleitetem Schaden', 'moniaBot', { 'Smug Coin': [0, 1, 900], 'Elixir of Rage': [0, 1, 900], '-': [0, 0, 900] });
+gleich('Night links von Barker holt seine Creature nach, genau einmal', 'barker', [[['Barker', ''], [1, 0], 1], [['Night', ''], [1, 0], 1], [['', 'Barker'], [1, 0], 1]]);
+gleich('Garland of Strength: erst +1, dann senken', 'girlande', [8, 0, 2, false]);
+gleich('Rain of Death löscht auch die zurückgelassenen Abilities der angelegten Fern', 'fernRegen', [[0, 0, 0], 400, 10]);

@@ -95,9 +95,9 @@ async function angebotAmZugende(ctx) {
   if (!ps || gs.activePlayer === pi) return;                     // nur am Ende des GEGNERZUGES
   if (gs.firstTurnProtectedPlayer === pi) return;
   // Nur die erste Kopie fragt; sie wiederholt das Angebot selbst.
-  const zug = require('./_opp').zugSchluessel(gs, pi);
-  if (gs._clownAngebot === zug) return;
-  gs._clownAngebot = zug;
+  const feld = `_clownAngebot${gs.skillTest ? `${require('./_opp').zugFeld(gs)}:${pi}` : ''}`;   // Skill Test: je Zug und je Spieler, der die Karte hält
+  if (gs[feld] === gs.turn) return;
+  gs[feld] = gs.turn;
 
   for (let runde = 0; runde < 20; runde++) {
     // Jede Runde einzeln abgesichert: ein Fehler in einer Beschwoerung darf

@@ -38,10 +38,18 @@
 const { placePollutionTokens, tokenPlatzFuer, tokenFizzle } = require('./_pollution-shared');
 const { zusatzAbilities } = require('./_starting-abilities-shared');
 
+/** Wem gehören die Abilities dieser Spalte? Fern, the Liberated Fairy angelegt: sie liegen weiter in ihrer leeren Spalte und zählen für Ferns Kontrolleur mit (Spielgestalter 1.1.2027). */
+function kontrolleur(engine, seite, heroIdx, hero) {
+  if (hero?.name) return engine.heroSideOf(seite, hero);
+  if (!hero?._fernVakant) return null;
+  const fern = engine.cardInstances.find(c => c.zone === 'support' && c.counters?._fernHeimSeite === seite && c.counters._fernHeimIdx === heroIdx);
+  return fern ? fern.controller ?? fern.owner : seite;
+}
+
 /** Abilities, die Rain of Death bei `playerIdx` löscht — „your / your opponent's Abilities" zählt nach KONTROLLE (Spielgestalter 23.12.2026): die eines übernommenen Heroes gehören seinem Kontrolleur. */
 function collectRemovableAbilities(engine, playerIdx) {
   return engine.gs.players.flatMap((ps, seite) => (ps?.heroes || []).flatMap((hero, hi) =>
-    (hero?.name && engine.heroSideOf(seite, hero) === playerIdx ? zusatzAbilities(engine, seite, hi) : [])));
+    (kontrolleur(engine, seite, hi, hero) === playerIdx ? zusatzAbilities(engine, seite, hi) : [])));
 }
 
 /** So viele Pollution Tokens legt Rain of Death jetzt: von der Leafagami Snake geschützte Abilities und die des Erste-Runden-Geschützten werden nicht entfernt. */

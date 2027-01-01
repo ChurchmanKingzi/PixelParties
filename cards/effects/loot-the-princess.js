@@ -234,7 +234,7 @@ module.exports = {
       const impactSlot = target.type === 'hero' ? -1 : target.slotIdx;
 
       const attackSource = { name: CARD_NAME, owner: pi, heroIdx, controller: pi, heroOwner: hs, usesHeroAtk: true };
-      const finalDmg = await engine._fireAttackDeclare(attackSource, target, atk);
+      const finalDmg = await engine._fireAttackDeclare(attackSource, target, () => hero.atk || 0);
 
       engine._broadcastEvent('play_ram_animation', {
         sourceOwner: hs, sourceHeroIdx: heroIdx,

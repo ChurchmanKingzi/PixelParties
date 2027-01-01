@@ -171,9 +171,9 @@ module.exports = {
       if (!ps) return;
 
       // Genau EIN Fenster je Zug, auch bei mehreren Kopien auf der Hand.
-      const zug = require('./_opp').zugSchluessel(gs, pi);
-      if (gs._diveDownPromptDone === zug) return;
-      gs._diveDownPromptDone = zug;
+      const feld = `_diveDownPromptDone${gs.skillTest ? `${require('./_opp').zugFeld(gs)}:${pi}` : ''}`;   // Skill Test: je Zug und je Spieler, der die Karte hält
+      if (gs[feld] === gs.turn) return;
+      gs[feld] = gs.turn;
 
       // „while there's at least 1 Area in play"
       if (!areaImSpiel(gs)) return;

@@ -261,7 +261,7 @@ module.exports = {
 
       // Welle 14 (Q168, Al): „the first time every turn" = EINMAL PRO ZUG (egal welcher Held),
       // nicht einmal je Held und Zug. Der Stempel haengt an der Karte (Instanz), nicht am Helden.
-      const hoptKey = `gift-of-light:${ctx.card.id}`;
+      const hoptKey = `gift-of-light:${ctx.card.id}${require('./_opp').zugFeld(gs)}`;
       if (!engine.claimHOPT(hoptKey, ctx.cardOwner)) return;
 
       // Flash the permanent card itself
