@@ -197,8 +197,8 @@ const SZENEN = {
   // Ushabti of the Great Pharaoh gibt die eingelagerte Creature nur in der Main Phase frei: in der Action Phase nicht angeboten und abgelehnt, in Main Phase 1 und 2 schon
   ushabtiPhase: async () => {
     // der echte Handler-Rumpf aus server.js
-    const pfad = require('path').join(__dirname, '..', 'server.js'), req = require('module').createRequire(pfad), src = require('fs').readFileSync(pfad, 'utf8'), a = src.indexOf('async (', src.indexOf("socket.on('summon_ushabti', async (")), H = req('./server.js').skillTestHandlers;
-    const holen = async (g) => { const f = new Function('rooms', 'currentUser', 'require', 'sendGameState', 'sendSpectatorGameState', 'roomPlayerCount', 'getCardDB', 'return ' + src.slice(a, src.indexOf('\n  });', a)) + '\n  }')(new Map([[g.room.id, g.room]]), { userId: g.ps[0].userId }, req, H.sendGameState, H.sendSpectatorGameState, () => 2, () => g.e._getCardDB()); await g.run(f({ roomId: g.room.id, heroIdx: 0 })); await g.settle(); };
+    const pfad = require('path').join(__dirname, '..', 'server.js'), req = require('module').createRequire(pfad), src = require('fs').readFileSync(pfad, 'utf8'), a = src.indexOf('async (', src.indexOf('const ushabtiBeschwoeren = async (')), H = req('./server.js').skillTestHandlers;
+    const holen = async (g) => { const f = new Function('rooms', 'currentUser', 'require', 'sendGameState', 'sendSpectatorGameState', 'roomPlayerCount', 'getCardDB', 'return ' + src.slice(a, src.indexOf('\n  };', a)) + '\n  }')(new Map([[g.room.id, g.room]]), { userId: g.ps[0].userId }, req, H.sendGameState, H.sendSpectatorGameState, () => 2, () => g.e._getCardDB()); await g.run(f({ roomId: g.room.id, heroIdx: 0 })); await g.settle(); };
     const r = {};
     for (const phase of [2, 3, 4]) { const g = await game({ hand: ['Ushabti of the Great Pharaoh'], gold: 60, heroes: [{ abil: [SM], sup: [BIRD] }] }, {}, { phase: 2 });
       g.on(/Ushabti/, 'equip-0-0-0', { kind: 'target' }); await g.play(0, 'Ushabti of the Great Pharaoh'); await g.end(); await g.end();
