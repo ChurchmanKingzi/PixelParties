@@ -152,5 +152,5 @@ def ersetze_befehl(b, vorher):
     if b[0] == 11010 and any(v[0] == 11550 and v[2].startswith('explode') for v in vorher[-1:]):
         return [[11010, 9]]                                                      # Die Explosion bläst das Licht schlagartig aus
     if b[0] == 11410 and b[2] == 50 and any(v[0] == 11550 and v[2] == 'close1' for v in vorher[-4:]):
-        return warte(1.5) + [['uhr', 5, 8, 11]] + warte(.6) + text('z_1') + warte(1)      # Kris schmollt: Die Stunden vergehen, ehe Klaus klopft
+        return warte(1.5) + [['uhr', 4, 10, 11]] + warte(.6) + text('z_1') + warte(1)      # Kris schmollt: Rund eine Stunde vergeht, ehe Klaus klopft
     return None

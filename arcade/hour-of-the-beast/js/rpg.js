@@ -192,7 +192,7 @@ export class Rpg {
   // ── Takt ── e: { dir: 0–3 oder null, tu: gerade gedrückt }
   schritt(e = {}) {
     const z = this.z; z.takte++;
-    const schritt = this.schnell ? 1 : z.blende.flott ? SCHNELLBLENDE : BLENDE; if (z.uhr && ++z.uhr.t >= z.uhr.d) delete z.uhr; z.blende.jetzt = z.blende.ziel > z.blende.jetzt ? Math.min(z.blende.ziel, z.blende.jetzt + schritt) : Math.max(z.blende.ziel, z.blende.jetzt - schritt);
+    const schritt = this.schnell ? 1 : z.blende.flott ? SCHNELLBLENDE : BLENDE; if (z.uhr) { if (z.uhr.t % 30 === 0) this.klang('clock', 45, z.uhr.t % 60 ? 88 : 100, 50); if (++z.uhr.t >= z.uhr.d) delete z.uhr; } z.blende.jetzt = z.blende.ziel > z.blende.jetzt ? Math.min(z.blende.ziel, z.blende.jetzt + schritt) : Math.max(z.blende.ziel, z.blende.jetzt - schritt);
     if (z.ton.t < z.ton.d) { z.ton.t++; z.ton.jetzt = z.ton.von + (z.ton.ziel - z.ton.von) * z.ton.t / z.ton.d; }
     for (const i in z.bilder) { const p = z.bilder[i]; if (p.t < p.d) { p.t++; p.deckt = p.von + (p.ziel - p.von) * p.t / p.d; } }
     for (const g in this.k.gemeinsam) { const q = this.k.gemeinsam[g]; if (q.start === 4 && (!q.wenn || this.an(q.wenn))) this._nebenher('g.' + g, null); }
