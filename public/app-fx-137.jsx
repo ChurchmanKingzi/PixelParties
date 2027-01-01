@@ -1,5 +1,5 @@
 // ═════════════════════════════════════════════════════════════════
-//  app-fx-137 — fünf Animationen aus dem Werbefilm im Spiel (Spielgestalter 23.12.2026)   (Pixelart auf der Film-Bühne, app-fx-136)
+//  app-fx-137 — sechs Animationen aus dem Werbefilm im Spiel (Spielgestalter 23.12.2026)   (Pixelart auf der Film-Bühne, app-fx-136)
 //
 //  Ereignisse (Server → Client, Handler in app-board.jsx); Zone = `{ owner, heroIdx, zoneSlot }` (−1 = Heldenzone). `T` hier = Wartezeiten der Kartenskripte (test/film-animationen.test.js):
 //    play_heinz_laser    { from, targets, folgeMs }  Future Tech Mecha Pilot Heinz greift an (cards/effects/_heinz-laser-shared.js): Glut sammelt sich an der Mündung seines erhobenen Arms (bis LASER_AB),
@@ -7,13 +7,14 @@
 //    play_laser_volley   { from, targets: [{ …, spared }] }  Laser Volley: um den Wirker laden sich so viele rote Kugeln auf, wie es Ziele gibt; vor verschonten Zielen baut sich ein Wabenschild auf, an dem
 //                        ihr Laser abprallt (Funkenfächer und Querschläger zurück), alle anderen werden getroffen (VOLLEY_TREFFER)
 //    play_catapult_shot  { from, to }        Pocket Catapult: Stein im Bogen mit Rauch- und Glutspur, Einschlag KATAPULT_TREFFER mit Goldstern, Splittern, Druckwelle
+//    play_sand_spit      { from, to }        Sandy Blob (Spielgestalter 2.1.2027, aus Folge 7): er spuckt eine Kugel aus nassem Sand, sie fliegt im Bogen, verliert Körner und zerplatzt am Ziel (SAND_TREFFER)
 //    play_adventure_gold { owner, heroIdx, level }  Adventurousness: Münzfontäne zu Füßen des Helden (mehr Münzen je Stufe)
 //    play_moana_storm    { from, to, creatures }  Tempeste Moana: Regen, der mit der Zahl der Creatures (= Schaden) wächst — 1 Schauer, 2 Regen, 3 Wolkenbruch mit Wassersäule, ab 4 das große Gewitter
 //                        (Regen über dem ganzen Brett, Blitze, Donner, Brett-Wackeln); Einschlag MOANA_TREFFER
 //  Jede Startfunktion meldet `false`, wenn sie nicht laufen kann (Animationen aus, Retro, reduzierte Bewegung, Zone fehlt) — dann spielt der Handler die alten Bilder zum selben Zeitpunkt.
 // ═════════════════════════════════════════════════════════════════
 (function (root) {
-  const T = { LASER_AB: 480, HEINZ_TREFFER: 600, VOLLEY_AB: 760, VOLLEY_FOLGE: 60, VOLLEY_TREFFER: 900, KATAPULT_TREFFER: 480, MOANA_TREFFER: 1100, GOLD_MS: 1700 };
+  const T = { LASER_AB: 480, HEINZ_TREFFER: 600, VOLLEY_AB: 760, VOLLEY_FOLGE: 60, VOLLEY_TREFFER: 900, KATAPULT_TREFFER: 480, SAND_TREFFER: 520, MOANA_TREFFER: 1100, GOLD_MS: 1700 };
   root.PP_FX137 = T;
   if (!root.ppFilmStift) return;
   const { RAMPE, dz, scheibe, ring, linie, flaeche, k01, lerp, rr, ri, ueber } = root.ppFilmStift;
@@ -135,6 +136,28 @@
       s.burst(b.x, by, { n: 60, ramp: STEIN, v: [60, 260], g: 420, auf: 70, s: [2, 4], boden: b.foot + 6 * k, L: [350, 900] }); s.shock(b.x, b.foot, { r: 58, ramp: STEIN, th: 9 }); s.shock(b.x, b.foot, { r: 40, ramp: GOLD, th: 4, ab: 60, d: 380 }); s.rauch(b.x, b.foot, { n: 9 });
     });
     s.ton(0, 'projectile', 0.8, 0.8); s.ton(0, 'booster_umpf', 0.5, 1.1); s.ton(F - 10, 'heavy_impact', 0.8, 1.05); s.ton(F + 40, 'damage', 0.35, 0.8); s.ruck(F, 330, 4);
+    return s.los();
+  });
+
+  // ── Sandy Blob ── schattierte Kugel (Licht von links oben, Bayer-Raster), einmal gemalt
+  const SAND = ['#fff8e8', '#ebdcc1', '#ccb799', '#a89370', '#886c44', '#4a2a10'], BAYER4 = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5]; let sandBild = null;
+  const sandKugel = () => {
+    if (sandBild) return sandBild; const k = sandBild = document.createElement('canvas'); k.width = k.height = 11; const g = k.getContext('2d');
+    for (let y = 0; y < 11; y++) for (let x = 0; x < 11; x++) { const a = x - 5, b = y - 5, d = Math.hypot(a, b); if (d > 5.3) continue; const korn = (x * 73 + y * 151) % 97 > 78 ? 0.8 : 0, v = d > 4.5 ? 5 : 1.4 + (a + b) / 5 * 1.2 + korn; g.fillStyle = SAND[Math.max(0, Math.min(5, Math.floor(v + (BAYER4[(y & 3) * 4 + (x & 3)] + 0.5) / 16)))]; g.fillRect(x, y, 1, 1); }
+    return k;
+  };
+  root.ppFx137Sandball = sicher((o) => {
+    if (!o.quelleEl || !o.zielEl) return false;
+    const F = T.SAND_TREFFER, s = root.ppFilmBuehne(o.zielEl, F + 1100); if (!s) return false;
+    const a = s.ort(o.quelleEl), b = s.ort(o.zielEl), k = s.k, by = b.mitte - 2, bogen = Math.min(38, 14 + Math.hypot(b.x - a.x, by - a.mitte) * 0.13) * Math.max(0.7, k), kugel = sandKugel(), R = SAND.slice(0, 5);
+    s.shock(a.x, a.foot, { r: 28, ramp: GOLD, d: 300, th: 5 }); s.burst(a.x, a.mitte, { n: 14, ramp: R, v: [30, 110] });
+    s.fx(F, (c, p) => {
+      const x = lerp(a.x, b.x, p), y = lerp(a.mitte, by, p) - Math.sin(p * Math.PI) * bogen;
+      for (let i = 0; i < 3; i++) s.teil({ x: x + rr(-4, 4) * k, y: y + rr(-4, 4) * k, vx: rr(-14, 14), vy: rr(-10, 24), g: 120, ramp: R, L: rr(200, 480), s: ri(1, 2) });
+      c.imageSmoothingEnabled = false; c.drawImage(kugel, Math.round(x) - 5, Math.round(y) - 5);
+    }, { z: 11 });
+    s.um(F, () => { s.burst(b.x, by, { n: 54, ramp: R, v: [50, 200], g: 380, auf: 60, s: [1, 3], boden: b.foot + 6 * k, L: [350, 900] }); s.shock(b.x, b.foot, { r: 50, ramp: GOLD, th: 7 }); s.rauch(b.x, b.foot, { n: 5 }); });
+    s.ton(0, 'booster_umpf', 0.8, 0.8); s.ton(0, 'elem_water', 0.45, 0.8); s.ton(F - 10, 'heavy_impact', 0.6, 1.2); s.ruck(F, 240, 2.6);
     return s.los();
   });
 
