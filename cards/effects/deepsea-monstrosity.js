@@ -124,7 +124,7 @@ module.exports = {
       const copiedName = chosenInst.name;
 
       // Step 1: bounce the chosen creature back to hand.
-      const zurueck = await returnSupportCreatureToHand(engine, chosenInst, CARD_NAME, { sourceOwner: pi });
+      const zurueck = await returnSupportCreatureToHand(engine, chosenInst, CARD_NAME, { sourceOwner: pi, schleim: true });
       if (!zurueck?.returned) return engine.summonEffektFizzelt(ctx.card, ctx.cardName, { stumm: true });   // „add … to your hand to activate": nicht zurückgenommen, nichts kopiert
 
       // Step 2: invoke the copied creature's on-summon effect with

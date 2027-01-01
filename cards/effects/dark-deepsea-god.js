@@ -375,11 +375,11 @@ async function _zahleTribut(ctx) {
   const lockSummonsAfter = chosenInsts.some(i => (i.turnPlayed || 0) === (gs.turn || 0) && !!loadCardEffect(i.name)?.locksSummonsWhenBouncedSameTurn);
   for (const inst of others) {
     if (!inst) continue;
-    await returnSupportCreatureToHand(engine, inst, CARD_NAME, { toPlayer: pi, batch, sourceOwner: pi, kosten: true });   // W71b: Tribut = Kosten, kein Monia-Fenster
+    await returnSupportCreatureToHand(engine, inst, CARD_NAME, { toPlayer: pi, batch, sourceOwner: pi, kosten: true, schleim: true });   // W71b: Tribut = Kosten, kein Monia-Fenster
   }
   for (const landingInst of landingInsts) {
     if (!landingInst) continue;
-    await returnSupportCreatureToHand(engine, landingInst, CARD_NAME, { toPlayer: pi, batch, sourceOwner: pi, kosten: true });
+    await returnSupportCreatureToHand(engine, landingInst, CARD_NAME, { toPlayer: pi, batch, sourceOwner: pi, kosten: true, schleim: 'halten' });
   }
   await fireReturnedBatch(engine, batch, CARD_NAME);
 
