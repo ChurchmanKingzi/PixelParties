@@ -51,7 +51,7 @@ const BLOCK_MS = 560;        // bis zum Aufprall des Schildes (deckt sich mit `f
 
 /** Plätze, auf die der Soldat JETZT als Zusatzaktion beschworen werden könnte (leer = Handfalle nicht einsetzbar). */
 function zonen(engine, pi) {
-  return eligibleSummonZones(engine, pi, CARD_NAME, { nachKontrolle: true, alsAktion: true })
+  return engine.alsReactionGefragt(() => eligibleSummonZones(engine, pi, CARD_NAME, { nachKontrolle: true, alsAktion: true }))
     .filter(z => !engine.reactionAktionGesperrt(pi, z.owner ?? pi, z.heroIdx));   // eine Reaction ist eine Action: Sol Rym und Friedhelm haben nur eine
 }
 

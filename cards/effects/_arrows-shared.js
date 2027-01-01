@@ -144,8 +144,18 @@ function attackTrifftMehrere(engine, initial, pi) {
   return kugelhagelHeld(engine, { owner: initial.owner, heroOwner: initial.casterOwner ?? initial.owner, heroIdx: initial.heroIdx }) && kugelhagelZiele(engine, pi).length > 1;
 }
 
+/**
+ * Regelentscheidung 1.1.2027: eine Reaction antwortet nur auf die oberste Karte der Kette (`_kette-shared.js`). Pfeile dürfen trotzdem gestapelt werden: über der Attack liegen nur Pfeile (samt
+ * Magic Topaz, Arrow Slit, Bow of the Hunt Goddess). Hat jemand mit einer anderen Karte geantwortet, liegt die Attack nicht mehr oben.
+ */
+function nurPfeileUeberDerAttack(chain) {
+  const { loadCardEffect } = require('./_loader');
+  const start = chain.findIndex(l => l.isInitialCard);
+  return start >= 0 && chain.slice(start + 1).every(l => istPfeilArtefakt(l.cardName) || !!loadCardEffect(l.cardName)?.isArrow || !!loadCardEffect(l.cardName)?.spieltPfeile);
+}
+
 function arrowTriggerCondition(gs, pi, engine, chainCtx, _opts = {}) {
-  if (!chainCtx?.chain || chainCtx.chain.length === 0) return false;
+  if (!chainCtx?.chain || chainCtx.chain.length === 0 || !nurPfeileUeberDerAttack(chainCtx.chain)) return false;
   const initial = chainCtx.chain.find(l => l.isInitialCard);
   if (!initial) return false;
   if (initial.cardType !== 'Attack') return false;
@@ -805,6 +815,7 @@ async function reaktionsAttackSchlag(engine, { name, pi, heroIdx, heroOwner, zie
 }
 
 module.exports = {
+  nurPfeileUeberDerAttack,
   istPfeilArtefakt,
   reaktionsAttackSchlag,
   kugelhagel, kugelhagelZiele, kugelSchildOeffnen, kugelhagelHeld, kugelSchildFuerFolgetreffer, kugelSchildVerwerfen, KUGELHAGEL_MS,

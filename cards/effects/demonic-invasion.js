@@ -76,12 +76,17 @@ module.exports = {
     const vorher = fenster?.vorher || 0;
     const anzahl = Math.min(MAX_KREATUREN, vorher);
     if (anzahl < 1) { engine.log('reaction_fizzle', { card: CARD_NAME, reason: 'no creature summoned before' }); return false; }
-    const damage = anzahl * DMG_PRO_KREATUR;
-
     const link = chain?.[myIndex];
-    const casterOwner = link?.casterOwner ?? pi;
-    const casterHeroIdx = Number.isInteger(link?.casterHeroIdx) ? link.casterHeroIdx : (link?.heroIdx ?? -1);
     stempeln(gs, pi);
+    return module.exports._angriff(engine, pi, anzahl, link?.casterOwner ?? pi, Number.isInteger(link?.casterHeroIdx) ? link.casterHeroIdx : (link?.heroIdx ?? -1));
+  },
+
+  /** Magic Mirror: dieselbe Zahl Dämonen, das Ziel wählt der Nutzer. */
+  spiegelKopie(engine, pi, { heroIdx, heroOwner, kontext }) { return kontext?.anzahl > 0 ? this._angriff(engine, pi, kontext.anzahl, heroOwner, heroIdx) : null; },
+
+  async _angriff(engine, pi, anzahl, casterOwner, casterHeroIdx) {
+    const gs = engine.gs, damage = anzahl * DMG_PRO_KREATUR;
+    engine.rxKontext(CARD_NAME, pi, { anzahl });
 
     // Wirker-Instanz für die Zielwahl und die Schadensquelle (Bauform Corpse Explosion): die Karte steht nicht auf dem Brett.
     const inst = engine._trackCard(CARD_NAME, pi, 'hand', casterHeroIdx, -1);

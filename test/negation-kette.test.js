@@ -20,7 +20,7 @@ gleich('Bakhm oder Smugness mitten im eigenen Spell negiert: der Spell wirkt wei
   'Smugness false': [[100, 400, 400], [250, 250, 250]], 'Smugness true': [[400, 400, 400], [250, 250, 250]] });
 gleich('Crimson Web, im Trefferfenster negiert, liegt in der Ablage statt offen in der Surprise Zone [Zone, Ablage, HP]', 'crimsonWeb',
   { 'MOE Shield': [0, true, 250], 'Anti Magic Shield': [0, true, 250], 'Divine Gift of Rain': [0, true, 250] });
-gleich('Spike Trap, von Magic Mirror negiert, negiert den Fireball darunter nicht mehr', 'spikeTrap', { 'Spike Trap false': [400, 400, 400], 'Spike Trap true': [250, 250, 400] });
+gleich('Spike Trap, von Magic Mirror negiert, negiert den Fireball darunter nicht mehr; die Kopie des Mirrors trifft mit 200 (Regelentscheidung 1.1.2027)', 'spikeTrap', { 'Spike Trap false': [400, 400, 400], 'Spike Trap true': [50, 250, 400] });
 gleich('Cool Rescuer Monia: der bezahlte Schutz übersteht Fireshield mitten in der Karte [Fragen, Creature, Reaction gespielt]', 'monia', { false: [1, 'Lunatic Golem', true], true: [1, 'Lunatic Golem', true] });
 gleich('Schaden und Tod durch eine Reaction öffnen das gleiche Fenster wieder (Rocket Sneeze → Last Second Escape; Core Explosion → Core Explosion)', 'fenster',
   { rocketSneeze: [true, true], coreExplosion: [1, 0] });

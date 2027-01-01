@@ -15,22 +15,13 @@
 // ═══════════════════════════════════════════
 
 /**
- * Find the most recent Artifact link in the chain owned by the opponent.
- * This is the artifact Tool Freezer will negate. Beim Auflösen (`myIndex`) nur unterhalb des
- * Freezers: genau das bezahlte Artefakt, nicht eine spätere, schon aufgelöste Antwort.
+ * The topmost card of the chain, if it is an Artifact owned by the opponent.
+ * This is the artifact Tool Freezer will negate. Beim Auflösen (`myIndex`) das Glied direkt
+ * darunter: genau das bezahlte Artefakt, nicht eine spätere, schon aufgelöste Antwort.
  */
 function getTargetArtifactLink(chain, pi, myIndex = null) {
-  if (!chain || chain.length === 0) return null;
-  // Search from the end — the most recently played card
-  const aufloesen = Number.isInteger(myIndex);
-  for (let i = (aufloesen ? myIndex : chain.length) - 1; i >= 0; i--) {
-    const link = chain[i];
-    if (hasCardType(link, 'Artifact') && link.owner !== pi && (aufloesen || !link.negated)) {
-      if (link.negated) return null;   // inzwischen von einer anderen Karte negiert
-      return { link, index: i };
-    }
-  }
-  return null;
+  const index = (Number.isInteger(myIndex) ? myIndex : chain?.length ?? 0) - 1, link = chain?.[index];
+  return link && hasCardType(link, 'Artifact') && link.owner !== pi && !link.negated ? { link, index } : null;
 }
 
 const { hasCardType } = require('./_hooks');
@@ -59,8 +50,6 @@ module.exports = {
 
     const target = getTargetArtifactLink(chainCtx.chain, pi);
     if (!target) return false;
-    // Dieses Artifact hat schon ein eigener Tool Freezer im Visier; ein SPÄTER gespieltes (z. B. der gegnerische Tool Freezer dagegen) darf der zweite nehmen.
-    if (chainCtx.chain.some((l, i) => i > target.index && l.cardName === 'Tool Freezer' && l.owner === pi && !l.negated)) return false;
 
     // Check affordability: artifact cost ≤ floor(player's gold / 2)
     const artifactCost = kostenDesArtifacts(target.link, engine);

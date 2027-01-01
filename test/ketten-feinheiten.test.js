@@ -26,7 +26,7 @@ gleich('Auch der reine Status einer Surprise löst „is hit by a Spell" aus, ge
 gleich('Eine negierte Potion löscht die gleichnamige Karte in der Ablage nicht mit', 'potion', [0, '1:discardPile,1:deletedPile']);
 gleich('REVENGE!!! und Crash Landing fragen Front Soldier nur einmal', 'doppelt', { 'REVENGE!!!': [0, 1], 'Crash Landing': [0, 1] });
 gleich('Monia Bot: „cannot be reduced" gilt der umgeleiteten Attack [erlittener Schaden]', 'stempel', { false: [0, 130], true: [0, 150] });
-gleich('Reverse Prism: Anti-Magnet und Challenge lenken die Wahl des Gegners nicht um', 'prisma', [['Anti-Magnet'], 0, [250, 400, 400]]);
+gleich('Reverse Prism: Anti-Magnet lenkt die Wahl des Gegners um (Regelentscheidung 1.1.2027)', 'prisma', [[], 1, [400, 250, 400]]);
 gleich('Ein verpuffter Chaorc Ruin Mourner negiert Sacrifice to Divinity nicht', 'mourner', [true, 1, 400]);
 gleich('Local Idol antwortet genau auf die zweite Potion, auch mitten in der ersten', 'idol', { 'Punch in the Box > Elixir of Rage': [0, 1], 'Cloud in a Bottle > Punch in the Box > Elixir of Rage': [0, 1], 'Elixir of Rage': [0, 0] });
 gleich('Nimmt Hunting die Paraseed, gibt es keine Zonenfrage an ihren Besitzer', 'hunting', [0, 0, true]);

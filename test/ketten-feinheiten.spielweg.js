@@ -108,7 +108,7 @@ const SZENEN = {
     }
     return r;
   },
-  // Nr. 42: die Wahl des Gegners für Reverse Prism lässt sich nicht umlenken
+  // Nr. 42: die Wahl des Gegners für Reverse Prism lässt sich umlenken (Regelentscheidung 1.1.2027)
   prisma: async () => {
     const g = await game({ hand: ['Fireball'], heroes: [H(DE), H(), H()] }, { hand: ['Reverse Prism', 'Anti-Magnet', 'Challenge'], gold: 50, heroes: [H(SU, FI, MA), H(FI, MA), H()] }, { phase: 3 });
     ziel(g, /^Fireball/, ['hero-1-0', 'hero-1-1']); ziel(g, /Reverse Prism/, ['hero-1-0']); folge(g, [[1, 'Reverse Prism'], [1, 'Anti-Magnet']]); await g.play(0, 'Fireball', { hero: 0 }); await g.settle();

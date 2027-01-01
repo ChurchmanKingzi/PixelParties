@@ -60,12 +60,10 @@ function mischt(gs, pi, engine, glied) {
   return !!(script.shufflesFromHandOrDiscardIntoDeck || script.shufflesFromBoardIntoDeck);
 }
 
-/** Das Glied, dem No Retreat! antwortet: die eben gespielte Reaction (Last Second Escape, Cosmic Manipulation) oder die Initialkarte der Kette; -1 = keines. */
+/** Das Glied, dem No Retreat! antwortet: die oberste Karte der Kette (Regelentscheidung 1.1.2027), auch eine Reaction (Last Second Escape, Cosmic Manipulation); -1 = sie mischt nichts ins Deck. */
 function zielIndex(gs, pi, engine, kette) {
   const letztes = kette.length - 1;
-  if (mischt(gs, pi, engine, kette[letztes])) return letztes;
-  const initial = kette.findIndex(l => l.isInitialCard);
-  return mischt(gs, pi, engine, kette[initial]) ? initial : -1;
+  return mischt(gs, pi, engine, kette[letztes]) ? letztes : -1;
 }
 
 module.exports = {

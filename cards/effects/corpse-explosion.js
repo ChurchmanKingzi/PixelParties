@@ -101,6 +101,9 @@ module.exports = {
 
   // Required so the after-damage hubs still offer this card on the
   // killing blow (without it they skip it on every lethal hit).
+  /** Magic Mirror: als wäre ein eigenes Ziel des Nutzers besiegt worden — 50 Schaden an alle Ziele des Gegners. */
+  spiegelKopie: (engine, pi, { heroIdx, heroOwner }) => explode(engine, pi, pi, { owner: heroOwner, heroIdx, zoneSlot: -1 }, { heroIdx, heroOwner }),
+
   firesOnLethalDamage: true,
   // „when a target IS defeated“: erst nach den Todes-Ersetzungen (Guardian Angel) — ein gerettetes Ziel wurde nie besiegt.
   erstNachNiederlage: true,

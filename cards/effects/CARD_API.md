@@ -2225,6 +2225,13 @@ wurde (dritter Parameter; Pfeile gehören zu ihrer Attack) — auch mitten in de
 Rückstoß trotzdem. Ohne Quelle (oder mit einem Namen, der keine Karte ist) gilt sie wie früher gegen alles; `nurQuelle` ist damit
 der Normalfall. Negiert/halbiert eine Karte den SCHADEN per Marke statt per Immunität (Bamboo Shield, Spectral Armor, Sculpture
 Guards): `_treffer-marke.js` (Marke und Angebot je Ziel + Quelle; nie ein Merker je Spieler).
+**Worauf eine Reaction antwortet (Regelentscheidung 1.1.2027):** nur auf die OBERSTE Karte der Kette — `_kette-shared.oberstesGlied(chain)`, nie `chain[0]` oder „die jüngste passende". Pfeile dürfen gestapelt werden
+(`nurPfeileUeberDerAttack`). Ein zweites Exemplar derselben Karte ist erlaubt, außer die Karte begrenzt es selbst. Eine Reaction/Surprise kostet nie die Hauptaktion (`hauptaktionZuerst`).
+**Magic Mirror und Reactions (gilt für JEDE neue Reaction, die einen Hero treffen kann):** Magic Mirror negiert einen Spell und führt eine Kopie davon aus. Bei Surprises läuft sie wie durch Telekinesis
+(`canTelekinesisActivate`, `sourceInfo.telekinesis`). Eine Reaction hängt an einem Ereignis, das es für die Kopie nicht gibt — ob sie von Hand ausgelöst einen Sinn ergibt, entscheidet JE KARTE ihr Skript:
+`async spiegelKopie(engine, pi, { heroIdx, heroOwner, sourceInfo, kontext })` führt die Kopie aus (`pi` = Besitzer des Mirrors, `sourceInfo` = die negierte Karte samt ihrem Hero). Werte des ursprünglichen Ereignisses
+(Schaden, Level …) merkt die Reaction vor ihrem Treffer mit `engine.rxKontext(NAME, pi, { … })`. Ohne `spiegelKopie` wird nur negiert. Vorbilder: Corpse Explosion, Fireshield, Core Explosion, Demonic Invasion,
+Nasty Prank, Androphobia. Bewusst ohne: Explosion Toss, Flesh-Eating Swarm Trap, Zombified Assault (ohne das Ereignis gibt es nichts, worauf sie wirken könnten).
 **Kein Ziel mehr nach einer Kette:** `_spellCancelled` bzw. `{ cancelled: true }` heißt dann „gespielt und gefizzelt" (zentral in `runHooks`/`executeCardWithChain`), nie „zurück auf die Hand".
 **HP-Untergrenze eines Treffers** („cannot drop below 1 through that damage"): `nachTreffer: { karte, mindestHp: 1 }` statt `amountOverride` — der volle Betrag bleibt für weitere Reaktionen stehen.
 **Vorfenster:** `runHooks('beforeCreatureAffected')` fragt jeden Wächter für ALLE Creatures, die der laufende Effekt trifft

@@ -47,6 +47,7 @@ const {
   isRebelliokaiCreature,
   DISCARD_SOURCE_TAG,
 } = require('./_rebelliokai-shared');
+const { oberstesGlied } = require('./_kette-shared');   // Reactions antworten nur auf die oberste Karte der Kette
 const { eligibleSummonZones } = require('./_summon-eligibility');
 
 const CARD_NAME = 'Rebelliokai Courtly Kirin';
@@ -112,17 +113,13 @@ module.exports = {
    *
    *   chainCtx.chain[0] is the initial activated card (the opp's
    *   hero effect we want to negate). Subsequent reactions chain
-   *   on top — Kirin is allowed to add as long as the INITIAL link
-   *   is still the opp hero effect. (If a previous reaction already
-   *   negated it, the engine still lets Kirin chain — Kirin's
-   *   "negate" is a no-op for an already-negated link, and the
-   *   trigger is "when opp activates", not "when opp's effect is
-   *   currently still active".)
+   *   on top close the window for Kirin (Regelentscheidung 1.1.2027:
+   *   a Reaction only ever answers the topmost card of the chain).
    */
   reactionCondition(gs, pi, engine, chainCtx) {
     if (!chainCtx?.chain || chainCtx.chain.length === 0) return false;
-    const initial = chainCtx.chain[0];
-    if (!initial) return false;
+    const initial = oberstesGlied(chainCtx.chain);
+    if (!initial?.isInitialCard) return false;
     // Initial activator must be an opp hero effect.
     if (initial.cardType !== 'Hero') return false;
     if (initial.owner === pi) return false;

@@ -42,21 +42,13 @@ const { hasCardType } = require('./_hooks');
 const CARD_NAME = 'Key, the Cursed Thief';
 const hoptKey = (pi, hi) => heldenSperreKey('key-thief', pi);   // v1275: pro Spieler (Ruling 22.9.)
 
-/** Juengstes, nicht negiertes gegnerisches Artefakt in der Kette; beim Aufloesen (`myIndex`) nur unterhalb von Key: genau das, das er bezahlt hat — nicht eine spätere, schon aufgelöste Antwort. */
+/** Die oberste Karte der Kette, wenn sie ein nicht negiertes Artefakt des Gegners ist (Regelentscheidung 1.1.2027); beim Aufloesen (`myIndex`) das Glied direkt unter Key: genau das, das er bezahlt hat. */
 function zielArtefakt(chain, pi, myIndex = null) {
   if (!chain || chain.length === 0) return null;
-  for (let i = (Number.isInteger(myIndex) ? myIndex : chain.length) - 1; i >= 0; i--) {
-    const link = chain[i];
-    if (link.fromHero) continue;
-    if (link.owner === pi || (link.negated && !Number.isInteger(myIndex))) continue;
-    if (!hasCardType(link, 'Artifact')) continue;
-    // „from their hand": Brett-Aktivierungen (Artefakt-Effekte vom
-    // Brett) tragen `fromBoard` und zaehlen nicht.
-    if (link.fromBoard) continue;
-    if (link.negated) return null;   // das bezahlte Artefakt ist inzwischen von einer anderen Karte negiert
-    return { link, index: i };
-  }
-  return null;
+  const index = (Number.isInteger(myIndex) ? myIndex : chain.length) - 1, link = chain[index];
+  // „from their hand": Brett-Aktivierungen (Artefakt-Effekte vom Brett) tragen `fromBoard` und zaehlen nicht.
+  if (!link || link.fromHero || link.fromBoard || link.owner === pi || link.negated || !hasCardType(link, 'Artifact')) return null;
+  return { link, index };
 }
 
 module.exports = {

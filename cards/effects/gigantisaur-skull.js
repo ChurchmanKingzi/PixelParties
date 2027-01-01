@@ -27,6 +27,7 @@
 //  at the opp's turn-end tick.
 // ═══════════════════════════════════════════
 
+const { oberstesGlied } = require('./_kette-shared');   // Reactions antworten nur auf die oberste Karte der Kette
 const { kreaturZonenZahl } = require('./_hooks');
 const CARD_NAME = 'Gigantisaur Skull';
 
@@ -94,13 +95,11 @@ module.exports = {
    */
   reactionCondition(gs, pi, engine, chainCtx) {
     if (!chainCtx?.chain || chainCtx.chain.length < 1) return false;
-    const initial = chainCtx.chain.find(l => l.isInitialCard);
-    if (!initial) return false;
+    const initial = oberstesGlied(chainCtx.chain);
+    if (!initial?.isInitialCard || initial.negated) return false;
     if (initial.cardType !== 'CreatureEffect') return false;
     if (initial.owner === pi) return false;
     if (gs.activePlayer === pi) return false;
-    // Der Effekt ist schon negiert oder eine Skull der Kette wird ihn negieren: kein zweites Angebot.
-    if (initial.negated || chainCtx.chain.some(l => !l.negated && l.cardName === CARD_NAME)) return false;
     const ctx = gs._creatureEffectActivationContext;
     if (!ctx?.activatingInst) return false;
     const inst = ctx.activatingInst;
