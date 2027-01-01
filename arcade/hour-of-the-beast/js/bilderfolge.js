@@ -53,6 +53,7 @@ const STERNE = Array.from({ length: 5 }, (_, i) => { const a = -Math.PI / 2 + i 
 /** Der Ritualraum (aus der Karte geschnitten) mit dem ganzen Kult vor dem Kreis. */
 function kult(g, t) {
   g.fillStyle = '#000000'; g.fillRect(0, 0, BK, HB); g.drawImage(dasBild('boden'), 80, 0, 160, 120, 80, 4, 160, 120); g.drawImage(dasBild('oben'), 80, 0, 160, 120, 80, 4, 160, 120);
+  for (const n of ['EIngang', 'Rachel', 'Erwin', 'Rhia', 'Asriel', 'DoorLeft', 'DoorRight']) g.drawImage(dasBild('bild_FogOfWar' + n), 80, 0, 160, 120, 80, 4, 160, 120);      // wie im Spiel: Die Nachbarräume liegen im Dunkeln, sonst endet das Licht mit einer hellen Kante
   for (const [x, y, d, p] of [[8, 4, 0, 0], [9, 4, 0, 1], [10, 4, 0, 2], [11, 4, 2, 0], [8, 6, 1, 0], [9, 6, 1, 1], [10, 6, 1, 2], [11, 6, 3, 0]]) figur(g, 'chars1', 7, d, p, x * 16 - 4, y * 16 - 12);
   leute(g, 'chars1', 2, 2, t, M, 52); for (const [b, nr, x, y, d] of [['chars2', 5, 112, 68, 1], ['chars1', 5, 208, 68, 3], ['chars4', 5, 104, 92, 1], ['chars4', 1, 216, 92, 3], ['chars3', 1, 120, 116, 0], ['chars2', 1, 200, 116, 0], ['chars3', 5, 160, 120, 0]]) leute(g, b, nr, d, t, x, y);
   g.globalAlpha = .55 + Math.floor(Math.sin(t * 7) * 1.5) * .02; g.drawImage(dasBild('bild_LightmapRitual'), 80, 0, 160, 120, 80, 4, 160, 120); g.globalAlpha = 1;
