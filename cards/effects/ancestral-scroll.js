@@ -33,9 +33,7 @@ module.exports = {
     const ps = engine.gs.players[pi];
     const n = Math.min(MAX, A.spellStufen(engine.gs, pi));
     if (!ps || n <= 0) return { cancelled: true };
-    const vorher = engine.handSizeWithoutResolving(pi);
-    await engine.actionDrawCards(pi, n, { source: CARD_NAME });
-    const gezogen = engine.handSizeWithoutResolving(pi) - vorher;
+    const gezogen = ((await engine.actionDrawCards(pi, n, { source: CARD_NAME })) || []).length;   // „drew … this way": die gezogenen Karten, nicht der Handzuwachs (Pollution Tokens, Ancestral Ruins)
     if (gezogen < MAX) {
       const weg = Math.min(ABWURF, engine.handSizeWithoutResolving(pi));
       if (weg > 0) await engine.actionPromptForceDiscard(pi, weg, {

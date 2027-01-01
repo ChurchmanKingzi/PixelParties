@@ -17800,6 +17800,18 @@ const EREIGNIS_ALLGEMEIN = [2000, 200];   // je Socket 100 Ereignisse/s im Schni
 // Solo-Partien (CPU/Tutorial/Puzzle/Kampagne) je IP und insgesamt begrenzen — das CPU-Limit (30) galt nur fuer `singleplayer`,
 // Tutorial-/Puzzle-/Kampagnenraeume waren frei (Audit: 100 Gast-Sockets = 100 Raeume, bleiben nach dem Trennen 3 min im Speicher).
 const _userIp = new Map();            // userId -> IP (im 'auth'-Handler gesetzt)
+/**
+ * Ein Solo-Start (Puzzle, Tutorial, CPU-Duell) je Konto zur selben Zeit: zwei schnelle Klicks legten zwei Partien an, die erste blieb verwaist liegen. Der zweite Start verfällt still, der erste
+ * bringt den Client ja schon ins Spiel. `activeGames` wird hier noch einmal gefragt, weil die Aufrufer zwischen ihrer Prüfung und dem Start auf die Datenbank warten.
+ */
+const soloStarts = new Set();
+async function soloStartEinmal(userId, fn) {
+  const offen = rooms.get(activeGames.get(userId));
+  if (soloStarts.has(userId) || (offen?.gameState && !offen.gameState.result)) return;
+  soloStarts.add(userId);
+  try { return await fn(); } finally { soloStarts.delete(userId); }
+}
+
 const SOLO_MAX_JE_IP = 8, SOLO_MAX_GESAMT = 300;
 function soloGrenzeErreicht(userId) {
   const ip = _userIp.get(userId);
@@ -18576,6 +18588,7 @@ io.on('connection', (socket) => {
 
     const checkBothReady = () => {
       if (!gs.mulliganDecisions) return; // Already processed
+      if (room.gameState !== gs || gs.result) return;   // während des Tauschs aufgegeben (die Revanche hat ihren eigenen Mulligan)
       if (gs.mulliganDecisions[0] !== null && gs.mulliganDecisions[1] !== null) {
         console.log(`[SP trace] mulligan both decided — activePlayer=${gs.activePlayer}, calling engine.startGame()`);
         gs.mulliganPending = false;
@@ -19990,7 +20003,8 @@ io.on('connection', (socket) => {
   }
 
   // Shared function: create and start a puzzle game from puzzle data
-  async function createPuzzleGame(puzzleData, opts = {}) {
+  function createPuzzleGame(puzzleData, opts = {}) { return soloStartEinmal(currentUser.userId, () => puzzleAnlegen(puzzleData, opts)); }
+  async function puzzleAnlegen(puzzleData, opts) {
     if (soloGrenzeErreicht(currentUser.userId)) { socket.emit('puzzle_error', 'The server is very busy right now — please try again in a minute.'); return; }
     // Gleichnamige Ability-Stapel eines Helden zusammenlegen (Editor-Test, Bibliothek, Tutorial, Neuversuch ueber `_puzzleRawData`).
     puzzleAbilityStapelPruefen(puzzleData, 'Laden');
@@ -21176,7 +21190,11 @@ io.on('connection', (socket) => {
   // Gegner-Freischaltung — die Story wertet selbst aus).
   async function createCpuBattle({ playerDeckId, cpuDeckId, campaign }) {
     if (!currentUser) { socket.emit('cpu_battle_error', 'Not authenticated'); return; }
+    if (soloStarts.has(currentUser.userId)) return;   // Doppelklick: der erste Start läuft noch
     if (activeGames.has(currentUser.userId)) { socket.emit('cpu_battle_error', 'Already in a game'); return; }
+    return soloStartEinmal(currentUser.userId, () => cpuPartieAnlegen({ playerDeckId, cpuDeckId, campaign }));
+  }
+  async function cpuPartieAnlegen({ playerDeckId, cpuDeckId, campaign }) {
     if (soloGrenzeErreicht(currentUser.userId)) { socket.emit('cpu_battle_error', 'The server is very busy right now — please try again in a minute.', { busy: true }); return; }
     // Zulassungsgrenze: jede laufende CPU-Partie rechnet im selben Prozess (Lasttest: ab ~10 gleichzeitigen wird der Server traege). Lieber einer
     // wartet kurz, als dass alle ruckeln. Kampagne und Tutorials (kein MCTS) sind ausgenommen.
@@ -21445,7 +21463,7 @@ io.on('connection', (socket) => {
       // human handler's checkBothReady, incl. its single-fire guard).
       const maybeStartAfterCpuMulligan = () => {
         const gs = room.gameState;
-        if (!gs || !gs.mulliganDecisions) return; // already started, or aborted
+        if (!gs || !gs.mulliganDecisions || gs.result) return; // already started, or aborted
         if (gs.mulliganDecisions[0] === null || gs.mulliganDecisions[1] === null) return;
         console.log(`[SP trace] mulligan both decided — activePlayer=${gs.activePlayer}, calling engine.startGame()`);
         gs.mulliganPending = false;
@@ -23572,8 +23590,9 @@ io.on('connection', (socket) => {
       }
     }
     for (const [rid, room] of rooms) {
-      if (room.players.some(p => p.username === currentUser.username) || room.spectators.some(s => s.username === currentUser.username))
-        handleLeaveRoom(socket, rid, currentUser);
+      const sitz = room.players.find(p => p.username === currentUser.username) || room.spectators.find(s => s.username === currentUser.username);
+      // Nur ein zweiter Tab ging zu: der Sitz gehört einer anderen, noch stehenden Verbindung (sonst löschte er den eigenen Warteraum).
+      if (sitz && !(sitz.socketId && sitz.socketId !== socket.id && io.sockets.sockets.get(sitz.socketId)?.connected)) handleLeaveRoom(socket, rid, currentUser);
     }
   });
 });

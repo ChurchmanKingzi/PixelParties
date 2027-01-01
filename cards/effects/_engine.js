@@ -9977,8 +9977,23 @@ class GameEngine {
     // ★ Spielgestalter-Entscheidung 17.11.2026 (Elixir of Strength: „cannot be reduced or negated" — „Der Schaden soll durchgehen! Gilt allgemein für jede Immunität"): der vom Elixir verstärkte
     // Attack-Treffer schlägt dieselben „takes no damage"-Formen durch wie Ida (Storm Piano/Cheat Chair, Versteinerung, Succubus-/Lyta-Kontrolle); „unaffected by …"-Effekt-Immunitäten bleiben.
     if (this._empoweredStrikeHeld(source, type)) return true;
+    if (this._keuleDurchschlaegt(source, type, this._kontrolleurDesHeros(target), target.statuses?.stunned?.appliedBy)) return true;
     if (this._bollwerkAktiv(target)) return true;   // Bulwark Snake: Schaden an diesem Hero lässt sich in keiner Form verhindern
     return this._ignoriertUnberuehrt(source, target, type);
+  }
+
+  _kontrolleurDesHeros(hero) { const s = this._findHeroOwner(hero); return s >= 0 ? this.heroSideOf(s, hero) : -1; }
+
+  /**
+   * Club of Gobbo (`attackerDamageCannotBeReduced`): „cannot be reduced or negated by your OPPONENT'S cards and effects" — der Attack-Schaden des Trägers schlägt „takes no damage"-Formen an Zielen der
+   * Gegenseite durch (Storm Piano, Versteinerung), außer der Angreifer hat das Ziel selbst versteinert (`versteinertVon`).
+   */
+  _keuleDurchschlaegt(source, type, zielKontrolle, versteinertVon = null) {
+    if (type !== 'attack' || !source || !(source.heroIdx >= 0)) return false;
+    const wirker = source.controller ?? source.owner, seite = source.heroOwner ?? source.owner ?? source.controller;
+    if (!isSeat(this, wirker) || !(zielKontrolle >= 0) || zielKontrolle === wirker || versteinertVon === wirker) return false;
+    return this.cardInstances.some(c => c.zone === ZONES.SUPPORT && !c.faceDown && c.heroIdx === source.heroIdx && this.physicalSide(c) === seite
+      && loadCardEffect(c.counters?._effectOverride || c.name)?.attackerDamageCannotBeReduced && !this.isCardPassiveDormant(c));
   }
 
   /**
@@ -48222,6 +48237,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     if (cfg._waehlbarProbe || cfg._sondeListe || cfg._nurListe || this._inMctsSim || this._fastMode) return null;
     if (ziele && !ziele.some(t => t && !t.ineligible)) return null;
     if (Array.isArray(cfg.cards) && cfg.cards.length === 0) return null;
+    if (cfg.neuesMay) r.pflicht = false;   // ein weiteres, eigenes „you may" im selben Hook (Slippery Narw)
     if (/\b(done|stop)\b/i.test(cfg.cancelLabel || '')) return null;   // Aufhören bei „any number"
     const gegner = this.opponentOf(pi);
     if (r.pflicht !== pi && (!this._findActiveGerrymander(gegner) || this.gs.gerryUsed?.[`gerry-may-redirected:${gegner}`] === this.gs.turn)) return null;
@@ -56508,6 +56524,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     // derselben Karte im selben Zug bleibt unberührt.
     if (source && source._attackNegated) return true;
     if (this._aktivLaeufe?.length && !this._rxLauf?.length && this._laufVon(source?.cardInstance?.name || source?.name)?.ausgefallen) return true;   // Entscheidung 235
+    if (this._rxLauf?.length && source && this._rxRahmenFuer(source)?.negiert) return true;   // laufende Surprise/Reaction, deren Treffer negiert wurde (`_negiereLaufendeKarte`)
     const set = this.gs._negatedEffectSources;
     if (!set || set.size === 0) return false;
     const key = this._effectNegationKey(source);
@@ -56530,6 +56547,14 @@ this._deathWatch = (this._deathWatchStack || []).length
         if (!this.gs._negatedEffectSources) this.gs._negatedEffectSources = new Set();
         this.gs._negatedEffectSources.add(key);
       }
+      return false;
+    }
+    // Ebenso eine Surprise/Reaction, die mitten in der Auflösung antwortet (Tester 1.1.2027: Tier 3 - Plague → Spider Avalanche → MOE Shield): negiert ist nur sie (ihr Rahmen), nicht die Karte,
+    // auf die sie geantwortet hat. Auch „ganz negiert" (`_negationWhole`) gilt dann nicht der äußeren.
+    const rahmen = this._rxLauf?.length ? this._rxRahmenFuer(quelle) : null;
+    if (rahmen) {
+      rahmen.negiert = true;
+      if (!this.gs._spellNegatedByEffect) delete this.gs._negationWhole;
       return false;
     }
     if (!immer && (this.gs._spellResolutionDepth || 0) === 0) return false;
@@ -58200,6 +58225,12 @@ this._deathWatch = (this._deathWatchStack || []).length
     return [...new Set(out)];
   }
 
+  /** Liegt gerade ein eigener „Trial of …" in der Kette? „You cannot play other Attacks or Spells the turn you play this card" gilt ab dem Ausspielen, gestempelt wird erst beim Auflösen. */
+  _eigenerTrialLaeuft(pi) {
+    const { isTrialOfName } = require('./_trials-shared');
+    return [...(this._offeneKetten || []), ...(this._aufloesendeKetten || []).map(k => k.kette)].some(kette => kette.some(l => l?.owner === pi && (l.cardType === 'Spell' || l.cardType === 'Attack') && isTrialOfName(l.cardName)));
+  }
+
   /** Aktionspreis einer Reaction (Saint Nicolas: eine Potion), auch einer negierten. Creatures zahlen beim Beschwören. */
   async _reactionPreis(cardType, seite, heroIdx) {
     if ((cardType === 'Spell' || cardType === 'Attack') && Number.isInteger(heroIdx) && heroIdx >= 0) await this._aktionspreisEinziehen(seite, heroIdx);
@@ -58295,7 +58326,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     // Sofort-Zauber danach (`performImmediateActionAnyHero`), nicht einer Reaktion dazwischen. Surprises sind davon nicht betroffen (sie werden aktiviert, nicht gespielt).
     if (opts.spellInHand && cardData.cardType === 'Spell' && this.gs.players[reaktor]?._spellLockTurn === this.gs.turn) return false;
     // Ebenso „You cannot play other Attacks or Spells the turn you play this card" (alle „Trial of"-Karten): der Riegel gilt auch für Attacks und Spells als Reaktion aus der Hand.
-    if (opts.spellInHand && (cardData.cardType === 'Spell' || cardData.cardType === 'Attack') && this.gs.players[reaktor]?._attackSpellLockedTurn === this.gs.turn) return false;
+    if (opts.spellInHand && (cardData.cardType === 'Spell' || cardData.cardType === 'Attack') && (this.gs.players[reaktor]?._attackSpellLockedTurn === this.gs.turn || this._eigenerTrialLaeuft(reaktor))) return false;
     // ★ Spielgestalter 22.12.2026 (Rioting Village, Reaction-Attacks: „Sollten zählen"): brettweite Spielsperren gelten auch für Reactions aus der Hand; die eigene, noch laufende Attack zählt mit.
     // Aktivierte Surprises sperrt ein erreichtes Limit weiterhin nicht (W47a).
     if (opts.spellInHand && this.brettSperrtKarte(reaktor, cardData, { weitereAttacks: this.laufendeAttacksUngezaehlt(reaktor) })) return false;
@@ -61380,6 +61411,17 @@ this._deathWatch = (this._deathWatchStack || []).length
           if (link.fromSurprise) await this._meldeSurpriseHandlung(link.cardName, link.cardType.toLowerCase(), { playerIdx: link.owner, heroIdx: link.casterHeroIdx, heroOwner: _seite, wurdeNegiert: true });
           else await this.meldeAktionVerhindert({ actionType: link.cardType.toLowerCase(), playerIdx: link.owner, heroIdx: link.casterHeroIdx, heroOwner: _seite, cardName: link.cardName, isReaction: true });
           await this._meldeAusfuehrung(link.cardName, this._getCardDB()[link.cardName], link.owner, _seite, link.casterHeroIdx);   // Nasty Prank: ausgeführt, auch negiert
+        } else if (!link.isInitialCard && !link._zentral && !link.fromHero && !link.fromCreature && !link.fromSurprise && link.cardType === 'Creature') {
+          // Front Soldier, Rebelliokai Courtly Kirin (legen sich erst in ihrer Auflösung): negiert ist benutzt — Preis und Action des Heroes wie bei den übrigen Reaction-Creatures.
+          // Der Hero steht erst bei der Zonenwahl fest: kommen mehrere infrage, einer, dem es nicht schadet (kein Bleed).
+          const _wer = link.casterHeroIdx >= 0 ? [{ owner: link.heroOwner ?? link.owner, heroIdx: link.casterHeroIdx }] : (loadCardEffect(link.cardName)?.reactionHelden?.(this, link.owner) || []);
+          const _held = _wer.find(z => !this.gs.players[z.owner ?? link.owner]?.heroes?.[z.heroIdx]?.statuses?.bleeding) || _wer[0];
+          const _seite = _held?.owner ?? link.owner;
+          if (_held) {
+            await this.beschwoerpreisSofort(_seite, _held.heroIdx, link.cardName);
+            await this._aktionspreisEinziehen(_seite, _held.heroIdx);
+          }
+          await this.meldeAktionVerhindert({ actionType: 'creature', playerIdx: link.owner, heroIdx: _held?.heroIdx ?? -1, heroOwner: _seite, cardName: link.cardName, isReaction: true });
         }
         // „Whenever you negate an opponent's card or effect" (Natas).
         if (link.negated) {
@@ -63612,7 +63654,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     return t.includes(`Only 1 "${cd?.name}" can be on the board at a time`) || t.includes(`There can only be 1 "${cd?.name}" on the board at a time`);
   }
 
-  nurEinerSchonKontrolliert(pi, cardName, ausser = null) {
+  nurEinerSchonKontrolliert(pi, cardName, ausser = null, nurKontrolle = false) {   // `nurKontrolle`: Übernahme — „only summon/play 1 per turn" gilt dort nicht
     const cd = this._getCardDB()[cardName];
     if (!cd || cd.cardType !== 'Creature') return false;
     // ★ Welle 6b (Great Immortal Hydra): „Only 1 "X" can be on the board at a time" — BRETTWEIT (beide Seiten, jede Kontrolle), nicht je Spieler.
@@ -63621,7 +63663,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     }
     // Welle 12 (Al, Rueckfrage 12): „You can only play 1 'X' per turn" (Mausoleum Worm) sperrt dieselben Wege wie „You can only control 1": Platzier-Effekte
     // (Glorious Rebirth …) und das Ausgrauen der Handkopien - der erste Eintritt dieses Zuges zaehlt (`playLimitKey`, `_eintrittsLimitErreicht`).
-    if (this._eintrittsLimitErreicht(cardName, pi)) return true;
+    if (!nurKontrolle && this._eintrittsLimitErreicht(cardName, pi)) return true;
     if (!(cd.effect || '').includes(`You can only control 1 "${cardName}"`)) return false;
     // Eine Kopie, die gerade (im selben Schlag) besiegt wird und nicht zurückkehrt, zählt nicht mehr — sonst entschiede die Zonenreihenfolge (Cute Bird + Cute Phoenix, Hole in the Sky).
     return this.cardInstances.some(c => c !== ausser && this.instHatName(c, cardName) && c.zone === 'support' && !c.faceDown
@@ -63639,7 +63681,7 @@ this._deathWatch = (this._deathWatchStack || []).length
    */
   uebernahmeUnzulaessig(inst, neuerKtrl, zielSeite = null, zielHeroIdx = null) {
     if (!inst || neuerKtrl == null) return null;
-    if ((inst.controller ?? inst.owner) !== neuerKtrl && this.nurEinerSchonKontrolliert(neuerKtrl, inst.name, inst)) return 'only_control_1';
+    if ((inst.controller ?? inst.owner) !== neuerKtrl && this.nurEinerSchonKontrolliert(neuerKtrl, inst.name, inst, true)) return 'only_control_1';
     if (zielSeite != null && zielHeroIdx != null && zielHeroIdx >= 0) {
       if (this.gigantisaurJeHeldBelegt(inst, zielSeite, zielHeroIdx)) return 'gigantisaur_per_hero';
       if (!(inst.heroIdx === zielHeroIdx && this.physicalSide(inst) === zielSeite)
@@ -74442,6 +74484,9 @@ this._deathWatch = (this._deathWatchStack || []).length
         e0._unreduzierbar = true;
         e0.durchschlagSchutz = true;
       }
+    }
+    for (const e of entries) {   // Club of Gobbo: derselbe Durchschlag wie am Hero
+      if (e?.inst && e.amount > 0 && !e.durchschlagSchutz && this._keuleDurchschlaegt(e.source, e.type, e.inst.controller ?? e.inst.owner, e.inst.counters?.stunnedAppliedBy)) e.durchschlagSchutz = true;
     }
     this._markCreatureDamageImmunity(entries);
 

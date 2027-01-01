@@ -81,7 +81,7 @@ module.exports = {
     const oi = engine.opponentOf(pi);
     const target = await ctx.promptDamageTarget({
       side: 'enemy',
-      types: ['hero', 'creature'],
+      types: ['hero', 'creature'], dealsDamage: false,   // kein Schaden: Bamboo Shield & Co. werden nicht gefragt
       title: CARD_NAME,
         // Sagt dem CPU-Ziel-Gate, WELCHEN Status diese Abfrage anwendet
         // (Als Auftrag 9.8.). Ohne die Angabe lief das Gate nicht, und

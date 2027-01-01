@@ -142,6 +142,7 @@ async function handfalle(ctx, { gegnerKarte, gegnerName, art, schon, negiere }) 
 }
 
 module.exports = {
+  reactionHelden: zonen,   // wer ihn beschwören könnte (die Engine bucht eine negierte Reaction auf einen von ihnen)
   selfDeleteOnExternalDiscard: false,
   // Reaction-Creature: `isReaction` öffnet das Kettenfenster, die Engine verwehrt proaktives Spielen (Untertyp Reaction, kein `proactivePlay`).
   isReaction: true,

@@ -32,7 +32,7 @@ module.exports = {
     const target = await ctx.promptDamageTarget({
       side: 'any',
       types: ['hero', 'creature'],
-      damageType: 'other',
+      damageType: 'other', dealsDamage: false,   // kein Schaden: Bamboo Shield & Co. werden nicht gefragt
       // ★ v1470 (Als Heal-Befund 28.9.): als HEILUNG markieren, wie Heal —
       // sonst greifen die CPU-Heil-Sicherungen (Gegner nur mit
       // healReversed) für diesen Prompt nicht.

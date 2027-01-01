@@ -2656,7 +2656,8 @@ function _ppZielwahlLage(el, st, phone) {
     if (Math.abs(ziel - sc.scrollTop) >= 4) { st.ziel = ziel; if (!window._touchActive) _ppCamFahre(sc, sc.scrollLeft, ziel); }
     const rest2 = (st.ziel != null) ? st.ziel - sc.scrollTop : 0;
     y = (t - rest2) - rand - ph / 2;
-  } else y = (oben >= unten) ? tt - rand - ph / 2 : bb + rand + ph / 2;
+  } else if (phone) y = bandB - ph / 2;   // verdeckt die eigenen Reihen, bis man scrollt — den Platz dafür schafft `_ppZielwahlReserve`
+  else y = (oben >= unten) ? tt - rand - ph / 2 : bb + rand + ph / 2;
   // nie zu nah am Rand: Fenster komplett im freien Band halten
   y = Math.max(bandT + ph / 2, Math.min(bandB - ph / 2, y));
   const scr = sc.getBoundingClientRect();
@@ -2664,6 +2665,23 @@ function _ppZielwahlLage(el, st, phone) {
   const halb = pr.width / 2, xMin = scr.left + halb + ZW_RAND, xMax = scr.right - halb - ZW_RAND;
   const x0 = phone ? (scr.left + scr.right) / 2 : (l + rr) / 2;
   return { x: xMin <= xMax ? Math.max(xMin, Math.min(xMax, x0)) : (scr.left + scr.right) / 2, y, luecke: 8 };
+}
+
+/** Handy: liegt das (feste) Zielwahl-Fenster auch am Ende des Scrollwegs noch über Zielen, bekommt das Brett unten so viel Scrollweg dazu, dass das unterste Ziel über das Fenster rutschen kann.
+ *  Ein 1-px-Element außerhalb des Flusses, damit sich am Brett nichts verschiebt. Gibt das Aufräumen zurück. */
+function _ppZielwahlReserve(el) {
+  const sc = document.querySelector('.board-center');
+  if (!sc || !el) return null;
+  const f = el.getBoundingClientRect();
+  let unten = -Infinity;
+  sc.querySelectorAll(ZW_ZIEL_SEL).forEach((z) => { const q = z.getBoundingClientRect(); if (q.height && !el.contains(z) && q.right > f.left && q.left < f.right) unten = Math.max(unten, q.bottom); });
+  const rest = sc.scrollHeight - sc.clientHeight - sc.scrollTop;   // noch möglicher Scrollweg
+  const fehlt = Math.ceil(unten - rest - (f.top - 8));
+  if (!(fehlt > 0) || unten - rest < f.top) return null;
+  const px = document.createElement('div');
+  px.style.cssText = `position:absolute;left:0;top:${sc.scrollHeight + fehlt - 1}px;width:1px;height:1px;pointer-events:none`;
+  sc.appendChild(px);
+  return () => px.remove();
 }
 
 /** Karte LINKS NEBEN dem Fenster derselben Hülle (`.deck-viewer-modal` als nächstes Geschwister), so hoch wie dieses: die Breite folgt der Fensterhöhe im Kartenformat 5:7.
@@ -2785,9 +2803,10 @@ function DraggablePanel({ children, className, style, zielwahl }) {
     // sie verdecken"): Auf dem Telefon wird die Lage nur EINMAL bestimmt (bis sie steht) und danach eingefroren — kein Nachfuehren beim Scrollen,
     // kein Sekundentakt. Nur eine Fenstergroessen-Aenderung (Drehen) misst neu.
     const phone = !!(window.ppIsPhone && window.ppIsPhone());
-    let eingefroren = false;
+    let eingefroren = false, reserveWeg = null;
+    const reserve = () => { if (!phone) return; reserveWeg?.(); reserveWeg = _ppZielwahlReserve(panelRef.current); };
     const plane = () => { if (phone && eingefroren) return; if (!raf) raf = requestAnimationFrame(setze); };
-    const planeNeu = () => { eingefroren = false; kst.fest = false; plane(); setTimeout(() => { kst.fest = true; }, 400); };
+    const planeNeu = () => { eingefroren = false; kst.fest = false; plane(); setTimeout(() => { kst.fest = true; if (fertig && !weg) reserve(); }, 400); };
     setze();
     // ★ Als Befund 29.9. (Strongman-Zielwahl „blendet von links ein"): die
     // Box aendert ihre Breite noch NACH der ersten Messung (Schrift/Inhalt
@@ -2796,7 +2815,7 @@ function DraggablePanel({ children, className, style, zielwahl }) {
     // bleibt sie unsichtbar (`visibility`), waehrend jedes Bild neu gemessen
     // wird; gezeigt wird sie erst, wenn Lage und Groesse drei Bilder in
     // Folge unveraendert sind (Notausstieg nach 30 Bildern).
-    let stabilRaf = 0, sig = null, stabil = 0, bilder = 0, fertig = false, bereitGemeldet = false, scrollZuletzt = -1, scrollRuhe = 0;
+    let stabilRaf = 0, sig = null, stabil = 0, bilder = 0, fertig = false, weg = false, bereitGemeldet = false, scrollZuletzt = -1, scrollRuhe = 0;
     const pruefeStabil = () => {
       stabilRaf = 0;
       if (fertig) return;
@@ -2813,7 +2832,7 @@ function DraggablePanel({ children, className, style, zielwahl }) {
       bilder++;
       const ruhig = !sc0 || scrollRuhe >= 20;
       if ((stabil >= 3 || bilder > 30) && !bereitGemeldet) { bereitGemeldet = true; kst.fest = true; setBereit(true); }
-      if (hasCustomPosRef.current || (bereitGemeldet && ruhig) || bilder > (sc0 ? 150 : 30)) { fertig = true; eingefroren = true; setBereit(true); return; }
+      if (hasCustomPosRef.current || (bereitGemeldet && ruhig) || bilder > (sc0 ? 150 : 30)) { fertig = true; eingefroren = true; setBereit(true); reserve(); return; }
       stabilRaf = requestAnimationFrame(pruefeStabil);
     };
     stabilRaf = requestAnimationFrame(pruefeStabil);
@@ -2828,7 +2847,8 @@ function DraggablePanel({ children, className, style, zielwahl }) {
       if (ro) ro.disconnect();
       clearInterval(takt);
       if (raf) cancelAnimationFrame(raf);
-      fertig = true;
+      fertig = true; weg = true;
+      reserveWeg?.();
       if (stabilRaf) cancelAnimationFrame(stabilRaf);
     };
   }, [zielwahl]);
@@ -43261,6 +43281,10 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
         // Zonen — sie bot Ausruestung ohne Ziel an und graute Free-Side-Equips mit nur einem Gegnerziel aus.
         // Gray out targeting artifacts/potions with no valid targets
         if ((gameState.unactivatableArtifacts || []).includes(cardName)) return true;
+        // Artifact Creature (Pollution Spewer): ohne freie Support Zone an einem eigenen oder übernommenen Hero nicht spielbar — dieselben Plätze wie im Klickweg.
+        if ((gameState.ownSideSummonArtifacts || []).includes(cardName)
+            && !(me.heroes || []).some((h, hi) => h?.name && h.hp > 0 && !eigenerHeldAbgegeben(hi) && findFreeSupportSlot(me, hi) >= 0)
+            && !((gameState.kontrollAusruestZiele || {})[cardName] || []).some(z => z.owner === oppIdx && findFreeSupportSlot(opp, z.heroIdx) >= 0)) return true;
       }
       // Gray out Potions with no valid targets or when locked
       if (card.cardType === 'Potion') {
@@ -45818,7 +45842,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
                 eligible: acEligible, isCreature: true, isArtifactCreature: true,
               });
             }
-          } else if (card.cardType === 'Artifact' && (card.subtype || '').toLowerCase() !== 'equipment') {
+          } else if (card.cardType === 'Artifact' && !['equipment', 'surprise'].includes((card.subtype || '').toLowerCase())) {   // Shield of Wisdom wird gesetzt (unten), nicht benutzt
             socket.emit('use_artifact_effect', { roomId: gameState.roomId, cardName, handIndex: idx, fromCreation: fromCreation || undefined,
           });
           } else if (isEquipPlayable && card.cardType === 'Artifact') {

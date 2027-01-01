@@ -171,7 +171,8 @@ module.exports = {
 
     // „Negate that card or effect." Die kanonische Marke; der
     // Zerstoerungs-Trichter kehrt ohnehin sofort zurueck.
-    gs._spellNegatedByEffect = true;
+    // Kam sie von einer Surprise/Reaction mitten in einer anderen Karte (Afflicted Pests), ist nur diese negiert, nicht die äußere (`_negiereLaufendeKarte`).
+    engine._negiereLaufendeKarte({ name: lage?.sourceName, owner: lage?.sourceOwner }, { immer: true });
     engine.log('enhanced_guard_dog_negate', {
       player: ps.username, saved: opfer, negated: lage?.sourceName || null,
     });

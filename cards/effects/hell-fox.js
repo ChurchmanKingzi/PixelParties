@@ -218,7 +218,7 @@ module.exports = {
         cards: galleryCards,
         title: CARD_NAME,
         description: 'Choose a card from your deck to add to your hand.',
-        cancellable: true,
+        cancellable: false,   // pflichtwahl: kein „may" im Text
       });
 
       if (!searchResult || searchResult.cancelled || !searchResult.cardName) {
