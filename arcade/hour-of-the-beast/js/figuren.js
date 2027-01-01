@@ -4,6 +4,8 @@
 // Klaus: in Wirklichkeit ein absoluter Volltrottel, der KEINE AHNUNG hat, was er tut. Er glaubt, sie beten einen klassischen Dämon mit Hörnern, Hufen und Dreizack
 //   an, keinen BAUM. Redet ölig-sanft („Mmmmmm~“) und mit größter Überzeugung Unsinn. Alle halten ihn für unfassbar großartig und deuten jeden Quatsch als Tiefsinn.
 //   Ausnahmen: Asriel (hält ihn für einen Ketzer), Rhia (hält ihn für GEFÄHRLICH) und Rachel (hasst ihn abgrundtief und hält ihn für ein böses Genie).
+//   Dass er die falsche Gestalt anbetet, ist ein TWIST: Er fällt erst in Kris' Auflösung (t0704). Davor nur Andeutungen, die man erst hinterher versteht (sechs statt
+//   fünf Spitzen, „his footsteps“), nie Hörner, Hufe oder Dreizack.
 // Kris: schlussfolgert und argumentiert sehr klug, bemerkt alles zuerst, und trotzdem halten ihn alle für dumm und hören nicht zu. Blinder Fleck: sein Bruder Klaus.
 // Rachel: sehr flirty, versteckt sich hinter der Verzweiflung, ihren „Liebsten“ verloren zu haben; nach der Enthüllung voller Hass.
 // Rhia: kalt und berechnend. Kurze, genaue Sätze, keine Ausrufezeichen; was sie sagt, stimmt oft wörtlich („I have always served my god faithfully“).

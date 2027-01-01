@@ -48,6 +48,13 @@ test('Spielstand: mitten in einer Textbox gesichert läuft alles gleich weiter; 
   const b = new Rpg(K).lade(a.stand()); for (const s of [a, b]) for (let n = 0; n < 4000; n++) { if (s.z.frage) s.antwort(); s.schritt(); } assert.strictEqual(a.stand(), b.stand());
   const v = new Rpg(K); let n = 0; while (!v.heldFrei) { v.vorspulen(); assert.ok(++n < 20); } assert.ok(n >= 4, 'Szenen: ' + n); assert.strictEqual(v.z.musik, 'demonic');
 });
+test('Kein Aufblitzen: Das Spiel beginnt schwarz, und aus dem Dunkel wird es nie in einem Bild hell', async () => {
+  const { Rpg } = await kern(), s = new Rpg(K), dunkel = () => Math.max(1 - s.z.ton.jetzt, s.z.blende.jetzt); let vor = dunkel(); assert.strictEqual(vor, 1);
+  for (let n = 0; n < 60 * 60 * 6 && !s.heldFrei; n++) { if (s.z.frage) s.antwort(); s.schritt(); const d = dunkel(); assert.ok(vor - d < .1, `Takt ${n}: ${vor} → ${d}`); vor = d; }
+});
+test('Twist: Dass Klaus die falsche Gestalt anbetet, verrät vor Kris\' Auflösung keine Zeile', () => {
+  for (const [id, t] of Object.entries(T)) if (/horn|hoo[fv]|pitchfork/i.test(JSON.stringify(t))) assert.ok(id >= 't0704' && id <= 't0766', id);
+});
 test('Texte: vollständig, englisch, The Root statt Sataniel, höchstens vier Zeilen; Klänge, Musik und Bilder gibt es', async () => {
   const listen = [...Object.values(K.ereignisse).flatMap(e => e.seiten.map(s => s.tun)), ...Object.values(K.gemeinsam).map(g => g.tun)].flat(), figuren = lies('js/figuren.js'), folge = lies('js/bilderfolge.js');
   for (const b of listen) if (b[0] === 'text') assert.ok(T[b[2]], b[2]); for (const [, id] of [...folge.matchAll(/'((?:t\d{4}|[io]_[a-z]+))'/g)]) assert.ok(T[id], id);

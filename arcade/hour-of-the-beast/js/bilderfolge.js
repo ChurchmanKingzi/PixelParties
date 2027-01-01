@@ -12,7 +12,17 @@ import { zeile } from './figuren.js';
 const HB = 128, M = BK / 2, OBEN = 12, BLENDE = .7;
 const klemme = (k) => Math.max(0, Math.min(1, k)), sanft = (k) => { k = klemme(k); return k * k * (3 - 2 * k); };
 const blatt = {};
-export const ladeFiguren = () => Promise.all([['root', 'creature:the-root-of-all-evil'], ['baaliel', 'hero:baaliel-the-demon-general'], ['daemon', 'creature:horned-demon']].map(async ([k, q]) => { blatt[k] = await ladeBlatt(q); }));
+export const ladeFiguren = () => Promise.all([['root', 'creature:the-root-of-all-evil'], ['baaliel', 'hero:baaliel-the-demon-general'], ['daemon', 'creature:horned-demon']].map(async ([k, q]) => { blatt[k] = await ladeBlatt(q); if (k === 'root') blatt.root = verdoppelt(blatt.root); }));      // The Root überragt den Wald
+/** Sheet doppelt so groß im selben Pixelraster (Scale2x: Schrägen bekommen halbe Stufen, es entstehen keine neuen Farben). */
+function verdoppelt(b) {
+  const w = b.bild.width, h = b.bild.height, q = leinwand(w, h).getContext('2d', { willReadFrequently: true }), c = leinwand(w * 2, h * 2), g = c.getContext('2d'), ziel = g.createImageData(w * 2, h * 2); q.drawImage(b.bild, 0, 0);
+  const v = new Uint32Array(q.getImageData(0, 0, w, h).data.buffer), o = new Uint32Array(ziel.data.buffer), an = (x, y, sonst) => { const z = Math.floor(x / b.w); return y < 0 || y >= h || x < 0 || x >= w || z !== Math.floor(sonst / b.w) ? 0 : v[y * w + x]; };
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const p = v[y * w + x], A = an(x, y - 1, x), B2 = an(x + 1, y, x), C = an(x - 1, y, x), D = an(x, y + 1, x), i = y * 2 * w * 2 + x * 2;
+    o[i] = C === A && C !== D && A !== B2 ? A : p; o[i + 1] = A === B2 && A !== C && B2 !== D ? B2 : p; o[i + w * 2] = D === C && D !== B2 && C !== A ? C : p; o[i + w * 2 + 1] = B2 === D && B2 !== A && D !== C ? D : p;
+  }
+  g.putImageData(ziel, 0, 0); return { bild: c, w: b.w * 2, h: b.h * 2, n: b.n, frame: (t) => b.frame(t) };
+}
 
 /** Sprite von Pixel Parties; (x, y) = Mitte der Unterkante. bis: nur die oberen Anteile zeigen (taucht auf). */
 function wesen(g, n, t, x, y, bis = 1, spiegel = false) {
@@ -68,9 +78,9 @@ export const INTRO = [
     kulisse(g, 'wand'); for (let i = 0; i < 9; i++) { const k = (t - 1 - i * .5) % 6, x = i % 2 ? 250 + zufall(i) * 50 : 20 + zufall(i) * 50, y = 22 + zufall(i, 1) * 60; if (k > 0 && k < 4.6 && k % 2.3 > .12) { g.fillStyle = k < .2 || k > 4.4 ? '#8b0d0d' : '#e73b41'; g.fillRect(Math.round(x), Math.round(y), 2, 1); g.fillRect(Math.round(x) + 5, Math.round(y), 2, 1); } }
     funken(g, t, 34); g.fillStyle = raster(g, '#fff196', 5 + Math.sin(t * 5) * 3); g.fillRect(150, 104, 22, 16); } },
   { texte: ['i_kult', 'i_klaus'], toene: [[.1, 'fire1', .5]], male: kult },
-  { texte: ['i_wurzel', 'i_horn'], toene: [[.3, 'earth08', .8, .6], [1, 'earth03', .7, .7], [1.7, 'earth08', .9, .5], [3.1, 'wind07', .8, .5]], beben: (t) => (t > .3 && t < 2.6 ? 1 : 0), male(g, t) {
-    kulisse(g, 'wurzel'); const k = sanft((t - .3) / 2.3); g.save(); g.beginPath(); g.rect(0, 0, BK, 112); g.clip(); wesen(g, 'root', t, M, 112 + (1 - k) * 66); g.restore();
-    if (k < 1) for (let i = 0; i < 16; i++) { const q = (t * 2 + zufall(i)) % 1; g.fillStyle = i % 2 ? '#270d0c' : '#5a341a'; g.fillRect(Math.round(M + (zufall(i, 1) - .5) * 44 * (1 + q)), Math.round(112 - Math.sin(q * 3.1) * 14), 2, 2); } funken(g, t, 10, ['#8b0d0d', '#e73b41']); } },
+  { texte: ['i_wurzel'], toene: [[.3, 'earth08', .8, .6], [1, 'earth03', .7, .7], [1.7, 'earth08', .9, .5], [3.1, 'wind07', .8, .5]], beben: (t) => (t > .3 && t < 2.6 ? 1 : 0), male(g, t) {
+    kulisse(g, 'wurzel'); const k = sanft((t - .3) / 2.3); g.save(); g.beginPath(); g.rect(0, 0, BK, 125); g.clip(); wesen(g, 'root', t, M, 126 + (1 - k) * 128); g.restore();
+    if (k < 1) for (let i = 0; i < 34; i++) { const q = (t * 2 + zufall(i)) % 1; g.fillStyle = i % 3 ? '#5a341a' : '#270d0c'; g.fillRect(Math.round(M + (zufall(i, 1) - .5) * 92 * (1 + q * .6)), Math.round(125 - Math.sin(q * 3.1) * 26), 2, 2); } funken(g, t, 10, ['#8b0d0d', '#e73b41']); } },
 ];
 const BX = 128, BY = 66;      // Mitte des Risses auf der Lichtung
 export const OUTRO = [

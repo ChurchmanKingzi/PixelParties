@@ -23,7 +23,7 @@ const figur = (x, y, o = {}) => ({ x, y, rest: 0, zug: [0, 0], dir: 2, pat: 1, b
 export class Rpg {
   constructor(karte) {
     this.k = karte; this.ereignisse = []; this.schnell = false;
-    this.z = { s: {}, v: {}, held: figur(9, 13, { bild: 'chars3', nr: 5 }), fig: {}, haupt: null, schlange: [], neben: {}, bilder: {}, flammen: {}, frage: null, letzter: null, oben: false, ton: { jetzt: 1, von: 1, ziel: 1, t: 0, d: 0 }, blende: { jetzt: 0, ziel: 0 }, musik: null, takte: 0 };
+    this.z = { s: {}, v: {}, held: figur(9, 13, { bild: 'chars3', nr: 5 }), fig: {}, haupt: null, schlange: [], neben: {}, bilder: {}, flammen: {}, frage: null, letzter: null, oben: false, ton: { jetzt: 0, von: 0, ziel: 0, t: 0, d: 0 }, blende: { jetzt: 0, ziel: 0 }, musik: null, takte: 0 };
     for (const id in karte.ereignisse) { const e = karte.ereignisse[id]; this.z.fig[id] = figur(e.x, e.y, { seite: -1 }); }
     this.musik('haunted'); this.seiten();
   }
