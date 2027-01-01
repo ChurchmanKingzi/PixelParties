@@ -1,0 +1,22 @@
+// HOUR OF THE BEAST: die Figuren für das gemeinsame Dialogfenster (arcade/shared/dialog.js) und die Farben ihrer Namen mitten im Text. Die Texte selbst stehen in
+// daten/texte.json. Klaus, Ingo und Asriel gibt es als Karten, ihr Porträt ist das Kartenbild; die übrigen Porträts backt tools/bilder.py im selben Stil.
+// STIMMEN: Kris: unsicher, gutmütig, ein bisschen langsam, will endlich ernst genommen werden. Klaus: ölig-sanft, „Mmmmmm~“. Asriel: Fanatiker, brüllt (GROSS). Stefan:
+// grober Leibwächter, flucht, glaubt an nichts. Ingo: schmieriger Geschäftsmann, übertrieben höflich, „my leader“. Rhia: kühl, fromm, lässt sich nichts anmerken.
+// Rachel: spielt das verliebte Dummchen, in Wahrheit voller Hass. Erwin: sachlich, der eingeschleuste Detektiv.
+// The Root ist immer „it“ und wird wie ein Name gefärbt; beschworen werden soll The Root, Rhia holt am Ende Baaliel.
+const karte = (n) => `/data/card-art/native/${n}.png`, eigen = (n) => `/arcade/hour-of-the-beast/sprites/portraet_${n}.png`;
+export const FIGUREN = {
+  kris: { name: 'Kris', bild: eigen('kris'), farbe: '#f4ae64', seite: 'l', stimme: 1.7 },
+  klaus: { name: 'Klaus', bild: karte('Klaus_the_Cult_Leader'), farbe: '#66b6ff', seite: 'r', stimme: 1.15, tempo: 30 },
+  asriel: { name: 'Asriel', bild: karte('Asriel_the_Sapling_Sacrificer'), farbe: '#e73b41', seite: 'r', stimme: 1.45, tempo: 44 },
+  stefan: { name: 'Stefan', bild: eigen('stefan'), farbe: '#5bbd7e', seite: 'r', stimme: .95 },
+  ingo: { name: 'Ingo', bild: karte('Ingo_Investor_of_Evil'), farbe: '#d2d2db', seite: 'r', stimme: 1.3 },
+  rhia: { name: 'Rhia', bild: eigen('rhia'), farbe: '#d6b3f9', seite: 'r', stimme: 1.9 },
+  rachel: { name: 'Rachel', bild: eigen('rachel'), farbe: '#c98aff', seite: 'r', stimme: 2.15, tempo: 44 },
+  erwin: { name: 'Erwin', bild: eigen('erwin'), farbe: '#fff196', seite: 'r', stimme: 1.2 },
+  erzaehler: { name: '', farbe: '#8b0d0d', textfarbe: '#e2d8cb', stimme: 1.05, tempo: 34 },
+};
+export const WORTE = Object.fromEntries([...Object.values(FIGUREN).filter(f => f.name).map(f => [f.name, f.farbe]), ['The Root', '#9aa3b6'], ['Baaliel', '#ff8b1a'], ['Uwe', '#c98aff']]);
+export const BETONT = '#f9b3b3';
+/** Zeile für das Dialogfenster aus einem Eintrag von daten/texte.json. Auslassungspunkte hängen am Wort davor, damit sie nie allein umbrechen. */
+export const zeile = (t) => ({ wer: t.wer || 'erzaehler', text: t.text.replace(/ \.\.\./g, '\u00a0...'), ...(t.wut && { wut: true }), ...(t.auto && { auto: 1.1 }), ...(/^[.!?]+$/.test(t.text) && { langsam: true }) });
