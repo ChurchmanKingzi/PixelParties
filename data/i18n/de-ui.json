@@ -7749,5 +7749,17 @@
 "Reload": "Neu laden",
 "Copy error text": "Fehlertext kopieren",
 "\"{0}\" is already in play — only DIFFERENT Areas are allowed.": "„{0}“ liegt bereits — es sind nur VERSCHIEDENE Areas erlaubt.",
-"Area limit reached ({0}). \"Spatial Crevice\" raises it to 3.": "Area-Limit erreicht ({0}). „Spatial Crevice“ hebt es auf 3."
+"Area limit reached ({0}). \"Spatial Crevice\" raises it to 3.": "Area-Limit erreicht ({0}). „Spatial Crevice“ hebt es auf 3.",
+"END ROUND ⏹": "RUNDE BEENDEN ⏹",
+"This deck is not legal yet. Keep swapping or use Reset.": "Dieses Deck ist noch nicht legal. Tausche weiter oder nutze Zurücksetzen.",
+"This deck is not legal: {0}": "Dieses Deck ist nicht legal: {0}",
+"Import refused: {0}": "Import abgelehnt: {0}",
+"Import refused: this file lists more than 3 Heroes": "Import abgelehnt: Diese Datei enthält mehr als 3 Helden",
+"\"{0}\" can only be one of your Starting Heroes once": "\"{0}\" kann nur einmal einer deiner Starthelden sein",
+"\"{0}\" cannot be one of your Starting Heroes": "\"{0}\" kann nicht einer deiner Starthelden sein",
+"\"{0}\" is an Ascended Hero and cannot be one of your Starting Heroes": "\"{0}\" ist ein Aufgestiegener Held und kann nicht einer deiner Starthelden sein",
+"\"{0}\" and \"{1}\" cannot be in the same team": "\"{0}\" und \"{1}\" können nicht im selben Team sein",
+"At most {0} copies of \"{1}\" ({2}/{3})": "Höchstens {0} Kopien von \"{1}\" ({2}/{3})",
+"Main deck needs exactly 60 cards ({0}/60)": "Das Hauptdeck braucht genau 60 Karten ({0}/60)",
+"With Zhigao, the Heavenly Emperor you may only bring 1 other starting Hero, so he cannot be swapped in or out.": "Mit Zhigao, the Heavenly Emperor darfst du nur 1 weiteren Starthelden mitbringen, darum lässt er sich nicht ein- oder austauschen."
 }
