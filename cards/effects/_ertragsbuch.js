@@ -188,4 +188,4 @@ function entfernungsWahl(engine, pi, ziele, config = {}) {
   return wahl.map(x => x.t.id);
 }
 
-module.exports = { ausLog, ausSchaden, textErtrag, gebucht, verlust, zielInst, rangliste, bestesZiel, istEntfernung, entfernungsWahl };
+module.exports = { ausLog, ausSchaden, textErtrag, gebucht, schulBedarf, abilityErtrag, verlust, zielInst, rangliste, bestesZiel, istEntfernung, entfernungsWahl };
