@@ -7,7 +7,8 @@ GESPRÄCHSOPTIONEN: Nach dem Mord wählt der SPIELER an vielen Stellen, was Kris
   WISSEN     Schalter: was Kris durch gute Fragen erfahren hat. Taucht in „Let me think again ...“ (anklage.py) und als Zusatzzeile in der Auflösung wieder auf.
 Der alte Satz aus dem Original ist immer eine der Möglichkeiten. Die naive steht nicht immer oben.
   KEINE MÖGLICHKEIT DARF KLÜGER AUSSEHEN ALS DIE ANDEREN (Spielgestalter 2.1.2027): gleich lang, gleicher Ton, lauter Sätze, die Kris einfach so sagen würde, keine
-  Beobachtung neben einer dummen Frage. Was eine Wahl bringt, zeigt erst die Antwort, und auch die nimmt die Lösung nie vorweg. Texte: daten/texte.json, Kennungen w<Nr>_<Zweig><Zeile>.
+  Beobachtung neben einer dummen Frage. Was eine Wahl bringt, zeigt erst die Antwort, und auch die nimmt die Lösung nie vorweg. Beruft sich jemand auf Früheres („I told you“, „you said“), muss es im
+  Spiel wirklich vorgekommen sein. Texte: daten/texte.json, Kennungen w<Nr>_<Zweig><Zeile>.
 """
 S, A, R = 81, 82, 83
 OPFER, KLEIN, MITTERNACHT, ANTWORT, SECHS, LEER = 81, 82, 83, 84, 85, 86
@@ -107,14 +108,14 @@ STATT = {      # Textbox des Originals → was an ihre Stelle tritt (sie selbst 
                   ('What about this room?', text('w14_b1', 'w14_b2', 't0403') + plus(S) + merke(LEER))),
     # ── zurück im Ritualraum ──
     't0443': wahl(('I forgot about it ...', text('t0443')),
-                  ('You told me to shut up!', text('w15_b1', 'w15_b2') + plus(S))),
+                  ('You never listen to me!', text('w15_b1', 'w15_b2') + plus(S))),
     't0500': wahl(('Why would I make that up?', text('w16_a1', 'w16_a2') + plus(R) + plus(S)),
                   ('I would never lie about that!', text('t0500'))),
     't0592': wahl(('Did his death hit you that hard?', text('t0592', 't0593')),
                   ('Do you hate us that much?', text('w17_b1', 'w17_b2') + plus(S))),
     't0593': [],
     't0655': wahl(('But it was not me!', text('t0655')),
-                  ('But I was never alone!', text('w18_b1') + plus(S) + plus(R))),
+                  ('But I was busy sulking!', text('w18_b1') + plus(S) + plus(R))),
     't0656': wenn(S, text('w18_s'), text('t0656'), ab=BEINAHE),
     # ── Auflösung: Was Kris unterwegs bemerkt hat, kommt zur Sprache ──
     't0688': wenn(A, text('w20_a'), text('t0688'), ab=3),

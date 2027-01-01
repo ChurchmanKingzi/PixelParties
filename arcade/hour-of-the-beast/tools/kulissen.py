@@ -69,7 +69,7 @@ def kulissen():
 
 def dinge():
     """sprites/ding_<name>.png: Gegenstände von PixelLab, freigestellt, zugeschnitten und gerastert. ding_gitter.png: die Gitterstäbe des Kerkers, liegen vor den Gefangenen."""
-    for n in ('kuchentisch', 'schild', 'erde1', 'erde2'):
+    for n in ('kuchentisch', 'schild', 'erde1', 'erde2', 'lupe'):
         im = Image.open(os.path.join(Q, f'ding_{n}.png')).convert('RGBA')
         im.putalpha(im.getchannel('A').point(lambda v: 255 if v > 127 else 0))
         im = im.crop(im.getbbox())

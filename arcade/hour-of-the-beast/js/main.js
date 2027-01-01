@@ -34,11 +34,21 @@ let karte, texte, folge, spiel = null, titelspiel = null, zustand = 'titel', nr 
 const buehne = new Buehne(), titelbuehne = new Buehne();
 
 function verarbeite() {
-  for (const e of spiel.ereignisse) { if (e.art === 'musik') musik('hotb_' + (e.name || 'stille')); else if (e.art === 'klang') ton(e.name, { laut: e.laut, rate: e.rate, x: e.x, dedupe: e.dedupe || 30, ...(e.dedupe && { streu: .08 }) }); }
+  for (const e of spiel.ereignisse) { if (e.art === 'musik') musik('hotb_' + (e.name || 'stille')); else if (e.art === 'fund') { funde.push({ t: 0, text: texte[e.id].text }); ton('item1', { laut: .6, rate: 1.15 }); } else if (e.art === 'klang') ton(e.name, { laut: e.laut, rate: e.rate, x: e.x, dedupe: e.dedupe || 30, ...(e.dedupe && { streu: .08 }) }); }
   spiel.ereignisse.length = 0;
 }
+// Hinweis-Pop-Ups: schieben sich rechts zwischen den beiden Plätzen der Textbox ins Bild, mehrere untereinander
+let funde = [];
+const FUND_DAUER = 4, FUND_WEG = .25;
+function maleFunde(dt) {
+  funde = funde.filter(f => (f.t += dt) < FUND_DAUER);
+  funde.forEach((f, i) => {
+    const w = Math.max(breite(f.text), breite('New clue')) + 50, h = 35, k = Math.min(1, f.t / FUND_WEG, (FUND_DAUER - f.t) / FUND_WEG), x = B - Math.round((w + 8) * k), y = 94 + i * 41;
+    rahmen(g, x, y, w, h, '#f4ae64'); g.drawImage(dasBild('ding_lupe'), x + 8, y + 4); text(g, 'New clue', x + 40, y + 8, { farbe: '#f4ae64' }); text(g, f.text, x + 40, y + 20, { farbe: '#ffffff', kontur: null });
+  });
+}
 function neuesSpiel() { schreibe({ stand: null, anklage: null }); zustand = 'folge'; musik('hotb_haunted'); folge.starte(INTRO, () => beginne(null)); }
-function beginne(stand) { spiel = new Rpg(karte); if (stand) spiel.lade(stand); buehne.fackeln = {}; buehne.cam = null; frage = null; zustand = 'spiel'; verarbeite(); }
+function beginne(stand) { spiel = new Rpg(karte); if (stand) spiel.lade(stand); buehne.fackeln = {}; buehne.cam = null; frage = null; funde = []; blatt = null; zustand = 'spiel'; verarbeite(); }
 function zumTitel() { zustand = 'titel'; nr = 0; spiel = null; frage = null; dialog.zeilen = null; musik('hotb_malice'); }
 /** Das Ende zu einer Anklage. Danach steht der Spielstand wieder vor der Frage, damit man jemand anderen beschuldigen kann. */
 function outro(wie) {
@@ -47,12 +57,29 @@ function outro(wie) {
   zustand = 'folge'; folge.starte(ende.bilder, () => { zustand = 'ende'; endeUhr = 0; nr = 0; musik('hotb_showdown'); }, c);
 }
 
+// ── Erwins Testament: ein Blatt Papier statt der Textboxen t0837 bis t0841; es bleibt liegen, solange Kris und Ingo darüber reden (bis t0846) ──
+const BLATT = [837, 841, 846].map(n => 't0' + n), BLATT_WEG = .35;
+let blatt = null;      // { t: Sekunden, liest: noch nicht weggedrückt, fort: Sekunden seit dem Weglegen }
+function nimmBlatt(id) {
+  if (id >= BLATT[0] && id <= BLATT[1]) { if (!blatt) { blatt = { t: 0, liest: true, fort: 0 }; klang('booster_card_whoosh', { volume: .5, rate: 1.2 }); } return true; }
+  if (blatt && !(id > BLATT[1] && id <= BLATT[2])) blatt.fort = blatt.fort || .001; return false;
+}
+/** Weiter: alle Textboxen des Blatts auf einmal beantworten. */
+function blattWeiter() { blatt.liest = false; for (let n = 0; n < 60 && spiel.z.frage && spiel.z.frage.id <= BLATT[1]; n++) { spiel.antwort(); spiel.schritt(); } frage = null; ansprechRuhe = .3; verarbeite(); if (spiel.z.frage) nimmFrage(); }
+function maleBlatt(dt) {
+  if (!blatt) return; blatt.t += dt; if (!blatt.fort && !frage && !spiel.z.frage && spiel.heldFrei) blatt.fort = .001; if (blatt.fort) { if (blatt.fort < .01) klang('booster_card_land', { volume: .4, rate: 1.3 }); blatt.fort += dt; if (blatt.fort > BLATT_WEG) { blatt = null; return; } }
+  const b = dasBild('testament'), k = blatt.fort ? 1 - blatt.fort / BLATT_WEG : Math.min(1, blatt.t / BLATT_WEG), x = Math.round((B - b.width) / 2), y = 8 + Math.round((1 - k) * (1 - k) * 350);
+  g.fillStyle = raster(g, '#08060c', Math.round(k * 10)); g.fillRect(0, 0, B, H); g.fillStyle = raster(g, '#08060c', 10); g.fillRect(x + 7, y + 7, b.width - 2, b.height - 2); g.drawImage(b, x, y);
+  if (blatt.liest && blatt.t > 1 && Math.floor(blatt.t * 2) % 2) text(g, 'Space', x + b.width + 12, H - 22, { farbe: '#f4ae64' });
+}
+
 // ── Textboxen und Auswahl des Kerns ──
 function nimmFrage() {
   frage = spiel.z.frage; if (!frage) return;
   if (frage.art === 'ende') { outro(frage.wie); return; }
   const fuss = (py(spiel.z.held) + 16 - buehne.cam) * 2;      // das Fenster verdeckt Kris nie
   dialog.oben = frage.oben ? fuss - 64 > 92 : fuss > H - 92;
+  if (frage.art === 'text' && nimmBlatt(frage.id)) { speichere(); return; }
   if (frage.art === 'text') { speichere(); if (frage.id === ANKLAGE) schreibe({ anklage: spiel.stand() }); dialog.starte(zeilen(texte[frage.id]), () => { frage = null; ansprechRuhe = .3; spiel.antwort(); }); return; }
   wahlNr = 0; sperre = .25; if (!dialog.offen && texte[frage.text]) { dialog.starte([zeile(texte[frage.text])], null); dialog.zeit = 99; }
 }
@@ -75,7 +102,8 @@ function spielTakt(dt) {
     sperre -= dt; const n = frage.worte.length;
     if (ein.neu('ArrowUp', 'KeyW')) { wahlNr = (wahlNr + n - 1) % n; ton('cursor1', { laut: .8 }); } if (ein.neu('ArrowDown', 'KeyS')) { wahlNr = (wahlNr + 1) % n; ton('cursor1', { laut: .8 }); }
     if (sperre <= 0 && ein.neu('Enter', 'Space', 'KeyE')) waehle(wahlNr);
-  } else if (frage) dialog.schritt(dt, eil ? eilBlatt(dt) : ein.neu(...AKTION) || klickWeiter, false);
+  } else if (frage && blatt && blatt.liest) { if (blatt.t > .5 && (eil || klickWeiter || ein.neu(...AKTION))) blattWeiter(); }
+  else if (frage) dialog.schritt(dt, eil ? eilBlatt(dt) : ein.neu(...AKTION) || klickWeiter, false);
   for (rest += eil && !frage && !spiel.heldFrei ? dt * EIL_TEMPO : dt; rest >= DT; rest -= DT) {
     const dir = ein.an('ArrowUp', 'KeyW') ? 0 : ein.an('ArrowDown', 'KeyS') ? 2 : ein.an('ArrowLeft', 'KeyA') ? 3 : ein.an('ArrowRight', 'KeyD') ? 1 : null;
     spiel.schritt({ dir, tu }); tu = false; buehne.schritt(spiel.z); verarbeite();
@@ -135,7 +163,9 @@ function male() {
   }
   const [bx, by] = dialog.offen ? dialog.beben : [0, 0];
   buehne.male(spiel.z); buehne.zeige(g, spiel.z.knall ? spiel.z.knall.t >> 1 & 1 : 0); if (bx || by) g.drawImage(leinwand, bx, by);
+  maleBlatt(zustand === 'spiel' ? bildDt : 0);
   if (dialog.offen && zustand !== 'pause') dialog.zeichne(g, B, H);
+  maleFunde(zustand === 'spiel' ? bildDt : 0);
   if (wahlOffen()) {
     const w = Math.max(...frage.worte.map(t => breite(t))) + 52, h = frage.worte.length * 16 + 15, x = Math.max(40, B - 52 - w), y = dialog.oben ? 92 : H - 92 - h; rahmen(g, x, y, w, h, '#a89370');
     frage.worte.forEach((t, i) => { const an = i === wahlNr, ty = y + 11 + i * 16; if (an) { g.fillStyle = '#520a0c'; g.fillRect(x + 6, ty - 4, w - 12, 14); g.fillStyle = '#f4ae64'; for (let q = 0; q < 4; q++) g.fillRect(x + 12 + q, ty + q, 1, 7 - q * 2); } text(g, t, x + 24, ty, { farbe: WORTE[t] || (an ? '#ffffff' : '#d2d2db'), kontur: null }); knoepfe.push([x + 6, ty - 4, w - 12, 14]); });
@@ -146,9 +176,9 @@ function male() {
   }
 }
 
-let letzte = 0, rest = 0;
+let letzte = 0, rest = 0, bildDt = 0;
 function bildtakt(jetzt) {
-  requestAnimationFrame(bildtakt); const dt = Math.min((jetzt - letzte) / 1000, .1); if (dt < .012) return; letzte = jetzt; zeit += dt;
+  requestAnimationFrame(bildtakt); const dt = Math.min((jetzt - letzte) / 1000, .1); if (dt < .012) return; letzte = jetzt; zeit += dt; bildDt = dt;
   if (zustand === 'folge') { const eil = eilt(dt); folge.schritt(eil ? dt * EIL_TEMPO : dt, eil ? eilBlatt(dt) : ein.neu(...AKTION) || klickWeiter, ein.neu('Escape')); }
   else if (zustand === 'spiel') { if (ein.neu('Escape', 'KeyP')) { zustand = 'pause'; nr = 0; klick(); } else spielTakt(dt); }
   else { endeUhr += dt; if (zustand !== 'ende' || endeUhr > 1) { if (zustand === 'ende' && endeUhr - dt <= 1 && ende.geloest) abspann(); menueTakt(); } }

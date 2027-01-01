@@ -19,6 +19,9 @@ const LAUFTAKT = [16, 12, 10, 8, 7, 6], STEHTAKT = [12, 10, 8, 6, 5, 4], DREHTAK
 /** Ingos Erinnerung, wenn man ihn anspricht: [Schalter, der den Fund vermerkt, Text]. */
 const SPUREN = [[59, 'h_tuer'], [58, 'h_rachel'], [57, 'h_rhia'], [56, 'h_asriel'], [50, 'h_bett'], [48, 'h_erwin'], [47, 'h_riss']];
 
+/** Echte Hinweise der Durchsuchung: Textbox, nach der das Pop-Up kommt → Text des Hinweises (daten/texte.json, c_…). Jeder nur einmal je Spielstand (z.funde). */
+export const FUNDE = { t0774: 'c_neu', t0776: 'c_korrektur', t0782: 'c_rollen', t0785: 'c_rollen', t0787: 'c_baaliel', t0790: 'c_baaliel', t0792: 'c_gift', t0793: 'c_handy', t0795: 'c_schriften', t0796: 'c_neuling', t0810: 'c_bomben', t0818: 'c_staerke', t0822: 'c_erwin', t0833: 'c_ritual', t0846: 'c_testament' };
+
 const figur = (x, y, o = {}) => ({ x, y, rest: 0, zug: [0, 0], dir: 2, pat: 1, bild: '', nr: 0, tempo: 4, takt: 8, anim: 0, durch: false, fest: false, starr: false, halb: 0, ebene: 1, weg: null, pause: 0, uhr: 0, klemmt: 0, ...o });
 
 export class Rpg {
@@ -129,10 +132,11 @@ export class Rpg {
   hinweis() { if (!this.an(SCHALTER.intro) || this.an(SCHALTER.zurueck)) return false; const h = SPUREN.find(([s]) => !this.an(s)); if (!h) return false; this.z.frage = { art: 'text', id: h[1], oben: this.z.oben, lose: true }; return true; }
   klang(name, laut, tempo, lage) { if (!this.schnell && name && name !== '(OFF)') this.melde('klang', { name, laut: laut / 100, rate: tempo / 100, x: (lage - 50) / 50 }); }
   antwort(n = 0) {
-    const q = this.z.frage; if (!q) return; this.z.frage = null; if (q.lose) return;
+    const q = this.z.frage; if (!q) return; this.z.frage = null; this._fund(q.id); if (q.lose) return;
     const f = q.neben ? this.z.neben[q.neben] : this.z.haupt; if (!f) return; f.w = 0;
     if (q.art === 'wahl') { const r = f.stapel[f.stapel.length - 1], t = this.liste(r.l); while (!(t[r.i][0] === 20140 && t[r.i][1] === q.tiefe && t[r.i][3] === n)) r.i++; r.i++; }
   }
+  _fund(id) { const c = FUNDE[id], z = this.z; z.funde = z.funde || {}; if (!c || z.funde[c] || !this.an(SCHALTER.intro)) return; z.funde[c] = 1; if (!this.schnell) this.melde('fund', { id: c }); }
   /** Zum nächsten Befehl derselben Tiefe springen, dessen Code in `codes` steht (dahinter). */
   _bis(r, l, tiefe, codes) { while (r.i < l.length && !(codes.includes(l[r.i][0]) && l[r.i][1] === tiefe)) r.i++; r.i++; }
   /** Einen Ablauf laufen lassen, bis er warten muss. Rückgabe: false = zu Ende. */

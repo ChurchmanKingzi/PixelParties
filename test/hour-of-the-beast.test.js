@@ -94,3 +94,14 @@ test('Seite: Startbild aktuell, richtige Größe von Anfang an, alle Module vorg
   assert.match(m, /shared\/dialog\.js/); assert.match(m, /if \(ende\.geloest\) abschluss\(\)/); assert.match(m, /abspann\(\)/); assert.match(m, /then\(freigabe\)/);
   assert.deepStrictEqual(require('../arcade-belohnung').skinsVon('hour-of-the-beast'), ['Monster Prince Asriel', 'ELEGANT Ingo', 'Overlord Baaliel']); const skins = JSON.parse(fs.readFileSync(path.join(R, 'data/skins.json'), 'utf8')); for (const n of sp.skins) assert.ok(Object.values(skins).some(l => l.includes(n)), n);
 });
+
+test('Hinweise der Durchsuchung: jeder Fund hat Text und Auslöser im Ablauf, kommt genau einmal und nie vor der Durchsuchung; das Testament liegt als Blatt vor', async () => {
+  const { Rpg, FUNDE, SCHALTER } = await import(pathToFileURL(path.join(__dirname, '..', 'arcade/hour-of-the-beast/js/rpg.js')));
+  const karte = json('daten/karte.json'), texte = json('daten/texte.json'), ablauf = JSON.stringify(karte);
+  for (const [t, c] of Object.entries(FUNDE)) { assert.ok(texte[t] && ablauf.includes(`"${t}"`), t); assert.ok(texte[c] && texte[c].text.length <= 46, c); }
+  assert.ok(Object.keys(texte).filter(k => k.startsWith('c_')).every(k => Object.values(FUNDE).includes(k)));
+  const s = new Rpg(karte); s.ereignisse.length = 0; const funde = () => s.ereignisse.filter(e => e.art === 'fund').map(e => e.id);
+  s.z.s[SCHALTER.intro] = false; s._fund('t0793'); assert.deepStrictEqual(funde(), []);
+  s.z.s[SCHALTER.intro] = true; delete s.z.funde; s._fund('t0793'); s._fund('t0793'); s._fund('t0782'); s._fund('t0785'); assert.deepStrictEqual(funde(), ['c_handy', 'c_rollen']);
+  for (const b of ['testament', 'ding_lupe']) assert.ok(fs.existsSync(path.join(S, `sprites/${b}.png`)), b);
+});
