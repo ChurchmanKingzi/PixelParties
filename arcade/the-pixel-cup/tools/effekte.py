@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """ARENA (Arbeitstitel): Effekt-Blätter backen (sprites/fx-<name>.png + .json, eine Reihe, `anker` = Mittelpunkt am Boden bzw. Körpermitte).
 
-    python3 arcade/arena/tools/effekte.py
+    python3 arcade/the-pixel-cup/tools/effekte.py
 
 Rohstoff: quellen/effekte/*.png von PixelLab (Texte in pixellab.py); der goldene Wirbel beginnt mit Bartas' Originalwirbel aus seinem Kartenmotiv
 (PixelPartiesSprites, Motive L1478). Hier: harte Kanten, Farben auf data/palette.json, leere Bilder am Ende weg.

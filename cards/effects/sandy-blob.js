@@ -36,9 +36,12 @@ const { hasCardType } = require('./_hooks');
 const { loadCardEffect } = require('./_loader');
 const { hatOnSummonText } = require('./_summon-eligibility');   // Welle 12: On-Summon nur nach Kartentext
 
+const { szene, kartenZone } = require('./_film-szenen-shared');
+
 const CARD_NAME = 'Sandy Blob';
 const DISCHARGE_DAMAGE = 50;
 const DISCHARGES_PER_TURN = 3;
+const TREFFER_MS = 520;   // Einschlag der Sandkugel (`play_sand_spit`, SAND_TREFFER in public/app-fx-137.jsx)
 
 const { usesLeft, spendUse } = require('./_charges');
 const USE_KEY = 'sandyBlob';
@@ -209,11 +212,10 @@ module.exports = {
       const tgtHeroIdx = target.heroIdx;
       const tgtZoneSlot = target.type === 'hero' ? -1 : target.slotIdx;
 
-      engine._broadcastEvent('play_zone_animation', {
-        type: 'sand_twister',
-        owner: tgtOwner, heroIdx: tgtHeroIdx, zoneSlot: tgtZoneSlot,
-      });
-      await engine._delay(500);
+      // Der Blob spuckt selbst: die Kugel fliegt von seinem Platz zum Ziel, der Schaden fällt beim Zerplatzen
+      const ziel = { owner: tgtOwner, heroIdx: tgtHeroIdx, zoneSlot: tgtZoneSlot }, von = kartenZone(engine, inst);
+      if (von) await szene(engine, 'play_sand_spit', { from: von, to: ziel }, TREFFER_MS);
+      else await szene(engine, 'play_zone_animation', { type: 'sand_twister', ...ziel }, 500);
 
       if (target.type === 'hero') {
         const tgtHero = gs.players[tgtOwner]?.heroes?.[tgtHeroIdx];

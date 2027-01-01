@@ -4,7 +4,7 @@
   sprites/boden.png, oben.png   die Karte 320×240, getrennt in „unter den Figuren“ und „über den Figuren“
   sprites/<charset>.png         Figuren 24×32, Farbe 0 durchsichtig
   sprites/bild_<name>.png       Licht- und Nebelbilder der Befehle „Show Picture“
-  sprites/portraet_<wer>.png    fünfmal 76×51 fürs Dialogfenster: das Gesicht der Figur in vierfacher Größe mit jedem Ausdruck (gesichter.py), dahinter ihre Ecke des Kellers
+  sprites/portraet_<wer>.png    viermal 76×51 fürs Dialogfenster: das Gesicht der Figur in vierfacher Größe mit jedem Ausdruck (gesichter.py), dahinter ihre Ecke des Kellers
 Aufruf: python3 arcade/hour-of-the-beast/tools/bilder.py
 """
 import importlib
@@ -93,22 +93,36 @@ PORTRAET = {'kris': ('chars3', 5, 9, 5, 2, 'LightmapRitual', True), 'klaus': ('c
             'rachel': ('chars4', 5, 3, 6, 2, 'LightmapRachel', False), 'erwin': ('chars3', 1, 17, 6, 2, 'LightmapErwin', False)}
 
 
+HAUTTON = {'rhia': ('ee9c7b', 'ee9c7b', 'f6cd8b', 'ffe6d5'), 'stephen': ('f6bd7b', 'd5a462', 'f6cd8b', 'ffe6d5'), 'kris': ('f8bc77', 'd5a464', 'f5ce88', 'ffe9d8'),
+           'erwin': ('f6bd7b', 'd5a462', 'f6bd7b', 'ffd5a4'), 'rachel': ('f6cd8b', 'f6cd8b', 'f6cd8b', 'ffe6d5'), 'asriel': ('f6bd7b', 'd5a462', 'f6cd8b', 'ffe6d5')}
+
+
+def augen_zu(im, x0, y0, zeile, ton):
+    """Gefesselte haben die Augen zu: je Auge genau EIN schwarzer Strich (Spielgestalter 2.1.2027), sonst Haut, keine Brauen, kein Schatten. zeile = Zeile der Brauen; ton = Haut, Schatten, Nasenwurzel, Nase."""
+    S, s, l, p = [tuple(int(h[i:i + 2], 16) for i in (0, 2, 4)) + (255,) for h in ton]
+    K = (0, 0, 0, 255)
+    for dy, reihe in enumerate([[S, S, s, s, S, S], [S, S, l, l, S, S], [K, K, p, p, K, K]]):
+        for dx, c in enumerate(reihe):
+            im.putpixel((x0 + 9 + dx, y0 + zeile + dy), c)
+    if ton == HAUTTON['stephen']:                                     # seine Brauen sind breiter
+        for y in (zeile, zeile + 1):
+            for x in (8, 15):
+                im.putpixel((x0 + x, y0 + y), S if y == zeile else s)
+    if ton == HAUTTON['rachel']:                                      # ihre Strähne zwischen den Augen
+        im.putpixel((x0 + 12, y0 + zeile), (0x73, 0x29, 0x10, 255))
+
+
 def extrablatt():
     """sprites/chars5.png, ergänzt für die Anklage: 0 Rhia, 1 Stephen, 2 Kris verschnürt (ihr Kopf auf dem gefesselten Körper des Originals, Augen zu), 3 Asriel mit
     Pistole nach rechts, 4 Asriel stehend. Alle Richtungen und Schritte zeigen dasselbe Bild."""
     koerper = figur('chars3', 3, 0, 2)
-    def verschnuert(blatt, nr):
+    def verschnuert(wer, blatt, nr):
         kopf, o = figur(blatt, nr, 2, 1), Image.new('RGBA', (24, 32))
         o.alpha_composite(koerper.crop((0, 17, 24, 32)), (0, 17))
         o.alpha_composite(kopf.crop((0, 0, 24, 18)), (0, 0))
-        q = o.load()
-        for y in range(12, 17):
-            for x in range(6, 18):
-                r, g, b, a = q[x, y]
-                if a and b >= r - 6 and b > 90:                 # Augenweiß und Iris: zu
-                    q[x, y] = (26, 20, 18, 255) if y >= 15 else (150, 104, 74, 255)
+        augen_zu(o, 0, 0, 14, HAUTTON[wer])
         return o
-    bilder = [verschnuert('chars4', 1), verschnuert('chars2', 5), verschnuert('chars3', 5), figur('chars3', 2, 2, 0).transpose(Image.FLIP_LEFT_RIGHT), figur('chars1', 5, 2, 1)]
+    bilder = [verschnuert('rhia', 'chars4', 1), verschnuert('stephen', 'chars2', 5), verschnuert('kris', 'chars3', 5), figur('chars3', 2, 2, 0).transpose(Image.FLIP_LEFT_RIGHT), figur('chars1', 5, 2, 1)]
     blatt = Image.new('RGBA', (288, 256))
     for n, f in enumerate(bilder):
         for d in range(4):
@@ -141,7 +155,11 @@ if __name__ == '__main__':
     boden.convert('RGB').save(os.path.join(ZIEL, 'boden.png'))
     oben.save(os.path.join(ZIEL, 'oben.png'))
     for n in ('chars1', 'chars2', 'chars3', 'chars4', 'object1'):
-        lade(f'CharSet/{n}.png').save(os.path.join(ZIEL, n + '.png'))
+        b = lade(f'CharSet/{n}.png')
+        if n == 'chars3':                                         # die Gefesselten des Originals: Erwin, Rachel, Asriel
+            for reihe, wer, zeile in ((0, 'erwin', 12), (1, 'rachel', 13), (2, 'asriel', 13)):
+                augen_zu(b, 3 * 72 + 48, reihe * 32, zeile, HAUTTON[wer])
+        b.save(os.path.join(ZIEL, n + '.png'))
     listen = [b for e in ev.values() for s in e['seiten'] for b in s['tun']]
     for n in sorted({b[2] for b in listen if b[0] == 11110 and not b[2].startswith('IntroText') and b[2] != 'Blackscreen'}):
         b = lade(f'Picture/{n}.png')

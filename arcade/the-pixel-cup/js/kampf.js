@@ -1,4 +1,4 @@
-// ARENA (Arbeitstitel), Kern: die Fähigkeiten von Monia und Bartas mit Wirkung und Effekten. Zeichnet nicht und läuft in Node.
+// THE PIXEL CUP, Kern: die Fähigkeiten von Monia und Bartas mit Wirkung und Effekten. Zeichnet nicht und läuft in Node.
 // `fx` = laufende Effekte {art, x, y, z, t, ebene}: ebene 0 liegt auf dem Boden (unter den Figuren), 1 sortiert sich nach y ein, 2 liegt darüber.
 import { Figur, ACHT, DT } from './figur.js';
 export const MASSE = { breite: 320, hoehe: 180, rand: [20, 42, 300, 170] };

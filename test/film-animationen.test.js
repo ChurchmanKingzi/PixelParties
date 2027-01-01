@@ -61,13 +61,14 @@ test('Einschlag am Client und Schaden am Server liegen auf demselben Zeitpunkt',
   assert.equal(zahl(c, 'VOLLEY_TREFFER'), zahl('cards/effects/laser-volley.js', 'TREFFER_MS'));
   assert.equal(zahl(c, 'VOLLEY_FOLGE'), zahl('cards/effects/laser-volley.js', 'FOLGE_MS'));
   assert.equal(zahl(c, 'KATAPULT_TREFFER'), zahl('cards/effects/pocket-catapult.js', 'TREFFER_MS'));
+  assert.equal(zahl(c, 'SAND_TREFFER'), zahl('cards/effects/sandy-blob.js', 'TREFFER_MS'));
   assert.equal(zahl(c, 'MOANA_TREFFER'), zahl('cards/effects/tempeste-moana-the-rain-singer.js', 'TREFFER_MS'));
 });
 
 test('Client: Module gebaut, eingebunden und jedes Ereignis verdrahtet', () => {
   for (const m of ['app-fx-136', 'app-fx-137']) { assert.ok(lies('scripts/build.js').includes(`'${m}'`)); assert.ok(lies('public/index.html').includes(`/dist/${m}.js`)); }
   const brett = lies('public/app-board.jsx');
-  for (const [ev, datei] of [['play_heinz_laser', '_heinz-laser-shared'], ['play_laser_volley', 'laser-volley'], ['play_catapult_shot', 'pocket-catapult'], ['play_adventure_gold', 'adventurousness'], ['play_moana_storm', 'tempeste-moana-the-rain-singer']]) {
+  for (const [ev, datei] of [['play_heinz_laser', '_heinz-laser-shared'], ['play_laser_volley', 'laser-volley'], ['play_catapult_shot', 'pocket-catapult'], ['play_sand_spit', 'sandy-blob'], ['play_adventure_gold', 'adventurousness'], ['play_moana_storm', 'tempeste-moana-the-rain-singer']]) {
     assert.ok(brett.includes(`socket.on('${ev}'`) && brett.includes(`socket.off('${ev}'`), ev);
     assert.ok(lies(`cards/effects/${datei}.js`).includes(`'${ev}'`), datei);
   }

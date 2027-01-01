@@ -1,4 +1,4 @@
-// ARENA (Arbeitstitel), Kern: eine Figur und ihre Bewegungen. Zeichnet nicht und läuft in Node.
+// THE PIXEL CUP, Kern: eine Figur und ihre Bewegungen. Zeichnet nicht und läuft in Node.
 // Alle Bewegungen beginnen und enden in derselben Grundhaltung (tools/figuren.py), darum darf jede in jede übergehen: Aktionen laufen nach `aus` in die Idle bzw.
 // gleich in den Flug/Lauf, und ein Treffer bricht an jeder Stelle ab. Blatt: teile {name: [erstes Bild, Anzahl]}; der Teil „schleife“ läuft `dauer` Sekunden lang.
 export const DT = 1 / 60;

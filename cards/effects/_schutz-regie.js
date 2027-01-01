@@ -47,7 +47,7 @@ const warte = (engine, ms) => (ms > 0 ? engine._delay(ms) : Promise.resolve());
 const FORM = {};
 for (const [form, namen] of Object.entries({
   platz: 'play_zone_animation punch_impact boulder_fall burning_finger_slash red_lightning_rain dark_control baihu_petrify play_anti_grav play_demonic_invasion',   // { owner, heroIdx, zoneSlot }
-  to: 'play_puppet_laser play_firework_cannon play_laser_cannon_shot play_catapult_shot play_cattle_ram play_salt_grappler_grab play_salt_shark_bite play_moana_storm play_phoenix_cannon play_slime_effect play_creepy_clown',
+  to: 'play_puppet_laser play_firework_cannon play_laser_cannon_shot play_catapult_shot play_sand_spit play_cattle_ram play_salt_grappler_grab play_salt_shark_bite play_moana_storm play_phoenix_cannon play_slime_effect play_creepy_clown',
   target: 'play_stampede',
   tgt: 'play_arrow_salvo',
   tgtFlach: 'qinglong_lightning',

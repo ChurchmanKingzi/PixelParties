@@ -1,11 +1,11 @@
 'use strict';
-// Arena (arcade/arena/, noch nicht in der Arcade-Liste): Blätter vollständig, und der Kern spielt jede Fähigkeit mit der vorgesehenen Wirkung (ohne Browser).
+// The Pixel Cup (arcade/the-pixel-cup/): Blätter vollständig, und der Kern spielt jede Fähigkeit mit der vorgesehenen Wirkung (ohne Browser).
 const test = require('node:test');
 const assert = require('node:assert');
 const fs = require('fs');
 const path = require('path');
 const { pathToFileURL } = require('url');
-const A = path.join(__dirname, '..', 'arcade', 'arena'), S = path.join(A, 'sprites');
+const A = path.join(__dirname, '..', 'arcade', 'the-pixel-cup'), S = path.join(A, 'sprites');
 const blatt = (n) => JSON.parse(fs.readFileSync(path.join(S, n + '.json'), 'utf8'));
 const FIGUREN = { monia: ['idle', 'flug', 'w', 'a', 's', 'd', 'treffer', 'schleudern', 'wackeln', 'ko', 'sieg'], bartas: ['idle', 'lauf', 'w', 'a', 'los', 's', 'd', 'treffer', 'schleudern', 'wackeln', 'ko', 'sieg'] };
 const blaetter = () => Object.fromEntries(Object.entries(FIGUREN).map(([f, l]) => [f, Object.fromEntries(l.map(a => [a, blatt(f + '-' + a)]))]));

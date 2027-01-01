@@ -1,4 +1,4 @@
-// ARENA (Arbeitstitel), Anzeige: Figuren samt Jetpack-Flammen und Schatten, Effekte. Alles in ganzen Pixeln und Palettenfarben, Durchscheinendes nur als Bayer-Raster.
+// THE PIXEL CUP, Anzeige: Figuren samt Jetpack-Flammen und Schatten, Effekte. Alles in ganzen Pixeln und Palettenfarben, Durchscheinendes nur als Bayer-Raster.
 const B4 = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
 const dicht = (x, y, n) => B4[(y & 3) * 4 + (x & 3)] < n;
 /** blaetter: Name → {bild, m} (monia-w, fx-stern …). */

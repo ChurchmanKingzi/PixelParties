@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """ARENA (Arbeitstitel): Figuren backen (Monia, Bartas): je Bewegung ein Blatt sprites/<figur>-<bewegung>.png + .json in acht Richtungen.
 
-    python3 arcade/arena/tools/figuren.py            (braucht PIL, numpy; kein PixelLab, keine weiteren Zutaten)
+    python3 arcade/the-pixel-cup/tools/figuren.py            (braucht PIL, numpy; kein PixelLab, keine weiteren Zutaten)
 
 WICHTIGSTE REGEL (Spielgestalter 1.1.2027): Der Stil passt perfekt zur Idle aus Pixel Parties. Darum:
 * Die Grundhaltung IST das Original. Monia: ihre abgenommene Flugschleife aus MOE Wars (von vorn ihre Hero-Idle), samt Jetpack. Bartas: quellen/bartas-grund.png,
