@@ -107,8 +107,8 @@ module.exports = {
 
   /** Magic Mirror: derselbe Kern (Level der gefallenen Creature), gegen die Ziele des Gegners. */
   async spiegelKopie(engine, pi, { heroIdx, heroOwner, kontext }) {
-    if (!(kontext?.level > 0)) return;
-    await this.creatureDefeatedResolve(engine, pi, { level: kontext.level, name: kontext.name, owner: heroOwner, heroIdx: -1 }, null, { casterIdx: heroIdx, casterSeite: heroOwner });
+    if (!(kontext?.level > 0)) return;   // stufe-ok: Level der gefallenen Kreatur
+    await this.creatureDefeatedResolve(engine, pi, { level: kontext.level, name: kontext.name, owner: heroOwner, heroIdx: -1 }, null, { casterIdx: heroIdx, casterSeite: heroOwner });   // stufe-ok: Level der gefallenen Kreatur
   },
 
   async creatureDefeatedResolve(engine, pi, deathInfo, source, { casterIdx, casterSeite } = {}) {
