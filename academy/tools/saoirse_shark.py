@@ -12,7 +12,9 @@ Der Entwurf stammt von PixelLab (/edit-images-v2, alle acht Ansichten in einem A
 big white triangular felt teeth hanging around the face opening. A floppy gray shark dorsal fin … Her long wild curly bright orange hair still pours out of
 the hood … Keep her face …“. Der Spielgestalter hat ihn aus drei Entwürfen ausgewählt; nur Augen und Gesicht stimmten nicht in jeder Ansicht.
 Hier wird darum nur: (1) das GESICHT in jeder Ansicht durch die Originalpixel ersetzt (Augen, Brauen, Haut, Kinn; liegt deckungsgleich), (2) das Haar auf
-Saoirses eigene Haarfarben und der Filz auf die Spielpalette eingerastet.
+Saoirses eigene Haarfarben und der Filz auf die Spielpalette eingerastet, (3) die SCHRÄGEN Ansichten (SE, NE) ersetzt: Im Entwurf waren sie fast gleich der
+Vorder- bzw. Rückansicht (Spielgestalter 1.1.2027). Sie kommen aus einer echten Drehung der korrigierten Vorderansicht (`drehen`, /generate-8-rotations-v3,
+Saat 3); die Kapuzenflosse, die dort fehlt, ist die der Seitenansicht. SW und NW sind SE und NE gespiegelt (Bilder 5 und 7 der Vorlage sind leer).
 """
 import json
 import os
@@ -23,7 +25,7 @@ from PIL import Image
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 A = os.path.join(ROOT, 'public', 'academy', 'assets')
-X0, Y0, W, H, OX, OY = 18, 23, 28, 30, 22, 26                     # Ausschnitt der 64×64-Bilder (Drehachse 32 → 14, Sohle = letzte Zeile); Lage des Originals
+X0, Y0, W, H, OX, OY = 18, 22, 28, 31, 22, 26                     # Ausschnitt der 64×64-Bilder (Drehachse 32 → 14, Sohle = letzte Zeile); Lage des Originals
 rgb = lambda c: [int(c[i:i + 2], 16) for i in (1, 3, 5)]
 HAAR = np.array([rgb(c) for c in ('#732910', '#963210', '#c85218', '#ea762a', '#fca858', '#ffd89a')])
 HAUT = np.array([rgb(c) for c in ('#593124', '#b6764e', '#d2986a', '#e8ba8a')])
@@ -50,31 +52,56 @@ def palette():
     return p[(np.hypot(l[:, 1], l[:, 2]) < 15) & (l[:, 2] < 3) & (np.abs(l[:, 1]) < 5)]      # nur die grauen und graublauen Töne
 
 
+def flosse(a, seite, i):
+    """Kapuzenflosse der Seitenansicht (Spalten 19–25, Zeilen 29–36): schräg vorn halb hinter der Kapuze, schräg hinten davor."""
+    dx = 1 if i == 1 else 3
+    for y in range(29, 37):
+        for x in range(19, 26):
+            if seite[y, x, 3] and (i == 3 or not a[y, x + dx, 3]):
+                a[y, x + dx] = seite[y, x]
+    return a
+
+
 def main():
     roh = np.array(Image.open(os.path.join(ROOT, 'academy', 'tools', 'saoirse_shark_pixellab.png')).convert('RGBA'))
     orig = np.array(Image.open(os.path.join(A, 'charsets', 'saoirse.png')).convert('RGBA'))
-    filz, merk, bilder = palette(), {}, []
-    for i in range(8):
-        a = roh[:, i * 64:(i + 1) * 64].copy()
-        for y, x in zip(*np.nonzero(a[..., 3])):
+    filz, merk, fertig = palette(), {}, {}
+    for i in (0, 2, 1, 3, 4, 5, 6, 7):                            # E vor SE/NE (Flosse)
+        a = roh[:, i * 64:(i + 1) * 64].copy() if i not in (5, 7) else fertig[8 - i][:, ::-1].copy()
+        if i == 3:
+            a = np.roll(a, 1, axis=0)                             # steht in der Drehung 1 px zu hoch
+        for y, x in zip(*np.nonzero(a[..., 3])) if i not in (5, 7) else ():
             c = tuple(int(v) for v in a[y, x, :3])
             if c not in merk:
                 _, la, lb = lab(np.array(c))
                 merk[c] = naechste(np.array(c), filz) if np.hypot(la, lb) < 14 or lb < 0 else naechste(np.array(c), HAAR)   # Haut kommt nur aus dem Original (unten)
             a[y, x] = (*merk[c], 255)
+        if i in (1, 3):
+            a = flosse(a, fertig[2], i)
+        if i == 3:
+            a[34:36, 38] = [(*HAAR[1], 255), (*HAAR[0], 255)]     # Lücke in der Strähne
+            a[34:36, 39] = (*HAAR[0], 255)
         o = orig[:, i * 20:(i + 1) * 20]
         if i not in (3, 4, 5):                                    # Rücken: kein Gesicht
+            vor = {1: 1, 7: -1}.get(i, 0)                         # in der Drehung sitzt das Gesicht 1 px weiter vorn
             for y in range(8, 14):                                # Brauen bis Kinn
                 for x in range(20):
                     if o[y, x, 3] and tuple(int(v) for v in o[y, x, :3]) in GESICHT:
-                        a[OY + y, OX + x] = o[y, x]
+                        a[OY + y, OX + x + vor] = o[y, x]
         assert a[..., 3].any(1).nonzero()[0].max() == Y0 + H - 1 and not np.delete(a[..., 3], np.s_[X0:X0 + W], axis=1).any(), i
-        bilder.append(a[Y0:Y0 + H, X0:X0 + W])
+        if i == 1:                                                # Reste von PixelLabs Auge und Braue neben dem Gesicht werden Haar
+            for y in range(33, 37):
+                for x in range(36, 39):
+                    c = tuple(int(v) for v in a[y, x, :3])
+                    if c not in GESICHT and c not in {tuple(int(v) for v in q) for q in HAAR}:
+                        a[y, x] = (*HAAR[1], 255)
+        fertig[i] = a
+    bilder = [fertig[i][Y0:Y0 + H, X0:X0 + W] for i in range(8)]
     blatt = np.concatenate(bilder, axis=1)
     if '--sheet' in sys.argv:
         Image.fromarray(blatt).save(sys.argv[sys.argv.index('--sheet') + 1])
     Image.fromarray(blatt).save(os.path.join(A, 'charsets', 'saoirse_shark.png'))
-    Image.fromarray(bilder[0]).save(os.path.join(A, 'sprites', 'saoirse_shark.png'))
+    Image.fromarray(bilder[0][1:]).save(os.path.join(A, 'sprites', 'saoirse_shark.png'))
     with open(os.path.join(A, 'charsets', 'saoirse.json'), encoding='utf-8') as fh:
         m = json.load(fh)
     m.update(name='saoirse_shark', sheet='saoirse_shark.png', frameWidth=W, frameHeight=H, axisX=W / 2,

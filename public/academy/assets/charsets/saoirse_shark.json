@@ -2,7 +2,7 @@
  "name": "saoirse_shark",
  "sheet": "saoirse_shark.png",
  "frameWidth": 28,
- "frameHeight": 30,
+ "frameHeight": 31,
  "frames": 8,
  "layout": "horizontal",
  "axisX": 14.0,
