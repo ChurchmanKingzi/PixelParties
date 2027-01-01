@@ -28,11 +28,11 @@ N, X0, Y0, W, H, AX, AY = 128, 16, 44, 96, 54, 64, 83             # Ausschnitt a
 # je Ansicht: Sitz (Füße) und Wasserlinie auf 128×128; `vorn` = Vielecke, die zur Vorderschicht gehören, `hinten` = Kästen, die nie vor dem Fahrer liegen
 ALLES = [(0, 0), (127, 0), (127, 127), (0, 127)]
 BLICK = {
-    'S': dict(sitz=(64, 66), wasser=87, vorn=[ALLES], hinten=[], glas=True),
-    'SE': dict(sitz=(50, 75), wasser=88, vorn=[ALLES], hinten=[(20, 50, 42, 66), (42, 50, 55, 67)], glas=True),
-    'E': dict(sitz=(49, 79), wasser=83, vorn=[ALLES], hinten=[], glas=False),
-    'NE': dict(sitz=(57, 79), wasser=89, vorn=[[(20, 71), (26, 71), (53, 77), (82, 69), (110, 48), (127, 48), (127, 127), (0, 127)], [(31, 66), (43, 66), (43, 90), (31, 90)]], hinten=[], glas=False),
-    'N': dict(sitz=(64, 80), wasser=92, vorn=[[(0, 77), (127, 77), (127, 127), (0, 127)], [(56, 71), (72, 71), (72, 96), (56, 96)]], hinten=[], glas=False),
+    'S': dict(sitz=(64, 72), wasser=87, vorn=[ALLES], hinten=[], glas=4),
+    'SE': dict(sitz=(50, 76), wasser=88, vorn=[ALLES], hinten=[(20, 50, 42, 66), (42, 50, 55, 67)], glas=2),
+    'E': dict(sitz=(49, 77), wasser=83, vorn=[ALLES], hinten=[], glas=0),
+    'NE': dict(sitz=(57, 79), wasser=89, vorn=[[(20, 71), (26, 71), (53, 77), (82, 69), (110, 48), (127, 48), (127, 127), (0, 127)], [(31, 66), (43, 66), (43, 90), (31, 90)]], hinten=[], glas=0),
+    'N': dict(sitz=(64, 80), wasser=92, vorn=[[(0, 77), (127, 77), (127, 127), (0, 127)], [(56, 71), (72, 71), (72, 96), (56, 96)]], hinten=[], glas=0),
 }
 REIHE = [('S', 0), ('SE', 0), ('E', 0), ('NE', 0), ('N', 0), ('NE', 1), ('E', 1), ('SE', 1)]
 
@@ -68,9 +68,9 @@ def main():
         m = np.array(m)
         for x0, y0, x1, y1 in b['hinten']:
             m[y0:y1 + 1, x0:x1 + 1] = False
-        if b['glas']:                                                          # durch die Scheibe sieht man den Fahrer: Schachbrett statt Alpha
+        if b['glas']:                                                          # durch die Scheibe sieht man den Fahrer: Raster statt Alpha (2 = jedes zweite, 4 = nur jedes vierte Pixel bleibt)
             r, g, bl = (a[..., i].astype(int) for i in range(3))
-            m &= ~((bl > 200) & (bl - r > 60) & (yy < 72) & ((xx + yy) % 2 == 0))
+            m &= ~((bl > 200) & (bl - r > 60) & (yy < 72) & ((xx + yy) % 2 == 0 if b['glas'] == 2 else (xx % 2 == 1) | (yy % 2 == 1)))
         ganz[n], vorn[n] = a, np.where(m[..., None], a, 0).astype(np.uint8)
     blatt, front, sitz, wasser = [], [], [], []
     for n, sp in REIHE:
