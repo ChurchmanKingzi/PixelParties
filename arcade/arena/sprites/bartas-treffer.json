@@ -1,1 +1,1 @@
-{"sheet":"bartas-treffer.png","frameWidth":64,"frameHeight":64,"frames":5,"frameMs":40,"loop":true,"layout":"horizontal","reihen":["r0","r1","r2","r3","r4","r5","r6","r7"],"richtungen":8,"fuss":[32,46],"dauer":[40,90,90,70,60],"teile":{"an":[0,1],"schleife":[1,2],"aus":[3,2]},"marken":{}}
+{"sheet":"bartas-treffer.png","frameWidth":64,"frameHeight":64,"frames":5,"frameMs":40,"loop":true,"layout":"horizontal","reihen":["r0","r1","r2","r3","r4","r5","r6","r7"],"richtungen":8,"fuss":[32,46],"dauer":[40,90,90,80,70],"teile":{"an":[0,1],"schleife":[1,2],"aus":[3,2]},"marken":{}}

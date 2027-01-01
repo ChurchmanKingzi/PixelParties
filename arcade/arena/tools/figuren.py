@@ -3,20 +3,30 @@
 
     python3 arcade/arena/tools/figuren.py            (braucht PIL, numpy; kein PixelLab, keine weiteren Zutaten)
 
+WICHTIGSTE REGEL (Spielgestalter 1.1.2027): Der Stil passt perfekt zur Idle aus Pixel Parties. Darum:
+* Die Grundhaltung IST das Original. Monia: ihre abgenommene Flugschleife aus MOE Wars (von vorn ihre Hero-Idle), samt Jetpack. Bartas: quellen/bartas-grund.png,
+  von vorn seine Hero-Idle, Seite und Rücken aus seinen Kartenmotiven (PixelPartiesSprites, L280, L1290, L199), schräg von PixelLab genau dazu gedreht.
+* KÖPFE kommen nie aus PixelLab: In jedem Bild wird der Kopf gesucht (`suche`) und durch den Originalkopf ersetzt (`setze`), bei Liegenden um 90° gedreht. So ist er
+  überall gleich groß und nie zermatscht. Monia: 32 wehende Köpfe der Flugschleife; Bartas: quellen/bartas-koepfe.png (neutral, Schrei aus L1543/L1326, Augen zu).
+* Das JETPACK ist das der Idle: Ausleger und Streben 3 Pixel stark, nie wie an Drähten und nie geknickt. PixelLab behält es bei, solange der Auftrag mit dem Original
+  beginnt; wird es doch dünn oder bricht es, die Bewegung mit neuer Saat erzeugen, nicht im Code nachziehen.
+PixelLab liefert nur Rumpf, Arme und Beine.
+
 Rohstoff: quellen/pixellab/<m|b>_<bewegung>_<richtung>_<saat>.png, von pixellab.py erzeugte Streifen (Bilder 64×64, Bild 0 = Grundhaltung).
-AUSWAHL nennt je Bewegung und Richtung die Saat und die Bilder; 'x_2:3' = Bild 3 aus einer anderen Bewegung. Erzeugt sind s, sw, w, nw, n; die drei
-rechten Ansichten sind gespiegelt (wie Monias Ansichten in MOE Wars). Bartas' Narbe wird dabei zurückgedreht, damit sie immer gleich läuft.
+AUSWAHL nennt je Bewegung und Richtung die Saat und die Bilder ('nw:5' = Bild 5 aus dem Streifen einer anderen Richtung). Erzeugt sind s, sw, w, nw, n; die drei rechten Ansichten sind gespiegelt (wie Monias Ansichten in
+MOE Wars). Bartas' Narbe wird dabei zurückgedreht, damit sie immer gleich läuft.
 
-Jede Bewegung beginnt und endet in derselben Grundhaltung (Bild 0 der Idle), darum passt jede an jede. Aufbau in `teile`: [erstes Bild, Anzahl]; `schleife`
-wiederholt sich, so lange der Zustand dauert. `dauer` = Millisekunden je Bild, `marken` = Bild, in dem der Schlag sitzt. `fuss` = Bodenpunkt in der Zelle.
+Jede Bewegung beginnt und endet in der Grundhaltung, darum passt jede an jede. Aufbau in `teile`: [erstes Bild, Anzahl]; `schleife` wiederholt sich, so lange der
+Zustand dauert. `dauer` = Millisekunden je Bild, `marken` = Bild, in dem der Schlag sitzt. `fuss` = Bodenpunkt in der Zelle.
 
-JETPACK: In den Rohbildern leuchten die Unterseiten der beiden Düsen orange. Das ist eine Marke: Sie wird entfernt und wird zu `duesen`
+FLAMMEN: In den Rohbildern leuchten die Unterseiten der beiden Düsen orange. Das ist eine Marke: Sie wird entfernt und wird zu `duesen`
 [Reihe][Bild] = [[x, y, winkel], …] (winkel in Sechzehnteln, im Uhrzeigersinn, 4 = nach unten). Die Flammen sind ein eigenes Blatt
 (monia-flamme, aus ihrer Original-Idle, in 16 Winkeln) und werden zur Laufzeit dort angesetzt; so kann das Spiel Schub und Helligkeit steuern.
 """
 import json
 import math
 import os
+from multiprocessing import Pool
 
 import numpy as np
 from PIL import Image
@@ -36,58 +46,63 @@ def alle(saat, bilder, **anders):
     return {s: anders.get(s, (saat, bilder)) for s in SEITEN}
 
 
-W6 = [1, 2, 3, 4, 6, 7]
-STURZ = [1, 2, 3, 4, 5, 6, 7, 8, 10, 12]
+W6, W6B = [1, 2, 3, 4, 6, 7], [7, 2, 3, 4, 6, 7]
+STURZ = [2, 3, 4, 5, 6, 7, 8, 9, 10, 12]
 AUSWAHL = {
     'monia': {
-        'idle': dict(b=alle(1, list(range(8))), dauer=[110] * 8, teile={'schleife': [0, 8]}),
-        'flug': dict(b=alle(1, [1, 2, 3, 4, 5, 6, 7, 8], s=(3, [1, 2, 3, 4, 5, 6, 7, 8])), dauer=[50, 50] + [80] * 6, teile={'an': [0, 2], 'schleife': [2, 6]}),
-        'w': dict(b={'s': (2, [7, 3, 3, 4, 6, 7]), 'sw': (1, W6), 'w': (2, W6), 'nw': (3, [7, 1, 3, 4, 6, 7]), 'n': (3, [1, 3, 3, 4, 6, 7])},
+        'idle': None,                                      # die Flugschleife selbst (`idle_monia`)
+        'flug': dict(b=alle(1, [1, 2, 3, 4, 5, 6, 7, 8], s=(5, [1, 2, 3, 4, 5, 6, 7, 8])), dauer=[50, 50] + [80] * 6, teile={'an': [0, 2], 'schleife': [2, 6]}),
+        'w': dict(b=alle(1, W6, s=(1, [1, 3, 3, 4, 6, 7]), w=(1, [7, 1, 2, 3, 6, 7]), n=(1, [7, 3, 3, 4, 6, 7])),
                   dauer=[35, 45, 70, 70, 50, 50], teile={'an': [0, 1], 'aktiv': [1, 3], 'aus': [4, 2]}, marken={'schlag': 1}),
-        'a': dict(b=alle(1, [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 13, 14, 15], n=(2, [1, 2, 4, 5, 6, 7, 7, 8, 9, 10, 12, 13, 14, 15])),
+        'a': dict(b=alle(1, [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 13, 14, 15]),
                   dauer=[60, 70, 70, 55, 60, 90, 45, 60, 80, 90, 90, 70, 60, 60],
                   teile={'kauern': [0, 3], 'steigen': [3, 3], 'sturz': [6, 1], 'einschlag': [7, 4], 'aus': [11, 3]}, marken={'schlag': 7}),
-        's': dict(b={'s': (2, [1, 2, 3, 4, 5, 6, 9, 10, 11]), 'sw': (1, [1, 2, 3, 4, 5, 6, 9, 10, 11]), 'w': (1, [3, 3, 4, 5, 6, 7, 9, 10, 11]),
-                     'nw': (2, ['flug_1:1', 'flug_1:2', 'flug_1:3', 'flug_1:4', 'flug_1:5', 'flug_1:6', 2, 1, 11]), 'n': (2, [1, 2, 5, 6, 7, 8, 9, 10, 11])},
+        's': dict(b={'s': (4, [2, 2, 4, 5, 6, 7, 10, 11, 12]), 'sw': (1, [2, 3, 5, 6, 7, 8, 9, 10, 11]), 'w': (1, [2, 3, 4, 5, 6, 7, 8, 9, 10]), 'nw': (1, [1, 2, 4, 5, 6, 7, 8, 9, 10]),
+                     'n': (1, [2, 3, 4, 5, 6, 7, 8, 9, 10])},
                   dauer=[30, 30, 50, 50, 50, 50, 55, 55, 55], teile={'an': [0, 2], 'schleife': [2, 4], 'aus': [6, 3]}, marken={'schlag': 2}),
-        'd': dict(b={'s': (2, W6), 'sw': (2, [1, 2, 4, 5, 6, 7]), 'w': (1, W6), 'nw': (3, [1, 2, 4, 5, 6, 7]), 'n': (2, [1, 2, 4, 5, 6, 7])},
-                  dauer=[35, 40, 60, 70, 55, 50], teile={'an': [0, 2], 'aktiv': [2, 2], 'aus': [4, 2]}, marken={'schlag': 2}),
-        'treffer': dict(b=alle(2, [1, 2, 3, 6, 7], s=(2, [3, 4, 5, 6, 7]), nw=(1, [1, 3, 4, 6, 7])), dauer=[40, 90, 90, 70, 60], teile={'an': [0, 1], 'schleife': [1, 2], 'aus': [3, 2]}),
-        'schleudern': dict(b=alle(2, [1, 2, 3, 4, 5, 6, 9, 10, 11], s=(1, [2, 3, 4, 5, 6, 7, 9, 10, 11]), nw=(1, [2, 3, 4, 5, 6, 5, 8, 9, 10]), n=(2, [1, 3, 4, 5, 6, 5, 9, 10, 11])),
+        'd': dict(b=alle(1, W6, w=(1, [7, 7, 3, 4, 6, 7]), nw=(2, [2, 3, 4, 5, 6, 7]), s=(1, [1, 2, 4, 5, 6, 7]), sw=(2, [1, 2, 4, 5, 6, 7])), dauer=[35, 40, 60, 70, 55, 50], teile={'an': [0, 2], 'aktiv': [2, 2], 'aus': [4, 2]}, marken={'schlag': 2}),
+        'treffer': dict(b=alle(1, [2, 3, 4, 6, 7], nw=(3, [1, 2, 3, 5, 6])), dauer=[40, 90, 90, 70, 60], teile={'an': [0, 1], 'schleife': [1, 2], 'aus': [3, 2]}),
+        'schleudern': dict(b=alle(1, [1, 2, 3, 4, 5, 6, 8, 9, 10], s=(2, [1, 2, 3, 4, 5, 6, 10, 11, 12]), w=(1, [1, 2, 3, 4, 5, 6, 10, 11, 12]), n=(2, [1, 2, 3, 4, 5, 6, 10, 11, 12])),
                            dauer=[40, 45, 75, 75, 75, 75, 60, 60, 60], teile={'an': [0, 2], 'schleife': [2, 4], 'aus': [6, 3]}),
         'wackeln': dict(b=alle(1, list(range(8))), dauer=[75] * 8, teile={'schleife': [0, 8]}),
-        'ko': dict(b=alle(1, STURZ, nw=(2, STURZ), n=(2, [2, 3, 4, 5, 6, 7, 8, 9, 10, 12])), dauer=[90, 80, 80, 80, 80, 80, 90, 120, 200, 400], teile={'an': [0, 9], 'schleife': [9, 1]}),
-        'sieg': dict(b={'s': (2, list(range(1, 13)))}, dauer=[70] * 6 + [60, 80, 110, 110, 110, 400], teile={'an': [0, 11], 'schleife': [11, 1]}),
+        'ko': dict(b=alle(1, STURZ), dauer=[60, 60, 70, 70, 70, 80, 80, 90, 200, 400], teile={'an': [0, 9], 'schleife': [9, 1]}),
+        'sieg': dict(b={'s': (1, [1, 2, 3, 4, 5, 6, 7, 8, 9, 8, 9, 12])}, dauer=[80] * 11 + [400], teile={'an': [0, 11], 'schleife': [11, 1]}),
     },
     'bartas': {
-        'idle': dict(b=alle(1, list(range(8))), dauer=[130] * 8, teile={'schleife': [0, 8]}),
-        'lauf': dict(b={'s': (1, [1] + list(range(3, 10))), 'sw': (1, [1] + list(range(5, 12))), 'w': (1, [1] + list(range(3, 9))), 'nw': (1, [1] + list(range(4, 14))), 'n': (1, [1] + list(range(3, 10)))},
-                     dauer=[50] + [0] * 10, zyklus=560, teile={'an': [0, 1], 'schleife': [1, 10]}),
-        'w': dict(b=alle(1, W6, n=(3, [7, 1, 3, 4, 6, 7])), dauer=[60, 60, 90, 90, 60, 60], teile={'an': [0, 1], 'aktiv': [1, 3], 'aus': [4, 2]}, marken={'schlag': 1}),
-        'a': dict(b=alle(1, [1, 2, 3, 5, 8, 12], n=(3, [1, 2, 3, 5, 10, 12])), dauer=[70, 80, 60, 60, 60, 60], teile={'an': [0, 2], 'schleife': [2, 4]}),
-        'los': dict(b={'s': (2, ['s_1:3', 4, 5, 6, 7, 8]), 'sw': (2, ['s_1:3', 4, 5, 6, 7, 8]), 'w': (2, ['s_1:3', 4, 5, 6, 7, 8]), 'nw': (2, ['s_1:3', 4, 5, 6, 7, 8]), 'n': (2, ['s_1:3', 3, 4, 5, 7, 8])},
-                    dauer=[70, 90, 140, 140, 80, 60], teile={'an': [0, 1], 'aktiv': [1, 3], 'aus': [4, 2]}, marken={'schlag': 1}),
-        's': dict(b=alle(1, [1, 2, 3, 5, 6, 7, 8, 9, 10, 11], n=(1, [1, 2, 3, 5, 7, 8, 9, 9, 10, 11])), dauer=[50, 60, 80, 60, 60, 90, 90, 90, 90, 60],
-                  teile={'an': [0, 4], 'aktiv': [4, 5], 'aus': [9, 1]}, marken={'schlag': 4}),
-        'd': dict(b={'s': (2, W6), 'sw': (2, [2, 3, 4, 5, 6, 7]), 'w': (1, W6), 'nw': (1, [1, 4, 5, 5, 6, 7]), 'n': (2, W6)},
-                  dauer=[60, 60, 70, 80, 60, 60], teile={'an': [0, 1], 'aktiv': [1, 3], 'aus': [4, 2]}, marken={'schlag': 1}),
-        'treffer': dict(b=alle(2, [2, 3, 4, 6, 7], w=(2, [4, 5, 6, 6, 7])), dauer=[40, 90, 90, 70, 60], teile={'an': [0, 1], 'schleife': [1, 2], 'aus': [3, 2]}),
-        'schleudern': dict(b={'s': (2, [1, 2, 4, 5, 6, 7, 'schleudern_1:8', 'schleudern_1:9', 'schleudern_1:10', 'schleudern_1:11']), 'sw': (2, [1, 2, 3, 4, 5, 6, 9, 10, 10, 11]),
-                              'w': (2, [1, 2, 3, 4, 5, 6, 8, 9, 10, 11]), 'nw': (1, [1, 2, 4, 5, 6, 7, 8, 9, 10, 11]), 'n': (2, [1, 2, 4, 5, 6, 7, 8, 9, 10, 11])},
-                           dauer=[40, 45, 75, 75, 75, 75, 70, 90, 80, 70], teile={'an': [0, 2], 'schleife': [2, 4], 'aus': [6, 4]}),
+        'idle': None,                                      # seine Hero-Idle (`idle_bartas`)
+        'lauf': dict(b={'s': (1, [1] + list(range(4, 14))), 'sw': (1, [1] + list(range(7, 14))), 'w': (1, [1] + list(range(6, 14))), 'nw': (1, [1] + list(range(3, 13))), 'n': (1, [1] + list(range(5, 15)))}, dauer=[80] + [0] * 10, zyklus=900, teile={'an': [0, 1], 'schleife': [1, 10]}),
+        'w': dict(b=alle(1, [7, 1, 2, 3, 6, 7], w=(1, W6), nw=(1, W6)), dauer=[80, 70, 100, 100, 70, 70], teile={'an': [0, 1], 'aktiv': [1, 3], 'aus': [4, 2]}, marken={'schlag': 1}),
+        'a': dict(b=alle(1, [1, 2, 3, 5, 8, 12]), dauer=[90, 90, 60, 60, 60, 60], teile={'an': [0, 2], 'schleife': [2, 4]}),
+        'los': dict(b=alle(1, [0, 2, 3, 4, 7, 8], sw=(1, [1, 3, 4, 5, 7, 8]), w=(1, [1, 3, 4, 5, 7, 8]), nw=(1, [0, 4, 5, 6, 7, 8])), dauer=[70, 90, 140, 140, 90, 70], teile={'an': [0, 1], 'aktiv': [1, 3], 'aus': [4, 2]}, marken={'schlag': 1}),
+        's': dict(b={'s': (1, [1, 2, 3, 4, 5, 7, 10, 11]), 'sw': (1, [1, 1, 2, 3, 4, 6, 8, 10]), 'w': (1, [1, 1, 2, 3, 4, 6, 9, 10]), 'nw': (1, [1, 1, 2, 3, 4, 6, 9, 11]), 'n': (1, [1, 1, 2, 3, 4, 6, 8, 9])},
+                  dauer=[100, 90, 70, 100, 100, 100, 80, 80], teile={'an': [0, 2], 'aktiv': [2, 4], 'aus': [6, 2]}, marken={'schlag': 2}),
+        'd': dict(b=alle(1, W6, s=(1, W6B), nw=(1, W6B), n=(1, W6B)), dauer=[80, 60, 80, 90, 70, 70], teile={'an': [0, 1], 'aktiv': [1, 3], 'aus': [4, 2]}, marken={'schlag': 1}),
+        'treffer': dict(b=alle(1, [2, 3, 4, 6, 7], w=(2, [1, 2, 3, 6, 7])), dauer=[40, 90, 90, 80, 70], teile={'an': [0, 1], 'schleife': [1, 2], 'aus': [3, 2]}),
+        'schleudern': dict(b={'s': (2, [1, 2, 3, 4, 5, 6, 7, 8, 10, 11]), 'sw': (1, [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]), 'w': (1, [1, 2, 3, 4, 5, 6, 7, 8, 10, 11]),
+                              'nw': (1, [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]), 'n': (2, [1, 2, 3, 4, 5, 6, 7, 8, 9, 10])},
+                           dauer=[40, 45, 75, 75, 75, 75, 80, 130, 120, 90], teile={'an': [0, 2], 'schleife': [2, 4], 'aus': [6, 4]}),
         'wackeln': dict(b=alle(1, list(range(8))), dauer=[75] * 8, teile={'schleife': [0, 8]}),
-        'ko': dict(b=alle(1, [3, 4, 5, 6, 7, 8, 9, 10, 11, 12]), dauer=[80, 80, 80, 80, 90, 90, 120, 120, 200, 400], teile={'an': [0, 9], 'schleife': [9, 1]}),
-        'sieg': dict(b={'s': (2, list(range(1, 13)))}, dauer=[60] * 4 + [110] * 5 + [70, 80, 400], teile={'an': [0, 11], 'schleife': [11, 1]}),
+        'ko': dict(b=alle(1, STURZ, n=(1, [2, 3, 4, 'nw:5', 'nw:6', 'nw:7', 'nw:8', 'nw:9', 'nw:10', 'nw:12'])), dauer=[80, 80, 80, 80, 90, 90, 120, 120, 200, 400], teile={'an': [0, 9], 'schleife': [9, 1]}),
+        'sieg': dict(b={'s': (1, list(range(1, 13)))}, dauer=[80, 90] + [110] * 5 + [90] * 4 + [400], teile={'an': [0, 11], 'schleife': [11, 1]}),
     },
+}
+# Gesichtsausdruck je Bewegung (sonst neutral) und Liegende: {Richtung: (Kopfansicht, Drehung, ab Bild, bis Bild)}; Drehung 1 = Scheitel nach links, -1 = nach rechts
+AUSDRUCK = {'treffer': 'zu', 'schleudern': 'zu', 'wackeln': 'zu', 'ko': 'zu', ('bartas', 'a'): 'schrei', ('bartas', 'los'): 'schrei'}
+LIEGT = {
+    ('monia', 'treffer'): {'nw': ('w', 0, 1, 5)},
+    ('monia', 'ko'): {s: ('s', 1, 7, 12) for s in SEITEN},
+    ('monia', 'schleudern'): {'s': ('s', -1, 2, 9), 'w': ('s', -1, 2, 9), 'n': ('s', -1, 1, 9), 'nw': ('nw', -1, 2, 7)},
+    ('bartas', 'ko'): {'s': ('s', 1, 5, 12), 'sw': ('s', 1, 5, 12), 'w': ('w', 1, 5, 12), 'nw': ('s', 1, 4, 12)},
+    ('bartas', 'schleudern'): {'s': ('s', -1, 1, 9), 'w': ('w', -1, 1, 9), 'nw': ('w', -1, 2, 8), 'n': ('w', -1, 1, 9)},
 }
 # Strahl des Jetpacks: je Bild die Stärke (0 aus, 1 klein, 2 normal, 3 groß); `strahl` legt den Winkel fest (je Richtung, sonst für alle): im Flug zeigt er
 # genau gegen die Flugrichtung, beim Rammstoß erst nach unten (Auftrieb), im Sturz nach oben. `eng` begrenzt den gemessenen Winkel um „nach unten“.
 ZURUECK = {'s': 12, 'sw': 14, 'w': 0, 'nw': 2, 'n': 4}
 SCHUB = {
-    'idle': dict(schub=[2] * 8, eng=1), 'flug': dict(schub=[2] * 8, strahl=[None, ZURUECK] + [ZURUECK] * 6, eng=2), 'w': dict(schub=[2, 2, 2, 2, 2, 2], eng=2),
+    'flug': dict(schub=[2] * 8, strahl=[None, ZURUECK] + [ZURUECK] * 6, eng=2), 'w': dict(schub=[2] * 6, eng=1),
     'a': dict(schub=[1, 1, 2, 3, 3, 3, 3, 0, 0, 0, 1, 1, 2, 2], strahl=[4] * 6 + [12] + [4] * 7), 's': dict(schub=[2, 3, 3, 3, 3, 3, 2, 2, 2], strahl=[None] + [ZURUECK] * 5 + [None] * 3, eng=2),
-    'd': dict(schub=[2] * 6, eng=2), 'treffer': dict(schub=[1, 1, 1, 1, 2], eng=3), 'schleudern': dict(schub=[1, 1, 1, 1, 1, 1, 1, 2, 2], eng=4), 'wackeln': dict(schub=[1, 2, 1, 1, 2, 1, 1, 2], eng=2),
-    'ko': dict(schub=[1, 1, 1, 1, 0, 1, 0, 0, 0, 0], eng=4), 'sieg': dict(schub=[2] * 12, eng=1),
+    'd': dict(schub=[2] * 6, eng=1), 'treffer': dict(schub=[1, 1, 1, 1, 2], eng=2), 'schleudern': dict(schub=[1, 1, 1, 1, 1, 1, 1, 2, 2], eng=8), 'wackeln': dict(schub=[1, 2, 1, 1, 2, 1, 1, 2], eng=1),
+    'ko': dict(schub=[1, 1, 1, 0, 0, 0, 0, 0, 0, 0], eng=2), 'sieg': dict(schub=[2] * 12, eng=1),
 }
 ORIGINAL = {'monia': 'cool-rescuer-monia', 'bartas': 'bomb-berserker-bartas'}
 FLAMME = ['ca2c29', 'f47b22', 'f6e70e', 'f7f5b8', 'ffa5a5']
@@ -217,7 +232,8 @@ def spur(D):
         for f in range(1, len(t) - 1):                  # Median aus drei: ein einzelner Ausreißer lässt die Flamme nicht zucken
             d = sorted([diff(w[f - 1], w[f]), 0, diff(w[f + 1], w[f])])
             t[f][2] = w[f] + d[1]
-    return [[[int(round(t[f][0])), int(round(t[f][1])), int(round(t[f][2] / 22.5)) % 16] for t in T] for f in range(len(D))]
+    sicht = lambda t, f: t[f][3] > 0 or (0 < f < len(t) - 1 and t[f - 1][3] > 0 and t[f + 1][3] > 0)      # verdeckte Düse: weder Ausleger noch Flamme
+    return [[t[f][:3] for t in T if sicht(t, f)] for f in range(len(D))], [[t[f][:2] for t in T] for f in range(len(D))]
 
 
 def jacke(a):
@@ -237,26 +253,234 @@ def jacke(a):
     return a
 
 
+# ---- Köpfe ------------------------------------------------------------------------------------------------------------------------------------------------
+HAAR = [rgb(h) for h in ('001a33', '002546', '002e5a', '003667', '014483', '083d76', '1e39ff', '7e92ff')]
+ZEILE = {'s': 2, 'sw': 3, 'w': 4, 'nw': 5, 'n': 6}
+FLUG = np.array(Image.open(os.path.join(ROOT, 'arcade', 'moe-wars', 'sprites', 'monia-flug.png')).convert('RGBA'))
+
+
+def ist(a, farben):
+    m = np.zeros(a.shape[:2], bool)
+    for c in farben:
+        m |= (a[..., :3] == c).all(-1) & (a[..., 3] > 0)
+    return m
+
+
+def flugbild(seite, k, flamme=False):
+    """Bild k der Flugschleife in der 64er-Zelle, Füße auf Zeile 46."""
+    z = FLUG[ZEILE[seite] * 36:ZEILE[seite] * 36 + 36, k * 34:k * 34 + 34].copy()
+    if not flamme:
+        z[ist(z, [rgb(h) for h in FLAMME])] = 0
+    o = np.zeros((Z, Z, 4), np.uint8)
+    o[13:49, 15:49] = z
+    return o
+
+
+def kopfmaske(a, seite):
+    """Monias Kopf: alles Haar und das Gesicht dazwischen; im Profil auch Auge, Nase und Mund davor."""
+    h = ist(a, HAAR)
+    m, oben = h.copy(), np.nonzero(h)[0].min()
+    for y in range(oben, oben + {'s': 12, 'sw': 12, 'w': 14, 'nw': 10, 'n': 13}[seite] + 1):
+        z = np.nonzero(h[y])[0]
+        if not len(z):
+            continue
+        m[y, z.min():z.max() + 1] |= a[y, z.min():z.max() + 1, 3] > 0
+        if seite in ('s', 'sw'):
+            x = z.max() + 1
+            while a[y, x, 3] and a[y, x, :3].min() > 100 and x - z.max() < (4 if y > oben + 9 else 2):
+                m[y, x] = True
+                x += 1
+        if seite == 'w' and oben + 7 <= y < oben + 13:
+            for x in range(z.min() - 1, z.min() - 4, -1):
+                p = a[y, x].astype(int)
+                if not p[3] or (p[:3].max() - p[:3].min() < 15 and p[:3].max() < 110) or tuple(p[:3]) == rgb('311800'):
+                    break
+                m[y, x] = True
+    return m
+
+
+def monia_koepfe(seite):
+    """32 wehende Köpfe, auf Bild 0 ausgerichtet, und ihr Gesicht mit geschlossenen Augen (das zwinkernde Lid auch auf dem anderen Auge)."""
+    h0, l = ist(flugbild(seite, 0), HAAR), []
+    for k in range(32):
+        a = flugbild(seite, k)
+        h = ist(a, HAAR)
+        _, dy, dx = min((int(np.logical_xor(np.roll(h, (dy, dx), (0, 1)), h0).sum()), dy, dx) for dy in range(-4, 5) for dx in range(-2, 3))
+        q = np.roll(a, (dy, dx), (0, 1))
+        m = kopfmaske(q, seite)
+        m |= m0 if k else False                        # das dunkle Lid im Profil gehört auch zum Gesicht
+        m0 = m if not k else m0
+        l.append(np.where(m[..., None], q, 0))
+    zu = l[22].copy()
+    if seite in ('s', 'sw'):
+        d = (np.abs(zu.astype(int) - l[0].astype(int)).sum(-1) > 40) & (l[0][..., 3] > 0)
+        for y, x in zip(*np.nonzero(d)):
+            sx = {'s': 63, 'sw': 61}[seite] - x            # Mitte zwischen den Augen
+            if 26 <= y <= 32 and x < 38 and zu[y, sx, 3]:
+                zu[y, sx] = zu[y, x]
+    return l, zu
+
+
+BARTAS = np.array(Image.open(os.path.join(HIER, 'quellen', 'bartas-grund.png')).convert('RGBA'))
+BKOPF = np.array(Image.open(os.path.join(HIER, 'quellen', 'bartas-koepfe.png')).convert('RGBA'))
+MKOPF = {s: monia_koepfe(s) for s in SEITEN}
+
+
+def kopf(figur, seite, ausdruck, k):
+    if figur == 'monia':
+        return MKOPF[seite][1] if ausdruck == 'zu' else MKOPF[seite][0][k * 3 % 20]
+    r, c = ['', 'schrei', 'zu'].index(ausdruck), SEITEN.index(seite)
+    return BKOPF[r * Z:(r + 1) * Z, c * Z:(c + 1) * Z]
+
+
+def drehkopf(k, d):
+    if not d:
+        return k
+    ys, xs = np.nonzero(k[..., 3])
+    cy, cx = (ys.min() + ys.max() + 1) // 2, (xs.min() + xs.max() + 1) // 2
+    o = np.zeros_like(k)
+    o[cy - 12:cy + 12, cx - 12:cx + 12] = np.rot90(k[cy - 12:cy + 12, cx - 12:cx + 12], d)
+    return o
+
+
+def suche(a, k):
+    """Versatz (dy, dx), an dem der Kopf k am besten auf das Bild passt."""
+    ys, xs = np.nonzero(k[..., 3])
+    f, g = k[ys, xs, :3].astype(int), np.zeros((Z * 2, Z * 2, 4), int)
+    g[32:96, 32:96] = a
+    best = None
+    for dy in range(-9, 26):
+        for dx in range(-18, 19):
+            p = g[ys + dy + 32, xs + dx + 32]
+            c = np.minimum(np.abs(p[:, :3] - f).sum(1), 220)
+            c[p[:, 3] < 128] = 260
+            w = c.mean() + .01 * (abs(dx) + abs(dy))
+            if best is None or w < best[0]:
+                best = (w, dy, dx)
+    return best
+
+
+def dicker(m, n):
+    for _ in range(n):
+        q = m.copy()
+        q[1:] |= m[:-1]
+        q[:-1] |= m[1:]
+        q[:, 1:] |= m[:, :-1]
+        q[:, :-1] |= m[:, 1:]
+        m = q
+    return m
+
+
+def setze(a, k, d, figur):
+    """Den gemalten Kopf entfernen und den Originalkopf k (schon an Ort und Stelle, Drehung d) einsetzen."""
+    s, o = k[..., 3] > 0, a.copy()
+    if figur == 'monia':
+        p = a[..., :3].astype(int)
+        o[(a[..., 3] > 0) & (p[..., 2] > p[..., 0] + 18) & (p[..., 2] > p[..., 1] + 8) & (p[..., 0] < 150)] = 0
+    ring = dicker(s, 3)
+    ys, xs = np.nonzero(s)
+    y, x = np.mgrid[:Z, :Z]
+    teil = (o[..., 3] > 0) & ~s & (y < ys.max() if d == 0 else x < xs.max() if d == 1 else x > xs.min())
+    for i in inseln(teil):                             # Reste des alten Kopfes; Arme ragen aus dem Ring heraus und bleiben
+        if not (i & ~ring).any():
+            o[i] = 0
+    o[s] = k[s]
+    if d == 0:                                         # Lücke am Hals schließen
+        for x in range(xs.min(), xs.max() + 1):
+            if not s[:, x].any():
+                continue
+            b = np.nonzero(s[:, x])[0].max()
+            for h in (1, 2):
+                if b + h + 1 < Z and not o[b + 1:b + 1 + h, x, 3].any() and o[b + h + 1, x, 3]:
+                    o[b + 1:b + 1 + h, x] = o[b + h + 1, x]
+                    break
+    return o
+
+
 _roh = {}
 
 
 def streifen(figur, bew, seite, saat):
     """Ganzer Streifen, geputzt: (Bilder, Düsen)."""
-    k = (figur, bew, seite, saat)
-    if k not in _roh:
-        im = np.array(Image.open(os.path.join(QUELLEN, f'{figur[0]}_{bew}_{seite}_{saat}.png')).convert('RGBA'))
-        bilder, D, pal = [], [], PAL[figur]
-        for i in range(im.shape[1] // Z):
-            a = im[:, i * Z:(i + 1) * Z].copy()
-            if figur == 'monia':
-                a, d = duesen_finden(a)
-                D.append(d)
-            a = kruemel(rasten(a, pal))
-            if figur == 'monia' and seite in ('nw', 'n'):
-                a = jacke(a)
-            bilder.append(a)
-        _roh[k] = bilder, spur(D) if D else None
-    return _roh[k]
+    sch = (figur, bew, seite, saat)
+    if sch in _roh:
+        return _roh[sch]
+    im = np.array(Image.open(os.path.join(QUELLEN, f'{figur[0]}_{bew}_{seite}_{saat}.png')).convert('RGBA'))
+    bilder, D, pal = [], [], PAL[figur]
+    for i in range(im.shape[1] // Z):
+        a = im[:, i * Z:(i + 1) * Z].copy()
+        if figur == 'monia':
+            a, d = duesen_finden(a)
+            D.append(d)
+        a = kruemel(rasten(a, pal))
+        bilder.append(jacke(a) if figur == 'monia' and seite in ('nw', 'n') else a)
+    fein, alle_d = spur(D) if D else (None, None)      # Winkel in Grad
+    for i, a in enumerate(bilder):                     # gelbe und weiße Flammenreste direkt unter den Düsen
+        for x, y in alle_d[i] if alle_d and bew not in ('ko', 'schleudern') else ():
+            for m in inseln((a[..., 3] > 0) & (a[..., 0] > 190) & (a[..., 1] > 130)):
+                ys, xs = np.nonzero(m)
+                if m.sum() < 24 and y - 1.5 <= ys.min() <= y + 2.5 and xs.min() >= x - 6 and xs.max() <= x + 6 and not (dicker(m, 1) & ist(a, [rgb('311800')])).any():      # Hände haben eine braune Kontur
+                    a[m] = 0
+        if alle_d:
+            kruemel(a)
+    if sch == ('monia', 'schleudern', 'nw', 1):        # sie überschlägt sich: Düsen verdeckt
+        fein = [[] for _ in bilder]
+    liegt, aus = LIEGT.get((figur, bew), {}).get(seite), AUSDRUCK.get((figur, bew), AUSDRUCK.get(bew, ''))
+    for i, a in enumerate(bilder):
+        ruhe = i == 0 and bew != 'los' or i == len(bilder) - 1 and bew not in ('ko', 'lauf', 'flug', 'a')
+        v, d = (liegt[0], liegt[1]) if liegt and liegt[2] <= i <= liegt[3] else (seite, 0)
+        such = drehkopf(kopf(figur, v, '', 0), d)
+        _, dy, dx = suche(a, such)
+        k = np.roll(drehkopf(kopf(figur, v, '' if ruhe else aus, i), d), (dy, dx), (0, 1))
+        a = setze(a, k, d, figur)
+        if aus == 'schrei':                            # vom größeren gemalten Mund bleibt unter dem Kinn nichts stehen
+            ys, xs = np.nonzero(k[..., 3])
+            for y in range(ys.max() + 1, ys.max() + 4):
+                for x in range(xs.min() + 1, xs.max()):
+                    p = a[y, x].astype(int)
+                    if p[3] and (p[:3].min() > 200 and p[2] > 205 or tuple(p[:3]) in ((150, 40, 40), (90, 10, 16)) or p[0] > 190 and p[1] < 110):
+                        a[y, x] = (*rgb('f6bd7b'), 255)
+        bilder[i] = kruemel(a)
+    _roh[sch] = bilder, [[[int(round(x)), int(round(y)), int(round(w / 22.5)) % 16] for x, y, w in t] for t in fein] if fein else None
+    return _roh[sch]
+
+
+def idle_monia():
+    """Ihre Flugschleife unverändert, samt Flammen (darum schub 0); rechts nicht gespiegelt, sondern die eigenen Ansichten."""
+    n = 32
+    blatt = np.zeros((Z * 8, Z * n, 4), np.uint8)
+    for r in range(8):
+        for k in range(n):
+            blatt[r * Z + 13:r * Z + 49, k * Z + 15:k * Z + 49] = FLUG[r * 36:r * 36 + 36, k * 34:k * 34 + 34]
+    return blatt, dict(dauer=[70] * n, teile={'schleife': [0, n]}), {'duesen': [[[] for _ in range(n)] for _ in range(8)], 'schub': [0] * n}
+
+
+def idle_bartas():
+    """Seine Hero-Idle ohne den Funkenregen; die übrigen Ansichten atmen im selben Takt (Oberkörper ein Pixel auf und ab)."""
+    n, hub = 24, [0] * 4 + [-1] * 6 + [0] * 4 + [1] * 6 + [0] * 4
+    hero = np.array(Image.open(os.path.join(ROOT, 'data', 'hero-animations', ORIGINAL['bartas'] + '.png')).convert('RGBA'))
+    blatt = np.zeros((Z * 8, Z * n, 4), np.uint8)
+    grund = {s: BARTAS[:, i * Z:(i + 1) * Z] for i, s in enumerate(SEITEN)}
+    for r, (s, sp) in enumerate(REIHEN):
+        for k in range(n):
+            a = np.zeros((Z, Z, 4), np.uint8)
+            if s == 's':
+                f = hero[:, k * 36:k * 36 + 36].copy()
+                f[:, :10] = f[:, 26:] = 0
+                i = max(inseln(f[..., 3] > 0), key=lambda m: m.sum())
+                a[10:47, 14:50] = np.where(i[..., None], f, 0)
+            else:
+                g, h = grund[s], hub[k]
+                a[38:] = g[38:]
+                if h <= 0:
+                    a[:38] = g[:38]
+                if h < 0:
+                    a[:37] = g[1:38]
+                    a[37] = g[37]
+                if h > 0:
+                    a[1:38] = g[:37]
+            blatt[r * Z:(r + 1) * Z, k * Z:(k + 1) * Z] = spiegeln(a, 'bartas') if sp else a
+    return blatt, dict(dauer=[90] * n, teile={'schleife': [0, n]}), {}
 
 
 def strahl(bew, k, seite, w):
@@ -286,40 +510,48 @@ def spiegeln(a, figur):
     return o
 
 
+def schreibe(figur, bew, blatt, reihen, A, mehr):
+    Image.fromarray(blatt).save(os.path.join(ZIEL, f'{figur}-{bew}.png'), optimize=True)
+    m = {'sheet': f'{figur}-{bew}.png', 'frameWidth': Z, 'frameHeight': Z, 'frames': blatt.shape[1] // Z, 'frameMs': A['dauer'][0], 'loop': 'schleife' in A['teile'], 'layout': 'horizontal',
+         'reihen': reihen, 'richtungen': len(reihen), 'fuss': FUSS, 'dauer': A['dauer'], 'teile': A['teile'], 'marken': A.get('marken', {}), **mehr}
+    with open(os.path.join(ZIEL, f'{figur}-{bew}.json'), 'w', encoding='utf-8') as f:
+        json.dump(m, f, ensure_ascii=False, separators=(',', ':'))
+
+
 def backe(figur, bew):
     A = AUSWAHL[figur][bew]
+    if not A:
+        blatt, A, mehr = {'monia': idle_monia, 'bartas': idle_bartas}[figur]()
+        return schreibe(figur, bew, blatt, [f'r{i}' for i in range(8)], A, mehr)
     n = max(len(b) for _, b in A['b'].values())
     reihen = [(s, sp, f'r{i}') for i, (s, sp) in enumerate(REIHEN) if s in A['b']]
-    blatt, duesen, zahl = np.zeros((Z * len(reihen), Z * n, 4), np.uint8), [], []
+    blatt, duesen, zahl, mehr = np.zeros((Z * len(reihen), Z * n, 4), np.uint8), [], [], {}
     for r, (s, sp, _) in enumerate(reihen):
         saat, l = A['b'][s]
         dz = []
         for k in range(n):
-            q = l[min(k, len(l) - 1)]
-            b, sa = (bew, saat) if isinstance(q, int) else q.split(':')[0].rsplit('_', 1)
-            i = q if isinstance(q, int) else int(q.split(':')[1])
-            bilder, D = streifen(figur, b, s, int(sa))
-            a = spiegeln(bilder[i], figur) if sp else bilder[i]
-            blatt[r * Z:(r + 1) * Z, k * Z:(k + 1) * Z] = a
+            i = l[min(k, len(l) - 1)]
+            bilder, D = streifen(figur, bew, i.split(':')[0] if isinstance(i, str) else s, saat)
+            i = int(i.split(':')[1]) if isinstance(i, str) else i
+            blatt[r * Z:(r + 1) * Z, k * Z:(k + 1) * Z] = spiegeln(bilder[i], figur) if sp else bilder[i]
             if D:
                 l2 = [(x, y, strahl(bew, k, s, w)) for x, y, w in D[i]]
                 dz.append([[Z - 1 - x, y, (8 - w) % 16] if sp else [x, y, w] for x, y, w in l2])
         duesen.append(dz)
         zahl.append(len(l))
-    Image.fromarray(blatt).save(os.path.join(ZIEL, f'{figur}-{bew}.png'), optimize=True)
-    m = {'sheet': f'{figur}-{bew}.png', 'frameWidth': Z, 'frameHeight': Z, 'frames': n, 'frameMs': A['dauer'][0], 'loop': 'schleife' in A['teile'], 'layout': 'horizontal',
-         'reihen': [x[2] for x in reihen], 'richtungen': len(reihen), 'fuss': FUSS, 'dauer': A['dauer'], 'teile': A['teile'], 'marken': A.get('marken', {})}
     if 'zyklus' in A:                                  # Schrittzyklen sind je Richtung verschieden lang, dauern aber gleich lang
-        m['zyklus'], m['zahl'] = A['zyklus'], [z - A['teile']['schleife'][0] for z in zahl]
+        mehr = {'zyklus': A['zyklus'], 'zahl': [z - A['teile']['schleife'][0] for z in zahl]}
+        A = dict(A, teile=dict(A['teile'], schleife=[1, n - 1]))
     if figur == 'monia':
-        m['duesen'], m['schub'] = duesen, SCHUB[bew]['schub']
-    with open(os.path.join(ZIEL, f'{figur}-{bew}.json'), 'w', encoding='utf-8') as f:
-        json.dump(m, f, ensure_ascii=False, separators=(',', ':'))
+        mehr = {'duesen': duesen, 'schub': SCHUB[bew]['schub']}
+    if bew == 'ko':                                    # unterste Zeile des Liegenden je Richtung: So weit muss er bis zum Boden fallen
+        mehr['liegt'] = [int(np.nonzero(blatt[r * Z:(r + 1) * Z, -Z:, 3])[0].max()) + 1 for r in range(len(reihen))]
+    schreibe(figur, bew, blatt, [x[2] for x in reihen], A, mehr)
 
 
 def flammen():
     """Monias Flamme aus der Original-Idle (linkes Triebwerk), 16 Bilder × 16 Winkel in drei Größen; Ansatz in der Zellmitte. Zeilen '1:0' … '3:15'."""
-    im = np.array(Image.open(os.path.join(ROOT, 'arcade', 'moe-wars', 'sprites', 'monia-flug.png')).convert('RGBA'))[72:108]
+    im = FLUG[72:108]
     G, B, H = 72, 9, 20
     blatt = np.zeros((48 * G, 16 * G, 4), np.uint8)
     for k in range(16):
@@ -355,7 +587,6 @@ PAL = {f: palette(f) for f in ORIGINAL}
 
 if __name__ == '__main__':
     os.makedirs(ZIEL, exist_ok=True)
-    for figur, T in AUSWAHL.items():
-        for bew in T:
-            backe(figur, bew)
+    with Pool() as p:
+        p.starmap(backe, [(figur, bew) for figur, T in AUSWAHL.items() for bew in T], chunksize=1)
     flammen()

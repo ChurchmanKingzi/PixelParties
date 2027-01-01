@@ -21,7 +21,7 @@ export class Kampf {
   }
   schlag(f) {
     const [dx, dy] = ACHT[f.blick], W = { monia: {
-      w: () => { this.sterne.push({ x: f.x + dx * 16, y: f.y + dy * 12, z: f.hoehe + 12, dx, dy, t: 0, von: f }); this.zeige('faustknall', f.x + dx * 17, f.y + dy * 13, { z: f.hoehe + 12, ebene: 2 }); },
+      w: () => { this.sterne.push({ x: f.x + dx * 16, y: f.y + dy * 12, z: f.hoehe + 12, dx, dy, t: 0, von: f }); this.zeige('ring', f.x + dx * 15, f.y + dy * 11, { z: f.hoehe + 12, ebene: 2, blick: f.blick }); },
       a: () => { this.zeige('beben', f.x, f.y + 1, { ebene: 0 }); this.zeige('brocken', f.x, f.y, { ebene: 1 }); this.ruckeln = 8; for (const a of this.andere(f)) if (abstand(a, f.x, f.y) < 62 && !a.fliegt) a.treffe([0, 0], 'wackeln', 1.1); },
       s: () => { f.vx = dx * 380; f.vy = dy * 300; f.beute = null; },
       d: () => { for (const a of this.andere(f)) if (abstand(a, f.x + dx * 15, f.y + dy * 11) < 17) { this.treffer(a, f); a.treffe([dx * 190, dy * 150], 'treffer', .12); } },
@@ -40,7 +40,7 @@ export class Kampf {
     this.zeit += dt; this.ruckeln = Math.max(0, this.ruckeln - dt * 22);
     for (const f of this.figuren) {
       f.schritt(dt); const [l, o, r, u] = MASSE.rand; f.x = Math.max(l, Math.min(r, f.x)); f.y = Math.max(o, Math.min(u, f.y));
-      for (const e of f.ereignisse.splice(0)) { if (e === 'schlag') this.schlag(f); if (e === 'ende:a' && f.id === 'bartas') f.starte('los'); }      // zu Ende aufgeladen, niemand hat ihn gestört
+      for (const e of f.ereignisse.splice(0)) { if (e === 'schlag') this.schlag(f); if (e === 'ende:a' && f.id === 'bartas') f.starte('los'); if (e === 'aufprall') { this.zeige('staub', f.x, f.y, { ebene: 0, gross: true }); this.ruckeln = Math.max(this.ruckeln, 3); } }      // zu Ende aufgeladen, niemand hat ihn gestört
       if (f.id === 'monia' && f.anim === 's') {
         if (f.teil === 'schleife') {
           if (!(f._geist > f.uhr - .035)) { f._geist = f.uhr; this.zeige('geist', f.x, f.y, { ebene: 1, f, bild: f.bild, reihe: f.reihe, hoehe: f.hoehe + f.z }); }
@@ -52,8 +52,8 @@ export class Kampf {
     }
     for (const s of this.sterne) {
       s.t += dt; s.x += s.dx * 460 * dt; s.y += s.dy * 368 * dt;
-      if (!(s.spur > s.t - .03)) { s.spur = s.t; this.zeige('ring', s.x - s.dx * 12, s.y - s.dy * 10, { z: s.z, ebene: 1, blick: ACHT.findIndex(a => a[0] === s.dx && a[1] === s.dy) }); }
-      const a = this.andere(s.von).find(q => abstand(q, s.x, s.y) < 13), [l, o, r, u] = MASSE.rand;
+      if (!(s.spur > s.t - .03)) { s.spur = s.t; this.zeige('ring', s.x - s.dx * 7, s.y - s.dy * 6, { z: s.z, ebene: 1, blick: ACHT.findIndex(a => a[0] === s.dx && a[1] === s.dy) }); }
+      const a = this.andere(s.von).find(q => abstand(q, s.x, s.y) < 11), [l, o, r, u] = MASSE.rand;
       if (a || s.x < l - 12 || s.x > r + 12 || s.y < o - 12 || s.y > u + 12) { s.weg = true; this.zeige('sternknall', s.x, s.y, { z: s.z, ebene: 2 }); if (a) a.treffe([s.dx * 90, s.dy * 70], 'treffer', .1); }
     }
     this.sterne = this.sterne.filter(s => !s.weg);

@@ -7,7 +7,7 @@ export const richtung = (x, y) => (Math.round(Math.atan2(y, x) / (Math.PI / 4)) 
 const AKTION = new Set(['w', 'a', 'los', 's', 'd']), HILFLOS = new Set(['treffer', 'schleudern', 'wackeln', 'ko']);
 export const ART = {
   monia: { tempo: 112, schwebt: 8, gang: 'flug' },     // schwebt: Höhe über dem Boden; Fallen am Boden treffen sie nicht
-  bartas: { tempo: 84, schwebt: 0, gang: 'lauf' },
+  bartas: { tempo: 58, schwebt: 0, gang: 'lauf', schwer: .8 },      // schwer: Rückstoß wirkt auf ihn nur mit diesem Anteil
 };
 
 export class Figur {
@@ -25,7 +25,7 @@ export class Figur {
 
   starte(anim, dauer = 0) {
     this.anim = anim; this.schleife = dauer; this.plan = Object.entries(this.blatt.teile).sort((a, b) => a[1][0] - b[1][0]).map(q => q[0]);
-    this.seit = 0; this.nachlauf = null; this._teil(0);
+    this.seit = 0; this.nachlauf = null; this.aufprall = false; this._teil(0);
   }
   _teil(n) {
     this.nr = n; this.teil = this.plan[n]; this.imTeil = 0; const [a, k] = this.blatt.teile[this.teil];
@@ -48,7 +48,7 @@ export class Figur {
   treffe(stoss, anim = 'treffer', dauer = .15) {
     if (this.anim === 'ko') return; const l = Math.hypot(...stoss);
     if (l > 1) this.blick = richtung(-stoss[0], -stoss[1]);          // sie fliegt rückwärts, das Gesicht zur Quelle
-    [this.vx, this.vy] = stoss; this.starte(anim, dauer); this.flug = anim === 'schleudern' ? dauer + .12 : 0;
+    const last = this.art.schwer || 1; this.vx = stoss[0] * last; this.vy = stoss[1] * last; this.starte(anim, dauer); this.flug = anim === 'schleudern' ? dauer + .12 : 0;
   }
 
   schritt(dt = DT) {
@@ -70,9 +70,12 @@ export class Figur {
   _z() {
     const { anim, teil } = this, p = this.k ? (this.i + Math.min(1, this.t / this.bildDauer)) / this.k : 0;
     if (anim === 'schleudern' && this.seit < this.flug) return Math.sin(this.seit / this.flug * Math.PI) * (this.id === 'bartas' ? 9 : 14);
+    if (anim === 'ko') {                               // fällt wirklich bis auf den Boden, schlägt auf und federt einmal kurz nach
+      const ziel = this.blatt.liegt[this.reihe] - this.blatt.fuss[1] - 3 - this.hoehe, auf = .42, t = this.seit; if (!this.aufprall && t >= auf) { this.aufprall = true; this.ereignisse.push('aufprall'); }
+      return t < auf ? ziel * (t / auf) ** 2 : ziel + (t < auf + .2 ? Math.sin((t - auf) / .2 * Math.PI) * 3 : 0);
+    }
     if (this.id !== 'monia') return 0;
     if (anim === 'a') return teil === 'steigen' ? 24 * (1 - (1 - p) ** 2) : teil === 'sturz' ? 24 * (1 - p * p) : 0;
-    if (anim === 'ko') return -Math.min(1, this.seit / .5) * 4;
-    return teil === 'einschlag' ? 0 : Math.round(Math.sin(this.uhr * 3.4) * 1.5);
+    return 0;                                          // das Auf und Ab steckt schon in ihrer Idle
   }
 }
