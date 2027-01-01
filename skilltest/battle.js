@@ -190,7 +190,7 @@ async function start(room, host, prep) {
   };
   const engine = new host.GameEngine(room, host.io, host.sendGameState, onOver, host.sendSpectatorGameState);
   room.engine = engine;
-  ext.installBotSeats(engine, (pi) => skillGs.botSeats.includes(pi) || (skillGs.surrendered || []).includes(pi));   // wer aufgegeben hat, beantwortet auch keine Fragen mehr
+  ext.installBotSeats(engine, (pi) => cpuSpielt(skillGs, pi) || (skillGs.surrendered || []).includes(pi));   // wer aufgegeben hat, beantwortet auch keine Fragen mehr
   ext.installBotBrain(engine);
   ext.installDraws(engine);
   ext.installPlayerChoice(engine);
@@ -205,6 +205,7 @@ async function start(room, host, prep) {
   ext.installRunawayBreaker(engine);
   engine._stOnTurn = (seat) => {
     if (engine._inMctsSim) return;                // Lookahead: keine Bot-Planung, keine Timer
+    skillGs.turnDeadline = null;
     if (skillGs.botSeats.includes(seat)) host.scheduleBotTurn(room, seat); armTurnTimer(room, host);
   };
   engine.init();
@@ -216,7 +217,11 @@ async function start(room, host, prep) {
   host.io.to('room:' + room.id).emit('game_started', host.sanitizeRoom(room));
   host.io.emit('rooms', host.getRoomList());
 
-  // 3) Spielbeginn-Hooks wie im normalen Spiel: vor der Starthand, dann Spielstart.
+  // Wer schon in der Vorbereitung gegangen und nicht zurück ist (index.js onSeatLeft), fehlt auch im Kampf: die CPU übernimmt, vor den Fragen zum Spielbeginn.
+  for (const [seat, seit] of Object.entries(st.weg || {})) if (!room.players[seat].socketId) seatAway(room, Number(seat), host, { seit });
+
+  // 3) Spielbeginn-Hooks wie im normalen Spiel: vor der Starthand, dann Spielstart. Auch hier und bei den Zugbeginnen der ersten Round führt der Rundentreiber: Passen, Aufgeben und Weggang warten.
+  skillGs.treiber = (skillGs.treiber || 0) + 1;
   await engine.runHooks('onBeforeHandDraw', {});
   engine._resetTerrorTracking && engine._resetTerrorTracking();
   await engine.runHooks('onGameStart', { _skipReactionCheck: true });
@@ -229,7 +234,7 @@ async function start(room, host, prep) {
   startPromptWatchdog(room, host);
 
   // 4) Erste Round und erster Zug
-  await rounds.startRound(engine, host);
+  try { await rounds.startRound(engine, host); } finally { skillGs.treiber--; }
   if (!gs.result) await rounds.advance(engine, host, null);
   engine.sync();
   console.log(`[skilltest] Raum ${room.id}: Kampf beginnt (${n} Spieler, Startspieler ${room.players[starter].username})`);
@@ -239,6 +244,15 @@ async function start(room, host, prep) {
 function hide(obj, key, value) {
   Object.defineProperty(obj, key, { value, writable: true, configurable: true, enumerable: false });
   return value;
+}
+
+/** Spielt gerade die CPU diesen Sitz? CPU-Sitze und gegangene Menschen immer, ein Mensch mit abgelaufener Zugzeit bis zum Ende dieses Zuges. */
+function cpuSpielt(st, seat) { return st.botSeats.includes(seat) || st.zeitUm === seat; }
+
+/** Wartet der Zug auf die Antwort eines anderen Spielers? */
+function fremdeFrage(gs, seat) {
+  const wer = (gs.effectPrompt || gs.potionTargeting || {}).ownerIdx;
+  return Number.isInteger(wer) && wer !== seat;
 }
 
 // ── Turn-Timer ─────────────────────────────────────────────────────
@@ -251,11 +265,18 @@ function armTurnTimer(room, host) {
   if (st.botSeats.includes(seat)) return;
   const token = (st._timerToken = (st._timerToken || 0) + 1);
   st.turnDeadline = Date.now() + st.turnTimerSec * 1000;
-  hide(st, '_timer', setTimeout(() => {
-    if (gs.result || st._timerToken !== token || gs.activePlayer !== seat || (st.treiber || 0) > 0) return;
-    // Zeit abgelaufen: der Bot-Verstand übernimmt den Zug (sonst blockiert ein Spieler alle anderen).
-    host.scheduleBotTurn(room, seat, { forced: true });
-  }, st.turnTimerSec * 1000 + 500));
+  const warte = (ms) => hide(st, '_timer', setTimeout(ablauf, ms));
+  const ablauf = () => {
+    if (gs.result || st._timerToken !== token || gs.activePlayer !== seat || (st.treiber || 0) > 0 || st.botSeats.includes(seat)) return;
+    // Solange ein anderer Spieler antwortet, steht die Uhr (`installBotSeats` schiebt die Frist um seine Bedenkzeit hinaus).
+    if (fremdeFrage(gs, seat)) { warte(1000); return; }
+    const rest = st.turnDeadline - Date.now();
+    if (rest > 0) { warte(rest + 500); return; }
+    // Zeit abgelaufen: der Bot-Verstand übernimmt den Zug (sonst blockiert ein Spieler alle anderen) — samt der Fragen, die der Sitz bis zu seinem Ende noch bekommt.
+    st.zeitUm = seat;
+    sitzWeiterspielen(room, seat, host);
+  };
+  warte(st.turnTimerSec * 1000 + 500);
 }
 
 // ── Hängende Prompts ───────────────────────────────────────────────
@@ -271,11 +292,19 @@ function startPromptWatchdog(room, host) {
     if (gs.result) return clearInterval(st._watch);
     // Letzte Sicherung: eine Aktion, die weit über das Limit hinaus hängt (aus welchem Grund auch immer),
     // wird aufgegeben, damit das Spiel weiterläuft.
-    if (st.busy) {
-      if (!st._busySeen || st._busySeen.token !== st.actToken) st._busySeen = { token: st.actToken, since: Date.now() };
-      else if (Date.now() - st._busySeen.since > limitMs + 30000 && (timed || st.botSeats.includes(gs.activePlayer))) {
+    // Eine offene Frage ist kein Hänger: für sie gelten die Fristen unten.
+    if ((st.busy || st.frei) && !gs.effectPrompt && !gs.potionTargeting) {
+      const marke = (st.actToken || 0) + ':' + (st.freiMarke || 0) + (st.busy ? '' : ':frei' + st.freiNr);
+      if (!st._busySeen || st._busySeen.token !== marke) st._busySeen = { token: marke, since: Date.now() };
+      else if (!st.busy && Date.now() - st._busySeen.since > limitMs + 30000) {
+        console.warn(`[skilltest] Raum ${room.id}: freie Karte von Sitz ${gs.activePlayer} aufgegeben (hängt)`);
+        st.freiMarke = (st.freiMarke || 0) + 1; st.frei = 0; st._busySeen = null;
+        sitzWeiterspielen(room, gs.activePlayer, host);
+        return;
+      } else if (Date.now() - st._busySeen.since > limitMs + 30000 && (timed || st.botSeats.includes(gs.activePlayer))) {
         console.warn(`[skilltest] Raum ${room.id}: Aktion von Sitz ${gs.activePlayer} aufgegeben (hängt > ${Math.round((limitMs + 30000) / 1000)} s)`);
         const seat = gs.activePlayer;
+        st.freiMarke = (st.freiMarke || 0) + 1; st.frei = 0;
         st.actToken = (st.actToken || 0) + 1; st.busy = false; st.acting = null; st._busySeen = null; gs.effectPrompt = null;
         if (gs.potionTargeting) host.zielwahlAbbrechen(room);   // sonst nähme der Server von allen anderen Sitzen keine Aktion mehr an
         require('./rounds').passRound(room, seat, host).catch(() => {});
@@ -460,14 +489,21 @@ function uebernehmen(room, seat, host) {
   const gs = room.gameState, st = gs && gs.skillTest;
   if (!st || gs.result || !gs.players[seat]?.disconnected) return;
   if (!st.botSeats.includes(seat)) st.botSeats.push(seat);
+  sitzWeiterspielen(room, seat, host);
+}
+
+/** Für den Sitz spielt jetzt die CPU (`cpuSpielt`): sie beantwortet seine offene Frage und führt den Zug fort. */
+function sitzWeiterspielen(room, seat, host) {
+  const gs = room.gameState, st = gs.skillTest;
+  if (!cpuSpielt(st, seat)) { if (room.engine) room.engine.sync(); return; }
   answerPromptAsCpu(room, seat);
   zielwahlAlsCpu(room, seat, host);
-  if (gs.activePlayer === seat && !(st.treiber > 0)) { if (st.busy) st._uebernahme = seat; else host.scheduleBotTurn(room, seat, { forced: true }); }   // `_uebernahme`: rounds.act führt den Zug nach der laufenden Aktion weiter; während des Zugwechsels plant ihn der Rundentreiber
+  if (gs.activePlayer === seat && !(st.treiber > 0)) { if (rounds.beschaeftigt(st)) st._uebernahme = seat; else host.scheduleBotTurn(room, seat, { forced: true }); }   // `_uebernahme`: nach der laufenden Aktion geht es weiter (rounds.weiterNachAktion); während des Zugwechsels plant ihn der Rundentreiber
   if (room.engine) room.engine.sync();
 }
 
-/** Mensch weg: nach einem Verbindungsabbruch übernimmt die CPU erst nach `WEG_FRIST_MS`, bei `permanent` (verlassen, kommt nicht zurück) sofort. */
-function seatAway(room, seat, host, { permanent = false } = {}) {
+/** Mensch weg: nach einem Verbindungsabbruch (`seit`, sonst jetzt) übernimmt die CPU erst nach `WEG_FRIST_MS`, bei `permanent` (verlassen, kommt nicht zurück) sofort. */
+function seatAway(room, seat, host, { permanent = false, seit = null } = {}) {
   const gs = room.gameState, st = gs && gs.skillTest;
   if (!st || gs.result || seat < 0 || !gs.players[seat]) return;
   if (!st.eliminated.includes(seat) && !(st.surrendered || []).includes(seat) && !st.deserters.includes(seat)) st.deserters.push(seat);   // lebend gegangen (Ranked: zählt als Aufgabe)
@@ -479,8 +515,10 @@ function seatAway(room, seat, host, { permanent = false } = {}) {
     wegFristEnde(st, seat);
     return uebernehmen(room, seat, host);
   }
+  const frist = WEG_FRIST_MS() - (seit ? Date.now() - seit : 0);
+  if (frist <= 0) return uebernehmen(room, seat, host);
   if (!st._wegFrist) hide(st, '_wegFrist', {});
-  if (!st._wegFrist[seat]) st._wegFrist[seat] = setTimeout(() => { delete st._wegFrist[seat]; uebernehmen(room, seat, host); }, WEG_FRIST_MS());
+  if (!st._wegFrist[seat]) st._wegFrist[seat] = setTimeout(() => { delete st._wegFrist[seat]; uebernehmen(room, seat, host); }, frist);
   if (room.engine) room.engine.sync();
 }
 
@@ -511,8 +549,8 @@ async function surrender(room, seat, host) {
   await room.engine.checkAllHeroesDead();
   if (gs.result) return;
   if (st.treiber > 0) { room.engine.sync(); return; }   // mitten im Zugwechsel: der Rundentreiber überspringt den Sitz selbst
-  if (gs.activePlayer === seat && !st.busy) await rounds.passRound(room, seat, host);
+  if (gs.activePlayer === seat && !rounds.beschaeftigt(st)) await rounds.passRound(room, seat, host);
   else { if (gs.activePlayer === seat) st._uebernahme = seat; room.engine.sync(); }
 }
 
-module.exports = { start, pickStarter, finishGame, placementsOf, armTurnTimer, seatAway, seatBack, surrender };
+module.exports = { start, cpuSpielt, fremdeFrage, pickStarter, finishGame, placementsOf, armTurnTimer, seatAway, seatBack, surrender };

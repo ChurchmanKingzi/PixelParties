@@ -57,6 +57,9 @@ module.exports = {
     return [frei[0].id];
   },
 
+  /** Night, the Herald of Chess: die Wahl vom Spielbeginn geht mit dem Effekt auf sie über. */
+  startTeilErben(engine, { alt, neu }) { if (alt._lytaZiel) neu._lytaZiel = alt._lytaZiel; },
+
   hooks: {
     /** „At the beginning of the game, choose a Hero your opponent controls." */
     onGameStart: async (ctx) => {
@@ -65,6 +68,7 @@ module.exports = {
       const pi = ctx.cardOwner;
       const a = aktiv(engine, ctx, pi);
       if (!a) return;
+      if (a.hero._lytaZiel) return;   // schon gewählt (Night hat sie geerbt, `startTeilErben`): „at the beginning of the game" kommt nicht zweimal
       if (gs.skillTest && engine._stChooseOpponent) await engine._stChooseOpponent(pi, CARD_NAME, 'Choose the player one of whose Heroes you want.');   // Skill Test: gegen wen?
       const oi = engine.opponentOf(pi);
       const liste = engine.getControlledHeroTargets(oi).filter(t => (gs.players[t.owner]?.heroes?.[t.heroIdx]?.hp || 0) > 0);

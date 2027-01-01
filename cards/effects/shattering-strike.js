@@ -37,6 +37,7 @@ async function smash(engine, attackSource, target, amount) {
     type: 'shattering_strike', owner: target.owner, heroIdx: target.heroIdx, zoneSlot: target.slotIdx,
   });
   await engine._delay(520);
+  if (inst.zone !== 'support') return false;   // schon vorher gefallen (Bomb Arrow im Pfeilfenster): nicht durch DIESEN Schaden besiegt
   const koStand = engine.koStand(inst);
   await engine.actionDealCreatureDamage(attackSource, inst, amount, 'attack', { sourceOwner: attackSource.owner, canBeNegated: true });
   await engine._delay(300);
@@ -89,7 +90,7 @@ module.exports = {
       });
       if (!target) return;
       const attackSource = { name: CARD_NAME, owner: pi, heroIdx, controller: pi, heroOwner: ctx.cardHeroOwner ?? pi };   // Als Befund 29.9.: Brettseite des Angreifers
-      const amount = await engine._fireAttackDeclare(attackSource, target, atk);
+      const amount = await engine._fireAttackDeclare(attackSource, target, () => hero.atk || 0);
 
       let hits = 0, defeats = 0;
       let defeated = await smash(engine, attackSource, target, amount);

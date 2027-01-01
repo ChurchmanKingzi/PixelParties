@@ -329,7 +329,7 @@ module.exports = {
         if (gs.hoptUsed?.[hoptKey] === gs.turn) break; // accepted earlier
         if (e.cancelled) continue;
         if (!e.inst || e.inst.zone !== 'support') continue;
-        if (e.amount == null || e.amount <= 0) continue;
+        if (e.amount == null || e.amount <= 0 || require('./_treffer-marke').schonNegiert(engine, { inst: e.inst }, e.source)) continue;
         const targetCtrl = e.inst.controller ?? e.inst.owner;
         if (targetCtrl !== ctrl) continue;
         if (engine.schadenNichtUmleitbar(e.source, e.cannotBeRedirected)) continue;   // Acid Vial / Glasowt: „cannot be … redirected"

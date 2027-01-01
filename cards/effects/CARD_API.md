@@ -2184,7 +2184,7 @@ Paket ein Netbench-Lauf, nicht nur die Headless-Proben.
 
 **Kopienfamilie `[B]`/`[W]` (Al 6.9.):** `Name [B]` und `Name [W]` sind
 DIESELBE Karte. Kopienlimits zählen im Deckbuilder über den Namensstamm
-(`copyFamilyKey`, app-shared.jsx); Namensbezüge treffen als Teilstring
+(`copyFamilyKey`, public/deck-rules.js); Namensbezüge treffen als Teilstring
 beide Farben. Bilder: `X.png` (schwarz) und `X.1.png` (weiß) — Zuordnung
 in `/api/cards/available`, NICHT umbenennen. `maxCopies` steht in
 cards.json (Pawn: 8 über beide Farben ZUSAMMEN).
@@ -2787,6 +2787,8 @@ Any prompt whose `title` carries a dash, colon or interpolation needs an explici
 
 **Keep the play-gate and the handler on the same logic.** If `cpuResponse` will only ever pick certain targets (e.g. opponent-owned ones), gate the play itself with `cpuShouldPlay(engine, pi) → bool` using the SAME predicate. Otherwise the CPU plays the card, declines its own prompt, and the resolve aborts — repeatedly, since `{ aborted: true }` re-opens the targeting session.
 
+The answer to `'effectTarget'` is a plain array of target ids (`[pick.id]`), `null` = decline, `undefined` = let the brain decide. `{ selectedIds }` is never read, and a trailing `return null` also declines every `'generic'` prompt of the card.
+
 **3. Branchable prompts (`zonePick`, `cardGallery`, `confirm` …) are answered by the MCTS plan first.** If your `cpuResponse` encodes a rule the rollouts cannot see (Echo: keep her Support Zones free for later Salt Creatures), put `_cpuKarteEntscheidet: true` on the prompt data — then the card answers, not the plan (`promptHasPinnedAnswer` in `_cpu.js`).
 
 ### Platzierungsregel (Spielgestalter 18.12.2026)
@@ -2815,6 +2817,15 @@ Burn decks win by burning the **opponent's** targets, then Goff (doubled Burn wi
 ### Rein negative Effekte nie auf die eigene Seite (Spielgestalter 21.12.2026)
 
 A target prompt that only lays a **negative** status (`appliesStatus` in `getNegativeStatuses()`, no damage, no `allowOwnSide`/`side:'own'`) offers the CPU's MCTS plan, area pick, heuristic and MCTS recording no own targets while enemy targets exist (`negativOhneEigeneZiele` in `_cpu.js`). Exceptions: own Heroes the status helps (`cpuStatusSelfValue` > 0, e.g. Fiona), and anything **learned or declared**: deck rails, card `cpuResponse` and the learned target prior see the full list — if the prior picks an own target (a combo deck that wants to hit its own Heroes), that wins over the rule and over the MCTS plan; its training exploration draws from the full list too. If every enemy is protected (first-turn shield …), a cancellable prompt is cancelled and a forced one (`zwangBeginnen`, Chaos-Diamond) fizzles on a protected enemy — the same holds for forced damage prompts. So a card whose prompt lays a negative status (attachments like Curse included) passes `appliesStatus: '<status>'` in its target config.
+
+### Die Simulation hinterlässt nichts, und sie kennt nichts Verdecktes (Testrunde 6, 1.1.2027)
+
+`snapshot()` merkt den Inhalt jedes Objekts, das von `gs`, den Kartenkopien und den Engine-Feldern aus erreichbar ist (`_gedaechtnis.js`), `restore()` schreibt ihn in **dieselben** Objekte zurück. Ein Skript darf Heroes, Kopien, Listen und Closures also über eine CPU-Antwort hinweg festhalten, und neue Engine-Felder sind von selbst geschützt (Ausnahmen: `BLEIBT_NACH_SIMULATION` in `_engine.js`).
+
+* **Merker eines Kartenskripts nie in eine Modul-Variable** (`WeakMap`/`Map`/`Set`): sie überlebt die Simulation und gilt im echten Spiel als „schon geschehen". Entweder `inst.counters`/`gs` oder `const gezaehlt = new Merker()` (`require('./_gedaechtnis')`, Bedienung wie `WeakMap`, Schlüssel = Kartenkopie, Hero oder Engine).
+* **Was-wäre-wenn-Bewertungen** nie mit `push`/`pop`/`splice` auf den echten Stapeln (die `push`-Überlagerung leitet unter The Root of all Evil um): `wasWaereWenn` (`_was-waere-wenn.js`) rechnet auf Kopien.
+* Die Vorausschau würfelt unbekannte Gegnerhand, verdeckte Surprises und die Reihenfolge beider Decks aus (`_cpu-unbekannt.js`). Aufgedecktes bleibt.
+* Wächter: `test/cpu-spurlos.test.js`.
 
 ## CPU-Leitplanken (Deck-Regeln, `_cpu-leitplanken.js`)
 
@@ -6773,7 +6784,7 @@ ist die einzige Auslegungsstelle des Archetyps). Alle Verträge sind generisch.
 | `isBoardRedirect` + `canBoardRedirect(gs, ownerIdx, inst, selected, validTargets, config, sourceCard, engine)` + `onBoardRedirect(engine, ownerIdx, inst, selected, validTargets, config, sourceCard)` | Support-Instanz **oder lebender Held** (v708: `_boardGuardInstances`); ein Skript darf mehrere Wächter als `boardGuards: [ … ]` exportieren, jeder mit eigenem `guardCardName` für den Prompt | Vierter Scan im Umleitungsfenster (`_checkTargetRedirectOnce`, nach Hand/Held, vor Surprises). Rückgabe `{ redirectTo }` (Laki) oder `{ dropTargetIds: [...] }` (Teil-Negation, Vinny — mit `isBoardNegation: true`, schweigt bei `cannotBeNegated`). `config._redirectPickedIds` = die ganze aktuelle Auswahl. `applyRedirectWindows` entfernt die genannten IDs (leere Auswahl → `[]`); im Einzelziel-Pfad wirkt ein Drop wie eine Negation. Optionaler Prompt-Text `boardRedirectPrompt(attackerName, selected, engine)`. Eine Ablehnung stempelt `gs._boardGuardDeclined["<owner>:<source>"] = turn`. |
 | `boardAoeGuard` + `canGuardAoe(...)` + `onGuardAoe(engine, ownerIdx, inst, entries, sourceCard) → { dropInstIds }` | Support-Instanz | `_applyBoardAoeGuards` in `actionAoeHit` nach dem Sammeln der Kreatureneinträge (nur gegnerische Quelle). |
 | `boardEffectGuard` + `canGuardEffect(gs, ownerIdx, inst, targetInsts, source, kind, engine)` + `onGuardEffect(engine, ownerIdx, inst, targetInsts, source, kind) → { dropInstIds }` | Support-Instanz | `_offerBoardEffectGuard` für Pfade OHNE Zielwahl-Fenster: Kreaturen-Schadensbatch (manuelle Schleifen; `kind:'damage'`, Status-Ticks fragen nicht), `actionDestroyCard` (`'destroy'`), `applyCreatureStatus` (`'status'`). Opt-out je Aufruf `_skipBoardGuard`. Dieselbe Quelle fragt nach einer Ablehnung im selben Zug nicht erneut. |
-| `notAStartingHero` / Kartentext „cannot be one of your Starting Heroes" | Held | Deckbuilder (`isNonStartingHero` in app-shared.jsx: `canAddCard`/`canCardTypeEnterSection`) und Server (`canCardTypeEnterPool`, Daily-Hero-Pool) lesen den **Kartentext** — neue Karten mit dem Satz sind automatisch erfasst. |
+| `notAStartingHero` / Kartentext „cannot be one of your Starting Heroes" | Held | Deckbuilder (`isNonStartingHero` in public/deck-rules.js: `canAddCard`/`canCardTypeEnterSection`) und Server (`canCardTypeEnterPool`, Daily-Hero-Pool) lesen den **Kartentext** — neue Karten mit dem Satz sind automatisch erfasst. |
 
 Puppet-Konventionen (`_puppets-shared.js`): Luck-Umleitung (`LUCK_GUARD`) und Preserve-Negation (`PRESERVE_GUARD`) hängen als `boardGuards` an Tri Fecta/Tri Ad — Counter sind jederzeit einlösbar, auch ohne Laki/Vinny; kontrolliert ein Spieler keinen der beiden Helden mehr, verschwinden alle seine Luck/Preserve Counter (`purgePuppetCountersIfOrphaned`, `onHeroKO` + Token-Niederlage). Tausch = eigener Alias-Klang je Token (`puppet_swap_*`, `puppet_form_change`; Client ZONE_ANIM_SFX), waehrend des gesamten Formwechsels sind alle Puppets der Spalte gesperrt — ab dem Identitaetswechsel in `performAscension` (generischer Engine-Stempel `gs._formChangeInProgress[pi-hi] = {turn}`, nur bei `plainHeroForm`) bzw. ab Tri Ads Rueckweg vor `performDescend` (`setPuppetSwapLock`), Abfrage `isPuppetSwapInProgress`; Token-Glanz ohne Wartezeit ueber `puppetGlow` (direkter `effect_source_glow` mit Koordinaten); Puzzle-Editor setzt Luck (`hero._luckCounter`, `counters.luck`) und Preserve (`counters.preserve`), sobald ein Spieler Tri Fecta/Tri Ad kontrolliert, Preserve/Luck Counter ueberleben den Tausch (`PERSISTENT_COUNTERS`); Pavi laeuft als Immediate-Action-Subroutine (`performImmediateActionAnyHero`, Creature-only, abbrechbar). `collectNonHeroBoardTargets` liefert Surprises als `surprise-<owner>-<heroIdx>` / Typ `surprise` (v706-Korrektur, betraf auch The Yeeting). Tokens haben nie Summoning Sickness (`markNoSummoningSickness`: `turnPlayed 0` + `_hasHaste`), Token-Paare `TO_AD`/`TO_FECTA`, `swapPuppetTokens` (stiller Austausch am Platz: Slot-Name + Instanz ersetzt, frische ID = frisches HOPT, `turnPlayed 0`, je Token eine eigene Zonen-Animation), Aktivsperre `gs._puppetActiveLock[pi-hi] = {turn, instId}` (`canUsePuppetActive` / `lockPuppetActives`), `checkPuppetHeroDefeat` (Helden-Hook liest `ctx.leavingCard`, Token-Hook `PUPPET_TOKEN_HOOKS` meldet den eigenen Abgang — zwei Netze), `collectAllyTargets` (Puppets zählen bei „Creatures you control"-Effekten des Archetyps mit — Als Ruling). Luck Counter: `hero._luckCounter` / `counters.luck` (🍀, numerisch, Laki zählt hoch), Preserve Counter: `counters.preserve` (🔒, numerisch); beim Einlösen wird die Karte des Puppets gestreamt (`announceRedeem` → `card_reveal`).
 
@@ -10164,12 +10175,11 @@ Jar), alle Kosten 0, alle mit demselben Satz:
 > copy of \"X\" or \"Y\"."
 
 **Sie bekommen KEIN `.js`.** Im Spiel tun sie nichts — die ganze Karte
-ist eine Deckbauregel, und die lebt in `public/app-shared.jsx` bei
+ist eine Deckbauregel, und die lebt in `public/deck-rules.js` bei
 `getCardMax` / `canAddCard` / `trimOverLimitCopies`, zusammen mit den
-Klauseln von The Sacred Jewel und Cecilia. Standard-Deckbauregeln werden
-ausschließlich im CLIENT geprüft (die Serverroute `PUT /api/decks`
-speichert, was sie bekommt; `validateDraftedDeck` gilt nur für den Cube
-Draft) — dort gehört die Klausel also hin, und nur dorthin.
+Klauseln von The Sacred Jewel und Cecilia. Der Deck-Editor und
+der Server (beim Start der Partie und nach dem Seitendeck-Tausch) lesen
+dieselbe Datei; `PUT /api/decks` speichert weiter auch unfertige Decks.
 
 **★ DIE LESART (Al, 12.9., nach zwei Fehlversuchen): die Gewürze öffnen
 das MAIN DECK.** Ins Potion Deck dürfen 2 Kopien jeder Potion ohnehin —
@@ -11656,7 +11666,7 @@ starting Heroes, you may only bring 1 other starting Hero to the game.
 This Hero may perform a second Action during each of your Action Phases."
 
 **Teil 1 ist DECKBAU, kein Spielzug.** Mit Zhigao im Team besteht die
-Aufstellung aus GENAU ZWEI Helden. Umgesetzt in `app-shared.jsx`, wo
+Aufstellung aus GENAU ZWEI Helden. Umgesetzt in `public/deck-rules.js`, wo
 alle Aufstellungsgrenzen wohnen: `requiredHeroCount(deck)` (2 statt 3),
 eine eigene Fehlermeldung in `isDeckLegal`, und in `canAddCard` die
 Sperre gegen den dritten Helden (in beide Richtungen — auch Zhigao
@@ -20779,7 +20789,7 @@ Helden mit „When this is one of your starting Heroes, your Potion Deck must co
 
 | Hälfte | Wo | Was |
 |---|---|---|
-| **Deckbau** | `public/potion-deck-clauses.js` (UMD, wie `profanity.js`: der Browser lädt es per `<script>`, der Server per `require`) | Tabelle `CLAUSES` + reine Regelfunktionen (`activeClauses`, `accepts`, `problems`, `poolOk`, `sizeOk`, `heroSwapProblem`, `applyHeroSwap`). Gelesen von `app-shared.jsx` (`potionClauses(deck)`, `potionDeckAccepts`, `isDeckLegal`, `canAddCard`, `canCardTypeEnterSection`), `app-deckbuilder.jsx`, `app-main.jsx` (Cube Draft), `app-board.jsx` (Siding-Spiegel) und `server.js` (`potionDeckGroesseOk`, `canCardTypeEnterPool`, `side_deck_swap`/`side_deck_move`, Cube-Draft-Prüfung). |
+| **Deckbau** | `public/potion-deck-clauses.js` (UMD, wie `profanity.js`: der Browser lädt es per `<script>`, der Server per `require`) | Tabelle `CLAUSES` + reine Regelfunktionen (`activeClauses`, `accepts`, `problems`, `poolOk`, `sizeOk`, `heroSwapProblem`, `applyHeroSwap`). Gelesen von `public/deck-rules.js` (`potionClauses(deck)`, `potionDeckAccepts`, `isDeckLegal`, `canAddCard`, `canCardTypeEnterSection`), `app-deckbuilder.jsx`, `app-main.jsx` (Cube Draft) und `server.js` (`potionDeckGroesseOk`, `canCardTypeEnterPool`, `side_deck_swap`/`side_deck_move`, Cube-Draft-Prüfung). |
 | **Laufzeit** | `cards/effects/_potion-deck-hero-shared.js` | `starthelden.onGameStart` (Stempel `hero._startingHeroOf` = Besitzer + Zieh-Sperre `ps.potionDrawBanned`), `istStartheldVon(hero, pi)`, `obersteKarten(engine, pi, n)`. |
 
 **Neuer Held mit Potion-Deck-Klausel = eine Zeile in `CLAUSES`** (`hero`, `size`, `maxLevel`, `distinct`, `accepts`, `noun`) plus im Heldenskript `hooks: { onGameStart: starthelden.onGameStart }` und `starthelden.istStartheldVon(hero, pi)` in `canActivateHeroEffect`. `accepts` ist `{ cardType, subtypes? }` (exakt) oder `{ anyType }` (wie `hasCardType` der Engine: Subtyp zählt mit, also auch Artifact Creatures).
@@ -21388,7 +21398,7 @@ Spell (Normal, Lv 3, Magic Arts): „Choose a Hero you control, except the user.
 
 ## Neue Karten-Serie (Als Vorgabe 2.10.): Sacred Blade/Mirror, Rool, Local Idol, Scavenging Crane, Stowaway, Crushing Defeat, Dirty Smuggler, The Master's Key, Priest of Luna / Tempeste
 
-**The Sacred Blade / The Sacred Mirror (Deckbau).** `hasSacredBladeBonus` (≥ 4 Kopien → 5 Kopien jeder Attack, Spell und Creature) und `hasSacredMirrorBonus` / `mainDeckMax` (≥ 4 Kopien → Main Deck 60–80 Karten) in `app-shared.jsx`; `getCardMax`, `canAddCard`, `isDeckLegal` und `trimOverLimitCopies` lesen sie (fällt der Spiegel unter 4 Kopien, wird das Deck von hinten auf 60 gekappt); Deckbau-Anzeige (`buildDeckDisplay`, Zähler) nutzt `window.mainDeckMax`. Server: `mainDeckSizeOk` (Deck Wall, Standarddeck-Prüfung). Im Kampf: Blade ist `neverPlayable` (wirkt nicht), Mirror zieht 2, wenn der Nachziehstapel > 60 Karten hat (`canActivate`/`resolve`, Sperren wie Sacred Jewel).
+**The Sacred Blade / The Sacred Mirror (Deckbau).** `hasSacredBladeBonus` (≥ 4 Kopien → 5 Kopien jeder Attack, Spell und Creature) und `hasSacredMirrorBonus` / `mainDeckMax` (≥ 4 Kopien → Main Deck 60–80 Karten) in `public/deck-rules.js`; `getCardMax`, `canAddCard`, `isDeckLegal` und `trimOverLimitCopies` lesen sie (fällt der Spiegel unter 4 Kopien, wird das Deck von hinten auf 60 gekappt); Deckbau-Anzeige (`buildDeckDisplay`, Zähler) nutzt `window.mainDeckMax`. Server: `mainDeckSizeOk` (Deck Wall, Standarddeck-Prüfung). Im Kampf: Blade ist `neverPlayable` (wirkt nicht), Mirror zieht 2, wenn der Nachziehstapel > 60 Karten hat (`canActivate`/`resolve`, Sperren wie Sacred Jewel).
 
 **Rool, the Troll Guard.** Heldenhooks `afterDamage` + `afterCreatureDamageBatch`: ein gegnerischer SCHADENSGEBER (Held über `source.heroIdx`, Creature über `resolveSourceCreature`) trifft ein ANDERES Ziel des Rool-Kontrolleurs → Debuff `disrupted` (×2 Schaden, rotes Abzeichen) auf den Geber, bis zum Ende des nächsten Zuges des Rool-Kontrolleurs (`expiresAtTurn = meinNächster + 1`, `expiresForPlayer = Gegner`). Statusschaden zählt nicht (kein Geber).
 
@@ -27503,8 +27513,8 @@ Betroffen: Partien mit CPU-Gehirn (Rollouts auf der echten Engine). Reiner Mensc
 
 **Regel (neu):**
 * Keine Merker-Flags für „Abholung angemeldet". `_loeschAbholungAnmelden()` fragt, was WIRKLICH da ist: läuft die Abholung (`_loeschAbholungLaeuft`) oder liegt ihre Aktion (`_loeschAbholungFn`) in `_postChainActions`? Sonst wird sie (erneut) angemeldet — bei jeder Löschung UND zu Beginn jedes echten `_runPostChainActions`.
-* `snapshot()`/`restore()` führen `_loeschWarteschlange` mit (`loeschQ`): Einträge eines Rollouts gehören nie ins echte Spiel. Wird im echten Drain eine Simulations-Abholung verworfen, fällt die Warteschlange mit.
-* Neue Karten mit Zustand AUSSERHALB von `gs` (Engine-Felder) müssen in `snapshot()`/`restore()` oder selbstheilend (wie hier) sein.
+* `snapshot()`/`restore()` führen `_loeschWarteschlange` (wie jedes Engine-Feld) mit: Einträge eines Rollouts gehören nie ins echte Spiel. Wird im echten Drain eine Simulations-Abholung verworfen, fällt die Warteschlange mit.
+* Zustand in Engine-Feldern sichern `snapshot()`/`restore()` seit 1.1.2027 von selbst („Die Simulation hinterlässt nichts …“).
 
 **Matrix (Harness; a-04 mit Dante auf Sitz 0 und 1):** 7 Circles (2.–8.) × Dantes Spell-Weg (Selbst-Löschung / „−1"-Löschung) × Zustand (erster Zug · Vorzug mit gespielter Area · Vorzug mit Circle-Replay · Vorzug mit Third · eigene/gegnerische Area liegt · Dante nur DM1 · Dante ohne DM, anderer Held DM2 · Deck 3 Karten · Hand voll · 4 Zugwechsel) und alle 42 Paarungen „Circle X auf dem Brett, Circle Y gelöscht": Angebot erscheint und Replay läuft überall, wo der Kartentext es erlaubt (Ausnahme nach Text: Third mit leerem Deck nach Dantes Ziehen; Third zweimal im Zug). Seventh vom Vorzug zerstört/gelöscht + Creativity-Zug + Elixir of Quickness + Dante löscht eine von zwei Third Circle: Angebot erscheint (keine Sperre durch Creativity/Elixir/Seventh-Abgang). Abgelehntes erstes Third-Angebot verbraucht die Einmal-Sperre nicht. Echter Server (Puzzle-Raum, Socket-Pfad `activate_hero_effect`, echte Prompts) und echtes CPU-Spiel (3 eigene Züge mit Zugwechsel, Dante + Circles-Deck, „Which Hero casts"-Wahl): Angebot und Replay jedes Zuges.
 
@@ -29598,6 +29608,7 @@ Entscheidungen des Spielgestalters; sie gehen allen früheren Stellen dieser Dat
 * **„Reveal … until the end of the turn":** `ps._revealedHandIndices[idx] = true` setzen (wandert mit, endet mit dem Zug), nicht nur `card_reveal` senden.
 * **Distracting Crystal** sperrt das LEGEN von Areas und Attachments nicht, nur ihren Effekt.
 * **Deckbau:** `PotionDeckClauses.spiceOpens(deck, potion, karten)` = gibt ein Gewürz die Potion überhaupt frei (Seitenwechsel; ob ein Platz frei ist, prüft `uncoveredMainPotions` am Deck danach). `isDeckLegal` prüft Kopiengrenzen (nicht bei gedrafteten Decks). Die Academy lädt `/potion-deck-clauses.js` und rechnet in `problems()` damit.
+* **Alle Deckbau-Regeln stehen in `public/deck-rules.js`** (Client und Server dieselbe Datei). Der Server prüft damit jedes gespeicherte Deck beim Start (`spielbaresDeck`: Ranked, Unranked, CPU) und das getauschte Deck beim Bestätigen der Side-Deck-Phase (`sideDeckGruende`); Kampagne, Puzzle, Cube-Turnier und Skill Test prüfen ihre Decks selbst.
 
 ### Opfer, Preise, Aufstiegsbereitschaft
 
@@ -30106,7 +30117,7 @@ Entscheidungen des Spielgestalters; sie gehen allen früheren Stellen dieser Dat
 * **„Spells of different levels you activated this turn":** `ps._spellStufen` (in `zaehleAlsArt`, gedruckte Stufe, auch negiert).
 * **„You cannot attach Abilities to this Hero, except …":** Helden-Skript `erlaubteAbilities: [Namen]`; geprüft in `heldNimmtAbility` (echte und Support-Zonen), Client graut über `players[i].abilityNur` aus.
 * **Such-Sperre mit Ausnahme:** `blocksSearchFor(gs, pi, quelle, engine, inst, stapelBesitzer, opts)` — `opts.source` ist die suchende Karte (Galerie-Ausgrauen: der Fenstertitel).
-* **„you must also play „X" as one of your Starting Heroes":** aus dem Kartentext (`pflichtStartheld` in `app-shared.jsx`, `pflichtStartheldProblem` in `server.js`).
+* **„you must also play „X" as one of your Starting Heroes":** aus dem Kartentext (`pflichtStartheld` in `public/deck-rules.js`, `pflichtStartheldProblem` in `server.js`).
 * Bild/Ton: `play_ancestral_fx` → `public/app-fx-154.jsx`; schattierte Pixel-Pinsel für eigene Effekte: `window.ppMalStift` (aus `app-fx-152.jsx`).
 
 ## Pool-Prüfung 31.12.2026: Regeln aus den mittleren Funden
@@ -30164,4 +30175,18 @@ Entscheidungen des Spielgestalters; sie gehen allen früheren Stellen dieser Dat
 * **Regelentscheidungen vom 1.1.2027:** „Both players draw …": die Züge in `engine.gemeinsamZiehen(pi, async () => …)` klammern (beide Decks leer = Gleichstand, der Karten-Wirker gewinnt). Aktive Effekte (Creature, Hero, Ability, Area): hat ein Gegner im Fenster der Aktivierung abgelehnt, ist die Wahl Pflicht (`mitFensterPflicht`, in allen Aktivierungswegen eingebaut). Reaction-Creatures aus der Hand: der Spieler wählt die Zone wie überall. „Chooses exactly one target" zählt die tatsächliche Wahl (Fireball auf ein Ziel gilt). `ersetztNiederlage: true` an einer Vor-Schaden-Reaktion („HP drop to 1 instead") wirkt auch gegen unnegierbaren Schaden.
 * **Welche Support Zone? Immer fragen, außer es gibt nur eine** (Spielgestalter 1.1.2027, ersetzt die Regel vom 20.12.2026): legt ein Effekt eine Karte an einen Hero, nie still die erste freie Zone nehmen, sondern `await engine.beschwoerPlatzWaehlen(pi, name, { seite, heroIdx, … }, CARD_NAME)` (Zonen aus `beschwoerZonenFuer`), `platzAmHeldWaehlen(pi, seite, heroIdx, slots, name, CARD_NAME)` oder `zoneWaehlen(pi, zonen, …)`; sie fragen erst ab zwei Zonen, CPU und Simulation nehmen die erste. Zielwahlen, die neben dem Hero jede freie Zone anbieten, erfüllen das auch.
 * **Dauer-Auslöser mit „your opponent" im Skill Test** (Mimic, Bomb Mite …): `engine.mitGewaehltemGegner(pi, CARD_NAME, frage, nur, fn)` lässt den Besitzer bei jedem Auslösen wählen; „at the start/end of your opponent's turn" (Gathering Storm, Moonlight Butterfly) löst für jeden Gegner in dessen Zug aus, gemeint ist `gs.activePlayer`.
+* **„Each/every turn", „at the beginning/end of your opponent's turn" im Skill Test:** Die ganze Round trägt EIN `gs.turn`, jeder Sitz hat seinen Zug darin. Die Spieler wechseln sich darin mehrmals ab (1, 2, 1 …), der Merker gilt je Round genau einmal im Zug jedes Spielers. Darum trägt der FELDNAME den Spieler am Zug (`zugFeld(gs)` aus `_opp.js`, im Duell leer), der Wert bleibt `gs.turn` — Acid Rain, Tazune, Resistance, Shield of Life; halten mehrere Spieler die Karte, gehört auch der Halter in den Namen (Jump in the River); `_charges.js`: `jeZug: true`. „Once per turn" des Besitzers bleibt `gs.turn`.
+* **„Immediately end your turn" im Skill Test:** `engine.advanceToPhase(pi, 5)` und `gs._terrorForceEndTurn` beenden die Round des Spielers, sobald die laufende Karte ganz aufgelöst ist (`skilltest/rounds.js`); nach dem Aufruf ist er also noch am Zug.
 * **„into the free Support Zone of any Hero"**: `...ohneEigenenPlatz(CARD_NAME)` (`_jeder-held-shared.js`) macht die Karte auch bei vollen eigenen Zonen spielbar.
+
+## Testrunde 6: Regelentscheidungen vom 1.1.2027
+
+* **Attacks: ATK und Zahl der Creatures zählen erst beim Schaden.** `_fireAttackDeclare(quelle, ziel, () => hero.atk || 0)`: den Betrag als FUNKTION übergeben, sie wird nach allen Pfeilen gelesen. Die Zahl vor der Zielwahl ist nur Anzeige.
+* **Besiegt ein Pfeil das Ziel vorher, verpufft die Attack** (Hero wie Creature), kein neues Ziel. Spells wählen bei einem gefallenen Hero weiter neu.
+* **Senkungen in der Reihenfolge ihrer Aktivierung**, auch Cloud in a Bottle nach Aquatic Shield (150 → 50 → 25).
+* **Smug Coin und Elixir of Rage retten immer**, auch Monia Bot vor umgeleitetem Schaden (`hookCtx.trueDamage`).
+* **Garland of Strength: erst +1, dann senken** (`_talisman-shared.js › zuschlag`, am Anfang beider Stufenrechnungen).
+* **Night** holt „At the start of your first turn" eines gelöschten Heroes nach, wenn es noch nicht dran war (Skript-Feld `erstzugOffen(inst)`, Barker).
+* **Fern angelegt:** ihre Abilities in der leeren Spalte zählen für Rain of Death mit.
+* **Skill Test:** „The first … every turn" gilt für ALLE Karten mit dieser Formulierung je Round einmal im Zug jedes Spielers (`zugFeld`). Wiederbelebte Ausgeschiedene sind zurück im Spiel (`zurueckInsSpiel`; nicht nach Aufgabe oder Quetzahuitl). Cardinal Beast Baihu verlässt mit seinem Besitzer das Brett. Surprise-Creatures liegen in der Vorbereitung nur verdeckt.
+

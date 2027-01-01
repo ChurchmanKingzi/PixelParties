@@ -44,7 +44,7 @@ function bonusFuerEinzeltreffer(ctx, t, source, type, amount) {
   if (RB.inFlaechenschlag(engine)) return 0;
   if (engine.gs._spellCasterOverride) return 0;               // eine Creature wirkt den Zauber, nicht der Held
   if (!RB.schadenKommtVomTraeger(engine, t, source, type)) return 0;
-  if (t.hero._einzelschadenZug === engine.gs.turn) return 0;   // verbraucht ist der Bonus mit dem ersten wirklich gemachten Schaden, auch vor dem Anlegen (`engine._ersterSchadenMerken`)
+  if (t.hero[`_einzelschadenZug${require('./_opp').zugFeld(engine.gs)}`] === engine.gs.turn) return 0;   // verbraucht ist der Bonus mit dem ersten wirklich gemachten Schaden, auch vor dem Anlegen (`engine._ersterSchadenMerken`)
   const n = RB.kreaturenAmHeld(engine, t.seite, t.heroIdx, t.inst.id);   // „other": unter Tempeste Moana ist das Boot selbst eine Creature
   engine.log('frog_race_boat', { hero: t.hero.name, creatures: n, bonus: PRO_KREATUR * n });
   return PRO_KREATUR * n;
@@ -55,7 +55,7 @@ module.exports = {
 
   /** Schadensvorschau der Zielwahl: der erste Einzelschaden des Heroes in diesem Zug. */
   estimateDamageBonus(engine, seite, heroIdx, baseDamage, damageType, opts, inst) {
-    if (!opts?.isSingleTarget || !inst || damageType === 'creature' || engine.gs._spellCasterOverride || engine.gs.players[seite]?.heroes?.[heroIdx]?._einzelschadenZug === engine.gs.turn) return baseDamage;
+    if (!opts?.isSingleTarget || !inst || damageType === 'creature' || engine.gs._spellCasterOverride || engine.gs.players[seite]?.heroes?.[heroIdx]?.[`_einzelschadenZug${require('./_opp').zugFeld(engine.gs)}`] === engine.gs.turn) return baseDamage;
     return baseDamage + PRO_KREATUR * RB.kreaturenAmHeld(engine, seite, heroIdx, inst.id);
   },
 

@@ -138,11 +138,12 @@ function record(room, seat, key, dv) {
   (st.learnLog || (st.learnLog = [])).push({ seat, round: st.round, key, dv: Math.round(dv * 100) / 100 });
 }
 
-/** Einen Zug spielen. Gibt zurück, ob eine Aktion verbraucht wurde. */
+/** Einen Zug spielen. Gibt zurück, ob eine Aktion verbraucht wurde. `opts.darf`: spielt die CPU den Sitz noch? Kommt der Mensch zwischen zwei Aktionen zurück, hört sie auf. */
 async function takeTurn(room, seat, host, opts = {}) {
   const engine = room.engine, gs = room.gameState, st = gs && gs.skillTest;
   if (!st || gs.result || gs.activePlayer !== seat || require('./rounds').beschaeftigt(st)) return false;
   const p = policy();
+  const darf = opts.darf || (() => true);
   const measure = !!st.record && !!p.stateValue && !engine._inMctsSim;
 
   // A) Freie Spielzüge der Main Phase (Artifacts ausrüsten, Surprises legen): verbrauchen den Zug nicht.
@@ -157,7 +158,7 @@ async function takeTurn(room, seat, host, opts = {}) {
       let ok = false;
       try { ok = await a.run(); } catch (e) { console.error('[skilltest bot] freie Aktion warf:', e && e.message); }
       flushReactions(room);
-      if (gs.result || gs.activePlayer !== seat) return true;
+      if (gs.result || gs.activePlayer !== seat || !darf()) return true;
       if (ok && measure) record(room, seat, a.learnKey, p.stateValue(engine, seat) - v0);
     }
   }
@@ -167,11 +168,11 @@ async function takeTurn(room, seat, host, opts = {}) {
   if (candidates.length > 1 && require('./mcts').enabled(room, seat, opts)) {
     try { candidates = await require('./mcts').rank(room, seat, host, candidates); }
     catch (e) { console.error('[skilltest] Lookahead:', e && e.stack || e); }
-    if (gs.result || gs.activePlayer !== seat || require('./rounds').beschaeftigt(st)) return true;            // der Zustand hat sich währenddessen geändert
+    if (gs.result || gs.activePlayer !== seat || !darf() || require('./rounds').beschaeftigt(st)) return true;   // der Zustand hat sich währenddessen geändert
   }
   const round = st.round, turnsBefore = st.turnsTaken[seat] || 0;
   for (const action of candidates) {
-    if (gs.result || gs.activePlayer !== seat) return true;
+    if (gs.result || gs.activePlayer !== seat || !darf()) return true;
     const v0 = measure ? p.stateValue(engine, seat) : 0;
     try { await action.run(); } catch (e) { console.error('[skilltest bot] Aktion warf:', e && e.message); }
     // Zug verbraucht? (turnsTaken wächst, oder der Sitz ist nicht mehr dran)
@@ -181,6 +182,7 @@ async function takeTurn(room, seat, host, opts = {}) {
       return true;
     }
   }
+  if (!darf()) return false;
   // Nichts hat funktioniert: Round beenden, damit das Spiel nie hängt.
   await rounds.passRound(room, seat, host);
   return false;

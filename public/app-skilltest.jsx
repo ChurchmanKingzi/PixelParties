@@ -1066,6 +1066,39 @@ function StTurnPanel({ gameState, myIdx, isSpectator, focusSeat, onFocus, leiste
     window.addEventListener('resize', messen);
     return () => { cancelAnimationFrame(r1); clearTimeout(t1); window.removeEventListener('resize', messen); };
   }, [leiste, areaLage && areaLage[0], areaLage && areaLage[1]]);
+  // Tafel (Desktop, Tablet): steht sie auf einer Zone des linken Heroes, rückt sie nach oben neben die Hälfte des Gegners und wird so schmal, dass sie
+  // dort in den freien Rand passt. Reicht der nicht (1024 px breit), bleibt die Kurzform übrig: wer dran ist (Tipp = Reihenfolge) und der Knopf.
+  // `lage`: null = ihr normaler Platz (Regel `.phase-column`).
+  const tafel = useRef(null);
+  const [lage, setLage] = useState(null);
+  useLayoutEffect(() => {
+    const el = tafel.current, sc = document.querySelector('.board-center');
+    if (leiste || !el || !sc || typeof ResizeObserver === 'undefined') return undefined;
+    const messen = () => {
+      const q = el.getBoundingClientRect(), jetzt = el._ppLage || null, voll = jetzt ? 172 : q.width, oben0 = q.top - (jetzt ? jetzt.dy : 0);
+      if (!q.height) return;
+      if (!(jetzt && jetzt.klein)) el._ppHoehe = q.height;
+      const hoch = el._ppHoehe || 215, kurz = jetzt && jetzt.klein ? q.height : 76;
+      const zonen = ['hero', 'ability', 'support'].flatMap(a => ['me', 'opp'].flatMap(o => [...sc.querySelectorAll(`[data-${a}-zone][data-${a}-owner="${o}"][data-${a}-${a === 'hero' ? 'idx' : 'hero'}="0"]`)].map(z => z.getBoundingClientRect())));
+      const eigen = sc.querySelector('[data-hero-zone][data-hero-owner="me"][data-hero-idx="0"]');
+      if (!eigen || !zonen.length) return;
+      const frei = (t, h) => Math.min(...zonen.filter(z => z.width && z.bottom > t && z.top < t + h).map(z => z.left)) - q.left;   // Platz bis zur ersten Zone auf dieser Höhe
+      let neu = null;
+      if (frei(oben0, hoch) < voll) {
+        const streifen = sc.querySelector('.st-mini-strip'), decke = (streifen || sc).getBoundingClientRect()[streifen ? 'bottom' : 'top'] + 4;
+        for (const klein of [false, true]) {
+          const h = klein ? kurz : hoch, t = Math.max(decke, Math.min(oben0, eigen.getBoundingClientRect().top - h - 4)), w = Math.min(klein ? 124 : voll, Math.floor(frei(t, h)) - 4);
+          if (w >= (klein ? 88 : 124)) { neu = { dy: Math.round(t - oben0), w, klein }; break; }
+        }
+      }
+      if (JSON.stringify(neu) !== JSON.stringify(jetzt)) { el._ppLage = neu; setLage(neu); }
+    };
+    const ro = new ResizeObserver(messen);
+    ro.observe(el); ro.observe(sc);
+    const h = sc.querySelector('[data-hero-zone][data-hero-owner="me"]'); if (h) ro.observe(h);   // Maßstab des Bretts
+    const t1 = setTimeout(messen, 400);   // der Brettaufbau rückt noch zurecht
+    return () => { ro.disconnect(); clearTimeout(t1); };
+  }, [leiste, areaLage && areaLage[0], areaLage && areaLage[1]]);
   const readyHeroes = (seat) => (players[seat].heroes || []).filter((h, hi) => h && h.name && h.hp > 0 && !(st.exhaustedHeroes || {})[seat + ':' + hi]).length;
   const liste = (
       <div className="st-turn-list">
@@ -1086,6 +1119,14 @@ function StTurnPanel({ gameState, myIdx, isSpectator, focusSeat, onFocus, leiste
   );
   const raus = !isSpectator && (st.eliminated || []).includes(myIdx) && !gameState.result;
   const passen = () => socket.emit('st_pass_round', { roomId: gameState.roomId });
+  const aufgeklappt = offen && ReactDOM.createPortal(
+    <div className="st-menu-backdrop" onClick={() => setOffen(false)}>
+      <div className="st-turn-panel st-turn-auf" onClick={e => e.stopPropagation()}>
+        <div className="st-turn-round orbit-font">ROUND {st.round}</div>
+        {liste}
+        <button className="btn" onClick={() => setOffen(false)}>CLOSE</button>
+      </div>
+    </div>, document.body);
   if (leiste) {
     const ort = (s) => ({ left: s[0], width: s[1] });
     return (
@@ -1101,30 +1142,28 @@ function StTurnPanel({ gameState, myIdx, isSpectator, focusSeat, onFocus, leiste
           {myTurn && <button className="btn btn-danger st-pass-btn st-leiste-teil" style={ort(stuecke.r)} disabled={!!st.busy}
             title="Give up your remaining actors for this round" onClick={passen}>END MY ROUND ⏹</button>}
         </>}
-        {offen && ReactDOM.createPortal(
-          <div className="st-menu-backdrop" onClick={() => setOffen(false)}>
-            <div className="st-turn-panel st-turn-auf" onClick={e => e.stopPropagation()}>
-              <div className="st-turn-round orbit-font">ROUND {st.round}</div>
-              {liste}
-              <button className="btn" onClick={() => setOffen(false)}>CLOSE</button>
-            </div>
-          </div>, document.body)}
+        {aufgeklappt}
       </div>
     );
   }
   return (
-    <div className={'st-turn-panel' + (myTurn ? ' is-my-turn' : '')}>
-      <div className="st-turn-round orbit-font">ROUND {st.round}</div>
-      {liste}
+    <div ref={tafel} className={'st-turn-panel' + (myTurn ? ' is-my-turn' : '') + (lage ? ' is-schmal' : '')} style={lage ? { position: 'relative', top: lage.dy, width: lage.w } : undefined}>
+      {lage && lage.klein ? <>
+        <button className="btn st-turn-kurz" title="Show the turn order" onClick={() => setOffen(true)}>▶ {(players[active] || {}).username}{myTurn && left != null ? ` ${Math.ceil(left / 1000)}s` : ''}</button>
+        {aufgeklappt}
+      </> : <>
+        <div className="st-turn-round orbit-font">ROUND {st.round}</div>
+        {liste}
+      </>}
       {raus && (
         <div className="st-turn-out orbit-font">ELIMINATED — watching</div>
       )}
-      {myTurn && <div className="st-turn-yours orbit-font">YOUR TURN{left != null ? ` · ${Math.ceil(left / 1000)}s` : ''}</div>}
+      {myTurn && !(lage && lage.klein) && <div className="st-turn-yours orbit-font">YOUR TURN{left != null ? ` · ${Math.ceil(left / 1000)}s` : ''}</div>}
       {myTurn && (
         <button className="btn btn-danger st-pass-btn" disabled={!!st.busy}
           title="Give up your remaining actors for this round"
           onClick={passen}>
-          END MY ROUND ⏹
+          {lage && lage.klein ? 'END ROUND ⏹' : 'END MY ROUND ⏹'}
         </button>
       )}
     </div>
@@ -1167,6 +1206,33 @@ function StHeroMenu({ menu, gameState, onClose }) {
   );
 }
 
+/**
+ * Streifen der kleinen Bretter (app-board.jsx, `ref`): Passen sie nicht nebeneinander, werden sie so weit verkleinert, dass jedes Ziel ohne Scrollen
+ * erreichbar ist; erst darunter scrollt der Streifen (Mausrad, Wischen). Auf Touch endet das früher, damit die Zonen antippbar bleiben; am Handy
+ * bleibt das feste Maß, dort wird gewischt.
+ */
+const ST_MINI_ZOOM = 0.4;
+let stStreifenRO = null;
+function stStreifenRef(el) {
+  if (stStreifenRO) { stStreifenRO.disconnect(); stStreifenRO = null; }
+  if (!el || (window.ppIsPhone && window.ppIsPhone()) || typeof ResizeObserver === 'undefined') return;
+  const min = window.matchMedia && window.matchMedia('(pointer: coarse)').matches ? 0.33 : 0.26;
+  const passen = () => {
+    const cs = getComputedStyle(el), minis = [...el.children];
+    if (!minis.length || !el.clientWidth) return;
+    const jetzt = parseFloat(el.style.getPropertyValue('--st-mini-zoom')) || ST_MINI_ZOOM;
+    const inhalt = minis.reduce((n, m) => n + [...m.querySelectorAll('.st-mini-body,.st-mini-area')].reduce((k, b) => k + b.getBoundingClientRect().width, 0), 0);
+    const fest = minis.reduce((n, m) => n + m.getBoundingClientRect().width, 0) - inhalt + (parseFloat(cs.columnGap) || 0) * (minis.length - 1) + parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight);
+    if (!inhalt) return;
+    const neu = Math.max(min, Math.min(ST_MINI_ZOOM, Math.floor(jetzt * (el.clientWidth - fest - 1) / inhalt * 500) / 500));
+    if (Math.abs(neu - jetzt) >= 0.002) el.style.setProperty('--st-mini-zoom', String(neu));
+  };
+  stStreifenRO = new ResizeObserver(passen);   // Fensterbreite, Maßstab des Bretts, Areas und Zusatzzonen
+  stStreifenRO.observe(el);
+  for (const m of el.children) stStreifenRO.observe(m);
+  passen();
+}
+window.stStreifenRef = stStreifenRef;
 window.StTurnPanel = StTurnPanel;
 window.StHeroMenu = StHeroMenu;
 window.SkillTestLobby = SkillTestLobby;

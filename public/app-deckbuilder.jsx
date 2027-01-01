@@ -1863,6 +1863,14 @@ function DeckBuilder({ campaign } = {}) {
         return { hero: name, ability1: card?.startingAbility1 || null, ability2: card?.startingAbility2 || null };
       });
 
+      // Unfertige Decks sind erlaubt, Karten, die der Deckbau nicht zuließe, nicht: nichts übernehmen und sagen, woran es liegt.
+      if (heroNames.filter(Boolean).length > 3) { notify('Import refused: this file lists more than 3 Heroes', 'error'); return; }
+      const verboten = window.deckImportProblems({ mode: currentDeck && currentDeck.mode, heroes: importedHeroes, mainDeck: mainCards, potionDeck: potionCards, sideDeck: sideCards });
+      if (verboten.length > 0) {
+        notify('Import refused: ' + verboten.slice(0, 3).join('; ') + (verboten.length > 3 ? ' (+' + (verboten.length - 3) + ' more)' : ''), 'error');
+        return;
+      }
+
       // Die Textdatei kennt keine Rarities: jede Kopie bekommt die hoechste freigeschaltete freie (Besitz-Normalisierung wie beim Hinzufuegen).
       const importR = normalizeDeckRarities({
         mode: currentDeck && currentDeck.mode, heroes: importedHeroes, mainDeck: mainCards, potionDeck: potionCards, sideDeck: sideCards,

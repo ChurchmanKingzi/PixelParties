@@ -1,0 +1,87 @@
+# -*- coding: utf-8 -*-
+"""THE PIXEL CUP: Rohbilder mit PixelLab erzeugen. Zum Backen der Blätter NICHT nötig: Die ausgewählten Ergebnisse liegen in quellen/ (figuren.py, effekte.py).
+Schlüssel und Aufruf wie in arcade/moe-wars/tools/pixellab.py (dort: ruf, b64, bild).
+
+REZEPT für eine neue Figur (rund 250 Generierungen je Figur):
+1. GRUNDHALTUNG = ORIGINAL. Keine neue Kampfhaltung erfinden: Mit einem frei gemalten Startbild wurden Proportionen, Gesichter und Jetpack in jeder Bewegung anders
+   (erster Versuch, vom Spielgestalter abgelehnt). Von vorn die Hero-Idle auf 64×64, Füße auf Zeile 46; Seite und Rücken aus seinen Motiven (PixelPartiesSprites)
+   Pixel für Pixel zusammensetzen.
+2. Fehlende Schrägansichten: /generate-8-rotations-v3 mit first_frame = vorn und direction_images = west, east, north. Mehrere Saaten, beste wählen.
+   Gebraucht werden s, sw, w, nw, n; der Rest wird gespiegelt.
+3. Was zur Laufzeit eine eigene Ebene bekommt (Flammen), nur als leuchtende Marke malen (orange Düsenunterseite): Das Modell führt sie durch alle Bilder mit.
+4. /animate-pixminimax: first_frame UND last_frame = Grundhaltung, 8 bis 16 Bilder. subject_description und initial_pose immer mitschicken (sonst dreht sich die Figur
+   von hinten zum Betrachter), GROESSE und REIN anhängen (sonst wächst sie oder das Modell malt Blitze hinein). Schwere Figuren: SCHWER.
+   Schleifen (Lauf): 16 Bilder ohne last_frame, dann den Zyklus mit dem kleinsten Bildunterschied ausschneiden.
+5. Köpfe ersetzt figuren.py durch die Originale. Passt Rumpf oder Jetpack nicht: neue Saat, nicht im Code nachzeichnen.
+6. Effekte: /vfx (artist lite, 1 Generierung) für Bodenzeichen; Explosionen mit animate-pixminimax aus einem kleinen selbst gemalten Blitz. Den Luftstern malt effekte.py.
+"""
+DREHUNG = 'chibi stocky muscular man, short gray hair and beard, bare chest with one red diagonal scar, both arms folded across his chest, brown belt with yellow buckle, short black trousers, black boots, feet close together, standing upright and heavy'
+FIGUR = {
+    'monia': 'chibi cool girl with a big round head and short dark blue hair in a small side ponytail, completely black suit (black jacket front and back, black trousers), thin white belt, short legs, black jetpack with two side bars whose undersides glow orange',
+    'bartas': 'chibi stocky muscular man with a big head, short gray hair and gray beard, bare upper body, brown belt, short black trousers, black boots',
+}
+POSE = {
+    'monia': {'s': 'hovering, facing the viewer, one hand raised at her temple, legs hanging down', 'sw': 'hovering, facing the viewer and a little to the left, one hand raised at her temple', 'w': 'hovering, side view facing left, one arm stretched forward', 'nw': 'hovering, seen diagonally from behind, facing away to the upper left', 'n': 'hovering, seen exactly from behind, no face visible'},
+    'bartas': {'s': 'standing with feet close together and arms folded, facing the viewer', 'sw': 'standing with feet close together and arms folded, facing the viewer and a little to the left', 'w': 'standing with feet close together and arms folded, side view facing left', 'nw': 'standing with feet close together and arms folded, seen diagonally from behind, facing away to the upper left', 'n': 'standing with feet close together and arms folded, seen exactly from behind, no face visible'},
+}
+GROESSE, REIN = ' Head size, body size and short legs stay exactly the same in every frame. The camera does not move.', \
+    ' Only the character moves: no flashes, no impact stars, no smears, no speed lines, no particles. Fists keep their small normal size.'
+SCHWER, JETPACK = ' He is heavy and massive: slow weight, feet stay flat and close together on the ground, he never crouches or spreads his legs wide.', \
+    ' Both jetpack bars stay visible, thick and unbroken at her shoulders in every frame.'
+HINTEN = {
+    'n': ' Seen strictly from behind in every frame: only the back of the head and the back are visible, never the face or the chest.',
+    'nw': ' Seen diagonally from behind in every frame, still facing away to the upper left.',
+}
+# {v} = Bewegungsrichtung, {s} = Schlagrichtung, {k}/{f} = Richtung des Rückstoßes, je Ansicht
+VOR, SCHLAG, ZURUECK, WURF = {'s': 'toward the viewer', 'sw': 'diagonally toward the viewer and to the left', 'w': 'to the left', 'nw': 'diagonally away from the viewer and to the left', 'n': 'straight away from the viewer'}, \
+    {'s': 'straight toward the viewer, slightly downward', 'sw': 'toward the lower left', 'w': 'horizontally to the left at chest height', 'nw': 'toward the upper left, away from the viewer', 'n': 'away from the viewer, so the arm reaches upward in the picture beside the head'}, \
+    {'s': 'away from the viewer', 'sw': 'to the right', 'w': 'to the right', 'nw': 'to the lower right, toward the viewer', 'n': 'toward the viewer'}, \
+    {'s': 'away from the viewer: both feet come up toward the viewer and the head and back move away, body nearly horizontal', 'sw': 'to the upper right: head and back lead to the right, both feet point to the lower left, body nearly horizontal', 'w': 'to the right: head and back lead to the right, belly folded, both arms and both feet point to the left, body nearly horizontal', 'nw': 'to the lower right: back and bottom lead to the lower right, arms and feet trail to the upper left', 'n': 'toward the viewer: back and bottom come toward the viewer, arms and feet trail away'}
+# Wurf von vorn und von hinten sieht seitlich besser aus:
+WURF_SEITLICH = 'sideways to the right: the body lies horizontally in the air on the back, head on the right side of the picture, both feet on the left side, face pointing up'
+# Bewegung: (Bilder, endet in der Grundhaltung?, Text)
+MONIA = {
+    'flug': (8, 0, 'She tilts her upper body forward {v} and flies {v}, legs trailing behind her, both arms held back at her sides, ponytail blown backwards. Her head stays upright and looks ahead. She ends in this flying pose and holds it.'),
+    'w': (8, 1, 'She throws one lightning fast straight punch {s}, one arm fully extended with a small fist, holds it, then returns to the starting pose.'),
+    'a': (16, 1, 'First she curls up, pulling her knees and both fists in tight. Then she stretches up tall with both fists raised over her head. Then she slams straight down with both fists onto the ground below her, landing in a deep crouch on one knee with her fists on the ground. She holds the crouch, then rises back up into the starting pose.'),
+    's': (12, 1, 'She leans forward and dashes {v} shoulder first like a superhero, legs stretched out behind her, holds that, then brakes and straightens up again into the starting pose. Her head stays upright and looks ahead.'),
+    'd': (8, 1, 'She twists her body back to wind up, then swings a wide hook punch {s} with a full body twist, arm extended, then returns to the starting pose.'),
+    'treffer': (8, 1, 'She is hit: her body jerks back {k}, her eyes are squeezed shut, her arms fly up, her knees pull up. She stays like this for a moment, then returns to the starting pose.'),
+    'schleudern': (12, 1, 'She is thrown backwards through the air {f}. She flies like this helplessly with eyes squeezed shut, then catches herself in the air and returns to the starting pose.'),
+    'wackeln': (8, 1, 'She is stunned and dizzy: eyes squeezed shut, arms hanging and flailing, her whole body wobbles and sways helplessly from side to side.'),
+    'ko': (12, 0, 'She is knocked out: her body goes limp, she drops straight down out of the air to the bottom of the picture, hits the ground and ends lying flat on her back on the ground, arms spread, eyes closed, not moving.'),
+    'sieg': (12, 1, 'She relaxes, makes a casual two finger salute away from her temple, winks with one eye, then returns to the starting pose.'),
+    'flug (nach vorn)': (8, 0, 'She flies straight toward the viewer, perfectly symmetrical: she bends her upper body forward toward the viewer, her face looks straight at the viewer, her legs disappear behind her body, one arm on each side stretched down and backwards with small visible hands. She does not turn to the side. She ends in this flying pose and holds it. Head size, body size and short legs stay exactly the same in every frame. The camera does not move. The two black jetpack bars stay level: one sticks out straight to the left and one straight to the right of her shoulders, unbroken, exactly symmetrical, in every frame.'),
+    's (nach vorn)': (12, 1, 'She dashes straight toward the viewer, perfectly symmetrical: she bends her upper body forward toward the viewer, face looking straight at the viewer, both small fists held together in front of her chest, legs hidden behind her body, holds that, then straightens up again into the starting pose. She does not turn to the side. Head size, body size and short legs stay exactly the same in every frame. The camera does not move. The two black jetpack bars stay level: one sticks out straight to the left and one straight to the right of her shoulders, unbroken, exactly symmetrical, in every frame.'),
+}
+BARTAS = {
+    'lauf': (16, 0, 'He unfolds his arms and marches {v} with heavy stomping steps, upright, short steps, his fists swinging a little at his sides. A full walking cycle that keeps going, walking on the spot.'),
+    'w': (8, 1, 'He thrusts one arm out {s} with an open hand, holds it for a moment, then folds his arms again.'),
+    'a': (16, 0, 'He unfolds his arms, pulls both clenched fists down to his hips, tenses all muscles and powers up, screaming with an open mouth, trembling with energy. He keeps holding this powering up pose.'),
+    'los': (8, 1, 'With a roar he rips both arms up and far apart, chest pushed out, releasing all his energy, holds this for a moment, then folds his arms again.'),
+    's': (12, 1, 'He tenses, then rips both folded arms wide apart to his left and right with open hands, holds his arms spread wide for a moment, then folds them again.'),
+    'd': (8, 1, 'He throws one heavy straight punch {s}, arm fully extended, small fist, holds it for a moment, then folds his arms again.'),
+    'treffer': (8, 1, 'He is hit: his head and shoulders jerk back {k}, his eyes are squeezed shut, his arms come loose. He stays like this for a moment, then folds his arms again.'),
+    'schleudern': (12, 1, 'He is thrown backwards through the air {f}. He flies like this helplessly, lands on his back, then heavily gets back up and folds his arms again.'),
+    'wackeln': (8, 1, 'He is stunned and dizzy: eyes squeezed shut, arms hanging, his whole body wobbles and sways helplessly from side to side, feet staying in place.'),
+    'ko': (12, 0, 'He is knocked out: his knees give in, he collapses like a heavy tree and ends lying flat on the ground on his back, arms spread, eyes closed, not moving.'),
+    'sieg': (12, 1, 'He unfolds his arms, raises one clenched fist in triumph, holds it, then folds both arms in front of his chest again.'),
+}
+EFFEKTE = {
+    'beben': 'One-shot ground effect seen from a low top-down camera, 10 frames, canvas about 144x96: a heavy slam cracks the stone ground. A flat elliptical shockwave ring of dust expands over the ground, dark jagged cracks spread from the center, small gray rock chunks hop up and fall, brown dust fades out at the end.',
+    'aura': 'Looping energy aura around a standing man like an anime power-up, 8 frames, canvas about 64x80: tall pointed flame tongues of yellow, orange and red energy rise around an empty human-sized space in the middle and flicker upward, small pebbles and sparks float up, jagged energy arcs near the ground.',
+    'kreuz': 'Looping ground marker seen from a low top-down camera, 8 frames, canvas about 32x24: a thick bright red painted X mark lying flat on the ground, squashed by perspective, with dark red outline and lighter red highlights, pulsing between red and orange-white as if about to explode, tiny sparks at the center.',
+    'faustknall': 'One-shot punch hit, 5 frames, canvas about 40x40: a small comic hit spark, white and yellow spiky star with orange edge, a few flying dashes, gone at the end.',
+}
+EXPLOSION, EXPLOSION_GROSS, WIRBEL = 'The small flash explodes: it bursts instantly into a big round boiling fireball with a white hot center, thick yellow and orange billows and jagged dark red edges, sparks shoot out in all directions, then the fireball tears open into orange rings and dark gray smoke puffs that shrink and vanish completely until the picture is empty.', \
+    'The flash explodes into a gigantic explosion that fills the whole picture: a wide flat dome of white, yellow and orange fire bursts outward from the center along the ground, swirling billows with jagged dark red edges, flying sparks and rocks, a fiery ring runs outward, then everything breaks up into dark smoke clouds that shrink and vanish completely until the picture is empty.', \
+    'The golden swirl spins fast and expands outward, tearing into curved golden shreds of energy that fly apart, shrink and vanish completely until the picture is empty.'
+
+
+def bewegen(ruf, b64, bild, ende, richtung, text, figur, pose, saat=1, bilder=8):
+    """Auftrag für animate-pixminimax; Antwort unter /background-jobs/<id>, last_response.images (Bild 0 = Eingabe)."""
+    d = {'first_frame': b64(bild), 'description': text, 'frame_count': bilder, 'no_background': True, 'seed': saat, 'view': 'low top-down', 'direction': richtung,
+         'subject_description': figur, 'initial_pose': pose}
+    if ende is not None:
+        d['last_frame'] = b64(ende)
+    return ruf('/animate-pixminimax', d)['background_job_id']

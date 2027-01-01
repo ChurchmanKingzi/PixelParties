@@ -87,7 +87,7 @@ module.exports = {
       // about-to-deal damage.
       const baseDamage = Math.max(0, hero.atk || 0);
       const source = { name: CARD_NAME, owner: pi, heroIdx, controller: pi, heroOwner: ctx.cardHeroOwner ?? pi, usesHeroAtk: true };   // Als Befund 29.9.: Brettseite des Angreifers
-      const damage = await engine._fireAttackDeclare(source, target, baseDamage);
+      const damage = await engine._fireAttackDeclare(source, target, () => hero.atk || 0);
 
       // ── Rocket Fist projectile ──
       // A fist with a rocket-engine exhaust launches from the casting

@@ -87,7 +87,15 @@ function istLeihe(engine, ps, idx) {
 }
 
 /**
- * Stufe einer HANDKARTE nach den Talismanen. Ohne `handIdx` (Spielbarkeits-Prüfung nach Namen) zählt die günstigste Kopie —
+ * Garland of Strength: +1 je wirksamer Girlande auf Karten in beiden Händen. Kommt VOR allen Senkungen dazu (Spielgestalter 1.1.2027: „erst +1, dann senken" — Burning Finger mit Forbidden
+ * Grimoire: 1 + 1 − 2 = 0), darum am Anfang von `_spielRohStufe` und `effectiveCardLevel`; `stufe` (unten) rechnet am Ende.
+ */
+function zuschlag(engine, cardData) {
+  return istActionKarte(cardData) ? aktiveGirlanden(engine).length : 0;
+}
+
+/**
+ * Stufe einer HANDKARTE nach den Talismanen: Senkungen der Girlande, Verdopplung der Scales-Leihgabe (der Aufschlag +1 steckt schon in `raw`, s. `zuschlag`). Ohne `handIdx` (Spielbarkeits-Prüfung nach Namen) zählt die günstigste Kopie —
  * dieselbe Lesart wie bei den übrigen Hand-Abzügen.
  * @param {number} raw  bisher gerechnete Stufe
  */
@@ -97,10 +105,8 @@ function stufe(engine, playerIdx, cardData, handIdx, raw) {
   if (!ps) return raw;
   const name = cardData.name;
   if (!ps._waageLeihe && !ps._girlandeSenk && !engine.cardInstances.some(c => c.name === GARLAND && c.zone === ZONES.SUPPORT)) return raw;
-  const zuschlag = aktiveGirlanden(engine).length;
   const fuer = (idx) => {
     let v = raw;
-    v += zuschlag;
     if (idx != null) v -= senkungen(engine, ps, idx);
     v = Math.max(0, v);
     return idx != null && istLeihe(engine, ps, idx) ? v * 2 : v;   // Scales: „its level … is doubled for that activation" — der aktuelle Stand, wie beim Preis
@@ -357,7 +363,7 @@ function aktivierbar(zahl) {
 
 module.exports = {
   angelegteArtefakte, artefaktZiele, waehleArtefakte, sende, ort, zeige, nurEinmal, aktivierbar, kontrolliertSchonEine,
-  ARCHETYP, RINGS, GARLAND, GARLAND_HAND,
+  zuschlag, ARCHETYP, RINGS, GARLAND, GARLAND_HAND,
   istActionKarte, herr, handZahl, handBedingung, wirksam, liegende,
   stufe, senkungen, istLeihe, aktiveGirlanden,
   ringeAktiv, ringeErlauben, ringeKartenBedingung, heldBeschraenkt,

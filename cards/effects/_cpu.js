@@ -36,6 +36,10 @@ const Leitplanken = require('./_cpu-leitplanken');
 const Ertragsbuch = require('./_ertragsbuch');
 const EigenSchaden = require('./_cpu-eigenschaden');
 const ZusatzaktionKosten = require('./_zusatzaktion-kosten-shared');
+const { wasWaereWenn } = require('./_was-waere-wenn');
+const { unbekanntesAuswuerfeln } = require('./_cpu-unbekannt');
+/** Grundzahl einer Entscheidung für `unbekanntesAuswuerfeln`: der k-te Probelauf JEDER Alternative bekommt dieselbe Verteilung (`wurf + k`). */
+const neuerWurf = () => Math.floor(Math.random() * 4294967296);
 
 // Small pauses between CPU actions / phase advances so a human spectator
 // can actually follow the sequence. Kept deliberately modest — longer
@@ -555,6 +559,20 @@ async function runCpuTurn(engine, helpers) {
       return res;
     };
     helpers.__bodyCountWrapped = true;
+  }
+  // Aufgeschobene Folgen (Control Monitors, Skeleton Demon, Aufgedeckt-Fenster, Kontrollwertung …) laufen nach JEDER echten Aktion der CPU, wie der
+  // Server sie nach jeder Aktion eines Menschen abarbeitet — sonst kommen die Fragen an den Gegner erst nach der nächsten Action Phase oder am Zugende.
+  if (helpers && !helpers.__nachKette) {
+    for (const k of Object.keys(helpers)) {
+      const f = helpers[k];
+      if (!/^do[A-Z]/.test(k) || typeof f !== 'function') continue;
+      helpers[k] = async (...args) => {
+        const r = await f(...args);
+        if (!engine._inMctsSim && !engine.gs.result) await engine._runPostChainActions();
+        return r;
+      };
+    }
+    helpers.__nachKette = true;
   }
   if (!stillCpuTurn(engine, cpuIdx)) return marke(engine, `aus:runCpuTurn#2:still@zug${engine.gs.turn}p${engine.gs.activePlayer}ph${engine.gs.currentPhase}`);
   if (typeof engine._trailWrite === 'function') {
@@ -1380,6 +1398,8 @@ async function runActionPhase(engine, helpers) {
       cpuLog(`  Action Phase: turn deadline hit — bailing (nach ${attemptedAny ? 'mind. einem' : 'keinem'} Versuch)`);
       return false;
     }
+    // Ausnahme (Spielgestalter 1.1.2027): eine Aktion, mit der die CPU auf der Stelle verliert, lässt sie liegen; ist jede so, verfällt die Aktion.
+    if (await verliertDamitSofort(engine, helpers, pick)) { cpuLog(`    ✗ "${pick.cardName}" ausgelassen: die CPU verlöre damit sofort`); continue; }
     attemptedAny = true;
     if (engine.gs.currentPhase !== 3) {
       cpuLog(`  Action Phase: currentPhase=${engine.gs.currentPhase}, early-exit`);
@@ -1504,6 +1524,26 @@ async function runActionPhase(engine, helpers) {
     cpuLog(`    ⚠ "${pick.cardName}" blieb wirkungslos — Grund: ${diagnoseFailedPlay(engine, cpuIdx, pick)}`);
   }
   return false;
+}
+
+/** Ist das Spiel gerade zu Ungunsten von `pi` entschieden? */
+function istVerloren(engine, pi) {
+  const w = engine.gs.result?.winnerIdx;
+  return typeof w === 'number' && w >= 0 && w !== pi;
+}
+
+/** Verlöre die CPU, wenn sie den Kandidaten (samt Zielplan) jetzt spielt? Ein Probelauf bis zum Ende der Auflösung; in Simulationen nie (dort sortiert `rankCandidatesEvalGreedy` aus). */
+async function verliertDamitSofort(engine, helpers, pick) {
+  if (engine._inMctsSim) return false;
+  const pi = engine._cpuPlayerIdx;
+  try {
+    return !!await cpuDryRun(engine, async () => {
+      unbekanntesAuswuerfeln(engine, pi, neuerWurf());
+      if (pick.scriptedTargetPlan?.length) engine._mctsTargetPlan = [...pick.scriptedTargetPlan];
+      try { await applyActionCandidate(engine, helpers, pick); } finally { delete engine._mctsTargetPlan; }
+      return istVerloren(engine, pi);
+    });
+  } catch { return false; }   // Schnappschuss-Deckel: ohne Probe spielen wie bisher
 }
 
 /**
@@ -7860,6 +7900,11 @@ function installCpuBrain(engine) {
           picked = Array.isArray(_k) ? _k : [];
         } catch (err) { console.error('[CPU brain] korrigiereZielAuswahl threw:', err.message); }
       }
+      // Eine Pflichtwahl bleibt nie leer (bezahlt und verpufft): dann das erste wählbare Ziel, ein gegnerisches zuerst.
+      if (config.cancellable === false && (config.minRequired ?? 1) > 0 && !(Array.isArray(picked) && picked.length)) {
+        const ok = (validTargets || []).filter(t => t && !t.ineligible), z = ok.find(t => t.owner != null && t.owner !== playerIdx) || ok[0];
+        if (z) picked = [z.id];
+      }
       // Log-Stempel für den Recorder (record.targetPicks): die FINALE
       // Wahl, egal welcher Pfad sie traf — klassifiziert als Tags.
       try {
@@ -9686,11 +9731,8 @@ function cpuGenericChoice(engine, promptData, promptedPlayerIdx) {
       if (cd?.cardType === 'Ascended Hero') value += 200;
       let verlust = verlustJeName.get(name);
       if (verlust === undefined) {
-        const removed = ps.hand[idx];
-        ps.hand.splice(idx, 1);   // engine-direkt-ok: CPU-Bewertung — Simulation/Was-wäre-wenn, sofort zurückgesetzt bzw. lokale Kopie
         let scoreWithout = baseScore;
-        try { scoreWithout = evaluateState(engine, cpuIdx); } catch {}
-        ps.hand.splice(idx, 0, removed);   // engine-direkt-ok: CPU-Bewertung — Simulation/Was-wäre-wenn, sofort zurückgesetzt bzw. lokale Kopie
+        try { scoreWithout = wasWaereWenn(engine, cpuIdx, probe => probe.ausHand(idx), () => evaluateState(engine, cpuIdx)); } catch {}
         verlust = Math.max(0, baseScore - scoreWithout);
         verlustJeName.set(name, verlust);
       }
@@ -9841,15 +9883,9 @@ function cpuGenericChoice(engine, promptData, promptedPlayerIdx) {
       // count of Creatures in the controller's discard pile flips a
       // Creature discard from "neutral" into "actively beneficial",
       // so the brain prefers to feed Phoenix when armed instead of
-      // burning Spells. Mirror the move via splice + push, then
-      // restore both halves afterwards.
-      const removed = ps.hand[c.idx];
-      ps.hand.splice(c.idx, 1);   // engine-direkt-ok: CPU-Bewertung — Simulation/Was-wäre-wenn, sofort zurückgesetzt bzw. lokale Kopie
-      ps.discardPile.push(removed);   // engine-direkt-ok: CPU-Bewertung — Simulation/Was-wäre-wenn, sofort zurückgesetzt bzw. lokale Kopie
+      // burning Spells. Auf Kopien der Stapel (`wasWaereWenn`).
       let scoreWithout = baseScore;
-      try { scoreWithout = evaluateState(engine, cpuIdx); } catch {}
-      ps.discardPile.pop();   // engine-direkt-ok: CPU-Bewertung — Simulation/Was-wäre-wenn, sofort zurückgesetzt bzw. lokale Kopie
-      ps.hand.splice(c.idx, 0, removed);   // engine-direkt-ok: CPU-Bewertung — Simulation/Was-wäre-wenn, sofort zurückgesetzt bzw. lokale Kopie
+      try { scoreWithout = lageNachAbwurf(engine, cpuIdx, c.idx); } catch {}
       return (c.stat + Math.max(0, baseScore - scoreWithout)) + c.keep;
     };
     let pick;
@@ -9975,17 +10011,16 @@ function abwurfGewollt(engine, pi, idx, promptData) {
   return bewertungNachAbwurf(engine, pi, idx) - Math.max(0, lp) > 1 ? 'wird in der Ablage gebraucht' : null;
 }
 
-/** Änderung der Lagebewertung, wenn die Handkarte `idx` in der Ablage läge (Was-wäre-wenn, sofort zurückgesetzt). */
+/** Lagebewertung, wenn die Handkarte `idx` in der Ablage läge (auf Kopien der Stapel, `wasWaereWenn`). */
+function lageNachAbwurf(engine, pi, idx) {
+  const weg = engine.gs.players[pi].hand[idx];
+  return wasWaereWenn(engine, pi, probe => { probe.ausHand(idx); probe.ablegen(weg); }, () => evaluateState(engine, pi));
+}
+
+/** Änderung der Lagebewertung dadurch. */
 function bewertungNachAbwurf(engine, pi, idx, baseScore = null) {
-  const ps = engine.gs.players[pi];
   const vorher = baseScore ?? evaluateState(engine, pi);
-  const weg = ps.hand[idx];
-  ps.hand.splice(idx, 1);   // engine-direkt-ok: CPU-Bewertung — Was-wäre-wenn, sofort zurückgesetzt
-  ps.discardPile.push(weg);   // engine-direkt-ok: CPU-Bewertung — Was-wäre-wenn, sofort zurückgesetzt
-  try { return evaluateState(engine, pi) - vorher; } finally {
-    ps.discardPile.pop();   // engine-direkt-ok: CPU-Bewertung — Was-wäre-wenn, sofort zurückgesetzt
-    ps.hand.splice(idx, 0, weg);   // engine-direkt-ok: CPU-Bewertung — Was-wäre-wenn, sofort zurückgesetzt
-  }
+  return lageNachAbwurf(engine, pi, idx) - vorher;
 }
 
 /** Antwort der CPU auf einen freiwilligen Abwurf „für Nachziehen", wenn nichts nachkommt; `undefined` = nicht zuständig. */
@@ -10178,7 +10213,8 @@ function isLikelyNegation(cd) {
 function looksLikeHeal(cd, config) {
   if (!cd && !config) return false;
   if (config?.isHeal === true) return true;
-  const effect = (cd?.effect || '').toLowerCase();
+  // „cannot be healed" (Cold Coffin, Forbidden Curse of Aging, Stinky Stables …) sperrt Heilung, es heilt nicht
+  const effect = (cd?.effect || '').toLowerCase().replace(/\bcan(?:not|'t| not| no longer)\b[^.]*?\bhealed\b/g, '');
   // "heal", "restore N HP", "recover"
   if (/\bheal(s|ed|ing)?\b/.test(effect)) return true;
   if (/restore .* hp/.test(effect)) return true;
@@ -10296,15 +10332,13 @@ function simulateDamageTargetScore(engine, target, damage, ownerIdx) {
     const slotIdx = inst.zoneSlot;
     const ps = gs.players[instOwner];
     if (!ps?.supportZones?.[heroIdx]) return null;
-    const slotBefore = [...(ps.supportZones[heroIdx][slotIdx] || [])];
+    const slotBefore = ps.supportZones[heroIdx][slotIdx];
     const zoneBefore = inst.zone;
     ps.supportZones[heroIdx][slotIdx] = [];   // engine-direkt-ok: CPU-Bewertung — Simulation/Was-wäre-wenn, sofort zurückgesetzt bzw. lokale Kopie
-    ps.discardPile.push(inst.name);   // engine-direkt-ok: CPU-Bewertung — Simulation/Was-wäre-wenn, sofort zurückgesetzt bzw. lokale Kopie
     inst.zone = 'discard';
     let score = null;
-    try { score = evalState(ownerIdx); } catch {}
+    try { score = wasWaereWenn(engine, instOwner, probe => probe.ablegen(inst.name), () => evalState(ownerIdx)); } catch {}
     inst.zone = zoneBefore;
-    ps.discardPile.pop();   // engine-direkt-ok: CPU-Bewertung — Simulation/Was-wäre-wenn, sofort zurückgesetzt bzw. lokale Kopie
     ps.supportZones[heroIdx][slotIdx] = slotBefore;   // engine-direkt-ok: CPU-Bewertung — Simulation/Was-wäre-wenn, sofort zurückgesetzt bzw. lokale Kopie
     return score;
   }
@@ -12733,35 +12767,18 @@ function mctsValueGoldVsDraw(engine, pi, opts = {}) {
   const goldAmt = opts.goldAmt != null ? opts.goldAmt : 30;
   const drawCount = opts.drawCount != null ? opts.drawCount : 5;
 
-  // Stash the scalar fields we'll mutate and the array refs we'll
-  // splice. Restore them in place so any outside reference (engine.gs
-  // closures, hooks holding onto ps) keeps pointing at valid arrays.
-  const origGold = ps.gold || 0;
-  const origHand = ps.hand || [];
-  const origDeck = ps.mainDeck || [];
-  const handSnap = [...origHand];
-  const deckSnap = [...origDeck];
-
   // ── Try GOLD ──────────────────────────────────────────────────────
+  const origGold = ps.gold || 0;
   ps.gold = origGold + goldAmt;   // engine-direkt-ok: CPU-Bewertung — Simulation/Was-wäre-wenn, sofort zurückgesetzt bzw. lokale Kopie
-  const goldScore = evaluateState(engine, pi);
+  let goldScore;
+  try { goldScore = evaluateState(engine, pi); } finally { ps.gold = origGold; }   // engine-direkt-ok: CPU-Bewertung — Simulation/Was-wäre-wenn, sofort zurückgesetzt bzw. lokale Kopie
 
   // ── Try DRAW ──────────────────────────────────────────────────────
-  ps.gold = origGold;   // engine-direkt-ok: CPU-Bewertung — Simulation/Was-wäre-wenn, sofort zurückgesetzt bzw. lokale Kopie
-  const take = Math.min(drawCount, deckSnap.length);
-  origHand.length = 0;   // engine-direkt-ok: CPU-Bewertung — Simulation/Was-wäre-wenn, sofort zurückgesetzt bzw. lokale Kopie
-  for (const c of handSnap) origHand.push(c);   // engine-direkt-ok: CPU-Bewertung — Simulation/Was-wäre-wenn, sofort zurückgesetzt bzw. lokale Kopie
-  for (let i = 0; i < take; i++) origHand.push(deckSnap[i]);   // engine-direkt-ok: CPU-Bewertung — Simulation/Was-wäre-wenn, sofort zurückgesetzt bzw. lokale Kopie
-  origDeck.length = 0;   // engine-direkt-ok: CPU-Bewertung — Simulation/Was-wäre-wenn, sofort zurückgesetzt bzw. lokale Kopie
-  for (let i = take; i < deckSnap.length; i++) origDeck.push(deckSnap[i]);   // engine-direkt-ok: CPU-Bewertung — Simulation/Was-wäre-wenn, sofort zurückgesetzt bzw. lokale Kopie
-  const drawScore = evaluateState(engine, pi);
-
-  // ── Restore ───────────────────────────────────────────────────────
-  ps.gold = origGold;   // engine-direkt-ok: CPU-Bewertung — Simulation/Was-wäre-wenn, sofort zurückgesetzt bzw. lokale Kopie
-  origHand.length = 0;   // engine-direkt-ok: CPU-Bewertung — Simulation/Was-wäre-wenn, sofort zurückgesetzt bzw. lokale Kopie
-  for (const c of handSnap) origHand.push(c);   // engine-direkt-ok: CPU-Bewertung — Simulation/Was-wäre-wenn, sofort zurückgesetzt bzw. lokale Kopie
-  origDeck.length = 0;   // engine-direkt-ok: CPU-Bewertung — Simulation/Was-wäre-wenn, sofort zurückgesetzt bzw. lokale Kopie
-  for (const c of deckSnap) origDeck.push(c);   // engine-direkt-ok: CPU-Bewertung — Simulation/Was-wäre-wenn, sofort zurückgesetzt bzw. lokale Kopie
+  // Die Reihenfolge des eigenen Decks kennt die CPU nicht: eine gemischte Kopie steht für die nächsten Karten.
+  const drawScore = wasWaereWenn(engine, pi, probe => {
+    probe.deck = shuffle(probe.deck);
+    probe.hand.push(...probe.deck.splice(0, drawCount));   // engine-direkt-ok: Bewertung auf einer Kopie
+  }, () => evaluateState(engine, pi));
 
   return drawScore >= goldScore ? 'draw' : 'gold';
 }
@@ -14437,7 +14454,7 @@ async function rolloutRestOfTurn(engine, helpers) {
 
 // One rollout of a candidate with an optional scripted target plan. Returns
 // { score, record, completed }. Record is only populated when requested.
-async function mctsRunOneRollout(engine, helpers, candidate, { plan = null, record = false } = {}) {
+async function mctsRunOneRollout(engine, helpers, candidate, { plan = null, record = false, wurf = null } = {}) {
   if (istAbgebrochen(engine)) return { score: -Infinity, record: [], completed: false };
   const cpuIdx = engine._cpuPlayerIdx;
   const candidateName = candidate?.cardName || candidate?.abilityName || '?';
@@ -14524,6 +14541,7 @@ async function mctsRunOneRollout(engine, helpers, candidate, { plan = null, reco
   let score = -Infinity;
   let completed = false;
   try {
+    if (!prevInSim && wurf !== null) unbekanntesAuswuerfeln(engine, cpuIdx, wurf);
     const applied = await applyActionCandidate(engine, helpers, candidate);
     // ★ v1470 (Als Befund 28.9.: „Die CPU braucht jedes Mal extrem
     // lange, sich für eine Action zu entscheiden, wenn ‚Adventurousness'
@@ -14991,8 +15009,10 @@ async function mctsGatedActivation(engine, helpers, desc, actionFn, options = {}
   // baseline, both rollouts produce the same natural value and the
   // delta correctly drops to ~0 (or negative once you subtract the
   // gold + hand-card cost).
+  // Nicht spielen, spielen und jede Zielvariante auf DERSELBEN gewürfelten Verteilung des Unbekannten (`unbekanntesAuswuerfeln`): auch der Vergleichswert ist darum ein Probelauf.
+  const wurf = neuerWurf();
   let skipScore;
-  if (evaluateThroughTurnEnd) {
+  {
     const snapSkip = engine.snapshot();
     const prevInSimSkip = engine._inMctsSim;
     const prevRolloutStartTSkip = engine._mctsRolloutStartT;
@@ -15002,7 +15022,8 @@ async function mctsGatedActivation(engine, helpers, desc, actionFn, options = {}
     const prevSilentSkip = _cpuLogSilent;
     _cpuLogSilent = true;
     try {
-      try { await rolloutRestOfTurn(engine, helpers); } catch {}
+      unbekanntesAuswuerfeln(engine, cpuIdx, wurf);
+      if (evaluateThroughTurnEnd) { try { await rolloutRestOfTurn(engine, helpers); } catch {} }
       skipScore = leafScore(engine, cpuIdx, 'gate');
     } finally {
       _cpuLogSilent = prevSilentSkip;
@@ -15012,8 +15033,6 @@ async function mctsGatedActivation(engine, helpers, desc, actionFn, options = {}
       engine._inMctsSim = prevInSimSkip;
       engine._mctsRolloutStartT = prevRolloutStartTSkip;
     }
-  } else {
-    skipScore = leafScore(engine, cpuIdx, 'gate');
   }
 
   // ── Recon rollout ──
@@ -15035,6 +15054,7 @@ async function mctsGatedActivation(engine, helpers, desc, actionFn, options = {}
   let reconCompleted = false;
   let record = [];
   try {
+    unbekanntesAuswuerfeln(engine, cpuIdx, wurf);
     await actionFn();
     // ★ v1470: nur die Prompts DIESER Aktivierung aufzeichnen, nicht
     // die des restlichen Zuges (Begründung in `mctsRunOneRollout`).
@@ -15085,6 +15105,7 @@ async function mctsGatedActivation(engine, helpers, desc, actionFn, options = {}
       const prevSilent2 = _cpuLogSilent;
       _cpuLogSilent = true;
       try {
+        unbekanntesAuswuerfeln(engine, cpuIdx, wurf);
         await actionFn();
         delete engine._mctsTargetPlan;   // ★ v1470: Plan gilt nur für diese Aktivierung (wie live)
         if (evaluateThroughTurnEnd) {
@@ -15311,9 +15332,10 @@ async function rankCandidatesEvalGreedy(engine, helpers, candidates) {
       }
       throw err;
     }
-    let score = -Infinity, pr = null;
+    let score = -Infinity, pr = null, verloren = false;
     try {
       const applied = await applyActionCandidate(engine, helpers, cand);
+      verloren = istVerloren(engine, cpuIdx);
       if (applied) {
         score = leafScore(engine, cpuIdx, 'greedy');
         if (probe) pr = VALUE_LEAF.probeScores(engine, cpuIdx);
@@ -15330,7 +15352,7 @@ async function rankCandidatesEvalGreedy(engine, helpers, candidates) {
       score += bonus;
       if (pr) probe.push({ ev: score, logit: pr.logit + bonus, head: pr.ev + bonus });
     }
-    scored.push({ cand, score });
+    if (!verloren) scored.push({ cand, score });   // wie im echten Zug (`verliertDamitSofort`): damit verlöre die Seite auf der Stelle
   }
   if (probe) VALUE_LEAF.probeDone(engine, probe);
   // Noise-tolerant Attack tiebreak — same rationale as the main MCTS
@@ -15415,6 +15437,7 @@ async function mctsRankCandidates(engine, helpers, candidates, rollouts = MCTS_R
   // additional "arms" per target-plan variation found in the recon trace.
   // Each arm = (candidate, variation). UCB1 allocates pulls across arms.
   const arms = []; // { candidate, variation:{plan,label}, scoreSum, visits }
+  const wurf = neuerWurf();
   // Optional GC between candidate rounds — only fires when Node was
   // launched with --expose-gc, otherwise it's a no-op. Manually
   // collecting between top-level candidates lets V8 reclaim transient
@@ -15434,7 +15457,7 @@ async function mctsRankCandidates(engine, helpers, candidates, rollouts = MCTS_R
     if (engine._mctsKilledThisTurn) break;
     await maybeYieldEventLoop(engine); // keep server responsive to surrender/refresh
     gcBetweenCandidates();
-    const recon = await mctsRunOneRollout(engine, helpers, candidate, { record: true });
+    const recon = await mctsRunOneRollout(engine, helpers, candidate, { record: true, wurf });
     totalRollouts++;
 
     // Heuristic arm (seed score = recon's score if the rollout completed).
@@ -15501,7 +15524,7 @@ async function mctsRankCandidates(engine, helpers, candidates, rollouts = MCTS_R
     }
     if (engine._mctsKilledThisTurn) break;
     await maybeYieldEventLoop(engine); // keep server responsive to surrender/refresh
-    const r = await mctsRunOneRollout(engine, helpers, arm.candidate, { plan: arm.variation.plan });
+    const r = await mctsRunOneRollout(engine, helpers, arm.candidate, { plan: arm.variation.plan, wurf: wurf + arm.visits });
     totalRollouts++;
     if (r.completed) {
       arm.scoreSum += r.score;
@@ -15574,7 +15597,7 @@ async function mctsRankCandidates(engine, helpers, candidates, rollouts = MCTS_R
     }
     if (!bestArm) break;
     await maybeYieldEventLoop(engine); // keep server responsive to surrender/refresh
-    const r = await mctsRunOneRollout(engine, helpers, bestArm.candidate, { plan: bestArm.variation.plan });
+    const r = await mctsRunOneRollout(engine, helpers, bestArm.candidate, { plan: bestArm.variation.plan, wurf: wurf + bestArm.visits });
     totalRollouts++;
     if (r.completed) {
       bestArm.scoreSum += r.score;
@@ -15619,7 +15642,7 @@ async function mctsRankCandidates(engine, helpers, candidates, rollouts = MCTS_R
     cluster.sort((a, b) => a.visits - b.visits);
     const target = cluster[0];
     await maybeYieldEventLoop(engine); // keep server responsive to surrender/refresh
-    const r = await mctsRunOneRollout(engine, helpers, target.candidate, { plan: target.variation.plan });
+    const r = await mctsRunOneRollout(engine, helpers, target.candidate, { plan: target.variation.plan, wurf: wurf + target.visits });
     totalRollouts++;
     extensionPulls++;
     if (r.completed) {
@@ -15923,6 +15946,8 @@ async function mctsPickFromOptions(engine, options, applyFn, opts = {}) {
   // 12.8. standen dort **594.764 Eintraege fuer 20 Partien**, obwohl
   // Barkers Griff genau EINMAL je Partie faellt.
   const prevInSim = engine._inMctsSim;
+  const wurf = neuerWurf(), genannt = new Set();   // Karten, die die Auswahl selbst nennt, kennt die CPU
+  for (const o of options) for (const v of (o && typeof o === 'object' ? Object.values(o) : [o])) if (typeof v === 'string') genannt.add(v);
   engine._inMctsSim = true;
   engine.enterFastMode();
   _cpuLogSilent = true;
@@ -15950,6 +15975,7 @@ async function mctsPickFromOptions(engine, options, applyFn, opts = {}) {
       }
       let score = -Infinity;
       try {
+        if (!prevInSim) unbekanntesAuswuerfeln(engine, cpuIdx, wurf, genannt);
         const ok = await applyFn(engine, opt);
         if (ok !== false) {
           // Run the rest of the turn so timed buffs / cleanups score
@@ -16036,6 +16062,7 @@ async function areaWhatIf(engine, helpers, cpuIdx, horizon, seed, applyFn) {
     engine._mctsRolloutStartT = Date.now();
     const snap = engine.snapshot();
     try {
+      unbekanntesAuswuerfeln(engine, cpuIdx, seed);
       const ok = await applyFn();
       if (ok !== false) {
         await rolloutRestOfTurn(engine, helpers);
@@ -16169,5 +16196,5 @@ function cpuHeroWert(engine, pi, hi) {
   } catch { return null; }
 }
 
-module.exports = { cpuHeroWert, kreaturAusZonenPrompt, CPU_META_HELPERS, runCpuTurn, installCpuBrain, runTurbo, shouldMulliganStartingHand, setCpuVerbose, getCpuVerbose, setCpuTranscribeFn, setRolloutHorizon, getRolloutHorizon, setRolloutBrain, getRolloutBrain, mctsValueGoldVsDraw, mctsPickFromOptions, rolloutRestOfTurn, handStand, handGespielt, applyActionCandidate, seedExploreAttempts, computeGoldDemand, mctsOpponentGoldEconomy,
+module.exports = { cpuHeroWert, kreaturAusZonenPrompt, CPU_META_HELPERS, runCpuTurn, installCpuBrain, runTurbo, shouldMulliganStartingHand, setCpuVerbose, getCpuVerbose, setCpuTranscribeFn, setRolloutHorizon, getRolloutHorizon, setRolloutBrain, getRolloutBrain, mctsValueGoldVsDraw, mctsPickFromOptions, rolloutRestOfTurn, handStand, handGespielt, applyActionCandidate, seedExploreAttempts, computeGoldDemand, mctsOpponentGoldEconomy, unbekanntesAuswuerfeln,
   _test: { pickSurprisePlacement, aufstiegImZug, snapshotProgress, abwurfOhneNachziehen, attachAbilities, evaluateState, pickEnemyTargets, pickHeroForEquip, activateCreatureEffects, activateHeroEffects, cpuGenericChoice, heroCheatBonusByName, heroEffectGateCheatBonus, candidateCheatBonus, heuristicCandidateCmp, ACTION_CHEAT_BONUS, pickCreatureZoneSlot, listEligibleHeroesForActionCard, resolveAbilityPlace, alleAbilityStapel, scoreAbilityPlacement, isAbilityStackSaturated, activateFreeAbilities, tryActionCostingAbility, estimateHandCardValueFor, kartenvorteilHandwert, kartenTauschWahl, tauschKarteNutzlos, aktionsPhasePruefPlatz, runActionPhase, runMainPhase, fireCreatureCasts, pickHeroForActionCard, kreaturPlatzNeutral, beschwoerLevel, platzRegelFiltern, zonenNachPlatzRegel, kreaturAusZonenPrompt, cpuPickTargets, negativOhneEigeneZiele, eigenerBrandNeutral, CPU_META_HELPERS } };

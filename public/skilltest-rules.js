@@ -157,6 +157,7 @@
       if (!ps.heroes[hi]) return false;
       if (c.cardType === 'Potion') return POTIONS_ON_BOARD;
       if (c.cardType === 'Ability') return heroAcceptsSupportAbilities(ps, hi);
+      if (c.subtype === 'Surprise') return false;   // Surprise-Creatures nur verdeckt in Surprise Zones (Spielgestalter 1.1.2027)
       return isCreatureLike(c) || c.subtype === 'Equipment' || c.subtype === 'Attachment';
     }
     if (kind === 'surprise') return !!ps.heroes[hi] && c.subtype === 'Surprise';

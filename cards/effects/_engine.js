@@ -92,10 +92,11 @@ const { handSizeWithoutResolving, handIndicesWithoutResolving, spielfrageNichtAu
 // Wohin die gerade auflösende KARTE geht (aufs Brett, zurück auf die Hand, schon früh abgelegt): gehört genau EINER Auflösung, verschachtelt über `engine.innererGuss`.
 const VERBLEIB_MARKEN = ['_spellPlacedOnBoard', '_spellReturnToHand', '_spellFruehAbgelegt'];
 const { loadCardEffect, nameToFile } = require('./_loader');
+const { Gedaechtnis, Merker } = require('./_gedaechtnis');
 const Ruhe = require('./_status-ruhe-shared');   // liegende Status ruhen unter späterem Schutz (Entscheidung 263)
 const Stufenmarken = require('./_stufenmarken');   // dauerhafte Stufenmarken je Kartenkopie (Rocky Slime)
 const { schoolSpellSeenThisTurn } = require('./_log-scan-shared');   // Rubin 15.12.2026: „schon ein Spell der Schule diesen Zug?"
-const { isSeat, opponentOfGs, opponentsOfGs, playerCountGs, sitzLebt } = require('./_opp');   // N-Spieler-Umbau
+const { isSeat, opponentOfGs, opponentsOfGs, playerCountGs, sitzLebt, zugFeld } = require('./_opp');   // N-Spieler-Umbau
 const { gainedNames, hatEffekt, istHeldenTraeger, heroScriptsOf, heroScriptOf, eigenesHeldenSkript, heroReaktionsQuelle } = require('./_gained-effects-shared');
 const { charges: ladungenLesen } = require('./_charges');
 const ScTracking = require('./_sc-tracking');   // v1381
@@ -788,47 +789,37 @@ function heapSample() {
   return { rss: _heapSampleRss, rssFresh: fresh, heapTotal: h.total_heap_size, heapUsed: h.used_heap_size };
 }
 /**
- * Erste Stufe von `snapshot()`/`restore()`: nimmt `structuredClone` die Fälle ab, in denen es nichts zu klonen gibt. Jede Kartenkopie hat
- * rund 14 Felder, fast alle Zahlen/Zeichenketten/Wahrheitswerte, dazu zwei meist leere Objekte (`statuses`, `counters`); bei ~135
- * Karten sind das ~1.500 `structuredClone`-Aufrufe je Schnappschuss UND je Zurückspielen, jeder mit festem Aufwand (Puffer anlegen,
- * serialisieren, lesen) und Müll. Gemessen an einem echten Zwischenstand: Instanz-Kopie 1,1 ms → 0,3 ms.
- * Ergebnis ist in jedem Fall dasselbe wie vom bisherigen `structuredClone` — Primitive sind ihr eigener Klon (Funktionen/Symbole bleiben
- * `undefined`, wie bisher); ein Objekt/Array ohne aufzählbaren Schlüssel und ohne Länge wird zum frischen `{}`/`[]`, alles andere geht
- * unverändert an `structuredClone`. Gibt `NICHT_SCHNELL` zurück, wenn der Aufrufer selbst klonen soll.
+ * Felder des Engine-Objekts, die eine CPU-Simulation überleben (`snapshot`/`restore`); ALLES andere am Engine-Objekt gehört zum Spielstand und wird
+ * zurückgesetzt. Leitungen zum echten Spiel, eigens Gesichertes (`gs`, Kopien, Protokoll), der Simulations- und Fast-Mode-Zustand (setzen die Aufrufer
+ * selbst zurück), Obergrenzen und Uhren des laufenden Zugs (sie zählen die Simulationen ja gerade mit), Diagnose/Lernprotokolle und reine Zwischenspeicher.
  */
-const KLON_NICHT_SCHNELL = Symbol('klon-nicht-schnell');
-function klonSchnell(v) {
-  if (v === undefined || v === null) return v;
-  const t = typeof v;
-  if (t !== 'object') return (t === 'function' || t === 'symbol') ? undefined : v;
-  const proto = Object.getPrototypeOf(v);
-  if (proto === Object.prototype) { for (const _k in v) return KLON_NICHT_SCHNELL; return {}; }
-  if (proto === Array.prototype && v.length === 0) { for (const _k in v) return KLON_NICHT_SCHNELL; return []; }
-  return KLON_NICHT_SCHNELL;
+const BLEIBT_NACH_SIMULATION = new Set(['room', 'io', 'gs', 'cardInstances', 'actionLog', 'sendGameState', 'sendSpectatorGameState', 'onGameOver', '_cardDB',
+  '_inMctsSim', '_isSelfPlay', '_cpuPlayerIdx', '_fastModeDepth', '_savedSocketIds', '_savedSpectatorIds', '_aborted',
+  '_turnHooksKilled', '_hookProgressTick', '_damageCallsTotal', '_gcTrippedThisTurn', '_diagDumpedThisTurn', '_cloneFallbacks', '_snapCumMs', '_heapSamples', '_visLog', '_ertragsbuch', '_leitplankenAktiv', '_actionTrail', '_stMeter']);
+const BLEIBT_MUSTER = /^_(?:mcts|snapshot|candidateHeap|hookHeap|hookTimeout|crash|trail|overload|cpuTurn|cpuCardDeadline|cpuHelpers|cpuDriver|promptCycle|promptRepeat|promptRing|seat[CM]|humanWait|liveDamage|liveHeap|hooksKilled|deckProfile|profile|decision|demoRecorder|valueLeaf|valueShadow|driverErrors|silentTurn|debug)|(?:Log|Diag|Stats)$/;
+const _spielstandFeld = new Map();
+function gehoertZumSpielstand(k) {
+  let r = _spielstandFeld.get(k);
+  if (r === undefined) _spielstandFeld.set(k, r = !BLEIBT_NACH_SIMULATION.has(k) && !BLEIBT_MUSTER.test(k));
+  return r;
 }
-/**
- * Setzt die aufzählbaren Eigenschaften von `ziel` auf die von `quelle` (Zweck: `restore`, das `gs` und die Spielerobjekte an ihrem Platz
- * behalten muss). `bleibt` ist ein Schlüssel, der unangetastet bleibt (`gs.players`).
- *
- * Altverhalten: alle Schlüssel löschen, dann in Quell-Reihenfolge neu anlegen. Das wirft das Objekt in V8 in den Dictionary-Modus
- * (Löschen eines nicht zuletzt angelegten Schlüssels, danach mehr als ~12 neu angelegte) — und dort bleibt es: `gs` und die Spielerobjekte
- * sind die am häufigsten gelesenen Objekte der Simulation, jeder `ps.hand`/`gs.turn` wird zur Hash-Suche statt zum Inline-Cache-Treffer.
- * Neu: bleiben Schlüssel und Reihenfolge dieselben (Normalfall: ein Rollout ändert Werte, legt keine Schlüssel an), werden die Werte nur
- * überschrieben; Schlüssel, die der Rollout dazugelegt hat, werden gelöscht, fehlende hinten angehängt. Ergibt das nicht dieselbe
- * Reihenfolge der Schlüssel wie die Quelle, läuft das Altverhalten unverändert. Einzige Abweichung davon: die STELLE des Schlüssels
- * `bleibt` (`gs.players`) in der Schlüsselliste — das Altverhalten schob ihn beim ersten Zurückspielen nach vorn, jetzt bleibt er stehen;
- * sonst käme `gs` nie in den schnellen Weg. Reihenfolge der Schlüssel von `gs` wird nirgends ausgewertet.
- */
-function eigenschaftenUeberschreiben(ziel, quelle, bleibt) {
-  const kz = Object.keys(ziel).filter(k => k !== bleibt), kq = Object.keys(quelle).filter(k => k !== bleibt);
-  const imZiel = new Set(kz), imQuelle = new Set(kq);
-  const ort = kz.filter(k => imQuelle.has(k));
-  for (const k of kq) if (!imZiel.has(k)) ort.push(k);
-  let gleich = ort.length === kq.length;
-  for (let i = 0; gleich && i < ort.length; i++) if (ort[i] !== kq[i]) gleich = false;
-  for (const k of kz) if (!gleich || !imQuelle.has(k)) delete ziel[k];
-  for (const k of kq) ziel[k] = quelle[k];
+/** Ergebnis von `snapshot()`. `gs`, `cardInstances`, `feld(name)` bauen eigenständige Daten-Kopien des gemerkten Stands, erst bei Bedarf (Schattenspiel, Prüfungen). */
+class Schnappschuss {
+  #gs;
+  constructor(engine, gedaechtnis, schluessel, werte, instListe, actionLogLen) {
+    this.engine = engine; this.gedaechtnis = gedaechtnis; this.schluessel = schluessel; this.werte = werte; this.instListe = instListe; this.actionLogLen = actionLogLen;
+    this.#gs = engine.gs;
+  }
+  get gs() { return this.gedaechtnis.kopie(this.#gs); }
+  get cardInstances() { return this.gedaechtnis.kopie(this.instListe); }
+  feld(k) { const i = this.schluessel.indexOf(k); return i < 0 ? undefined : this.gedaechtnis.kopie(this.werte[i]); }
+  toJSON() { return { gs: this.gs, cardInstances: this.cardInstances, felder: Object.fromEntries(SCHATTEN_FELDER.map(k => [k, this.feld(k)])), actionLogLen: this.actionLogLen }; }
 }
+/** Stapel eines Spielers, deren `push`/`splice` … unsichtbar überlagert sein können (Hand-Abfang, Root of all Evil, Wildur, Skulltop Castle). */
+const STAPEL_MIT_UEBERLAGERUNG = ['hand', 'mainDeck', 'potionDeck', 'discardPile', 'deletedPile'];
+/** Engine-Felder, die ein Schattenspiel vom echten Spiel übernimmt (`_ausSchnappschuss`). */
+const SCHATTEN_FELDER = ['eventId', 'chain', 'chainDepth', 'pendingTriggers', 'isResolving', '_inReactionCheck', '_inNomuResolution', '_inSurpriseResolution', '_surpriseResolutionDepth',
+  '_pendingSurpriseDraws', '_hooksFiredThisTurn', '_hookCapTrippedThisTurn', '_actionRecursionDepth', '_damageCallsThisTurn'];
 // Auswertungs-Scope (siehe `GameEngine._scoped`): Prüfmodus und Karten-Kennungen für Schlüssel.
 const EVAL_SCOPE_CHECK = process.env.PP_EVAL_SCOPE_CHECK === '1';
 const EVAL_SCOPE_MISMATCHES = { count: 0, checked: 0 };
@@ -1689,202 +1680,28 @@ class GameEngine {
         throw err;
       }
     }
-    const _clone = (v) => {
-      // Functions / symbols can't be cloned or JSONified — drop them (`klonSchnell` gibt dafür `undefined`). A card
-      // that needs a function-valued field to survive snapshot/restore must
-      // use the same detach/reattach dance as `_deferredSurprises` below.
-      const _schnell = klonSchnell(v);
-      if (_schnell !== KLON_NICHT_SCHNELL) return _schnell;
-      try { return structuredClone(v); }
-      catch {
-        // ── JSON-RÜCKFALLPFAD, JETZT GEDECKELT (31.7.) ────────────────
-        // Der Kommentar unten warnt bereits, dass dieser Pfad langsam ist.
-        // Er ist zusätzlich GEFÄHRLICH: `structuredClone` bewahrt
-        // Objekt-Identität, `JSON.stringify` NICHT. Ist derselbe Teilbaum
-        // über mehrere Pfade erreichbar (Prompt → Ziel → CardInstance →
-        // … ), dupliziert JSON ihn je Pfad — bei geschachtelter Mehrfach-
-        // Referenzierung exponentiell. Genau dieses Bild zeigen die drei
-        // Absturz-Spuren vom 31.7.: Heap konstant 38-54 MB, Snapshot-Rate
-        // konstant ~300/s, dann in EINEM Aufruf 4 GB und Prozesstod. Weder
-        // der Intervall-Sampler noch die synchrone Sonde können das sehen,
-        // weil beide Aufrufe KLAMMERN und nicht hineinschauen.
-        //
-        // Der Deckel macht daraus einen sauberen, bereits behandelten
-        // Abbruch: `_mctsOverload` lässt mctsRankCandidates auf die
-        // Heuristik zurückfallen, statt den ganzen Batch zu töten.
-        this._cloneFallbacks = (this._cloneFallbacks || 0) + 1;
-        const CAP = this._cloneValueCap
-          || (this._cloneValueCap = parseInt(process.env.PP_CLONE_MAX_VALUES || '', 10) || 3000000);
-        let seen = 0;
-        const keyHits = new Map();
-        // JSON fallback loses Set/Map instances — several game-state
-        // fields (ps._deepseaPerTurnSummoned, gs._surpriseCheckedHeroes,
-        // ps._oncePerGameUsed) rely on Set methods. Tag and rehydrate
-        // Sets and Maps so the fallback preserves them. Functions are
-        // dropped (replacer returns undefined → key is omitted).
-        let serialized;
-        try {
-          serialized = JSON.stringify(v, (_k, val) => {
-            if (++seen > CAP) {
-              const top = [...keyHits.entries()].sort((a, b) => b[1] - a[1])
-                .slice(0, 8).map(([k, n]) => `${k}×${n}`).join(', ');
-              const err = new Error(`CLONE_OVERFLOW: JSON-Rückfallpfad hat ${CAP} Werte `
-                + `überschritten (Snapshot #${this._snapshotsTaken} Zug ${this.gs?.turn} `
-                + `Phase ${this.gs?.currentPhase}). Häufigste Schlüssel: ${top}. `
-                + `Fast sicher ein mehrfach erreichbarer Teilbaum, den JSON je Pfad kopiert.`);
-              err._mctsOverload = true;
-              err._cloneOverflow = true;
-              throw err;
-            }
-            if (_k && keyHits.size < 400) keyHits.set(_k, (keyHits.get(_k) || 0) + 1);
-            if (typeof val === 'function' || typeof val === 'symbol') return undefined;
-            if (val instanceof Set) return { __set__: Array.from(val) };
-            if (val instanceof Map) return { __map__: Array.from(val) };
-            return val;
-          });
-        } catch (err) {
-          if (err && err._cloneOverflow) {
-            try {
-              this._crashTrailSink?.({
-                heap: Math.round(process.memoryUsage().heapUsed / 1048576),
-                tag: 'CLONE_OVERFLOW', t: this.gs?.turn ?? null,
-                ph: this.gs?.currentPhase ?? null, ap: this.gs?.activePlayer ?? null,
-                snaps: this._snapshotsTaken || 0, hooks: this._hooksFiredThisTurn || 0,
-                sim: this._inMctsSim ? 1 : 0, inst: (this.cardInstances || []).length,
-                chain: (this.chain || []).length, pend: (this.pendingTriggers || []).length,
-                note: err.message.slice(0, 400),
-              });
-            } catch { /* Forensik darf nie stören */ }
-            console.error('[clone-overflow]', err.message);
-          }
-          throw err;
-        }
-        // Whole value was unserializable (top-level was a function, or all
-        // fields were stripped) — return undefined rather than `JSON.parse(undefined)`-ing.
-        if (serialized === undefined) return undefined;
-        return JSON.parse(serialized, (_k, val) => {
-          if (val && typeof val === 'object') {
-            if (Array.isArray(val.__set__)) return new Set(val.__set__);
-            if (Array.isArray(val.__map__)) return new Map(val.__map__);
-          }
-          return val;
-        });
-      }
-    };
-    const instSnaps = this.cardInstances.map(inst => {
-      // Capture every enumerable own field EXCEPT the cached script module
-      // (reloadable via loadScript()) — module functions can't clone.
-      // Also skip any top-level function-typed field — without this, every
-      // snapshot hits structuredClone's DataCloneError and falls through to
-      // the slow JSON path, which on a long match (hundreds of snapshots
-      // per turn × hundreds of turns) is enough to outrun GC and OOM.
-      const data = {};
-      for (const key of Object.keys(inst)) {
-        if (key === 'script') continue;
-        const val = inst[key];
-        if (typeof val === 'function' || typeof val === 'symbol') continue;
-        data[key] = _clone(val);
-      }
-      return data;
-    });
-    // `_deferredSurprises` entries contain function closures (Jumpscare's
-    // `execute`), which neither structuredClone nor JSON survives. Detach
-    // the array before cloning gs, shallow-copy it (preserving function
-    // refs), and re-attach to the live state. Restore replaces gs's slot
-    // with a fresh shallow copy so simulation mutations to the live array
-    // don't corrupt the snapshot.
-    const deferredRef = this.gs._deferredSurprises;
-    const deferredSnap = Array.isArray(deferredRef) ? [...deferredRef] : null;
-    if (deferredRef) delete this.gs._deferredSurprises;
-    let gsSnap;
-    try {
-      gsSnap = _clone(this.gs);
-    } finally {
-      if (deferredRef) this.gs._deferredSurprises = deferredRef;
+    // ── GEDÄCHTNIS STATT KLON (`_gedaechtnis.js`; Wächter: test/cpu-spurlos.test.js) ──
+    // Alles, was von `gs`, den Kartenkopien und den Merkern am Engine-Objekt (Warteschlangen, laufende Fenster, Ketten, Zähler) aus erreichbar ist, wird
+    // mit seinem Inhalt gemerkt; `restore` schreibt ihn in dieselben Objekte zurück. Neue Engine-Felder sind damit von selbst geschützt; was eine
+    // Simulation überleben SOLL (Leitungen, Diagnose, Obergrenzen je Zug), steht in `BLEIBT_NACH_SIMULATION`.
+    const g = new Gedaechtnis([this, this.room, this.io], CardInstance);
+    g.merke(this.gs);
+    g.merke(this.cardInstances);
+    for (const ps of this.gs.players) {
+      if (!ps) continue;
+      for (const h of (ps.heroes || [])) g.merkeVerborgenes(h);
+      for (const k of STAPEL_MIT_UEBERLAGERUNG) g.merkeVerborgenes(ps[k]);
     }
-    const result = {
-      gs: gsSnap,
-      _deferredSurprisesSnap: deferredSnap,
-      cardInstances: instSnaps,
-      // Laenge der Nach-Ketten-Warteschlange: was danach eingereiht wird, gehoert zur Simulation (siehe restore).
-      postChainLen: (this._postChainActions || []).length,
-      // W84a: die Loesch-Warteschlange (Circles of Hell) liegt AUSSERHALB von `gs` — ein Rollout, der eine Karte loescht, darf sie nicht verschmutzen.
-      loeschQ: (this._loeschWarteschlange || []).map(e => ({ ...e })),
-      eventId: this.eventId,
-      chain: _clone(this.chain),
-      chainDepth: this.chainDepth,
-      pendingTriggers: _clone(this.pendingTriggers),
-      isResolving: this.isResolving,
-      // ── PROTOKOLL NICHT KLONEN (12.8., gemessen) ─────────────────
-      // `_clone` ist hier `structuredClone` ueber das GESAMTE
-      // Aktionsprotokoll — und das waechst ueber die Partie. Gemessen:
-      // 1.000 Eintraege = 1,4 ms je Snapshot, 3.200 = 4,0 ms, 8.000 =
-      // 8,7 ms. Bei einigen hundert Rollouts je Zug sind das SEKUNDEN
-      // reine Kopierzeit, und zwar wachsend mit der Spieldauer.
-      //
-      // Es ist auch vollstaendig ueberfluessig: `log()` steigt bei
-      // `_fastMode` sofort aus, und jeder Rollout laeuft im Fast-Mode
-      // (mctsRunOneRollout ruft `enterFastMode()`). Waehrend eines
-      // Rollouts KANN sich das Protokoll also gar nicht aendern.
-      // Ausserdem ist `push` die einzige Mutation im ganzen Projekt —
-      // Eintraege werden nie geaendert oder entfernt.
-      //
-      // Deshalb: Laenge merken statt Inhalt kopieren. `restore` kuerzt
-      // wieder auf diese Laenge. Fuer den reinen Anhaenge-Fall ist das
-      // exakt gleichwertig; falls doch jemand ausserhalb des Fast-Mode
-      // snapshottet und anhaengt, wird es korrekt zurueckgerollt.
-      // Das ALTE Verhalten bleibt fuer alles andere unangetastet.
-      actionLogLen: this.actionLog.length,
-      _inReactionCheck: this._inReactionCheck,
-      _inNomuResolution: this._inNomuResolution || false,
-      _inSurpriseResolution: this._inSurpriseResolution || false,
-      _surpriseResolutionDepth: this._surpriseResolutionDepth || 0,
-      _pendingSurpriseDraws: _clone(this._pendingSurpriseDraws),
-      _fastMode: this._fastMode,
-      // Safety counters MUST be snapshotted. Without this, a rollout that
-      // trips MAX_HOOKS_PER_TURN (during simulated turn N+2, say) leaves
-      // the counter at 10001+ even after restore rolls the game back to
-      // turn N — every subsequent real-turn hook call then trips the
-      // cap on the LIVE game. Same applies to the other counters below.
-      _hooksFiredThisTurn: this._hooksFiredThisTurn,
-      _hookHistogramThisTurn: { ...this._hookHistogramThisTurn },
-      _hookFiresByCard: { ...this._hookFiresByCard },
-      _hookCapTrippedThisTurn: this._hookCapTrippedThisTurn,
-      _actionRecursionDepth: this._actionRecursionDepth,
-      _actionRecursionTrace: [...this._actionRecursionTrace],
-      // Per-turn damage-call counter — same rationale as _hooks
-      // FiredThisTurn above. Without snapshotting, the counter
-      // accumulates across rollouts that fire damage events (every
-      // rollout that ever lands a hit) and trips MAX_DAMAGE_CALLS_
-      // PER_TURN on a routine real-turn damage call. Diagnostic
-      // dumps then show `damageCallsThisTurn: 50001` with only a
-      // handful of hooksFiredThisTurn — the cascade detector misfires
-      // on what looks like a real overload but is actually leaked
-      // counter state from previous rollouts.
-      _damageCallsThisTurn: this._damageCallsThisTurn,
-      // ── v388: ZUGUEBERGABE-BUCHHALTUNG GEHOERT IN DEN SCHNAPPSCHUSS ──
-      // `_switchTurnInFlightKey` haengt an der ENGINE, nicht an `gs` —
-      // `restore()` hat es deshalb nie zurueckgesetzt. Simuliert ein
-      // Rollout den Zugwechsel DERSELBEN Runde (rolloutRestOfTurn bis
-      // zum Zugende), setzt es genau den Schluessel `<zug>:<spieler>`,
-      // den die LIVE-Uebergabe kurz darauf braucht — und die wird als
-      // Duplikat abgewiesen, die Zugkette endet still.
-      //
-      // Belegt im Lauf 14.8. 18:18, Partie 4: blockiert wurde Schluessel
-      // `4:1`, der Halter-Eintrag lautete aber `3:0`. Der Halter wird
-      // nur LIVE geschrieben, der Schluessel bedingungslos — wer `4:1`
-      // gesetzt hat, lief also in einer Simulation.
-      //
-      // Dieselbe Fehlerklasse wie der Prompt-Zyklus-Ringpuffer in v384:
-      // Engine-Zustand, der eine Simulation ueberlebt. Hier im
-      // Schnappschuss statt an den sechs Aufrufstellen, damit auch jede
-      // kuenftige snapshot/restore-Stelle automatisch mitgeschuetzt ist.
-      _switchTurnInFlightKey: this._switchTurnInFlightKey ?? null,
-      _switchTurnInFlightInfo: this._switchTurnInFlightInfo ?? null,
-      _switchTurnInFlight: this._switchTurnInFlight || false,
-      // The White Eye: Abgangsbuch (`_rueckkehrBuch`) — eine Vormerkung aus einem Rollout (Hand-Abgang, der nie ankam) darf das echte Spiel nicht täuschen.
-      _rueckkehrBuch: (this._rueckkehrBuch || []).map(e => ({ ...e })),
-    };
+    const ks = [], ws = [];
+    for (const k of Object.keys(this)) {
+      if (!gehoertZumSpielstand(k)) continue;
+      const v = this[k];
+      ks.push(k); ws.push(v);
+      if (v !== null && typeof v === 'object') g.merke(v);
+    }
+    g.merkeMarken(this);
+    // Das Protokoll wächst über die Partie, und in der Simulation (Fast-Mode) kommt nichts dazu: Länge merken statt Inhalt.
+    const result = new Schnappschuss(this, g, ks, ws, this.cardInstances, this.actionLog.length);
     // Periodic snapshot-size sample for diagnostics. Once every 200
     // snapshots, JSON-serialize the snap and trail-write its size.
     // Cheap-to-skip in the common case (just an integer mod check)
@@ -1903,171 +1720,38 @@ class GameEngine {
     if (_snapT0 !== null) {
       this._snapCumMs = (this._snapCumMs || 0) + Number(process.hrtime.bigint() - _snapT0) / 1e6;
     }
-    // Instanz-Identität (CPU-Simulation, Spielgestalter 20.12.2026): die LEBENDEN Objekte merken (nicht aufzählbar — kein Klon, kein JSON),
-    // damit `restore` sie an Ort und Stelle zurücksetzt statt neue anzulegen (Begründung dort).
-    // Nur für DIESE Engine: das Schattenspiel (`_neuesSchattenSpiel`) spielt denselben Schnappschuss in ein zweites Engine-Objekt ein und
-    // muss eigene Instanzen bekommen.
-    Object.defineProperty(result, 'instRefs', { value: this.cardInstances.slice(), enumerable: false });
-    Object.defineProperty(result, 'instEngine', { value: this, enumerable: false });
     return result;
   }
 
   restore(snap) {
-    const _clone = (v) => {
-      const _schnell = klonSchnell(v);
-      if (_schnell !== KLON_NICHT_SCHNELL) return _schnell;
-      try { return structuredClone(v); }
-      catch {
-        // Match snapshot()'s Set/Map preservation — same rationale.
-        const serialized = JSON.stringify(v, (_k, val) => {
-          if (typeof val === 'function' || typeof val === 'symbol') return undefined;
-          if (val instanceof Set) return { __set__: Array.from(val) };
-          if (val instanceof Map) return { __map__: Array.from(val) };
-          return val;
-        });
-        if (serialized === undefined) return undefined;
-        return JSON.parse(serialized, (_k, val) => {
-          if (val && typeof val === 'object') {
-            if (Array.isArray(val.__set__)) return new Set(val.__set__);
-            if (Array.isArray(val.__map__)) return new Map(val.__map__);
-          }
-          return val;
-        });
-      }
-    };
-    // IN-PLACE restore. MCTS invokes snapshot/restore from deep inside
-    // runCpuTurn, which at its top caches `const gs = engine.gs` and
-    // `const ps = gs.players[cpuIdx]`. Helpers in server.js similarly cache
-    // `const gs = room.gameState`. If we replace `this.gs` with a new
-    // object, those caches become stale and operate on the rollout-mutated
-    // old state. Instead we preserve the identity of this.gs, the players
-    // array, and each players[i] object — clearing their own properties and
-    // copying from the clone. Deeper references (heroes, hand, etc.) are
-    // swapped wholesale, which is fine because callers never cache those
-    // across a snapshot/restore boundary.
-    const newGs = _clone(snap.gs);
-    const origGs = this.gs;
-    const origPlayers = origGs.players;
-    const newPlayers = newGs.players;
-    // Preserve players[i] identity: copy props onto the existing player
-    // objects rather than replacing them.
-    for (let i = 0; i < newPlayers.length; i++) {
-      const newPs = newPlayers[i];
-      const origPs = origPlayers[i];
-      if (newPs && origPs) {
-        eigenschaftenUeberschreiben(origPs, newPs);
-      } else if (newPs && !origPs) {
-        origPlayers[i] = newPs;
-      }
-    }
-    // Preserve players array identity: trim excess.
-    origPlayers.length = newPlayers.length;
-    // Preserve gs object identity: copy top-level gs props in place, skipping
-    // the players slot (already handled above).
-    eigenschaftenUeberschreiben(origGs, newGs, 'players');
-    // this.gs retains its original identity. Make sure room.gameState
-    // still points at the same object (it always has, but belt-and-braces).
+    if (snap.engine !== this) return this._ausSchnappschuss(snap);
+    // Felder, die erst die Simulation an der Engine angelegt hat, und alles Gemerkte zurück — an Ort und Stelle: `runCpuTurn`, server.js und laufende
+    // Wirkungen halten `gs`, Spieler, Helden, Kopien, Listen und Warteschlangen über ein Überlegen hinweg fest (Slippery Pengu, Spectral Armor).
+    const { schluessel: ks, werte: ws } = snap, soll = new Set(ks);
+    for (const k of Object.keys(this)) if (!soll.has(k) && gehoertZumSpielstand(k)) delete this[k];
+    for (let i = 0; i < ks.length; i++) if (this[ks[i]] !== ws[i]) this[ks[i]] = ws[i];
+    this.cardInstances = snap.instListe;
+    snap.gedaechtnis.zurueck();
     if (this.room) this.room.gameState = this.gs;
-    // The structured-cloned `ps.hand` arrays don't carry the splice
-    // interceptor's defineProperty overrides — re-install per player
-    // so post-restore live splices keep rebasing every registered
-    // per-hand-index field. Idempotent (interceptor checks
-    // `_hasRevealInterceptor`).
+    if (this.actionLog.length > snap.actionLogLen) this.actionLog.length = snap.actionLogLen;
+    // Hand-Abfang und Ablage-Umleitung sitzen an den Arrays selbst; hier nur für Stapel, die beim Schnappschuss noch keine trugen (beide prüfen selbst).
     for (let i = 0; i < (this.gs.players || []).length; i++) {
       this._installHandRevealInterceptor(i);
-      if (this.gs.players[i]?.discardPile) this._ablageUmleitungVerfolgen(i);   // dito die Ablage-Umleitung (Forsaken, The Root of all Evil): ein geklontes Array trägt die Überlagerung nicht
+      if (this.gs.players[i]?.discardPile) this._ablageUmleitungVerfolgen(i);
     }
-    // Re-attach `_deferredSurprises` (entries contain Jumpscare's function
-    // closure, which can't survive cloning). Fresh shallow copy so a
-    // later simulation that mutates the live array can't retroactively
-    // corrupt earlier snapshots still floating around.
-    if (Array.isArray(snap._deferredSurprisesSnap)) {
-      this.gs._deferredSurprises = [...snap._deferredSurprisesSnap];
-    } else {
-      delete this.gs._deferredSurprises;
-    }
-    // Rebuild cardInstances as real CardInstance objects so methods work.
-    // Nach-Ketten-Aktionen (Gate to the Armory: Zug beenden; Master's Plan, Silence, Lunar Eclipse: Ersatzaktion) sind
-    // Closures und stecken nicht im Schnappschuss. Reihte ein Rollout eine ein, blieb sie nach dem Zurueckspulen in der
-    // LIVE-Warteschlange und lief beim naechsten Entleeren im echten Spiel - mit Wirkung auf den falschen Zug.
-    if (Array.isArray(this._postChainActions) && Number.isInteger(snap.postChainLen)
-        && this._postChainActions.length > snap.postChainLen) {
-      this._postChainActions.length = snap.postChainLen;
-    }
-    // W84a: Loesch-Warteschlange (Circles of Hell) auf den Stand des Schnappschusses zurueck: Eintraege eines Rollouts gehoeren nicht ins echte Spiel,
-    // und die Abholung (`_loeschAbholungAnmelden`) meldet sich beim naechsten Entleeren bzw. der naechsten Loeschung selbst neu an.
-    this._loeschWarteschlange = Array.isArray(snap.loeschQ) ? snap.loeschQ.map(e => ({ ...e })) : [];
-    // ── INSTANZEN AN ORT UND STELLE (Spielgestalter 20.12.2026) ─────────
-    // Wie bei `gs`/`players[i]` oben bleibt die IDENTITÄT jeder Instanz erhalten, die beim Schnappschuss lebte: ihre Felder werden auf
-    // den Stand des Schnappschusses zurückgeschrieben. Vorher entstanden hier NEUE Objekte — eine Kartenwirkung, die eine Instanz über
-    // eine CPU-Entscheidung mit Simulation hinweg festhielt (Slippery Pengu: Ziel vor der Zielwahl gemerkt), bewegte danach ein
-    // abgehängtes, vom Rollout verstelltes Objekt: die Zone wanderte, die echte Instanz blieb am alten Platz — zwei Kreaturen „in"
-    // einer Zone. Nur im Rollout entstandene Instanzen fallen weg; im Rollout entfernte kommen als dasselbe Objekt zurück.
-    const _refs = new Map();
-    if (snap.instEngine === this) for (const o of (snap.instRefs || [])) if (o && o.id != null) _refs.set(o.id, o);
-    this.cardInstances = snap.cardInstances.map(data => {
-      let inst = _refs.get(data.id);
-      if (inst) {
-        _refs.delete(data.id);   // je Kennung nur einmal wiederverwenden
-        for (const key of Object.keys(inst)) if (key !== 'script' && !(key in data)) delete inst[key];
-      } else {
-        inst = new CardInstance(data.name, data.owner, data.zone, data.heroIdx ?? -1, data.zoneSlot ?? -1, data.id);
-      }
-      for (const key of Object.keys(data)) {
-        inst[key] = _clone(data[key]);
-      }
-      // Force script reload on next access — the module registry is shared.
-      inst.script = null;
-      return inst;
-    });
-    this.eventId = snap.eventId;
-    this.chain = _clone(snap.chain);
-    this.chainDepth = snap.chainDepth;
-    this.pendingTriggers = _clone(snap.pendingTriggers);
-    this.isResolving = snap.isResolving;
-    // Siehe Kommentar in snapshot(): Laenge zuruecksetzen statt Klon
-    // einspielen. `snap.actionLog` gibt es in neuen Snapshots nicht
-    // mehr; der Zweig bleibt fuer etwaige alte Snapshots stehen.
-    if (Array.isArray(snap.actionLog)) {
-      this.actionLog = _clone(snap.actionLog);
-    } else if (typeof snap.actionLogLen === 'number'
-               && this.actionLog.length > snap.actionLogLen) {
-      this.actionLog.length = snap.actionLogLen;
-    }
-    this._inReactionCheck = snap._inReactionCheck;
-    this._inNomuResolution = snap._inNomuResolution;
-    this._inSurpriseResolution = snap._inSurpriseResolution;
-    this._surpriseResolutionDepth = snap._surpriseResolutionDepth;
-    this._pendingSurpriseDraws = _clone(snap._pendingSurpriseDraws);
-    this._fastMode = snap._fastMode;
-    // Safety counters — see snapshot() for rationale. Default to pristine
-    // values if the snapshot pre-dates this field (backwards-compat).
-    this._hooksFiredThisTurn = snap._hooksFiredThisTurn || 0;
-    this._hookHistogramThisTurn = snap._hookHistogramThisTurn
-      ? { ...snap._hookHistogramThisTurn }
-      : Object.create(null);
-    this._hookFiresByCard = snap._hookFiresByCard
-      ? { ...snap._hookFiresByCard }
-      : Object.create(null);
-    this._hookCapTrippedThisTurn = !!snap._hookCapTrippedThisTurn;
-    this._actionRecursionDepth = snap._actionRecursionDepth || 0;
-    this._actionRecursionTrace = Array.isArray(snap._actionRecursionTrace)
-      ? [...snap._actionRecursionTrace]
-      : [];
-    // Default to 0 if the snapshot pre-dates this field (matches the
-    // backwards-compat shape of the sibling safety counters above).
-    this._damageCallsThisTurn = snap._damageCallsThisTurn || 0;
-    // v388: Zuguebergabe-Buchhaltung mit zuruecknehmen (Begruendung im
-    // snapshot()-Block). Ohne das ueberlebt ein simulierter Zugwechsel
-    // die Simulation und blockiert den echten als vermeintliches
-    // Duplikat.
-    this._switchTurnInFlightKey = snap._switchTurnInFlightKey ?? null;
-    this._rueckkehrBuch = Array.isArray(snap._rueckkehrBuch) ? snap._rueckkehrBuch.map(e => ({ ...e })) : [];
-    this._switchTurnInFlightInfo = snap._switchTurnInFlightInfo ?? null;
-    this._switchTurnInFlight = snap._switchTurnInFlight || false;
-    // External refs (room, io, sendGameState, onGameOver, _cpuDriver,
-    // _additionalActionTypes) are intentionally preserved — they're the
-    // plumbing to the real game, not part of the game's mutable state.
+  }
+
+  /** Den Schnappschuss einer ANDEREN Engine einspielen (Schattenspiel): eigenständige Kopien statt der lebenden Objekte. */
+  _ausSchnappschuss(snap) {
+    const gs = snap.gs, hier = this.gs;
+    gs.players.forEach((ps, i) => { if (hier.players[i]) { for (const k of Object.keys(hier.players[i])) delete hier.players[i][k]; Object.assign(hier.players[i], ps); } else hier.players[i] = ps; });
+    hier.players.length = gs.players.length;
+    for (const k of Object.keys(hier)) if (k !== 'players') delete hier[k];
+    for (const k of Object.keys(gs)) if (k !== 'players') hier[k] = gs[k];
+    if (this.room) this.room.gameState = hier;
+    this.cardInstances = snap.cardInstances.map(d => Object.assign(new CardInstance(d.name, d.owner, d.zone, d.heroIdx ?? -1, d.zoneSlot ?? -1, d.id), d));
+    for (const k of SCHATTEN_FELDER) this[k] = snap.feld(k);
+    for (let i = 0; i < hier.players.length; i++) { this._installHandRevealInterceptor(i); if (hier.players[i]?.discardPile) this._ablageUmleitungVerfolgen(i); }
   }
 
   /** Switch into simulation mode. Silences all pacing, logs, and socket
@@ -3100,11 +2784,11 @@ class GameEngine {
   }
 
   /**
-   * Darion: laufende Nummer fuer die Legereihenfolge von Karten in einem Platz. Bewusst in einer WeakMap statt als Feld der Instanz (kein Teil des Spielstands: Snapshots,
-   * Zustandsvergleiche und Mitschnitte sehen sie nicht); fehlt der Eintrag (nach einem Wiederherstellen), gilt die Reihenfolge in `cardInstances`.
+   * Darion: laufende Nummer fuer die Legereihenfolge von Karten in einem Platz. Bewusst als `Merker` statt als Feld der Instanz (Zustandsvergleiche und
+   * Mitschnitte sehen sie nicht, `restore` setzt sie zurück); fehlt der Eintrag (nach einem Wiederherstellen), gilt die Reihenfolge in `cardInstances`.
    */
   _stempleStapelNr(inst) {
-    if (!this._stapelNrMap) this._stapelNrMap = new WeakMap();
+    if (!this._stapelNrMap) this._stapelNrMap = new Merker();
     this._stapelNrMap.set(inst, (this._stapelNrZaehler = (this._stapelNrZaehler || 0) + 1));
   }
 
@@ -4514,7 +4198,7 @@ class GameEngine {
             // Einzelne Haken: Skript-Liste `bypassDeadHeroFilterHooks` (Marianne: die Erlaubnis zu Zugbeginn besteht, auch wenn sie erst später wiederbelebt wird).
             && !loadCardEffect(c.name)?.bypassDeadHeroFilterHooks?.includes(hookName)
             // Verlässt die Ability SELBST das Brett, läuft die Rücknahme ihres Bonus (Fighting-ATK, Toughness-HP) auch am besiegten Helden.
-            && !(hookName === 'onCardLeaveZone' && hookCtx.leavingCard && hookCtx.leavingCard.id === c.id
+            && !(hookName === 'onCardLeaveZone' && (hookCtx.leavingCard || (hookCtx.card === hookCtx._onlyCard ? hookCtx._onlyCard : null))?.id === c.id   // manche Entferner nennen die Karte nur als `card`/`_onlyCard`
                  && loadCardEffect(c.name)?.bypassStatusFilterOnLeave)) return false;
         // Frozen / Stunned silence hero + ability passives. Chilly Dog
         // (Mischief Militia) lifts the FROZEN-ONLY case for own-side
@@ -4551,7 +4235,7 @@ class GameEngine {
         // ist Buchführung und läuft in jedem Heldenzustand (sonst bliebe der Bonus einer nicht mehr vorhandenen Karte dauerhaft stehen).
         if (_hz === 'ability'
             && !loadCardEffect(c.name)?.bypassStatusFilter
-            && !(hookName === 'onCardLeaveZone' && hookCtx.leavingCard && hookCtx.leavingCard.id === c.id
+            && !(hookName === 'onCardLeaveZone' && (hookCtx.leavingCard || (hookCtx.card === hookCtx._onlyCard ? hookCtx._onlyCard : null))?.id === c.id   // manche Entferner nennen die Karte nur als `card`/`_onlyCard`
                  && loadCardEffect(c.name)?.bypassStatusFilterOnLeave)
             // Gegenstück zum Anlegen: Skript-Flag `bypassStatusFilterOnPlay` - die Vergabe eines Stempel-Bonus (Fighting-ATK) beim Anlegen der EIGENEN Karte
             // läuft in jedem Heldenzustand (sonst blieb der Bonus an einem gefrorenen/betäubten/negierten Träger dauerhaft aus, auch nach dem Auftauen).
@@ -6325,7 +6009,8 @@ class GameEngine {
         const hero = gs.players[heroOwnerIdx]?.heroes?.[heroIdx];
         if (!hero || hero.hp <= 0) return null;
 
-        const atkDamage = Math.max(0, Math.floor((hero.atk || 0) * (config.damageMultiplier || 1)) + (config.flatDamage || 0));
+        const atkJetzt = () => Math.max(0, Math.floor((hero.atk || 0) * (config.damageMultiplier || 1)) + (config.flatDamage || 0));
+        const atkDamage = atkJetzt();   // Anzeige bei der Zielwahl; der Schaden liest nach den Pfeilen neu
 
         // Build condition that excludes self if requested
         const baseCondition = config.condition;
@@ -6378,7 +6063,7 @@ class GameEngine {
         // about-to-deal amount via ctx.modifyAmount and run side
         // effects (Doq's guess game prompts here so the +150 lands
         // before the swoosh).
-        const finalDamage = await engine._fireAttackDeclare(attackSource, target, atkDamage);
+        const finalDamage = await engine._fireAttackDeclare(attackSource, target, atkJetzt);
 
         // Play animation on target
         if (config.animationType) {
@@ -7246,9 +6931,10 @@ class GameEngine {
                 const deadIdx = gs._spellDamageLog.findIndex(t => t.id === selected.id);
                 if (deadIdx >= 0) gs._spellDamageLog.splice(deadIdx, 1);
               }
-              // Recursive retarget — rebuild targets, dead hero excluded naturally
-              // ★ 17.11.2026 (ARW-01): hat das Pfeil-Fenster nach der Zielwahl schon geoeffnet, ist die Attack verbindlich — die neue Wahl ist nicht abbrechbar (kein Abbruch nach der Zielwahl).
-              return ctx.promptDamageTarget({ ...config, _skipPostTargetReactions: false, ...(gs._pfeilFenster?.geoeffnet && gs._pfeilFenster.cardName === cardInstance.name ? { cancellable: false } : {}) });
+              // ★ Spielgestalter 1.1.2027: eine ATTACK verpufft, wenn ein Pfeil (Bomb Arrow, Archer …) ihr Ziel schon besiegt hat — wie bei einer Creature; kein neues Ziel.
+              // Spells und Effekte wählen neu (Recursive retarget — rebuild targets, dead hero excluded naturally).
+              if (config.damageType === 'attack' || hasCardType(engine._getCardDB()[cardInstance.name], 'Attack')) return selected;
+              return ctx.promptDamageTarget({ ...config, _skipPostTargetReactions: false });
             }
           }
         }
@@ -8171,10 +7857,13 @@ class GameEngine {
    * multi-target Attacks, pass the targets array as `target` and
    * listeners that need a singular reference defensively handle both.
    * Returns the (possibly modified) damage amount.
+   *
+   * ★ `baseDamage` als FUNKTION (Spielgestalter 1.1.2027: „erst beim Schaden"): ATK bzw. die Zahl der Creatures wird hier gelesen, nach allen Pfeilen — nicht bei der Zielwahl.
    */
   async _fireAttackDeclare(source, target, baseDamage, opts) {
-    if (source && source._attackDeclareFired) return Math.max(0, baseDamage || 0);
-    if (this.istKlonQuelle(source)) return Math.max(0, baseDamage || 0);   // der Klon greift an, nicht der Held: keine „when this Hero attacks"-Fenster
+    const grund = () => Math.max(0, (typeof baseDamage === 'function' ? baseDamage() : baseDamage) || 0);
+    if (source && source._attackDeclareFired) return grund();
+    if (this.istKlonQuelle(source)) return grund();   // der Klon greift an, nicht der Held: keine „when this Hero attacks"-Fenster
     // ★ Spielgestalter-Entscheidung 17.11.2026 (ARW-01): Rueckfall fuer das Pfeil-Fenster NACH der Zielwahl (`_pfeilFensterNachZielwahl`) — eine Attack, deren Ziel nicht ueber `_zielwahlAbschliessen` lief
     // (Zwangsziel, feste Ziele), bietet die Pfeile spaetestens hier an, bevor der Schaden feststeht. Nur fuer die gespielte Attack-Karte selbst (Name + Besitzer + Held).
     {
@@ -8183,7 +7872,7 @@ class GameEngine {
         await this._pfeilFensterNachZielwahl();
       }
     }
-    const hookCtx = { source, target, amount: Math.max(0, baseDamage || 0) };
+    const hookCtx = { source, target, amount: grund() };
     await this.runHooks('onAttackDeclare', hookCtx);
     if (source) source._attackDeclareFired = true;
     // ── v760: PROJEKTION statt Rohwert ───────────────────────────────
@@ -12385,8 +12074,9 @@ class GameEngine {
     // Umleiter setzt `gs._redirectedTrueDamage = { owner, heroIdx, turn }`;
     // der NAECHSTE Treffer auf genau diesen Helden kann weder verringert
     // noch negiert werden UND ignoriert die Unsterblichkeits-Deckel
-    // (immortal, capAtHPMinus1, lethalProtection) — Als Vorgabe 30.8.:
-    // „damit man sie nicht unzerstoerbar machen kann". Der Stempel
+    // (immortal, capAtHPMinus1) — Als Vorgabe 30.8.: „damit man sie nicht
+    // unzerstoerbar machen kann". Smug Coin und Elixir of Rage retten sie
+    // trotzdem (Spielgestalter 1.1.2027): sie senken den Schaden nicht. Der Stempel
     // faellt mit dem Treffer oder am Zugbeginn.
     {
       const rt = this.gs._redirectedTrueDamage;
@@ -12637,11 +12327,18 @@ class GameEngine {
         && (this.istKlonQuelle(source) || !require('./_arrows-shared').hydraWirdNullen(this, source, hookCtx))) {
       const _fruehBetrag = this._projectedAmount(hookCtx);
       if (_fruehBetrag > 0) {
+        const _warCloudy = !!target.buffs?.cloudy;
         const _fr = await this._checkPreDamageHandReactions(target, source, _fruehBetrag, type,
           { early: true, cannotBeNegated: !!hookCtx.cannotBeNegated, cannotBeReduced: !!hookCtx.cannotBeReduced });
         if (_fr && typeof _fr.multiplier === 'number' && _fr.multiplier < 1 && !hookCtx.cannotBeReduced && !hookCtx.cannotBeNegated) {
           hookCtx._mul = (hookCtx._mul ?? 1) * _fr.multiplier;
           hookCtx._kMul = (hookCtx._kMul ?? 1) * _fr.multiplier;
+        }
+        // Senkungen wirken in der Reihenfolge ihrer Aktivierung (Spielgestalter 1.1.2027): Cloud in a Bottle NACH Aquatic Shield halbiert den schon gesenkten Betrag (150 → 50 → 25). Der Durchgang
+        // unten rechnet „mal" vor „minus", darum zählt der Abzug der Surprise hier nur noch halb.
+        if (_surpriseAbzug > 0 && !_warCloudy && (target.buffs?.cloudy || _fr?.multiplier < 1) && !hookCtx.cannotBeReduced && !hookCtx.cannotBeNegated && !hookCtx.onlyReducibleBySurprise) {
+          const zurueck = _surpriseAbzug - Math.floor(_surpriseAbzug / 2);
+          hookCtx._flat += zurueck; hookCtx._kFlat += zurueck;
         }
       }
     }
@@ -12884,6 +12581,8 @@ class GameEngine {
       }
     }
 
+    // „can never deal more than 100 damage" (Definitely not Andras; Karten mit `damageCap`): schon hier, damit Rettungen und Vor-Schaden-Reaktionen mit dem wirklichen Schaden rechnen; unten noch einmal für Erhöhungen danach.
+    { const _dk = this._attackDeckelFuer(source, type); if (_dk != null && hookCtx.amount > _dk) { this._kettenSenkung(opts?.vollOut, hookCtx.amount, _dk); hookCtx.amount = _dk; } }
     // Immortal buff: damage cannot drop HP below 1 (v668: nicht bei True Damage)
     if (!hookCtx.trueDamage && target?.buffs?.immortal && target.hp !== undefined && target.hp > 0) {
       const maxDmg = Math.max(0, target.hp - 1);
@@ -12912,7 +12611,7 @@ class GameEngine {
     // as damage falls below lethal.
     // Spielgestalter 23.12.2026: Champion, the Eye of the Storm senkt VOR Smug Coin — liegt ein aktives Eye, das hier gefragt wird, prüft der Schützer erst danach (unten).
     const _muenzeNachAuge = !hookCtx.cannotBeReduced && !!loadCardEffect('Champion, the Eye of the Storm')?.hatAktivesAuge?.(this);
-    if (!_muenzeNachAuge && !hookCtx.trueDamage && target?.hp > 0 && target.hp !== undefined && hookCtx.amount >= target.hp) {
+    if (!_muenzeNachAuge && target?.hp > 0 && target.hp !== undefined && hookCtx.amount >= target.hp) {
       await this._lethalProtectionPruefen(target, source, type, hookCtx);
     }
 
@@ -13008,13 +12707,13 @@ class GameEngine {
       }
     }
     // „That Hero's HP cannot drop below 1 through that damage" (Elixir of Rage, `nachTreffer.mindestHp`): eine Untergrenze am fertigen Betrag — wer danach noch halbiert oder heilt, rechnet mit dem vollen.
-    // Gilt auch gegen Schaden, der „cannot be reduced or negated" ist (Spielgestalter 1.1.2027); nur die Umleitung auf Monia Bot (`trueDamage`) schlägt durch.
-    const _mindestHp = hookCtx.trueDamage ? 0 : Math.max(0, ..._nachTrefferKarten.map(n => n.mindestHp || 0));
+    // Gilt auch gegen Schaden, der „cannot be reduced or negated" ist (Spielgestalter 1.1.2027), auch nach der Umleitung auf Monia Bot.
+    const _mindestHp = Math.max(0, ..._nachTrefferKarten.map(n => n.mindestHp || 0));
     if (_mindestHp && target?.hp > 0 && hookCtx.amount > target.hp - _mindestHp) {
       this.log('damage_capped', { target: this._heroLabel(target), reason: 'mindestHp', cappedTo: Math.max(0, target.hp - _mindestHp) });
       hookCtx.amount = Math.max(0, target.hp - _mindestHp);
     }
-    if (_muenzeNachAuge && !hookCtx.trueDamage && target?.hp > 0 && hookCtx.amount >= target.hp) await this._lethalProtectionPruefen(target, source, type, hookCtx);
+    if (_muenzeNachAuge && target?.hp > 0 && hookCtx.amount >= target.hp) await this._lethalProtectionPruefen(target, source, type, hookCtx);
     // ★ Definitely not Andras, the Human Weapon: „… but they can never deal more than 100 damage" — Heldenvertrag `attackSchadenDeckel`, GANZ am Ende (nach allen Boni und Senkungen).
     { const _dk = this._attackDeckelFuer(source, type); if (_dk != null && hookCtx.amount > _dk) { this._kettenSenkung(opts?.vollOut, hookCtx.amount, _dk); hookCtx.amount = _dk; } }
     const actualAmount = Math.max(0, hookCtx.amount);
@@ -27032,7 +26731,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     const machte = (quelle, typ, betrag) => {
       if (!(betrag > 0) || !quelle || typeof quelle !== 'object' || !(quelle.heroIdx >= 0) || this.gs._spellCasterOverride || RB.inFlaechenschlag(this)) return;
       const seite = quelle.heroOwner ?? quelle.owner ?? quelle.controller, hero = this.gs.players[seite]?.heroes?.[quelle.heroIdx];
-      if (hero?.name && RB.schadenKommtVomTraeger(this, { seite, heroIdx: quelle.heroIdx }, quelle, typ)) hero._einzelschadenZug = this.gs.turn;
+      if (hero?.name && RB.schadenKommtVomTraeger(this, { seite, heroIdx: quelle.heroIdx }, quelle, typ)) hero[`_einzelschadenZug${zugFeld(this.gs)}`] = this.gs.turn;
     };
     if (hookName === HOOKS.AFTER_CREATURE_DAMAGE_BATCH) {
       const e = (ctx.entries || []).length === 1 ? ctx.entries[0] : null;
@@ -27043,8 +26742,9 @@ this._deathWatch = (this._deathWatchStack || []).length
     machte(ctx.source, ctx.type, betrag);
     const ziel = ctx.target, von = ctx.source?.controller ?? ctx.source?.owner;
     if (!ziel || ziel.zone !== undefined || ctx.ersterGegnerschaden !== undefined || !(betrag >= 1) || ctx.type === 'status' || von == null || von === this.heroSideOf(this._findHeroOwner(ziel), ziel)) return;
-    ctx.ersterGegnerschaden = ziel._gegnerschadenZug !== this.gs.turn;
-    ziel._gegnerschadenZug = this.gs.turn;
+    const feld = `_gegnerschadenZug${zugFeld(this.gs)}`;
+    ctx.ersterGegnerschaden = ziel[feld] !== this.gs.turn;
+    ziel[feld] = this.gs.turn;
   }
 
   /** Verursacher in einen Helden-Statuseintrag schreiben. */
@@ -28709,6 +28409,13 @@ this._deathWatch = (this._deathWatchStack || []).length
    *   · Die Aura-Buchfuehrung (`_atkAuraGrant`) gilt dem alten Grundwert: sie wird hier verworfen; `_signalHeroAtkReset` (Aufrufer) legt sie auf dem neuen Grundwert frisch an.
    * Der Aufrufer ruft danach `_signalHeroAtkReset(hero, heroIdx)`.
    */
+  /** Gedruckter Wert der nächsten Form unter `bis` (Standard: unter der aktuellen), die einen hat: für Formen ohne eigene Werte („stats are equal to its base Hero's stats"). */
+  _grundwertDarunter(hero, feld, bis = (hero?._formStack || []).length) {
+    const db = this._getCardDB();
+    for (let i = bis - 1; i >= 0; i--) { const w = db[hero._formStack[i]]?.[feld]; if (typeof w === 'number') return w; }
+    return null;
+  }
+
   _atkNachFormwechsel(hero, seite, heroIdx, newCardData) {
     if (!hero?.name || typeof newCardData?.atk !== 'number') return;
     const neuerBasis = newCardData.atk;
@@ -32129,7 +31836,8 @@ this._deathWatch = (this._deathWatchStack || []).length
         }
         // W19b: Rechte-Sperre des Kontrolleffekts (`zauber/attacken === false`) — gilt fuer jeden, spiegelt `validateActionPlay`.
         { const _kr = this.kontrollRechte(playerIdx, hi);
-          if ((cd.cardType === 'Spell' && !_kr.zauber) || (cd.cardType === 'Attack' && !_kr.attacken)) continue; }
+          if ((cd.cardType === 'Spell' && !_kr.zauber) || (cd.cardType === 'Attack' && !_kr.attacken)) continue;
+          if (!_platzKarte && !_kr.beschwoeren && hasCardType(cd, 'Creature')) continue; }   // eigener, zurückgeholter Hero (Charme auf einen Hero, den der Gegner übernommen hat): dieselben Rechte wie am Gegnerhero
         // Nulled heroes cannot cast Spells (Null Zone). Mirrors the play-time
         // gate in validatePlayActionCardCommon so the client grays the spell
         // out when no non-nulled hero can cast it. Status-bypass spells
@@ -32725,8 +32433,8 @@ this._deathWatch = (this._deathWatchStack || []).length
       if (!eigeneRegel && !(ps.heroes || []).some((_, hi) => gesperrt(hi))) continue;
       const erlaubt = [];
       for (let hi = 0; hi < (ps.heroes || []).length; hi++) {
-        // 29.9.: ein eigener Held, den gerade der Gegner kontrolliert, ist kein Ziel.
-        if (ps.heroes[hi]?.name && this.heroSideOf(playerIdx, ps.heroes[hi]) !== playerIdx) continue;
+        // 29.9.: ein eigener Held, den gerade der Gegner kontrolliert, ist kein Ziel — außer für freiseitige Karten (Race Boats, Storm Piano …), die an jeden Hero dürfen.
+        if (ps.heroes[hi]?.name && this.heroSideOf(playerIdx, ps.heroes[hi]) !== playerIdx && (!eigeneRegel || script.equipOwnSideOnly)) continue;
         if (gesperrt(hi)) continue;
         if (!eigeneRegel) { erlaubt.push(hi); continue; }
         try {
@@ -36042,7 +35750,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     // Reset Nomu bonus draw counter each turn
     this.gs._nomuDrawCount = {};
     // Reset Resistance block counters each turn
-    this.gs._resistanceBlocks = {};
+    if (!this.gs.skillTest || this.gs._resistanceRound !== this.gs.turn) { this.gs._resistanceBlocks = {}; if (this.gs.skillTest) this.gs._resistanceRound = this.gs.turn; }   // Skill Test: einmal je Round, die Zähler tragen den Spieler am Zug
     // Refresh Anti Magic Enchantment charges on every enchanted artifact each
     // turn start ("once per turn" per the card text). Engine-level refresh so
     // the behaviour doesn't depend on any particular card instance staying
@@ -48368,7 +48076,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     // per-turn flag eagerly here — the redirect IS the once-per-turn
     // use, regardless of whether the chooser confirms or cancels.
     if (mode === 'may') {
-      const flagKey = `gerry-may-redirected:${oppIdx}`;
+      const flagKey = `gerry-may-redirected:${oppIdx}${zugFeld(this.gs)}`;
       if (this.gs.gerryUsed?.[flagKey] === this.gs.turn) return null;
       // ── HAUSHALTS-TOR (Als Vorgabe): das Negate NICHT verschwenden ──
       // Der Riegel unten verbraucht die Einmal-je-Zug-Umleitung am
@@ -48529,7 +48237,7 @@ this._deathWatch = (this._deathWatchStack || []).length
    */
   /** Der Gegner von `pi`, dessen wirksamer Gerrymander für ihn entscheidet (`frei`: dessen „may"-Nutzung ist diesen Zug noch offen), sonst `null`. */
   _gerryGegner(pi, frei = false) {
-    return this.opponentsOf(pi).find(g => this._findActiveGerrymander(g) && !(frei && this.gs.gerryUsed?.[`gerry-may-redirected:${g}`] === this.gs.turn)) ?? null;
+    return this.opponentsOf(pi).find(g => this._findActiveGerrymander(g) && !(frei && this.gs.gerryUsed?.[`gerry-may-redirected:${g}${zugFeld(this.gs)}`] === this.gs.turn)) ?? null;
   }
 
   _findActiveGerrymander(pi) {
@@ -50696,7 +50404,7 @@ this._deathWatch = (this._deathWatchStack || []).length
   /** Zählt Umkehrungen je Ziel (Inverted Centaur, Anti Grav Trap): Aufrufer, die „heile voll" ERSETZEN, prüfen damit, ob die Heilung wirklich eine blieb. */
   _heilUmkehrNote(target) {
     if (!target || typeof target !== 'object') return;
-    (this._heilUmkehrZaehler || (this._heilUmkehrZaehler = new WeakMap())).set(target, (this._heilUmkehrZaehler.get(target) || 0) + 1);
+    (this._heilUmkehrZaehler || (this._heilUmkehrZaehler = new Merker())).set(target, (this._heilUmkehrZaehler.get(target) || 0) + 1);
   }
 
   /** Würde eine Heilung dieser Kreatur JETZT zu Schaden (Inverted Centaur des Gegners oder Anti-Grav-Marke)? */
@@ -50713,7 +50421,7 @@ this._deathWatch = (this._deathWatchStack || []).length
   async rettungsHeilung(source, inst, betrag, opts = {}) {
     if (!inst) return false;
     const vorher = this._heilUmkehrZaehler?.get(inst) || 0;
-    if (opts.ohneSchaden) (this._rettungsHeilungZiele || (this._rettungsHeilungZiele = new WeakSet())).add(inst);
+    if (opts.ohneSchaden) (this._rettungsHeilungZiele || (this._rettungsHeilungZiele = new Merker())).add(inst);
     try { await this.actionHealCreature(source, inst, betrag); }
     finally { this._rettungsHeilungZiele?.delete(inst); }
     return (this._heilUmkehrZaehler?.get(inst) || 0) === vorher;
@@ -50740,7 +50448,7 @@ this._deathWatch = (this._deathWatchStack || []).length
   /** ★ Anti Grav Trap: „any healing that target would receive for the rest of the turn is applied as damage" — Marke am Ziel-Objekt (Held oder Karteninstanz), gilt für den laufenden Zug. */
   healAsDamageMark(target) {
     if (!target || typeof target !== 'object') return;
-    (this._antiGravZiele || (this._antiGravZiele = new WeakMap())).set(target, this.gs.turn);
+    (this._antiGravZiele || (this._antiGravZiele = new Merker())).set(target, this.gs.turn);
     this.reaktionTrifft(target);
   }
   healAsDamageActive(target) {
@@ -51162,7 +50870,7 @@ this._deathWatch = (this._deathWatchStack || []).length
           // v1278: neunter Parameter — ist der Schaden durchschlagend? Eine
           // Karte, die nur AUFHEBT (Homerun!), bietet sich dann gar nicht
           // erst an, statt bezahlt und hinterher verworfen zu werden.
-          !script.preDamageCondition(this.gs, targetOwner, this, target, targetHeroIdx, source, opts.mindestHp && !opts.trueDamage ? Math.min(amount, Math.max(0, target.hp - opts.mindestHp)) : amount, type,
+          !script.preDamageCondition(this.gs, targetOwner, this, target, targetHeroIdx, source, opts.mindestHp ? Math.min(amount, Math.max(0, target.hp - opts.mindestHp)) : amount, type,
             { cannotBeNegated: !!opts.cannotBeNegated, cannotBeReduced: !!opts.cannotBeReduced, ...(opts.isSacrifice ? { isSacrifice: true, cause: 'sacrifice' } : {}) })) continue;
 
       // Prompt
@@ -60391,12 +60099,14 @@ this._deathWatch = (this._deathWatchStack || []).length
   /** W73b: wie viele Attacks/Spells hat dieser Held DIESEN Zug schon benutzt (gezählt nach der Auflösung, `zaehleAlsArt`)? Während der Auflösung der ersten Karte also 0 — Effekte, die nur
    *  als Attack/Spell ZÄHLEN, zählen dagegen VOR ihrer Auflösung (dort also 1); welcher Wurf gerade läuft, sagt `laufenderWurf`. */
   heldWuerfeDiesenZug(hero) {
-    return (hero && hero._wuerfeZug === this.gs.turn) ? (hero._wuerfeZahl || 0) : 0;
+    const z = zugFeld(this.gs);   // Skill Test: im Zug jedes Spielers neu
+    return (hero && hero[`_wuerfeZug${z}`] === this.gs.turn) ? (hero[`_wuerfeZahl${z}`] || 0) : 0;
   }
 
   /** Wie `heldWuerfeDiesenZug`, aber ohne die Reactions, die dieser Held WÄHREND seiner noch laufenden (ungezählten) Karte gespielt hat: die Karte davor bleibt „the first Attack or Spell it uses". */
   heldWuerfeVorLaufender(hero) {
-    return this.heldWuerfeDiesenZug(hero) - ((hero && hero._wuerfeNebenZug === this.gs.turn) ? (hero._wuerfeNeben || 0) : 0);
+    const z = zugFeld(this.gs);
+    return this.heldWuerfeDiesenZug(hero) - ((hero && hero[`_wuerfeNebenZug${z}`] === this.gs.turn) ? (hero[`_wuerfeNeben${z}`] || 0) : 0);
   }
 
   async zaehleAlsArt(art, { pi, heroIdx, heroOwner, name, karte, schule, surprise, ohneLimit, reaktion }) {   // W47a: `schule` = Zauberschule einer aktivierten Spell-Surprise (Log für Fire Bolts)
@@ -60424,13 +60134,14 @@ this._deathWatch = (this._deathWatchStack || []).length
     }
     // W73b (Cheering Rabbit): Zähler „Attacks UND Spells, die dieser Held diesen Zug benutzt hat" (`heldWuerfeDiesenZug`) — Stempel mit dem Zug statt Rücksetzen.
     if (hero) {
-      hero._wuerfeZahl = (hero._wuerfeZug === gs.turn ? (hero._wuerfeZahl || 0) : 0) + 1;
-      hero._wuerfeZug = gs.turn;
+      const z = zugFeld(gs);   // Skill Test: im Zug jedes Spielers neu
+      const zahl = hero[`_wuerfeZahl${z}`] = this.heldWuerfeDiesenZug(hero) + 1;
+      hero[`_wuerfeZug${z}`] = gs.turn;
       if (reaktion) {   // Reaction aus der Hand: gezählt mit dem Ausspielen, aufgelöst danach
         const w = this.laufenderWurf(seite, heroIdx), neben = !!w && ((w.eigen && !w.art) || w.andere > 0);
-        if (neben) { hero._wuerfeNeben = (hero._wuerfeNebenZug === gs.turn ? (hero._wuerfeNeben || 0) : 0) + 1; hero._wuerfeNebenZug = gs.turn; }
-        hero._reaktionErster = !neben && hero._wuerfeZahl === 1 ? { name, turn: gs.turn } : null;   // Cheering Rabbit: sie selbst ist der erste Attack/Spell dieses Zuges
-      } else hero._wuerfeNeben = 0;
+        if (neben) { hero[`_wuerfeNeben${z}`] = (hero[`_wuerfeNebenZug${z}`] === gs.turn ? (hero[`_wuerfeNeben${z}`] || 0) : 0) + 1; hero[`_wuerfeNebenZug${z}`] = gs.turn; }
+        hero._reaktionErster = !neben && zahl === 1 ? { name, turn: gs.turn, z } : null;   // Cheering Rabbit: sie selbst ist der erste Attack/Spell dieses Zuges
+      } else hero[`_wuerfeNeben${z}`] = 0;
     }
     // „First <Schule> Spell you use this turn" (`schoolSpellSeenThisTurn`): die Reaction-Spells aus der Hand stehen in keinem der ausgewerteten Log-Einträge. `neben` = während einer noch
     // laufenden eigenen Attack/Spell-Karte gespielt — der nimmt sie den ersten Platz nicht; ist sie gezählt, zählen sie als frühere Spells.
@@ -60446,6 +60157,7 @@ this._deathWatch = (this._deathWatchStack || []).length
         if (!ps.heroesAttackedThisTurn) ps.heroesAttackedThisTurn = [];
         if (!ps.heroesAttackedThisTurn.includes(heroIdx)) ps.heroesAttackedThisTurn.push(heroIdx);
         hero._attacksThisTurn = (hero._attacksThisTurn || 0) + 1;
+        if (gs.skillTest) hero[`_attackZug${zugFeld(gs)}`] = gs.turn;   // „the first Attack … every turn" (Idej Sword - Muras) gilt dort je Spielerzug
       }
     } else {
       ps.spellsPlayedThisTurn = (ps.spellsPlayedThisTurn || 0) + 1;
@@ -63539,7 +63251,8 @@ this._deathWatch = (this._deathWatchStack || []).length
    * to it" ist ab zwei erfuellt.
    */
   beginMultiHit(anzahl) {
-    this._multiHitScope = { total: anzahl || 0, tiefe: (this._multiHitScope?.tiefe || 0) + 1 };
+    // Ein Schlag IM Schlag (Exploding Skull stirbt an Cataclysm) übernimmt die Todes-Vormerkungen des äußeren, sonst blieben sie nach dem Ende für immer stehen („You can only control 1" griff nicht mehr).
+    this._multiHitScope = { total: anzahl || 0, tiefe: (this._multiHitScope?.tiefe || 0) + 1, _todgeweihte: this._multiHitScope?._todgeweihte };
     // Al 26.10. (Idej Sword - Onima „exactly 1 Hero und kein anderes Ziel"): `afterSpellResolved.damageTargets` kennt nur die GEWÄHLTEN Ziele
     // (Whirlwind Strikes Kreaturen im Support fehlen); die Klammer ist dann schon zu. Die größte Zielzahl einer Mehrziel-Klammer dieses Gusses
     // bleibt deshalb am Zielprotokoll (`gs._spellDamageLog._mehrziel`) lesbar, solange der Guss auflöst.
@@ -65385,7 +65098,7 @@ this._deathWatch = (this._deathWatchStack || []).length
   _tokenZerfallSenden(inst, unterkarte) {
     if (!inst || inst.zone !== ZONES.SUPPORT || inst._sogUrsprung) return;
     if (!Number.isInteger(inst.heroIdx) || !Number.isInteger(inst.zoneSlot) || inst.zoneSlot < 0) return;
-    if (!this._tokenZerfallGesendet) this._tokenZerfallGesendet = new WeakSet();
+    if (!this._tokenZerfallGesendet) this._tokenZerfallGesendet = new Merker();
     if (this._tokenZerfallGesendet.has(inst)) return;
     this._tokenZerfallGesendet.add(inst);
     this._broadcastEvent('token_disintegrate', {
@@ -66004,6 +65717,8 @@ this._deathWatch = (this._deathWatchStack || []).length
       && c.heroIdx === eintrag.heroIdx && c.zoneSlot === eintrag.slotIdx && c.name === name
       && !(this._laubGeschuetzt && this._laubGeschuetzt.has(c.id))).pop();   // W73d: schon (geschützt) „abgeworfene" Kopien nicht noch einmal
     if (inst) return this.sendBoardCardToDiscard(inst, opts);
+    if (this._laubGeschuetzt && this.cardInstances.some(c => c.zone === ZONES.ABILITY && c.owner === ownerIdx && c.heroIdx === eintrag.heroIdx && c.zoneSlot === eintrag.slotIdx
+      && c.name === name && this._laubGeschuetzt.has(c.id))) return false;   // Leafagami Snake hat alle Kopien geschützt: nichts geht ab
     // Ohne Instanz (sollte nicht vorkommen — jede Kopie wird beim
     // Anlegen getrackt): Namensweg wie frueher, damit der Effekt nicht
     // ins Leere laeuft.
@@ -67531,6 +67246,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       // doesn't block effects, only Actions. Chilly Dog lifts Frozen.
       if ((hero.statuses?.stunned || hero.statuses?.webbed) || hero.statuses?.negated) continue;
       if (hero.statuses?.frozen && !chillyDogOwnSideHE) continue;
+      if (this._isHeroPiggyfied(seite, hi)) continue;   // wie der Server beim Klick
 
       for (const inst of this.cardInstances) {
         if (inst.zone !== 'support' || inst.heroIdx !== hi || inst.owner !== seite) continue;
@@ -67606,6 +67322,7 @@ this._deathWatch = (this._deathWatchStack || []).length
         const hero = ops.heroes[hi];
         if (!hero?.name || hero.hp <= 0) continue;
         if (hero.charmedBy !== playerIdx) continue;
+        if (this._isHeroPiggyfied(oi, hi)) continue;   // wie der Server beim Klick
         // Bound doesn't block hero-effect activation. Chilly Dog lifts
         // Frozen for the activator's side.
         if ((hero.statuses?.stunned || hero.statuses?.webbed || hero.statuses?.negated || (hero.statuses?.frozen && !chillyDogOwnSideHE)) && !this.heldenEffektUnnegierbar(hero)) continue;
@@ -67643,6 +67360,7 @@ this._deathWatch = (this._deathWatchStack || []).length
         if (!hero?.name || hero.hp <= 0) continue;
         if (hero.controlledBy !== playerIdx) continue;
         if (hero.charmedBy != null) continue; // Charme takes priority
+        if (this._isHeroPiggyfied(oi, hi)) continue;   // wie der Server beim Klick
         // Bound doesn't block hero-effect activation. Chilly Dog lifts
         // Frozen for the activator's side.
         if ((hero.statuses?.stunned || hero.statuses?.webbed || hero.statuses?.negated || (hero.statuses?.frozen && !chillyDogOwnSideHE)) && !this.heldenEffektUnnegierbar(hero)) continue;
@@ -67672,7 +67390,8 @@ this._deathWatch = (this._deathWatchStack || []).length
       }
     }
 
-    return result;
+    const scharf = this.freeArtifactArmed(playerIdx);   // Dajan: solange sein Gratis-Artifact bereitsteht, lehnt der Server jeden anderen Hero-Effekt ab
+    return scharf ? result.filter(r => r.heroIdx === scharf.heroIdx) : result;
   }
 
   /**
@@ -69365,11 +69084,12 @@ this._deathWatch = (this._deathWatchStack || []).length
     if (!this._leiheWirkt(playerIdx, heroIdx)) return [];
     if (this.netzSperrtAbilities(leiher)) return [];   // Webbed negiert die Abilities des Leihers — auch die geliehenen
     if (!this._heroBorrowsAbilities(playerIdx, heroIdx, mode)) return [];
-    const oppIdx = this.opponentOf(kontrolleur);
-    if (!this.gs.players[oppIdx]) return [];
     const out = [];
-    for (const { physOwner, heroIdx: hi } of this.heroesControlledBy(oppIdx)) {
-      if (this._leiheWirkt(physOwner, hi, { geber: true })) out.push({ playerIdx: physOwner, heroIdx: hi });
+    for (const oppIdx of this.opponentsOf(kontrolleur)) {   // Skill Test: „your opponent" ist bei einem Dauereffekt jeder Gegner (wie beim Fighting-Bonus)
+      if (!this.gs.players[oppIdx]) continue;
+      for (const { physOwner, heroIdx: hi } of this.heroesControlledBy(oppIdx)) {
+        if (this._leiheWirkt(physOwner, hi, { geber: true })) out.push({ playerIdx: physOwner, heroIdx: hi });
+      }
     }
     return out;
   }
@@ -70542,6 +70262,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     const _ausHand = Number.isInteger(opts.handIdx) || (!opts.pileSide && !opts.surpriseAufBrett);   // Setzungen und Abzüge EINER Handkopie gelten nicht für gleichnamige Karten in Ablage, Deck oder Surprise Zone
     const _setLvl = _ausHand ? this._handLevelSetFor(lvlPi, cardData.name, opts.handIdx) : null;
     if (_setLvl != null) rawLevel = _setLvl;
+    if (!opts.pileSide && !opts.surpriseAufBrett) rawLevel += require('./_talisman-shared').zuschlag(this, cardData);   // Garland of Strength: vor allen Senkungen
     const _unsenkbar = this.stufeUnsenkbar(cardData.name) ? rawLevel : 0;   // Last Resort: Handabzüge (unten) wirken nicht, Zuschläge schon
     // Per-instance hand-card level offsets (Rocky Slime). The map lives
     // at `ps._handLevelOffsets[handIdx]` — keyed by the SPECIFIC hand
@@ -70920,7 +70641,7 @@ this._deathWatch = (this._deathWatchStack || []).length
    * including wildcards on top). Returned reductions are summed and
    * clamped at zero — engine never knows which cards participate.
    */
-  /** Talismans of Fate (Scales-Leihgabe doppelt, Garland of Strength +1/−1): nur Karten in der Hand, auf den AKTUELLEN Stand nach allen Senkungen (wie `effectiveCardLevel` und beim Preis). */
+  /** Talismans of Fate (Scales-Leihgabe doppelt, bezahlte Senkungen der Garland of Strength; ihr +1 kommt schon in `_spielRohStufe` dazu): nur Karten in der Hand, auf den AKTUELLEN Stand nach allen Senkungen (wie `effectiveCardLevel` und beim Preis). */
   _talismanStufe(cardData, level, pi, opts = {}) {
     return opts.pileSide || opts.surpriseAufBrett ? level : require('./_talisman-shared').stufe(this, pi, cardData, opts.handIdx, level);
   }
@@ -71373,6 +71094,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     // senken danach weiter.
     const _setLvl2 = pileSide ? null : this._handLevelSetFor(playerIdx, cardData.name, handIdx);   // die Setzung einer Handkopie gilt nicht für Ablage/Deck
     if (_setLvl2 != null) raw = _setLvl2;
+    if (!pileSide && !(opts.inst && opts.inst.zone !== 'hand')) raw += require('./_talisman-shared').zuschlag(this, cardData);   // Garland of Strength: vor allen Senkungen (wie `_spielRohStufe`)
     const _unsenkbar2 = this.stufeUnsenkbar(cardData.name) ? raw : 0;   // Last Resort (wie `_spielRohStufe`)
 
     // (2) Per-hand-position offset (only when a specific slot is given).
@@ -75304,11 +75026,17 @@ this._deathWatch = (this._deathWatchStack || []).length
       if (e.inst && !e._immuneCreature && e.amount > 0
           && e.type !== 'destroy' && e.inst.zone === 'support' && (e.inst.counters?.currentHp || 0) > 0
           && !require('./_arrows-shared').hydraWirdNullen(this, e.source, { type: e.type, _unreduzierbar: e.trueDamage === true || e._unreduzierbar === true })) {   // R5: eine nullende Hydra — die Reaktion am Ziel sieht schon die 0
+        const _warCloudy = !!e.inst.counters?.buffs?.cloudy;
         const _fr = await this._checkCreaturePreDamageHandReactions(e.inst, e.source, e.amount, e.type,
           { early: true, cannotBeNegated: e.canBeNegated === false || !!e.cannotBeNegated || e.trueDamage === true, cannotBeReduced: !!e.cannotBeReduced || e.trueDamage === true });
         if (_fr && typeof _fr.multiplier === 'number' && _fr.multiplier < 1 && !_eNichtSenkbar) {
           if (typeof e.multiplyAmount === 'function') { e._mul = (e._mul ?? 1) * _fr.multiplier; e._kMul = (e._kMul ?? 1) * _fr.multiplier; }
           else e.amount = Math.ceil(e.amount * _fr.multiplier);
+        }
+        // Wie im Heldenpfad: Cloud in a Bottle nach einer senkenden Surprise (Banner Bearer) halbiert den schon gesenkten Betrag.
+        if (e._surpriseAbzug && !_warCloudy && (e.inst.counters?.buffs?.cloudy || _fr?.multiplier < 1) && !_eNichtSenkbar && typeof e.modifyAmount === 'function') {
+          const zurueck = e._surpriseAbzug.um - Math.floor(e._surpriseAbzug.um / 2);
+          e._flat += zurueck; e._kFlat += zurueck;   // kein Erhöhen: die Senkung fällt kleiner aus
         }
       }
       const _eAmountBeforeBuffMul = e.amount;
@@ -78284,7 +78012,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     const inst = this.cardInstances.find(i => i.zone === ZONES.SUPPORT && i.heroIdx === data.heroIdx && i.zoneSlot === data.zoneSlot
       && (!data.cardName || i.name === data.cardName) && this.physicalSide(i) === data.owner);
     if (!inst) return data;
-    const buch = this._auftritte || (this._auftritte = new WeakMap()), vor = buch.get(inst);
+    const buch = this._auftritte || (this._auftritte = new Merker()), vor = buch.get(inst);
     if (vor && Date.now() - vor.t < 4000) return { ...data, ohneSzene: true };
     buch.set(inst, { t: Date.now(), zug: this.gs.turn });
     const auftritt = inst.counters?._potionKreatur ? 'Potion' : inst.counters?._effectOverride === 'Biomancy Token' ? 'Biomancy Token' : null;
@@ -79165,7 +78893,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     const oldName = hero.name;
     await this._formAblegen(hero, hs, heroIdx, true);
     await this._gewonneneRuhen(hero, hs, heroIdx, opts);
-    const oldBaseMaxHp = cardDB[hero._shapeshiftBase || oldName]?.hp || 0;   // die geliehene Gestalt von ??? bringt keine eigenen HP mit
+    const oldBaseMaxHp = cardDB[hero._shapeshiftBase || oldName]?.hp || this._grundwertDarunter(hero, 'hp') || 0;   // die geliehene Gestalt von ??? bringt keine eigenen HP mit
     const newBaseMaxHp = newCardData.hp || oldBaseMaxHp;
     let ascensionDelta = newBaseMaxHp - oldBaseMaxHp;
     // W16d (A08-05): „cannot be increased in any way" (Paraseed Control, Divine Gift of Death …) gilt auch für den Aufstiegszuschlag.
@@ -79891,6 +79619,8 @@ this._deathWatch = (this._deathWatchStack || []).length
     let newCardData = cardDB[newName];
     if (!newCardData) return { success: false };
     // ???, the Shapeshifter lag verwandelt unter True Form: trägt er die Karte der Gestalt noch, ist er wieder sie (Werte bleiben die seiner eigenen Karte).
+    // Eine Form ohne gedruckte Werte (Styx, the Opened Gate; Formikael) hat die ihres Basis-Heroes: sonst blieben nach einer abgelegten True Form deren max HP und ATK stehen.
+    for (const feld of ['hp', 'atk']) if (typeof newCardData[feld] !== 'number') { const w = this._grundwertDarunter(hero, feld, stack.length - 1); if (w != null) newCardData = { ...newCardData, [feld]: w }; }
     const _gestalt = hero._gestaltUnter?.tiefe === stack.length ? require('./the-shapeshifter').gestaltDarunter(this, hs, heroIdx, hero._gestaltUnter.name) : null;
     if (hero._gestaltUnter?.tiefe === stack.length) delete hero._gestaltUnter;
     const _basis = newName;
@@ -80209,4 +79939,4 @@ for (const _name of ['getActiveHeroEffects', 'getActivatableAreas', 'getActivata
   GameEngine.prototype[_name] = { [_name](pi, ...args) { return this._ohneGesperrteAktivierung(pi, _kern.call(this, pi, ...args)); } }[_name];
 }
 
-module.exports = { GameEngine, CardInstance, SPEED, STATUS_EFFECTS, getNegativeStatuses, _heapSample: heapSample, _heapGuardExceeded: heapGuardExceeded };   // die beiden letzten nur für test/heap-guard.test.js
+module.exports = { GameEngine, CardInstance, gehoertZumSpielstand, SPEED, STATUS_EFFECTS, getNegativeStatuses, _heapSample: heapSample, _heapGuardExceeded: heapGuardExceeded };   // die beiden letzten nur für test/heap-guard.test.js

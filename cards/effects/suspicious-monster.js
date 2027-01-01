@@ -238,7 +238,7 @@ module.exports = {
     const heroOwner = target.owner ?? pi;
     engine.haltePlatzFuerTausch(heroOwner, heroIdx, slotIdx);
     if (!(await engine.opfereKreatur(occ, { name: CARD_NAME, owner: pi, heroIdx }, { animDelay: 450 }))) return false;   // wie jedes Opfer: eigene Texte des Geopferten, Umleitungen, Extra Life
-    return { kind: 'swap', heroIdx, slotIdx, heroOwner, occName };
+    return { kind: 'swap', special: true, heroIdx, slotIdx, heroOwner, occName };   // `special`: der Tausch IST die Wahl „opfern → Zusatzaktion", auch wenn die Beschwörung danach negiert wird
   },
 
   async beforeSummon(ctx) {

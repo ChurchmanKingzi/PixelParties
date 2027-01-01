@@ -35,7 +35,8 @@
 // ═══════════════════════════════════════════
 
 const CARD_NAME = 'Deepsea Idol';
-const schlag = new WeakMap();   // engine → Schadenseinträge des offenen Fensters (nur für die CPU-Antwort)
+const { Merker } = require('./_gedaechtnis');
+const schlag = new Merker();   // engine → Schadenseinträge des offenen Fensters (nur für die CPU-Antwort)
 
 module.exports = {
   // Custom flag — engine helper picks this up.

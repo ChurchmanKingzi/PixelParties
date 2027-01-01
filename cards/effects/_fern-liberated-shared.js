@@ -67,6 +67,20 @@ function moeglicheWirte(engine, pi, heimIdx, heimSeite = pi) {
 }
 
 /**
+ * Summe der gebuchten ATK-/max-HP-Boni der Karten in dieser Heldenspalte. Mit `vorher` nur die damals gezählten Karten: was noch liegt, zählt mit seinem heutigen Stand (ein Stapel schiebt die
+ * Stufen um), dynamische ATK-Karten (Ancient Tech Infinite Energy Core …) mit dem damaligen — sie gleichen sich selbst ab.
+ */
+function spaltenBoni(engine, seite, heroIdx, vorher = null) {
+  const r = { atk: 0, hp: 0, je: {} };
+  for (const c of engine.cardInstances) {
+    if (c.heroIdx !== heroIdx || engine.physicalSide(c) !== seite || (c.zone !== 'ability' && c.zone !== 'support') || (vorher && !vorher.je[c.id])) continue;
+    const atk = vorher && c.counters?._atkDyn ? vorher.je[c.id].atk : (c.counters?.atkGranted || 0), hp = c.counters?.hpGranted || 0;
+    r.je[c.id] = { atk, hp }; r.atk += atk; r.hp += hp;   // engine-direkt-ok: nur eine Summe, kein Wert eines Heroes
+  }
+  return r;
+}
+
+/**
  * Fern (Heldenplatz `heimSeite`/`heimIdx`, dauerhaft kontrolliert von `pi`) legt sich an den Wirt `hostIdx` auf Brettseite `hostSeite` (Platz `slot`). Der Aufrufer hat Wirt/Platz geprüft.
  * @returns {Promise<object|null>} die Ausrüstungs-Instanz (oder null)
  */
@@ -91,6 +105,7 @@ async function ausruesten(engine, pi, heimIdx, hostIdx, slot, hostSeite = pi, he
 
   // Abbild, dann den Heimat-Platz leeren (wie Initiation Ritual: der Platz bleibt verwaist, solange Fern Ausrüstung ist).
   const snap = Object.assign({}, fern);
+  const boni = spaltenBoni(engine, heimSeite, heimIdx);
   fern.name = '';
   fern.hp = 0;   // engine-direkt-ok: Heldenplatz räumen (Fern wird zur Ausrüstung), kein Wert eines Helden im Spiel
   fern.maxHp = 0;   // engine-direkt-ok: wie oben
@@ -98,7 +113,7 @@ async function ausruesten(engine, pi, heimIdx, hostIdx, slot, hostSeite = pi, he
   fern.baseAtk = 0;   // engine-direkt-ok: wie oben
   fern.statuses = {}; delete fern._ruhendeStatus;
   fern.buffs = {};
-  fern._fernVakant = { snap, hostIdx };
+  fern._fernVakant = { snap, hostIdx, boni };
 
   engine.zoneEinsetzen(hps, hostIdx, slot, name);   // dazulegen: bei Darion liegen dort schon seine Artifacts
   engine.sync();
@@ -168,7 +183,7 @@ async function zurueck(engine, inst, opts = {}) {
   const ps = gs.players[pi];
   const heimIdx = inst.counters._fernHeimIdx;
   const heim = ps?.heroes?.[heimIdx];
-  const snap = heim?._fernVakant?.snap;
+  const snap = heim?._fernVakant?.snap, boni = heim?._fernVakant?.boni;
   if (!heim || heim.name || !snap) {
     // Heimplatz belegt oder verschwunden: Fern ist kein Rückweg mehr offen → normale Ablage.
     if (heim?._fernVakant) delete heim._fernVakant;
@@ -207,6 +222,12 @@ async function zurueck(engine, inst, opts = {}) {
   // … und den Helden mit allen gemerkten Werten zurückholen (gleiches Objekt: Verweise anderer Stellen bleiben gültig).
   for (const k of Object.keys(heim)) delete heim[k];
   Object.assign(heim, snap);
+  // Bonuskarten (Fighting, Toughness, Lunatic Cycle …), die in der Zwischenzeit aus ihrer Spalte entfernt wurden: ihre Rücknahme traf den leeren Platz, hier wird sie nachgeholt.
+  if (boni) {
+    const jetzt = spaltenBoni(engine, pi, heimIdx, boni);
+    if (boni.atk > jetzt.atk) engine._applyHeroAtkDelta(heim, pi, heimIdx, jetzt.atk - boni.atk);   // engine-direkt-ok: Rücknahme eines gebuchten Kartenbonus, kein ATK-Verlust durch einen Effekt
+    if (boni.hp > jetzt.hp) engine.decreaseMaxHp(heim, boni.hp - jetzt.hp, { alsoReduceCurrent: true });
+  }
   if (engine.heroSideOf(pi, heim) !== kontrolleur) {
     if (kontrolleur === pi) await engine.actionReturnHeroControl(pi, heimIdx, { sourceName: CARD_NAME });
     else await engine.actionTakeHeroPermanently(kontrolleur, pi, heimIdx, { sourceName: CARD_NAME, ohneSchutz: true });

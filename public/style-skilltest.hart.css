@@ -1,4 +1,4 @@
-/* PP-HART-GEBACKEN 2145738699d7b481 — ERZEUGT von scripts/hart/build-css.js aus style-skilltest.css (pixel-hart.js vorab angewandt) — nicht von Hand ändern. */
+/* PP-HART-GEBACKEN 88fae0525b5c3651 — ERZEUGT von scripts/hart/build-css.js aus style-skilltest.css (pixel-hart.js vorab angewandt) — nicht von Hand ändern. */
 .pp-hart-gebacken { --pp-hart: 1; }
 /* ═══════════════════════════════════════════════════════════
    SKILL TEST — Vorbereitung (Heimbasis, Recycler, Ready)
@@ -190,6 +190,20 @@
 .st-turn-actors { font-size: 10px; letter-spacing: 1px; }
 .st-turn-yours { text-align: center; color: #fad54a; font-size: 12px; }
 .st-pass-btn { font-size: 11px; }
+/* Reihenfolge als aufgeklappte Tafel (Handy, Kurzform auf schmalen Tablets) */
+.st-turn-auf { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 300px; gap: 4px; padding: 6px 10px; background: #141414; border: 2px solid #fad54a; border-radius: 0; }
+.st-turn-auf .st-turn-row { min-height: 24px; font-size: 13px; }
+.st-turn-auf .st-turn-name { max-width: none; }
+.st-turn-auf .btn { min-height: 30px; padding: 2px 10px; }
+/* neben der Hälfte des Gegners (StTurnPanel, `lage`) */
+.st-phase-column { pointer-events: none; }   /* ihr leerer Platz bleibt auf den eigenen Zonen liegen */
+.st-phase-column > * { pointer-events: auto; }
+.st-turn-panel.is-schmal { box-sizing: border-box; min-width: 0; padding: 6px 5px; gap: 4px; }
+.st-turn-panel.is-schmal .st-turn-row { gap: 3px; padding: 1px 2px; }
+.st-turn-panel.is-schmal .st-turn-name { min-width: 0; }
+.st-turn-panel.is-schmal .st-turn-actors { letter-spacing: 0; }
+.st-turn-kurz { padding: 4px 2px; font-size: 10px; min-height: 26px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.st-turn-panel.is-schmal .st-pass-btn { padding-left: 2px; padding-right: 2px; font-size: 10px; white-space: nowrap; }
 
 /* Handy quer, Vorbereitung: Ready-Knopf in der Kopfzeile statt darunter — sonst liegt die Support-Reihe der Heimbasis unter der Hand */
 @media (pointer: coarse) and (max-height: 600px) {
@@ -218,10 +232,6 @@
   .st-leiste-mitte b { color: #ffffff; font-variant-numeric: tabular-nums; }
   .st-leiste-teil.st-leiste-mitte.is-out { color: #fe7476; border-color: #fe7476; }
   .phase-column .st-pass-btn.st-leiste-teil { padding: 0 4px !important; font-size: 10px; white-space: nowrap; }
-  .st-turn-auf { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 300px; gap: 4px; padding: 6px 10px; background: #141414; border: 2px solid #fad54a; border-radius: 0; }
-  .st-turn-auf .st-turn-row { min-height: 24px; font-size: 13px; }
-  .st-turn-auf .st-turn-name { max-width: none; }
-  .st-turn-auf .btn { min-height: 30px; padding: 2px 10px; }
 }
 
 /* Akteure: Wer GERADE handelt, leuchtet kräftig und pulsiert (auf jedem Brett); bereite Akteure des Spielers am Zug tragen einen
@@ -234,10 +244,14 @@
 /* Spielerwahl: der Gegner, dessen Brett gerade im Hauptfeld steht, ist markiert */
 .st-picker-viewed { box-shadow: rgb(250, 213, 74) 0px 0px 0px 3px, rgb(209, 161, 72) 0px 0px 0px 4px; background: rgba(250,213,74,.14) !important; }
 .st-picker-badge { margin-left: auto; padding: 1px 6px; font-size: 9px; letter-spacing: 1px; font-weight: 800; color: #27180c; background: #fad54a; box-shadow: 0 2px 0 #8b5b04; }
-.st-hero-menu { display: flex; flex-direction: column; gap: 6px; min-width: 150px; }
+/* Breite aus dem Inhalt, nicht aus dem Rest bis zum Bildrand: sonst misst StHeroMenu eine schmalere Breite, als das verschobene Menü dann hat (lange Hero-Namen) */
+.st-hero-menu { display: flex; flex-direction: column; gap: 6px; min-width: 150px; width: max-content; max-width: min(270px, calc(100vw - 12px)); box-sizing: border-box; }
+.st-hero-menu .btn { white-space: normal; }
 .st-menu-title { font-size: 10px; color: var(--accent); text-align: center; }
 
 /* ═══ Skill Test: Mini-Kacheln der übrigen Gegner (N-Spieler-Brett) ═══ */
+/* Der Streifen der kleinen Bretter darf das Brett nicht breiter machen als seinen Platz: sonst lag die rechte Spalte (Stapel, LOG/CHAT) außerhalb des Bildes */
+.board-center[data-st-mehrere] { min-width: 0; }
 .st-mini-strip {
   display: flex; flex-wrap: nowrap; gap: 8px; align-items: flex-start;
   padding: 4px 6px; overflow-x: auto; overflow-y: hidden; flex: 0 0 auto;
@@ -254,17 +268,18 @@
 .st-mini-head {
   display: flex; align-items: center; gap: 6px; padding: 1px 6px; font-size: 11px; font-weight: 700;
   color: #fff; border-bottom: 2px solid #7f7f7f; background: rgba(0,0,0,.45); border-radius: 5px 5px 0 0;
+  box-sizing: border-box; width: 0; min-width: 100%;   /* so breit wie das Brett darunter, der Name kürzt sich */
 }
-.st-mini-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 220px; }
+.st-mini-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 220px; flex: 0 1 auto; min-width: 0; }
 .st-mini-flag { color: #fad54a; }
 .st-mini-head { cursor: pointer; }
 .st-mini-zoom { margin-left: auto; opacity: .7; }
-.st-mini-body { zoom: .4; pointer-events: auto; }
+.st-mini-body { zoom: var(--st-mini-zoom, .4); pointer-events: auto; }   /* kleiner, wenn sonst nicht alle nebeneinander passen: `stStreifenRef` (app-skilltest.jsx) */
 .st-mini-body .board-row { transform: none; }
 
 .st-mini-main { display: flex; align-items: flex-start; gap: 4px; }
 .st-mini-area {
-  zoom: .4; position: relative; flex: 0 0 auto;
+  zoom: var(--st-mini-zoom, .4); position: relative; flex: 0 0 auto;
   width: var(--zone-w, 68px); height: calc(var(--zone-h, 95px) + var(--area-stack-offset, 18px) * 2);
   margin: 2px 4px 0 0;
 }
@@ -312,6 +327,7 @@
   width: 100%; font-weight: 700; font-size: 11px; line-height: 1.25; color: var(--text); overflow-wrap: anywhere;
   display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
 }
+@media (max-height: 500px) { .st-lobby-grid { gap: 8px; margin-bottom: 10px; } .st-seat { height: 116px; padding: 5px 5px 4px; } }
 .st-seat.is-empty .st-seat-name { color: var(--text2); }
 .st-seat-role { font-size: 9px; color: var(--text2); margin-top: auto; }
 .st-seat-remove { position: absolute; top: 2px; right: 2px; padding: 0 6px; font-size: 11px; line-height: 16px; z-index: 2; }

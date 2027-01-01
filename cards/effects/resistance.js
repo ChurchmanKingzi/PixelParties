@@ -35,6 +35,7 @@
 //  the first instance acts per application.
 // ═══════════════════════════════════════════
 
+const { zugFeld } = require('./_opp');   // „the first card or effect every turn": im Skill Test in jedem Spielerzug neu
 const CARD_NAME = 'Resistance';
 
 /**
@@ -53,7 +54,7 @@ function abfangBereit(engine, pi, heroIdx) {
   const level = eintrag ? eintrag.namen.length : 0;
   if (level === 0) return null;
   // Check block budget
-  const used = gs._resistanceBlocks?.[`${pi}:${heroIdx}`] || 0;
+  const used = gs._resistanceBlocks?.[`${pi}:${heroIdx}${zugFeld(gs)}`] || 0;
   const maxBlocks = level >= 3 ? Infinity : level;
   if (used >= maxBlocks) return null;
   return { hero, level, used, zoneSlot: eintrag ? eintrag.slot : -1, zoneKind: eintrag ? eintrag.art : 'ability' };
@@ -83,7 +84,7 @@ module.exports = {
     onTurnStart: (ctx) => {
       if (!ctx.isMyTurn) return;
       // Reset this hero's block budget at the start of each turn
-      const key = `${ctx.cardHeroOwner ?? ctx.cardOwner}:${ctx.cardHeroIdx}`;   // Styx 28.9.: Brettseite
+      const key = `${ctx.cardHeroOwner ?? ctx.cardOwner}:${ctx.cardHeroIdx}${zugFeld(ctx._engine.gs)}`;   // Styx 28.9.: Brettseite
       if (ctx._engine.gs._resistanceBlocks) {
         delete ctx._engine.gs._resistanceBlocks[key];
       }
@@ -106,7 +107,7 @@ module.exports = {
       if (!bereit) return;
       const { hero, level, used, zoneSlot, zoneKind } = bereit;
       if (!gs._resistanceBlocks) gs._resistanceBlocks = {};
-      const key = `${pi}:${heroIdx}`;
+      const key = `${pi}:${heroIdx}${zugFeld(gs)}`;
 
       // Cancel the effect
       ctx.cancel();
@@ -195,7 +196,7 @@ module.exports = {
 
       // Check block budget (Lv3 = unlimited)
       if (!gs._resistanceBlocks) gs._resistanceBlocks = {};
-      const key = `${pi}:${heroIdx}`;
+      const key = `${pi}:${heroIdx}${zugFeld(gs)}`;
       const used = gs._resistanceBlocks[key] || 0;
       const maxBlocks = level >= 3 ? Infinity : level;
 

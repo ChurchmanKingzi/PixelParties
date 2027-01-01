@@ -101,7 +101,7 @@ module.exports = {
         return !!cd && hasCardType(cd, 'Creature');
       });
       // Gemeldet werden ALLE Ziele, Helden wie Creatures (Future Tech Glass Sword: „hits exactly 1 target").
-      const finalAtk = await engine._fireAttackDeclare(attackSource, [...selectedHeroes, ...selectedHeroes.flatMap(t => kreaturenBei(t).map(i => engine.kreaturZiel(i)))], atkDamage);
+      const finalAtk = await engine._fireAttackDeclare(attackSource, [...selectedHeroes, ...selectedHeroes.flatMap(t => kreaturenBei(t).map(i => engine.kreaturZiel(i)))], () => hero.atk || 0);
 
       // ── ANIMATION: spin up on attacker ──
       engine._broadcastEvent('play_zone_animation', {

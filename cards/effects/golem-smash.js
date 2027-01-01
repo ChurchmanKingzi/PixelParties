@@ -112,7 +112,7 @@ module.exports = {
       const damage = (hero.atk || 0) + geloescht * PRO_KARTE;
 
       const attackSource = { name: CARD_NAME, owner: pi, heroIdx, controller: pi, heroOwner: seite, usesHeroAtk: true };
-      const finalDmg = await engine._fireAttackDeclare(attackSource, target, damage);
+      const finalDmg = await engine._fireAttackDeclare(attackSource, target, () => (hero.atk || 0) + geloescht * PRO_KARTE);
 
       // ④ Der Anwender rammt das Ziel; beim Einschlag Eis-Partikel.
       const tgtSlot = target.type === 'hero' ? undefined : target.slotIdx;

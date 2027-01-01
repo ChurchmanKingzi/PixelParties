@@ -85,9 +85,10 @@ function _molindaFreeZones(engine, ctx, inst = null) {
 
 const { uebernahmeZonenAmHeld } = require('./_zonen-ziele-shared');
 const { BOW_NAME, LOVE_SHOT, LOVE_SHOTS_NEEDED, hasEquipped, loveShotsCast, checkMolindaAscension } = require('./_molinda-shared');
+const { Merker } = require('./_gedaechtnis');
 
 /** Schon in DIESER Auflösung gefragte Creatures (Schadensstapel zuerst, der Rest nach der Auflösung). */
-const GEFRAGT = new WeakMap();
+const GEFRAGT = new Merker();
 function gefragt(engine) {
   let g = GEFRAGT.get(engine);
   if (!g || g.turn !== engine.gs.turn) GEFRAGT.set(engine, g = { turn: engine.gs.turn, ids: new Set() });

@@ -8,13 +8,14 @@ function pegel() {
 }
 export class KlangBank {
   constructor(spiel) { this.pfad = `/arcade/${spiel}/klaenge/`; this.puffer = {}; this.varianten = {}; this.zuletzt = {}; this.ctx = null; }
-  async lade() {
+  /** nur: Liste von Klängen, falls ein Spiel sich bloß ein paar aus der Bank eines anderen leiht. */
+  async lade(nur = null) {
     const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
     this.ctx = new AC();
     this.aus = this.ctx.createDynamicsCompressor(); this.aus.threshold.value = -9; this.aus.ratio.value = 6; this.aus.attack.value = .002; this.aus.release.value = .12; this.aus.connect(this.ctx.destination);
     const wecke = () => { if (this.ctx.state === 'suspended') this.ctx.resume().catch(() => {}); };
     for (const e of ['keydown', 'pointerup', 'click']) window.addEventListener(e, wecke, true);
-    const namen = await fetch(this.pfad + 'liste.json').then(r => r.json());
+    const namen = nur || await fetch(this.pfad + 'liste.json').then(r => r.json());
     await Promise.all(namen.map(async n => { this.puffer[n] = await this.ctx.decodeAudioData(await fetch(this.pfad + n + '.ogg').then(r => r.arrayBuffer())); }));
     for (const n of namen) { const m = /^(.+)_\d+$/.exec(n); if (m) (this.varianten[m[1]] = this.varianten[m[1]] || []).push(n); }      // „miau_1“, „miau_2“ … = Varianten von „miau“
   }

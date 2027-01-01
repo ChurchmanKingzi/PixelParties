@@ -84,7 +84,7 @@ module.exports = {
       // projectile + impact + damage. Listeners may mutate the
       // about-to-deal damage.
       const attackSource = { name: 'Hammer Throw', owner: pi, heroIdx, controller: pi, heroOwner: ctx.cardHeroOwner ?? pi, usesHeroAtk: true };   // Als Befund 29.9.: Brettseite des Angreifers
-      const finalAtk = await engine._fireAttackDeclare(attackSource, target, atk);
+      const finalAtk = await engine._fireAttackDeclare(attackSource, target, () => hero.atk || 0);
 
       // Hammer Throw: ein Wurf-Bild (Ausholen, Flug im Bogen, Aufprall bei Bild 15). Quelle = der werfende Held (`von`, Brettseite des Angreifers).
       const impactSlot = target.type === 'hero' ? -1 : (target.slotIdx ?? -1);

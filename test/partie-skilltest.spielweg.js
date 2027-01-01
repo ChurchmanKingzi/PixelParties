@@ -43,7 +43,7 @@ async function st(seats, o = {}) {
         else { let a = x || g.antwort(f.ep); if (a.cancelled && g.e._abbruchGesperrt?.(f.pi)) a = g.antwort(f.ep); g.e.resolveGenericPrompt(a, f.id); } continue; }
       if (fin && !bg && !gs.skillTest.busy) { if (++ruhe > 5) return { val, spur }; } else await sleep(0);
       if (Date.now() - t0 > ms) return { val, spur, haengt: true, warum: { fin, bg, busy: gs.skillTest.busy, offen: g.offen()?.art } }; } };
-  g.startfragen = (await g.run(p)).spur;
+  g.startfragen = (await g.run(p, o.startregel && (f => o.startregel(f, g)))).spur;
   seats.forEach((s, i) => { gs.players[i].gold = s.gold ?? 40; [0, 1, 2].forEach(k => { const X = s.heroes?.[k]; if (X && X.hp) { const q = gs.players[i].heroes[k]; q.maxHp += X.hp - q.hp; q.hp = X.hp; } }); }); g.e.cardInstances.forEach(c => { c.turnPlayed = 0; });
   const akt = (pi, kind, a, fn, regel) => { const m = kind; rounds.setPhaseFor(room, pi, m, a); return g.run(rounds.act(room, pi, m, a, fn, host).then(async r => { await g.e._runPostChainActions?.(); return r; }), regel); };
   g.play = (pi, name, x = {}, regel) => { const cd = DB[name]; const a = { cardName: name, handIndex: gs.players[pi].hand.indexOf(name), heroIdx: 0, ...x }; const ty = cd.cardType; if (a.handIndex < 0) throw new Error(name + ' nicht auf Hand');

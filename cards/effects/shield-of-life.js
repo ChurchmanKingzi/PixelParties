@@ -11,6 +11,8 @@
 //  Animation: heal sparkle on target.
 // ═══════════════════════════════════════════
 
+/** „The first time every turn": im Skill Test in jedem Spielerzug neu. */
+const schildFeld = (ctx) => `shieldFiredThisTurn${require('./_opp').zugFeld(ctx._engine.gs)}`;
 const { zweiterAutoLauf } = require('./_zweitlauf-shared');   // Mecha Pilot Heinz: „once per turn"-Effekt ein zweites Mal
 
 /** Der Effekt selbst: Ziel wählen (Pflicht) und auflösen. */
@@ -166,10 +168,10 @@ module.exports = {
       if (dmgType === 'status') return;
 
       // Once per turn; „the first time every turn" zählt am Hero, auch Schaden vor dem Anlegen
-      if (card.counters.shieldFiredThisTurn || ctx.ersterGegnerschaden === false) return;
+      if (card.counters[schildFeld(ctx)] || ctx.ersterGegnerschaden === false) return;
 
       // Nur der ERSTE Treffer zählt, die Wahl ist Pflicht (Spielgestalter 22.12.2026).
-      card.counters.shieldFiredThisTurn = true;
+      card.counters[schildFeld(ctx)] = true;   // engine-direkt-ok: eigener Merker der Karte
 
       // „after the damage has resolved": bei einem Flächenschlag erst, wenn der ganze Schlag aufgelöst ist.
       const nachher = async () => {
@@ -181,7 +183,7 @@ module.exports = {
     },
 
     onTurnStart: async (ctx) => {
-      ctx.card.counters.shieldFiredThisTurn = false;
+      for (const k of Object.keys(ctx.card.counters)) if (k.startsWith('shieldFiredThisTurn')) ctx.card.counters[k] = false;   // engine-direkt-ok: eigener Merker der Karte
     },
   },
 };

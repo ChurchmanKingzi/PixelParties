@@ -33,6 +33,7 @@ const { loadCardEffect } = require('./_loader');
 const { companionGlow } = require('./_bonded-companions-shared');
 
 const CARD_NAME = 'Cheering Rabbit';
+const { zugFeld } = require('./_opp');
 const BONUS = 50;
 const KEIN_WURF_SCHADEN = new Set(['status', 'burn', 'poison', 'recoil', 'bleed']);
 
@@ -42,7 +43,7 @@ const imSpiel = (ctx, hero) => !!hero?.name && (hero.hp > 0 || ctx._engine.heldT
 /** Das Kaninchen leuchtet einmal je Wurf auf (nicht je Treffer). */
 function anzeigen(ctx, wurf) {
   const engine = ctx._engine;
-  const key = `${engine.gs.turn}:${wurf?.name}`;
+  const key = `${engine.gs.turn}${zugFeld(engine.gs)}:${wurf?.name}`;
   if (ctx.card._cheerKey === key) return;
   ctx.card._cheerKey = key;
   companionGlow(engine, ctx.card);
@@ -57,7 +58,7 @@ function ersterWurf(ctx, quelle, typ, hero) {
   if (!engine.quelleIstHeld(quelle, seite, ctx.cardHeroIdx)) return null;
   // Eine Reaction aus der Hand (Demonic Invasion, Epic Entrance …), die sein erster Attack/Spell dieses Zuges ist: schon mit dem Ausspielen gezählt, kein Eintrag in `laufenderWurf`
   const rx = hero._reaktionErster;
-  if (rx && rx.turn === engine.gs.turn && engine.heldWuerfeDiesenZug(hero) === 1 && (quelle.name === rx.name || quelle.cardName === rx.name)) return rx;
+  if (rx && rx.turn === engine.gs.turn && rx.z === zugFeld(engine.gs) && engine.heldWuerfeDiesenZug(hero) === 1 && (quelle.name === rx.name || quelle.cardName === rx.name)) return rx;
   const wurf = engine.laufenderWurf(seite, ctx.cardHeroIdx);
   if (!wurf) return null;
   if (typeof wurf.erster === 'boolean') return (wurf.eigen && wurf.erster) ? wurf : null;   // der Aufrufer weiß es selbst (Duel: nur der erste Schlag jedes Duellanten)

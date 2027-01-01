@@ -10,8 +10,8 @@
 //  Verdrahtung: das SPÄTE Vor-Schaden-Fenster der Engine (`isPreDamageReaction`, ohne `preDamageEarly`): es öffnet erst, wenn der Treffer fertig berechnet ist
 //  (Multiplikatoren, Schilde, Deckel, Smug Coin …) und sieht den ENDGÜLTIGEN Betrag. Zwei Schritte:
 //   1. `preDamageResolve` — der Treffer darf den Helden nicht unter 1 LP bringen: `amountOverride = min(Betrag, LP − 1)` („kann nicht unter 1 sinken" — die Engine lässt
-//      den Treffer samt Folgen landen, nur der Betrag ist gedeckelt). Das gilt auch gegen Schaden, der „cannot be reduced or negated" ist (Spielgestalter 1.1.2027); nur
-//      der auf Monia Bot umgeleitete Schaden (`trueDamage` in `actionDealDamage`) schlägt durch.
+//      den Treffer samt Folgen landen, nur der Betrag ist gedeckelt). Das gilt auch gegen Schaden, der „cannot be reduced or negated" ist (Spielgestalter 1.1.2027), auch
+//      für den auf Monia Bot umgeleiteten.
 //   2. `nachTreffer` (Engine-Vertrag: `preDamageResolve` liefert `{ nachTreffer: { karte } }`, `_actionDealDamageImpl` ruft nach dem HP-Abzug, vor den Nach-Schaden-Hooks, `script.nachTreffer(engine, target, { realDealt, amount, source, type })`;
 //      lokal an diesem Treffer — keine Marke am Helden, nichts bleibt hängen, wenn der Treffer später negiert wird) — wird der Treffer tatsächlich angewendet, steigt der ATK des Helden DAUERHAFT (`engine.actionPermAtk`, gebucht in `hero.permAtkDelta`) um den
 //      WIRKLICH erlittenen (gedeckelten) Schaden `realDealt`; spätere Senkungen (Gegner-Reaktionen, Champion) zählen so mit. Ein Held auf 10 LP, der 100 Schaden bekommt, behält

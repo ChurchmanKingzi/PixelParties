@@ -77,7 +77,7 @@ module.exports = {
       // animation + damage. Listeners may mutate the about-to-deal
       // damage.
       const attackSource = { name: CARD_NAME, owner: pi, heroIdx, controller: pi, heroOwner: ctx.cardHeroOwner ?? pi, usesHeroAtk: true };   // Als Befund 29.9.: Brettseite des Angreifers
-      const finalDmg = await engine._fireAttackDeclare(attackSource, target, atk);
+      const finalDmg = await engine._fireAttackDeclare(attackSource, target, () => hero.atk || 0);
 
       // ── Hero rams into the Creature (charge + return arc) ──
       engine._broadcastEvent('play_ram_animation', {
@@ -102,19 +102,17 @@ module.exports = {
       await engine._delay(FLING_DUR);
 
       // ── Damage resolves as the Creature lands ──
+      if (!inst || inst.zone !== 'support') { engine.sync(); return; }   // schon vorher gefallen (Bomb Arrow im Pfeilfenster): nicht durch DIESEN Schaden besiegt
       const koStand = engine.koStand(inst);
-      if (inst) {
-        await engine.actionDealCreatureDamage(
-          attackSource, inst, finalDmg, 'attack',
-          { sourceOwner: pi, canBeNegated: true },
-        );
-      }
+      await engine.actionDealCreatureDamage(
+        attackSource, inst, finalDmg, 'attack',
+        { sourceOwner: pi, canBeNegated: true },
+      );
       engine.sync();
 
       // "If this damage defeats the Creature" — gone from its Support
       // Zone or at ≤0 HP (Cute Angel Molinda's currentHp<=0 read).
-      const defeated = !inst
-        || engine.besiegtSeit(inst, koStand)   // auch eine sofort wiederbelebte Creature war besiegt
+      const defeated = engine.besiegtSeit(inst, koStand)   // auch eine sofort wiederbelebte Creature war besiegt
         || (inst.counters?.currentHp ?? 1) <= 0;
       if (!defeated) { engine.sync(); return; }
 

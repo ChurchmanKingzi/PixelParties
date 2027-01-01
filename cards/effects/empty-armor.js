@@ -55,7 +55,7 @@ const ZusatzaktionKosten = require('./_zusatzaktion-kosten-shared');   // Angebo
 
 const CARD_NAME = 'Empty Armor';
 const PREIS = 100;
-const ZAEHLER = { key: 'emptyArmorRedirect', max: 1 };
+const ZAEHLER = { key: 'emptyArmorRedirect', max: 1, jeZug: true };
 
 /** Volle HP im Sinne der Karte: aktuelle HP ≥ max HP. */
 function volleHp(hero) {

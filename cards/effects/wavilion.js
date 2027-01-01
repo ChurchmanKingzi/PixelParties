@@ -50,6 +50,7 @@
 // ═══════════════════════════════════════════
 
 const { heldKoDurchSchaden } = require('./_hooks');
+const { Merker } = require('./_gedaechtnis');
 
 const CARD_NAME = 'Wavilion';
 const ATK_BONUS = 100;
@@ -83,7 +84,7 @@ function vomEntsprechendenHelden(engine, ich, quelle, typ) {
  * der gefallenen Creatures (jede zaehlt je Wavilion einmal); ohne sie
  * ist es ein besiegter Held.
  */
-const gezaehlt = new WeakMap();   // Wavilion → schon gezaehlte Creatures (nur Merker, kein Spielstand)
+const gezaehlt = new Merker();   // Wavilion → schon gezaehlte Creatures (nur Merker, kein Spielstand)
 async function gibZuwachs(ctx, creatures = null) {
   const engine = ctx._engine;
   const gs = engine.gs;

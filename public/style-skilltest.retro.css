@@ -138,6 +138,20 @@
 .st-turn-actors { font-size: 10px; letter-spacing: 1px; }
 .st-turn-yours { text-align: center; color: #fad54a; font-size: 12px; }
 .st-pass-btn { font-size: 11px; }
+/* Reihenfolge als aufgeklappte Tafel (Handy, Kurzform auf schmalen Tablets) */
+.st-turn-auf { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 300px; gap: 4px; padding: 6px 10px; background: #08060c; border: 2px solid #fad54a; border-radius: 0; }
+.st-turn-auf .st-turn-row { min-height: 24px; font-size: 13px; }
+.st-turn-auf .st-turn-name { max-width: none; }
+.st-turn-auf .btn { min-height: 30px; padding: 2px 10px; }
+/* neben der Hälfte des Gegners (StTurnPanel, `lage`) */
+.st-phase-column { pointer-events: none; }   /* ihr leerer Platz bleibt auf den eigenen Zonen liegen */
+.st-phase-column > * { pointer-events: auto; }
+.st-turn-panel.is-schmal { box-sizing: border-box; min-width: 0; padding: 6px 5px; gap: 4px; }
+.st-turn-panel.is-schmal .st-turn-row { gap: 3px; padding: 1px 2px; }
+.st-turn-panel.is-schmal .st-turn-name { min-width: 0; }
+.st-turn-panel.is-schmal .st-turn-actors { letter-spacing: 0; }
+.st-turn-kurz { padding: 4px 2px; font-size: 10px; min-height: 26px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.st-turn-panel.is-schmal .st-pass-btn { padding-left: 2px; padding-right: 2px; font-size: 10px; white-space: nowrap; }
 
 /* Handy quer, Vorbereitung: Ready-Knopf in der Kopfzeile statt darunter — sonst liegt die Support-Reihe der Heimbasis unter der Hand */
 @media (pointer: coarse) and (max-height: 600px) {
@@ -165,10 +179,6 @@
   .st-leiste-mitte b { color: #ffffff; font-variant-numeric: tabular-nums; }
   .st-leiste-teil.st-leiste-mitte.is-out { color: #fe5154; border-color: #fe5154; }
   .phase-column .st-pass-btn.st-leiste-teil { padding: 0 4px !important; font-size: 10px; white-space: nowrap; }
-  .st-turn-auf { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 300px; gap: 4px; padding: 6px 10px; background: #08060c; border: 2px solid #fad54a; border-radius: 0; }
-  .st-turn-auf .st-turn-row { min-height: 24px; font-size: 13px; }
-  .st-turn-auf .st-turn-name { max-width: none; }
-  .st-turn-auf .btn { min-height: 30px; padding: 2px 10px; }
 }
 
 /* Akteure: Wer GERADE handelt, leuchtet kräftig und pulsiert (auf jedem Brett); bereite Akteure des Spielers am Zug tragen einen
@@ -181,25 +191,29 @@
 /* Spielerwahl: der Gegner, dessen Brett gerade im Hauptfeld steht, ist markiert */
 .st-picker-viewed { box-shadow: 0 0 0 3px #fad54a, 0 0 0 2px #fad54a; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='4' height='4' shape-rendering='crispEdges'%3E%3Crect x='2' y='0' width='2' height='2' fill='%23fad54a'/%3E%3C/svg%3E") 0 0 / 4px 4px !important; }
 .st-picker-badge { margin-left: auto; padding: 1px 6px; font-size: 9px; letter-spacing: 1px; font-weight: 800; color: #3a2412; background: #fad54a; box-shadow: 0 2px 0 0 #72541d; }
-.st-hero-menu { display: flex; flex-direction: column; gap: 6px; min-width: 150px; }
+/* Breite aus dem Inhalt, nicht aus dem Rest bis zum Bildrand: sonst misst StHeroMenu eine schmalere Breite, als das verschobene Menü dann hat (lange Hero-Namen) */
+.st-hero-menu { display: flex; flex-direction: column; gap: 6px; min-width: 150px; width: max-content; max-width: min(270px, calc(100vw - 12px)); box-sizing: border-box; }
+.st-hero-menu .btn { white-space: normal; }
 .st-menu-title { font-size: 10px; color: var(--accent); text-align: center; }
 
 /* ═══ Skill Test: Mini-Kacheln der übrigen Gegner (N-Spieler-Brett) ═══ */
+/* Der Streifen der kleinen Bretter darf das Brett nicht breiter machen als seinen Platz: sonst lag die rechte Spalte (Stapel, LOG/CHAT) außerhalb des Bildes */
+.board-center[data-st-mehrere] { min-width: 0; }
 .st-mini-strip { display: flex; flex-wrap: nowrap; gap: 8px; align-items: flex-start; padding: 4px 6px; overflow-x: auto; overflow-y: hidden; flex: 0 0 auto; max-height: 190px; scrollbar-width: thin; }
 .st-mini { flex: 0 0 auto; position: relative; cursor: default; border: 2px solid #1a1a2e; border-radius: 0; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='4' height='4' shape-rendering='crispEdges'%3E%3Crect x='2' y='0' width='2' height='2' fill='%2308060c'/%3E%3Crect x='0' y='2' width='2' height='2' fill='%2308060c'/%3E%3C/svg%3E") 0 0 / 4px 4px; transition: transform .12s steps(3, end), border-color .12s steps(3, end); }
 .st-mini:hover { border-color: #9aa3b6; transform: translateY(1px); }
 .st-mini-turn { border-color: #fad54a; box-shadow: 0 0 0 2px #a87c00; }
 .st-mini-out { opacity: .45; filter: grayscale(.8); }
-.st-mini-head { display: flex; align-items: center; gap: 6px; padding: 1px 6px; font-size: 11px; font-weight: 700; color: #ffffff; border-bottom: 2px solid #59606e; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='4' height='4' shape-rendering='crispEdges'%3E%3Crect x='2' y='0' width='2' height='2' fill='%23000000'/%3E%3Crect x='0' y='2' width='2' height='2' fill='%23000000'/%3E%3C/svg%3E") 0 0 / 4px 4px; border-radius: 0; }
-.st-mini-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 220px; }
+.st-mini-head { display: flex; align-items: center; gap: 6px; padding: 1px 6px; font-size: 11px; font-weight: 700; color: #ffffff; border-bottom: 2px solid #59606e; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='4' height='4' shape-rendering='crispEdges'%3E%3Crect x='2' y='0' width='2' height='2' fill='%23000000'/%3E%3Crect x='0' y='2' width='2' height='2' fill='%23000000'/%3E%3C/svg%3E") 0 0 / 4px 4px; border-radius: 0; box-sizing: border-box; width: 0; min-width: 100%; }
+.st-mini-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 220px; flex: 0 1 auto; min-width: 0; }
 .st-mini-flag { color: #fad54a; }
 .st-mini-head { cursor: pointer; }
 .st-mini-zoom { margin-left: auto; opacity: .7; }
-.st-mini-body { zoom: .4; pointer-events: auto; }
+.st-mini-body { zoom: var(--st-mini-zoom, .4); pointer-events: auto; }   /* kleiner, wenn sonst nicht alle nebeneinander passen: `stStreifenRef` (app-skilltest.jsx) */
 .st-mini-body .board-row { transform: none; }
 
 .st-mini-main { display: flex; align-items: flex-start; gap: 4px; }
-.st-mini-area { zoom: .4; position: relative; flex: 0 0 auto; width: var(--zone-w, 68px); height: calc(var(--zone-h, 95px) + var(--area-stack-offset, 18px) * 2); margin: 2px 4px 0 0; }
+.st-mini-area { zoom: var(--st-mini-zoom, .4); position: relative; flex: 0 0 auto; width: var(--zone-w, 68px); height: calc(var(--zone-h, 95px) + var(--area-stack-offset, 18px) * 2); margin: 2px 4px 0 0; }
 
 /* ═══ Skill Test: Rangliste im Endbildschirm ═══ */
 .st-ranking { margin: 0 auto 14px; min-width: 320px; max-width: 460px; display: flex; flex-direction: column; gap: 3px; }
@@ -236,6 +250,7 @@
 .st-chip .st-unknown { width: 20px; height: 20px; border-width: 2px; border-radius: 0; }
 .st-player-ava .st-unknown { border: 0; border-radius: 0; }
 .st-seat-name { width: 100%; font-weight: 700; font-size: 11px; line-height: 1.25; color: var(--text); overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+@media (max-height: 500px) { .st-lobby-grid { gap: 8px; margin-bottom: 10px; } .st-seat { height: 116px; padding: 5px 5px 4px; } }
 .st-seat.is-empty .st-seat-name { color: var(--text2); }
 .st-seat-role { font-size: 9px; color: var(--text2); margin-top: auto; }
 .st-seat-remove { position: absolute; top: 2px; right: 2px; padding: 0 6px; font-size: 11px; line-height: 16px; z-index: 2; }

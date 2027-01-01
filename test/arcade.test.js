@@ -30,10 +30,10 @@ function png(datei) {
   return { w, h, rgba: o };
 }
 
-test('Liste: fünf Einträge, oben MOE Wars, dann Hour of the Beast, drei geheim; jedes Spiel hat seinen Ordner', () => {
+test('Liste: fünf Einträge, oben MOE Wars, dann Hour of the Beast und The Pixel Cup, zwei geheim; jedes Spiel hat seinen Ordner', () => {
   const l = JSON.parse(lies('arcade/spiele.json')).spiele;
-  assert.strictEqual(l.length, 5); assert.strictEqual(l[0].id, 'moe-wars'); assert.strictEqual(l[0].name, 'MOE Wars'); assert.strictEqual(l[1].id, 'hour-of-the-beast');
-  assert.strictEqual(l.filter(s => s.geheim && !s.id).length, 3);
+  assert.strictEqual(l.length, 5); assert.strictEqual(l[0].id, 'moe-wars'); assert.strictEqual(l[0].name, 'MOE Wars'); assert.strictEqual(l[1].id, 'hour-of-the-beast'); assert.strictEqual(l[2].id, 'the-pixel-cup');
+  assert.strictEqual(l.filter(s => s.geheim && !s.id).length, 2);
   for (const s of l.filter(q => q.id)) { assert.ok(fs.existsSync(path.join(A, s.id, 'index.html')), s.id); assert.ok(fs.existsSync(path.join(R, s.bild.slice(1))), s.bild); }
 });
 

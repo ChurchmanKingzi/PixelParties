@@ -70,6 +70,14 @@ function opponentsOfGs(gs, pi) {
   return out;
 }
 
+/**
+ * Anhang für den Namen eines „je Zug"-Merkers, der in jedem Zug eines Spielers neu gilt („the first time every turn", „at the end of every turn", Fenster „at the beginning of your opponent's turn").
+ * Im Skill Test trägt die ganze Round EIN `gs.turn`, und die Spieler wechseln sich darin mehrmals ab (1, 2, 3, 1, 2 …): je Spieler am Zug ein eigenes Feld, der Wert bleibt `gs.turn`. So gilt der
+ * Merker je Round genau einmal im Zug JEDES Spielers (Spielgestalter 1.1.2027); eine Marke „zuletzt aktiver Spieler" griffe beim zweiten Mal wieder. Normalspiel: leer.
+ * „Once per turn" des Besitzers bleibt bei `gs.turn` allein (im Skill Test je Round).
+ */
+function zugFeld(gs) { return gs?.skillTest ? `@${gs.activePlayer}` : ''; }
+
 /** Alle Sitze, `pi` zuerst: Karten, die ein Ziel auf dem GANZEN Brett wählen („the Hero this card is attached to", Book of Doom). Duell: `[pi, Gegner]`. */
 function alleSeitenGs(gs, pi) { return [pi, ...opponentsOfGs(gs, pi)]; }
 
@@ -107,4 +115,4 @@ function emitToOpponentsGs(gs, io, pi, event, payload) {
   }
 }
 
-module.exports = { opponentOfGs, opponentsOfGs, playerCountGs, emitToOpponentsGs, isSeat, sitzLebt, alleSeitenGs };
+module.exports = { opponentOfGs, opponentsOfGs, playerCountGs, emitToOpponentsGs, isSeat, sitzLebt, alleSeitenGs, zugFeld };

@@ -191,7 +191,7 @@ module.exports = {
       const attackSource = {
         name: CARD_NAME, owner: pi, heroIdx, controller: pi, heroOwner: ctx.cardHeroOwner ?? pi, usesHeroAtk: true,   // Als Befund 29.9.: Brettseite des Angreifers
       };
-      const finalDmg = await engine._fireAttackDeclare(attackSource, target, damage);
+      const finalDmg = await engine._fireAttackDeclare(attackSource, target, () => (hero.atk || 0) * ATK_MULT);
 
       // Geworfen, nicht gerannt: kein Ram, nur Flug und Einschlag.
       engine._broadcastEvent('play_zone_animation', {

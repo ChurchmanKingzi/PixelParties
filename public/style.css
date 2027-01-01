@@ -17324,7 +17324,14 @@ html[lang="de"] .menu-nav-btn--daily .menu-nav-label {
   .game-hand-me .game-hand-cards {
     align-items: flex-end !important;
     overflow: visible !important;
+    /* `overflow: visible` nimmt der Reihe das Schrumpfen (min-width: auto): volle Haende liefen nach rechts unter Sort, Shuffle und Gold und waren
+       dort nicht antippbar. So endet sie am Trennstrich, die Karten ruecken enger zusammen. */
+    min-width: 0;
+    margin-left: calc(var(--hand-avatar-ende) - var(--fan-pad-x));
   }
+  /* Volle Hand: links steht dafuer auch der Platz des Namens frei, bis zum Avatar. Der Platzhalter haelt eine kleine Hand in der Mitte und gibt als Erster nach. */
+  .game-hand-me { --hand-avatar-ende: 58px; }
+  .game-hand-me .game-hand-cards::after { content: ''; order: -1; flex: 0 1000 calc(var(--hand-zone) - var(--hand-avatar-ende)); min-width: 0; }
   .game-hand-me .game-hand-avatar-big {
     width: 28px !important; height: 28px !important;
   }
@@ -25549,8 +25556,14 @@ body.summon-pick .board-zone.board-zone-ability:not(.zone-drag-valid):not(.board
   grid-template-columns: 300px minmax(0, 1fr) 300px;
 }
 .lobby-raum > .lobby-social { grid-column: 1; }
-.lobby-raum > .lobby-raum-mitte { grid-column: 2; min-width: 0; display: flex; align-items: center; justify-content: center; overflow: auto; }
-.lobby-raum-mitte > .panel { width: min(var(--lobby-w, 720px), 100%) !important; max-width: none !important; box-sizing: border-box; }
+/* Mittig über den Rand des Kindes, nicht über `align-items`: ein Feld, das höher ist als das Bild (Skill Test mit acht Sitzen am Handy), bliebe sonst oben unerreichbar abgeschnitten */
+.lobby-raum > .lobby-raum-mitte { grid-column: 2; min-width: 0; display: flex; align-items: flex-start; justify-content: center; overflow: auto; }
+.lobby-raum-mitte > .panel { margin-block: auto; width: min(var(--lobby-w, 720px), 100%) !important; max-width: none !important; box-sizing: border-box; }
+/* Handy quer: für die leere rechte Spalte ist kein Platz, das Feld war sonst keine 200 px breit und passte nicht auf den Schirm */
+@media (max-height: 500px) {
+  .lobby-raum { grid-template-columns: 250px minmax(0, 1fr); }
+  .lobby-raum > .lobby-spalte.lobby-social { width: 250px; }
+}
 
 /* Raum-Einladungen: Zeilenmenü in der Liste (Besitzer) und Hinweis beim Empfänger */
 .social-row-wrap { display: flex; flex-direction: column; }

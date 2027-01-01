@@ -96,7 +96,7 @@ module.exports = {
       const attackSource = {
         name: CARD_NAME, owner: pi, heroIdx, controller: pi, heroOwner: ctx.cardHeroOwner ?? pi, usesHeroAtk: true,   // Als Befund 29.9.: Brettseite des Angreifers
       };
-      const finalDmg = await engine._fireAttackDeclare(attackSource, target, atk);
+      const finalDmg = await engine._fireAttackDeclare(attackSource, target, () => hero.atk || 0);
 
       // ── „Pocket Sand": ein SANDSTRAHL zum Ziel (v1149) ────────────────
       // Al 17.9.: „ein richtiger Strahl aus Sand, der auf das Ziel

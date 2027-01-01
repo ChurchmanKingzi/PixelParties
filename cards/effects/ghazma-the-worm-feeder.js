@@ -37,11 +37,12 @@ module.exports = {
       const gs = engine.gs;
       if (gs.result) return;
       // Einmal je Zug, egal wie viele Ghazmas lauschen.
-      if (gs._ghazmaZugende === gs.turn) return;
+      const feld = `_ghazmaZugende${require('./_opp').zugFeld(gs)}`;
+      if (gs[feld] === gs.turn) return;
       const pi = gs.activePlayer;
       const ps = gs.players[pi];
       if (!ps) return;
-      gs._ghazmaZugende = gs.turn;
+      gs[feld] = gs.turn;
       if (engine.shuffleBackIntoOwnDeckBlocked(pi)) return;   // Hatusbal beim Gegner des Spielers am Zug: nichts kommt zurück, nichts wird gezogen
 
       const db = engine._getCardDB();
