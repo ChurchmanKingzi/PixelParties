@@ -1,5 +1,5 @@
 // HOUR OF THE BEAST: die Figuren für das gemeinsame Dialogfenster (arcade/shared/dialog.js) und die Farben ihrer Namen mitten im Text. Die Texte selbst stehen in
-// daten/texte.json. Porträts: die Gesichter der Spielfiguren in vierfacher Größe, je Figur fünf Ausdrücke nebeneinander (MIMIK; gezeichnet in tools/gesichter.py).
+// daten/texte.json. Porträts: die Gesichter der Spielfiguren in vierfacher Größe, je Figur vier Ausdrücke nebeneinander (MIMIK; gezeichnet in tools/gesichter.py).
 // Welchen eine Zeile zeigt, steht bei ihr in daten/texte.json (`mimik`, ohne Eintrag neutral).
 // STIMMEN (Spielgestalter 1. und 2.1.2027):
 // Klaus: öliger, sanfter, KLUGER Anführer („Mmmmmm ...“), den alle für großartig halten. Er weiß, dass jemand an seiner Tür lauscht, und zeigt Kris ABSICHTLICH den falschen
@@ -13,7 +13,7 @@
 // Ingo: gieriger Feigling, rechnet alles in Geld um, schmeichelt („my leader“), schiebt andere vor. Erwin: sachlich, der eingeschleuste Detektiv.
 // Der Kreis von The Root hat FÜNF Spitzen, Klaus zeigt Kris den von Baaliel mit SECHS, Rhia malt ihn am Ende. The Root ist immer „it“ und wird wie ein Name gefärbt.
 const eigen = (n) => `/arcade/hour-of-the-beast/sprites/portraet_${n}.png`;
-const MIMIK = ['neutral', 'wuetend', 'traurig', 'genervt', 'froh'];
+const MIMIK = ['neutral', 'traurig', 'genervt', 'froh'];
 export const FIGUREN = {
   kris: { name: 'Kris', bild: eigen('kris'), farbe: '#f4ae64', seite: 'l', stimme: 1.7 },
   kris_denkt: { name: 'Kris (thinking)', bild: eigen('kris'), farbe: '#808898', textfarbe: '#9aa3b6', seite: 'l', stimme: 1.4, tempo: 30 },      // Gedanken: nur der Spieler hört sie; Text in Klammern

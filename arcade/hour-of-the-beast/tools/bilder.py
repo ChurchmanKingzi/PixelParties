@@ -4,7 +4,7 @@
   sprites/boden.png, oben.png   die Karte 320×240, getrennt in „unter den Figuren“ und „über den Figuren“
   sprites/<charset>.png         Figuren 24×32, Farbe 0 durchsichtig
   sprites/bild_<name>.png       Licht- und Nebelbilder der Befehle „Show Picture“
-  sprites/portraet_<wer>.png    fünfmal 76×51 fürs Dialogfenster: das Gesicht der Figur in vierfacher Größe mit jedem Ausdruck (gesichter.py), dahinter ihre Ecke des Kellers
+  sprites/portraet_<wer>.png    viermal 76×51 fürs Dialogfenster: das Gesicht der Figur in vierfacher Größe mit jedem Ausdruck (gesichter.py), dahinter ihre Ecke des Kellers
 Aufruf: python3 arcade/hour-of-the-beast/tools/bilder.py
 """
 import importlib
