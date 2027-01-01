@@ -67,7 +67,7 @@ export const INTRO = [
     kulisse(g, 'wand'); for (let i = 0; i < 9; i++) { const k = (t - 1 - i * .5) % 6, x = i % 2 ? 250 + zufall(i) * 50 : 20 + zufall(i) * 50, y = 22 + zufall(i, 1) * 60; if (k > 0 && k < 4.6 && k % 2.3 > .12) { g.fillStyle = k < .2 || k > 4.4 ? '#8b0d0d' : '#e73b41'; g.fillRect(Math.round(x), Math.round(y), 2, 1); g.fillRect(Math.round(x) + 5, Math.round(y), 2, 1); } }
     funken(g, t, 34); g.fillStyle = raster(g, '#fff196', 5 + Math.sin(t * 5) * 3); g.fillRect(150, 104, 22, 16); } },
   { texte: ['i_kult', 'i_klaus'], toene: [[.1, 'fire1', .5]], male: kult },
-  { texte: ['i_wurzel'], toene: [[.3, 'earth08', .8, .6], [1, 'earth03', .7, .7], [1.7, 'earth08', .9, .5], [3.1, 'wind07', .8, .5]], beben: (t) => (t > .3 && t < 2.6 ? 1 : 0), male(g, t) {
+  { texte: ['i_wurzel', 'i_horn'], toene: [[.3, 'earth08', .8, .6], [1, 'earth03', .7, .7], [1.7, 'earth08', .9, .5], [3.1, 'wind07', .8, .5]], beben: (t) => (t > .3 && t < 2.6 ? 1 : 0), male(g, t) {
     kulisse(g, 'wurzel'); const k = sanft((t - .3) / 2.3); g.save(); g.beginPath(); g.rect(0, 0, BK, 112); g.clip(); wesen(g, 'root', t, M, 112 + (1 - k) * 66); g.restore();
     if (k < 1) for (let i = 0; i < 16; i++) { const q = (t * 2 + zufall(i)) % 1; g.fillStyle = i % 2 ? '#270d0c' : '#5a341a'; g.fillRect(Math.round(M + (zufall(i, 1) - .5) * 44 * (1 + q)), Math.round(112 - Math.sin(q * 3.1) * 14), 2, 2); } funken(g, t, 10, ['#8b0d0d', '#e73b41']); } },
 ];
@@ -84,7 +84,7 @@ export const OUTRO = [
     [[-34, 34, .9], [34, 32, 1.3], [2, 54, 1.7]].forEach(([dx, dy, ab], i) => { const k = sanft((t - ab) / .5); if (k > 0) wesen(g, 'daemon', t + i, BX + dx * k, BY + 6 + (dy - 6 + 8) * k - Math.sin(k * 3.1) * 10); });
     const m = dasBild('maedchen'), weg = Math.max(0, t - 4.2), x = 214 + weg * 70, zittert = t > 2.9 && t < 4.2 ? Math.floor(t * 20) % 2 : 0, hopp = t > 2.9 && t < 3.15 ? 5 : weg ? Math.abs(Math.sin(weg * 11)) * 3 : 0;
     if (x < BK + 30) { g.save(); g.translate(Math.round(x) + zittert, Math.round(BY + 8 - hopp)); if (weg) { g.scale(-1, 1); g.translate(-m.width, 0); } g.drawImage(m, 0, 0); g.restore(); if (t > 2.9 && t < 4.2) text(g, '!', x + 7, BY - 7, { farbe: '#fff196' }); } funken(g, t, 22); } },
-  // Die neue Welt: Rhia neben ihrem Gott, Kris und Stefan davor
+  // Die neue Welt: Rhia neben ihrem Gott, Kris und Stephen davor
   { texte: ['t0764'], toene: [[.1, 'fire1', .6, .7], [3.4, 'strike03', .7, .8], [3.5, 'fire1', .8]], male(g, t) {
     kulisse(g, 'lava'); wesen(g, 'baaliel', t, M, 66); leute(g, 'chars4', 1, 2, t, M + 34, 68); [-84, -56, 84, 112].forEach((dx, i) => wesen(g, 'daemon', t + i * .4, M + dx, 78 + (i === 0 || i === 3 ? 18 : 0)));
     const k = klemme((t - 3.4) / 1.4); [['chars3', 5, -18], ['chars2', 5, 18]].forEach(([b, nr, dx]) => { if (k < 1) { leute(g, b, nr, 0, t, M + dx, 112); for (let i = 0; i < 26 * (t > 3.4); i++) { g.fillStyle = ['#ffdd00', '#ff8b1a', '#e73b41'][i % 3]; const q = (t * 2 + zufall(i)) % 1; g.fillRect(Math.round(M + dx + (zufall(i, 4) - .5) * 20), Math.round(112 - q * 38), 2, 3); } } else { g.fillStyle = '#1a1a2e'; g.fillRect(M + dx - 7, 109, 14, 3); g.fillRect(M + dx - 4, 107, 8, 2); g.fillStyle = raster(g, '#808898', 6); g.fillRect(M + dx - 6, 108, 12, 3); } }); funken(g, t, 30); } },

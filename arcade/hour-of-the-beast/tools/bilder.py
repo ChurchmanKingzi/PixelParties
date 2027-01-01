@@ -87,7 +87,7 @@ def licht(im, name, deckt=.6):
 
 
 # wer: (Blatt, Nr, Feld x, y, Richtung, Lichtbild, Ereignisse (Ritualkreis) zeigen)
-PORTRAET = {'kris': ('chars3', 5, 9, 5, 2, 'LightmapRitual', True), 'stefan': ('chars2', 5, 12, 3, 2, 'LightmapRitual1', False), 'rhia': ('chars4', 1, 2, 11, 2, 'LightmapRhia', False),
+PORTRAET = {'kris': ('chars3', 5, 9, 5, 2, 'LightmapRitual', True), 'stephen': ('chars2', 5, 12, 3, 2, 'LightmapRitual1', False), 'rhia': ('chars4', 1, 2, 11, 2, 'LightmapRhia', False),
             'rachel': ('chars4', 5, 3, 6, 2, 'LightmapRachel', False), 'erwin': ('chars3', 1, 17, 6, 2, 'LightmapErwin', False)}
 
 

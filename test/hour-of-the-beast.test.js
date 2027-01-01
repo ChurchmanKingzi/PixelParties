@@ -36,7 +36,7 @@ function suche(p) {
 test('Durchlauf: vom Klopfen bis zum Outro, mit jeder Antwort auf die Frage nach dem Verfolger', async () => {
   const { Rpg } = await kern(), gesehen = new Set(), start = new Spieler(new Rpg(K)); start.bisFrei(); assert.deepStrictEqual([start.s.z.held.x, start.s.z.held.y], [10, 2]); const stand = start.s.stand();
   start.texte.forEach(t => gesehen.add(t));
-  for (const plan of [['Kris'], ['Asriel'], ['Stefan'], ['Someone else', 'Ingo'], ['Someone else', 'Rhia'], ['Someone else', 'Erwin'], ['Someone else', 'Rachel']]) { const p = new Spieler(new Rpg(K).lade(stand), [...plan]); suche(p); assert.ok(p.ende, plan.join()); assert.strictEqual(p.plan.length, 0); p.texte.forEach(t => gesehen.add(t)); }
+  for (const plan of [['Kris'], ['Asriel'], ['Stephen'], ['Someone else', 'Ingo'], ['Someone else', 'Rhia'], ['Someone else', 'Erwin'], ['Someone else', 'Rachel']]) { const p = new Spieler(new Rpg(K).lade(stand), [...plan]); suche(p); assert.ok(p.ende, plan.join()); assert.strictEqual(p.plan.length, 0); p.texte.forEach(t => gesehen.add(t)); }
   const handlung = Object.keys(T).filter(t => /^t0(0[0-9]{2}|[1-6][0-9]{2}|7[0-5][0-9]|760|761)$/.test(t) && !['t0001'].includes(t)); assert.deepStrictEqual(handlung.filter(t => !gesehen.has(t)), [], 'jede Zeile der Handlung kommt vor');
 });
 test('Ingo erinnert an das, was noch fehlt; ohne alle Hinweise lässt er Kris nicht zurück', async () => {
@@ -52,8 +52,8 @@ test('Texte: vollständig, englisch, The Root statt Sataniel, höchstens vier Ze
   const listen = [...Object.values(K.ereignisse).flatMap(e => e.seiten.map(s => s.tun)), ...Object.values(K.gemeinsam).map(g => g.tun)].flat(), figuren = lies('js/figuren.js'), folge = lies('js/bilderfolge.js');
   for (const b of listen) if (b[0] === 'text') assert.ok(T[b[2]], b[2]); for (const [, id] of [...folge.matchAll(/'((?:t\d{4}|[io]_[a-z]+))'/g)]) assert.ok(T[id], id);
   const glyphen = JSON.parse(fs.readFileSync(path.join(R, 'public/cardgen/glyphs.json'), 'utf8')).glyphs;
-  for (const [id, t] of Object.entries(T)) {
-    assert.ok(!/Satan|Bruder|Schwester|\\/.test(t.text), id); assert.ok(!t.wer || figuren.includes(`\n  ${t.wer}: {`), id); for (const c of t.text) assert.ok(c === ' ' || glyphen[c], id + ' ' + c);
+  for (const [id, t] of Object.entries(T).flatMap(([id, t]) => [[id, t], ...(t.mehr || []).map(m => [id, m])])) {
+    assert.ok(!/Satan|Stefan|Bruder|Schwester|\\/.test(t.text), id); assert.ok(!t.wer || figuren.includes(`\n  ${t.wer}: {`), id); for (const c of t.text) assert.ok(c === ' ' || glyphen[c], id + ' ' + c);
     const breit = (w) => [...w].reduce((s, c) => s + (glyphen[c] || { a: 800 }).a / 200, 0); let z = 1, l = 0; for (const w of t.text.replace(/\*/g, '').split(' ')) { if (l && l + 4 + breit(w) > (t.wer ? 444 : 532)) { z++; l = breit(w); } else l += (l ? 4 : 0) + breit(w); } assert.ok(z <= 4, id + ' ist zu lang');
   }
   const klaenge = json('klaenge/liste.json'), da = (p) => fs.existsSync(path.join(R, p)); for (const k of klaenge) assert.ok(da(`arcade/hour-of-the-beast/klaenge/${k}.ogg`), k);
@@ -61,11 +61,11 @@ test('Texte: vollständig, englisch, The Root statt Sataniel, höchstens vier Ze
   for (const [, n] of folge.matchAll(/\[[\d.]+, '(\w+)', \.?\d/g)) assert.ok(klaenge.includes(n), n); for (const m of ['hotb_stille', 'hotb_haunted', 'hotb_malice', 'hotb_showdown', 'baaliel']) assert.ok(da(`public/music/bgm_${m}.ogg`), m);
   for (const [, n] of figuren.matchAll(/karte\('(\w+)'\)/g)) assert.ok(da(`data/card-art/native/${n}.png`), n); for (const [, n] of figuren.matchAll(/eigen\('(\w+)'\)/g)) assert.ok(da(`arcade/hour-of-the-beast/sprites/portraet_${n}.png`), n);
 });
-test('Seite: Startbild aktuell, richtige Größe von Anfang an, alle Module vorgeladen, gemeinsames Dialogfenster, Belohnung Monster Prince Asriel', () => {
+test('Seite: Startbild aktuell, richtige Größe von Anfang an, alle Module vorgeladen, gemeinsames Dialogfenster, Belohnung: drei Skins', () => {
   const h = lies('index.html'), m = lies('js/main.js'), sp = JSON.parse(fs.readFileSync(path.join(R, 'arcade/spiele.json'), 'utf8')).spiele.find(q => q.id === 'hour-of-the-beast');
   assert.ok(h.includes('<img id="start" src="sprites/titel-start.png"')); assert.strictEqual(sp.start, '/arcade/hour-of-the-beast/sprites/titel-start.png'); assert.match(h, /ganz \/ voll > \.95/);
   const { stand } = require('../arcade/hour-of-the-beast/tools/titelstart.cjs'); assert.strictEqual(json('sprites/titel-start.json').stand, stand(), 'neu backen: node arcade/hour-of-the-beast/tools/titelstart.cjs');
   for (const f of fs.readdirSync(path.join(S, 'js'))) assert.ok(h.includes(`modulepreload" href="js/${f}"`), f); for (const [, f] of (m + lies('js/bilderfolge.js') + lies('js/bild.js')).matchAll(/shared\/(\w+\.js)/g)) assert.ok(h.includes('../shared/' + f), f);
   assert.match(m, /shared\/dialog\.js/); assert.match(m, /function outro\(\) \{\s*abschluss\(\)/); assert.match(m, /abspann\(\)/); assert.match(m, /then\(freigabe\)/);
-  assert.deepStrictEqual(require('../arcade-belohnung').skinsVon('hour-of-the-beast'), ['Monster Prince Asriel']); const skins = JSON.parse(fs.readFileSync(path.join(R, 'data/skins.json'), 'utf8')); assert.ok(Object.values(skins).some(l => l.includes('Monster Prince Asriel')));
+  assert.deepStrictEqual(require('../arcade-belohnung').skinsVon('hour-of-the-beast'), ['Monster Prince Asriel', 'ELEGANT Ingo', 'Overlord Baaliel']); const skins = JSON.parse(fs.readFileSync(path.join(R, 'data/skins.json'), 'utf8')); for (const n of sp.skins) assert.ok(Object.values(skins).some(l => l.includes(n)), n);
 });

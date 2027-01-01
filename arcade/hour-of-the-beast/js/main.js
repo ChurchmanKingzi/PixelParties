@@ -13,7 +13,7 @@ import { ladebild } from '../../shared/ladebild.js';
 import { Rpg, DT } from './rpg.js';
 import { Buehne, B, H, py, ladeKarte, ladeKulissen, dasBild } from './bild.js';
 import { Bilderfolge, INTRO, OUTRO, ladeFiguren } from './bilderfolge.js';
-import { FIGUREN, WORTE, BETONT, zeile } from './figuren.js';
+import { FIGUREN, WORTE, BETONT, zeile, zeilen } from './figuren.js';
 
 const leinwand = document.getElementById('feld'), g = leinwand.getContext('2d', { alpha: false }), adr = new URLSearchParams(location.search);
 const ein = new Eingabe(window), dialog = new Dialog(FIGUREN, { worte: WORTE, betont: BETONT }), bank = new KlangBank('hour-of-the-beast');
@@ -46,7 +46,7 @@ function nimmFrage() {
   if (frage.art === 'ende') { outro(); return; }
   const fuss = (py(spiel.z.held) + 16 - buehne.cam) * 2;      // das Fenster verdeckt Kris nie
   dialog.oben = frage.oben ? fuss - 64 > 92 : fuss > H - 92;
-  if (frage.art === 'text') { speichere(); dialog.starte([zeile(texte[frage.id])], () => { frage = null; spiel.antwort(); }); return; }
+  if (frage.art === 'text') { speichere(); dialog.starte(zeilen(texte[frage.id]), () => { frage = null; spiel.antwort(); }); return; }
   wahlNr = 0; sperre = .25; if (!dialog.offen && texte[frage.text]) { dialog.starte([zeile(texte[frage.text])], null); dialog.zeit = 99; }
 }
 function waehle(i) { ton('choice1', { laut: .7 }); dialog.zeilen = null; frage = null; spiel.antwort(i); }

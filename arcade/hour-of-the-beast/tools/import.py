@@ -140,7 +140,7 @@ def ausklang(erste, rest):
             zeilen.append(s)
 
 
-WAHL = {'Jemand anderes': 'Someone else', 'Ja': 'Yes', 'Nein': 'No'}
+WAHL = {'Stefan': 'Stephen', 'Jemand anderes': 'Someone else', 'Ja': 'Yes', 'Nein': 'No'}
 PFX = re.compile(r'@pfx_(start|stop) "flame", "(fackel\d)"(?:, (\d+),(\d+))?')
 
 
