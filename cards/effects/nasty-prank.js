@@ -56,6 +56,12 @@ module.exports = {
     return true;
   },
 
+  /** Magic Mirror: der Hero, der den Prank gespielt hat, hat damit einen Spell ausgeführt — er darf keinen weiteren Nasty Prank spielen. */
+  spiegelKopie(engine, pi, { heroIdx, heroOwner, sourceInfo }) {
+    return module.exports.spellPerformedResolve(engine, pi, { performerOwner: sourceInfo.owner, heroOwner: sourceInfo.heroOwner ?? sourceInfo.owner, heroIdx: sourceInfo.heroIdx, spellName: CARD_NAME, cardType: 'Spell' },
+      { casterIdx: heroIdx, casterSeite: heroOwner });
+  },
+
   async spellPerformedResolve(engine, pi, info, opts = {}) {
     const gs = engine.gs;
     const cardName = baseCardName(info.spellName || '');

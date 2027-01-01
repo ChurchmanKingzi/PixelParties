@@ -48,6 +48,7 @@
 //  Abilities, die auf Stufe 2 gleich viel wirken (Alchemy: Kosten bleiben), nie auf einen Stapel der eigenen Seite.
 // ═══════════════════════════════════════════
 
+const { oberstesGlied } = require('./_kette-shared');   // Reactions antworten nur auf die oberste Karte der Kette
 const { baseCardName } = require('./_hooks');
 
 const CARD_NAME = 'Sinister Idol';
@@ -79,11 +80,10 @@ module.exports = {
   reactionCondition: (gs, pi, engine, chainCtx) => {
     const chain = chainCtx?.chain;
     if (!chain || chain.length < 1) return false;
-    const init = chain[0];
+    const init = oberstesGlied(chain);
     if (!init || !init.isInitialCard || init.negated) return false;
     if (init.cardType !== 'Ability' || init.fromBoard !== true) return false;
     if (!engine.opponentsOf(pi).includes(init.owner)) return false;          // „your opponent activates"
-    if (chain.some(l => l.cardName === CARD_NAME && !l.negated)) return false; // ein zweites Idol auf dieselbe Aktivierung ist sinnlos (es sähe Stufe 2)
     const st = stapelDerKette(engine, init.abilityZone);
     return !!st && st[0] === init.cardName && st.length === 3;                // „a level 3 Ability"
   },

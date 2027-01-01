@@ -37,7 +37,7 @@
 // ═══════════════════════════════════════════
 
 const { loadCardEffect } = require('./_loader');
-const { pickLastUntriggeredArrowLink, noteArrowActivated, istPfeilArtefakt } = require('./_arrows-shared');
+const { pickLastUntriggeredArrowLink, noteArrowActivated, istPfeilArtefakt, nurPfeileUeberDerAttack } = require('./_arrows-shared');
 
 const CARD_NAME = 'Arrow Slit';
 
@@ -55,7 +55,7 @@ module.exports = {
     // Arrow Slit chain onto a non-Attack chain that happens to contain
     // an Arrow (defensive; shouldn't happen given Arrow's own gate).
     const initial = chainCtx.chain.find(l => l.isInitialCard);
-    if (!initial || initial.cardType !== 'Attack') return false;
+    if (!initial || initial.cardType !== 'Attack' || !nurPfeileUeberDerAttack(chainCtx.chain)) return false;   // darauf liegt eine andere Antwort: der Pfeil ist nicht mehr die oberste Karte
     // Each Arrow Slit retriggers exactly one Arrow at resolve time —
     // so the chain can only support as many Slits as the Arrows pi
     // already played. Reject when every existing Arrow is already

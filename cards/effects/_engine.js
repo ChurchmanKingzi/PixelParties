@@ -12244,6 +12244,10 @@ class GameEngine {
       const rfOwner = this._findHeroOwner(target);
       const rfIdx = rfOwner >= 0 ? (this.gs.players[rfOwner]?.heroes || []).indexOf(target) : -1;
       if (rfIdx >= 0) {
+        // Rückstoß und Schaden von Reactions (Fireshield, Spiky Armor, Punch in the Box) sind ein Treffer (Regelentscheidung 1.1.2027): die Surprises des Getroffenen entscheiden selbst, ob die Kartenart passt.
+        if (!opts?.skipSurpriseCheck && (SURPRISE_SKIP_TYPES.has(type) || !(source.heroIdx >= 0))) {
+          await this._rxTrefferSurprises(this._rxRahmenFuer(source), [{ type: 'hero', owner: rfOwner, heroIdx: rfIdx, cardName: target.name }], source);
+        }
         await this._rxTrefferFenster([{ type: 'hero', owner: rfOwner, heroIdx: rfIdx, cardName: target.name }], source,
           { damageType: type, schaden: amount, cannotBeNegated: opts?.cannotBeNegated === true });
         if (this._immunGegenSchaden(rfOwner, rfIdx, source)) {
@@ -22507,8 +22511,10 @@ this._deathWatch = (this._deathWatchStack || []).length
     // Als Zusatzaktion läuft sie immer in einem anderen Effekt: dessen Schutzfenster überdauern sie (`alsTeilaktion`).
     if (opts?.alsZusatzaktion && !opts.platzieren && !opts._teilaktion) {
       const _rahmen = this.aktionBeginnt(opts.controller ?? playerIdx, cardName);
+      const _alsReaction = /^(Reaction|Surprise)$/.test(this._getCardDB()[String(opts.source?.name || opts.source || '').replace(/ reaction$/, '')]?.subtype || '') ? 1 : 0;   // Front Soldier, Explosive Drone …
+      this._reactionHandelt = (this._reactionHandelt || 0) + _alsReaction;
       try { return await this.alsTeilaktion(() => this.summonCreatureWithHooks(cardName, playerIdx, heroIdx, zoneSlot, { ...opts, _teilaktion: true })); }
-      finally { this.aktionEndet(_rahmen); }
+      finally { this._reactionHandelt -= _alsReaction; this.aktionEndet(_rahmen); }
     }
     // ★ Spielgestalter 14.12.2026: `platzieren: true` — der Effekt sagt „place": keine Aktion, also auch keine Zusatzaktion (kein Tor, keine Ladung, keine Meldung).
     const { summonWindow, platzieren, _handGezaehlt, ...rest } = opts || {};
@@ -34211,13 +34217,19 @@ this._deathWatch = (this._deathWatchStack || []).length
     }
   }
 
+  /** `fn` (synchron) als Frage einer Reaction ausführen: ihre Zusatzaktion nimmt nie die Hauptaktion, gesperrte Zusatzaktionen (Duigno) sperren auch sie. */
+  alsReactionGefragt(fn) {
+    this._reactionHandelt = (this._reactionHandelt || 0) + 1;
+    try { return fn(); } finally { this._reactionHandelt--; }
+  }
+
   /**
    * ★★ HAUPTAKTION ZUERST (Spielgestalter 14.12.2026: „Der Spieler sollte nicht die Wahl bekommen, die 'second Action' zu verschwenden, während die normale Main-Action
    * noch zur Verfügung steht. Diese wird by default IMMER als erste konsumiert.")
    * In der Action Phase des aktiven Spielers, solange seine Hauptaktion unbenutzt ist und keine Aktion läuft, nimmt JEDE Aktion die Hauptaktion und ist bezahlt — auch eine
    * Karte, die von sich aus eine Zusatzaktion ist (Quick Attack, Divine Gifts, Berserk …), ein Geber (Friendship, Idej Muras, Primordium, Mission …) und ein Effekt
    * „as an additional Action" (Sofortaktion, Guss, Beschwörung). Die andere Quelle bleibt unverbraucht. Ausnahmen: „place" ist keine Aktion (`inherentIstPlatzieren`),
-   * Nieht bezahlt seinen Guss selbst (`ohneMission`), Reaktionen im gegnerischen Zug (nicht der aktive Spieler). Skill Test: eigener Aktionshaushalt je Held, unverändert.
+   * Nieht bezahlt seinen Guss selbst (`ohneMission`), Reactions und Surprises (auch im eigenen Zug; Regelentscheidung 1.1.2027). Skill Test: eigener Aktionshaushalt je Held, unverändert.
    * Gelesen von `zusatzaktionGesperrt`, `zusatzaktionVorbuchen` (Effektwege) und server.js (`doPlaySpell`, `doPlayCreature`).
    */
   hauptaktionZuerst(playerIdx) {
@@ -34227,6 +34239,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     const ps = gs.players[playerIdx];
     if (!ps) return false;
     if ((ps._actionsPlayedThisPhase || 0) > 0 || ps._hauptaktionLaeuft) return false;   // eine Aktion läuft schon (sie hat die Hauptaktion)
+    if (this._inReactionCheck || this._rxLauf?.length || this._reactionHandelt > 0) return false;   // Regelentscheidung 1.1.2027: eine Reaction/Surprise kostet nie die Hauptaktion (Front Soldier gegen Burning Fuse)
     return !this.mainActionSpent(playerIdx);
   }
 
@@ -50869,17 +50882,17 @@ this._deathWatch = (this._deathWatchStack || []).length
     if (!deferred || deferred.length === 0) return;
     delete this.gs._deferredSurprises;
     for (const entry of deferred) {
-      if (this.gs._spellNegatedByEffect) continue; // Skip if effect was negated
       // W43a: die aufgeschobene Surprise (Jumpscare) ist die Quelle ihrer Zielwahl (`_tauntQuelleFuer`): W44a: sie zählt nach ihrem cardType als Attack/Spell/Creature effect.
       const _spVorher = this._surpriseLauf;
       // W46a: der Träger-Held der Surprise (`entry.heroIdx`/`heroOwner`, falls der Eintrag ihn nennt) ist „der Angreifer" der Surprise-Zielwahl — Retourkutschen-Surprises (Spike Trap, Booby Trap …) brauchen ihn.
       if (entry.name && entry.ownerIdx != null) this._surpriseLauf = { inst: { name: entry.name, owner: entry.ownerIdx, controller: entry.ownerIdx, heroIdx: entry.heroIdx ?? -1, ...(entry.heroOwner != null ? { heroOwner: entry.heroOwner } : {}), zone: 'surprise' }, steuerer: entry.ownerIdx, cur: this._currentEffectSource, act: this._activationSource };
       const _rahmen = this._rxRahmenAuf(entry.name, entry.ownerIdx, { casterIdx: entry.heroIdx, seiten: [entry.heroOwner] });
+      const _marken = this.gussMarkenBeiseite();   // „After the … effect resolves" gilt auch, wenn der Auslöser inzwischen negiert ist (Regelentscheidung 1.1.2027); dessen Negation trifft Jumpscare nicht
       try {
         await entry.execute(this);
       } catch (err) {
         if (!err?._reaktionNegiert) console.error('[Engine] deferred surprise error:', err.message);
-      } finally { this._surpriseLauf = _spVorher; this._rxRahmenZu(_rahmen); }
+      } finally { _marken(); this._surpriseLauf = _spVorher; this._rxRahmenZu(_rahmen); }
       if (entry.name) await this.raeumeVerbrauchteSpellSchilde(entry.name);   // Energy Aura hat ihn abgefangen
     }
   }
@@ -52917,6 +52930,12 @@ this._deathWatch = (this._deathWatchStack || []).length
       inst: extra.inst || null, casterIdx: extra.casterIdx ?? -1, gesehen: new Set(), negiert: false, cur: this._currentEffectSource, act: this._activationSource };
     this._rxLauf.push(rahmen);
     return rahmen;
+  }
+
+  /** Was Magic Mirror für die Kopie einer Reaction braucht (`spiegelKopie`): die Reaction merkt es vor ihrem Treffer an ihrem Rahmen (Fireshield: Schaden, Core Explosion: Level …). */
+  rxKontext(name, owner, daten) {
+    const r = this._rxRahmenFuer({ name, owner });
+    if (r) r.kontext = daten;
   }
 
   /** Beendet einen Rahmen (Objekt) bzw. den obersten der Karte `name` von `owner`; Immunitäten aus seinem Fenster enden mit ihm (die der äußeren Auflösung bleiben). */
@@ -59440,7 +59459,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     // (Spider Silk Bridge, Glass Wall: `staysFaceUpOnActivation`/`stayFaceUp`) oder aus der Ablage gelöscht wird (Cute Spider) — dann kein Buddy.
     const _surpriseBuddy = this.neuesBuddyTicket('surprise', {
       kartenBesitzer: isSeat(this, inst?.originalOwner) ? inst.originalOwner : playerIdx,
-      ablageErwartet: () => !fromDiscard && !isBakhmSlot && !_surpriseLoescht && !script?.staysFaceUpOnActivation && !result?.stayFaceUp && !script?.deleteOnUse
+      ablageErwartet: () => !fromDiscard && !opts.alsKopie && !isBakhmSlot && !_surpriseLoescht && !script?.staysFaceUpOnActivation && !result?.stayFaceUp && !script?.deleteOnUse
         && !hasCardType(cardDataForDelay, 'Creature'),
     });
     if (!surpriseNegated && (cardDataForDelay?.cardType === 'Spell' || cardDataForDelay?.cardType === 'Attack')) {   // v1154
@@ -59630,6 +59649,8 @@ this._deathWatch = (this._deathWatchStack || []).length
     // falls through to the discard branch below.
     if (inst?._selbstAbgelegt) {
       // nichts zu tun: sie hat sich während ihrer Aktivierung selbst abgelegt (Spider Silk Bridge)
+    } else if (opts.alsKopie) {   // Magic Mirror: eine Kopie ist keine Karte, sie verschwindet (angehängt bleibt sie als Token-Instanz liegen)
+      if (inst?.zone === ZONES.SURPRISE) this._untrackCard(inst.id);
     } else if (_leihKarteWeg && !_beschwoerungNegiert) {
       // nichts zu tun: die Karte hat Bakhms Support Zone schon auf anderem Weg verlassen (ihr Abgang hat sie bewegt bzw. abgelegt)
     } else if (_beschwoerungNegiert) {

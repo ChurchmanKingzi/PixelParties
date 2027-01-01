@@ -167,7 +167,7 @@ async function anbieten(engine, pi) {
   await engine._rxPayWisdom(ps, wirkerPlan);   // W21a: Wisdom-Abwurf des Wirkers (Karte ist schon aus der Hand)
 
   // Reveal to opponent + spectators (same etiquette as Jump in the River).
-  const oppIdx = engine.opponentOf(pi);
+  const oppIdx = gs.skillTest ? gs.activePlayer : engine.opponentOf(pi);   // Skill Test: der Gegner, dessen Zug gerade beginnt (wie Gathering Storm)
   const oppSid = gs.players[oppIdx]?.socketId;
   if (oppSid) engine.io.to(oppSid).emit('card_reveal', { cardName: CARD_NAME });
   if (engine.room?.spectators) {
@@ -278,8 +278,9 @@ module.exports = {
       const pi = ctx.cardOwner;
 
       // One prompt per turn even with multiple copies in hand.
-      if (gs._unwantedAudiencePromptDone === gs.turn) return;
-      gs._unwantedAudiencePromptDone = gs.turn;
+      const gefragt = `${gs.turn}:${pi}:${gs.activePlayer}`;
+      if (gs._unwantedAudiencePromptDone === gefragt) return;
+      gs._unwantedAudiencePromptDone = gefragt;
 
       while (await anbieten(engine, pi));   // wurde die Kopie negiert, darf die nächste folgen (wie Jump in the River, Dive Down)
     },

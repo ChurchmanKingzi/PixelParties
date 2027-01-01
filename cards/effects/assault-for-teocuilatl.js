@@ -34,6 +34,7 @@
 //  noch gut gefüllt ist und die Creature etwas wert ist; sonst lässt sie die Creature fallen.
 // ═══════════════════════════════════════════
 
+const { oberstesGlied } = require('./_kette-shared');   // Reactions antworten nur auf die oberste Karte der Kette
 const { hasCardType, isCreatureSource, resolveSourceCreature } = require('./_hooks');
 const { freierAusloeser, negiertAusloeser } = require('./_freier-ausloeser-shared');
 
@@ -90,8 +91,8 @@ module.exports = {
   reactionCondition(gs, pi, engine, chainCtx) {
     const chain = chainCtx?.chain;
     if (!chain || chain.length < 1) return false;
-    const initial = chain.find(l => l.isInitialCard);
-    if (!initial || initial.cardType !== 'CreatureEffect' || initial.negated) return false;
+    const initial = oberstesGlied(chain);
+    if (!initial?.isInitialCard || initial.cardType !== 'CreatureEffect' || initial.negated) return false;
     if (initial.owner === pi) return false;
     const ziel = aktivierendeCreature(gs, pi);
     if (!ziel) return false;

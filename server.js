@@ -12780,6 +12780,32 @@ async function doPlayCreature(room, pi, { cardName, handIndex, heroIdx, zoneSlot
       ...(_bezahlteZusatzaktion ? { aktionBezahlt: false } : {}),
     });
 
+    /** Die Creature ist gespielt, landet aber nicht (negiert, kein Platz mehr): Action, Folge, Meldungen und Phase wie nach einer gelandeten. */
+    const _gespieltOhneLandung = async () => {
+      // Mark the casting Hero as having spent their Action — same gate
+      // as the spell/attack path. A negated Creature still consumes the
+      // Action resource (the spell-school requirement, action-economy,
+      // and chain-reaction window all already fired).
+      if (!effectiveIsInherent && !additionalConsumed && !isReactionSubtype) {
+        if (!ps.heroesActedThisTurn) ps.heroesActedThisTurn = [];
+        if (!ps.heroesActedThisTurn.includes(heroIdx)) ps.heroesActedThisTurn.push(heroIdx);
+      }
+      // ★ v1018 (Als Befund 12.9.): `!isInherentAction` FEHLTE HIER.
+      // Eine inhaerent gespielte Kreatur (Aggressive Town Guard, wenn
+      // noch nichts beschworen wurde) kostet gar keine Aktion — der
+      // Stempel oben unterbleibt deshalb zu Recht. Ohne denselben
+      // Riegel an der Phasenschaltung flog der Spieler aber trotzdem
+      // aus der Action Phase: die Beschwoerung wurde negiert, Off Duty
+      // gab (richtig) keine Ersatzaktion, und die eigentliche Aktion
+      // war weg. Der Normalweg unten prueft `!effectiveIsInherent`
+      // seit jeher; der Negat-Zweig ist jetzt angeglichen — samt der
+      // v991-Pruefung „der zweite Zuschlag muss auch EINLOESBAR sein".
+      room.engine.aktionsfolgeNegiert(pi, { art: 'creature', karte: cardName, zusatz: !!usingAdditional || !!effectiveIsInherent, reaktion: !!isReactionSubtype });
+      if (!_istPlatzieren) await room.engine.meldeAktionVerhindert({ actionType: 'creature', playerIdx: pi, heroIdx, heroOwner, cardName, isAdditional: !!usingAdditional, isInherent: !!effectiveIsInherent, isReaction: !!isReactionSubtype });
+      if (_missionBeleg?.gebucht) room.engine.zusatzaktionFest(_missionBeleg);   // negiert ist benutzt: die Mission-Ladung bleibt weg (wie bei einer aufgelösten Beschwörung)
+      await _phaseNachBeschwoerung();
+    };
+
     // ★ W5b-Z1b (Al, Welle 5: „No Retreat soll die Priests erkennen"): Negiert No Retreat! die Zusatzbeschwörung, deren Kosten
     // das Zurückmischen sind (Priest of Luna/Tempeste), ist NUR dieser Weg negiert: nichts gemischt, nichts bezahlt, die Karte
     // bleibt auf der Hand und keine Aktion ist verbraucht (Rückabwicklung wie bei einem abgelehnten `beforeSummon`).
@@ -12817,28 +12843,7 @@ async function doPlayCreature(room, pi, { cardName, handIndex, heroIdx, zoneSlot
       const negatedDiscardOwner = room.engine._consumeHandCardOrigin(pi, cardName);
       await room.engine.routeNegatedInitialCard(negatedDiscardOwner, cardName, chainResult, _negHi, { spieler: pi });
       room.engine.log('creature_negated', { card: cardName, player: ps.username });
-      // Mark the casting Hero as having spent their Action — same gate
-      // as the spell/attack path. A negated Creature still consumes the
-      // Action resource (the spell-school requirement, action-economy,
-      // and chain-reaction window all already fired).
-      if (!effectiveIsInherent && !additionalConsumed && !isReactionSubtype) {
-        if (!ps.heroesActedThisTurn) ps.heroesActedThisTurn = [];
-        if (!ps.heroesActedThisTurn.includes(heroIdx)) ps.heroesActedThisTurn.push(heroIdx);
-      }
-      // ★ v1018 (Als Befund 12.9.): `!isInherentAction` FEHLTE HIER.
-      // Eine inhaerent gespielte Kreatur (Aggressive Town Guard, wenn
-      // noch nichts beschworen wurde) kostet gar keine Aktion — der
-      // Stempel oben unterbleibt deshalb zu Recht. Ohne denselben
-      // Riegel an der Phasenschaltung flog der Spieler aber trotzdem
-      // aus der Action Phase: die Beschwoerung wurde negiert, Off Duty
-      // gab (richtig) keine Ersatzaktion, und die eigentliche Aktion
-      // war weg. Der Normalweg unten prueft `!effectiveIsInherent`
-      // seit jeher; der Negat-Zweig ist jetzt angeglichen — samt der
-      // v991-Pruefung „der zweite Zuschlag muss auch EINLOESBAR sein".
-      room.engine.aktionsfolgeNegiert(pi, { art: 'creature', karte: cardName, zusatz: !!usingAdditional || !!effectiveIsInherent, reaktion: !!isReactionSubtype });
-      if (!_istPlatzieren) await room.engine.meldeAktionVerhindert({ actionType: 'creature', playerIdx: pi, heroIdx, heroOwner, cardName, isAdditional: !!usingAdditional, isInherent: !!effectiveIsInherent, isReaction: !!isReactionSubtype });
-      if (_missionBeleg?.gebucht) room.engine.zusatzaktionFest(_missionBeleg);   // negiert ist benutzt: die Mission-Ladung bleibt weg (wie bei einer aufgelösten Beschwörung)
-      await _phaseNachBeschwoerung();
+      await _gespieltOhneLandung();
       for (let i = 0; i < roomPlayerCount(room); i++) sendGameState(room, i); sendSpectatorGameState(room);
       return true;
     }
@@ -12917,6 +12922,22 @@ async function doPlayCreature(room, pi, { cardName, handIndex, heroIdx, zoneSlot
       if (!placeResult) {
         // Tribut-Stempel dieser Beschwörung verwerfen — sie findet nicht statt (sonst läge er bis zur nächsten gleichnamigen Beschwörung).
         room.engine.takeTributeSummonExtras(cardName, pi);
+        // Regelentscheidung 1.1.2027: hat in der Kette eine andere Karte die letzte Zone belegt (Front Soldier gegen The Master's Plan), fizzelt die Beschwörung wie bei Attachments und
+        // Artifacts: gespielt, in die Ablage ihres Besitzers, Action und Preise verbraucht.
+        if (chainResult.chainFormed) {
+          if (gs._pendingCardReveal) room.engine._firePendingCardReveal();
+          await room.engine.commitHeroActionCost(heroOwner, heroIdx);
+          await _beschwoerpreisZahlen();
+          _heroCostFinalized = true;
+          const besitzer = room.engine._consumeHandCardOrigin(pi, cardName);
+          room.engine._broadcastEvent('play_pile_transfer', { owner: pi, cardName, from: fromCreation ? 'creation' : 'hand', to: 'discard', asPlay: true, fromHandIdx: _flugIdx, ...(besitzer !== pi ? { toOwner: besitzer } : {}) });
+          room.engine.legeInStapel(besitzer, 'discard', cardName);
+          room.engine.log('creature_fizzle', { card: cardName, reason: 'zone_occupied_by_chain' });
+          await room.engine.zeigeFizzle(cardName, { playerIdx: pi, grund: 'zone_taken' });
+          await _gespieltOhneLandung();
+          for (let i = 0; i < roomPlayerCount(room); i++) sendGameState(room, i); sendSpectatorGameState(room);
+          return true;
+        }
         // Place fizzled (full zone, etc.) — refund Hero pre-action cost.
         await room.engine.refundHeroActionCost(heroOwner, heroIdx);
         _heroCostFinalized = true;

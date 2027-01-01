@@ -29,6 +29,11 @@
 //  „the user immediately performs a copy of it as an additional Action" ist eine Aktion: ist der Besitzer des Spiegels aktionsgesperrt (`engine.areActionsBlocked(ownerIdx)`:
 //  Overflowing Chalice, Kents Negativ-Gold-Sperre, `_playerActionLockedTurn`, `ps.actionLocked`), wird die KOPIE nicht gewirkt (keine Kosten, kein Einmal-Stempel, kein Kettenfenster).
 //  Der Zauber wird trotzdem negiert und die Pollution Tokens werden trotzdem gelegt — nur die Kopie entfällt.
+//
+//  ── KOPIE EINER SURPRISE ODER REACTION (Regelentscheidung 1.1.2027) ──
+//  • Surprise (Booby Trap, Frost Rune …): ausgelöst wie durch Telekinesis (`sourceInfo.telekinesis`: freie Zielwahl), als Kopie ohne Karte (`_activateSurprise`, `alsKopie`).
+//    Surprises mit `canTelekinesisActivate: false` ergeben so keinen Sinn: keine Kopie.
+//  • Reaction (Corpse Explosion, Fireshield …): nur, wenn ihr Skript `spiegelKopie(engine, pi, { heroIdx, heroOwner, sourceInfo, kontext })` anbietet (CARD_API „Magic Mirror und Reactions").
 // ═══════════════════════════════════════════
 
 const { placePollutionTokens, tokenPlatzFuer, tokenFizzle } = require('./_pollution-shared');
@@ -79,6 +84,41 @@ function kopieStapelBereinigen(engine, pi, cardName, summeVorher, staende = {}) 
       ueberschuss--;
       engine.log('magic_mirror_copy_vanished', { player: ps.username, card: cardName, pile: z });
     }
+  }
+}
+
+/** Ergibt diese Surprise, von Hand ausgelöst, einen Sinn? Dieselbe Frage wie Telekinesis und Sabrina. */
+function surpriseKopierbar(engine, pi, script, nutzer) {
+  if (!script?.onSurpriseActivate || script.canTelekinesisActivate === false || (script.staysFaceUpOnActivation && !script.haengtSichAn)) return false;
+  return typeof script.canTelekinesisActivate !== 'function' || !!script.canTelekinesisActivate(engine, pi, nutzer, { ausDeck: true });
+}
+
+/** Die Kopie einer Surprise oder Reaction ausführen (Kopf). Sie hinterlässt keine Karte. */
+async function antwortKopieren(engine, ctx, sourceInfo, script, alsSurprise) {
+  const gs = engine.gs, pi = ctx.cardOwner, heroIdx = ctx.cardHeroIdx, heroOwner = ctx.cardHeroOwner ?? pi, name = sourceInfo.cardName;
+  const kontext = engine._rxRahmenFuer({ name, owner: sourceInfo.owner })?.kontext || null;
+  const rahmen = engine.innererGuss(pi, name, { heroIdx, heroOwner });
+  const summe = kopieStapelSumme(gs, name), staende = kopieStaende(gs.players[pi], name), vorher = engine._spiegelKopieName;
+  const protokollZurueck = engine.eigenesZielprotokoll(name);
+  engine._spiegelKopieName = name;
+  try {
+    if (alsSurprise) {
+      await engine._activateSurprise(heroOwner, heroIdx, name, { telekinesis: true, forcedByCard: 'Magic Mirror', activatorIdx: engine.opponentOf(pi) }, script, { fromDeck: true, alsKopie: true, steuerer: pi });
+    } else {
+      const kette = await engine.performKettenfenster({ cardName: name, pi, heroIdx, heroOwner, ausHand: false, stufeEgal: true });
+      if (!kette.negated) {
+        const rx = engine._rxRahmenAuf(name, pi, { casterIdx: heroIdx, seiten: [heroOwner] });
+        try { await script.spiegelKopie(engine, pi, { heroIdx, heroOwner, sourceInfo, kontext }); }
+        catch (err) { engine._rxFehler('spiegelKopie', name, err); }
+        finally { engine._rxRahmenZu(rx); }
+      }
+      await rahmen.negiertMelden({ kette });
+    }
+  } finally {
+    engine._spiegelKopieName = vorher;
+    protokollZurueck();
+    kopieStapelBereinigen(engine, pi, name, summe, staende);
+    rahmen.ende();
   }
 }
 
@@ -195,7 +235,8 @@ module.exports = {
     // Welle 9: Kosten der Kopie. Die Tokens des Spiegels liegen schon; reicht der Platz/Vorrat für die Kosten des Zaubers nicht
     // mehr (`spellPlayCondition` der Kostenzahler) oder bricht der Spieler die Kostenwahl ab (`false`), gibt es keine Kopie —
     // das Original bleibt negiert.
-    let kopieMoeglich = !!script?.hooks?.onPlay;
+    const untertyp = String(sourceCd.subtype || ''), kopieSurprise = untertyp === 'Surprise', kopieReaction = untertyp === 'Reaction' && typeof script?.spiegelKopie === 'function';
+    let kopieMoeglich = kopieSurprise ? surpriseKopierbar(engine, ownerIdx, script, { seite: ctx.cardHeroOwner ?? ownerIdx, heroIdx: hostHeroIdx }) : kopieReaction || !!script?.hooks?.onPlay;
     // Spielgestalter-Entscheidung 18.11.2026: unter einer Aktionssperre des Besitzers entfällt NUR die Kopie (Negation und Pollution Tokens bleiben) — siehe Kopf.
     if (kopieMoeglich && engine.areActionsBlocked(ownerIdx)) {
       kopieMoeglich = false;
@@ -206,11 +247,12 @@ module.exports = {
     // ★ 14.12.2026 („Prüf einmal alle separaten Spellcasting-Wege!"): Welle 9 — die Kopie ist ein vollwertiges Wirken, nur die Stufe wird ignoriert. Also gelten auch die übrigen Tore
     // eines Effekt-Gusses (`kannSofortWirken`, ohne Hand/Stufe/Wisdom; im Zug des Gegners): `spellPlayCondition`, Divine Gift of Creation, Silence, Thalia, Friendship, Frost/Betäubung,
     // Nulled/Silenced des Trägers, Duigno/Mission („as an additional Action"). Gesperrt → nur die Kopie entfällt (Negation und Tokens bleiben, wie bei der Aktionssperre).
-    if (kopieMoeglich && !engine.kannSofortWirken(ownerIdx, hostHeroIdx, sourceCard, ctx.cardHeroOwner ?? ownerIdx, { alsZusatzaktion: true, zugUnabhaengig: true })) {
+    if (kopieMoeglich && (kopieSurprise || kopieReaction) && engine.zusatzaktionGesperrt(ownerIdx)) kopieMoeglich = false;   // Duigno, Mission ohne Ladung
+    if (kopieMoeglich && !kopieSurprise && !kopieReaction && !engine.kannSofortWirken(ownerIdx, hostHeroIdx, sourceCard, ctx.cardHeroOwner ?? ownerIdx, { alsZusatzaktion: true, zugUnabhaengig: true })) {
       kopieMoeglich = false;
       engine.log('magic_mirror_copy_blocked', { player: gs.players[ownerIdx]?.username, spell: sourceCard, reason: 'card_restrictions' });
     }
-    if (kopieMoeglich && typeof script.payActivationCost === 'function' && script.payActivationCost.length <= 1) {
+    if (kopieMoeglich && !kopieSurprise && !kopieReaction && typeof script.payActivationCost === 'function' && script.payActivationCost.length <= 1) {
       // Nur die Zauber-Form `payActivationCost(ctx)` (Kreaturen-/Helden-Reaktionen tragen `(engine, pi, …)` und sind keine Zauber).
       try {
         if (script.spellPlayCondition && !script.spellPlayCondition(gs, ownerIdx, engine)) kopieMoeglich = false;
@@ -230,11 +272,12 @@ module.exports = {
     }
     if (kopieMoeglich) {
       // Eigenes „once per game"-Limit des Spiegel-Besitzers verbrauchen (★ 14.12.2026: über `effektGussVerbuchen`, damit auch Thalia die Kopie sieht).
-      engine.effektGussVerbuchen(ownerIdx, sourceCard);
+      if (!kopieSurprise) engine.effektGussVerbuchen(ownerIdx, sourceCard);   // eine Surprise stempelt ihr Limit beim Aktivieren selbst
       // ★ Spielgestalter 14.12.2026: die Kopie ist „an additional Action" — unter Mission of the Light Brigade (nur im eigenen Zug) verbraucht sie eine Ladung (`zusatzaktionVerbuchen`).
       engine.zusatzaktionVerbuchen(ownerIdx);
     }
-    if (kopieMoeglich) {
+    if (kopieMoeglich && (kopieSurprise || kopieReaction)) await antwortKopieren(engine, ctx, sourceInfo, script, kopieSurprise);
+    else if (kopieMoeglich) {
       // Synthesize the card as if it were in the user's hand attached to
       // the host hero. _trackCard returns a fresh instance object; we pass
       // zone 'hand' so downstream cost logic in the spell treats it as a

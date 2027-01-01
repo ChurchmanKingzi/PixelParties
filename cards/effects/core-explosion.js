@@ -105,6 +105,12 @@ module.exports = {
     return schadenFuer(levelVon(engine, deathInfo)) > 0;
   },
 
+  /** Magic Mirror: derselbe Kern (Level der gefallenen Creature), gegen die Ziele des Gegners. */
+  async spiegelKopie(engine, pi, { heroIdx, heroOwner, kontext }) {
+    if (!(kontext?.level > 0)) return;
+    await this.creatureDefeatedResolve(engine, pi, { level: kontext.level, name: kontext.name, owner: heroOwner, heroIdx: -1 }, null, { casterIdx: heroIdx, casterSeite: heroOwner });
+  },
+
   async creatureDefeatedResolve(engine, pi, deathInfo, source, { casterIdx, casterSeite } = {}) {
     const gs = engine.gs;
     if (!gs.hoptUsed) gs.hoptUsed = {};
@@ -112,6 +118,7 @@ module.exports = {
 
     const oppIdx = engine.opponentOf(pi);
     const level = levelVon(engine, deathInfo);
+    engine.rxKontext(CARD_NAME, pi, { level, name: deathInfo.name });
     const schaden = schadenFuer(level);
     const wirker = typeof casterIdx === 'number' ? casterIdx : -1;
 

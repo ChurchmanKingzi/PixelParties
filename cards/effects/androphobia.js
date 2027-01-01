@@ -165,6 +165,13 @@ module.exports = {
     return host || null;
   },
 
+  /** Magic Mirror: die Kopie wählt ihren Wirt selbst und liegt als Kopie (Token) an ihm. */
+  async spiegelKopie(engine, pi, { heroIdx, heroOwner }) {
+    const opts = { _rxCast: { casterIdx: heroIdx, casterSeite: heroOwner } };
+    const wahl = moeglicheWirte(engine, pi).length ? await this.afterDamageChoose(engine, pi, null, -1, null, 0, null, opts) : null;
+    if (wahl) await this.afterDamageResolve(engine, pi, null, -1, null, 0, null, { ...opts, _wahl: wahl });
+  },
+
   /** Anlegen an den gewählten Helden. `true` = liegt am Helden (die Engine legt sie dann NICHT ab); `false` → Ablage. */
   async afterDamageResolve(engine, pi, target, targetHeroIdx, source, amount, type, opts = {}) {
     const gs = engine.gs;

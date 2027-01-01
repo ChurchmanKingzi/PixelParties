@@ -48,7 +48,15 @@ module.exports = {
     return !!resolveAttacker(engine, source)?.held;   // Brettseite des Handelnden (übernommener Hero)
   },
 
+  /** Magic Mirror: derselbe Schaden, zurück auf den Hero, der das Fireshield gespielt hat (halb, mit Destruction Magic 3 des Nutzers voll). */
+  spiegelKopie(engine, pi, { heroIdx, heroOwner, sourceInfo, kontext }) {
+    const nutzer = engine.gs.players[heroOwner]?.heroes?.[heroIdx];
+    if (!nutzer || !(kontext?.schaden > 0)) return null;
+    return this.afterDamageResolve(engine, pi, nutzer, heroIdx, { name: 'Fireshield', owner: sourceInfo.owner, heroIdx: sourceInfo.heroIdx, ...(sourceInfo.heroOwner != null ? { heroOwner: sourceInfo.heroOwner } : {}) }, kontext.schaden);
+  },
+
   async afterDamageResolve(engine, pi, target, targetHeroIdx, source, amount, type) {
+    engine.rxKontext('Fireshield', pi, { schaden: amount });
     const gs = engine.gs;
     const ps = gs.players[pi];
 

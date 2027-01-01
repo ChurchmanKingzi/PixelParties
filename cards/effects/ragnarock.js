@@ -21,6 +21,7 @@
 //  Ability laufen weiter.
 // ═══════════════════════════════════════════
 
+const { oberstesGlied } = require('./_kette-shared');   // Reactions antworten nur auf die oberste Karte der Kette
 const { SPEED, baseCardName } = require('./_hooks');
 
 const CARD_NAME = 'Ragnarock';
@@ -45,7 +46,7 @@ module.exports = {
    *   • we have a Coolness Stack to pay the cost from.
    */
   reactionCondition: (gs, pi, engine, chainCtx) => {
-    const initial = chainCtx?.chain?.[0];
+    const initial = oberstesGlied(chainCtx?.chain);
     if (!initial || !initial.isInitialCard) return false;
     if (initial.cardType !== 'Ability') return false;
     if (initial.fromBoard !== true) return false;
