@@ -28,7 +28,7 @@
 const { kreaturZonenZahl } = require('./_hooks');
 const { treatAsSacrificed } = require('./_chaorcs-shared');
 
-const { canHeroSummon } = require('./_summon-eligibility');
+const { canHeroSummon, beschwoererWaehlen } = require('./_summon-eligibility');
 const { canShareInto, geteiltZuerst } = require('./_alice-shared');
 
 const CARD_NAME = 'Chaorc Rider Warg';
@@ -132,22 +132,8 @@ module.exports = {
       zones = summonableZones(engine, pi);
       if (zones.length === 0) return;
 
-      let dest = zones[0];
-      if (zones.length > 1) {
-        const pick = await engine.promptGeneric(pi, {
-          type: 'zonePick',
-          title: CARD_NAME,
-          description: `Summon ${CARD_NAME} into which Support Zone?`,
-          zones,
-          cancellable: true,
-        });
-        if (!pick || pick.cancelled) return;
-        // Antwort ohne `owner` = eigene Seite; sonst die einzige passende.
-        dest = zones.find(z => (z.owner ?? pi) === (pick.owner ?? pi)
-            && z.heroIdx === pick.heroIdx && z.slotIdx === pick.slotIdx)
-          || zones.find(z => z.heroIdx === pick.heroIdx && z.slotIdx === pick.slotIdx);
-        if (!dest) return;
-      }
+      const dest = await beschwoererWaehlen(engine, pi, zones, CARD_NAME);   // Beschwörer wählen, Zone = seine erste freie
+      if (!dest) return;
       const seite = dest.owner ?? pi;   // Kontrolle statt Seite (Styx 28.9.)
 
       const q = engine._rxQuelleFuer(ps, CARD_NAME);

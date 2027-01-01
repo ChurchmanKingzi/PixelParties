@@ -151,4 +151,7 @@ module.exports = {
   // Gelesen von `_checkPreDamageHandReactions`: die Karte wandert in
   // den Deleted Pile statt in die Ablage (dieselbe Weiche wie Potions).
   deleteOnUse: true,
+
+  // „drop to 1 INSTEAD" ersetzt die Niederlage wie Guardian Angel: rettet auch vor Schaden, der „cannot be reduced or negated" ist (Spielgestalter 1.1.2027).
+  ersetztNiederlage: true,
 };

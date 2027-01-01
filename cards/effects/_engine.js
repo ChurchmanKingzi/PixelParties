@@ -9978,6 +9978,7 @@ class GameEngine {
     // Attack-Treffer schlägt dieselben „takes no damage"-Formen durch wie Ida (Storm Piano/Cheat Chair, Versteinerung, Succubus-/Lyta-Kontrolle); „unaffected by …"-Effekt-Immunitäten bleiben.
     if (this._empoweredStrikeHeld(source, type)) return true;
     if (this._keuleDurchschlaegt(source, type, this._kontrolleurDesHeros(target), target.statuses?.stunned?.appliedBy)) return true;
+    if (this._isHeroDamageUnstoppable(target)) return true;   // „Damage this Hero takes cannot be reduced or negated" (Tempeste, Prophecy of Tempeste): gilt auch unter dem eigenen Storm Piano; versteinert (Stun) ruht Tempestes Effekt (Spielgestalter 1.1.2027)
     if (this._bollwerkAktiv(target)) return true;   // Bulwark Snake: Schaden an diesem Hero lässt sich in keiner Form verhindern
     return this._ignoriertUnberuehrt(source, target, type);
   }
@@ -16674,6 +16675,7 @@ class GameEngine {
     this.log('deck_out', { player: ps.username });
     // Skill Test: es gibt keine Decks — leeres Deck heißt nur „nichts zu ziehen", nie Niederlage.
     if (this.gs.skillTest || this.gs.result || this.gs._endGameLaeuft) return;
+    if (this._gemeinsamerZug) { this._gemeinsamerZug.add(playerIdx); return; }   // „both players draw": entschieden wird, wenn beide gezogen haben (`gemeinsamZiehen`)
     const winnerIdx = playerIdx === 0 ? 1 : 0;
     this.log('deck_out_loss', { loser: ps.username, winner: this.gs.players[winnerIdx]?.username });
     if (this._inMctsSim) {
@@ -16681,6 +16683,26 @@ class GameEngine {
       this.gs.result = { winnerIdx, reason: 'deck_out' };
     } else if (this.onGameOver) {
       this.onGameOver(this.room, winnerIdx, 'deck_out');
+    }
+  }
+
+  /**
+   * „Both players draw …" (The Sacred Jewel, Draw, Front Soldier, Mass Routing): beide ziehen GLEICHZEITIG. Sind beide Decks leer, ist das ein Gleichstand, und den gewinnt wie jeden anderen der
+   * Karten-Wirker (Spielgestalter 1.1.2027; Q85); ist nur eines leer, verliert sein Spieler.
+   * @param {number} wirker  Spieler, dessen Karte ziehen lässt · @param {Function} fn  zieht für beide
+   */
+  async gemeinsamZiehen(wirker, fn) {
+    if (this._gemeinsamerZug) return fn();
+    const leer = this._gemeinsamerZug = new Set();
+    try { return await fn(); }
+    finally {
+      this._gemeinsamerZug = null;
+      if (leer.size > 1 && !this.gs.result && !this.gs._endGameLaeuft) {
+        const verlierer = this.opponentOf(wirker);
+        this.log('draw_resolved', { loser: this.gs.players[verlierer]?.username, winner: this.gs.players[wirker]?.username, decidedBy: 'caster' });
+        if (this._inMctsSim) this.gs.result = { winnerIdx: wirker, reason: 'draw_resolved' };
+        else this.onGameOver?.(this.room, wirker, 'draw_resolved');
+      } else if (leer.size === 1) this._ziehenAusLeeremDeck([...leer][0]);
     }
   }
 
@@ -18261,7 +18283,7 @@ class GameEngine {
    */
   gegenueberHeld(inst, pi, opts = {}) {
     const seite = this.physicalSide(inst);
-    const owner = seite >= 0 && this.gs.players[seite] ? this.opponentOf(seite) : this.opponentOf(pi);
+    const owner = seite >= 0 && this.gs.players[seite] && !this.gs.skillTest ? this.opponentOf(seite) : this.opponentOf(pi);
     const heroIdx = inst?.heroIdx;
     const hero = this.gs.players[owner]?.heroes?.[heroIdx];
     if (!hero?.name || (opts.lebend !== false && hero.hp <= 0)) return null;
@@ -33796,7 +33818,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       try {
         const ctx = this._createContext(_fInst, {});
         ctx.kostenStufe = level;   // W82: Kosten bleiben die der Stufe beim Aktivieren
-        abErgebnis = await this.mitPflichtAufloesung(playerIdx, fenster.pflicht, () => this._alsAktivierung(ctx, () => script.onActivate(ctx, fenster.stufe)));
+        abErgebnis = await this.mitPflichtAufloesung(playerIdx, fenster.pflicht, () => fenster.ausfuehren(() => this._alsAktivierung(ctx, () => script.onActivate(ctx, fenster.stufe))));
       } finally {
         if (_abOrig) { _fInst.controller = _abOrig.controller; _fInst.owner = _abOrig.owner; delete _fInst.heroOwner; }
       }
@@ -35711,7 +35733,8 @@ this._deathWatch = (this._deathWatchStack || []).length
     // Controlled Attack, gestohlene Kreaturen) — VOR den Status-Ticks.
     // Eigene Methode, weil die Puzzle-Statusphase (switchTurn) denselben
     // Schritt vor ihren Burn-/Poison-Ticks braucht.
-    await this._temporaereKontrolleZurueck();
+    // Skill Test: alle Sitze beginnen ihren Zug direkt hintereinander zu Beginn der Round — nur der erste räumt ab, sonst beendete der nächste Sitz eben erst Übernommenes (Tree of Golden Apples).
+    if (!this.gs.skillTest?.order || this.gs.activePlayer === this.gs.skillTest.order[0]) await this._temporaereKontrolleZurueck();
 
     // ── Clear per-turn archetype override (Deepsea Spores) ──
     // Spores flags ONLY the turn it was cast; the predicate in
@@ -46493,7 +46516,7 @@ this._deathWatch = (this._deathWatchStack || []).length
    */
   _reaktionVerhindertNurWirkung(script, cardName) {
     if (!script || script.negatesWholeCard) return false;
-    if (script.uselessVsUnstoppableDamage === false || script.negiertKarteAmZiel) return false;
+    if (script.uselessVsUnstoppableDamage === false || script.negiertKarteAmZiel || script.ersetztNiederlage) return false;
     return script.uselessVsUnstoppableDamage === true || script.isPreDamageReaction === true;
   }
 
@@ -47060,6 +47083,11 @@ this._deathWatch = (this._deathWatchStack || []).length
    */
   _verzichtWahl(cfg) {
     const zwang = this._zwang?.[this._zwang.length - 1];
+    if (zwang?.aktiv) {
+      const text = String(cfg?.description || cfg?.message || cfg?.title || '');
+      if (zwang.ersterText === undefined) zwang.ersterText = text;
+      if (zwang.ersterText === text && /^you may\b/i.test(text)) return false;   // `mitFensterPflicht`
+    }
     if (zwang?.[2] === 'fenster' && this._freiwilligeWahl(cfg)) { zwang.verzicht = true; return true; }
     if (/\b(done|stop)\b/i.test(cfg?.cancelLabel || '')) return true;
     if (cfg?.type === 'heroAction' && cfg.cancellable && !cfg.erzwingbar) return true;   // „You may (then) immediately perform …" (Finders Keepers, The Master's Plan …)
@@ -47100,7 +47128,9 @@ this._deathWatch = (this._deathWatchStack || []).length
     const art = o.zoneKind === 'support' ? 'support' : 'ability';
     const slotHeroIdx = o.slotHeroIdx ?? o.heroIdx;
     const heroOwner = o.heroOwner ?? o.pi;
-    if (this._inReactionCheck) return { negated: false, stufe: o.level, pflicht: false, inst: o.inst || null };   // stufe-ok: Ability-Zonen-Stufe (Stapelhöhe), keine Kartenstufe
+    const ausfuehren0 = (fn) => fn();
+    if (this._inReactionCheck) return { negated: false, stufe: o.level, pflicht: false, inst: o.inst || null, ausfuehren: ausfuehren0 };   // stufe-ok: Ability-Zonen-Stufe (Stapelhöhe), keine Kartenstufe
+    const fragen = this.fragenAnGegner(o.pi);
     const wer = o.aktivierer || { seite: heroOwner, heroIdx: o.heroIdx };   // `aktivierer`: der Hero, der sie benutzt (Charme leiht sie), sonst der mit dem Stapel
     const kette = await this.executeCardWithChain({
       cardName: o.abilityName, owner: o.pi, heroIdx: o.heroIdx, cardType: 'Ability', goldCost: 0, resolve: null, fromBoard: true,
@@ -47118,7 +47148,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     if (inst && !(inst.zone === art && inst.owner === heroOwner && inst.heroIdx === slotHeroIdx && inst.zoneSlot === o.zoneIdx)) {
       inst = this.cardInstances.find(c => c.owner === heroOwner && c.zone === art && c.heroIdx === slotHeroIdx && c.zoneSlot === o.zoneIdx && c.name === inst.name) || inst;
     }
-    return { negated, stufe, pflicht: stufe < o.level, inst };   // stufe-ok: Ability-Zonen-Stufe (Stapelhöhe), keine Kartenstufe
+    return { negated, stufe, pflicht: stufe < o.level, inst, ausfuehren: (fn) => this.mitFensterPflicht(o.pi, fragen, kette, fn) };   // stufe-ok: Ability-Zonen-Stufe (Stapelhöhe), keine Kartenstufe
   }
 
   /** ★ W82 (Sinister Idol): führt `fn` als PFLICHT-Auflösung für `pi` aus (`aktiv`): alle Wahlen von `pi` sind ohne Abbruch (Zwangs-Kontext `gs._forcedCommitPlayer`, s. `_promptsForceCommit`). Verschachtelbar. */
@@ -47129,6 +47159,36 @@ this._deathWatch = (this._deathWatchStack || []).length
     gs._forcedCommitPlayer = pi;
     try { return await fn(); }
     finally { if (vorher != null) gs._forcedCommitPlayer = vorher; else delete gs._forcedCommitPlayer; }
+  }
+
+  /**
+   * DAUER-AUSLÖSER, der „your opponent" meint (Mimic, Bomb Mite, Gathering Storm, Moonlight Butterfly, Tree of Golden Apples): im Skill Test wählt `pi` bei jedem Auslösen, wen er meint
+   * (Spielgestalter 1.1.2027); `opponentOf(pi)` ist in `fn` genau er. Im Duell läuft einfach `fn`. Überschrieben in `skilltest/engine-ext.js`.
+   * @param {(sitz:number)=>boolean} [nur]  wer überhaupt infrage kommt (geprüft mit diesem Gegner als `opponentOf`)
+   */
+  async mitGewaehltemGegner(pi, titel, text, nur, fn) { return fn(); }
+
+  /** Läuft gerade „your opponent's turn"? Im Skill Test zählt je Round nur EIN Zug dafür (der des nächsten Sitzes), sonst löste ein Dauereffekt für jeden Gegner einzeln aus. */
+  istGegnerzug(pi) { return this.gs.activePlayer === this.opponentOf(pi); }
+
+  /** Wie oft wurden die Gegner von `pi` bisher etwas gefragt? Vor dem Fenster einer Aktivierung merken, danach an `mitFensterPflicht` geben (erfasst auch die Surprise-Fenster hinter der Kette). */
+  fragenAnGegner(pi) { return Object.entries(this._fragenZaehler || {}).reduce((n, [p, k]) => n + (Number(p) === pi ? 0 : k), 0); }
+
+  /**
+   * ★ Spielgestalter 1.1.2027: auch bei AKTIVEN Effekten (Creature, Hero, Ability, Equipment als Ability, Area) ist die Wahl Pflicht, sobald ein Gegner im Fenster der Aktivierung abgelehnt hat —
+   * sonst testet man gratis, ob er reagiert. Die erste Wahl lässt sich auch dann nicht abbrechen, wenn sie mit „You may" beginnt (das „may" war die Aktivierung); ein späterer freiwilliger Teil
+   * bleibt freiwillig. Endet der Effekt trotzdem ohne Wirkung (Ja/Nein-Frage verneint), ist er verbraucht.
+   * @param {number} pi  Aktivierender · @param {number} stand  `fragenAnGegner(pi)` vor dem Fenster · @param {object} kette  Ergebnis von `executeCardWithChain`
+   */
+  async mitFensterPflicht(pi, stand, kette, fn) {
+    if (!kette?.gegnerGefragt && this.fragenAnGegner(pi) === stand) return fn();
+    this.zwangBeginnen(pi, undefined, 'fenster');
+    const zwang = this._zwang[this._zwang.length - 1], negStand = this.negationsStand();
+    zwang.aktiv = true;
+    try {
+      const r = await fn();
+      return r === false && zwang.ersterText !== undefined && !this._lastPromptGerryDeclined && !this.negiertSeit(negStand) ? true : r;
+    } finally { this.zwangBeenden(); }
   }
 
   /**
@@ -47751,6 +47811,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     if (this._aborted) return null;
     playerIdx = this._frageEmpfaenger(playerIdx, promptData?.title);
     if (playerIdx == null) return null;
+    (this._fragenZaehler || (this._fragenZaehler = {}))[playerIdx] = (this._fragenZaehler[playerIdx] || 0) + 1;   // `fragenAnGegner`
     if (promptData?.cancellable === true && this.ressourcenSperre(playerIdx)) return null;   // Idol of Crestina: keine Karten, keine Effekte in dieser Resource Phase
     if (this._mayRahmen(playerIdx, promptData)) {   // Gerrymander: „you may" eines ausgelösten Effekts
       const m = await this._mayVorab(playerIdx, promptData);
@@ -50827,7 +50888,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       const r = await runde(betrag(), abgelehnt);
       if (!r) return null;
       if (r.negated) erg.negated = true;
-      if (r.negated && loadCardEffect(r.karte)?.negiertKarteAmZiel) erg.ganz = true;   // „negate … all effects … on that Hero/target": hält auch unnegierbaren Schaden auf (Nr. 92)
+      if (r.negated && (loadCardEffect(r.karte)?.negiertKarteAmZiel || loadCardEffect(r.karte)?.ersetztNiederlage)) erg.ganz = true;   // „negate … all effects … on that Hero/target": hält auch unnegierbaren Schaden auf (Nr. 92)
       if (r.trefferGilt) erg.trefferGilt = true;
       if (r.healInstead) erg.healInstead = r.healInstead;
       if (typeof r.amountOverride === 'number') erg.amountOverride = r.amountOverride;
@@ -50945,7 +51006,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       const srcName = source?.name || 'An effect';
       const heroName = target.name || 'Hero';
       // Nutzlos (nur fuer die CPU-Sperre): Standard = der Treffer ist weder verringer- noch negierbar; eine Karte, die nur negiert (Homerun!) bzw. nur senkt, nennt es selbst (`preDamageUseless`).
-      const _hinweisKarte = script.negiertKarteAmZiel ? '' : _hinweisSchaden;
+      const _hinweisKarte = script.negiertKarteAmZiel || script.ersetztNiederlage ? '' : _hinweisSchaden;
       const _nutzlos = !!_hinweisKarte && (typeof script.preDamageUseless === 'function'
         ? !!script.preDamageUseless({ cannotBeNegated: !!opts.cannotBeNegated, cannotBeReduced: !!opts.cannotBeReduced })
         : !!(opts.cannotBeNegated && opts.cannotBeReduced));
@@ -51401,7 +51462,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       const srcName = source?.name || 'An effect';
       const tgtName = creatureInst.name || 'Creature';
       // Spielgestalter-Entscheidung 16.11.2026 (nutzlose Aktivierungen sind erlaubt): Hinweis bei unnegier-/unsenkbarem Schaden; die CPU waehlt solche Aktivierungen nicht (`_nutzlos`).
-      const _hinweisK = script.negiertKarteAmZiel ? '' : this._nutzlosHinweis(opts, 'damage');
+      const _hinweisK = script.negiertKarteAmZiel || script.ersetztNiederlage ? '' : this._nutzlosHinweis(opts, 'damage');
       const _nutzlosK = !!_hinweisK && (typeof script.preDamageUseless === 'function'
         ? !!script.preDamageUseless({ cannotBeNegated: !!opts.cannotBeNegated, cannotBeReduced: !!opts.cannotBeReduced })
         : !!(opts.cannotBeNegated && opts.cannotBeReduced));
@@ -55271,7 +55332,7 @@ this._deathWatch = (this._deathWatchStack || []).length
 
       // ★ 11.10. (Create Secret Room): eine als „Geheimraum" abgelegte Karte reagiert auf „chosen by an opponent's card or effect" mit „add to hand" oder
       // „activate now" — vor den gewoehnlichen Surprise-Ausloesern. Ein behandelter Kandidat wird nicht noch einmal gewoehnlich angeboten.
-      if (phase !== 'treffer') {   // W25b (N2-12): Geheimraum nur einmal je Ziel (erste Phase)
+      if (phase !== 'treffer' && !opts.nurTreffer) {   // W25b (N2-12): Geheimraum nur einmal je Ziel (erste Phase); `nurTreffer` (Overheat): niemand wurde gewählt
         const srSource = this._surpriseSourceInfo(sourceCard, opts, viaCreature, target);
         const SR = require('./_secret-room-shared');
         for (let ci = candidates.length - 1; ci >= 0; ci--) {
@@ -55312,6 +55373,7 @@ this._deathWatch = (this._deathWatchStack || []).length
         if (!script.onSurpriseActivate) continue;
         if (!this.alsSurpriseAktivierbar(surpriseCardName)) continue;   // Ruling 2.12.2026: Create-Secret-Room-/Ushabti-Karte ohne eigenen Untertyp „Surprise" nie aktivieren
         if (viaCreature && !script.surpriseFiresOnSupportCreature) continue;
+        if (opts.nurTreffer && this._waehltZielKarte(surpriseCardName)) continue;   // Treffer ohne Wahl (Overheat wählt das Artifact): keine „is chosen"-Surprise
         if (phase && (phase === 'treffer') !== this._surpriseIstTrefferReaktion(surpriseCardName)) continue;   // W25b (N2-12)
         // Skip surprises that have their own dedicated trigger systems
         if (script.surpriseDrawTrigger || script.surpriseSummonTrigger || script.surpriseEquipTrigger ||
@@ -59706,6 +59768,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     // Spielgestalter 23.12.2026: auch eine NEGIERTE Beschwörung hat stattgefunden — sie zählt als Creature dieses Zuges (Aggressive Town Guard, Harpyformer …) und als „summoned" für
     // Demonic Invasion / First Contact. Die Zähler der gelandeten Creature (`zaehleBeschwoerung`, `runHooks('onCardEnterZone')`) laufen bei einer negierten nicht.
     if (result.negated && !result.negatedKeepInHand) this._zaehleNegierteBeschwoerung(cardName, owner, cardInfo);
+    if (initialLink._gegnerGefragt) result.gegnerGefragt = true;   // Leser: `mitFensterPflicht` (aktive Effekte)
     return result;
   }
 
@@ -66663,6 +66726,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       });
     }
 
+    const _fragen = this.fragenAnGegner(pi);
     const chainResult = await this.executeCardWithChain({
       cardName: chosen.name, owner: pi, cardType: 'Hero', goldCost: 0, resolve: null,
       fromBoard: true, beschwoerer: { seite: heroOwner, heroIdx },   // Entscheidung 235
@@ -66713,7 +66777,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     try {
       ctx._aktionGebucht = isActionCost && hauptSlotVerbraucht && !istZusatzaktion;   // „spend your Action“: der Hauptplatz ist beim Aufruf schon verbraucht (Friedhelm rechnet ihn für seine Kandidaten zurück)
       if (isActionCost && !chosen.script.aktionIstDieKarte) _rahmen = this.aktionBeginnt(pi, chosen.name);   // `aktionIstDieKarte` (Friedhelm): die Aktion IST die gewirkte Karte
-      resolved = await this._alsAktivierung(ctx, () => chosen.script.onHeroEffect(ctx), chosen.name);
+      resolved = await this.mitFensterPflicht(pi, _fragen, chainResult, () => this._alsAktivierung(ctx, () => chosen.script.onHeroEffect(ctx), chosen.name));
     } finally {
       this._zugendeAufschub.pop();
       this.aktionEndet(_rahmen);
@@ -67845,6 +67909,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       this.gs.hoptUsed[hoptKey] = this.gs.turn;
     }
     // Reaktionsfenster auf die Aktivierung (No Retreat! & Co.), wie bei Creature- und Hero-Effekten. Negiert = verbraucht.
+    const _fragen = this.fragenAnGegner(activatorPi);
     const kette = await this.executeCardWithChain({ cardName: areaName, owner: activatorPi, cardType: 'AreaEffect', goldCost: 0, resolve: null, fromBoard: true });
     if (kette?.negated || inst.zone !== 'area') {
       this.log('area_effect_negated', { area: areaName, player: gs.players[activatorPi]?.username });
@@ -67869,7 +67934,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     this.gs._pendingCardReveal = { cardName: areaName, ownerIdx: activatorPi };
     this.armEffectAnnounce(areaName, activatorPi, 'board');
     try {
-      const ret = await this.alsEinEffekt(() => script.onAreaEffect(ctx));
+      const ret = await this.mitFensterPflicht(activatorPi, _fragen, kette, () => this.alsEinEffekt(() => script.onAreaEffect(ctx)));
       if (ret === false) resolved = false;
       if (resolved) {
         this._firePendingCardReveal();

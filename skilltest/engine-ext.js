@@ -202,6 +202,29 @@ function installPlayerChoice(engine) {
     await this.setFocusOpponent(pi, idx);
     return idx;
   };
+  // Dauer-Auslöser („your opponent" ohne Zielwahl): der Besitzer wählt bei jedem Auslösen; danach gilt wieder der vorige Fokus.
+  engine.mitGewaehltemGegner = async function (pi, titel, text, nur, fn) {
+    const fokus = this.gs.stFocus || (this.gs.stFocus = {});
+    const vorher = fokus[pi];
+    const zurueck = () => { if (vorher === undefined) delete fokus[pi]; else fokus[pi] = vorher; };
+    let sitze = living(this.gs, pi);
+    if (nur) sitze = sitze.filter(s => { fokus[pi] = s; try { return !!nur(s); } finally { zurueck(); } });
+    if (sitze.length === 0) return fn();
+    try {
+      let sitz = sitze[0];
+      if (sitze.length > 1) {
+        const res = await this.promptGeneric(pi, { type: 'playerPicker', title: titel, description: text, allowedPlayers: sitze, cancellable: false, gerrymanderEligible: false });
+        if (res && sitze.includes(res.playerIdx)) sitz = res.playerIdx;
+      }
+      await this.setFocusOpponent(pi, sitz);
+      return await fn();
+    } finally { zurueck(); }
+  };
+  engine.istGegnerzug = function (pi) {
+    const n = this.gs.players.length, lebt = living(this.gs, pi);
+    for (let k = 1; k < n; k++) if (lebt.includes((pi + k) % n)) return this.gs.activePlayer === (pi + k) % n;
+    return false;
+  };
   // Bots beantworten die Spielerwahl über die Policy (schwächster bzw. stärkster Gegner).
   const baseGeneric = engine._getCpuGenericResponse.bind(engine);
   engine._getCpuGenericResponse = (promptData, promptedPlayerIdx) => withCpuSeat(engine, promptedPlayerIdx, () => {

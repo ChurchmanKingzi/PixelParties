@@ -126,7 +126,7 @@ module.exports = {
       const redirectTargets = [];
       for (const { physOwner, heroIdx: hi, hero } of lebendeHelden(engine, pi)) {
         if (src.isHero && src.owner === physOwner && src.heroIdx === hi) continue; // Exclude source
-        if (src.statuses.some(s => !hero.statuses?.[s] || (s === 'poisoned'))) redirectTargets.push({ id: `hero-${physOwner}-${hi}`, type: 'hero', owner: physOwner, heroIdx: hi, cardName: hero.name });
+        if (src.statuses.some(s => heldKannEmpfangen(hero, s))) redirectTargets.push({ id: `hero-${physOwner}-${hi}`, type: 'hero', owner: physOwner, heroIdx: hi, cardName: hero.name });
       }
       for (const t of kreaturen(engine, pi, ctx.card)) {
         if (t.cardInstance === src.cardInstance) continue; // Exclude source
@@ -154,7 +154,7 @@ module.exports = {
       const stapel = src.isHero ? (gs.players[src.owner]?.heroes?.[src.heroIdx]?.statuses?.poisoned?.stacks || 1) : (src.cardInstance.counters?.poisonStacks || 1);   // vor dem Abnehmen: ALLE Gift-Stapel gehen mit
       // „Move all negative status effects": Fristen und Dauer ziehen mit
       const daten = Object.fromEntries(src.statuses.map(k => [k, src.isHero ? { ...(gs.players[src.owner]?.heroes?.[src.heroIdx]?.statuses?.[k] || {}) } : kreaturStatusDaten(src.cardInstance, k)]));
-      for (const sName of src.statuses) {
+      for (const sName of src.statuses.filter(s => tgt.type !== 'hero' || s !== 'active_locked')) {   // Unwanted Audience bleibt an der Creature, ein Hero kann sie nicht tragen
         // Remove from source (respects unhealable)
         if (src.isHero) {
           const hero = gs.players[src.owner]?.heroes?.[src.heroIdx];

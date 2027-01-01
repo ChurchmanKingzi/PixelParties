@@ -103,7 +103,9 @@ async function waehleKarteUndZahlung(engine, pi) {
   let zahlen = gratis;
   if (kannZahlen) {
     const bereitsGesperrt = !!engine.isDiscardOutHardLocked?.(pi);   // eine vorhandene Sperre (Stab, anderes Auge) hebt die Zahlung nicht auf
-    const antwort = await engine.promptGeneric(pi, {
+    // „You may pay …": Gerrymander (Spielgestalter 1.1.2027) — Ja: die 6 Gold sind Pflicht; Nein: die Ablage wird gesperrt.
+    const muss = await engine.gerrymanderMay(pi, CARD_NAME, `Pay ${EXTRA_COST} extra Gold so your discard pile is not locked for the rest of the turn?`);
+    const antwort = muss != null ? { optionId: muss ? 'pay' : 'lock' } : await engine.promptGeneric(pi, {
       type: 'optionPicker',
       title: CARD_NAME,
       description: `Pay ${EXTRA_COST} extra Gold or lock your discard pile?`

@@ -63,9 +63,9 @@ module.exports = {
       const engine = ctx._engine;
       const inst = ctx.card;
       if (!inst || inst.zone !== 'support') return;
-      if (ctx.isMyTurn) return;                       // nur am Ende des GEGNERzuges
 
       const pi = ctx.cardOwner;
+      if (!engine.istGegnerzug(pi)) return;           // nur am Ende des GEGNERzuges
       if (engine.handZugangGesperrt(pi)) return;      // „add this Creature … to your hand" geht gerade nicht
       const gs = engine.gs;
       const heroIdx = inst.heroIdx;
@@ -74,7 +74,7 @@ module.exports = {
       // Brettseite gegenüber (auch bei einem gestohlenen Falter), nur ein vom Gegner kontrollierter Held (`gegenueberHeld`).
       const platz = engine.gegenueberHeld(inst, pi, { lebend: false });
       const gegenueber = platz?.hero;
-      const zielText = (gegenueber?.name && gegenueber.hp > 0)
+      const zielText = gs.skillTest ? `Then the Hero in the same position of an opponent you choose takes ${SCHADEN} damage.` : (gegenueber?.name && gegenueber.hp > 0)
         ? `${gegenueber.name} takes ${SCHADEN} damage.`
         : 'No Hero stands opposite — no damage.';
 
@@ -111,32 +111,37 @@ module.exports = {
       if (!zurueck?.aufHand) return;                  // z.B. Cardinal-Immunitaet; gelöscht statt zurückgekehrt (Ankhota, Bottomless Sand Hole, Vampire on Fire)
 
       // ── „and if you do": der Schlag gegenueber ──────────────────
-      const ziel = platz?.hero;
-      if (!ziel?.name || ziel.hp <= 0 || engine.heroSideOf(platz.owner, ziel) === pi) {
+      const schlag = async (platz) => {
+        const ziel = platz?.hero;
+        if (!ziel?.name || ziel.hp <= 0 || engine.heroSideOf(platz.owner, ziel) === pi) {
+          engine.log('moonlight_butterfly', {
+            player: gs.players[pi]?.username, target: null, amount: 0,
+          });
+          engine.sync();
+          return;
+        }
+
+        engine._broadcastEvent('play_zone_animation', {
+          type: 'moonlight_beam', owner: platz.owner, heroIdx, zoneSlot: -1,
+          duration: 1400,
+        });
+        await engine._delay(700);
+
+        await engine.actionDealDamage(
+          { name: CARD_NAME, owner: pi, heroIdx },
+          ziel, SCHADEN, 'creature',
+          // `festesZiel`: nur der Held in derselben Position — kein anderes Ziel.
+          { sourceOwner: pi, canBeNegated: true, festesZiel: true, ohneWahl: true },
+        );
+
         engine.log('moonlight_butterfly', {
-          player: gs.players[pi]?.username, target: null, amount: 0,
+          player: gs.players[pi]?.username, target: ziel.name, amount: SCHADEN,
         });
         engine.sync();
-        return;
-      }
-
-      engine._broadcastEvent('play_zone_animation', {
-        type: 'moonlight_beam', owner: platz.owner, heroIdx, zoneSlot: -1,
-        duration: 1400,
-      });
-      await engine._delay(700);
-
-      await engine.actionDealDamage(
-        { name: CARD_NAME, owner: pi, heroIdx },
-        ziel, SCHADEN, 'creature',
-        // `festesZiel`: nur der Held in derselben Position — kein anderes Ziel.
-        { sourceOwner: pi, canBeNegated: true, festesZiel: true, ohneWahl: true },
-      );
-
-      engine.log('moonlight_butterfly', {
-        player: gs.players[pi]?.username, target: ziel.name, amount: SCHADEN,
-      });
-      engine.sync();
+      };
+      if (!gs.skillTest) return schlag(platz);
+      const gegenueberVon = () => engine.gegenueberHeld({ ...inst, heroIdx }, pi);   // Spalte vor der Rückkehr
+      await engine.mitGewaehltemGegner(pi, CARD_NAME, `Deal ${SCHADEN} damage to the Hero in the same position of which opponent?`, () => !!gegenueberVon(), () => schlag(gegenueberVon()));
     },
   },
 };

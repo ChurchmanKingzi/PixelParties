@@ -41,7 +41,7 @@
 //  ZONE_ANIM_SFX; Logs `front_soldier` (`negated`, `via`).
 // ═══════════════════════════════════════════
 
-const { eligibleSummonZones, sofortAusHandBeschwoeren } = require('./_summon-eligibility');
+const { eligibleSummonZones, sofortAusHandBeschwoeren, beschwoererWaehlen } = require('./_summon-eligibility');
 const { hasCardType } = require('./_hooks');
 
 const CARD_NAME = 'Front Soldier';
@@ -67,8 +67,10 @@ function gegnerReaktion(engine, pi, link) {
 
 /** „Then, both players draw 2 cards." — der Besitzer zuerst, dann der Gegner. */
 async function beideZiehen(engine, pi) {
-  await engine.actionDrawCards(pi, DRAW);
-  await engine.actionDrawCards(engine.opponentOf(pi), DRAW);
+  await engine.gemeinsamZiehen(pi, async () => {
+    await engine.actionDrawCards(pi, DRAW);
+    await engine.actionDrawCards(engine.opponentOf(pi), DRAW);
+  });
 }
 
 /** Schild-Auftritt am Platz des Soldaten, dann der Aufprall abwarten. */
@@ -117,7 +119,7 @@ async function handfalle(ctx, { gegnerKarte, gegnerName, art, schon, negiere }) 
   await engine._delay(800);
   let platz = null;
   const ok = await sofortAusHandBeschwoeren(engine, pi, CARD_NAME, {
-    source: CARD_NAME,
+    source: CARD_NAME, reaktion: true,
     nachZonenwahl: async (z) => {
       // ★ Spielgestalter-Entscheidung 16.11.2026: der Soldat ist selbst eine Reaction (Creature) aus der Hand — sobald der Platz feststeht, gilt er als gespielt und der Gegner darf mit dem regulären
       // Gegenreaktions-Fenster antworten (The Master's Plan, Front Soldier, Reverse Trap …, `_reaktionGespielt`, `ort: 'hand'`: die Engine legt den negierten Soldaten selbst ab). Negiert: er wird nicht
@@ -179,15 +181,7 @@ module.exports = {
 
     const frei = zonen(engine, pi);
     if (frei.length === 0) { fallbackDiscard(); return false; }
-    let ziel = frei[0];
-    if (frei.length > 1) {
-      const wahl = await engine.promptGeneric(pi, {
-        type: 'zonePick', title: CARD_NAME,
-        description: `Summon ${CARD_NAME} into which Support Zone? (as an additional Action)`,
-        zones: frei, cancellable: false, heroShortcut: false,
-      });
-      ziel = frei.find(z => z.heroIdx === wahl?.heroIdx && z.slotIdx === wahl?.slotIdx && (z.owner ?? pi) === (wahl?.owner ?? pi)) || frei[0];
-    }
+    const ziel = await beschwoererWaehlen(engine, pi, frei, CARD_NAME, { abbrechbar: false });   // Beschwörer wählen, Zone = seine erste freie
 
     engine._broadcastEvent('card_reveal', { cardName: CARD_NAME, playerIdx: pi });
     await engine._delay(600);
