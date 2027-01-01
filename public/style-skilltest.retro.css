@@ -4,7 +4,7 @@
    Alles Pixelart: harte Kanten, feste Paletten, Verläufe nur gedithert
    (Wand, Brett, Fackeln und Recycler malt public/skilltest-art.js).
    ═══════════════════════════════════════════════════════════ */
-.st-prep { position: relative; isolation: isolate; display: flex; flex-direction: column; height: 100vh; overflow: hidden; background: #000000; --hand-card-scale: 1.3; --st-px: calc(3px * var(--board-scale, 1)); }
+.st-prep { position: relative; isolation: isolate; display: flex; flex-direction: column; height: 100vh; overflow: hidden; overflow: clip; background: #000000; --hand-card-scale: 1.3; --st-px: calc(3px * var(--board-scale, 1)); }
 .st-prep.st-loading { align-items: stretch; }
 .st-wall { position: fixed; inset: 0; width: 100%; height: 100%; z-index: -1; image-rendering: pixelated; pointer-events: none; }
 .st-topbar { gap: 10px; flex-wrap: wrap; }
@@ -76,6 +76,9 @@
 .st-prep .st-side .board-zone:has(.board-card), .st-prep .st-side .board-zone:has(.ability-stack) { box-shadow: 0 var(--st-px) 0 #000000, 0 0 0 calc(var(--st-px) * .67) #000000; }
 .st-prep .st-side .board-zone-empty { text-shadow: 0 1px 0 #000000; opacity: .8; }
 
+/* Mit dem Finger ziehen (startFinger): der Browser soll die Bewegung nicht zum Scrollen nehmen */
+.st-prep [draggable="true"] { touch-action: none; -webkit-touch-callout: none; }
+
 /* Ablageziele beim Ziehen */
 .st-prep [data-st-ok="1"] { box-shadow: 0 0 0 2px #167927, 0 0 0 4px #1a4128 !important; }
 .st-prep [data-st-target="1"] { box-shadow: 0 0 0 3px #fff196, 0 0 0 6px #3a2412 !important; scale: 1.04; }
@@ -115,7 +118,7 @@
 .st-drag-ghost { position: fixed; left: 0; top: 0; z-index: 100000; pointer-events: none; box-sizing: border-box; will-change: transform; border: 2px solid var(--accent, #1aedff); background: var(--bg3, #08060c); overflow: hidden; box-shadow: 0 4px 0 0 #000000; }
 
 /* Startfähigkeit: kleines Menü */
-.st-menu-backdrop { position: fixed; inset: 0; z-index: 9000; }
+.st-menu-backdrop { position: fixed; inset: 0; z-index: 10050; }   /* über den Handleisten (z-index 10000) */
 .st-menu { position: fixed; transform: translateX(-50%); background: var(--bg2); border: 2px solid var(--bg4); padding: 6px; border-radius: 0; box-shadow: 0 3px 0 0 #000000; }
 
 /* Tooltip-Spalte rechts (wie im Puzzle-Editor) */
@@ -135,6 +138,38 @@
 .st-turn-actors { font-size: 10px; letter-spacing: 1px; }
 .st-turn-yours { text-align: center; color: #fad54a; font-size: 12px; }
 .st-pass-btn { font-size: 11px; }
+
+/* Handy quer, Vorbereitung: Ready-Knopf in der Kopfzeile statt darunter — sonst liegt die Support-Reihe der Heimbasis unter der Hand */
+@media (pointer: coarse) and (max-height: 600px) {
+  .st-topbar > h2 { display: none; }
+  .st-prep > .st-ready-zone { position: absolute; left: 50%; top: 0; transform: translateX(-50%); z-index: 30; padding: 3px 0 0; }
+  .st-prep > .st-ready-zone .st-ready-btn { font-size: 15px; letter-spacing: 3px; padding: 3px 24px; border-width: 3px; box-shadow: inset 0 2px 0 0 #4ceb70, inset 0 -2px 0 0 #167927, 0 0 0 2px #000000; }
+  .st-prep > .st-ready-zone .st-ready-btn.is-ready { box-shadow: inset 0 2px 0 0 #fff196, inset 0 -2px 0 0 #a87c00, 0 0 0 2px #000000; }
+  .st-prep > .st-ready-zone .st-ready-sub { position: absolute; left: calc(100% + 10px); top: 0; height: 36px; width: 170px; margin: 0; display: flex; align-items: center; font-size: 9px; line-height: 11px; text-align: left; }
+}
+
+/* Zielwahl-Fenster ohne Kartenbild (es läge auf einem wählbaren Hero, siehe DraggablePanel) */
+.panel-zielwahl[data-ohne-bild] > .panel-zielwahl-vorschau-rand { display: none; }
+.first-choice-panel.panel-zielwahl[data-ohne-bild] { max-width: var(--zw-max, 100%); box-sizing: border-box; }
+
+/* Handy quer: Runden-Leiste in der Lücke zwischen den Heldenreihen (drei Stücke neben den Area Zones), Reihenfolge als aufklappbare Tafel */
+@media (pointer: coarse) and (max-height: 600px) {
+  .phase-column.st-phase-column { left: 0 !important; width: 0; height: 0; transform: none !important; }
+  .st-leiste-teil { position: absolute; top: -16px; height: 32px; box-sizing: border-box; display: flex; align-items: center; justify-content: center; }
+  .st-leiste-teil:not(.btn) { border: 2px solid #3a2412; border-radius: 0; background: #08060c; color: #d2d2db; font-family: 'Pixel Intv', 'Orbitron', sans-serif; }
+  .st-leiste-wer { flex-direction: column; align-items: stretch; gap: 2px; padding: 2px 6px; text-align: left; pointer-events: auto; }
+  .st-leiste-teil.st-leiste-wer.is-my-turn { border-color: #fad54a; }
+  .st-leiste-name { font-size: 11px; line-height: 12px; font-weight: 700; color: #fff196; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .st-leiste-runde { font-size: 8px; line-height: 9px; color: #d2d2db; white-space: nowrap; }
+  .st-leiste-teil.st-leiste-mitte { gap: 6px; font-size: 11px; color: #fad54a; border-color: #fad54a; white-space: nowrap; }
+  .st-leiste-mitte b { color: #ffffff; font-variant-numeric: tabular-nums; }
+  .st-leiste-teil.st-leiste-mitte.is-out { color: #fe5154; border-color: #fe5154; }
+  .phase-column .st-pass-btn.st-leiste-teil { padding: 0 4px !important; font-size: 10px; white-space: nowrap; }
+  .st-turn-auf { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 300px; gap: 4px; padding: 6px 10px; background: #08060c; border: 2px solid #fad54a; border-radius: 0; }
+  .st-turn-auf .st-turn-row { min-height: 24px; font-size: 13px; }
+  .st-turn-auf .st-turn-name { max-width: none; }
+  .st-turn-auf .btn { min-height: 30px; padding: 2px 10px; }
+}
 
 /* Akteure: Wer GERADE handelt, leuchtet kräftig und pulsiert (auf jedem Brett); bereite Akteure des Spielers am Zug tragen einen
    ruhigen Rahmen; wer gehandelt hat, ist ausgegraut (Held samt Figur, Kreatur). */

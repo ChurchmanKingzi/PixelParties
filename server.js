@@ -7456,6 +7456,7 @@ function sendGameState(room, playerIdx, extra) {
     awaitingFirstChoice: gs.awaitingFirstChoice || false,
     // Startspieler-Wahl und Side-Deck-Phase stehen auch im Zustand: ihre Ereignisse kommen nur einmal, nach einem Neuladen fehlten sie sonst.
     firstChoicePending: !!(gs.awaitingFirstChoice && room._pendingRematch?.loserIdx === playerIdx),
+    choosingPlayerName: (gs.awaitingFirstChoice && room._pendingRematch && room._pendingRematch.loserIdx !== playerIdx) ? (gs.players[room._pendingRematch.loserIdx]?.username || null) : null,   // „… is deciding who goes first“ für den Wartenden
     sideDeck: sideDeckAnsicht(room, playerIdx),
     // Surfaced so the client can lock the hand whenever a card / chain
     // is mid-resolution. Engine increments on every spell/attack/artifact
@@ -7476,6 +7477,7 @@ function sendGameState(room, playerIdx, extra) {
     // ★ Spielgestalter 14.12.2026: nur ein JETZT nutzbarer zweiter Platz (`bonusHauptaktionFrei`: zweite Aktion offen, nicht unter Duigno/Mission) — der Client nimmt danach die Ausgrauung zurück.
     bonusMainActions: (gs.currentPhase === 3 && room.engine && !room.engine.bonusHauptaktionFrei(playerIdx)) ? 0 : (gs.players[playerIdx]?._bonusMainActions || 0),
     mulliganPending: gs.mulliganPending || false,
+    mulliganEntschieden: !!gs.mulliganPending && ((gs.mulliganDecisions?.[playerIdx] ?? null) !== null || !!gs.mulliganBusy?.[playerIdx]),   // schon geantwortet: nach einem Neuladen nicht noch einmal fragen
     // Academy-Getränke: zusätzliche Mulligans (Runde, übrig) und die oberste Karte zu Spielbeginn (nur für den Spieler selbst)
     mulliganRound: gs.mulliganRound?.[playerIdx] || 0,
     mulliganExtraLeft: gs.mulliganExtra?.[playerIdx] || 0,
@@ -8371,12 +8373,13 @@ function sendSpectatorGameState(room) {
   };
 
   attachRarityToState(gs, state);
+  const _kette = room.engine?._ketteAnzeige || null;   // laufende Kettenleiste für Zuschauer, die gerade (wieder) dazukommen; `null`: eine stehen gebliebene Leiste räumen
   if (_auftrittHalt === 'huelle' && room._zuschauerSig) {   // W64b: Zustand von vor der Karte, nur die Hülle der Frage ist neu (s. sendGameState)
     try { state = { ...JSON.parse(room._zuschauerSig), effectPrompt: state.effectPrompt, potionTargeting: state.potionTargeting }; } catch { /* aktueller Zustand */ }
   }
   if (_auftrittHalt !== 'halten') room._zuschauerSig = JSON.stringify(state);   // (die Basis für „Zustand von vor der Karte" bleibt der letzte regulär gesendete)
   for (const spec of (_auftrittHalt === 'halten' ? _neueZuschauer : room.spectators)) {
-    if (spec.socketId) { io.to(spec.socketId).emit('game_state', state); spec._zustandDa = true; }
+    if (spec.socketId) { io.to(spec.socketId).emit('game_state', spec._zustandDa ? state : { ...state, kette: _kette }); spec._zustandDa = true; }
   }
 }
 
@@ -8730,6 +8733,7 @@ async function advanceToNextGame(room, loserIdx) {
   if (loserPs?.socketId) {
     room._pendingRematch = { roomId: room.id, loserIdx };
     io.to(loserPs.socketId).emit('rematch_choose_first', {});
+    sendGameState(room, loserIdx === 0 ? 1 : 0); sendSpectatorGameState(room);   // jetzt steht fest, wer wählt (`choosingPlayerName`)
   } else {
     await startGameEngine(room, room.id, loserIdx);
   }
@@ -17988,7 +17992,7 @@ io.on('connection', (socket) => {
         if (room?.skillTest && !room.gameState) {
           // Skill Test in der Vorbereitung: zurück in den Raum, Basis neu senden.
           socket.join('room:' + activeRoomId);
-          socket.emit('room_joined', sanitizeRoom(room, session.username));
+          socket.emit('room_joined', { ...sanitizeRoom(room, session.username), wieder: true });   // `wieder`: nach einem Neuladen wechselt der Client aus dem Hauptmenü in den Raum (app-main.jsx)
           skillTest.onRejoin(room, { userId: session.userId, username: session.username }, socket, skillTestHost);
         }
         if (room?.gameState) {
@@ -18010,7 +18014,7 @@ io.on('connection', (socket) => {
             room.gameState.players[pi].socketId = socket.id;
             room.gameState.players[pi].disconnected = false;
             socket.join('room:' + activeRoomId);
-            sendGameState(room, pi, { reconnected: true, kette: room.engine?._ketteAnzeige || undefined });
+            sendGameState(room, pi, { reconnected: true, kette: room.engine?._ketteAnzeige || null });
             // Send chat history on reconnect
             if (room.chatHistory?.length || Object.keys(room.privateChatHistory || {}).length) {
               socket.emit('chat_history', { main: room.chatHistory || [], private: eigenePrivatChats(room, currentUser.username) });
@@ -18155,6 +18159,9 @@ io.on('connection', (socket) => {
       if (isPlayer) {
         const playerEntry = room.players.find(p => p.username === currentUser.username);
         if (playerEntry) playerEntry.socketId = socket.id;
+      } else if (!room.gameState) {   // Zuschauer vor dem Spiel (Lobby, Vorbereitung im Skill Test); im Spiel: siehe unten
+        const s = room.spectators.find(x => x.username === currentUser.username);
+        if (s) s.socketId = socket.id;
       }
       socket.join('room:' + roomId);
       socket.emit('room_joined', sanitizeRoom(room, currentUser.username));
@@ -18163,8 +18170,7 @@ io.on('connection', (socket) => {
         // Läuft schon ein Kampf: Spielzustand an den Wiederkehrenden (Sitz) bzw. Zuschauer schicken.
         if (room.gameState) {
           const spi = room.gameState.players.findIndex(ps => ps.userId === currentUser.userId);
-          if (spi >= 0) sendGameState(room, spi, { reconnected: true, kette: room.engine?._ketteAnzeige || undefined });
-          else sendSpectatorGameState(room);
+          if (spi >= 0) sendGameState(room, spi, { reconnected: true, kette: room.engine?._ketteAnzeige || null });
         }
       }
       // Cube Draft: if the draft was suspended waiting on this seat
@@ -18182,7 +18188,7 @@ io.on('connection', (socket) => {
         else if (room.cubeDraft.phase === 'tournament') cubeTournamentBroadcast(room, io);
       }
       // If spectator re-joins during a game, send them the current game state
-      if (isSpec && room.status === 'playing' && room.gameState) {
+      if (isSpec && room.status !== 'waiting' && room.gameState) {
         // Update the spectator's socketId (they may have reconnected)
         const specEntry = room.spectators.find(s => s.username === currentUser.username);
         if (specEntry) {
@@ -18197,6 +18203,7 @@ io.on('connection', (socket) => {
             }
           }
           specEntry.socketId = socket.id;
+          delete specEntry._zustandDa;   // bekommt sofort einen Zustand samt laufender Kette
         }
         sendSpectatorGameState(room);
         if (room.chatHistory?.length || Object.keys(room.privateChatHistory || {}).length) {
@@ -18206,7 +18213,8 @@ io.on('connection', (socket) => {
       return;
     }
     if (asSpectator) {
-      if (room.specPw && password !== room.specPw) return socket.emit('join_error', 'Wrong spectator password');
+      // Wer schon zugeschaut hat und nur kurz die Verbindung verlor, braucht das Passwort nicht noch einmal (`zuschauerGewesen`, siehe handleLeaveRoom).
+      if (room.specPw && password !== room.specPw && !room.zuschauerGewesen?.has(currentUser.userId)) return socket.emit('join_error', 'Wrong spectator password');
       room.spectators.push({ username: currentUser.username, userId: currentUser.userId, socketId: socket.id, color: currentUser.color || '#888', avatar: currentUser.avatar || null });
     } else {
       // Cube Draft rooms seat up to 8 humans (`room.maxPlayers`); standard
@@ -18236,8 +18244,8 @@ io.on('connection', (socket) => {
     socket.emit('room_joined', sanitizeRoom(room, currentUser.username));
     io.to('room:' + roomId).emit('room_update', sanitizeRoom(room));
     raumlisteSenden();
-    // If the game is already playing, send initial game state to the new spectator
-    if (room.status === 'playing' && room.gameState && room.spectators.some(s => s.userId === currentUser.userId)) {
+    // If the game is already playing (or just over), send initial game state to the new spectator
+    if (room.status !== 'waiting' && room.gameState && room.spectators.some(s => s.userId === currentUser.userId)) {
       sendSpectatorGameState(room);
     }
   });
@@ -19994,6 +20002,7 @@ io.on('connection', (socket) => {
       if (loserPs?.socketId) {
         room._pendingRematch = { roomId, loserIdx };
         io.to(loserPs.socketId).emit('rematch_choose_first', {});
+        sendGameState(room, loserIdx === 0 ? 1 : 0); sendSpectatorGameState(room);   // jetzt steht fest, wer wählt (`choosingPlayerName`)
       } else {
         await startGameEngine(room, roomId, loserIdx);
       }
@@ -23632,6 +23641,7 @@ function handleLeaveRoom(socket, roomId, user) {
   const room = rooms.get(roomId);
   if (!room) return;
 
+  if (room.specPw && room.spectators.some(s => s.userId === user.userId)) (room.zuschauerGewesen ||= new Set()).add(user.userId);
   socket.leave('room:' + roomId);
 
   // Pixel Academy (start_campaign_skilltest): Rowan ist der einzige Mensch — wer in der Vorbereitung (oder nach dem Ende) geht oder

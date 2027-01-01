@@ -26,6 +26,10 @@ gleich('Skill Test: wer mit offener Zielwahl geht oder nach dem Ausscheiden LEAV
 gleich('„Start" doppelt oder mitten im Spiel, Zuschauen und Raum verlassen mitten im Spiel [Hände, gleiche Engine, Sitze, Sieger, Grund, room_closed]', 'riegel', [[5, 5], true, 2, 1, 'surrender', false]);
 gleich('eine Revanche beginnt mit dem Ausgangsdeck, nicht mit dem Stand nach dem Seitendeck-Tausch [im Satz getauscht, Revanche = Ausgang]', 'ausgangsdeck', [true, true]);
 gleich('Doppelklick auf „Confirm" beantwortet die nächste Zielwahl nicht [mit Nummer, ohne Nummer]', 'doppelklick', ['offen', 'beantwortet']);
+gleich('Zuschauer nach einem Verbindungsabbruch: aktueller Stand, laufende Kette, kein zweites Passwort; Probezüge der CPU lassen ihn verbunden; Spieler ohne offene Kette: Leiste räumen', 'wiederda',
+  { ohnePasswort: false, neu: [true, null], probe: [true, false], zurueck: [77, true], danach: false, spieler: [true, null] });
+gleich('Neuladen nach der Mulligan-Antwort fragt nicht noch einmal [vorher, nachher, Gegner]; Startspieler-Wahl: der Gewinner erfährt, wer wählt [Gewinner, Verlierer]', 'entschieden', [[false, true, false], [true, null]]);
+gleich('Skill Test: Neuladen in der Vorbereitung führt in den Raum zurück [beim Erstellen, nach dem Neuladen, Phase, Hand]', 'vorbereitung', [false, true, 'prep', true]);
 gleich('Single Hero: ein gebannter äußerer Hero kommt nicht ins Side Deck [gebannt, erlaubt]', 'singlehero', [false, true]);
 gleich('Doppelklick auf Tutorial/CPU-Duell: je eine Partie; ein zweiter Tab geht zu: der Warteraum bleibt, erst der eigentliche Tab beendet ihn', 'doppeltab', [1, 1, true, false]);
 gleich('Aufgabe im Mulligan-Tausch und schnelle Revanche: die neue Partie startet nicht ohne ihren Mulligan [offen, Phase]', 'tausch', [true, 0]);

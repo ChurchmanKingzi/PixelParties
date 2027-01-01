@@ -141,6 +141,32 @@ const sz = {
     }
     return r;
   },
+  // Zuschauer nach einem Verbindungsabbruch: wieder dabei ohne Passwort, aktueller Stand, laufende Kette bzw. keine; Probezüge einer CPU nehmen ihm die Verbindung nicht
+  wiederda: async () => {
+    const r = {}, g = await partie(1), c = await user(); g.room.specPw = 'geheim'; const e = g.room.engine;
+    c.emit('join_room', { roomId: g.id, asSpectator: true }); await sleep(60); r.ohnePasswort = !!c.st;
+    c.emit('join_room', { roomId: g.id, asSpectator: true, password: 'geheim' }); await until(() => c.st); r.neu = [c.st.isSpectator, c.st.kette];
+    const snap = e.snapshot(); e.enterFastMode(); e.restore(snap); e.exitFastMode(); r.probe = [!!g.room.spectators[0].socketId, e._fastMode];
+    await c.off(); await until(() => !g.room.spectators.length); g.gs().players[0].gold = 77; e._ketteAnzeige = { links: [], geister: [] };
+    await c.connect(); c.emit('join_room', { roomId: g.id, asSpectator: true }); await until(() => c.st); r.zurueck = [c.st.players[0].gold, !!c.st.kette]; e._ketteAnzeige = null;
+    e.sync(); await sleep(60); r.danach = 'kette' in c.st; await g.a.off(); await g.a.connect(); await until(() => g.a.st); r.spieler = [g.a.st.reconnected, g.a.st.kette];
+    return r;
+  },
+  // Neuladen nach der Mulligan-Antwort: nicht noch einmal fragen; wer auf die Startspieler-Wahl wartet, erfährt, wer wählt [vorher, nachher, Gegner], [Gewinner, Verlierer]
+  entschieden: async () => {
+    const a = await user(), b = await user(); a.emit('create_room', { type: 'unranked', format: 3 }); await until(() => a.rj); const id = a.rj.id, room = P.rooms.get(id);
+    b.emit('join_room', { roomId: id }); await until(() => room.players.length === 2); a.emit('start_game', { roomId: id }); await until(() => a.st?.mulliganPending && b.st?.mulliganPending);
+    const vorher = a.st.mulliganEntschieden; a.emit('mulligan_decision', { roomId: id, accept: false }); await until(() => room.gameState.mulliganDecisions[0] === false); await a.off(); await a.connect(); await until(() => a.st);
+    const mull = [vorher, a.st.mulliganEntschieden, b.st.mulliganEntschieden]; b.emit('mulligan_decision', { roomId: id, accept: false }); await until(() => !room.gameState.mulliganPending);
+    b.emit('surrender_game', { roomId: id }); await until(() => b.has('side_deck_phase') || b.has('rematch_choose_first')); for (const u of [a, b]) u.emit('side_deck_done', { roomId: id });
+    await until(() => b.has('rematch_choose_first')); await until(() => a.st.choosingPlayerName, 1500); return [mull, [a.st.choosingPlayerName === b.name, b.st.choosingPlayerName || null]];
+  },
+  // Skill Test: in der Vorbereitung neu geladen → der Server führt in den Raum zurück (`wieder`) und schickt die Basis
+  vorbereitung: async () => {
+    const a = await user(), b = await user(); a.emit('create_room', { type: 'unranked', skillTest: { prepTimerDisabled: true, turnTimerDisabled: true } }); await until(() => a.rj); const id = a.rj.id, room = P.rooms.get(id);
+    b.emit('join_room', { roomId: id }); await until(() => room.players.length === 2); a.emit('st_start', { roomId: id }); await until(() => a.has('st_prep_state')); const erst = !!a.rj.wieder;
+    await a.off(); const v = a.ev.length; await a.connect(); await until(() => a.has('st_prep_state', v)); return [erst, a.rj.wieder, a.rj.skillTest.phase, a.ev.filter(x => x[0] === 'st_prep_state').pop()[1].me.hand.length > 0];
+  },
   // Single Hero: ein gebannter äußerer Hero lässt sich nicht ins Side Deck tauschen (Spiel 2 startete sonst nicht)
   singlehero: async () => {
     const r = [];

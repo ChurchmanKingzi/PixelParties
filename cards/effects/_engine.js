@@ -2106,10 +2106,10 @@ class GameEngine {
     // deckt auch jeden kuenftigen Sendeweg ab. Gesichert wird per
     // Objektbezug, damit ein Beitritt oder Abgang waehrend eines
     // Rollouts nichts durcheinanderbringt.
-    this._savedSpectatorIds = [];
+    this._savedSpectatorIds = this._savedSpectatorIds || [];   // noch nicht zurückgeschriebene Kennungen (restore ohne exit) bleiben stehen
     for (const spec of (this.room?.spectators || [])) {
-      if (!spec) continue;
-      this._savedSpectatorIds.push([spec, spec.socketId ?? null]);
+      if (!spec || spec.socketId == null) continue;
+      this._savedSpectatorIds.push([spec, spec.socketId]);
       spec.socketId = null;
     }
   }
@@ -2119,7 +2119,12 @@ class GameEngine {
   exitFastMode() {
     if ((this._fastModeDepth || 0) > 0) this._fastModeDepth--;
     if ((this._fastModeDepth || 0) > 0) return; // äußerer Scope bleibt fast
-    if (!this._fastMode) return;
+    // Zuschauer stehen nicht im Schnappschuss: ihre Kennungen kommen auch dann zurück, wenn ein `restore()` `_fastMode` schon zurückgesetzt hat
+    // (skilltest/mcts.js: snapshot → enter → restore → exit) — sonst fror jeder Zuschauer beim ersten Überlegen einer CPU ein.
+    // Wer sich inzwischen neu verbunden hat, behält seine neue Kennung.
+    for (const [spec, sid] of (this._savedSpectatorIds || [])) { if (spec && spec.socketId == null) spec.socketId = sid; }
+    this._savedSpectatorIds = null;
+    if (!this._fastMode) { this._savedSocketIds = null; return; }
     if (this._savedSocketIds) {
       for (let i = 0; i < this.gs.players.length; i++) {
         const ps = this.gs.players[i];
@@ -2127,10 +2132,6 @@ class GameEngine {
       }
     }
     this._savedSocketIds = null;
-    if (this._savedSpectatorIds) {
-      for (const [spec, sid] of this._savedSpectatorIds) { if (spec) spec.socketId = sid; }
-      this._savedSpectatorIds = null;
-    }
     this._fastMode = false;
   }
 
