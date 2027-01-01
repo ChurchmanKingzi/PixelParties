@@ -267,6 +267,10 @@ module.exports = {
     if (freeSlot >= 0 && engine.heroSpellWardBlocks(attackerHero, CARD_NAME)) { haftetNicht = true; freeSlot = -1; }
     const ownerPs = gs.players[zonenSeite];
     const inst = ctx.card;
+    if (freeSlot >= 0 && inst) {
+      const sup = attackerPs.supportZones?.[attackerHi] || [];
+      freeSlot = await engine.platzAmHeldWaehlen(ownerIdx, attackerOwner, attackerHi, [...Array(require('./_hooks').grundZonen(attackerPs, attackerHi)).keys()].filter(z => (sup[z] || []).length === 0), CARD_NAME);
+    }
 
     if (freeSlot < 0 || !inst) {
       // Kein Platz zum Anlegen: das Netz trifft trotzdem sichtbar und

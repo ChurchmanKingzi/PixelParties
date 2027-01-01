@@ -67,8 +67,10 @@ function gegnerReaktion(engine, pi, link) {
 
 /** „Then, both players draw 2 cards." — der Besitzer zuerst, dann der Gegner. */
 async function beideZiehen(engine, pi) {
-  await engine.actionDrawCards(pi, DRAW);
-  await engine.actionDrawCards(engine.opponentOf(pi), DRAW);
+  await engine.gemeinsamZiehen(pi, async () => {
+    await engine.actionDrawCards(pi, DRAW);
+    await engine.actionDrawCards(engine.opponentOf(pi), DRAW);
+  });
 }
 
 /** Schild-Auftritt am Platz des Soldaten, dann der Aufprall abwarten. */
@@ -125,7 +127,7 @@ async function handfalle(ctx, { gegnerKarte, gegnerName, art, schon, negiere }) 
       // Die gerade gespielte Kopie bleibt bis zur Entscheidung auf der Hand; als Zuhörerin der Gegenantwort (`onReactionPlayed`) darf sie sich nicht selbst noch einmal anbieten (`imFlug`).
       imFlug.add(inst.id);
       let negiert = false;
-      try { negiert = await engine._reaktionGespielt(pi, CARD_NAME, 'Creature', { sourceOwner: gegnerKarte, ort: 'hand' }); }
+      try { negiert = await engine._reaktionGespielt(pi, CARD_NAME, 'Creature', { sourceOwner: gegnerKarte, ort: 'hand', beschwoerer: { owner: z.owner ?? pi, heroIdx: z.heroIdx } }); }
       finally { imFlug.delete(inst.id); }
       if (negiert) return 'negiert';
       platz = z; await schildKracht(engine, z.owner ?? pi, z.heroIdx, z.slotIdx);
@@ -142,6 +144,7 @@ async function handfalle(ctx, { gegnerKarte, gegnerName, art, schon, negiere }) 
 }
 
 module.exports = {
+  reactionHelden: zonen,   // wer ihn beschwören könnte: wird er negiert, wählt der Spieler unter ihnen
   selfDeleteOnExternalDiscard: false,
   // Reaction-Creature: `isReaction` öffnet das Kettenfenster, die Engine verwehrt proaktives Spielen (Untertyp Reaction, kein `proactivePlay`).
   isReaction: true,

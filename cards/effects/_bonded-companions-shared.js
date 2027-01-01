@@ -215,7 +215,7 @@ async function startFuer(engine, pi) {
     if (!opt) return;
 
     // Genau ein Held mit der Ability → kein Zielfenster, linkeste freie Zone.
-    if (opt.plaetze.length === 1) { gewaehlt = name; platz = { heroIdx: opt.plaetze[0].heroIdx, slotIdx: opt.plaetze[0].slotIdx }; break; }
+    if (opt.plaetze.length === 1 && opt.plaetze[0].slots.length < 2) { gewaehlt = name; platz = { heroIdx: opt.plaetze[0].heroIdx, slotIdx: opt.plaetze[0].slotIdx }; break; }
     const w = await waehlePlatz(engine, pi, name, opt.plaetze);
     if (w) { gewaehlt = name; platz = w; break; }
     if (optionen.length === 1) return;   // nur eine Karte: Abbruch beim Helden = ablehnen; sonst zurück zur Kartenwahl

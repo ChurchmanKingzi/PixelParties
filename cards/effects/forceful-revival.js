@@ -183,7 +183,7 @@ module.exports = {
       // ist der Schaden am Helden. Dafuer muss der Zielplatz VOR dem
       // Anlauf feststehen; die Kreatur fliegt nicht aus der Ablage heran,
       // sie ERSCHEINT mit dem Aufprall.
-      const freiSlot = _userSlotFor(engine, hps, pi, hs, heroIdx, chosenName);   // Als Befund 29.9.: Brettseite des Nutzers; W62a: erste freie, sonst geteilte Zone (Alice)
+      const freiSlot = _userSlotFor(engine, hps, pi, hs, heroIdx, chosenName) < 0 ? -1 : await engine.beschwoerPlatzWaehlen(pi, chosenName, { seite: hs, heroIdx }, CARD_NAME);   // Als Befund 29.9.: Brettseite des Nutzers
       if (freiSlot < 0) { gs._spellCancelled = true; return; }
       // ★ W64a (Orchestrator/Al, 23.10.2026: „Auftritt erst nach dem Commit"): hat die wiederbelebte Karte eine abbrechbare Beschwoerungsfrage
       // (Opfer-/Tribut-Wahl: Archer, Warrior/Guardian of Teocuilatl, 500 Piranhas …), laeuft der Anlauf erst NACH dieser Frage — `summonFromDiscard`

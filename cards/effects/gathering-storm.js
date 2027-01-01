@@ -207,10 +207,9 @@ module.exports = {
       const engine = ctx._engine;
       const gs     = engine.gs;
       const ownerIdx = ctx.cardOwner;
-      const oppIdx   = engine.opponentOf(ownerIdx);
-
-      // Only fires when the opponent is the active player (their turn start).
-      if (gs.activePlayer !== oppIdx) return;
+      // Only fires at the start of an opponent's turn; „your opponent" is the turn player (Skill Test: jeder Gegner zu Beginn SEINES Zuges, Spielgestalter 1.1.2027).
+      const oppIdx   = gs.activePlayer;
+      if (!engine.opponentsOf(ownerIdx).includes(oppIdx)) return;
 
       // Host must still be alive.
       // ★ W25b (N2-06, Al: „Spell-Anhängsel liegen an gefrorenem/betäubtem/negiertem Träger NICHT still"): die frühere

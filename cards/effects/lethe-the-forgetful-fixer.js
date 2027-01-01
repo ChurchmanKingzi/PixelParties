@@ -94,7 +94,7 @@ function lockLethe(engine, controller) {
   // Sperre bleibt bei der Freigabe stehen.
   const gs = engine.gs;
   const ps = gs.players[controller];
-  const soll = !!ps?._letheTargetDefeated && gs.activePlayer === controller;
+  const soll = !!ps?._letheTargetDefeated;   // auch im Zug des Gegners: eine Reaction ist eine Action (Spielgestalter 31.12.2026)
   // ★ Welle 13 (Al, Q120): „Lethe/ihr Kopierer wird gesperrt, selbst wenn der Effekt erst im laufenden Zug angenommen wird, sofern die
   // Sperr-Condition erfüllt ist." — jeder Held, der Lethes Effekt TRÄGT: Lethe selbst, ein Shapeshifter in ihrer Gestalt (Name) oder ein Erbe
   // (Pseudonia & Co.: gewonnener Effekt, `hatEffekt`). Der Verlust-Merker `_letheTargetDefeated` führt die Engine unabhängig von Lethes Anwesenheit.
@@ -304,7 +304,5 @@ function _markDefeat(ctx, side) {
   const ps = gs.players[side];
   if (!ps) return;
   ps._letheTargetDefeated = true;
-  if (gs.activePlayer === side) {
-    lockLethe(engine, side);
-  }
+  lockLethe(engine, side);
 }

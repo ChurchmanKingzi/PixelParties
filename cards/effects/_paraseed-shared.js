@@ -187,6 +187,18 @@ function freeSlotOnHero(engine, physOwner, heroIdx, name = null, sharer = null) 
   return -1;
 }
 
+/** Alle Plätze wie `freeSlotOnHero` (geteilte zuerst); der Spieler wählt (`engine.platzAmHeldWaehlen`). */
+function freeSlotsOnHero(engine, physOwner, heroIdx, name, sharer = null) {
+  const hero = engine.gs.players[physOwner]?.heroes?.[heroIdx];
+  const wer = sharer ?? (hero?.name ? engine.heroSideOf(physOwner, hero) : physOwner);
+  const erster = freeSlotOnHero(engine, physOwner, heroIdx, name, sharer);
+  if (erster < 0) return [];
+  const { canShareInto } = require('./_alice-shared');
+  const alle = [...Array(Math.max(3, (engine.gs.players[physOwner]?.supportZones?.[heroIdx] || []).length)).keys()];
+  const belegt = (si) => engine.supportSlotBelegt(physOwner, heroIdx, si);
+  return [...new Set([erster, ...alle.filter(si => belegt(si) && canShareInto(engine, wer, heroIdx, si, name, physOwner)), ...alle.filter(si => !belegt(si))])];
+}
+
 /** Schlüssel des Pflichtaufstiegs zu „Bloom", the Continent Corruptor (`gs._bloomAscendReady`), Brettseite `seite`. */
 function aufstiegsStempel(seite, heroIdx) { return `bloomAscend:${seite}-${heroIdx}`; }
 
@@ -198,5 +210,5 @@ module.exports = {
   PARASEED_TOKEN, BLOOM, BLOOM_ASCENDED,
   isParaseedCreature, paraseedsOnHero, countParaseedsOnHero, heroHasParaseed, paraseedWirkt,
   syncParaseedPoison, syncAllParaseedPoison,
-  killerHeroOf, freeSlotOnHero,
+  killerHeroOf, freeSlotOnHero, freeSlotsOnHero,
 };

@@ -86,7 +86,7 @@ const suche = (o, wie = {}) => halte('deck_search_add', function* (a) { yield wi
 const AR = { an: false, bg: null /* Kulisse statt der Arena bei Nacht */, z: 1, cx: 320, cy: 180, fig: [], nah: null, biene: null, licht: 1, welt: false /* Figuren in Bildpunkten der Kulisse, die Kamera (cx, cy, z) nimmt Kulisse und Figuren gemeinsam mit */, vx: 0, vy: 0 }, BG = new Image(), RUECK = new Image(), KULISSE = {}; BG.src = '/academy/assets/bg/great_arena_night.png'; RUECK.src = '/cardback.png';
 const kulissenLaden = namen => { for (const n of namen) { const im = KULISSE[n] = new Image(); im.src = `/academy/assets/bg/${n}.png`; (window.VORLAUF = window.VORLAUF || []).push(im.decode()); } };   // im Drehbuch aufrufen
 // Wo eine Figur auf dem Schirm steht
-const sicht = f => AR.welt ? { x: (f.x - AR.vx) * AR.z, y: (f.y - AR.vy) * AR.z, s: f.s * AR.z, h: (f.h || 0) * AR.z } : { x: f.x, y: f.y, s: f.s, h: f.h || 0 };
+const sicht = f => { const s = AR.tiefe ? AR.tiefe(f) : f.s; /* `AR.tiefe(f)`: wer in die Tiefe geht, wird kleiner (buehne/serie-turnier.js) */ return AR.welt ? { x: (f.x - AR.vx) * AR.z, y: (f.y - AR.vy) * AR.z, s: s * AR.z, h: (f.h || 0) * AR.z } : { x: f.x, y: f.y, s, h: f.h || 0 }; };
 function arena() {
   const M = Array.from({ length: 46 }, () => [rr(0, W), rr(0, H), rr(.4, 1.3), rr(0, 6.3)]);
   FX.add('s', 1e9, (c, p, t) => { if (!AR.an) return; const w = W / AR.z, h = H / AR.z, x = cl(AR.cx - w / 2, 0, W - w), y = cl(AR.cy - h / 2, 0, H - h); AR.vx = Math.round(x); AR.vy = Math.round(y); c.imageSmoothingEnabled = false; c.drawImage(AR.bg ? KULISSE[AR.bg] : BG, Math.round(x), Math.round(y), w, h, 0, 0, W, H);
@@ -95,7 +95,7 @@ function arena() {
     if (AR.licht < 1) box(c, 0, 0, W, H, dz('#000000', 1 - AR.licht));
     for (const f of [...AR.fig].sort((q, r) => (q.z ?? q.y) - (r.z ?? r.y)) /* `z` = eigene Tiefe, z. B. für jemanden auf einem Tisch */) { const v = sicht(f); if (f.mal) { f.mal(c, v); continue; } const S = SPIELER[f.id]; if (v.x < -90 || v.x > W + 90) continue; const wie = { gesicht: f.g, richtung: f.r || 0, dunkel: f.d || 0, spricht: REDE.wer === f.id && T.film < REDE.spricht || f.ruft > T.film && !schweigt(f.rufPausen, T.film - f.rufAb) };
       if (f.sitz) { const [von, weg] = f.sitz; for (const [y0, h0, dy] of [[0, von, weg], [von + weg, S.h - von - weg, 0]]) { const Y = Math.round(v.y - S.h * v.s) + dy * v.s; c.save(); c.beginPath(); c.rect(0, Y + y0 * v.s, W, h0 * v.s); c.clip(); spielerMalen(c, f.id, v.x, v.y + dy * v.s, v.s, wie); c.restore(); } continue; }   // sitzt: `sitz` = [Reihen bis zur Hüfte, weggelassene Reihen der Oberschenkel]
-      disc(c, v.x, v.y - 1, S.koerper * v.s * .55, dz('#000000', .55), .22); spielerMalen(c, f.id, v.x, v.y - v.h, v.s, wie); }
+      disc(c, v.x, v.y - 1, S.koerper * v.s * .55, dz('#000000', .55), .22); spielerMalen(c, f.id, v.x, v.y - v.h, v.s, wie); if (AR.dazu) AR.dazu(c, f, v, wie); /* was die Figur trägt: liegt in ihrer Tiefe, also hinter allen, die vor ihr stehen */ }
     if (AR.biene) { const B = AR.biene(t); if (B) biene(c, B.x, B.y, B.s, t, B.flip); }
     if (AR.nah) nahBild(c, t);
     if (AR.davor) AR.davor(c, t);

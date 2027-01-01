@@ -240,7 +240,7 @@ module.exports = {
       // Platz auf dem Brett oder zurueck ins Deck. Der Flug laeuft VOR
       // dem Setzen, damit die Karte nicht am Ziel erscheint, bevor sie
       // dort ankommt.
-      const ziel = kannHier ? zonen[0] : null;
+      const ziel = kannHier ? await engine.zoneWaehlen(pi, zonen, gefunden, CARD_NAME) : null;
       engine._broadcastEvent('mill_center_reveal', {
         owner: pi, cardNames: [gefunden], revealMs: REVEAL_MS,
         dest: ziel ? 'support' : 'deck',

@@ -128,7 +128,7 @@ module.exports = {
       // Re-verify hand presence — async prompt could have shifted state.
       if (!engine._rxQuelleFuer(ps, chosenName)) return;   // Hand oder Crestinas Vorrat
       // Re-verify free slot.
-      const slotNow = zonenFuer(chosenName)[0]?.slotIdx ?? -1;   // W63a: geteilte Zone (Alice) zuerst, dann die erste freie
+      const slotNow = await engine.platzAmHeldWaehlen(pi, feld, heroIdx, zonenFuer(chosenName).map(z => z.slotIdx), chosenName, CARD_NAME);
       if (slotNow < 0) return;
 
       // PLACE — bypasses summon level / school requirement. The helper

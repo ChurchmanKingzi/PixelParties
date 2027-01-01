@@ -73,7 +73,7 @@ test('Startfenster: Karte fliegt vom Deck in die linkeste freie Support Zone, He
   assert.equal(flug[1].toHeroIdx, 0); assert.equal(flug[1].toSlotIdx, 0);
   const inst = t.e.cardInstances.find(c => c.name === HUMBY);
   assert.equal(inst.zone, 'support'); assert.equal(inst.heroIdx, 0);
-  assert.equal(t.fragen.filter(f => f.type === 'effectTarget').length, 0, 'ein Held mit der Ability: kein Zielfenster');
+  assert.equal(t.fragen.filter(f => f.type === 'effectTarget').length, 1, 'auch bei nur einem Helden wählt der Spieler die Support Zone (Spielgestalter 1.1.2027)');
   // zweites Fenster: nichts mehr (1 pro Spiel)
   t.ich.mainDeck.push(MELLVY); t.ich.abilityZones[0][1] = ['Alchemy'];
   const n = t.fragen.length;

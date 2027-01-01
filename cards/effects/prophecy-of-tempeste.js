@@ -110,6 +110,10 @@ function bereitsImSpiel(gs, pi, engine) {
 }
 
 module.exports = {
+  /** „only have 1 … in play": auch beim Umhängen (Loot the Princess: `engine.canEquipCardToHero`); die umgehängte Kopie selbst zählt nicht mit. */
+  canEquipToHero: (gs, pi, heroIdx, engine, opts = {}) => !engine?.kopienAnKontrolliertenHelden
+    || engine.kopienAnKontrolliertenHelden(engine.kontrolleurVonHeld(pi, heroIdx), c => c !== opts.ausser && c.name === CARD_NAME) === 0,
+
   // Blinded (Spielgestalter-Entscheidung 16.11.2026): Zielwahl-Karte — ein geblendeter Held darf nur EIGENE Ziele waehlen (Picker-Filter der Engine); spielbar, wenn es einen legalen eigenen Kandidaten gibt. Hier: „Attach this card to a Hero you control".
   requiresTarget: true,
 

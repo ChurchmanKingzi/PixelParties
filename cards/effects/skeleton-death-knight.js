@@ -77,7 +77,7 @@ module.exports = {
     const target = await ctx.promptDamageTarget({
       side: 'enemy',
       types: ['hero', 'creature'],
-      damageType: 'status',
+      damageType: 'status', dealsDamage: false,   // kein Schaden: Bamboo Shield & Co. werden nicht gefragt
       title: CARD_NAME,
         // Statusangabe fuer den LERNKANAL (Als Vorgabe 9.8.): diese Karte
         // traegt Schaden UND Status. Das Ziel-Gate filtert deshalb NICHT —

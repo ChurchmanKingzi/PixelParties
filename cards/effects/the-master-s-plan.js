@@ -75,6 +75,8 @@ module.exports = {
     // reactions from the opponent's hand have fromBoard unset and
     // remain eligible targets.
     if (lastLink.fromBoard) return false;
+    // Eine Surprise kommt aus der Surprise Zone, auch wenn sie als Kettenglied antwortet (Assault for Teocuilatl, Lunar Eclipse, Reverse Trap).
+    if (lastLink.fromSurprise) return false;
 
     // Owner must have at least one hero with Decay Magic Lv3, alive and not incapacitated
     const ps = gs.players[pi];

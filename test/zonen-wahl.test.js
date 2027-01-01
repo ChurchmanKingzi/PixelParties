@@ -25,6 +25,7 @@ function neu({ heldenGegner = 2, belegt = {} } = {}) {
   const fragen = [];
   const antw = { ziel: (l) => [l[0].id] };
   e.promptEffectTarget = async (pi, liste, cfg) => { fragen.push({ liste, cfg }); return antw.ziel(liste); };
+  e.promptGeneric = async (pi, p) => (p.type === 'zonePick' ? p.zones[0] : null);   // „Welche Support Zone?": die erste freie
   return { e, gs, fragen, antw, gegner: gs.players[1] };
 }
 

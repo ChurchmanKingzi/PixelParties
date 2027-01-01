@@ -36,7 +36,7 @@ function quelleZaehlt(engine, sourceCard, damageType) {
 }
 
 /** Eigene (kontrollierte), lebende Ziele der Liste — Helden und Kreaturen, ohne Doppelte. Eintrag: { id, type, owner, heroIdx, slotIdx?, cardName, cardInstance? }. */
-function eigeneZiele(engine, pi, targets) {
+function eigeneZiele(engine, pi, targets, quelle = null) {
   const out = [];
   const gesehen = new Set();
   for (const t of (targets || [])) {
@@ -45,7 +45,7 @@ function eigeneZiele(engine, pi, targets) {
       const hero = engine.gs.players[t.owner]?.heroes?.[t.heroIdx];
       if (!hero?.name || !(hero.hp > 0)) continue;
       if (engine.zielSeite(t) !== pi) continue;
-      if (engine.hasEffectImmunity(t.owner, t.heroIdx)) continue;   // „would be hit": schon geschützt (erste Kopie, Test Flight …)
+      if (engine.hasEffectImmunity(t.owner, t.heroIdx, quelle)) continue;   // „would be hit": schon geschützt (erste Kopie, Test Flight …)
       const id = `hero-${t.owner}-${t.heroIdx}`;
       if (gesehen.has(id)) continue;
       gesehen.add(id);
@@ -55,7 +55,7 @@ function eigeneZiele(engine, pi, targets) {
       if (!inst || inst.zone !== 'support') continue;
       const cd = engine.getEffectiveCardData?.(inst) || engine._getCardDB()[inst.name];
       if (!cd || !engine.isChoosableAsCreature(inst, cd)) continue;   // Puppets: „can still be chosen like" eine Creature
-      if (engine.kontrolleurVon(inst) !== pi || engine.creatureHasEffectImmunity(inst)) continue;
+      if (engine.kontrolleurVon(inst) !== pi || engine.creatureHasEffectImmunity(inst, false, quelle)) continue;
       const seite = engine.physicalSide(inst);
       const id = `equip-${seite}-${inst.heroIdx}-${inst.zoneSlot}`;
       if (gesehen.has(id)) continue;
@@ -82,12 +82,12 @@ module.exports = {
 
   postTargetCondition(gs, pi, engine, targets, sourceCard, opts) {
     if (!quelleZaehlt(engine, sourceCard, opts?.damageType)) return false;
-    return eigeneZiele(engine, pi, targets).length >= 2;
+    return eigeneZiele(engine, pi, targets, sourceCard).length >= 2;
   },
 
   async postTargetResolve(engine, pi, targets, sourceCard /*, opts */) {
     const gs = engine.gs;
-    const eigene = eigeneZiele(engine, pi, targets);
+    const eigene = eigeneZiele(engine, pi, targets, sourceCard);
     if (eigene.length < 2) return {};
     const gegner = engine.opponentOf(pi);
 
@@ -103,6 +103,7 @@ module.exports = {
       ignoreUntargetable: true,
       source: CARD_NAME,
       sourceCardName: CARD_NAME,
+      _skipSurpriseCheck: true, _skipPostTargetReactions: true,   // verschont wird, nicht angegriffen: kein Fenster, das die Karte darunter negieren könnte (Glass Wall, Flooding)
     });
     const id = Array.isArray(antwort) ? antwort[0] : antwort;
     gewaehlt = eigene.find(t => t.id === id) || eigene[0];

@@ -33,7 +33,7 @@
 const { anyName } = require('./_alias-name');   // Shroomasaur: Zusatzname zählt für Namensfamilien
 const {
   isParaseedCreature, paraseedsOnHero, paraseedWirkt, syncParaseedPoison, syncAllParaseedPoison,
-  killerHeroOf, freeSlotOnHero,
+  killerHeroOf, freeSlotsOnHero,
 } = require('./_paraseed-shared');
 
 const CARD_NAME = 'Paraseed';
@@ -158,11 +158,12 @@ module.exports = {
       const toeter = killerHeroOf(engine, ctx.source);
       if (!toeter) return;                                  // Artifact/Potion/Status
 
-      const slot = freeSlotOnHero(engine, toeter.owner, toeter.heroIdx, tot.name);   // W63a: auch die Zone einer GLEICHNAMIGEN Paraseed (Alice-Teilung des Toeters), geteilte zuerst
-      if (slot < 0) return;                                 // keine freie Zone → Ablage
+      const plaetze = freeSlotsOnHero(engine, toeter.owner, toeter.heroIdx, tot.name);   // W63a: auch die Zone einer GLEICHNAMIGEN Paraseed (Alice-Teilung des Toeters), geteilte zuerst
+      if (plaetze.length === 0) return;                                 // keine freie Zone → Ablage
 
       const inst = engine.cardInstances.find(c => c.id === tot.instId);
       if (!inst || engine.kehrtNachTodZurueck(inst)) return;   // Trial of Coolness holt sie in ihre alte Zone zurück
+      const slot = await engine.platzAmHeldWaehlen(tot.controller ?? tot.owner, toeter.owner, toeter.heroIdx, plaetze, tot.name, CARD_NAME);
       if (inst._deathClaim) return;                            // schon beansprucht (Hunting, Sas'Za): das Stehlen hat Vorrang (Spielgestalter 24.12.2026)
 
       inst._deathClaim = {

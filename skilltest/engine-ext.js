@@ -181,6 +181,7 @@ function installPlayerChoice(engine) {
     const gs = this.gs;
     if (!gs.skillTest) return;
     (gs.stFocus || (gs.stFocus = {}))[pi] = idx;
+    require('./antwort-gegner').wahlMerken(gs, pi, idx);
     return announceWatch(this, pi, idx);                // die Anzeige wechselt auf diesen Spieler, bevor die Karte wirkt (Bots warten kurz)
   };
   /**
@@ -202,6 +203,27 @@ function installPlayerChoice(engine) {
     await this.setFocusOpponent(pi, idx);
     return idx;
   };
+  // Dauer-Auslöser („your opponent" ohne Zielwahl): der Besitzer wählt bei jedem Auslösen; danach gilt wieder der vorige Fokus.
+  engine.mitGewaehltemGegner = async function (pi, titel, text, nur, fn) {
+    const fokus = this.gs.stFocus || (this.gs.stFocus = {});
+    const vorher = fokus[pi];
+    const antwort = this.gs._stAntwort;   // mitten in einer Antwort gilt für diesen Auslöser die eigene Wahl
+    delete this.gs._stAntwort;
+    const zurueck = () => { if (vorher === undefined) delete fokus[pi]; else fokus[pi] = vorher; };
+    let sitze = living(this.gs, pi);
+    if (nur) sitze = sitze.filter(s => { fokus[pi] = s; try { return !!nur(s); } finally { zurueck(); } });
+    if (sitze.length === 0) { if (antwort) this.gs._stAntwort = antwort; return fn(); }
+    try {
+      let sitz = sitze[0];
+      if (sitze.length > 1) {
+        const res = await this.promptGeneric(pi, { type: 'playerPicker', title: titel, description: text, allowedPlayers: sitze, cancellable: false, gerrymanderEligible: false });
+        if (res && sitze.includes(res.playerIdx)) sitz = res.playerIdx;
+      }
+      await this.setFocusOpponent(pi, sitz);
+      return await fn();
+    } finally { zurueck(); if (antwort) this.gs._stAntwort = antwort; }
+  };
+  require('./antwort-gegner').install(engine);
   // Bots beantworten die Spielerwahl über die Policy (schwächster bzw. stärkster Gegner).
   const baseGeneric = engine._getCpuGenericResponse.bind(engine);
   engine._getCpuGenericResponse = (promptData, promptedPlayerIdx) => withCpuSeat(engine, promptedPlayerIdx, () => {

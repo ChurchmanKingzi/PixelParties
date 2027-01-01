@@ -134,6 +134,25 @@ function angeboteBeenden(gs, opts = {}) {
 }
 
 /**
+ * Ein Spell/eine Attack ist aufgelöst (`afterSpellResolved`). War es die äußere Karte, endet alles (`angeboteBeenden`). War es eine Antwort oder ein Folgeguss MITTEN in einer anderen Auflösung
+ * (Reaction, Surprise, Unguarded Gate; oder eine andere Karte liegt noch auf dem Auflösungs-Stapel), fallen nur die Angebote DIESER Karte: der bezahlte Schutz vor der äußeren Karte, ihre
+ * Ablehnung und das Fenster-Gedächtnis je Kreatur (Warrior of Teocuilatl, Puppets …) gelten weiter.
+ */
+function angeboteNachGuss(engine, ctx) {
+  const gs = engine?.gs;
+  if (!gs) return;
+  const name = ctx?.spellName, laufend = engine._currentResolvingPlayName?.() || null;
+  const innen = /^(reaction|surprise)$/i.test(ctx?.spellCardData?.subtype || '') || (laufend && laufend !== name);
+  if (!innen) { angeboteBeenden(gs, { fuerZweitwurf: !ctx?.isSecondCast }); return; }
+  if (Array.isArray(gs._moniaAngebote)) {
+    gs._moniaAngebote = gs._moniaAngebote.filter(a => a.key !== name);
+    if (gs._moniaAngebote.length === 0) delete gs._moniaAngebote;
+  }
+  if (gs._moniaShieldActive != null && gs._moniaShieldSource?.name === name) { delete gs._moniaShieldActive; delete gs._moniaShieldSource; }
+  for (const k of Object.keys(gs._kreaturFenster || {})) if (k.split('|').slice(2).join('|') === name) delete gs._kreaturFenster[k];
+}
+
+/**
  * ★ W83a (Al 28.10.2026 — Monia × zweiter Cast): „Monia fragt bei einem zweiten Cast ein weiteres Mal separat, beide gelten als je eine Instanz, die einzeln geschützt werden muss."
  * Eine Wiederholung als EIGENER Cast (Saya, Idej Kunagi, Timeless King Zi, Chaos Magic, Love Shot; `_bartasSecondCast`/„cast a second time") ist für Monia ein neuer Effekt mit eigenem
  * Angebot (je 2 Karten): Angebote, Schild und Fenster-Buchführung des ersten Gusses fallen weg, bevor der zweite beginnt. Der Zweitwurf der Zusatzziel-Helden (Bartas, Grisgar, Andras)
@@ -233,6 +252,6 @@ async function kostenZahlen(engine, pi, gewaehlt, cardName) {
 
 module.exports = {
   BASE_MONIA, ASCEND_TARGET, JETPACK_NAME, hasEquipped, moniaAscensionMet, checkMoniaAscension,
-  quellName, angenommenesAngebot, angebotAbgelehnt, angebotMerken, angeboteBeenden, neuerGuss, zweitwurfFortsetzen,
+  quellName, angenommenesAngebot, angebotAbgelehnt, angebotMerken, angeboteBeenden, angeboteNachGuss, neuerGuss, zweitwurfFortsetzen,
   KOSTEN, ALLE_SEITEN, kostenPlaetze, kostenZahlbar, kostenWaehlen, kostenZahlen,
 };

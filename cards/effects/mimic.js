@@ -62,19 +62,21 @@ module.exports = {
       const seite = ctx.cardHeroOwner ?? pi;    // Brettseite, auf der die Mimic PHYSISCH steht
       const heroIdx = ctx.cardHeroIdx;
 
-      if (gibtEtwasZuHolen(engine, pi)) {
-        const slot = inst.zoneSlot ?? -1;
-        engine._broadcastEvent('play_zone_animation', {
-          type: 'mimic_chomp', zoneType: 'board', owner: seite, heroIdx: -1, zoneSlot: -1, duration: DAUER_MS,
-          targets: [{ owner: seite, heroIdx, zoneSlot: slot, cardName: CARD_NAME }],
-          originOwner: seite, originHeroIdx: heroIdx, originZoneSlot: slot,
-        });
-        await engine._delay(BISS_MS);
-      }
+      await engine.mitGewaehltemGegner(pi, CARD_NAME, `Steal ${STEAL} Gold from which opponent?`, () => gibtEtwasZuHolen(engine, pi), async () => {
+        if (gibtEtwasZuHolen(engine, pi)) {
+          const slot = inst.zoneSlot ?? -1;
+          engine._broadcastEvent('play_zone_animation', {
+            type: 'mimic_chomp', zoneType: 'board', owner: seite, heroIdx: -1, zoneSlot: -1, duration: DAUER_MS,
+            targets: [{ owner: seite, heroIdx, zoneSlot: slot, cardName: CARD_NAME }],
+            originOwner: seite, originHeroIdx: heroIdx, originZoneSlot: slot,
+          });
+          await engine._delay(BISS_MS);
+        }
 
-      // Die Klammer auf das tatsächliche Gold des Gegners sitzt im Primitiv (nie unter 0, nie umgekehrt).
-      const res = await engine.actionStealGold(pi, STEAL, { sourceName: CARD_NAME, verlustBleibtBeiSperre: true });
-      if (res?.stolen > 0 || res?.lost > 0) await engine._delay(NACH_MS);
+        // Die Klammer auf das tatsächliche Gold des Gegners sitzt im Primitiv (nie unter 0, nie umgekehrt).
+        const res = await engine.actionStealGold(pi, STEAL, { sourceName: CARD_NAME, verlustBleibtBeiSperre: true });
+        if (res?.stolen > 0 || res?.lost > 0) await engine._delay(NACH_MS);
+      });
     },
   },
 };

@@ -106,7 +106,7 @@ module.exports = {
           });
           if (wahl && !wahl.cancelled && (wahl.source === 'hand' || wahl.source === 'deck')
               && karten.some(k => k.source === wahl.source)) {
-            const platz = freierPlatz(engine, seite, heroIdx, pi);
+            const platz = await engine.beschwoerPlatzWaehlen(pi, CARD_NAME, { seite, heroIdx, nurBasis: true, namedHeroesOnly: true, source: CARD_NAME }, CARD_NAME);
             if (platz >= 0 && ps._golemSummonTurn !== gs.turn) {
               await engine.showTriggeredEffect(CARD_NAME, { playerIdx: pi });
               await engine.placeFromPile(pi, wahl.source, CARD_NAME, heroIdx, platz, {

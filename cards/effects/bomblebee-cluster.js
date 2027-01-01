@@ -157,7 +157,8 @@ module.exports = {
       const chosenName = result.cardName;
       const quelle = engine._rxQuelleFuer(ps, chosenName);   // Hand zuerst, dann nutzbarer Vorrat
       if (!quelle) break;
-      const slot = zoneFuer(chosenName).slotIdx;
+      const slot = await engine.beschwoerPlatzWaehlen(pi, chosenName, { seite: feld, heroIdx: hostHeroIdx }, CARD_NAME);
+      if (slot < 0) break;
 
       // Remove from hand, then summon via summonCreatureWithHooks so the
       // chosen Bomblebee gets its onPlay / onCardEnterZone hooks. The

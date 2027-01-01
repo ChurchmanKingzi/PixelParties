@@ -159,7 +159,7 @@ module.exports = {
     const chosenName = picked.cardName;
     if (!engine._rxQuelleFuer(ps, chosenName)) return false;   // Hand oder Crestinas Vorrat
     // Re-verify free slot — async prompt could have shifted state.
-    const slotNow = zonenFuer(engine, pi, heroIdx, chosenName, seite)[0]?.slotIdx ?? -1;   // W63a: geteilte Zone (Alice) zuerst, dann die erste freie
+    const slotNow = await engine.platzAmHeldWaehlen(pi, seite, heroIdx, zonenFuer(engine, pi, heroIdx, chosenName, seite).map(z => z.slotIdx), chosenName, CARD_NAME);
     if (slotNow < 0) return false;
 
     // Beschwoerungskosten der Kreatur (`beforeSummon`: Opfer, Tribut …) zahlen —

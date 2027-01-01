@@ -20,6 +20,7 @@ function neu() {
   e.sync = () => {}; e._delay = async () => {}; e._broadcastEvent = () => {};
   e.isPuzzle = true; e._cpuPlayerIdx = -1;
   e.showTriggeredEffect = async () => {};
+  e.promptGeneric = async (pi, p) => (p.type === 'zonePick' ? p.zones[0] : null);   // „Welche Support Zone?": die erste freie
   return { e, gs };
 }
 const platziere = (t, name, side, hi, slot) => { const r = t.e.summonCreature(name, side, hi, slot, {}); assert.ok(r, name + ' platziert'); return r.inst; };

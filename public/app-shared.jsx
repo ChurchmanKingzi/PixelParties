@@ -2138,7 +2138,7 @@ let _touchStartPt = null;
 // schon bei der allerersten Beruehrung (der alte Fenster-Listener kam
 // erst nach React dran, die erste Karte reagierte deshalb wie eine Maus).
 document.addEventListener('touchstart', (e) => {
-  window._touchActive = true; window._isTouchDevice = true;
+  window._touchActive = true; window._isTouchDevice = true; window._ppTouchZeit = Date.now();   // `_ppZielwahlLage`: ab hier scrollt der Spieler selbst
   const t = e.touches && e.touches[0];
   _touchStartPt = t ? { x: t.clientX, y: t.clientY } : null;
 }, { passive: true, capture: true });

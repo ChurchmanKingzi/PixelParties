@@ -457,6 +457,11 @@ function removeAllLuck(engine, pi) {
   return n;
 }
 
+/** Instanz-Ids aller Ziele von `pi` mit Preserve Counter (vor dem Einlösen festhalten: sie alle sind danach geschützt). */
+function behuetete(engine, pi) {
+  return engine.cardInstances.filter(i => (i.controller ?? i.owner) === pi && i.zone === ZONES.SUPPORT && i.counters?.preserve).map(i => i.id);
+}
+
 function removeAllPreserve(engine, pi) {
   let n = 0;
   for (const inst of engine.cardInstances) {
@@ -565,13 +570,15 @@ const PRESERVE_GUARD = {
     }
     if (!drop.includes(selected.id)) drop.push(selected.id);
     await announceRedeem(engine, ownerIdx, VINNY);
+    const alle = behuetete(engine, ownerIdx);
     const removed = removeAllPreserve(engine, ownerIdx);
     engine.sync();
-    return { drop, removed };
+    return { drop, removed, alle };
   },
   async onBoardRedirect(engine, ownerIdx, inst, selected, validTargets, config, sourceCard, bezahlt) {
     if (!bezahlt) bezahlt = await PRESERVE_GUARD.payBoardRedirectCost(engine, ownerIdx, inst, selected, validTargets, config);   // Aufruf ohne Hub: wie bisher erst hier zahlen
     const { drop, removed } = bezahlt;
+    engine.waechterSchutzMerken(sourceCard, bezahlt.alle);
     engine._broadcastEvent('play_zone_animation', {
       type: 'puppet_preserve', owner: selected.owner ?? ownerIdx, heroIdx: selected.heroIdx, zoneSlot: selected.slotIdx,
     });
@@ -583,8 +590,8 @@ const PRESERVE_GUARD = {
   boardEffectGuard: true,
   boardEffectGuardPrompt(sourceName, targetInsts, kind) {
     const n = targetInsts.filter(t => t?.counters?.preserve).length;
-    const was = kind === 'destroy' ? 'destroy' : kind === 'status' ? 'affect' : 'damage';
-    return `${sourceName} would ${was} ${n} preserved Creature${n === 1 ? '' : 's'}. Remove ALL Preserve Counters to negate it on them?`;
+    const was = kind === 'destroy' ? 'destroy' : (kind === 'status' || kind === 'affect') ? 'affect' : 'damage';
+    return `${sourceName} would ${was} ${n} preserved Creature${n === 1 ? '' : 's'}. Remove ALL Preserve Counters to negate its effects on all of your preserved Creatures?`;
   },
   canGuardEffect(gs, ownerIdx, inst, targetInsts, source) {
     if (!isOpponentSource(source, ownerIdx)) return false;
@@ -593,13 +600,15 @@ const PRESERVE_GUARD = {
   async payBoardEffectGuardCost(engine, ownerIdx, inst, targetInsts) {
     const dropInstIds = targetInsts.filter(t => t?.counters?.preserve).map(t => t.id);
     await announceRedeem(engine, ownerIdx, VINNY);
+    const alle = behuetete(engine, ownerIdx);
     const removed = removeAllPreserve(engine, ownerIdx);
     engine.sync();
-    return { dropInstIds, removed };
+    return { dropInstIds, removed, alle };
   },
   async onGuardEffect(engine, ownerIdx, inst, targetInsts, source, kind, bezahlt) {
     if (!bezahlt) bezahlt = await PRESERVE_GUARD.payBoardEffectGuardCost(engine, ownerIdx, inst, targetInsts);   // Aufruf ohne Hub: wie bisher erst hier zahlen
     const { dropInstIds, removed } = bezahlt;
+    engine.waechterSchutzMerken(source, bezahlt.alle);
     for (const t of targetInsts) {
       if (!dropInstIds.includes(t.id)) continue;
       engine._broadcastEvent('play_zone_animation', { type: 'puppet_preserve', owner: engine.physicalSide(t), heroIdx: t.heroIdx, zoneSlot: t.zoneSlot });
@@ -621,13 +630,15 @@ const PRESERVE_GUARD = {
   async payBoardAoeGuardCost(engine, ownerIdx, inst, entries) {
     const dropInstIds = entries.filter(e => e.inst?.counters?.preserve).map(e => e.inst.id);
     await announceRedeem(engine, ownerIdx, VINNY);
+    const alle = behuetete(engine, ownerIdx);
     const removed = removeAllPreserve(engine, ownerIdx);
     engine.sync();
-    return { dropInstIds, removed };
+    return { dropInstIds, removed, alle };
   },
   async onGuardAoe(engine, ownerIdx, inst, entries, sourceCard, bezahlt) {
     if (!bezahlt) bezahlt = await PRESERVE_GUARD.payBoardAoeGuardCost(engine, ownerIdx, inst, entries);   // Aufruf ohne Hub: wie bisher erst hier zahlen
     const { dropInstIds, removed } = bezahlt;
+    engine.waechterSchutzMerken(sourceCard, bezahlt.alle);
     for (const e of entries) {
       if (!dropInstIds.includes(e.inst?.id)) continue;
       engine._broadcastEvent('play_zone_animation', { type: 'puppet_preserve', owner: engine.physicalSide(e.inst), heroIdx: e.inst.heroIdx, zoneSlot: e.inst.zoneSlot });

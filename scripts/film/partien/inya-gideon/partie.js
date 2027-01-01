@@ -14,27 +14,28 @@ module.exports = {
     pot: {},
   },
   zieht: [
-    { main: [SM, SM, CHOIR, HAR, SUP, /* Z1 */ BUN, /* Z3 */ JIG, /* Z4 Ma */ TRUHE, 'Juice', 'Skull Necklace', /* Z5 */ CHEER, /* Z6 Bubbles */ TRUHE, HEAL, HAR, IDOL, ATG, ROA, /* Z7 */ WH, /* Z9 */ BOMB], pot: [] },
+    { main: [SM, SM, CHOIR, HAR, SUP, /* Z1 */ BUN, /* Z3 */ JIG, /* Z4 Ma */ TRUHE, 'Juice', 'Skull Necklace', /* Z5 */ CHEER, /* Z6 Bubbles */ TRUHE, 'Thicket', HAR, IDOL, ATG, ROA, /* Z7 */ WH, /* Z9 */ BOMB], pot: [] },
     { main: [MA, TU, CHEESE, LEAD, ROA, /* Z2 */ GIFT, /* Z4 */ IDOL, /* Z4 Ma */ LEAD, YANG, ALCH, /* Tu */ CHEESE, ZHU, /* Z6 */ ROA, /* Z8 */ CHEESE], pot: [] },
   ],
+  // Mayas 50 HP gehen immer an Bubbles: Er fängt ab, was die Creatures treffen soll. The First Circle of Hell liegt ab Zug 2: ungerade Ablage zu Zugbeginn = gelöscht, gerade Zahl gelöschter Karten am Zugende = zurück
   zuege: {
-    async 1(z) { await z.A(SM, AL, 1); await z.S(CHOIR, MY, 0, [ja, E(0, 2, 0)]); await z.A(SM, MY, 1); await z.PH(3); await z.S(HAR, AL, 0, [E(0, 0, 0)]); },
-    async 2(z) { await z.A(LEAD, CO, 1); await z.S(MA, MAO, 0); await z.PH(3); await z.S(TU, MAO, 1); },
-    async 3(z) { await z.A(SUP, MY, 2); await z.CR(AL, 0, HAR, [E(1, 1, 0)]); await z.H(AL, 'Alice', [H(1, CO)]); await z.PH(3); await z.S(JIG, MY, 1, [E(0, 2, 1)]); },
-    async 4(z) { await z.N(CHEESE, []); await z.CR(MAO, 0, MA, [wahl('n-3')]); await z.CR(MAO, 1, TU, [weg(5, 1)]); await z.S(GOU, MAO, 2); await z.H(AG, 'Alice', [H(0, MY)]); await z.PH(3); await z.SP(ROA, AG); },
-    async 5(z) { await z.CR(AL, 0, HAR, [E(1, 1, 0)]); await z.CR(MY, 1, JIG, [[...E(1, 1, 1), ...E(1, 1, 2)]]); await z.H(AL, 'Alice', [H(1, AG)]); await z.A(SM, AL, 1); await z.PH(3); await z.S(CHEER, AL, 1, [E(0, 0, 1)]); },
-    async 6(z) { await z.H(AG, 'Alice', [H(0, MY)]); await z.N(CHEESE, []); await z.CR(MAO, 2, GOU, [weg(4, 0), [...H(1, CO), ...H(1, MAO), ...H(1, AG), ...E(1, 1, 1)]]); await z.S(HOU, MAO, 0); await z.PH(3); await z.SP(ROA, AG); },
-    async 7(z) { await z.S(ATG, AL, 2, []); await z.CR(AL, 0, HAR, [E(1, 1, 2)]); await z.PH(3); await z.SP(ROA, AL); await z.PH(4); await z.CR(MY, 1, JIG, [[...H(1, CO), ...H(1, MAO)]]); await z.H(AL, 'Alice', [H(1, AG)]); },
-    async 8(z) { await z.N(CHEESE, []); await z.H(CO, 'Cooldin', [hol(KREIS)]); },
-    async 9(z) { await z.CR(MY, 1, JIG, [[...H(1, CO), ...H(1, MAO)]]); await z.CR(AL, 0, HAR, [H(1, MAO)]); await z.CR(AL, 2, ATG, [H(1, MAO)]); },
+    async 1(z) { await z.A(SM, AL, 1); await z.S(CHOIR, MY, 0, [ja, H(0, BU)]); await z.A(SM, MY, 1); await z.PH(3); await z.S(HAR, AL, 0, [H(0, BU)]); },
+    async 2(z) { await z.A(LEAD, CO, 1); await z.S(MA, MAO, 0); await z.PH(3); await z.S(TU, MAO, 1); await z.PH(4); await z.H(CO, 'Cooldin', [hol(KREIS)]); },
+    async 3(z) { await z.A(SUP, MY, 2); await z.CR(AL, 0, HAR, [E(1, 1, 0)]); await z.H(AL, 'Alice', [H(1, CO)]); await z.PH(3); await z.S(JIG, MY, 1, [H(0, BU)]); },
+    async 4(z) { await z.N(CHEESE, []); await z.CR(MAO, 0, MA, [wahl('n-3')]); await z.CR(MAO, 1, TU, [weg(4, 2)]); await z.S(GOU, MAO, 2); await z.H(AG, 'Alice', [H(0, MY)]); await z.PH(3); await z.SP(ROA, AG); },
+    async 5(z) { await z.CR(AL, 0, HAR, [E(1, 1, 0)]); await z.CR(MY, 1, JIG, [[...E(1, 1, 1), ...E(1, 1, 2)]]); await z.A(SM, AL, 1); await z.PH(3); await z.S(CHEER, AL, 1, [H(0, BU)]); await z.PH(4); await z.H(AL, 'Alice', [H(1, AG)]); },
+    async 6(z) { await z.H(AG, 'Alice', [H(0, BU)]); await z.N(CHEESE, []); await z.CR(MAO, 2, GOU, [weg(1, 0), H(1, AG)]); await z.S(HOU, MAO, 0); await z.PH(3); await z.SP(ROA, AG); },
+    async 7(z) { await z.S(ATG, AL, 2, [H(0, AL)]); await z.CR(AL, 0, HAR, [E(1, 1, 2)]); await z.PH(3); await z.SP(ROA, AL); await z.PH(4); await z.CR(MY, 1, JIG, [[...H(1, AG), ...H(1, MAO)]]); await z.H(AL, 'Alice', [H(1, CO)]); },
+    async 8(z) { await z.N(CHEESE, []); },
+    async 9(z) { await z.CR(AL, 0, HAR, [H(1, MAO)]); await z.CR(AL, 2, ATG, [H(1, MAO)]); },
   },
   frage: (gs, pi, d, art) => { const t = d?.title || '';
     if (t === GIFT) return { antwort: gs.turn === 3 ? ja : null };
     if (t === IDOL) return { antwort: ja };
     if (t === CHEESE) return { antwort: hol(gs.turn === 4 ? GOU : gs.turn === 6 ? HOU : MA) };
-    if (/^Bubbles/.test(t)) return { antwort: gs.turn % 2 ? null : ja };
+    if (/^Bubbles/.test(t)) return { antwort: gs.turn % 2 || gs.turn === 6 && d.showCardLeft === CHOIR ? null : ja };   // in Zug 6 reicht es nur für drei von vieren: das Choir ist am ehesten zu entbehren
   },
-  karten: [SM, DM, SUP, ROA, HAR, JIG, CHOIR, CHEER, ATG, TRUHE, HEAL, IDOL, WH, BUN, MA, TU, GOU, HOU, ZHU, YANG, GIFT, KREIS, LEAD, ALCH, CHEESE, 'Friendship', 'Toughness', 'Cannibalism', 'Bubbles, the Bouncy Bunny', 'Cooldin, King of Coolness', 'Charme', 'Stealth', 'Creativity', 'Wisdom', 'Chuck, the Crazy Veteran', 'Cute Bunny'],
+  karten: [SM, DM, SUP, ROA, HAR, JIG, CHOIR, CHEER, ATG, TRUHE, HEAL, IDOL, WH, BUN, MA, TU, GOU, HOU, ZHU, YANG, GIFT, KREIS, LEAD, ALCH, CHEESE, 'Friendship', 'Toughness', 'Cannibalism', 'Juice', 'Skull Necklace', 'Thicket', 'Bubbles, the Bouncy Bunny', 'Cooldin, King of Coolness', 'Charme', 'Stealth', 'Creativity', 'Wisdom', 'Chuck, the Crazy Veteran', 'Cute Bunny'],
   figuren: ['alice-the-puppeteer-girl', 'bubbles-the-bouncy-bunny', 'maya-the-nature-fairy', 'cooldin-king-of-coolness', 'mao-the-vengeful-guardian',
     'harpyformer-choir', 'haressassin', 'mr-jiggles', 'cheering-rabbit', 'aggressive-town-guard', 'guardian-beast-ma', 'guardian-beast-tu', 'guardian-beast-gou', 'guardian-beast-hou',
     /* Vorstellungskarten */ 'nao-the-barrier-priestess', 'nicolas-the-hidden-alchemist', 'arnold-the-maximum-lotl'],

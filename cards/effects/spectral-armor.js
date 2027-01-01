@@ -47,6 +47,7 @@
 
 const CARD_NAME = 'Spectral Armor';
 
+const MARKE = require('./_treffer-marke');   // Schutz gilt je Ziel UND Quelle
 function angebotVergessen(ctx) { const gs = ctx._engine.gs; if (gs._saPromptedFor) delete gs._saPromptedFor; }
 
 module.exports = {
@@ -88,7 +89,7 @@ module.exports = {
     return true;
   },
 
-  async postTargetResolve(engine, pi, targetedTargets /*, sourceCard, opts */) {
+  async postTargetResolve(engine, pi, targetedTargets, sourceCard /*, opts */) {
     const candidates = _collectOwnedTargets(engine.gs, pi, targetedTargets);
     if (candidates.length === 0) return { effectNegated: false };
 
@@ -107,6 +108,7 @@ module.exports = {
         confirmLabel: '🛡️ Halve!',
         confirmClass: 'btn-info',
         cancellable: false,   // pflichtwahl: die Reaktion ist schon gespielt
+        anwenderWahl: true,   // „which of MY targets": keine Surprise, keine Reaktion, keine Umleitung gegen die eigene Karte
         maxTotal: 1,
       });
       picked = (result && result.length > 0)
@@ -114,7 +116,7 @@ module.exports = {
         : candidates[0];
     }
 
-    _addMark(engine.gs, picked.cardInstance ? _keyForInst(picked.cardInstance) : _keyForHero(picked.owner, picked.heroIdx));
+    MARKE.setzen(engine, '_saMarks', picked.cardInstance ? _keyForInst(picked.cardInstance) : _keyForHero(picked.owner, picked.heroIdx), sourceCard);
     engine.log('spectral_armor_prompt_accepted', {
       player: engine.gs.players[pi]?.username, target: picked.cardName,
     });
@@ -263,7 +265,7 @@ module.exports = {
       if (tgtOwner < 0) return;
       const tgtHi = (engine.gs.players[tgtOwner]?.heroes || []).indexOf(target);
       if (tgtHi < 0) return;
-      const marken = _consumeMark(engine.gs, _keyForHero(tgtOwner, tgtHi));   // je gespielter Kopie einmal halbieren (300 → 150 → 75)
+      const marken = MARKE.verbrauchen(engine, '_saMarks', _keyForHero(tgtOwner, tgtHi), ctx.source);   // je gespielter Kopie einmal halbieren (300 → 150 → 75)
       if (!marken) return;
       const vorher = ctx.amount;
       ctx.multiplyAmount(0.5 ** marken);   // Punkt vor Strich: feste Boni und Abzüge anderer Karten kommen nach der Halbierung; `cannotBeReduced` hält sie auf
@@ -280,7 +282,7 @@ module.exports = {
       const engine = ctx._engine;
       for (const e of ctx.entries || []) {
         if (e.cancelled || !e.inst || !(e.amount > 0) || e.type === 'destroy') continue;
-        const marken = _consumeMark(engine.gs, _keyForInst(e.inst));
+        const marken = MARKE.verbrauchen(engine, '_saMarks', _keyForInst(e.inst), e.source);
         if (!marken) continue;
         if (typeof e.multiplyAmount === 'function') e.multiplyAmount(0.5 ** marken);
         else if (!e.cannotBeReduced) e.amount = Math.ceil(e.amount * 0.5 ** marken);
@@ -347,18 +349,6 @@ function _markPrompted(gs, key) {
   gs._saPromptedFor[key] = true;
 }
 
-// ─── Per-target halve-mark set + one-shot consume ──────────────────
-
-function _addMark(gs, key) {
-  if (!key) return;
-  if (!gs._saMarks) gs._saMarks = {};
-  gs._saMarks[key] = (gs._saMarks[key] || 0) + 1;
-}
-function _consumeMark(gs, key) {
-  const n = (key && gs?._saMarks?.[key]) || 0;
-  if (n) delete gs._saMarks[key];
-  return n;
-}
 function _keyForInst(inst) {
   return `sa-inst-${inst.id}`;
 }

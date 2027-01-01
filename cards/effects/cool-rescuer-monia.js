@@ -75,7 +75,7 @@
 //     Kreaturen, die nur der Kartentext vermuten laesst.
 // ═══════════════════════════════════════════
 
-const { JETPACK_NAME, hasEquipped, checkMoniaAscension, quellName, angenommenesAngebot, angebotAbgelehnt, angebotMerken, angeboteBeenden,
+const { JETPACK_NAME, hasEquipped, checkMoniaAscension, quellName, angenommenesAngebot, angebotAbgelehnt, angebotMerken, angeboteBeenden, angeboteNachGuss,
   KOSTEN, ALLE_SEITEN, kostenPlaetze, kostenZahlbar, kostenWaehlen, kostenZahlen } = require('./_monia-shared');
 const KB = require('./_kreaturen-bilanz');
 const { hatEffekt } = require('./_gained-effects-shared');
@@ -490,7 +490,7 @@ module.exports = {
      */
     afterSpellResolved: async (ctx) => {
       // W80a: ein Zweitwurf (Bartas & Co.) folgt noch in dieser Runde der Zuhoerer und ist derselbe Effekt — der Stand wird fuer ihn beiseitegelegt (`zweitwurfFortsetzen`).
-      angeboteBeenden(ctx._engine.gs, { fuerZweitwurf: !ctx.isSecondCast });
+      angeboteNachGuss(ctx._engine, ctx);
     },
   },
 };

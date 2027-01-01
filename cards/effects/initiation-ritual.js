@@ -129,7 +129,7 @@ module.exports = {
     let livingHeroIdx, targetSlot, seite = livingOptions[0].seite;   // `seite`: Brettseite des neuen Trägers
     if (livingOptions.length === 1) {
       livingHeroIdx = livingOptions[0].heroIdx;
-      targetSlot = livingOptions[0].freeSlot;
+      targetSlot = await engine.platzAmHeldWaehlen(pi, seite, livingHeroIdx, freieZonen(gs.players[seite], livingHeroIdx, engine, seite, deadHeroName), deadHeroName, 'Initiation Ritual');
     } else {
       // Build both hero and zone targets (like Gift of Coolness)
       const targets2 = [];

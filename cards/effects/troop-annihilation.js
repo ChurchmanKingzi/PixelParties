@@ -31,9 +31,8 @@
 //     nicht mehr auf dem Brett; der Filter über `instId` hält sie
 //     zusätzlich heraus, falls eine Route sie noch stehen lässt.
 //   • Abgeräumt wird über `actionDestroyCard` — der kanonische Weg mit
-//     Todes-Hooks. Wichtig: der Riegel `_inCreatureDefeatedReaction`
-//     im Fenster verhindert, dass sich diese Karte über die eigenen
-//     Todesfälle rekursiv neu anbietet.
+//     Todes-Hooks. Die eigenen Todesfälle öffnen das Fenster wieder
+//     (für andere Karten; diese hier hat die Hand schon verlassen).
 //   • „with different names" — die GESETZTEN untereinander verschieden.
 //     Wirksam wird das beim BAUEN der Kandidatenliste: je Name kommt
 //     nur ein Eintrag in die Auswahl. Der zusätzliche Riegel im

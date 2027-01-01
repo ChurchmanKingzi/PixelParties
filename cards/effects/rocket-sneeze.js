@@ -31,13 +31,11 @@
 //    per-target after a No. Cleared at chain-resolve
 //    and when a copy was played (the next target
 //    offers the next copy).
-//  • Nested damage: the engine's
-//    `_inPreDamageReaction` guard keeps the
-//    redirected hits from re-triggering further
-//    pre-damage reactions, which prevents an
-//    infinite Rocket-Sneeze loop. Each redirected
-//    hit still fires its own afterDamage hook
-//    (status + arrow riders, etc.).
+//  • Nested damage: every redirected hit is a new
+//    event and opens all damage windows again
+//    (Last Second Escape, Paraseed Zombie, even a
+//    second Rocket Sneeze). No endless loop: each
+//    reaction leaves the hand before it resolves.
 // ═══════════════════════════════════════════
 
 

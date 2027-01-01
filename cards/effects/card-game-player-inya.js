@@ -178,13 +178,17 @@ module.exports = {
       // W67a: während der Frage kann sich der Zustand geändert haben (Karte nicht mehr da, Zone belegt) — alles neu prüfen, ehe etwas verändert wird.
       if (!ticket.ablageErwartet() || !ticket.kannNehmen()) return;
 
-      // safePlaceInSupport finds the first free base zone and creates
+      const BT = require('./_biomancy-shared'), teilName = require('./_alice-shared').FANTASY_BUDDY_TEILNAME;
+      const zielSlot = await engine.platzAmHeldWaehlen(pi, feld, heroIdx, [...BT.teilbareSlots(engine, pi, feld, heroIdx, teilName), ...BT.freeSupportSlots(engine, feld, heroIdx)], spellName, CARD_NAME);
+      if (!ticket.ablageErwartet() || !ticket.kannNehmen()) return;
+
+      // safePlaceInSupport creates
       // a fresh tracked inst. Same primitive Biomancy Token uses for
       // its spell-as-creature placement.
       // Kontrolle statt Seite (Styx 28.9.): physische Seite des Helden,
       // Kontrolle beim Spieler, der Inya gerade fuehrt.
-      const placeResult = engine.safePlaceInSupport(spellName, feld, heroIdx, -1,
-        { alsCreature: true, teilName: require('./_alice-shared').FANTASY_BUDDY_TEILNAME, ...(feld !== pi ? { controller: pi } : {}) });   // W66b: Teil-Name aller Buddys
+      const placeResult = engine.safePlaceInSupport(spellName, feld, heroIdx, zielSlot,
+        { alsCreature: true, teilName, ...(feld !== pi ? { controller: pi } : {}) });   // W66b: Teil-Name aller Buddys
       if (!placeResult) return; // Race: zone filled mid-prompt.
 
       const { inst, actualSlot } = placeResult;

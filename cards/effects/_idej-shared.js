@@ -77,7 +77,7 @@ async function attachIdejCardToHero(engine, pi, heroIdx, cardName, opts = {}) {
   if (!ps.supportZones[heroIdx]) ps.supportZones[heroIdx] = [[], [], []];
   const slots = freeSupportSlots(ps, heroIdx);
   if (slots.length === 0) return null;
-  const slot = (Number.isInteger(opts.slot) && slots.includes(opts.slot)) ? opts.slot : slots[0];   // opts.slot: vom Spieler gewählte freie Zone (Idej Projector)
+  const slot = (Number.isInteger(opts.slot) && slots.includes(opts.slot)) ? opts.slot : await engine.platzAmHeldWaehlen(pi, seite, heroIdx, slots, cardName);   // opts.slot: vom Spieler gewählte freie Zone (Idej Projector)
   engine.zoneEinsetzen(seite, heroIdx, slot, cardName, { ersetzen: true });
   const inst = engine._trackCard(cardName, seite, 'support', heroIdx, slot);
   if (seite !== pi) inst.originalOwner = pi;

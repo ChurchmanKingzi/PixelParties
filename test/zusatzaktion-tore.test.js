@@ -613,10 +613,13 @@ test('Scan: Kreaturen, deren Handspiel ein „place" ist, sind als Place markier
 
 test('Scan: die zentralen Tore stehen in Engine und Spielweg', () => {
   const eng = fs.readFileSync(path.join(FX, '_engine.js'), 'utf8');
-  const rumpf = (kopf) => { const i = eng.indexOf('\n' + kopf); assert.ok(i >= 0, kopf); return eng.slice(i, i + 9000); };   // Methodenkopf am Zeilenanfang (2 Leerzeichen)
-  assert.match(rumpf('  async performImmediateAction('), /_sofortaktionGesperrt/);
-  assert.match(rumpf('  async performImmediateActionAnyHero('), /_sofortaktionGesperrt/);
-  assert.match(rumpf('  async _castSpellImmediately('), /zusatzaktionGesperrt/);
+  const rumpf = (kopf) => { const i = eng.indexOf('\n' + kopf); assert.ok(i >= 0, kopf); return eng.slice(i, eng.indexOf('\n  }\n', i)); };   // genau diese Methode: Kopf und schließende Klammer am Zeilenanfang (2 Leerzeichen)
+  assert.match(rumpf('  async performImmediateAction('), /this\._sofortAktion\(/);   // reicht nur durch
+  assert.match(rumpf('  async _sofortAktion('), /_sofortaktionGesperrt/);
+  assert.match(rumpf('  async performImmediateActionAnyHero('), /this\._sofortAktionBeliebigerHeld\(/);
+  assert.match(rumpf('  async _sofortAktionBeliebigerHeld('), /_sofortaktionGesperrt/);
+  assert.match(rumpf('  async _castSpellImmediately('), /this\._sofortGuss\(/);
+  assert.match(rumpf('  async _sofortGuss('), /zusatzaktionGesperrt/);
   assert.match(rumpf('  async summonCreatureWithHooks('), /zusatzaktionGesperrt/);
   assert.match(rumpf('  _isSecondActionGrantAvailable('), /zweiteAktionOffen[\s\S]*fremderZusatzBonusGesperrt/);
   assert.match(rumpf('  cardHasInherentAction('), /zusatzaktionGesperrt/);

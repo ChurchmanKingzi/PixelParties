@@ -297,7 +297,9 @@ test('Spirit of the Heart Bow: kein Kontrollwechsel — die gewählte Creature w
   const bog = u.e._trackCard('Archer', 1, 'support', 1, 0);
   assert.equal(S.spellPlayCondition(u.gs, 0, u.e), true);
   u.e._getCpuTargetResponse = async (ziele) => [ziele[0].id];
+  let zonenfrage = null; u.e.promptGeneric = async (p, cfg) => { zonenfrage = [p, cfg.type]; return cfg.zones[0]; };
   await S.hooks.onPlay(ctxFuer(u.e, u.gs, () => eintrag(u.inst[0])));
+  assert.deepEqual(zonenfrage, [1, 'zonePick'], 'der Kontrolleur des Spirits wählt die Zone');
   assert.equal(bog.heroIdx, 0, 'in den Zonen des Helden des Spirits');
   assert.equal(u.e.kontrolleurVon(bog), 1, 'Kontrolle bleibt beim Besitzer');
   // voll belegt → kein legales Ziel

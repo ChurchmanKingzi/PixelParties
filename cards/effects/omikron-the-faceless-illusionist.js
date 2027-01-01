@@ -124,9 +124,9 @@ module.exports = {
     // ── Step 2: find a free slot on this hero ────────────────────────────
 
     if (!fs.supportZones[heroIdx]) fs.supportZones[heroIdx] = [[], [], []];
-    // W62a: erste freie Zone, sonst (Alice-Teilung) die Zone einer gleichnamigen Creature
+    // W62a: freie Zonen, dazu (Alice-Teilung) die Zone einer gleichnamigen Creature
     const zonenFuer = engine.beschwoerZonenFuer(pi, chosenName, { seite: feld, heroIdx, namedHeroesOnly: true });
-    const destSlot = zonenFuer.length ? zonenFuer[0].slotIdx : -1;
+    const destSlot = await engine.platzAmHeldWaehlen(pi, feld, heroIdx, zonenFuer.map(z => z.slotIdx), chosenName, CARD_NAME);
     if (destSlot < 0) return false;
 
     // ── Step 3: place the illusion ───────────────────────────────────────

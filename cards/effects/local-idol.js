@@ -57,7 +57,7 @@ module.exports = {
 
   resolve: async (engine, pi, selectedIds, validTargets, chain, myIndex) => {
     if (!chain || myIndex === undefined) return;
-    const ziel = zielTrank(engine.gs, chain, pi);
+    const ziel = zielTrank(engine.gs, chain.slice(0, myIndex), pi);   // nur unterhalb des Idols: eine spätere Antwort ist schon aufgelöst
     if (!ziel) return;
     await engine.negiereUndNimm(chain, ziel.index, pi, { negationStyle: 'thief', source: 'Local Idol' });
     engine.log('local_idol', {

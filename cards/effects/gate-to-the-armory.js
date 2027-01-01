@@ -311,7 +311,8 @@ module.exports = {
       });
       } // !ausHand
 
-      const freeSlot = direkt ? _zielPlatz(engine, userSeite, heroIdx, pickedName) : -1;
+      const freeSlot = !direkt ? -1 : engine.equipPflichtPlatz(userSeite, heroIdx, pickedName) >= 0 ? _zielPlatz(engine, userSeite, heroIdx, pickedName)
+        : await engine.platzAmHeldWaehlen(pi, userSeite, heroIdx, require('./_moana-shared').anlegePlaetze(engine, userSeite, heroIdx, pickedName), pickedName, CARD_NAME);
       let placed = null;
       if (direkt && freeSlot >= 0) {
         engine._broadcastEvent('play_zone_animation', {

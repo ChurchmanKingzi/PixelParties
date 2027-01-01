@@ -61,7 +61,7 @@ module.exports = {
         engine.gs._spellCancelled = true;
         return;
       }
-      const slotIdx = zonenZ[0].slotIdx;
+      const slotIdx = await engine.platzAmHeldWaehlen(pi, hs, heroIdx, zonenZ.map(z => z.slotIdx), topName, CARD_NAME);
       const kosten = await engine.platzKosten(topName, hs, heroIdx, slotIdx, pi, CARD_NAME, { quelle: 'coolnessStack' });   // Pflichtkosten (Blue-Ice Dragon, Foresta …) VOR der Entnahme; Abbruch = nichts verändert
       if (!kosten) { engine.gs._spellCancelled = true; return; }
 

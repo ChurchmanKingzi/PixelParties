@@ -60,7 +60,7 @@ module.exports = {
     // sobald ihr Nachbar durch den Rook selbst unberührt ist (Heat Wave).
     for (const inst of engine.cardInstances) {
       if (inst.zone !== 'support' || inst.faceDown || (inst.controller ?? inst.owner) !== pi) continue;
-      if (!engine.istTarget(inst) || engine.creatureHasEffectImmunity(inst)) continue;
+      if (!engine.istTarget(inst) || engine.creatureHasEffectImmunity(inst, false, source)) continue;
       if (engine.grantCreatureEffectImmunity(inst, source, { ueberFenster: true, unberuehrt: true })) granted++;
     }
     if (granted === 0) return;

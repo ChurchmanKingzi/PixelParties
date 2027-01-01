@@ -34,6 +34,7 @@
     'Infallible Oracle Pythia',           // besiegt nach drei Zählern das gewählte Ziel
     'Last Resort',                        // der Anwender wird besiegt
     'Metamorphosis of Serket',            // opfert den Anwender
+    'Deepsea Siren',                      // fällt sie, fällt das beim Beschwören gewählte Ziel mit (Spielgestalter 1.1.2027)
     'Divine Gift of Sacrifice',           // Kosten: ein eigener Hero wird geopfert (der einzige!)
   ];
   const BANNED_SET = new Set(BANNED);

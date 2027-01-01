@@ -141,7 +141,7 @@ module.exports = {
     engine._broadcastEvent('deck_search_add', { cardName: chosenName, playerIdx: pi });
 
     // ── Verify a support slot is still free on Druid's hero ──
-    const freeSlot = engine.ersteBeschwoerZone(pi, chosenName, { seite: feld, heroIdx, nurBasis: true, namedHeroesOnly: true })?.slotIdx ?? -1;   // W63a: geteilte Zone (Alice) zuerst, dann die erste freie
+    const freeSlot = await engine.beschwoerPlatzWaehlen(pi, chosenName, { seite: feld, heroIdx, nurBasis: true, namedHeroesOnly: true }, CARD_NAME);
     if (freeSlot < 0) {
       // Hero's support zone filled up between the pre-check and now
       // (highly unlikely mid-HOPT, but safest to handle). Return the

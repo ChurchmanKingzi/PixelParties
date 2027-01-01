@@ -70,19 +70,15 @@ function _eligibleCostCards(engine, pi) {
     .sort((a, b) => a.name.localeCompare(b.name));
 }
 
-/**
- * Erster Platz, auf den Kirin beschworen werden darf (`_summon-eligibility`: lebender, handlungsfähiger Held unter Kontrolle von `pi` mit passender Stufe; Beschwörungssperren,
- * Grinning Cat, Webbed, Berserk …). Eigene Spalte zuerst; mit Alice-Teilung die Zone eines gleichnamigen Kirin vor der ersten freien (Al 18.12.2026).
- */
-function _findFreeSupportSlot(engine, pi) {
-  const frei = eligibleSummonZones(engine, pi, CARD_NAME, { nachKontrolle: true, alsAktion: false })
+/** Alle Plätze, auf die Kirin jetzt beschworen werden könnte (`_summon-eligibility`: handlungsfähiger Hero unter Kontrolle von `pi` mit passender Stufe, Sperren); mit Alice die geteilte Zone vorn. */
+function _freiePlaetze(engine, pi) {
+  return eligibleSummonZones(engine, pi, CARD_NAME, { nachKontrolle: true, alsAktion: false })
     .filter(z => !engine.reactionAktionGesperrt(pi, z.owner ?? pi, z.heroIdx))   // eine Reaction ist eine Action
     .map(z => ({ owner: z.owner ?? pi, heroIdx: z.heroIdx, slotIdx: z.slotIdx, ...(z.shared ? { shared: true } : {}) }));
-  const rang = (z) => (z.shared ? 0 : 2) + (z.owner === pi ? 0 : 1);
-  return frei.sort((x, y) => rang(x) - rang(y))[0] || null;   // stabil: innerhalb eines Rangs bleibt die Reihenfolge der Helden/Zonen
 }
 
 module.exports = {
+  reactionHelden: _freiePlaetze,   // wer ihn beschwören könnte: wird er negiert, wählt der Spieler unter ihnen
   selfDeleteOnExternalDiscard: true,
   // Kirin is a Reaction Creature — `isReaction` opens the chain-
   // reaction window for it, and the engine's hand-eligibility scan
@@ -134,7 +130,7 @@ module.exports = {
     // than Kirin in hand to pay the discard cost.
     if (_eligibleCostCards(engine, pi).length === 0) return false;
     // And a free support slot for Kirin's body.
-    if (!_findFreeSupportSlot(engine, pi)) return false;
+    if (_freiePlaetze(engine, pi).length === 0) return false;
     return true;
   },
 
@@ -173,7 +169,15 @@ module.exports = {
     };
 
     // Find a free support slot for Kirin's body.
-    const dest = _findFreeSupportSlot(engine, pi);
+    // Die Zone wird gewählt wie bei jeder Reaction-Creature (Spielgestalter 1.1.2027); vorher nahm Kirin still die erste freie.
+    const frei = _freiePlaetze(engine, pi);
+    let dest = frei[0] || null;
+    if (frei.length > 1) {
+      const wahl = await engine.promptGeneric(pi, {
+        type: 'zonePick', title: CARD_NAME, description: `Summon ${CARD_NAME} into which Support Zone?`, zones: frei, cancellable: false, heroShortcut: false,
+      });
+      dest = frei.find(z => z.heroIdx === wahl?.heroIdx && z.slotIdx === wahl?.slotIdx && z.owner === (wahl?.owner ?? pi)) || frei[0];
+    }
     if (!dest) {
       // No slot left — cost was paid but Kirin can't land. Failsafe
       // discard for Kirin so it doesn't vanish.

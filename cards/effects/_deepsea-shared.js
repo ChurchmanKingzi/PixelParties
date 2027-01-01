@@ -326,6 +326,8 @@ async function returnSupportCreatureToHand(engine, inst, sourceName, opts = {}) 
   // (`opts.selbst`, Wendy, Moonlight Butterfly, Creepy Villager). Wird der Effekt negiert, bleibt die Kreatur stehen (`{ returned: false, negated: true }`).
   // B2/E9: Cosmic Malfunction — „moved from your side of the board to anywhere else by an opponent's card or effect" gilt auch fürs Zurücknehmen auf die Hand (Racket Arrow, Bounce Trap, Deepsea-Karten …).
   // Wie im Zerstörungsweg (`actionDestroyCard`) vor dem Schutzfenster darunter; der Helfer prüft Cosmic-Depths-Kreatur, Fremdquelle und Erste-Runden-Schutz selbst. Nicht bei Kosten/Opfer/eigenem Text.
+  // Defending the Gate / Cool Birthday Girl Monia („cards in your Support Zones would be affected by an opponent's card"): vor allen Creature-Fenstern, wie in `engine.darfVomBrett`.
+  if (typeof opts.sourceOwner === 'number' && !opts.kosten && !opts.isSacrifice && !opts.selbst && await engine.supportKarteGeschuetzt(inst, sourceName, opts.sourceOwner)) return { returned: false, negated: true };
   if (typeof opts.sourceOwner === 'number' && !opts.kosten && !opts.isSacrifice && !opts.selbst
       && await engine._checkCdMovementHandReactions(inst, { name: sourceName, owner: opts.sourceOwner }, 'move')) {
     engine.log('bounce_blocked', { card: inst.name, by: sourceName, reason: 'cosmic-malfunction' });
