@@ -10166,10 +10166,9 @@ Jar), alle Kosten 0, alle mit demselben Satz:
 **Sie bekommen KEIN `.js`.** Im Spiel tun sie nichts — die ganze Karte
 ist eine Deckbauregel, und die lebt in `public/deck-rules.js` bei
 `getCardMax` / `canAddCard` / `trimOverLimitCopies`, zusammen mit den
-Klauseln von The Sacred Jewel und Cecilia. Standard-Deckbauregeln werden
-ausschließlich im CLIENT geprüft (die Serverroute `PUT /api/decks`
-speichert, was sie bekommt; `validateDraftedDeck` gilt nur für den Cube
-Draft) — dort gehört die Klausel also hin, und nur dorthin.
+Klauseln von The Sacred Jewel und Cecilia. Der Deck-Editor und
+der Server (beim Start der Partie und nach dem Seitendeck-Tausch) lesen
+dieselbe Datei; `PUT /api/decks` speichert weiter auch unfertige Decks.
 
 **★ DIE LESART (Al, 12.9., nach zwei Fehlversuchen): die Gewürze öffnen
 das MAIN DECK.** Ins Potion Deck dürfen 2 Kopien jeder Potion ohnehin —
