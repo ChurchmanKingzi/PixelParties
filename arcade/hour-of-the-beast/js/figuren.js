@@ -14,6 +14,7 @@
 const eigen = (n) => `/arcade/hour-of-the-beast/sprites/portraet_${n}.png`;
 export const FIGUREN = {
   kris: { name: 'Kris', bild: eigen('kris'), farbe: '#f4ae64', seite: 'l', stimme: 1.7 },
+  kris_denkt: { name: 'Kris (thinking)', bild: eigen('kris'), farbe: '#808898', textfarbe: '#9aa3b6', seite: 'l', stimme: 1.4, tempo: 30 },      // Gedanken: nur der Spieler hört sie; Text in Klammern
   klaus: { name: 'Klaus', bild: eigen('klaus'), farbe: '#66b6ff', seite: 'r', stimme: 1.15, tempo: 30 },
   asriel: { name: 'Asriel', bild: eigen('asriel'), farbe: '#e73b41', seite: 'r', stimme: 1.45, tempo: 44 },
   stephen: { name: 'Stephen', bild: eigen('stephen'), farbe: '#5bbd7e', seite: 'r', stimme: .95 },
@@ -23,7 +24,7 @@ export const FIGUREN = {
   erwin: { name: 'Erwin', bild: eigen('erwin'), farbe: '#fff196', seite: 'r', stimme: 1.2 },
   erzaehler: { name: '', farbe: '#8b0d0d', textfarbe: '#e2d8cb', stimme: 1.05, tempo: 34 },
 };
-export const WORTE = Object.fromEntries([...Object.values(FIGUREN).filter(f => f.name).map(f => [f.name, f.farbe]), ['The Root', '#9aa3b6'], ['Baaliel', '#ff8b1a'], ['Uwe', '#fb1ea9']]);
+export const WORTE = Object.fromEntries([...Object.values(FIGUREN).filter(f => /^\w+$/.test(f.name)).map(f => [f.name, f.farbe]), ['The Root', '#9aa3b6'], ['Baaliel', '#ff8b1a'], ['Uwe', '#fb1ea9']]);
 export const BETONT = '#f9b3b3';
 /** Zeile für das Dialogfenster aus einem Eintrag von daten/texte.json. Auslassungspunkte hängen am Wort davor, damit sie nie allein umbrechen. */
 export const zeile = (t) => ({ wer: t.wer || 'erzaehler', text: t.text.replace(/ \.\.\./g, '\u00a0...'), ...(t.wut && { wut: true }), ...(t.auto && { auto: 1.1 }), ...(/^[.!?]+$/.test(t.text) && { langsam: true }) });
