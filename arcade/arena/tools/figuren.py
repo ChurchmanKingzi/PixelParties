@@ -20,8 +20,9 @@ Jede Bewegung beginnt und endet in der Grundhaltung, darum passt jede an jede. A
 Zustand dauert. `dauer` = Millisekunden je Bild, `marken` = Bild, in dem der Schlag sitzt. `fuss` = Bodenpunkt in der Zelle.
 
 FLAMMEN: In den Rohbildern leuchten die Unterseiten der beiden Düsen orange. Das ist eine Marke: Sie wird entfernt und wird zu `duesen`
-[Reihe][Bild] = [[x, y, winkel], …] (winkel in Sechzehnteln, im Uhrzeigersinn, 4 = nach unten). Die Flammen sind ein eigenes Blatt
-(monia-flamme, aus ihrer Original-Idle, in 16 Winkeln) und werden zur Laufzeit dort angesetzt; so kann das Spiel Schub und Helligkeit steuern.
+[Reihe][Bild] = [[x, y, winkel, neigung], …]: (x, y) = Mitte der Düsenkante, winkel des Strahls in Sechzehnteln im Uhrzeigersinn (4 = nach unten), neigung der
+Kante in Grad. Die Flammen sind ein eigenes Blatt (monia-flamme: links und rechts getrennt, Pixel für Pixel aus ihrer Original-Idle, nie umgefärbt);
+`Bild.flamme` in js/bild.js lässt jede Spalte an der Düsenkante beginnen, so hängt das Feuer in jeder Neigung bündig am Jetpack.
 """
 import json
 import math
@@ -96,7 +97,7 @@ LIEGT = {
     ('bartas', 'schleudern'): {'s': ('s', -1, 1, 9), 'w': ('w', -1, 1, 9), 'nw': ('w', -1, 2, 8), 'n': ('w', -1, 1, 9)},
 }
 # Strahl des Jetpacks: je Bild die Stärke (0 aus, 1 klein, 2 normal, 3 groß); `strahl` legt den Winkel fest (je Richtung, sonst für alle): im Flug zeigt er
-# genau gegen die Flugrichtung, beim Rammstoß erst nach unten (Auftrieb), im Sturz nach oben. `eng` begrenzt den gemessenen Winkel um „nach unten“.
+# genau gegen die Flugrichtung, beim Rammstoß erst nach unten (Auftrieb), im Sturz nach oben. `eng` begrenzt, wie weit er der Neigung des Jetpacks folgt (siehe `strahl`).
 ZURUECK = {'s': 12, 'sw': 14, 'w': 0, 'nw': 2, 'n': 4}
 SCHUB = {
     'flug': dict(schub=[2] * 8, strahl=[None, ZURUECK] + [ZURUECK] * 6, eng=2), 'w': dict(schub=[2] * 6, eng=1),
@@ -196,7 +197,14 @@ def duesen_finden(a):
                     kont.append((y, x, -dy, -dx))
         if kont:
             k = np.array(kont, float)
-            l.append([k[:, 1].mean(), k[:, 0].mean(), math.degrees(math.atan2(k[:, 2].mean(), k[:, 3].mean())), int(i.sum())])
+            w = math.degrees(math.atan2(k[:, 2].mean(), k[:, 3].mean()))
+            p = np.unique(k[:, :2], axis=0)            # die Kante selbst: Mitte und Neigung
+            mitte, neig = (p.min(0) + p.max(0)) / 2, w - 90
+            if len(p) >= 4:
+                _, sv, v = np.linalg.svd(p - p.mean(0))
+                if sv[0] > 2.5 * (sv[1] if len(sv) > 1 else 0):
+                    neig = math.degrees(math.atan2(v[0][0], v[0][1]))
+            l.append([mitte[1], mitte[0], w, int(i.sum()), (neig + 90) % 180 - 90])
     a[marke | spitze] = 0
     return a, l
 
@@ -212,7 +220,7 @@ def spur(D):
             paare += [(math.hypot(d[0] - t[g][0], d[1] - t[g][1]), i, j) for j, d in enumerate(D[f])]
         bi, bj = set(), set()
         for w, i, j in sorted(paare):
-            if i not in bi and j not in bj and w <= 16:
+            if i not in bi and j not in bj and w <= 24:
                 T[i][f] = D[f][j]
                 bi.add(i)
                 bj.add(j)
@@ -225,15 +233,16 @@ def spur(D):
             v, h = max((q for q in da if q < f), default=None), min((q for q in da if q > f), default=None)
             if v is None or h is None:
                 t[f] = list(t[h if v is None else v])
+                t[f][3] = 0
             else:
                 u = (f - v) / (h - v)
-                t[f] = [t[v][0] * (1 - u) + t[h][0] * u, t[v][1] * (1 - u) + t[h][1] * u, t[v][2] + diff(t[h][2], t[v][2]) * u, 0]
+                t[f] = [t[v][0] * (1 - u) + t[h][0] * u, t[v][1] * (1 - u) + t[h][1] * u, t[v][2] + diff(t[h][2], t[v][2]) * u, 0, t[v][4]]
         w = [x[2] for x in t]
         for f in range(1, len(t) - 1):                  # Median aus drei: ein einzelner Ausreißer lässt die Flamme nicht zucken
             d = sorted([diff(w[f - 1], w[f]), 0, diff(w[f + 1], w[f])])
             t[f][2] = w[f] + d[1]
     sicht = lambda t, f: t[f][3] > 0 or (0 < f < len(t) - 1 and t[f - 1][3] > 0 and t[f + 1][3] > 0)      # verdeckte Düse: weder Ausleger noch Flamme
-    return [[t[f][:3] for t in T if sicht(t, f)] for f in range(len(D))], [[t[f][:2] for t in T] for f in range(len(D))]
+    return [[t[f][:3] + [t[f][4]] for t in T if sicht(t, f)] for f in range(len(D))], [[t[f][:2] for t in T] for f in range(len(D))]
 
 
 def jacke(a):
@@ -447,8 +456,8 @@ def streifen(figur, bew, seite, saat):
                 schnitt = unten - 2                    # über den Stiefeln
                 a[zuviel:schnitt] = a[:schnitt - zuviel].copy()
                 a[:zuviel] = 0
-        bilder[i] = kruemel(a)
-    _roh[sch] = bilder, [[[int(round(x)), int(round(y)), int(round(w / 22.5)) % 16] for x, y, w in t] for t in fein] if fein else None
+        bilder[i] = kruemel(a, 15 if bew == 'schleudern' else 7)
+    _roh[sch] = bilder, [[[round(x * 2) / 2, round(y * 2) / 2, int(round(w / 22.5)) % 16, int(round(n / 15)) * 15] for x, y, w, n in t] for t in fein] if fein else None
     return _roh[sch]
 
 
@@ -490,13 +499,16 @@ def idle_bartas():
     return blatt, dict(dauer=[90] * n, teile={'schleife': [0, n]}), {}
 
 
-def strahl(bew, k, seite, w):
+def strahl(bew, k, seite, w, n):
+    """Strahlrichtung: fest vorgegeben (`strahl`), sonst senkrecht zur Düse, also gerade nach unten wie in der Idle, solange das Jetpack waagerecht steht.
+    Wer durch die Luft geschleudert wird (`eng` ab 4), behält die gemessene Richtung."""
     S = SCHUB[bew]
     fest = S.get('strahl', [None] * 99)[k]
     if fest is not None:
         return fest[seite] if isinstance(fest, dict) else fest
-    d = (w - 4 + 8) % 16 - 8
-    return (4 + max(-S['eng'], min(S['eng'], d))) % 16
+    if S['eng'] >= 4:
+        return 4 if abs(n) < 25 and 1 < w < 7 else w
+    return (4 + max(-S['eng'], min(S['eng'], 0 if abs(n) < 25 else int(round(n / 22.5))))) % 16
 
 
 def spiegeln(a, figur):
@@ -542,8 +554,8 @@ def backe(figur, bew):
             i = int(i.split(':')[1]) if isinstance(i, str) else i
             blatt[r * Z:(r + 1) * Z, k * Z:(k + 1) * Z] = spiegeln(bilder[i], figur) if sp else bilder[i]
             if D:
-                l2 = [(x, y, strahl(bew, k, s, w)) for x, y, w in D[i]]
-                dz.append([[Z - 1 - x, y, (8 - w) % 16] if sp else [x, y, w] for x, y, w in l2])
+                l2 = [(x, y, strahl(bew, k, s, w, n), n) for x, y, w, n in D[i]]
+                dz.append([[Z - 1 - x, y, (8 - w) % 16, -n] if sp else [x, y, w, n] for x, y, w, n in l2])
         duesen.append(dz)
         zahl.append(len(l))
     if 'zyklus' in A:                                  # Schrittzyklen sind je Richtung verschieden lang, dauern aber gleich lang
@@ -557,37 +569,22 @@ def backe(figur, bew):
 
 
 def flammen():
-    """Monias Flamme aus der Original-Idle (linkes Triebwerk), 16 Bilder × 16 Winkel in drei Größen; Ansatz in der Zellmitte. Zeilen '1:0' … '3:15'."""
-    im = FLUG[72:108]
-    G, B, H = 72, 9, 20
-    blatt = np.zeros((48 * G, 16 * G, 4), np.uint8)
-    for k in range(16):
-        f = im[:, k * 68:k * 68 + 34]
-        m = np.zeros(f.shape[:2], bool)
-        for c in FLAMME:
-            m |= (f[..., :3] == rgb(c)).all(-1) & (f[..., 3] > 0)
-        m[:, 15:] = False
-        ys, xs = np.nonzero(m)
-        q = np.zeros((H, B, 4), np.uint8)
-        t = np.where(m[..., None], f, 0)[ys.min():ys.min() + H, xs.min():xs.min() + B]
-        q[:t.shape[0], :t.shape[1]] = t
-        heller = q.copy()                              # große Flamme: jede Farbe eine Stufe heißer, nur der Rand bleibt rot
-        for alt, neu in ((FLAMME[2], FLAMME[3]), (FLAMME[1], FLAMME[2])):
-            heller[(q[..., :3] == rgb(alt)).all(-1) & (q[..., 3] > 0)] = (*rgb(neu), 255)
-        for g, (lang, breit) in enumerate(((.55, .7), (1, 1), (1.6, 1.2))):
-            for w in range(16):
-                a = math.radians(w * 22.5)
-                dx, dy = math.cos(a), math.sin(a)
-                for y in range(G):
-                    for x in range(G):
-                        u, v = x - G // 2, y - G // 2
-                        i, j = math.floor((u * dx + v * dy) / lang + .5), math.floor((v * dx - u * dy) / breit + B / 2)
-                        if 0 <= i < H and 0 <= j < B and q[i, j, 3]:
-                            blatt[(g * 16 + w) * G + y, k * G + x] = (heller if g == 2 else q)[i, j]
+    """Monias Flammen aus der Original-Idle, unverändert in Form und Farbe: Reihe l = linkes, r = rechtes Triebwerk, 16 Bilder, oberste Zeile = direkt unter der Düse."""
+    B, H = 9, 20
+    blatt = np.zeros((2 * H, 16 * B, 4), np.uint8)
+    for r, x0 in enumerate((2, 23)):
+        for k in range(16):
+            f = FLUG[72:108, k * 68 + x0:k * 68 + x0 + B]
+            m = ist(f, [rgb(h) for h in FLAMME])
+            oben = np.nonzero(m[:, 3])[0].min()        # Zeile unter dem Ausleger
+            q = np.where(m[..., None], f, 0)[oben:oben + H]
+            blatt[r * H:r * H + len(q), k * B:k * B + B] = q
+            for x in range(1, 8):                      # unter der Düse lückenlos (der Arm verdeckt dort teils eine Ecke)
+                sp = np.nonzero(q[:, x, 3])[0]
+                blatt[r * H:r * H + sp.min(), k * B + x] = q[sp.min(), x]
     Image.fromarray(blatt).save(os.path.join(ZIEL, 'monia-flamme.png'), optimize=True)
     with open(os.path.join(ZIEL, 'monia-flamme.json'), 'w', encoding='utf-8') as f:
-        json.dump({'sheet': 'monia-flamme.png', 'frameWidth': G, 'frameHeight': G, 'frames': 16, 'frameMs': 50, 'loop': True, 'layout': 'horizontal',
-                   'reihen': [f'{g}:{w}' for g in (1, 2, 3) for w in range(16)]}, f, separators=(',', ':'))
+        json.dump({'sheet': 'monia-flamme.png', 'frameWidth': B, 'frameHeight': H, 'frames': 16, 'frameMs': 50, 'loop': True, 'layout': 'horizontal', 'reihen': ['l', 'r'], 'mitte': [4.5, 3.5]}, f, separators=(',', ':'))
 
 
 PAL = {f: palette(f) for f in ORIGINAL}

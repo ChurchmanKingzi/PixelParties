@@ -37,6 +37,8 @@ test('Stil: Die Grundhaltung ist das Original, Köpfe sind überall gleich groß
   const HAAR = new Set([0x001a33, 0x002546, 0x002e5a, 0x003667, 0x014483, 0x083d76, 0x1e39ff, 0x7e92ff]), haar = (b, r, k) => { let n = 0; for (let y = 0; y < 64; y++) for (let x = 0; x < 64; x++) if (HAAR.has(b.px(k * 64 + x, r * 64 + y))) n++; return n; };
   for (const a of FIGUREN.monia.filter(q => q !== 'idle')) { const m = blatt('monia-' + a), b = png(path.join(S, m.sheet)); m.reihen.forEach((n, r) => { const soll = [+n.slice(1), 2, 4].map(q => haar(mi, q, 0)); for (let k = 0; k < m.frames; k++) assert.ok(soll.some(q => Math.abs(haar(b, r, k) - q) < q * .2), `monia-${a} ${n} Bild ${k}: Kopfgröße ${haar(b, r, k)} statt ${soll}`); }); }
   for (const a of ['lauf', 'w', 'a', 'los', 's', 'd', 'treffer', 'wackeln']) { const m = blatt('bartas-' + a), b = png(path.join(S, m.sheet)); m.reihen.forEach((n, r) => { for (let k = 0; k < m.frames; k++) { let o = 64, u = 0; for (let y = 0; y < 64; y++) for (let x = 0; x < 64; x++) { const c = b.px(k * 64 + x, r * 64 + y); if (c === 0x676763 || c === 0x454542) o = Math.min(o, y); if (c >= 0) u = y; } assert.ok(u - o + 1 <= 26, `bartas-${a} ${n} Bild ${k}: ${u - o + 1} hoch`); } }); }
+  const fl = png(path.join(S, 'monia-flamme.png')), F = new Set([0xca2c29, 0xf47b22, 0xf6e70e, 0xf7f5b8, 0xffa5a5]); for (let y = 0; y < fl.h; y++) for (let x = 0; x < fl.w; x++) assert.ok(fl.px(x, y) < 0 || F.has(fl.px(x, y)), 'Flammen nur in den Farben der Idle');
+  for (let r = 0; r < 2; r++) for (let k = 0; k < 16; k++) for (let x = 1; x < 8; x++) assert.ok(fl.px(k * 9 + x, r * 20) >= 0, 'unter der Düse lückenlos');
   const st = blatt('fx-stern'); assert.ok(st.frameWidth <= 21, 'Luftstern kleiner als Monia');
 });
 
