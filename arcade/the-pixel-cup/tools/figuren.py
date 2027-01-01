@@ -435,6 +435,7 @@ def hals(a, o, k, seite, d):
 
 
 _roh = {}
+_kopf = {}      # (Figur, Bewegung, Seite, Saat) → je Bild (Kopfansicht, Drehung, dy, dx, Ausdruck): Dort setzt tools/skins.py die Köpfe der Skins ein
 
 
 def streifen(figur, bew, seite, saat):
@@ -463,6 +464,7 @@ def streifen(figur, bew, seite, saat):
     if sch == ('monia', 'schleudern', 'nw', 1):        # sie überschlägt sich: Düsen verdeckt
         fein = [[] for _ in bilder]
     liegt, aus = LIEGT.get((figur, bew), {}).get(seite), AUSDRUCK.get((figur, bew), AUSDRUCK.get(bew, ''))
+    _kopf[sch] = []
     for i, a in enumerate(bilder):
         ruhe = i == 0 and bew != 'los' or i == len(bilder) - 1 and bew not in ('ko', 'lauf', 'flug', 'a')
         v, d = (liegt[0], liegt[1]) if liegt and liegt[2] <= i <= liegt[3] else (seite, 0)
@@ -489,6 +491,8 @@ def streifen(figur, bew, seite, saat):
                 schnitt = unten - 2                    # über den Stiefeln
                 a[zuviel:schnitt] = a[:schnitt - zuviel].copy()
                 a[:zuviel] = 0
+                dy += zuviel
+        _kopf[sch].append((v, d, dy, dx, '' if ruhe else aus))
         bilder[i] = kruemel(a, 15 if bew == 'schleudern' else 7)
     _roh[sch] = bilder, [[[round(x * 2) / 2, round(y * 2) / 2, int(round(w / 22.5)) % 16, int(round(n / 15)) * 15] for x, y, w, n in t] for t in fein] if fein else None
     return _roh[sch]

@@ -1,19 +1,19 @@
 // THE PIXEL CUP: Takt, Zustände (Titel, Auswahl, Kampf, Pause, Ergebnis), Steuerung und Ton. Ein Arena-Kampf eins gegen eins gegen den Computer (Spielgestalter 1.1.2027).
-// Aufbau: helden.js Kämpfer, Werte, Ersatzfarben · arenen.js Arenen und Kampfflächen · figur.js Bewegungen und Übergänge · kampf.js Fähigkeiten, Schaden, Effekte ·
+// Aufbau: helden.js Kämpfer, Werte, Skins · arenen.js Arenen und Kampfflächen · figur.js Bewegungen und Übergänge · kampf.js Fähigkeiten, Schaden, Effekte ·
 // cpu.js Computergegner · duell.js Runden · bild.js Figuren und Effekte · schirme.js Kampfanzeige und Auswahl · ton.js Klänge. Der Kern (alles bis duell.js)
 // zeichnet nicht und läuft in Node (test/the-pixel-cup.test.js).
 // Steuerung: Pfeiltasten oder rechte Maustaste (auch gehalten) laufen, W A S D Fähigkeiten, Esc Pause. Mit den Pfeiltasten zielt man, wohin man läuft bzw. schaut;
-// wer mit der Maus läuft, zielt mit dem Zeiger. Testhilfe: ?monia&gegner=bartas&arena=hoehle startet sofort, ?schau lässt den Computer beide spielen.
+// wer mit der Maus läuft, zielt mit dem Zeiger. Testhilfe: ?monia&gegner=bartas&arena=hoehle startet sofort (dazu &look=delusional-monia&gegnerlook=…), ?schau lässt den Computer beide spielen.
 import { Eingabe } from '../../shared/eingabe.js';
 import { ladeSchrift, text, breite } from '../../shared/schrift.js';
 import { rahmen, raster } from '../../shared/kasten.js';
-import { klang, musik, verlassen, menueOffen, freigabe } from '../../shared/bruecke.js';
+import { klang, musik, verlassen, menueOffen, freigabe, meineSkins } from '../../shared/bruecke.js';
 import { ladeBild } from '../../shared/sprites.js';
 import { ladebild } from '../../shared/ladebild.js';
 import { DT, richtung, Figur } from './figur.js';
 import { Bild } from './bild.js';
 import { Duell, AUFTAKT, LOS } from './duell.js';
-import { HELDEN, KOEPFE, TASTEN } from './helden.js';
+import { HELDEN, KOEPFE, TASTEN, looks, lookFrei, gegnerLooks } from './helden.js';
 import { ARENEN, WELT } from './arenen.js';
 import { Schirme, B, H, SPIELER, CPU } from './schirme.js';
 import { ton, ladeTon } from './ton.js';
@@ -26,31 +26,40 @@ const blaetter = {}, figurblaetter = { monia: {}, bartas: {} }, bilder = {};
 const klick = () => klang('ui_click', { volume: 1 });
 
 let zustand = 'titel', nr = 0, zeit = 0, knoepfe = [], duell = null, bild = null, schirme = null, wartet = false, cam = [40, 38], ziel = null, maus = null, mitMaus = false, endeUhr = 0, titelfiguren = [];
-const wahl = { ich: 0, gegner: 1, arena: 0 };
+const wahl = { ich: 0, gegner: 1, arena: 0, ichLook: Object.fromEntries(KOEPFE.map(k => [k, k])), gegnerLook: Object.fromEntries(KOEPFE.map(k => [k, k])) };      // …Look: gewähltes Aussehen je Kämpfer
+let besitz = new Set(), gewarnt = -9;      // freigeschaltete Skins des Spielers; wann er zuletzt ein gesperrtes Aussehen wählen wollte
+
+// ── Aussehen ──
+const ichLook = () => wahl.ichLook[KOEPFE[wahl.ich]], gegnerLook = () => wahl.gegnerLook[KOEPFE[wahl.gegner]];
+/** Was der Kämpfer auf dem Auswahlschirm tragen kann: [{ look, frei }]. */
+const auswahl = (id) => (zustand === 'gegner' ? gegnerLooks(id, KOEPFE[wahl.ich], ichLook()).map(look => ({ look, frei: true })) : looks(id).map(look => ({ look, frei: lookFrei(id, look, besitz) })));
+function gegnerAnders() { for (const id of KOEPFE) { const L = gegnerLooks(id, KOEPFE[wahl.ich], ichLook()); if (!L.includes(wahl.gegnerLook[id])) wahl.gegnerLook[id] = L[0]; } }      // im Spiegelkampf nie dasselbe Aussehen
+function lookWechsel(schritt) { const id = KOEPFE[nr], L = auswahl(id).map(a => a.look), W = zustand === 'ich' ? wahl.ichLook : wahl.gegnerLook; if (L.length < 2) return; W[id] = L[(L.indexOf(W[id]) + schritt + L.length) % L.length]; klick(); }
 
 // ── Ablauf ──
-const gehe = (z) => { zustand = z; nr = z === 'ich' ? wahl.ich : z === 'gegner' ? wahl.gegner : z === 'arena' ? wahl.arena : 0; if (z === 'titel' || z === 'ich' || z === 'gegner' || z === 'arena') musik('champion'); };
+const gehe = (z) => { zustand = z; if (z === 'ich') meineSkins().then(s => { besitz = s; }); if (z === 'gegner') { for (const id of KOEPFE) wahl.gegnerLook[id] = id; gegnerAnders(); } nr = z === 'ich' ? wahl.ich : z === 'gegner' ? wahl.gegner : z === 'arena' ? wahl.arena : 0; if (z === 'titel' || z === 'ich' || z === 'gegner' || z === 'arena') musik('champion'); };
 function kampfBeginnt() {
-  const w = { ich: KOEPFE[wahl.ich], gegner: KOEPFE[wahl.gegner], arena: ARENA[wahl.arena] }; duell = new Duell(figurblaetter, w, [adr.has('schau') ? {} : null, {}]); ziel = null; mitMaus = false; schirme.spur = [1, 1]; cam = null;
-  musik(HELDEN[w.gegner].musik); zustand = 'kampf'; for (const f of duell.k.figuren) for (const a in figurblaetter[f.id]) if (f.ersatz) bild.ersatz(f.id + '-' + a);      // Ersatzfarben vor dem Kampf rechnen, nicht mittendrin
+  const w = { ich: KOEPFE[wahl.ich], gegner: KOEPFE[wahl.gegner], arena: ARENA[wahl.arena], ichLook: ichLook(), gegnerLook: gegnerLook() }; duell = new Duell(figurblaetter, w, [adr.has('schau') ? {} : null, {}]); ziel = null; mitMaus = false; schirme.spur = [1, 1]; cam = null;
+  musik(HELDEN[w.gegner].musik); zustand = 'kampf';
 }
 const MENU = {
   titel: () => [['Fight!', () => gehe('ich')], ['Back to Pixel Parties', verlassen]],
   pause: () => [['Resume', () => { zustand = 'kampf'; }], ['Restart match', kampfBeginnt], ['Choose fighters', () => gehe('ich')], ['Quit to title', () => gehe('titel')]],
   ende: () => [['Rematch', kampfBeginnt], ['Choose fighters', () => gehe('ich')], ['Back to title', () => gehe('titel')]],
 };
-const VOR = { ich: () => { wahl.ich = nr; gehe('gegner'); }, gegner: () => { wahl.gegner = nr; gehe('arena'); }, arena: () => { wahl.arena = nr; kampfBeginnt(); } }, ZURUECK = { ich: 'titel', gegner: 'ich', arena: 'gegner' };
+const VOR = { ich: () => { const id = KOEPFE[nr]; if (!lookFrei(id, wahl.ichLook[id], besitz)) { gewarnt = zeit; klang('ui_error', { volume: 1 }); return false; } wahl.ich = nr; gehe('gegner'); }, gegner: () => { wahl.gegner = nr; gehe('arena'); }, arena: () => { wahl.arena = nr; kampfBeginnt(); } }, ZURUECK = { ich: 'titel', gegner: 'ich', arena: 'gegner' };
 const anzahl = () => (VOR[zustand] ? (zustand === 'arena' ? ARENA.length : KOEPFE.length) : MENU[zustand] ? MENU[zustand]().length : 0);
 function druecke(i) {
   if (wartet || i >= anzahl()) return; nr = i;
-  if (VOR[zustand]) { ton('wahl'); VOR[zustand](); return; }
+  if (VOR[zustand]) { if (VOR[zustand]() !== false) ton('wahl'); return; }
   klick(); const tu = MENU[zustand]()[i][1]; if (zustand === 'titel' && tu !== verlassen) { wartet = true; alles.then(() => { wartet = false; if (zustand === 'titel') tu(); }); } else tu();
 }
 function menueTakt() {
   const n = anzahl(), vorher = nr, quer = !!VOR[zustand];
   if (ein.neu('Escape')) { klick(); if (zustand === 'titel') verlassen(); else if (zustand === 'pause') zustand = 'kampf'; else gehe(ZURUECK[zustand] || 'titel'); return; }
   if (zustand === 'ich' || zustand === 'gegner') for (const t of TASTEN) if (ein.neu('Key' + t.toUpperCase())) schirme.zeige(t);      // in der Auswahl führen W A S D die Fähigkeiten vor, gewechselt wird nur mit Pfeiltasten und Maus
-  if (quer ? ein.neu('ArrowLeft', 'ArrowUp') : ein.neu('ArrowUp', 'KeyW')) nr = (nr + n - 1) % n; if (quer ? ein.neu('ArrowRight', 'ArrowDown') : ein.neu('ArrowDown', 'KeyS')) nr = (nr + 1) % n; if (nr !== vorher) klick();
+  const auswahlschirm = zustand === 'ich' || zustand === 'gegner'; if (auswahlschirm) { if (ein.neu('ArrowUp')) lookWechsel(-1); if (ein.neu('ArrowDown')) lookWechsel(1); }      // links/rechts der Kämpfer, hoch/runter sein Aussehen
+  if (quer ? (ein.neu('ArrowLeft') || (!auswahlschirm && ein.neu('ArrowUp'))) : ein.neu('ArrowUp', 'KeyW')) nr = (nr + n - 1) % n; if (quer ? (ein.neu('ArrowRight') || (!auswahlschirm && ein.neu('ArrowDown'))) : ein.neu('ArrowDown', 'KeyS')) nr = (nr + 1) % n; if (nr !== vorher) klick();
   if (ein.neu('Enter', 'Space')) druecke(nr);
 }
 
@@ -58,10 +67,11 @@ function menueTakt() {
 const ort = (e) => { const r = feld.getBoundingClientRect(); return [(e.clientX - r.left) * B / r.width, (e.clientY - r.top) * H / r.height]; };
 const treffer = ([x, y]) => knoepfe.findIndex(([a, b, c, d]) => x >= a && x < a + c && y >= b && y < b + d);
 const vorfuehrung = ([x, y]) => (schirme && schirme.felder || []).findIndex(([a, b, c, d]) => x >= a && x < a + c && y >= b && y < b + d);      // Klick auf eine Fähigkeit in der Liste
+const lookfeld = ([x, y]) => (schirme && schirme.lookfelder || []).findIndex(([a, b, c, d]) => x >= a && x < a + c && y >= b && y < b + d);      // Klick auf ein Aussehen
 const inWelt = ([x, y]) => [x / 2 + (cam ? cam[0] : 0), y / 2 + (cam ? cam[1] : 0)];
 window.addEventListener('contextmenu', (e) => e.preventDefault());
-feld.addEventListener('pointerdown', (e) => { const p = ort(e); maus = p; if (zustand === 'kampf') { if (e.button === 2) { ziel = inWelt(p); mitMaus = true; zeigerMarke = { x: ziel[0], y: ziel[1], t: 0 }; try { feld.setPointerCapture(e.pointerId); } catch (f) { /* nur Komfort */ } } return; } if (e.button === 0) { const i = treffer(p); if (i >= 0) druecke(i); else if (zustand === 'ich' || zustand === 'gegner') { const t = vorfuehrung(p); if (t >= 0) schirme.zeige(TASTEN[t]); } } });
-feld.addEventListener('pointermove', (e) => { maus = ort(e); if (zustand === 'kampf') { feld.style.cursor = 'crosshair'; if (e.buttons & 2) { ziel = inWelt(maus); mitMaus = true; } return; } const i = treffer(maus); if (i >= 0 && i !== nr) { nr = i; klick(); } feld.style.cursor = i >= 0 || ((zustand === 'ich' || zustand === 'gegner') && vorfuehrung(maus) >= 0) ? 'pointer' : 'default'; });
+feld.addEventListener('pointerdown', (e) => { const p = ort(e); maus = p; if (zustand === 'kampf') { if (e.button === 2) { ziel = inWelt(p); mitMaus = true; zeigerMarke = { x: ziel[0], y: ziel[1], t: 0 }; try { feld.setPointerCapture(e.pointerId); } catch (f) { /* nur Komfort */ } } return; } if (e.button === 0) { const i = treffer(p); if (i >= 0) druecke(i); else if (zustand === 'ich' || zustand === 'gegner') { const t = vorfuehrung(p), l = lookfeld(p), id = KOEPFE[nr]; if (t >= 0) schirme.zeige(TASTEN[t]); if (l >= 0) { (zustand === 'ich' ? wahl.ichLook : wahl.gegnerLook)[id] = auswahl(id)[l].look; klick(); } } } });
+feld.addEventListener('pointermove', (e) => { maus = ort(e); if (zustand === 'kampf') { feld.style.cursor = 'crosshair'; if (e.buttons & 2) { ziel = inWelt(maus); mitMaus = true; } return; } const i = treffer(maus); if (i >= 0 && i !== nr) { nr = i; klick(); } feld.style.cursor = i >= 0 || ((zustand === 'ich' || zustand === 'gegner') && (vorfuehrung(maus) >= 0 || lookfeld(maus) >= 0)) ? 'pointer' : 'default'; });
 ein.beiVerlust = () => { if (zustand === 'kampf' && !adr.has('schau')) { zustand = 'pause'; nr = 0; } };
 let zeigerMarke = null;
 
@@ -111,7 +121,7 @@ function maleTitel(dt) {
 }
 function maleEnde(dt) {
   maleKampf(dt, false); g.fillStyle = raster(g, '#08060c', Math.min(11, endeUhr * 22)); g.fillRect(0, 0, B, H); const s = duell.gewonnen, f = duell.k.figuren[s ? 0 : 1], k = Math.min(1, endeUhr / .3);
-  if (s) { const p = bilder.pokal, y = Math.round(74 - (1 - k) * (1 - k) * 60); g.drawImage(p, Math.round(B / 2 - p.width * 1.5), y + 24, p.width * 3, p.height * 3); konfetti(); } else { rahmen(g, B / 2 - 62, 92, 124, 124, CPU, '#14285a'); g.drawImage(schirme.kopf(f.id, f.ersatz), B / 2 - 56, 98, 112, 112); }
+  if (s) { const p = bilder.pokal, y = Math.round(74 - (1 - k) * (1 - k) * 60); g.drawImage(p, Math.round(B / 2 - p.width * 1.5), y + 24, p.width * 3, p.height * 3); konfetti(); } else { rahmen(g, B / 2 - 62, 92, 124, 124, CPU, '#14285a'); g.drawImage(schirme.kopf(f.id, f.look), B / 2 - 56, 98, 112, 112); }
   schirme.ansage(s ? 'You win the Pixel Cup!' : `${HELDEN[f.id].name} takes the cup ...`, 30, 4, s ? undefined : ['#ff8566', '#e73b41', '#8b0d0d'], k); text(g, `${duell.siege[0]} : ${duell.siege[1]}`, B / 2 + (s ? 130 : 90), 130, { gross: 4, farbe: '#ffffff', kontur: '#270d0c' });
   if (endeUhr > .9) MENU.ende().forEach(([t], i) => knopf(t, B / 2 - 95, 262 + i * 27, 190, i === nr));
 }
@@ -120,8 +130,8 @@ function konfetti() { const F = ['#fad54a', '#e73b41', '#1ca9fd', '#5bbd7e', '#f
 function male(dt) {
   knoepfe = []; menueOffen(zustand !== 'kampf');
   if (zustand === 'titel') maleTitel(dt);
-  else if (zustand === 'ich' || zustand === 'gegner') { schirme.kaempfer(zustand === 'ich' ? 0 : 1, nr, zustand === 'ich' ? null : KOEPFE[wahl.ich], zeit, dt); knoepfe = schirme.knoepfe; }
-  else if (zustand === 'arena') { schirme.arena(nr, KOEPFE[wahl.ich], KOEPFE[wahl.gegner], zeit); knoepfe = schirme.knoepfe; }
+  else if (zustand === 'ich' || zustand === 'gegner') { schirme.kaempfer(zustand === 'ich' ? 0 : 1, nr, zustand === 'ich' ? null : KOEPFE[wahl.ich], zeit, dt, zustand === 'ich' ? wahl.ichLook : wahl.gegnerLook, auswahl(KOEPFE[nr]), zeit - gewarnt); knoepfe = schirme.knoepfe; }
+  else if (zustand === 'arena') { schirme.arena(nr, KOEPFE[wahl.ich], KOEPFE[wahl.gegner], zeit, ichLook(), gegnerLook()); knoepfe = schirme.knoepfe; }
   else if (zustand === 'kampf') maleKampf(dt);
   else if (zustand === 'ende') maleEnde(dt);
   else if (zustand === 'pause') { maleKampf(0); g.fillStyle = raster(g, '#08060c', 10); g.fillRect(0, 0, B, H); text(g, 'Paused', B / 2, 84, { gross: 4, an: 'm', farbe: ['#fff196', '#fad54a', '#ee6428'], kontur: '#270d0c' }); MENU.pause().forEach(([t], i) => knopf(t, B / 2 - 95, 140 + i * 29, 190, i === nr)); }
@@ -136,13 +146,14 @@ function bildtakt(jetzt) {
 // ── Laden: erst, was der Titel zeigt, dann der Rest ──
 const laden = ladebild(document.getElementById('start'), document.getElementById('laden'), feld);
 const blatt = async (n) => { const [b, m] = await Promise.all([ladeBild('sprites/' + n + '.png'), fetch('sprites/' + n + '.json').then(r => { if (!r.ok) throw new Error('Fehlt: ' + n); return r.json(); })]); blaetter[n] = { bild: b, m }; const [id, ...a] = n.split('-'); if (figurblaetter[id]) figurblaetter[id][a.join('-')] = m; };
+const skinblatt = async (id, look, a) => { const q = await ladeBild('sprites/' + look + '-' + a + '.png'); blaetter[look + '-' + a] = { bild: q, get m() { return figurblaetter[id][a]; } }; };      // Zeiten, Düsen … sind die des Originals
 const hole = async (n) => { bilder[n] = await ladeBild('sprites/' + n + '.png'); };
 let alles = null;
 Promise.all([ladeSchrift(), hole('titel'), ...['monia-idle', 'monia-flamme', 'bartas-idle'].map(blatt)]).then(async () => {
-  alles = Promise.all([ladeTon(), hole('pokal'), hole('hp'), ...Object.values(ARENEN).flatMap(a => [hole(a.bild), hole(a.bild + '-klein')]), ...KOEPFE.flatMap(id => BEWEGUNGEN[id].filter(a => a !== 'idle').map(a => blatt(id + '-' + a))), ...EFFEKTE.map(e => blatt('fx-' + e))]);
+  alles = Promise.all([ladeTon(), hole('pokal'), hole('hp'), ...Object.values(ARENEN).flatMap(a => [hole(a.bild), hole(a.bild + '-klein')]), ...KOEPFE.flatMap(id => BEWEGUNGEN[id].filter(a => a !== 'idle').map(a => blatt(id + '-' + a))), ...KOEPFE.flatMap(id => looks(id).slice(1).flatMap(look => BEWEGUNGEN[id].map(a => skinblatt(id, look, a)))), ...EFFEKTE.map(e => blatt('fx-' + e))]);
   bild = new Bild(w, blaetter); schirme = new Schirme(g, blaetter, figurblaetter, bilder); schirme.beiKlang = (n, x) => ton(n, x);
   titelfiguren = [new Figur('monia', figurblaetter.monia, 84, 156, 1), new Figur('bartas', figurblaetter.bartas, 236, 156, 3)];
   await freigabe(); gehe('titel');
-  const ich = KOEPFE.findIndex(k => adr.has(k)); if (ich >= 0) { await alles; wahl.ich = ich; wahl.gegner = Math.max(0, KOEPFE.indexOf(adr.get('gegner') || KOEPFE[1 - ich])); wahl.arena = Math.max(0, ARENA.indexOf(adr.get('arena'))); kampfBeginnt(); }
+  const ich = KOEPFE.findIndex(k => adr.has(k)); if (ich >= 0) { await alles; wahl.ich = ich; wahl.gegner = Math.max(0, KOEPFE.indexOf(adr.get('gegner') || KOEPFE[1 - ich])); wahl.arena = Math.max(0, ARENA.indexOf(adr.get('arena'))); for (const [n, W, i] of [['look', wahl.ichLook, wahl.ich], ['gegnerlook', wahl.gegnerLook, wahl.gegner]]) if (looks(KOEPFE[i]).includes(adr.get(n))) W[KOEPFE[i]] = adr.get(n); gegnerAnders(); kampfBeginnt(); }
   letzte = performance.now(); male(0); laden.fertig(); requestAnimationFrame(bildtakt); window.__pokal = { get duell() { return duell; }, get zustand() { return zustand; }, alles };
 });

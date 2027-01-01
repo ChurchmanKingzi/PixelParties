@@ -1,5 +1,5 @@
-// THE PIXEL CUP: die Kämpfer mit Werten, Texten und Ersatzfarben. Neuer Kämpfer: Eintrag hier, Bewegung in ART (figur.js), Wirkung der Fähigkeiten in
-// Kampf.schlag (kampf.js), Verhalten der CPU in cpu.js, Blätter aus tools/figuren.py.
+// THE PIXEL CUP: die Kämpfer mit Werten, Texten und Skins. Neuer Kämpfer: Eintrag hier, Bewegung in ART (figur.js), Wirkung der Fähigkeiten in
+// Kampf.schlag (kampf.js), Verhalten der CPU in cpu.js, Blätter aus tools/figuren.py, Skins aus tools/skins.py.
 // Es gibt KEINE Abklingzeiten (Spielgestalter 2.1.2027: „wie in Smash Bros.“): Jede Fähigkeit ist immer da, ihr Risiko steckt in den Zeiten (Sekunden):
 //   vor = Startup bis zum Schlag, nach = End-Lag danach (volle Blöße, wenn sie verfehlt), treff = nach einem TREFFER darf man den End-Lag schon so früh abbrechen und
 //   nachsetzen. schaden = Lebenspunkte. D ist bei jedem ein einfacher Nahkampfangriff; Besonderheiten sind Passiven. musik = bgm_<name> des Hauptspiels, läuft, wenn man gegen ihn antritt.
@@ -28,17 +28,13 @@ export const KOEPFE = Object.keys(HELDEN);
 export const GEWICHT_TEXT = { leicht: ['Light', 'fast, but easy to interrupt'], mittel: ['Medium', 'balanced'], schwer: ['Heavy', 'slow, but hard to interrupt'] };
 export const TASTEN = ['w', 'a', 's', 'd'];
 
-// Ersatzfarben für Spiegelkämpfe (dunkle Fassung): Blattfarbe → Palettenfarbe; was fehlt, bleibt. Monia: rotes Haar, violetter Anzug, blaue Flammen.
-// Bartas: rotes Haar, aschblaue Haut wie ein Geist.
-export const ERSATZ = {
-  monia: {
-    '001a33': '#2a0404', '002546': '#520a0c', '002e5a': '#710122', '003667': '#8c0014', '083d76': '#a60f39', '014483': '#b5171c', '1e39ff': '#ff9a1a', '7e92ff': '#fff196',
-    '000082': '#520a0c', '1000c5': '#c80000', '00fbfc': '#ff8566',
-    '40413f': '#401a66', '383937': '#2e0a51', '4d4f4c': '#47117e', '5c5e5b': '#58238c', '2f312e': '#2b0b47', '232422': '#1a0a3a', '1f201e': '#1a0a3a', '1d1f1c': '#170b28', '191b18': '#170b28',
-    ca2c29: '#0351c9', f47b22: '#1ca9fd', f6e70e: '#6be9fa', f7f5b8: '#e5f5fa', ffa5a5: '#b3e8f9',
-  },
-  bartas: {
-    676763: '#9d342f', 454542: '#6a1c14', f6bd7b: '#89abdc', ffd5a4: '#b4cff8', f6cd8b: '#b3d8f9', ffe6d5: '#e5edfa', d5a462: '#4e82cb', b47b31: '#405f8c',
-    '733900': '#2d4362', '532900': '#223962', 944118: '#2b457e', 665231: '#47117e', '725c36': '#58238c', ffff00: '#b866ff', 848400: '#6618b4', 292114: '#170b28', acd5ff: '#ff9a1a',
-  },
-};
+// AUSSEHEN („Look“): die Grundfigur und ihre Skins aus Pixel Parties (data/skins.json). Die Blätter eines Skins (tools/skins.py) haben dieselben Bilder, Zeiten und Düsen wie das
+// Original, nur das Aussehen ist anders; darum gibt es für sie keine eigene .json. Regeln (Spielgestalter 1.1.2027): Selbst spielen darf man einen Skin nur, wenn man ihn in Pixel
+// Parties freigeschaltet hat; der Gegner darf jeden tragen. Im Spiegelkampf trägt der Gegner immer ein anderes Aussehen als man selbst; hat der Kämpfer mehrere, wählt man es.
+export const SKINS = { monia: { 'delusional-monia': 'Delusional Monia', 'lightning-fast-monia': 'Lightning-Fast Monia' }, bartas: { 'alien-invader-bartas': 'Alien Invader Bartas' } };
+export const looks = (id) => [id, ...Object.keys(SKINS[id] || {})];
+export const lookName = (id, look) => (SKINS[id] && SKINS[id][look]) || HELDEN[id].voll;
+/** besitz: Menge der freigeschalteten Skins (Namen). */
+export const lookFrei = (id, look, besitz) => look === id || besitz.has(lookName(id, look));
+/** Was der Gegner tragen darf; im Spiegelkampf alles außer dem eigenen Aussehen. */
+export const gegnerLooks = (id, ich, ichLook) => looks(id).filter(l => id !== ich || l !== ichLook);

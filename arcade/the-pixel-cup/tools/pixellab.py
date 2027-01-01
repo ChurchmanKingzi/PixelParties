@@ -13,7 +13,11 @@ REZEPT für eine neue Figur (rund 250 Generierungen je Figur):
    von hinten zum Betrachter), GROESSE und REIN anhängen (sonst wächst sie oder das Modell malt Blitze hinein). Schwere Figuren: SCHWER.
    Schleifen (Lauf): 16 Bilder ohne last_frame, dann den Zyklus mit dem kleinsten Bildunterschied ausschneiden.
 5. Köpfe ersetzt figuren.py durch die Originale. Passt Rumpf oder Jetpack nicht: neue Saat, nicht im Code nachzeichnen.
-6. Effekte: /vfx (artist lite, 1 Generierung) für Bodenzeichen; Explosionen mit animate-pixminimax aus einem kleinen selbst gemalten Blitz. Den Luftstern malt effekte.py.
+6. SKINS einer fertigen Figur: nicht neu animieren, sondern das Aussehen auf die fertigen Bilder ÜBERTRAGEN (`uebertragen`, /transfer-outfit-v2, 10 Generierungen je
+   15 Bilder). Haltung und Umriss bleiben dabei Pixel für Pixel stehen. Vorlage = der Skin in derselben Blickrichtung (von vorn seine Hero-Idle). Ein Durchgang genügt: Köpfe,
+   Farben, Lücken und alles Übrige macht skins.py. Unterscheidet sich der Skin nur in Kopf, Hose und Gürtel (Alien Bartas), braucht es PixelLab gar nicht; dort verlor
+   die Übertragung die Körperform (dünne Beine) und erfand einen Gurt quer über den Kopf.
+7. Effekte: /vfx (artist lite, 1 Generierung) für Bodenzeichen; Explosionen mit animate-pixminimax aus einem kleinen selbst gemalten Blitz. Den Luftstern malt effekte.py.
 """
 DREHUNG = 'chibi stocky muscular man, short gray hair and beard, bare chest with one red diagonal scar, both arms folded across his chest, brown belt with yellow buckle, short black trousers, black boots, feet close together, standing upright and heavy'
 FIGUR = {
@@ -85,3 +89,10 @@ def bewegen(ruf, b64, bild, ende, richtung, text, figur, pose, saat=1, bilder=8)
     if ende is not None:
         d['last_frame'] = b64(ende)
     return ruf('/animate-pixminimax', d)['background_job_id']
+
+
+def uebertragen(auftrag, b64, vorlage, bilder, text, saat=1):
+    """Aussehen von `vorlage` (64×64) auf höchstens 15 fertige Bilder derselben Blickrichtung übertragen; auftrag aus arcade/moe-wars/tools/pixellab.py, liefert die Bilder."""
+    q = lambda im: {'image': b64(im), 'size': {'width': im.width, 'height': im.height}}
+    return auftrag('/transfer-outfit-v2', {'reference_image': q(vorlage), 'frames': [q(i) for i in bilder], 'image_size': {'width': 64, 'height': 64}, 'seed': saat, 'no_background': True,
+                                           'additional_instructions': 'Only change the look to the character in the reference image. Every pose, limb, outline, size, position and the head direction stay exactly the same. ' + text}, 900)

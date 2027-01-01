@@ -5,15 +5,17 @@ import { Kampf } from './kampf.js';
 import { Cpu } from './cpu.js';
 import { richtung, DT } from './figur.js';
 import { ARENEN, plaetze } from './arenen.js';
+import { gegnerLooks } from './helden.js';
 export const SIEGE = 2, AUFTAKT = 2.1, LOS = 1.35;      // LOS: ab hier steht „Fight!“ da
 const KO_ZEIT = 3.2, ZEITLUPE = .75, PUFFER = .2;      // PUFFER: so lange wird eine zu früh gedrückte Taste gemerkt
 
 export class Duell {
-  /** wahl: { ich, gegner, arena }; cpus: [Optionen|null, Optionen|null] je Seite (null = Spieler). */
+  /** wahl: { ich, gegner, arena, ichLook?, gegnerLook? }; cpus: [Optionen|null, Optionen|null] je Seite (null = Spieler). */
   constructor(blaetter, wahl, cpus = [null, {}]) { Object.assign(this, { blaetter, wahl, cpus, runde: 0, siege: [0, 0], toene: [] }); this.neueRunde(); }
   neueRunde() {
     this.runde++; const arena = ARENEN[this.wahl.arena], k = this.k = new Kampf(this.blaetter, arena), [p, q] = plaetze(arena);
-    this.ich = k.dazu(this.wahl.ich, ...p, 0); this.gegner = k.dazu(this.wahl.gegner, ...q, 4, this.wahl.ich === this.wahl.gegner);      // Spiegelkampf: der Gegner trägt die Ersatzfarben
+    const { ich, gegner, ichLook = ich, gegnerLook = gegner } = this.wahl, L = gegnerLooks(gegner, ich, ichLook);
+    this.ich = k.dazu(ich, ...p, 0, ichLook); this.gegner = k.dazu(gegner, ...q, 4, L.includes(gegnerLook) ? gegnerLook : L[0]);      // Spiegelkampf: der Gegner sieht immer anders aus
     this.koepfe = k.figuren.map((f, i) => (this.cpus[i] ? new Cpu(k, f, this.cpus[i]) : null)); this.puffer = null; this.phase = 'auftakt'; this.t = 0; this.sieger = null; this.angesagt = false;
   }
   /** eingabe des Spielers: { x, y } Laufrichtung, taste (neu gedrückt) oder null, blick (Zielrichtung der Maus) oder null. */

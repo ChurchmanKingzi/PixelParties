@@ -16,7 +16,7 @@ for (const a of Object.values(ART)) Object.assign(a, GEWICHT[a.gewicht]);
 
 export class Figur {
   constructor(id, blaetter, x, y, blick = 2) {
-    Object.assign(this, { id, art: ART[id], blaetter, x, y, blick, z: 0, vx: 0, vy: 0, uhr: Math.random() * 5, will: null, ereignisse: [] });
+    Object.assign(this, { id, look: id, art: ART[id], blaetter, x, y, blick, z: 0, vx: 0, vy: 0, uhr: Math.random() * 5, will: null, ereignisse: [] });
     this.hoehe = this.art.schwebt; this.schutz = 0; this.starte('idle');
   }
   get blatt() { return this.blaetter[this.anim]; }

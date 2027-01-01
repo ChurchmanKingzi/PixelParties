@@ -35,5 +35,7 @@ export function menueOffen(open) { if (open !== _menue) { _menue = open; sende({
  *  rufen, damit nichts verloren geht, wenn jemand den Abspann verlässt; gezeigt wird sie erst mit `abspann` oder beim Verlassen. */
 export function abschluss() { sende({ type: 'abschluss' }); }
 export function abspann() { sende({ type: 'abspann' }); }
+/** Die Skins, die der Spieler in Pixel Parties freigeschaltet hat (Menge der Namen wie in data/skins.json); ohne Anmeldung oder Server leer. */
+export function meineSkins() { return fetch('/api/shop/owned', { credentials: 'same-origin' }).then(r => (r.ok ? r.json() : null)).then(d => new Set(d && d.owned && d.owned.skin || [])).catch(() => new Set()); }
 /** Zurück ins Hauptmenü von Pixel Parties. */
 export function verlassen() { if (eltern()) sende({ type: 'exit' }); else window.location.href = '/'; }

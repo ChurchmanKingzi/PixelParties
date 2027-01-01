@@ -13,7 +13,7 @@ const SCHUTZ = .35, FEST = 2, NACHTRITT = .6, KETTE = 3, KETTENZEIT = .6, REICHW
 
 export class Kampf {
   constructor(blaetter, arena = PROBE) { Object.assign(this, { blaetter, arena, figuren: [], fx: [], kreuze: [], sterne: [], klaenge: [], ruckeln: 0, zeit: 0, stopp: 0, ewig: false }); }      // ewig: niemand verliert Lebenspunkte (Vorschau)
-  dazu(id, x, y, blick, ersatz = false) { const f = new Figur(id, this.blaetter[id], x, y, blick); f.lp = f.lpMax = HELDEN[id].lp; f.ersatz = ersatz; this.figuren.push(f); return f; }
+  dazu(id, x, y, blick, look = id) { const f = new Figur(id, this.blaetter[id], x, y, blick); f.lp = f.lpMax = HELDEN[id].lp; f.look = look; this.figuren.push(f); return f; }
   zeige(art, x, y, o = {}) { const e = Object.assign({ art, x, y, z: 0, t: 0, ebene: 1 }, o); this.fx.push(e); return e; }
   klang(name, x) { this.klaenge.push([name, x]); }
   andere(f) { return this.figuren.filter(a => a !== f && a.anim !== 'ko'); }

@@ -43,6 +43,30 @@ test('Stil: Die Grundhaltung ist das Original, Köpfe sind überall gleich groß
   const st = blatt('fx-stern'); assert.ok(st.frameWidth <= 21, 'Luftstern kleiner als Monia');
 });
 
+// Skins (Spielgestalter 1.1.2027): dieselben Blätter wie das Original, nur das Aussehen ist anders.
+test('Skins: gleiche Blätter wie das Original, Körperform aus dem Original, Farben nur aus der Idle des Skins, von vorn die Hero-Idle selbst', async () => {
+  const { SKINS, looks } = await import(pathToFileURL(path.join(A, 'js', 'helden.js')).href), alle = JSON.parse(fs.readFileSync(path.join(A, '../../data/skins.json'), 'utf8')), voll = { monia: 'Cool Rescuer Monia', bartas: 'Bomb Berserker Bartas' };
+  for (const id of Object.keys(voll)) {
+    assert.deepStrictEqual(Object.values(SKINS[id]), alle[voll[id]], id + ': alle Skins aus Pixel Parties');
+    for (const look of looks(id).slice(1)) {
+      const hm = JSON.parse(fs.readFileSync(path.join(A, `../../data/hero-animations/${look}.json`), 'utf8')), hero = png(path.join(A, `../../data/hero-animations/${look}.png`)), farben = new Set(); for (let y = 0; y < hero.h; y++) for (let x = 0; x < hero.w; x++) farben.add(hero.px(x, y)); if (id === 'monia') for (const c of [0x000200, 0x383937, 0x1f201e, 0x191b18, 0x1d1f1c, 0x0e100c, 0x131412, 0x232422, 0x2f312e, 0x40413f, 0xca2c29, 0xf47b22, 0xf6e70e, 0xf7f5b8, 0xffa5a5]) farben.add(c);      // Jetpack und Flammen sind Monias
+      for (const a of FIGUREN[id]) {
+        const s = png(path.join(S, `${look}-${a}.png`)), o = png(path.join(S, `${id}-${a}.png`)); assert.deepStrictEqual([s.w, s.h], [o.w, o.h], look + '-' + a); const fremd = new Set(); for (let y = 0; y < s.h; y++) for (let x = 0; x < s.w; x++) if (!farben.has(s.px(x, y))) fremd.add(s.px(x, y).toString(16)); assert.deepStrictEqual([...fremd], [], `${look}-${a}: Farben, die der Skin in Pixel Parties nicht hat`);
+        // Umriss: unterhalb des Kopfes liegt nichts außerhalb der Form des Originals (Alien Bartas steht zwei Pixel tiefer im Bild, weil er kleiner ist)
+        if (a === 'idle' || a === 'ko' || a === 'schleudern') continue; for (let r = 0; r < s.h / 64; r++) for (let k = 0; k < s.w / 64; k++) { let oben = 64, aus = 0; const kopf = id === 'monia' ? 17 : 11; for (let y = 63; y >= 0; y--) for (let x = 0; x < 64; x++) if (o.px(k * 64 + x, r * 64 + y) >= 0) oben = y; for (let y = oben + kopf; y < 64; y++) for (let x = 0; x < 64; x++) if (s.px(k * 64 + x, r * 64 + y) >= 0 && ![0, 1, 2].some(d => o.px(k * 64 + x, r * 64 + y - (id === 'bartas' ? d : 0)) >= 0)) aus++; assert.ok(aus <= 6, `${look}-${a} Reihe ${r} Bild ${k}: ${aus} Pixel außerhalb der Körperform`); }
+      }
+      const idle = png(path.join(S, look + '-idle.png')), [dx, dy] = id === 'bartas' ? [16, 15] : [14, 49 - hm.frameHeight]; let anders = 0; for (let k = 0; k < 8; k++) for (let y = 0; y < hm.frameHeight; y++) for (let x = id === 'bartas' ? 9 : 0; x < hm.frameWidth - (id === 'bartas' ? 9 : 0); x++) if (idle.px(k * 64 + x + dx, 128 + y + dy) !== hero.px(k * hm.frameWidth + x, y)) anders++; assert.ok(anders < 8 * 16, `${look}: von vorn die Hero-Idle (nur das Funkeln fehlt), ${anders} Pixel anders`);
+    }
+  }
+});
+
+test('Skins im Duell: Im Spiegelkampf sieht der Gegner immer anders aus, frei ist nur, was man besitzt', async () => {
+  const { Duell } = await import(pathToFileURL(path.join(A, 'js', 'duell.js')).href), { lookFrei, gegnerLooks } = await import(pathToFileURL(path.join(A, 'js', 'helden.js')).href), d = (w) => { const k = new Duell(blaetter(), { arena: 'ring', ...w }); return [k.ich.look, k.gegner.look]; };
+  assert.deepStrictEqual(d({ ich: 'monia', gegner: 'monia' }), ['monia', 'delusional-monia']); assert.deepStrictEqual(d({ ich: 'monia', gegner: 'monia', gegnerLook: 'lightning-fast-monia' }), ['monia', 'lightning-fast-monia']);
+  assert.deepStrictEqual(d({ ich: 'monia', gegner: 'monia', ichLook: 'delusional-monia', gegnerLook: 'delusional-monia' }), ['delusional-monia', 'monia']); assert.deepStrictEqual(d({ ich: 'bartas', gegner: 'bartas', ichLook: 'alien-invader-bartas' }), ['alien-invader-bartas', 'bartas']); assert.deepStrictEqual(d({ ich: 'monia', gegner: 'bartas', ichLook: 'delusional-monia', gegnerLook: 'alien-invader-bartas' }), ['delusional-monia', 'alien-invader-bartas']);
+  assert.ok(lookFrei('monia', 'monia', new Set())); assert.ok(!lookFrei('monia', 'delusional-monia', new Set(['Lightning-Fast Monia']))); assert.ok(lookFrei('monia', 'delusional-monia', new Set(['Delusional Monia']))); assert.deepStrictEqual(gegnerLooks('bartas', 'bartas', 'bartas'), ['alien-invader-bartas']);
+});
+
 test('K.O.: Monia fällt aus der Luft bis auf den Boden', async () => {
   const { k, m } = await duell(100, 250); for (const r of [0, 2, 4, 5, 6]) { m.blick = r; m.starte('ko', Infinity); for (let i = 0; i < 90; i++) k.schritt(); const unten = m.blatt.liegt[m.reihe] - m.blatt.fuss[1] - m.hoehe - m.z; assert.ok(Math.abs(unten - 3) < .01, 'liegt auf dem Boden'); }
 });
@@ -75,7 +99,7 @@ const modul = (n) => import(pathToFileURL(path.join(A, 'js', n + '.js')).href);
 test('CPU gegen CPU: Jede Paarung endet in jeder Arena, niemand verlässt die Kampffläche, keiner ist chancenlos', async () => {
   const { Duell, SIEGE } = await modul('duell'), { DT } = await modul('figur'), { ARENEN, draussen } = await modul('arenen'), B = blaetter(), siege = [0, 0];
   for (const arena of Object.keys(ARENEN)) for (const [ich, gegner] of [['monia', 'bartas'], ['bartas', 'monia'], ['monia', 'monia'], ['bartas', 'bartas']]) for (let n = 0; n < 4; n++) {
-    const o = { zufall: wuerfel(n * 91 + 7) }, d = new Duell(B, { ich, gegner, arena }, [{ ...o }, { ...o }]); let t = 0; assert.strictEqual(d.gegner.ersatz, ich === gegner, 'nur im Spiegelkampf Ersatzfarben');
+    const o = { zufall: wuerfel(n * 91 + 7) }, d = new Duell(B, { ich, gegner, arena }, [{ ...o }, { ...o }]); let t = 0; assert.strictEqual(d.ich.look, ich); assert.strictEqual(d.gegner.look !== gegner, ich === gegner, 'nur im Spiegelkampf von selbst ein Skin');
     for (; t < 900 && d.phase !== 'ende'; t += DT) { d.schritt(DT); d.k.klaenge.length = 0; for (const f of d.k.figuren) { assert.ok(!draussen(ARENEN[arena], f.x, f.y, .01)); assert.ok(f.lp >= 0 && f.lp <= f.lpMax); } for (const k of d.k.kreuze) assert.ok(!draussen(ARENEN[arena], k.x, k.y, .01)); }
     assert.strictEqual(d.phase, 'ende', `${ich} gegen ${gegner} in ${arena} hängt`); assert.strictEqual(Math.max(...d.siege), SIEGE); if (ich !== gegner) { siege[ich === 'monia' ? 0 : 1] += d.siege[0]; siege[ich === 'monia' ? 1 : 0] += d.siege[1]; }
   }
@@ -102,10 +126,10 @@ test('Runden: Doppel-K.O. zählt für niemanden; eine zu früh gedrückte Taste 
 
 test('Dateien: Eintrag in der Arcade-Liste, Startbild, Arenen, Klänge, Musik und vorgeladene Module sind da', async () => {
   const sp = JSON.parse(fs.readFileSync(path.join(WURZEL, 'arcade/spiele.json'), 'utf8')).spiele.find(q => q.id === 'the-pixel-cup'); assert.strictEqual(sp.name, 'The Pixel Cup'); for (const p of [sp.bild, sp.start]) assert.ok(fs.existsSync(path.join(WURZEL, p)), p); assert.deepStrictEqual(require('../arcade-belohnung').skinsVon('the-pixel-cup'), []);
-  const { ARENEN, WELT } = await modul('arenen'), { HELDEN, ERSATZ, KOEPFE } = await modul('helden'); for (const a of Object.values(ARENEN)) { const b = fs.readFileSync(path.join(S, a.bild + '.png')); assert.deepStrictEqual([b.readUInt32BE(16), b.readUInt32BE(20)], WELT); assert.ok(fs.existsSync(path.join(S, a.bild + '-klein.png'))); }
-  for (const k of KOEPFE) { assert.ok(fs.existsSync(path.join(WURZEL, `public/music/bgm_${HELDEN[k].musik}.ogg`))); assert.deepStrictEqual(Object.keys(HELDEN[k].faehig), ['w', 'a', 's', 'd']); const farben = new Set(); for (const a of FIGUREN[k]) { const b = png(path.join(S, `${k}-${a}.png`)); for (let y = 0; y < b.h; y++) for (let x = 0; x < b.w; x++) farben.add(b.px(x, y)); } if (k === 'monia') { const b = png(path.join(S, 'monia-flamme.png')); for (let y = 0; y < b.h; y++) for (let x = 0; x < b.w; x++) farben.add(b.px(x, y)); } for (const f of Object.keys(ERSATZ[k])) assert.ok(farben.has(parseInt(f, 16)), `${k}: Ersatzfarbe für ${f}, das es nicht gibt`); }
+  const { ARENEN, WELT } = await modul('arenen'), { HELDEN, KOEPFE } = await modul('helden'); for (const a of Object.values(ARENEN)) { const b = fs.readFileSync(path.join(S, a.bild + '.png')); assert.deepStrictEqual([b.readUInt32BE(16), b.readUInt32BE(20)], WELT); assert.ok(fs.existsSync(path.join(S, a.bild + '-klein.png'))); }
+  for (const k of KOEPFE) { assert.ok(fs.existsSync(path.join(WURZEL, `public/music/bgm_${HELDEN[k].musik}.ogg`))); assert.deepStrictEqual(Object.keys(HELDEN[k].faehig), ['w', 'a', 's', 'd']); }
   const ton = lies('js/ton.js'), kern = lies('js/kampf.js') + lies('js/duell.js') + lies('js/main.js'), namen = [...ton.matchAll(/(\w+): (?:\['(\w+)'|\{ spiel: '(\w+)')/g)]; assert.ok(namen.length > 15); for (const [, , moe, spiel] of namen) assert.ok(fs.existsSync(path.join(WURZEL, moe ? `arcade/moe-wars/klaenge/${moe}.ogg` : `public/sounds/${spiel}.ogg`)) || (moe && fs.existsSync(path.join(WURZEL, `arcade/moe-wars/klaenge/${moe}_1.ogg`))), moe || spiel);
-  for (const [, n] of kern.matchAll(/(?:klang|ton)\('(\w+)'/g)) assert.ok(n === 'ui_click' || namen.some(q => q[1] === n), 'Klang ohne Eintrag: ' + n);
+  for (const [, n] of kern.matchAll(/(?:klang|ton)\('(\w+)'/g)) assert.ok((n.startsWith('ui_') && fs.existsSync(path.join(WURZEL, `public/sounds/${n}.ogg`))) || namen.some(q => q[1] === n), 'Klang ohne Eintrag: ' + n);
   for (const [, m] of lies('js/main.js').matchAll(/musik\((?:duell\.gewonnen \? )?'(\w+)'/g)) assert.ok(fs.existsSync(path.join(WURZEL, `public/music/bgm_${m}.ogg`)), m);
   const h = lies('index.html'); assert.ok(h.includes('<img id="start" src="sprites/titel-start.png"')); for (const f of fs.readdirSync(path.join(A, 'js'))) assert.ok(h.includes(`"js/${f}"`), f);
 });
