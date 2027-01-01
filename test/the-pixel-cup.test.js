@@ -123,3 +123,19 @@ test('Niemand wird endlos festgehalten: Der dritte schnelle Haken schleudert weg
   const { k, m, b } = await duell(160, 180); let haken = 0, lp = b.lp; for (let i = 0; i < 240 && b.anim !== 'schleudern'; i++) { m.x = b.x - 20; m.y = b.y; k.faehigkeit(m, 'd', 0); k.schritt(); if (b.lp < lp) { haken++; lp = b.lp; } }
   assert.strictEqual(haken, 3); const im = b.lp; let t = 0; for (; t < 2 && !b.frei; t += 1 / 60) { m.x = b.x - 20; m.y = b.y; k.faehigkeit(m, 'd', 0); k.schritt(); } assert.ok(im - b.lp <= 5, 'im Flug höchstens ein Nachtreffer'); assert.ok(t < 1.5, 'kommt wieder hoch'); assert.ok(b.schutz > 0);
 });
+
+test('Explosive Touch: mit ausgestreckter Faust bleibt Bartas heil und darf nachsetzen, aus nächster Nähe explodiert er mit', async () => {
+  const { HELDEN } = await modul('helden'), { radius, schaden } = HELDEN.bartas.beruehrung; for (const [ab, mit] of [[32, false], [15, true]]) {
+    const { k, m, b } = await duell(200 - ab, 200), [vm, vb] = [m.lp, b.lp]; assert.ok(k.faehigkeit(b, 'd')); assert.ok(bis(k, () => m.lp < vm, 1), 'trifft bei Abstand ' + ab); assert.strictEqual(vm - m.lp, HELDEN.bartas.faehig.d.schaden + schaden); assert.strictEqual(m.anim, 'schleudern');
+    assert.strictEqual(vb - b.lp, mit ? schaden : 0, 'Abstand ' + ab); assert.strictEqual(b.anim, mit ? 'schleudern' : 'd'); if (!mit) assert.ok(bis(k, () => b.bereit, .25), 'nachsetzen');
+  }
+  const ex = blatt('fx-explosion-klein'); assert.ok(ex.frameWidth / 2 <= radius + 6, 'die Explosion sieht so groß aus, wie sie trifft');
+});
+
+test('Gewicht: leicht ist schneller, schwer hält mehr aus; durch den ersten Haken schlägt Bartas hindurch, der zweite stoppt ihn, beim Aufladen stoppt ihn alles', async () => {
+  const { GEWICHT, ART } = await modul('figur'); assert.ok(GEWICHT.leicht.tempo > GEWICHT.mittel.tempo && GEWICHT.mittel.tempo > GEWICHT.schwer.tempo); assert.ok(GEWICHT.leicht.halt < GEWICHT.mittel.halt && GEWICHT.mittel.halt < GEWICHT.schwer.halt); assert.deepStrictEqual([ART.monia.gewicht, ART.bartas.gewicht], ['leicht', 'schwer']);
+  let { k, m, b } = await duell(100, 250); k.faehigkeit(b, 's'); k.schritt(); k.trifft(b, 5, [50, 0], 'treffer', .1); assert.strictEqual(b.anim, 's'); k.schritt(); k.trifft(b, 5, [50, 0], 'treffer', .1); assert.strictEqual(b.anim, 'treffer');
+  ({ k, m, b } = await duell(100, 250)); k.trifft(b, 5, [50, 0], 'treffer', .1); assert.strictEqual(b.anim, 'treffer', 'in Ruhe bringt ihn der Haken ins Wanken');
+  ({ k, m, b } = await duell(100, 250)); k.faehigkeit(m, 's'); k.schritt(); k.trifft(m, 5, [50, 0], 'treffer', .1, 1); assert.strictEqual(m.anim, 'treffer', 'Leichte stoppt schon der Luftstern');
+  ({ k, m, b } = await duell(100, 250)); k.faehigkeit(b, 'a'); k.schritt(); k.trifft(b, 2, [50, 0], 'treffer', .1, 1); assert.strictEqual(b.anim, 'treffer');
+});

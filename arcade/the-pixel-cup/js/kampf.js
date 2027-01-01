@@ -20,18 +20,31 @@ export class Kampf {
   faehigkeit(f, k, blick = null) {
     if (!f.bereit) return false; if (blick != null) f.blick = blick; const zeit = HELDEN[f.id].faehig[k];
     const ok = f.aktion(k, k === 's' && f.id === 'monia' ? .2 : k === 'a' && f.id === 'bartas' ? zeit.vor - .25 : 0, zeit);      // .25: die Bilder vor und nach der Ladeschleife; der Nahangriff macht einen kleinen Ausfallschritt
-    if (ok) { f.taste = k; if (k === 'd') { const v = f.id === 'monia' ? 130 : 90; f.vx = ACHT[f.blick][0] * v; f.vy = ACHT[f.blick][1] * v * .8; } if (k === 'a') this.klang(f.id === 'monia' ? 'abheben' : 'aufladen', f.x); } return ok;
+    if (ok) { f.taste = k; if (k === 'd') { const v = f.id === 'monia' ? 130 : 45; f.vx = ACHT[f.blick][0] * v; f.vy = ACHT[f.blick][1] * v * .8; } if (k === 'a') this.klang(f.id === 'monia' ? 'abheben' : 'aufladen', f.x); } return ok;
   }
-  /** Schaden und Rückstoß. Wer durch die Luft fliegt, kann genau einmal nachgetroffen werden. leicht (Luftstern): Einen schweren Kämpfer bremst das nicht, außer beim Aufladen. Rückstoß bricht jede Aktion ab; wer gerade erst aufgestanden ist, ist kurz geschützt. */
-  trifft(a, n, stoss, anim, dauer, leicht = false) {
+  /** Schaden und Rückstoß. Wer durch die Luft fliegt, kann genau einmal nachgetroffen werden. wucht zählt nur für leichte Treffer (`haelt`). Rückstoß bricht jede Aktion ab; wer gerade erst aufgestanden ist, ist kurz geschützt. */
+  trifft(a, n, stoss, anim, dauer, wucht = 2) {
     if (a.anim === 'ko' || a.schutz > 0 || (a.anim === 'schleudern' && a.nachgesetzt)) return false; a.nachgesetzt = a.anim === 'schleudern'; if (a.hilflos) n *= NACHTRITT; n = Math.max(1, Math.round(n));
-    if (!this.ewig) { a.lp = Math.max(0, a.lp - n); this.zeige('zahl', a.x, a.y, { z: a.hoehe + a.z + 32, ebene: 2, n, gross: n >= 15 }); }
-    if (leicht && a.art.schwer && a.lp > 0 && a.anim !== 'a') { a.blitz = .09; this.klang('verletzt', a.x); return true; }
+    if (!this.ewig) { a.lp = Math.max(0, a.lp - n); this.zeige('zahl', a.x, a.y, { z: a.hoehe + a.z + 44, ebene: 2, n, gross: n >= 15 }); }
+    if (anim === 'treffer' && a.lp > 0 && this.haelt(a, wucht)) { a.blitz = .09; this.klang('verletzt', a.x); return true; }
     if (a.nachgesetzt && a.lp > 0 && anim !== 'schleudern') { a.blitz = .09; a.vx += stoss[0] * .5; a.vy += stoss[1] * .5; this.klang('verletzt', a.x); return true; }      // im Flug getroffen: er fliegt weiter, sonst finge die Kette von vorn an
-    if (anim === 'treffer' && !leicht) { a.kette = this.zeit - (a.kettenzeit || -9) < KETTENZEIT ? a.kette + 1 : 1; a.kettenzeit = this.zeit; if (a.kette >= KETTE) { a.kette = 0; anim = 'schleudern'; dauer = .3; stoss = [stoss[0] * 1.5, stoss[1] * 1.5]; } } else a.kette = 0;
+    if (anim === 'treffer' && wucht > 1) { a.kette = this.zeit - (a.kettenzeit || -9) < KETTENZEIT ? a.kette + 1 : 1; a.kettenzeit = this.zeit; if (a.kette >= KETTE) { a.kette = 0; anim = 'schleudern'; dauer = .3; stoss = [stoss[0] * 1.5, stoss[1] * 1.5]; } } else a.kette = 0;
     a.treffe(stoss, anim, dauer); a.blitz = .09;
     if (a.lp <= 0) { const [x, y] = [a.vx, a.vy]; a.starte('ko', Infinity); a.vx = x; a.vy = y; this.klang('ko', a.x); } else this.klang('verletzt', a.x);
     return true;
+  }
+  /** Steckt er einen leichten Treffer weg? Das hängt am Gewicht: In Ruhe hält er aus, was weniger Wucht hat als sein `halt`, mitten in einer Aktion auch gleich viel, zusammengezählt
+   *  über KETTENZEIT. Ein Schwerer schlägt also durch den ersten Haken hindurch, der zweite stoppt ihn. Beim Aufladen (A) hält niemand etwas aus; Schleudern und Betäuben wirken immer. */
+  haelt(a, wucht) {
+    a.wucht = (this.zeit - (a.wuchtzeit || -9) < KETTENZEIT ? a.wucht : 0) + wucht; a.wuchtzeit = this.zeit; const { halt } = a.art;
+    return a.anim !== 'a' && (a.aktiv ? a.wucht <= halt : wucht < halt && !a.hilflos);
+  }
+  /** Explosive Touch (Bartas' Passive): Was er schlägt, explodiert, und zwar dort, wo es steht. Trifft er mit ausgestreckter Faust, ist er weit genug weg; steht ihm das Ziel im
+   *  Gesicht, explodiert er mit. Gilt auch für alle anderen im Umkreis. Rückgabe: hat es ihn selbst erwischt? */
+  explosion(f, x, y, ziel) {
+    const { radius, schaden } = HELDEN[f.id].beruehrung; this.zeige('explosion-klein', x, y + 1, { ebene: 1 }); this.zeige('brand', x, y, { ebene: 0, r: 11 }); this.ruckeln = Math.max(this.ruckeln, 4); this.klang('explosion', x);
+    for (const a of this.figuren) if (a !== ziel && a.anim !== 'ko' && abstand(a, x, y) <= radius && (a === f || !(a.schutz > 0))) this.trifft(a, schaden, vom(a, x, y, a.blick, 230), 'schleudern', .3);
+    return f.anim !== 'd';
   }
   knall(x, y, r, kraft, wen, gross, schaden = 0) {
     this.zeige(gross ? 'explosion-gross' : 'explosion', x, y, { ebene: 1 }); this.zeige('brand', x, y, { ebene: 0, r: gross ? 34 : 15 }); this.ruckeln = Math.max(this.ruckeln, gross ? 9 : 4); this.klang(gross ? 'grosseExplosion' : 'explosion', x);
@@ -47,7 +60,10 @@ export class Kampf {
       w: () => this.kreuz(f.x + dx * 46, f.y + dy * 36, 1, T('w')),
       los: () => { this.zeige('wirbel', f.x, f.y, { z: 14, ebene: 2 }); this.knall(f.x, f.y, 84, 300, this.andere(f), true, T('a')); },
       s: () => [0, -1, 1].forEach((s, i) => { const [a, b] = ACHT[(f.blick + s + 8) % 8], w = s ? 58 : 84; this.kreuz(f.x + a * w, f.y + b * w * .78, .8 + i * .3, T('s')); }),
-      d: () => { this.klang('schwung', f.x); const a = this.andere(f).find(q => abstand(q, f.x + dx * 16, f.y + dy * 12) < 18 && !(q.schutz > 0)); if (!a) return; this.knall(f.x + dx * 15, f.y + dy * 12 + 1, 0, 0, []); this.trifft(a, T('d'), [dx * 250, dy * 200], 'schleudern', .36); this.trifft(f, HELDEN.bartas.faehig.d.selbst, [-dx * 220, -dy * 175], 'schleudern', .3); },
+      d: () => {
+        this.klang('schwung', f.x); const a = this.andere(f).filter(q => abstand(q, f.x + dx * 18, f.y + dy * 13) < 19 && !(q.schutz > 0)).sort((p, q) => abstand(p, f.x, f.y) - abstand(q, f.x, f.y))[0]; if (!a) return; const { x, y } = a;
+        if (this.trifft(a, T('d') + HELDEN.bartas.beruehrung.schaden, [dx * 250, dy * 200], 'schleudern', .36) && !this.explosion(f, x, y, a)) f.traf = f.seit;      // heil davongekommen: nachsetzen
+      },
     } }[f.id][f.anim]; if (W) W();
   }
   faust(a, f) { this.zeige('faustknall', (a.x + f.x) / 2, (a.y + f.y) / 2 + 1, { z: 14, ebene: 2 }); this.stopp = .05; this.klang('faust', a.x); }
@@ -79,7 +95,7 @@ export class Kampf {
       s.t += dt; s.x += s.dx * 460 * dt; s.y += s.dy * 368 * dt;
       if (!(s.spur > s.t - .03)) { s.spur = s.t; this.zeige('ring', s.x - s.dx * 7, s.y - s.dy * 6, { z: s.z, ebene: 1, blick: ACHT.findIndex(a => a[0] === s.dx && a[1] === s.dy) }); }
       const a = this.andere(s.von).find(q => abstand(q, s.x, s.y) < 11 && !(q.schutz > 0));
-      if (a || s.t > REICHWEITE || draussen(this.arena, s.x, s.y, 14)) { s.weg = true; this.zeige('sternknall', s.x, s.y, { z: s.z, ebene: 2 }); this.klang('sternknall', s.x); if (a) this.trifft(a, HELDEN.monia.faehig.w.schaden, [s.dx * 90, s.dy * 70], 'treffer', .1, true); }
+      if (a || s.t > REICHWEITE || draussen(this.arena, s.x, s.y, 14)) { s.weg = true; this.zeige('sternknall', s.x, s.y, { z: s.z, ebene: 2 }); this.klang('sternknall', s.x); if (a) this.trifft(a, HELDEN.monia.faehig.w.schaden, [s.dx * 90, s.dy * 70], 'treffer', .1, 1); }
     }
     this.sterne = this.sterne.filter(s => !s.weg);
     for (const k of this.kreuze) { k.t += dt; if (k.t >= k.zuender) this.knall(k.x, k.y, 32, 260, this.figuren.filter(f => f.anim !== 'ko'), false, k.schaden); }

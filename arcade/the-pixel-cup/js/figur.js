@@ -5,10 +5,14 @@ export const DT = 1 / 60;
 export const ACHT = [0, 1, 2, 3, 4, 5, 6, 7].map(i => [Math.cos(i * Math.PI / 4), Math.sin(i * Math.PI / 4)]);      // r0 = rechts, im Uhrzeigersinn
 export const richtung = (x, y) => (Math.round(Math.atan2(y, x) / (Math.PI / 4)) + 8) % 8;
 const AKTION = new Set(['w', 'a', 'los', 's', 'd']), HILFLOS = new Set(['treffer', 'schleudern', 'wackeln', 'ko']);
+/** Gewichtsklassen (Spielgestalter 2.1.2027): leicht = schnell, mittel = ausgewogen, schwer = langsam, dafür schwerer zu unterbrechen.
+ *  tempo = Pixel je Sekunde, stoss = so viel vom Rückstoß kommt an, halt = so viel Wucht steckt er weg (Luftstern 1, Haken 2; `haelt` in kampf.js). */
+export const GEWICHT = { leicht: { tempo: 108, stoss: 1, halt: 0 }, mittel: { tempo: 86, stoss: .9, halt: 1 }, schwer: { tempo: 64, stoss: .8, halt: 2 } };
 export const ART = {
-  monia: { tempo: 108, schwebt: 8, gang: 'flug' },     // schwebt: Höhe über dem Boden; Fallen am Boden treffen sie nicht
-  bartas: { tempo: 64, schwebt: 0, gang: 'lauf', schwer: .8 },      // schwer: Rückstoß wirkt auf ihn nur mit diesem Anteil
+  monia: { gewicht: 'leicht', schwebt: 8, gang: 'flug' },     // schwebt: Höhe über dem Boden; Fallen am Boden treffen sie nicht
+  bartas: { gewicht: 'schwer', schwebt: 0, gang: 'lauf' },
 };
+for (const a of Object.values(ART)) Object.assign(a, GEWICHT[a.gewicht]);
 
 export class Figur {
   constructor(id, blaetter, x, y, blick = 2) {
@@ -58,7 +62,7 @@ export class Figur {
   treffe(stoss, anim = 'treffer', dauer = .15) {
     if (this.anim === 'ko') return; const l = Math.hypot(...stoss);
     if (l > 1) this.blick = richtung(-stoss[0], -stoss[1]);          // sie fliegt rückwärts, das Gesicht zur Quelle
-    const last = this.art.schwer || 1; this.vx = stoss[0] * last; this.vy = stoss[1] * last; this.starte(anim, dauer); this.flug = anim === 'schleudern' ? dauer + .12 : 0;
+    const last = this.art.stoss; this.vx = stoss[0] * last; this.vy = stoss[1] * last; this.starte(anim, dauer); this.flug = anim === 'schleudern' ? dauer + .12 : 0;
   }
 
   schritt(dt = DT) {

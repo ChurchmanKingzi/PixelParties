@@ -44,7 +44,8 @@ export class Cpu {
   }
   bartas(f) {
     const { ich, k } = this, d = abstand(ich, f.x, f.y), [r, quer] = this.besteRichtung(f.x, f.y), laedt = f.id === 'bartas' && f.anim === 'a', offen = this.offen(f), z = this.zufall();
-    if (d < 29 && this.nah > this.zoegern && (ich.lp > 20 || f.lp <= 16)) return ['d', r];
+    if (ich.abbruch) return z < .5 ? ['s', r] : ['w', r];      // mit langem Arm getroffen: gleich eine Bombe hinterher
+    if (d < 37 && this.nah > this.zoegern && (d > 25 || (z < .4 && ich.lp > 20))) return ['d', r];      // am liebsten mit ausgestreckter Faust, sonst explodiert er mit
     if (d < 84 && (f.anim === 'schleudern' ? z < .25 : z < .015)) return ['a', r];
     const [x, y] = innen(k.arena, f.x + f.vx * .55, f.y + f.vy * .55), e = abstand(ich, x, y), [q, neben] = this.besteRichtung(x, y);      // Kreuze brauchen Zeit: dorthin, wo der Feind gleich ist
     if (k.kreuze.length < 4) {
@@ -56,8 +57,8 @@ export class Cpu {
   }
   /** Wohin? Die Laune (`naehe`) wechselt alle ein bis zwei Sekunden: meistens rangehen, manchmal auf Abstand. */
   platz(f) {
-    const { ich, k } = this; if (this.zeit > (this.launeBis || 0)) { this.launeBis = this.zeit + 1 + this.zufall() * 1.4; const L = ich.id === 'bartas' ? [14, 14, 14, 48] : [18, 18, 18, 60, 95]; this.naehe = L[Math.floor(this.zufall() * L.length)]; }
-    const nah = this.offen(f) ? 16 : this.naehe;
+    const { ich, k } = this; if (this.zeit > (this.launeBis || 0)) { this.launeBis = this.zeit + 1 + this.zufall() * 1.4; const L = ich.id === 'bartas' ? [30, 30, 30, 50] : [18, 18, 18, 60, 95]; this.naehe = L[Math.floor(this.zufall() * L.length)]; }
+    const nah = this.offen(f) ? (ich.id === 'bartas' ? 30 : 16) : this.naehe;
     const w = Math.atan2((ich.y - f.y) / .8, ich.x - f.x), r = Math.round((w + this.seite * .25) / (Math.PI / 4)) * Math.PI / 4; let [x, y] = innen(k.arena, f.x + Math.cos(r) * nah, f.y + Math.sin(r) * nah * .8);
     if (abstand(f, x, y) < nah * .6) { const [mx, my] = mitteVon(k.arena); [x, y] = [mx, my]; }      // in die Ecke gedrängt: zurück zur Mitte
     for (const q of k.kreuze) if (abstand(q, x, y) < 40) return null;
@@ -67,7 +68,7 @@ export class Cpu {
   schritt(dt) {
     const { ich } = this, echt = this.feind, aus = { x: 0, y: 0, taste: null, blick: null }; this.ruhe -= dt; this.denk -= dt; if (!echt || ich.anim === 'ko') return aus; const f = this.merke(echt, dt);
     if (ich.hilflos) { this.ruhe = Math.max(this.ruhe, this.fang = this.fang || .08 + this.zufall() * .2); } else this.fang = 0;      // getroffen: erst einmal fangen
-    if (abstand(ich, f.x, f.y) < 30) this.nah += dt; else { this.nah = 0; this.zoegern = .06 + this.zufall() * .24; }
+    if (abstand(ich, f.x, f.y) < (ich.id === 'bartas' ? 37 : 30)) this.nah += dt; else { this.nah = 0; this.zoegern = .06 + this.zufall() * .24; }
     if (ich.schutz > 0 && !this.steht) { this.steht = true; if (this.zufall() < .55) { this.ruhe = 0; this.nah = Math.max(this.nah, this.zoegern + .01); } } else if (!(ich.schutz > 0)) this.steht = false;      // aufgestanden und noch geschützt: gern gleich kontern
     const g = this.gefahr(), laedt = f.id === 'bartas' && f.anim === 'a';
     if (this.denk <= 0) {
