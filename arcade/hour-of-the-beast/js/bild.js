@@ -35,6 +35,15 @@ class Fackel {
   male(g) { for (const p of this.f) { const k = p.t / p.n, s = k < .25 ? 1 : k < .75 ? 2 : 1, x = Math.round(p.x + p.vx * p.t), y = Math.round(p.y + p.vy * p.t); g.fillStyle = GLUT[Math.min(5, Math.floor(k * 6))]; g.fillRect(x, y, s, s); } }
 }
 
+/** Dieselbe Flamme ohne Zustand, allein aus der Zeit t (Sekunden): für die Bilder von Intro und Outro. */
+export function flamme(g, t, x, y) {
+  const r = (i, j) => { const s = Math.sin(i * 91.7 + j * 47.3 + x) * 43758.5453; return s - Math.floor(s); };
+  for (let i = 0; i < 56; i++) {
+    const n = 22 + r(i, 1) * 14, takt = t * 60 + r(i, 2) * n, lauf = Math.floor(takt / n), alt = takt % n, k = alt / n, w = (r(i, lauf + 3) - .5) * .5, s = k < .25 ? 1 : k < .75 ? 2 : 1;
+    g.fillStyle = GLUT[Math.min(5, Math.floor(k * 6))]; g.fillRect(Math.round(x + (r(i, lauf + 5) * 2 - 1) * 3.5 + Math.sin(w) * .3 * alt), Math.round(y + (r(i, lauf + 7) * 2 - 1) * 1.5 - Math.cos(w) * (.25 + r(i, lauf + 9) * .12) * alt), s, s);
+  }
+}
+
 export class Buehne {
   constructor() { this.c = leinwand(BK, HK); this.g = this.c.getContext('2d', { alpha: false }); this.fackeln = {}; this.cam = null; }
   /** Ein Takt (1/60 s) für alles, was nur Anzeige ist. */

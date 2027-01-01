@@ -36,7 +36,8 @@ function neuesSpiel() { loesche(); zustand = 'folge'; musik('hotb_haunted'); fol
 function beginne(stand) { spiel = new Rpg(karte); if (stand) spiel.lade(stand); buehne.fackeln = {}; buehne.cam = null; frage = null; zustand = 'spiel'; verarbeite(); }
 function zumTitel() { zustand = 'titel'; nr = 0; spiel = null; frage = null; dialog.zeilen = null; musik('hotb_malice'); }
 function outro() {
-  abschluss(); loesche(); buehne.male(spiel.z); const c = document.createElement('canvas'); c.width = 320; c.height = 128; c.getContext('2d').drawImage(buehne.c, 0, Math.min(112, Math.round(buehne.cam) + 8), 320, 128, 0, 0, 320, 128);
+  abschluss(); loesche(); buehne.fackeln = {}; buehne.male(spiel.z); const ab = Math.min(112, Math.round(buehne.cam) + 8);      // die Flammen malt das Outro selbst, lebendig
+  const c = document.createElement('canvas'); c.width = 320; c.height = 128; c.ab = ab; c.getContext('2d').drawImage(buehne.c, 0, ab, 320, 128, 0, 0, 320, 128);
   zustand = 'folge'; folge.starte(OUTRO, () => { zustand = 'ende'; endeUhr = 0; nr = 0; musik('hotb_showdown'); }, c);
 }
 

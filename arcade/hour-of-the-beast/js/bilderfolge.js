@@ -7,7 +7,7 @@ import { ladeBlatt, leinwand } from '../../shared/sprites.js';
 import { raster } from '../../shared/kasten.js';
 import { text } from '../../shared/schrift.js';
 import { musik } from '../../shared/bruecke.js';
-import { B, H, BK, dasBild, figur, bayer } from './bild.js';
+import { B, H, BK, dasBild, figur, flamme, bayer } from './bild.js';
 import { zeile } from './figuren.js';
 const HB = 128, M = BK / 2, OBEN = 12, BLENDE = .7;
 const klemme = (k) => Math.max(0, Math.min(1, k)), sanft = (k) => { k = klemme(k); return k * k * (3 - 2 * k); };
@@ -56,7 +56,7 @@ function kult(g, t) {
   for (const n of ['EIngang', 'Rachel', 'Erwin', 'Rhia', 'Asriel', 'DoorLeft', 'DoorRight']) g.drawImage(dasBild('bild_FogOfWar' + n), 80, 0, 160, 120, 80, 4, 160, 120);      // wie im Spiel: Die Nachbarräume liegen im Dunkeln, sonst endet das Licht mit einer hellen Kante
   for (const [x, y, d, p] of [[8, 4, 0, 0], [9, 4, 0, 1], [10, 4, 0, 2], [11, 4, 2, 0], [8, 6, 1, 0], [9, 6, 1, 1], [10, 6, 1, 2], [11, 6, 3, 0]]) figur(g, 'chars1', 7, d, p, x * 16 - 4, y * 16 - 12);
   leute(g, 'chars1', 2, 2, t, M, 52); for (const [b, nr, x, y, d] of [['chars2', 5, 112, 68, 1], ['chars1', 5, 208, 68, 3], ['chars4', 5, 104, 92, 1], ['chars4', 1, 216, 92, 3], ['chars3', 1, 120, 116, 0], ['chars2', 1, 200, 116, 0], ['chars3', 5, 160, 120, 0]]) leute(g, b, nr, d, t, x, y);
-  g.globalAlpha = .55 + Math.floor(Math.sin(t * 7) * 1.5) * .02; g.drawImage(dasBild('bild_LightmapRitual'), 80, 0, 160, 120, 80, 4, 160, 120); g.globalAlpha = 1;
+  g.globalAlpha = .55 + Math.floor(Math.sin(t * 7) * 1.5) * .02; g.drawImage(dasBild('bild_LightmapRitual'), 80, 0, 160, 120, 80, 4, 160, 120); g.globalAlpha = 1; flamme(g, t, 120, 28); flamme(g, t, 200, 28);
 }
 
 /** texte: Kennungen aus daten/texte.json. beben(t, nr): Stärke in Pixeln. toene: [[Zeit, Klang, laut, Tonhöhe, nur in Zeile nr (Zeit ab dort)]]. nah(t): Nahaufnahme
@@ -75,7 +75,7 @@ export const INTRO = [
 const BX = 128, BY = 66;      // Mitte des Risses auf der Lichtung
 export const OUTRO = [
   { texte: ['t0762'], musik: 'hotb_showdown', toene: [[.4, 'earth03', .8, .6], [1.6, 'earth08', .8, .5], [2.6, 'strike03', .6, .5]], beben: (t) => (t > .4 ? 1 : 0), male(g, t, nr, letztes) {
-    g.fillStyle = '#000000'; g.fillRect(0, 0, BK, HB); if (letztes) g.drawImage(letztes, 0, 0, BK, HB, 0, 0, BK, HB); glut(g, M, 74, 26 + Math.max(0, t - 1) * 9 + Math.sin(t * 5) * 2); funken(g, t, 30); } },
+    g.fillStyle = '#000000'; g.fillRect(0, 0, BK, HB); if (letztes) { g.drawImage(letztes, 0, 0, BK, HB, 0, 0, BK, HB); flamme(g, t, 120, 24 - letztes.ab); flamme(g, t, 200, 24 - letztes.ab); } glut(g, M, 74, 26 + Math.max(0, t - 1) * 9 + Math.sin(t * 5) * 2); funken(g, t, 30); } },
   // Demonic Invasion: Der Riss platzt auf, erst die Hörner, dann der Kopf
   { texte: ['o_baaliel'], musik: 'baaliel', nah: (t) => t > 2.3 && [BX, BY + 2], toene: [[.9, 'explode1', .9, .8], [1, 'shatter', .5, .6], [2.2, 'fire1', .7, .7], [3.2, 'earth08', .8, .5]], beben: (t) => (t > .9 && t < 1.9 ? 2 : t < 3.6 && t > 2.4 ? 1 : 0), male(g, t) {
     kulisse(g, 'lichtung'); const gr = t < .9 ? 0 : .35 + .65 * sanft((t - .9) / .35) + Math.sin(t * 3) * .015; riss(g, t, BX, BY, gr); g.save(); g.beginPath(); g.rect(0, 0, BK, BY + 21); g.clip(); wesen(g, 'baaliel', t, BX, BY + 34 + (1 - sanft((t - 2.6) / 1.8)) * 30); g.restore(); if (t > .9) funken(g, t, 26); if (t > .9 && t < 1.05) schleier(g, '#fff196', .8); } },
