@@ -120,7 +120,7 @@ test('„a Hero": auch ein Held des Gegners bekommt das Angebot (Spielgestalter 
   assert.equal(eigen.gs.players[1].heroes[0].atk, 40);
 });
 
-test('Unaufhaltsamer Schaden (cannotBeReduced): kein Deckel — der Held fällt, ATK bleibt', async () => {
+test('Unaufhaltsamer Schaden, auch auf Monia Bot umgeleiteter: der Held bleibt auf 1 HP und gewinnt 9 ATK (Spielgestalter 1.1.2027)', async () => {
   const t = neu({ hp: 10 });
   t.gs._redirectedTrueDamage = { turn: 5, owner: 0, heroIdx: 0 };   // True Damage: weder verringer- noch negierbar
   await schlag(t, 100, 'other');
