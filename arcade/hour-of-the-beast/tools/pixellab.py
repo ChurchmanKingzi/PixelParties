@@ -23,7 +23,23 @@ BILDER = {
     'lava': ('high top-down', 'Hell throne hall, floor of black basalt cobblestones with glowing red lava between the stones, wall of roaring yellow and orange flames along the top edge, empty floor in the center.'),
     'asche': ('side', 'Ash covered graveyard wasteland at dusk, three simple crooked gravestones side by side in the center, burning ruined city on the horizon under a blood red sky, drifting smoke.'),
     'krater': ('side', 'An enormous perfectly round smoking crater in a flat barren wasteland seen from its rim, tiny ruined houses at the edge, pale dawn sky with thin clouds, absurdly large empty hole filling the lower half.'),
+    'kirchhof': ('side', 'Front yard of a small gothic stone church at golden sunrise, church with open door on the left side, wide flat cobblestone plaza filling the whole lower third from edge to edge, low stone wall and trees behind it, warm peaceful light.'),
+    'kerker': ('side', 'Dungeon wall with two identical prison cells side by side, each cell with a stone back wall and straw on the floor seen through thick vertical iron bars, massive stone pillar between them, one torch on the pillar, flat stone floor along the bottom.'),
 }
+# Einzelne Gegenstände mit durchsichtigem Grund: (Breite, Höhe, Blick, Beschreibung)
+DINGE = {
+    'kuchentisch': (96, 56, 'low top-down', 'A wooden folding table with a white tablecloth, on it four different cakes and pies: a pink frosted cake with cherry, a chocolate cake, an apple pie, a cupcake tower. Bake sale.'),
+    'schild': (64, 72, 'side', 'An empty blank wooden sign board on a single wooden post, old planks, no writing.'),
+    'erde': (48, 32, 'low top-down', 'A fresh grave mound, a small oblong heap of loose brown dirt with a few pebbles.'),
+}
+
+
+def ding(name, saat, ordner):
+    b, h, blick, text = DINGE[name]
+    r = moe.ruf('/create-image-pixflux', {'description': text + ' 16-bit JRPG pixel art item, light from the top left, strong shading.', 'image_size': {'width': b, 'height': h}, 'view': blick, 'text_guidance_scale': 8, 'shading': 'detailed shading', 'detail': 'highly detailed', 'outline': 'single color black outline', 'no_background': True, 'seed': saat})
+    p = os.path.join(ordner, f'{name}_{saat}.png')
+    moe.bild(r['image']).save(p)
+    return p
 
 
 def mache(name, saat, ordner):
@@ -38,5 +54,5 @@ if __name__ == '__main__':
     namen = list(BILDER) if sys.argv[1] == 'alle' else sys.argv[1].split(',')
     saaten = [int(s) for s in sys.argv[3:]] or [1]
     with ThreadPoolExecutor(3) as ex:
-        for p in ex.map(lambda a: mache(*a, sys.argv[2]), [(n, s) for n in namen for s in saaten]):
+        for p in ex.map(lambda a: (ding if a[0] in DINGE else mache)(*a, sys.argv[2]), [(n, s) for n in namen for s in saaten]):
             print(p)
