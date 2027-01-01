@@ -161,7 +161,7 @@ async function _heldUmleitung(ctx, istTrue) {
   if (istTrue && ctx.cancelled) return;   // z. B. von Mean Cute Cat schon umgeleitet
   const target = ctx.target;
   if (!target || target.hp == null) return;
-  if (ctx.amount == null || ctx.amount <= 0) return;
+  if (ctx.amount == null || ctx.amount <= 0 || require('./_treffer-marke').heldTrefferNegiert(engine, ctx)) return;
   if (engine.schadenNichtUmleitbar(ctx.source, ctx.cannotBeRedirected)) return;   // Acid Vial: „cannot be … redirected"
 
   const ownerIdx = ctx.cardHeroOwner ?? johannaInst.owner;

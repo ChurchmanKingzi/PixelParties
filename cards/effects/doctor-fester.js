@@ -48,6 +48,9 @@ const ZusatzaktionKosten = require('./_zusatzaktion-kosten-shared');   // Angebo
 /** Kann der Beschwörer den Preis zahlen? Ein gegen Bluten geschützter Hero (Johanna, Light Ball, Divine Gift of Coolness …) nicht: dann nur die normale Beschwörung. */
 const kannBluten = (engine, pi, seite, heroIdx) => !engine.heroBlocksStatusNow(seite, heroIdx, 'bleeding', { appliedBy: pi, festesZiel: true });
 
+/** Alle Ziele am Tisch, die nicht schon bluten. */
+const nichtBlutend = (engine) => engine.gs.players.flatMap((_, s) => collectPlayerTargets(engine, s, { notBleeding: true }));
+
 module.exports = {
   activeIn: ['support'],
   // ★ Spielgestalter 14.12.2026: das Bluten-Angebot bleibt auch als erste Aktion der Action Phase (`beforeSummon`).
@@ -146,14 +149,12 @@ module.exports = {
   },
   canActivateCreatureEffect(ctx) {
     const engine = ctx._engine;
-    return collectPlayerTargets(engine, 0, { notBleeding: true }).length
-      + collectPlayerTargets(engine, 1, { notBleeding: true }).length > 0;
+    return nichtBlutend(engine).length > 0;
   },
   onCreatureEffect: async (ctx) => {
     const engine = ctx._engine;
     const pi = ctx.cardOwner;
-    const options = [...collectPlayerTargets(engine, 0, { notBleeding: true }),
-                     ...collectPlayerTargets(engine, 1, { notBleeding: true })];
+    const options = nichtBlutend(engine);
     if (options.length === 0) return false;
     const pick = await engine.promptEffectTarget(pi, options, {
       title: CARD_NAME, source: CARD_NAME,

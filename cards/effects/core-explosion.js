@@ -105,6 +105,8 @@ module.exports = {
     return schadenFuer(levelVon(engine, deathInfo)) > 0;
   },
 
+  spiegelKopieGesperrt: (engine, pi) => engine.gs.hoptUsed?.[sperre(pi)] === engine.gs.turn,
+
   /** Magic Mirror: derselbe Kern (Level der gefallenen Creature), gegen die Ziele des Gegners. */
   async spiegelKopie(engine, pi, { heroIdx, heroOwner, kontext }) {
     if (!(kontext?.level > 0)) return;   // stufe-ok: Level der gefallenen Kreatur

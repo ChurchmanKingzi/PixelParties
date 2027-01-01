@@ -164,12 +164,13 @@ module.exports = {
       const kette = [];
       // Toras: „This Hero can never hit more than 1 target with an Attack" — die Kette bricht nach dem ersten Ziel ab (heroFlags.singleTargetAttack, wie Whirlwind Strike).
       const nurEinZiel = !!engine.heroFlagsLive(ctx.cardHeroOwner ?? pi, heroIdx)?.singleTargetAttack;
+      const gegner = engine.opponentOf(pi);
       let waehler = pi;                       // „You choose first."
       try {
         // Obergrenze nur als Gurt: jede Runde verbraucht ein Ziel, die
         // Kette endet also spaetestens, wenn beide Seiten leer sind.
         for (let runde = 0; runde < 40; runde++) {
-          const gegenseite = engine.opponentOf(waehler);
+          const gegenseite = waehler === pi ? gegner : pi;      // „Both players": er und SEIN Gegner (Skill Test: der vor der Karte gewählte)
           const frei = zieleAuf(engine, gegenseite)
             .filter(t => (t.type === 'hero' ? !gewaehlt.has(zielSchluessel(t)) : nurKopien(engine, t, i => !gewaehlt.has(`creature:${i.id}`))));
           if (frei.length === 0) break;       // „cannot choose a new target"

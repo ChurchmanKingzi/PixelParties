@@ -26,6 +26,50 @@ const { bleedTarget, collectPlayerTargets, isTargetBleeding } = require('./_blee
 
 const CARD_NAME = 'Ghoul Guard';
 
+async function bluten(ctx) {
+  const engine = ctx._engine;
+  const gs = engine.gs;
+  const pi = ctx.cardOwner;
+  const opp = engine.opponentOf(pi);
+  const src = ctx.source;
+  const srcOwner = engine.quellSpieler(src);   // Spieler, nicht Brettseite des Handelnden
+  // `isAttackSpellOrCreatureSource` liest `cardName`/`cardInstance` —
+  // Quellen tragen den Namen oft nur als `name`.
+  const srcInfo = src ? { ...src, cardName: src.cardName || src.name } : null;
+  const byOpponentEffect = srcOwner === opp && isAttackSpellOrCreatureSource(engine, srcInfo);
+
+  if (byOpponentEffect) {
+    let n = 0;
+    const alle = collectPlayerTargets(engine, opp, { notBleeding: true });
+    await engine.flaecheUmleiten(ctx.card, alle, 'creature');   // Redirecting Aura
+    for (const t of alle) {
+      if (await bleedTarget(engine, t, CARD_NAME, pi, { animationType: 'bloody_cut' })) n++;
+    }
+    engine.log('ghoul_guard_bleed_all', { player: gs.players[pi]?.username, killer: src?.name || null, bled: n });
+    engine.sync();
+    return;
+  }
+
+  const options = collectPlayerTargets(engine, opp, { notBleeding: true });
+  if (options.length === 0) {
+    engine.log('ghoul_guard_no_target', { player: gs.players[pi]?.username });
+    return;
+  }
+  const pick = await engine.promptEffectTarget(opp, options, {
+    title: CARD_NAME, source: CARD_NAME,
+    description: 'Ghoul Guard was defeated — choose a target you control to Bleed.',
+    confirmLabel: '🩸 Bleed!', confirmClass: 'btn-danger',
+    cancellable: false, maxTotal: 1, minRequired: 1,   // pflichtwahl: der GEGNER „must choose"
+    _skipRedirectCheck: true, _skipPostTargetReactions: true, ignoreUntargetable: true,
+  });
+  const chosen = (pick && pick.length) ? options.find(t => t.id === pick[0]) : options[0];
+  // `festesZiel`: der Gegner hat sein Ziel selbst gewaehlt (Als Ruling 9.10.).
+  if (chosen && await bleedTarget(engine, chosen, CARD_NAME, pi, { animationType: 'bloody_cut', festesZiel: true })) {
+    engine.log('ghoul_guard_bleed', { player: gs.players[pi]?.username, target: chosen.cardName });
+  }
+  engine.sync();
+}
+
 module.exports = {
   activeIn: ['support'],
 
@@ -56,47 +100,8 @@ module.exports = {
     onCreatureDeath: async (ctx) => {
       const death = ctx.creature;
       if (!death || death.instId !== ctx.card.id) return;
-      const engine = ctx._engine;
-      const gs = engine.gs;
-      const pi = ctx.cardOwner;
-      const opp = engine.opponentOf(pi);
-      const src = ctx.source;
-      const srcOwner = engine.quellSpieler(src);   // Spieler, nicht Brettseite des Handelnden
-      // `isAttackSpellOrCreatureSource` liest `cardName`/`cardInstance` —
-      // Quellen tragen den Namen oft nur als `name`.
-      const srcInfo = src ? { ...src, cardName: src.cardName || src.name } : null;
-      const byOpponentEffect = srcOwner === opp && isAttackSpellOrCreatureSource(engine, srcInfo);
-
-      if (byOpponentEffect) {
-        let n = 0;
-        const alle = collectPlayerTargets(engine, opp, { notBleeding: true });
-        await engine.flaecheUmleiten(ctx.card, alle, 'creature');   // Redirecting Aura
-        for (const t of alle) {
-          if (await bleedTarget(engine, t, CARD_NAME, pi, { animationType: 'bloody_cut' })) n++;
-        }
-        engine.log('ghoul_guard_bleed_all', { player: gs.players[pi]?.username, killer: src?.name || null, bled: n });
-        engine.sync();
-        return;
-      }
-
-      const options = collectPlayerTargets(engine, opp, { notBleeding: true });
-      if (options.length === 0) {
-        engine.log('ghoul_guard_no_target', { player: gs.players[pi]?.username });
-        return;
-      }
-      const pick = await engine.promptEffectTarget(opp, options, {
-        title: CARD_NAME, source: CARD_NAME,
-        description: 'Ghoul Guard was defeated — choose a target you control to Bleed.',
-        confirmLabel: '🩸 Bleed!', confirmClass: 'btn-danger',
-        cancellable: false, maxTotal: 1, minRequired: 1,   // pflichtwahl: der GEGNER „must choose"
-        _skipRedirectCheck: true, _skipPostTargetReactions: true, ignoreUntargetable: true,
-      });
-      const chosen = (pick && pick.length) ? options.find(t => t.id === pick[0]) : options[0];
-      // `festesZiel`: der Gegner hat sein Ziel selbst gewaehlt (Als Ruling 9.10.).
-      if (chosen && await bleedTarget(engine, chosen, CARD_NAME, pi, { animationType: 'bloody_cut', festesZiel: true })) {
-        engine.log('ghoul_guard_bleed', { player: gs.players[pi]?.username, target: chosen.cardName });
-      }
-      engine.sync();
+      const engine = ctx._engine, pi = ctx.cardOwner;
+      await engine.gegenGegner(pi, engine.quellSpieler(ctx.source), () => bluten(ctx), CARD_NAME, 'Which opponent must Bleed a target?');   // Skill Test: wer ihn besiegt hat
     },
   },
 };

@@ -101,7 +101,7 @@ function isBurnTick(source) {
 }
 
 const { candidateHosts, attachmentHostsFor, attachToHero } = require('./_attachment-shared');
-const { opponentOfGs } = require('./_opp');
+const { alleSeitenGs } = require('./_opp');
 const { schadenKommt } = require('./_hooks');
 
 module.exports = {
@@ -137,9 +137,9 @@ module.exports = {
   },
 
   spellPlayCondition(gs, pi, engine) {
-    return candidateHosts(gs, pi, engine, { sides: [pi, opponentOfGs(gs, pi)] }).length > 0;
+    return candidateHosts(gs, pi, engine, { sides: alleSeitenGs(gs, pi) }).length > 0;
   },
-  attachmentHosts(gs, pi, engine) { return attachmentHostsFor(gs, pi, engine, { sides: [pi, opponentOfGs(gs, pi)] }); }, // v651: beide Seiten als Drop-Ziel
+  attachmentHosts(gs, pi, engine) { return attachmentHostsFor(gs, pi, engine, { sides: alleSeitenGs(gs, pi) }); }, // v651: beide Seiten als Drop-Ziel
 
   hooks: {
     onPlay: async (ctx) => {
@@ -162,7 +162,7 @@ module.exports = {
       // v650: Anlegen ueber den geteilten Vorgang — beide Seiten, Caster-
       // Held als Vorgabe (bisheriges Verhalten), Anti-Magic-Schutz inklusive.
       const res = await attachToHero(ctx, CARD_NAME, {
-        sides: [pi, engine.opponentOf(pi)], preferCaster: true,
+        sides: engine.alleSeiten(pi), preferCaster: true,
         description: 'Choose a Hero to attach Dichotomy of Luna and Tempeste to.',
         confirmLabel: '🌗 Attach!', confirmClass: 'btn-info', skipEnterHook: true,
       });

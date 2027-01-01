@@ -127,7 +127,7 @@ async function detachCrimsonWeb(engine, inst, reason) {
 
     // Route to original owner's discard pile.
     engine._untrackCard(inst.id);   // zuerst abmelden: bucht die Skulltop-Castle-Marke (dann gelöscht statt Ablage)
-    engine.legeInStapel(sourceOwner, ziel, CARD_NAME);
+    if (!engine.isTokenCard(inst)) engine.legeInStapel(sourceOwner, ziel, CARD_NAME);   // eine Kopie (Magic Mirror) ist keine Karte
 
     engine.log('crimson_web_detached', {
       target: lockedPs?.username,

@@ -58,7 +58,7 @@ module.exports = {
     if (!tgt || tgt.kind !== 'hero') return false;
     // Als Vorgabe 29.9.: „the user" = Brettseite der Zone (`seite`) + Index.
     if (tgt.owner !== seite || tgt.heroIdx !== hostHeroIdx) return false;
-    return (sourceInfo.damageAmount || 0) > 0;
+    return (sourceInfo.damageAmount || 0) > 0 && !(engine && require('./_treffer-marke').schonNegiert(engine, { seite, heroIdx: hostHeroIdx }, sourceInfo.cardInstance || sourceInfo));
   },
 
   cpuResponse(engine, kind, promptData) {

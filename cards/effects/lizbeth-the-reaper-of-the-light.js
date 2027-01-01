@@ -98,12 +98,10 @@ function lizbethActiveBorrower(ctx, { ohneStatus, auchTot } = {}) {
  *  (capable hosts only — dead / frozen / stunned / negated opponents
  *  contribute nothing). */
 function maxOpponentAbilityLevel(engine, pi, abilityName) {
-  const oi = engine.opponentOf(pi);
-  if (!engine.gs.players[oi]) return 0;
   let max = 0;
   // Kontrolle statt Seite (Styx 28.9.): Helden, die der Gegner
   // KONTROLLIERT; ihre Ability-Zonen liegen physisch beim Besitzer.
-  for (const { physOwner, heroIdx: hi, hero } of engine.heroesControlledBy(oi)) {
+  for (const { physOwner, heroIdx: hi, hero } of engine.opponentsOf(pi).flatMap(oi => engine.heroesControlledBy(oi))) {
     if (!hero?.name || hero.hp <= 0) continue;
     if (engine._isHeroAbilityPassiveSilenced(physOwner, hi)) continue;   // nur sein EFFEKT negiert (Locke …): die Abilities bleiben ausleihbar
     // 24.10.: auch die Stapel in den Support Zonen des Gegners (Xal, Xalibur).
@@ -151,11 +149,10 @@ function recomputeFighting(ctx) {
   let desiredDelta = 0;
   if (isMyTurn && canAct) {
     const ownTotal = fightingTotalForHero(engine, feld, heroIdx);
-    const oi = engine.opponentOf(pi);
     let oppHighest = 0;
     // Kontrolle statt Seite (Styx 28.9.): Fighting der Helden, die der
     // Gegner KONTROLLIERT (Instanzen physisch beim Besitzer).
-    for (const { physOwner, heroIdx: hi } of engine.heroesControlledBy(oi)) {
+    for (const { physOwner, heroIdx: hi } of engine.opponentsOf(pi).flatMap(oi => engine.heroesControlledBy(oi))) {
       // W7a (A07-30, Al): das Fighting eines gefrorenen/betäubten Gegnerhelden (bzw. mit negierten Abilities) ruht — es wird nicht geliehen.
       if (engine._isHeroAbilityPassiveSilenced(physOwner, hi)) continue;
       const t = fightingTotalForHero(engine, physOwner, hi);
@@ -561,6 +558,9 @@ module.exports = {
 
     // W7a (A07-30, Al): die Fighting-Leihe folgt dem Zustand des Gegnerhelden auch MITTEN im Zug (Frost/Betäubung kommt und geht).
     onStatusRemoved: (ctx) => { recomputeFighting(ctx); },
+
+    /** Skill Test: der Zug wechselt mitten in der Round, ohne Zugbeginn-Haken. */
+    onSkillTestZug: (ctx) => { recomputeFighting(ctx); },
 
     onStatusApplied: (ctx) => {
       if (geliehenAbgefangen(ctx)) return;

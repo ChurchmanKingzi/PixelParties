@@ -64,15 +64,15 @@ function karteSchonGezaehlt(engine, inst) {
 /** Laeuft der Zug des Gegners, und ist der Ausloeser der Gegner? */
 function gegnerHandelt(ctx, spieler) {
   const pi = ctx.cardOwner;
-  const opp = ctx._engine.opponentOf(pi);
-  return ctx._engine.gs.activePlayer === opp && spieler === opp;
+  const opp = ctx._engine.gegnerAmZug(pi);
+  return opp != null && spieler === opp;
 }
 
 async function fallbeil(ctx, anlass) {
   const engine = ctx._engine;
   const gs = engine.gs;
   const pi = ctx.cardOwner;
-  const opp = engine.opponentOf(pi);
+  const opp = gs.activePlayer;                  // der Gegner, dessen Zug läuft (`gegnerHandelt`)
   if (gs.result) return;
   if (gs._blessingSchild?.[opp]) return;       // Blessing of the Sun hat diese Karte schon für die Abilities des Gegners negiert: keine wirkungslose Folgefrage
   // v1375: Abilities eines temporaer gesteuerten Helden sind unberuehrbar

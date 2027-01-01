@@ -73,12 +73,12 @@ function resyncShield(engine, abgangId = null) {
   // Geht ein Censpartan selbst ab (A06-19), schirmt er niemanden mehr: er steht im
   // Leave-Hook noch im Support, die anderen Ratgeber bleiben aber auf dem Feld.
   // ★ W7a (A06-12, Al): der Schirm ist ein laufender Passiv Censpartans — ruht, solange er gefroren/betäubt/negiert ist.
-  const soll = new Map();   // Instanz-ID -> Gegner, der sie nicht wählen darf
+  const soll = new Map();   // Instanz-ID -> Kontrolleur: seine Gegner dürfen sie nicht wählen
   for (const quelle of (engine.cardInstances || [])) {
     if (quelle?.name !== CARD_NAME || quelle.zone !== 'support' || quelle.faceDown || quelle.id === abgangId) continue;
     if (engine.isCreatureEffectSuppressed(quelle, { honorNegStatusImmune: false })) continue;
     const pi = quelle.controller ?? quelle.owner;
-    for (const w of controlledWarCounselors(engine, pi)) if (w.id !== quelle.id) soll.set(w.id, engine.opponentOf(pi));
+    for (const w of controlledWarCounselors(engine, pi)) if (w.id !== quelle.id) soll.set(w.id, pi);
   }
 
   for (const inst of (engine.cardInstances || [])) {
@@ -86,18 +86,20 @@ function resyncShield(engine, abgangId = null) {
       if (!soll.has(inst?.id)) continue;
       inst.counters = {};
     }
-    const gegner = soll.get(inst.id);
+    const schuetzer = soll.get(inst.id);
     const ours = !!inst.counters._censpartanShield;
 
     // engine-direkt-ok: laufende Aura („Other War Counselor Creatures you control cannot be chosen …") an eigenen Kreaturen — Abgleich setzen/fallen lassen
-    if (gegner !== undefined) {
+    if (schuetzer !== undefined) {
       // Fremden Schirm nicht ueberschreiben — dann ist ohnehin geschuetzt.
       if (!ours && inst.counters.untargetable_by_opponent) continue;
       inst.counters.untargetable_by_opponent = 1;   // engine-direkt-ok: (Aura, s. oben)
-      inst.counters.untargetable_by_opponent_pi = gegner;   // engine-direkt-ok: (Aura, s. oben)
+      inst.counters.untargetable_by_opponent_pi = engine.opponentOf(schuetzer);   // engine-direkt-ok: (Aura, s. oben)
+      if (engine.gs.skillTest) inst.counters.untargetable_by_opponent_ausser = schuetzer;   // engine-direkt-ok: gegen jeden Gegner (`schirmGegen`)
       inst.counters._censpartanShield = 1;
     } else if (ours) {
       delete inst.counters.untargetable_by_opponent;   // engine-direkt-ok: Aura-Abgleich — nur der eigene Schirm fällt
+      delete inst.counters.untargetable_by_opponent_ausser;
       delete inst.counters.untargetable_by_opponent_pi;
       delete inst.counters._censpartanShield;
     }

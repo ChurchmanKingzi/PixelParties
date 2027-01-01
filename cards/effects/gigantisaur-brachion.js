@@ -159,7 +159,7 @@ module.exports = {
 
       // Brachion can absorb the damage — must have a valid amount.
       const amount = ctx.amount;
-      if (!(amount > 0)) return;
+      if (!(amount > 0) || require('./_treffer-marke').heldTrefferNegiert(engine, ctx)) return;
 
       // Quelle, die laut Kartentext nicht umgeleitet werden darf (Acid Vial, Glasowt: `cannotBeRedirected`): Angebot trotzdem (nutzlose Aktivierung, s. Kopf).
       const nichtUmleitbar = engine.schadenNichtUmleitbar(ctx.source, ctx.cannotBeRedirected);

@@ -50,7 +50,7 @@ function moeglicheHelden(engine, pi, cardData) {
   // kontrolliert (auch geliehene), eigene Spalte zuerst. Rueckgabe
   // `[{ seite, heroIdx }]` — alle, die sie benutzen koennen.
   const kandidaten = [], out = [];
-  for (const seite of [pi, engine.opponentOf(pi)]) {
+  for (const seite of engine.alleSeiten(pi)) {
     for (let hi = 0; hi < (engine.gs.players[seite]?.heroes || []).length; hi++) {
       if (engine.surpriseKontrolleur(seite, hi) === pi) kandidaten.push({ seite, hi });
     }

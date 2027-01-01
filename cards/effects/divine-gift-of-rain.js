@@ -94,10 +94,6 @@ module.exports = {
     const eigene = (targetedHeroes || []).filter(t => engine.zielSeite(t) === pi);   // W20c: nach Kontrolle, Adresse bleibt physisch
     const fremde = (targetedHeroes || []).filter(t => engine.zielSeite(t) !== pi);
     // „This damage cannot be … negated“ (Acid Vial, Pressure Projectile, Rockfall): nicht die Karte wird negiert, sondern ihre Wirkung auf die eigenen Ziele — auch dieser Schaden (Spielgestalter 25.12.2026, Nr. 92); andere Teile (Area-Wahl des Projectile) bleiben.
-    if (fremde.length === 0 && !require('./_loader').loadCardEffect(sourceCard?.name)?.damageCannotBeReducedOrNegated) {
-      // Einseitig (nur eigene Ziele): die ganze Karte negieren wie bisher.
-      return { effectNegated: true };
-    }
     const quelle = (sourceCard && typeof sourceCard === 'object') ? sourceCard : { name: 'effect' };
     for (const t of eigene) {
       if (t.type === 'hero') {
@@ -109,6 +105,10 @@ module.exports = {
           || null;
         if (inst) engine.grantCreatureEffectImmunity(inst, quelle, { ueberFenster: true });
       }
+    }
+    if (fremde.length === 0 && !require('./_loader').loadCardEffect(sourceCard?.name)?.damageCannotBeReducedOrNegated) {
+      // Einseitig (nur eigene Ziele): die ganze Karte negieren wie bisher. Die Immunität oben deckt ihre weiteren Teile (Soul Shard Sah mit zwei übernommenen Effekten).
+      return { effectNegated: true };
     }
     return {};
   },

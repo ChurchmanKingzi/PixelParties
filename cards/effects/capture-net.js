@@ -45,28 +45,26 @@ function hoptUsed(engine, pi) {
  * Stamps `t.level` / `t.cost` on each returned target.
  */
 function getCapturableCreatures(engine, pi, handIdx) {
-  const oppIdx = engine.opponentOf(pi);
   const ps = engine.gs.players[pi];
   if (!ps) return [];
   const cardDB = engine._getCardDB();
-  const oppShielded = engine._isSideNondamageShielded(oppIdx);
   const out = [];
   // BORIS-EINSCHRAENKUNG (Als Praezisierung 5.8.): hat der Gegner einen
   // wirksamen Boris, faellt SEINE Brettseite als Ziel weg. Die eigene
   // bleibt waehlbar — bleibt dort nichts uebrig, greift die normale
   // "keine Ziele"-Behandlung und die Karte ist von selbst unspielbar.
-  const boris = !!engine.borisHidesOpponentSide?.(pi);
-  const sides = boris ? [pi] : [pi, oppIdx];
+  const boris = (sitz) => sitz !== pi && !!engine.borisHidesOpponentSide?.(pi, sitz);
+  const sides = engine.alleSeiten(pi).filter(s => !boris(s));
   for (const side of sides) {
     // The Great Wall of Deri: a side's Creatures can't be CHOSEN by the
     // opponent's non-damage effects. Capture Net is non-damage, so a
     // shielded opponent's Creatures are unreachable — your own are
     // always fair game (the Wall protects from the opponent, not you).
-    if (side === oppIdx && oppShielded) continue;
+    if (side !== pi && engine._isSideNondamageShielded(side)) continue;
     for (const t of (engine.getCreatureTargets(side) || [])) {
       const inst = t.cardInstance;
       if (inst && engine.isCreatureImmune(inst, 'targeting_immune')) continue;
-      if (boris && inst && engine.kartenBesitzerVon(inst) === oppIdx) continue;   // Boris: „cannot add any cards originally owned by you to their hand" — auch eine gestohlene nicht
+      if (inst && boris(engine.kartenBesitzerVon(inst))) continue;   // Boris: „cannot add any cards originally owned by you to their hand" — auch eine gestohlene nicht
       // Effective card data — per-instance level overrides (Biomancy
       // Token etc.) win over the static DB entry, mirroring Dark Gear.
       const cd = (inst ? engine.getEffectiveCardData(inst) : null) || cardDB[t.cardName];

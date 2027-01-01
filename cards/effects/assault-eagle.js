@@ -127,7 +127,6 @@ module.exports = {
     const engine = ctx._engine;
     const gs = engine.gs;
     const pi = ctx.cardOwner;                 // Kontrolleur (Charme/Dark Deal eingerechnet)
-    const oppPi = engine.opponentOf(pi);
     const seite = ctx.cardHeroOwner ?? pi;    // Brettseite, auf der das Eagle PHYSISCH steht
     const heroIdx = ctx.cardHeroIdx;
     const slot = ctx.card?.zoneSlot ?? -1;
@@ -170,6 +169,7 @@ module.exports = {
     // ② „Then, your opponent may choose up to the same number of targets": der Gegner waehlt — auch das Eagle
     // selbst ist ein erlaubtes Ziel.
     // ★ INFIGHTING: die „Antwort" (Retaliation) des Gegners bleibt — der Infighting-Spieler ist dieser Gegner und profitiert zusätzlich davon.
+    const oppPi = engine.opponentOf(pi);      // erst nach der Zielwahl: im Skill Test der Getroffene
     const muss = await engine.gerrymanderMay(oppPi, CARD_NAME, `Choose up to ${first.length} target${first.length > 1 ? 's' : ''} on the board and deal ${ANSWER_DAMAGE} damage to them?`);
     const answer = muss === false ? null : await ctx.promptMultiTarget({
       chooser: oppPi,

@@ -43,7 +43,7 @@
 
 const { hasCardType } = require('./_hooks');
 const { candidateHosts, attachmentHostsFor, pickAttachmentHost, placeAttachment } = require('./_attachment-shared');
-const { opponentOfGs } = require('./_opp');
+const { alleSeitenGs } = require('./_opp');
 
 const CARD_NAME = 'Anti Magic';
 const MAX_LEVEL = 3;
@@ -125,9 +125,9 @@ module.exports = {
 
   // Need at least 1 Hero (any side) with a free Support Zone.
   spellPlayCondition(gs, pi, engine) {
-    return candidateHosts(gs, pi, engine, { sides: [pi, opponentOfGs(gs, pi)] }).length > 0;
+    return candidateHosts(gs, pi, engine, { sides: alleSeitenGs(gs, pi) }).length > 0;
   },
-  attachmentHosts(gs, pi, engine) { return attachmentHostsFor(gs, pi, engine, { sides: [pi, opponentOfGs(gs, pi)] }); }, // v651: beide Seiten als Drop-Ziel
+  attachmentHosts(gs, pi, engine) { return attachmentHostsFor(gs, pi, engine, { sides: alleSeitenGs(gs, pi) }); }, // v651: beide Seiten als Drop-Ziel
 
   /**
    * Umhaengen (Inheritance Ceremony, 12.10.): der Schutz liegt jetzt an einem anderen Helden — den `magic_immune`-Buff dort anlegen, auf die HOECHSTE Stufe unter allen
@@ -155,7 +155,7 @@ module.exports = {
       const casterHeroIdx = ctx.cardHeroIdx;
       // v650: Wirt ueber den geteilten Anlege-Vorgang (beide Seiten).
       const host = await pickAttachmentHost(ctx, CARD_NAME, {
-        sides: [pi, engine.opponentOf(pi)],
+        sides: engine.alleSeiten(pi),
         description: 'Attach Anti Magic to a Hero. That Hero becomes immune to other Spells up to your Support Magic level.',
         confirmLabel: '🛡️ Attach!', confirmClass: 'btn-info',
       });

@@ -16,7 +16,7 @@
 //  are kept on the same code path.
 // ═══════════════════════════════════════════
 
-const { isOpponentTargetDeath } = require('./_bomblebee-shared');
+const { isOpponentTargetDeath, gefallenBei } = require('./_bomblebee-shared');
 
 const CARD_NAME   = 'Bomblebee';
 const DAMAGE      = 150;
@@ -189,11 +189,11 @@ module.exports = {
       // The dying creature might be ANOTHER Bomblebee on this side that
       // got hit by an opp effect — but isOpponentTargetDeath already
       // gates on the opp side, so a self-side death never reaches here.
-      await runOpponentDeathPayload(ctx._engine, ctx.card, { excludeInstId: ctx.creature?.instId ?? null });
+      await ctx._engine.gegenGegner(ctx.cardOwner, gefallenBei(ctx), () => runOpponentDeathPayload(ctx._engine, ctx.card, { excludeInstId: ctx.creature?.instId ?? null }));
     },
     onHeroKO: async (ctx) => {
       if (!isOpponentTargetDeath(ctx, ctx.cardOwner)) return;
-      await runOpponentDeathPayload(ctx._engine, ctx.card);
+      await ctx._engine.gegenGegner(ctx.cardOwner, gefallenBei(ctx), () => runOpponentDeathPayload(ctx._engine, ctx.card));
     },
   },
 };

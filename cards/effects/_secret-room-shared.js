@@ -228,7 +228,7 @@ async function onHeroChosen(engine, o) {
   const kannNehmen = !engine.handZugangGesperrt(placer);   // Kazena, Navigation …: „cannot … add cards to your hand"
   if (!kannNehmen && !kannAktivieren) return { handled: false };
   // Entscheidet Gerrymander für den Besitzer, darf er den Namen der verdeckten Karte nicht sehen.
-  const fremdWahl = !!engine._findActiveGerrymander(engine.opponentOf(reaktor)), gezeigt = fremdWahl ? 'the hidden card' : name;
+  const fremdWahl = engine._gerryGegner(reaktor) != null, gezeigt = fremdWahl ? 'the hidden card' : name;
   const options = !kannNehmen ? [] : [
     { id: 'hand', label: '✋ Add to hand', description: `Take ${gezeigt} into your hand.`, color: '#44aaff' },
   ];

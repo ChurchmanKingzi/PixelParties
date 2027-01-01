@@ -128,6 +128,7 @@ module.exports = {
         side: 'any',
         types: ['hero', 'creature'],
         title: CARD_NAME,
+        dealsDamage: false,   // Bamboo Shield, Spectral Armor …: kein Schaden, kein Angebot
         appliesStatus: 'stunned',
         // „except the user" — der Wirker ist kein Ziel; er bleibt aber
         // AUSGEGRAUT sichtbar (Als Vorgabe 26.9.), statt zu verschwinden.

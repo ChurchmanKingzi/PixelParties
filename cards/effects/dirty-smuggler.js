@@ -76,7 +76,7 @@ module.exports = {
       await engine.showTriggeredEffect(CARD_NAME, { playerIdx: pi });
       if (!keinGold) {
         // Kein Gold mehr nach der Zahlung des Zugs? Der Diebstahl nimmt, was da ist.
-        await engine.actionStealGold(pi, gold, { sourceName: CARD_NAME, verlustBleibtBeiSperre: true });
+        await engine.gegenGegner(pi, ctx.playerIdx, () => engine.actionStealGold(pi, gold, { sourceName: CARD_NAME, verlustBleibtBeiSperre: true }));
         engine.log('dirty_smuggler_steal', { player: ps.username, gold });
       } else {
         // „… draw twice that many cards instead and THEN negate this Creature's effect": während dieses Ziehens löst er nicht noch einmal aus (zwei gegnerische Smuggler zogen sich sonst gegenseitig die Decks leer).

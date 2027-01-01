@@ -68,7 +68,7 @@
 
 const { getNegativeStatuses } = require('./_hooks');
 const { candidateHosts, pickAttachmentHost, placeAttachment, anhaengselUmgelenkt, statusErgebnisBuchen } = require('./_attachment-shared');
-const { opponentOfGs } = require('./_opp');
+const { alleSeitenGs } = require('./_opp');
 
 const CARD_NAME = 'Curse';
 const STATUS_NAME = 'cursed';
@@ -283,7 +283,7 @@ module.exports = {
   // Need at least one Hero (any side) with a free Support slot to
   // physically attach to.
   spellPlayCondition(gs, pi, engine) {
-    return candidateHosts(gs, pi, engine, { sides: [pi, opponentOfGs(gs, pi)] }).length > 0;
+    return candidateHosts(gs, pi, engine, { sides: alleSeitenGs(gs, pi) }).length > 0;
   },
   // ★★ v1145 (Al 17.9.): KEIN `attachmentHosts` mehr — gezogen wird wie
   // bei jedem Spell auf den WIRKER, die Zielwahl oeffnet `onPlay`
@@ -325,7 +325,7 @@ module.exports = {
       // inhaerenten Zusatz-Einsatz qualifizieren. Keine Kandidaten bei
       // der Aufloesung → Curse verpufft (Discard, kein Refund) — die
       // Nutzerspezifikation von einst; `_spellCancelled` bleibt also aus.
-      const sides = [pi, engine.opponentOf(pi)];
+      const sides = engine.alleSeiten(pi);
       const heroFilter = (hero, hi, side) => weiteZiele || _heroQualifiesForCurse(engine, hero, side, hi);
       if (candidateHosts(gs, pi, engine, { sides, heroFilter }).length === 0) {
         engine.log('curse_fizzle', { player: gs.players[pi]?.username, reason: weiteZiele ? 'no_free_support_slots' : 'no_qualifying_targets_at_resolve' });
