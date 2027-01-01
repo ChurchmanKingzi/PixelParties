@@ -88,7 +88,7 @@ test('Keine Abklingzeiten: Startup und End-Lag wie angegeben, daneben steht man 
     const { k, m, b } = await duell(40, 290), f = id === 'monia' ? m : b, q = HELDEN[id].faehig[t], ganz = q.vor + q.nach + (id === 'monia' && t === 's' ? .2 : 0); assert.ok(k.faehigkeit(f, t, id === 'monia' ? 2 : 0)); let n = 0, schlag = 0; while (!f.bereit && n < 300) { k.schritt(); n++; if (!schlag && f.zugeschlagen) schlag = n; }
     assert.ok(Math.abs(n / 60 - ganz) < .13, `${id} ${t}: ${(n / 60).toFixed(2)} s statt ${ganz.toFixed(2)}`); assert.ok(Math.abs(schlag / 60 - q.vor) < .1, `${id} ${t}: Schlag nach ${(schlag / 60).toFixed(2)}`); assert.ok(k.faehigkeit(f, t));
   }
-  let { k, m, b } = await duell(100, 150); const voll = b.lp; assert.ok(k.faehigkeit(m, 's')); bis(k, () => b.lp < voll, 1); assert.ok(bis(k, () => m.bereit, .2), 'Treffer: End-Lag abgebrochen'); assert.strictEqual(m.anim, 's'); m.gehe(1, 0); assert.strictEqual(m.anim, 'flug', 'auch ein Schritt bricht ihn ab'); assert.ok(bis(k, () => m.anim === 'idle' || m.frei)); assert.strictEqual(voll - b.lp, HELDEN.monia.faehig.s.schaden, 'der Dash trifft nur einmal');
+  let { k, m, b } = await duell(100, 150); const voll = b.lp; assert.ok(k.faehigkeit(m, 's')); bis(k, () => b.lp < voll, 1); assert.ok(bis(k, () => m.bereit, HELDEN.monia.faehig.s.treff + .05), 'Treffer: End-Lag abgebrochen'); assert.strictEqual(m.anim, 's'); m.gehe(1, 0); assert.strictEqual(m.anim, 'flug', 'auch ein Schritt bricht ihn ab'); assert.ok(bis(k, () => m.anim === 'idle' || m.frei)); assert.strictEqual(voll - b.lp, HELDEN.monia.faehig.s.schaden, 'der Dash trifft nur einmal');
   ({ k, m, b } = await duell(60, 200)); k.trifft(b, 10, [50, 0], 'schleudern', .2); assert.ok(bis(k, () => b.anim === 'idle')); assert.ok(b.schutz > 0); assert.ok(!k.trifft(b, 10, [50, 0], 'treffer', .1)); assert.ok(bis(k, () => b.schutz === 0, 1)); assert.ok(k.trifft(b, 10, [50, 0], 'treffer', .1));
   ({ k, m, b } = await duell(160, 180)); const [vm, vb] = [m.lp, b.lp]; k.faehigkeit(b, 'd'); assert.ok(bis(k, () => m.lp < vm && b.lp < vb, 1), 'die Sprengfaust tut beiden weh');
 });
@@ -150,4 +150,11 @@ test('Kein Festnageln: Wer pausenlos dieselbe Fähigkeit drückt, hält niemande
     }
     assert.ok(frei / 720 > .33, `${opfer} ist gegen ${ich} ${t} nur ${Math.round(frei / 7.2)} % der Zeit handlungsfähig`);
   }
+});
+
+test('Kein Cheese: Gegen jede stumpfe Dauer-Taktik gibt es einen Konter, und blind hämmern verliert (Labor: tools/labor.mjs)', async () => {
+  const { runde } = await import(pathToFileURL(path.join(A, 'tools', 'labor.mjs')).href), B = blaetter(), rate = (a, b, n = 16) => { let s = 0; for (let i = 0; i < n; i++) s += i % 2 ? 1 - runde(B, b, a, i + 300).s : runde(B, a, b, i + 300).s; return s / n; };
+  const KONTER = ['ausgeglichen', 'Abstand halten', 'Rein und raus', 'nur D', 'nur A', 'nur S', 'nur W'];
+  for (const [held, mo] of [['monia', 'nur S'], ['monia', 'nur W'], ['monia', 'nur D'], ['bartas', 'nur D'], ['bartas', 'nur A']]) for (const gegner of ['monia', 'bartas']) { let best = 0; for (const k of KONTER) if (!(k === mo && held === gegner)) { best = Math.max(best, rate([gegner, k], [held, mo])); if (best > .6) break; } assert.ok(best > .6, `${held} „${mo}“ gegen ${gegner}: bester Konter gewinnt nur ${Math.round(best * 100)} %`); }
+  for (const held of ['monia', 'bartas']) for (const gegner of ['monia', 'bartas']) assert.ok(rate([gegner, 'ausgeglichen'], [held, 'blind hämmern']) > .5, `${held} hämmert blind gegen ${gegner}`);
 });

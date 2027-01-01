@@ -43,11 +43,12 @@ export class Kampf {
     if (a.lp <= 0) { const [x, y] = [a.vx, a.vy]; a.starte('ko', Infinity); a.vx = x; a.vy = y; this.klang('ko', a.x); } else this.klang('verletzt', a.x);
     return true;
   }
-  /** Steckt er einen leichten Treffer weg? Das hängt am Gewicht: In Ruhe hält er aus, was weniger Wucht hat als sein `halt`, mitten in einer Aktion auch gleich viel, zusammengezählt
-   *  über KETTENZEIT. Ein Schwerer schlägt also durch den ersten Haken hindurch, der zweite stoppt ihn. Beim Aufladen (A) hält niemand etwas aus; Schleudern und Betäuben wirken immer. */
+  /** Steckt er einen leichten Treffer weg? Das hängt am Gewicht. Wucht 1 (Luftstern) bringt niemanden aus der Ruhe ins Wanken, sondern stört nur Aktionen: Sonst käme gegen
+   *  Dauerfeuer keiner mehr zum Zug (Labor: 96 % Siege). Mitten in einer Aktion hält er aus, solange die Wucht, zusammengezählt über KETTENZEIT, sein `halt` nicht übersteigt: Ein
+   *  Schwerer schlägt durch den ersten Haken hindurch, der zweite stoppt ihn. Beim Aufladen (A) hält niemand etwas aus; Schleudern und Betäuben wirken immer. */
   haelt(a, wucht) {
-    a.wucht = (this.zeit - (a.wuchtzeit || -9) < KETTENZEIT ? a.wucht : 0) + wucht; a.wuchtzeit = this.zeit; const { halt } = a.art;
-    return a.anim !== 'a' && (a.aktiv ? a.wucht <= halt : wucht < halt && !a.hilflos);
+    a.wucht = (this.zeit - (a.wuchtzeit || -9) < KETTENZEIT ? a.wucht : 0) + wucht; a.wuchtzeit = this.zeit;
+    return a.aktiv ? a.anim !== 'a' && a.wucht <= a.art.halt : wucht < 2 && !a.hilflos;
   }
   /** Explosive Touch (Bartas' Passive): Was er schlägt, explodiert, und zwar dort, wo es steht. Trifft er mit ausgestreckter Faust, ist er weit genug weg; steht ihm das Ziel im
    *  Gesicht, explodiert er mit. Gilt auch für alle anderen im Umkreis. Rückgabe: hat es ihn selbst erwischt? */
@@ -94,7 +95,7 @@ export class Kampf {
       if (f.id === 'monia' && f.anim === 's') {
         if (f.teil === 'schleife') {
           if (!(f._geist > f.uhr - .035)) { f._geist = f.uhr; this.zeige('geist', f.x, f.y, { ebene: 1, f, bild: f.bild, reihe: f.reihe, hoehe: f.hoehe + f.z }); }
-          const [dx, dy] = ACHT[f.blick]; if (!f.beute) { f.beute = this.andere(f).find(a => abstand(a, f.x + dx * 9, f.y + dy * 7) < 18 && !(a.schutz > 0)) || null; if (f.beute) { this.faust(f.beute, f); this.trifft(f.beute, HELDEN.monia.faehig.s.schaden, [dx * 210, dy * 168], 'schleudern', .22); f.traf = f.seit; } }
+          const [dx, dy] = ACHT[f.blick]; if (!f.beute) { f.beute = this.andere(f).find(a => abstand(a, f.x + dx * 9, f.y + dy * 7) < 15 && !(a.schutz > 0)) || null; if (f.beute) { this.faust(f.beute, f); this.trifft(f.beute, HELDEN.monia.faehig.s.schaden, [dx * 210, dy * 168], 'schleudern', .22); f.traf = f.seit; } }
         } else if (f.teil === 'aus' && Math.hypot(f.vx, f.vy) > 150) { f.vx *= .55; f.vy *= .55; }
       }
       if (f.anim === 'lauf' && f.teil === 'schleife') { const h = f.i % Math.ceil(f.k / 2); if (h === 0 && f._tritt !== f.i) { this.zeige('staub', f.x - ACHT[f.blick][0] * 5, f.y - ACHT[f.blick][1] * 3 + 1, { ebene: 0 }); this.klang('schritt', f.x); } f._tritt = f.i; }
