@@ -42988,6 +42988,8 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
   const currentPhase = gameState.currentPhase || 0;
   const activePlayer = gameState.activePlayer || 0;
   const isMyTurn = !isSpectator && activePlayer === myIdx;
+  // Skill Test: keine Phasenwechsel durch den Spieler — freie Karten (Artifacts, Potions, Abilities, Surprises) gehen jederzeit im eigenen Zug, der Server stellt die Phase je Ereignis ein (skilltest/rounds.js).
+  const hauptphase = currentPhase === 2 || currentPhase === 4 || (!!gameState.skillTest && currentPhase === 3);
   const activePlayerData = gameState.players[activePlayer];
   const phaseColor = activePlayerData?.color || 'var(--accent)';
 
@@ -43233,7 +43235,9 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
 
     const isSurprise = (card.subtype || '').toLowerCase() === 'surprise';
     if (isSurprise && me.surprisesLocked) return true;   // Arcane Eyes (Welle 72): der Gegner kontrolliert wirksame Augen — keine Surprise setzbar → in der Hand ausgegraut
-    if (currentPhase === 2 || currentPhase === 4) {
+    // Skill Test: jede Karte nach ihrer eigenen Phase — Spells, Attacks, Creatures wie in der Action Phase, alles andere wie in der Main Phase.
+    const phase = gameState.skillTest && hauptphase ? (isActionType && !isSurprise ? 3 : 2) : currentPhase;
+    if (phase === 2 || phase === 4) {
       // Surprise cards: playable if any hero has an empty surprise zone
       if (isSurprise) {
         const canSetSurprise = [0,1,2].some(hi => {
@@ -43333,7 +43337,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
         return !irgendeinAufstieg(cardName, fromCreation ? null : handIdx);   // Erlasse (Perilous Journey) zaehlen Handindizes — nie fuer eine Vorratskarte
       }
       return false;
-    } else if (currentPhase === 3) {
+    } else if (phase === 3) {
       // Action Phase: gray out non-action types, and check playability
       if (!isActionType) return true;
       // ★ v1308 (Als Befund 23.9., Skull Carpet Bombing): Surprises werden
@@ -44822,12 +44826,12 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
       && (card.subtype || '').toLowerCase() !== 'surprise'
       && !(card.cardType === 'Creature' && (gameState.summonBlocked || []).includes(cardName))
       && (currentPhase === 2 || currentPhase === 3 || currentPhase === 4)));
-    const isAbilityPlayable = !isBorisBlocked && (isAbilityAttachEligible || (!dimmed && isMyTurn && (currentPhase === 2 || currentPhase === 4) && card && card.cardType === 'Ability'));
+    const isAbilityPlayable = !isBorisBlocked && (isAbilityAttachEligible || (!dimmed && isMyTurn && hauptphase && card && card.cardType === 'Ability'));
     // "Equip-playable" covers standard Equipment Artifacts AND the Artifact-
     // Creature hybrid (Pollution Spewer & future equivalents) — both are
     // dragged from hand onto a Hero's Support Zone and routed through the
     // same `play_artifact` socket event.
-    const isEquipPlayable = !dimmed && isMyTurn && (currentPhase === 2 || currentPhase === 4) && card && card.cardType === 'Artifact'
+    const isEquipPlayable = !dimmed && isMyTurn && hauptphase && card && card.cardType === 'Artifact'
       && (['equipment','creature'].includes((card.subtype || '').toLowerCase().trim())
           || (card.subtype || '').toLowerCase().split('/').some(t => t.trim() === 'creature'))
       // Bezahlbarkeit MIT Kreditrahmen. Beides kommt vom Server:
@@ -44855,18 +44859,18 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
     const _isReactionArtifact = _subtypeLC === 'reaction';
     const _isProactiveReactionArtifact = _isReactionArtifact
       && (gameState.proactiveReactionArtifacts || []).includes(cardName);
-    const isArtifactActivatable = !dimmed && isMyTurn && (currentPhase === 2 || currentPhase === 4) && card
+    const isArtifactActivatable = !dimmed && isMyTurn && hauptphase && card
       && card.cardType === 'Artifact'
       && _subtypeLC !== 'equipment'
       && (!_isReactionArtifact || _isProactiveReactionArtifact)
       && !_subtypeLC.split('/').some(t => t.trim() === 'creature');
-    const isPotionActivatable = !dimmed && isMyTurn && (currentPhase === 2 || currentPhase === 4) && card && card.cardType === 'Potion';
-    const isSurprisePlayable = !dimmed && isMyTurn && (currentPhase === 2 || currentPhase === 4) && card
+    const isPotionActivatable = !dimmed && isMyTurn && hauptphase && card && card.cardType === 'Potion';
+    const isSurprisePlayable = !dimmed && isMyTurn && hauptphase && card
       && (card.subtype || '').toLowerCase() === 'surprise'
       && ([0,1,2].some(hi => { const h = me.heroes[hi]; return h && h.name && h.hp > 0 && ((me.surpriseZones || [])[hi] || []).length === 0; })
         || [0,1,2].some(hi => kannSurpriseAnFremdHeld(hi))   // 29.9.: geliehener Gegnerheld
         || (card.cardType === 'Creature' && (gameState.bakhmSurpriseSlots || []).some(b => b.freeSlots.length > 0)));
-    const isAscensionPlayable = !dimmed && isMyTurn && (currentPhase === 2 || currentPhase === 4) && card
+    const isAscensionPlayable = !dimmed && isMyTurn && hauptphase && card
       && (card.cardType === 'Ascended Hero' || (gameState.plainHeroForms || []).includes(cardName)) // v704: Helden-Formen (Tri Ad)
       && irgendeinAufstieg(cardName, fromCreation ? null : idx);
     const _startPt = window.getPointerXY(e);

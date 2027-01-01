@@ -516,6 +516,7 @@ async function act(room, pi, kind, params, fn, host) {
   delete st._uebernahme;
   if (!consumed) {
     ecoLeave(st, ps, pi, eco);
+    engine.sync();   // der letzte Zustand trug noch `busy`: nach einer abgebrochenen Karte blieb „END MY ROUND" sonst grau
     if (uebernommen && gs.activePlayer === pi) {
       if ((st.surrendered || []).includes(pi)) await passRound(room, pi, host);
       else host.scheduleBotTurn(room, pi, { forced: true });
