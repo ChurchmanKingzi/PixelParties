@@ -65,7 +65,7 @@ STATT = {      # Textbox des Originals → was an ihre Stelle tritt (sie selbst 
                   ('Klaus must have fallen on him.', text('t0136'))),
     # Warum gerade jetzt?
     't0166': wahl(('You might be right. It was an unbeliever.', text('t0166', 't0167', 't0168') + plus(A)),
-                  ('But why at midnight, of all times?', text('w3_b1', 'w3_b2', 'w3_b3') + plus(R) + merke(MITTERNACHT))),
+                  ('But why at midnight, of all times?', text('w3_b1', 'w3_b2', 'w3_b3', 'w3_b4', 'w3_b5', 'w3_b6') + plus(R) + merke(MITTERNACHT))),
     't0167': [], 't0168': [],
     # Leibesvisitation
     't0176': wahl(('Search me first. I have nothing to hide.', text('w4_a1', 'w4_a2') + plus(S)),
@@ -73,7 +73,7 @@ STATT = {      # Textbox des Originals → was an ihre Stelle tritt (sie selbst 
     't0177': [],
     # Der Riss
     't0195': wahl(('Erwin is telling the truth!', text('t0195')),
-                  ('For a bomb, that was a very small explosion ...', text('w5_b1', 'w5_b2') + merke(KLEIN))),
+                  ('For a bomb, that was a very small explosion ...', text('w5_b1', 'w5_b2', 'w5_b3') + merke(KLEIN))),
     # Wem hat Klaus misstraut?
     't0219': wahl(('He told me to keep an eye on Rhia.', text('t0219') + plus(R, -1)),
                   ('Rhia. But he never told me why, and it proves nothing.', text('w6_b1') + plus(R, 2))),
