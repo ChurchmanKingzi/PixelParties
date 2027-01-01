@@ -137,15 +137,13 @@ module.exports = {
   },
 
   // ── Aktiver Effekt: ein Ziel bluten lassen ────────────────────────
+  cpuMeta: { alwaysCommit: true },   // kostenlos, und der Bleed zahlt sich erst mit den nächsten Aktionen des Gegners aus: die Sofortbewertung sieht ihn nicht
   cpuResponse(engine, kind, promptData) {
-    if (kind === 'effectTarget' && promptData?.source === CARD_NAME) {
-      const pi = promptData.playerIdx;
-      const targets = promptData.validTargets || [];
-      const opp = targets.filter(t => t.owner !== pi);
-      const pick = opp.find(t => t.type === 'hero') || opp[0] || null;
-      return pick ? { selectedIds: [pick.id] } : null;
-    }
-    return null;
+    if (kind !== 'effectTarget') return undefined;
+    const pi = promptData.playerIdx ?? engine._cpuPlayerIdx;
+    const opp = (promptData.validTargets || []).filter(t => t.owner !== pi && !t.ineligible);
+    const pick = opp.find(t => t.type === 'hero') || opp[0];
+    return pick ? [pick.id] : null;
   },
   canActivateCreatureEffect(ctx) {
     const engine = ctx._engine;

@@ -24,6 +24,15 @@ const {
 } = require('./_soul-shards-shared');
 
 const { waehlePfad } = require('./_pfad-shared');
+const { wasWaereWenn } = require('./_was-waere-wenn');
+
+/** CPU: Lagebewertung, wenn die Deckkarte `name` in der Ablage bzw. auf der Hand läge (Kopien der Stapel, das Spiel bleibt unberührt). */
+function ablageOderHand(engine, pi, name, evalState) {
+  const probe = (wohin) => {
+    try { return wasWaereWenn(engine, pi, p => { p.deck.splice(p.deck.indexOf(name), 1); wohin(p); }, () => evalState(pi)); } catch { return -Infinity; }
+  };
+  return { scoreDiscard: probe(p => p.ablegen(name)), scoreHand: probe(p => p.hand.push(name)) };
+}
 
 const CARD_NAME = 'Soul Shard Ren';
 
@@ -49,7 +58,7 @@ module.exports = {
    *      discard path wins for Shards; for non-Shards the hand path
    *      typically wins (hand-card value > discard-pile value).
    *
-   * Both branches snapshot, mutate, score, restore — no permanent
+   * Both branches score on copies of the piles (`wasWaereWenn`) — no
    * state changes. Skipped during MCTS rollouts (re-entry guard).
    */
   cpuResponse(engine, kind, promptData) {
@@ -71,21 +80,8 @@ module.exports = {
       let bestScore = -Infinity;
       for (const c of cards) {
         const name = c.name;
-        const _taken_idx = engine.takeFromPileSync(ps, 'deck', name, { source: CARD_NAME });   // v820: Stapel-Schicht
-        if (!_taken_idx) continue;
-        const idx = _taken_idx.idx;
-        // Project send-to-discard
-        ps.discardPile.push(name);   // engine-direkt-ok: Was-wäre-wenn der CPU, sofort zurückgesetzt
-        let scoreDiscard = -Infinity;
-        try { scoreDiscard = evalState(pi); } catch {}
-        ps.discardPile.pop();   // engine-direkt-ok: Was-wäre-wenn der CPU, sofort zurückgesetzt
-        // Project add-to-hand
-        ps.hand.push(name);   // Was-wäre-wenn (sofort per pop() zurückgesetzt) — bewusst roh, keine Engine-Logik   // engine-direkt-ok: Was-wäre-wenn der CPU, sofort zurückgesetzt
-        let scoreHand = -Infinity;
-        try { scoreHand = evalState(pi); } catch {}
-        ps.hand.pop();   // engine-direkt-ok: Was-wäre-wenn der CPU, sofort zurückgesetzt
-        // Restore deck position
-        engine.returnToPile(ps, 'deck', name, idx);   // v820: Stapel-Schicht
+        if (!(ps.mainDeck || []).includes(name)) continue;
+        const { scoreDiscard, scoreHand } = ablageOderHand(engine, pi, name, evalState);
         const score = Math.max(scoreDiscard, scoreHand);
         if (score > bestScore) { bestScore = score; best = c; }
       }
@@ -100,18 +96,8 @@ module.exports = {
       const m = /"([^"]+)"/.exec(promptData.description || '');
       const name = m && m[1];
       if (!name) return undefined;
-      const _taken_deckIdx = engine.takeFromPileSync(ps, 'deck', name, { source: CARD_NAME });   // v820: Stapel-Schicht
-      if (!_taken_deckIdx) return undefined;
-      const deckIdx = _taken_deckIdx.idx;
-      ps.discardPile.push(name);   // engine-direkt-ok: Was-wäre-wenn der CPU, sofort zurückgesetzt
-      let scoreDiscard = -Infinity;
-      try { scoreDiscard = evalState(pi); } catch {}
-      ps.discardPile.pop();   // engine-direkt-ok: Was-wäre-wenn der CPU, sofort zurückgesetzt
-      ps.hand.push(name);   // Was-wäre-wenn (sofort per pop() zurückgesetzt) — bewusst roh, keine Engine-Logik   // engine-direkt-ok: Was-wäre-wenn der CPU, sofort zurückgesetzt
-      let scoreHand = -Infinity;
-      try { scoreHand = evalState(pi); } catch {}
-      ps.hand.pop();   // engine-direkt-ok: Was-wäre-wenn der CPU, sofort zurückgesetzt
-      engine.returnToPile(ps, 'deck', name, deckIdx);   // v820: Stapel-Schicht
+      if (!(ps.mainDeck || []).includes(name)) return undefined;
+      const { scoreDiscard, scoreHand } = ablageOderHand(engine, pi, name, evalState);
       return { optionId: scoreDiscard > scoreHand ? 'discard' : 'hand' };
     }
 

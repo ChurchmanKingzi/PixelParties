@@ -86,14 +86,11 @@ module.exports = {
   },
 
   cpuResponse(engine, kind, promptData) {
-    if (kind === 'effectTarget' && promptData?.source === CARD_NAME) {
-      const targets = promptData.validTargets || [];
-      // Gegner (CPU) waehlt: lieber eine Creature als einen Helden.
-      const cre = targets.find(t => t.type === 'equip');
-      const pick = cre || targets[0];
-      return pick ? { selectedIds: [pick.id] } : null;
-    }
-    return null;
+    if (kind !== 'effectTarget') return undefined;
+    // Gegner (CPU) waehlt: lieber eine Creature als einen Helden.
+    const targets = (promptData.validTargets || []).filter(t => !t.ineligible);
+    const pick = targets.find(t => t.type === 'equip') || targets[0];
+    return pick ? [pick.id] : undefined;
   },
 
   hooks: {
