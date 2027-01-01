@@ -10389,7 +10389,7 @@ async function doPlaySpell(room, pi, { cardName, handIndex, heroIdx, charmedOwne
   const wisdomDiscardCost = _viaCreature ? 0 : room.engine.getWisdomDiscardCost(heroOwner, heroIdx, cardData, !fromCreation ? handIndex : undefined, heroOwner !== pi ? pi : undefined);
 
   const hasBonusAction = isActionPhase && !script?.nurEigeneZusatzaktion && room.engine.bonusPlatzFuer(pi, heroIdx, charmedOwner ?? pi);   // ★ Spielgestalter 14.12.2026: Bonus-Platz nur als zweite Aktion nach der bezahlten Hauptaktion (`zweiteAktionOffen`), gesperrt unter Duigno/Mission; „never used as an additional Action" (Tiered Spells)
-  const actionAlreadyUsed = isActionPhase && room.engine.mainActionSpent(pi, heroIdx) && !hasBonusAction;
+  const actionAlreadyUsed = isActionPhase && room.engine.mainActionSpent(pi, heroIdx, charmedOwner ?? pi) && !hasBonusAction;
   // Reaction-subtype Spells / Attacks / Creatures are exempt from the
   // action-economy machinery — they never consume an action slot, never
   // burn an additional-action provider, and never bump
@@ -12547,7 +12547,7 @@ async function doPlayCreature(room, pi, { cardName, handIndex, heroIdx, zoneSlot
   const _aaCfg = usingAdditional ? room.engine._additionalActionTypes?.[additionalTypeId] : null;
   const additionalIsFree = usingAdditional && !!_aaCfg && (!!_aaCfg.freeInActionPhase || !_aaCfg.isSecondActionGrant);
   const hasBonusAction = isActionPhase && room.engine.bonusPlatzFuer(pi, heroIdx, charmedOwner ?? pi);   // ★ Spielgestalter 14.12.2026: Bonus-Platz nur als zweite Aktion nach der bezahlten Hauptaktion (`zweiteAktionOffen`), gesperrt unter Duigno/Mission
-  const actionAlreadyUsed = isActionPhase && room.engine.mainActionSpent(pi, heroIdx) && !hasBonusAction;
+  const actionAlreadyUsed = isActionPhase && room.engine.mainActionSpent(pi, heroIdx, charmedOwner ?? pi) && !hasBonusAction;
   if ((isMainPhase || actionAlreadyUsed) && !usingAdditional && !isInherentAction && !isReactionSubtype) {
     // Feinaufschlüsselung: WARUM stand keine Aktion zur Verfügung?
     // Trennt "Main Phase ohne Grant" von "Aktion schon verbraucht"
@@ -12827,6 +12827,20 @@ async function doPlayCreature(room, pi, { cardName, handIndex, heroIdx, zoneSlot
       return true;
     }
 
+    /** Eine andere Karte der Kette hat die letzte Zone belegt: gespielt, in die Ablage ihres Besitzers, Action und Preise verbraucht. */
+    const _zoneVerloren = async (flugIdx) => {
+      await room.engine.commitHeroActionCost(heroOwner, heroIdx);
+      await _beschwoerpreisZahlen();
+      _heroCostFinalized = true;
+      const besitzer = room.engine._consumeHandCardOrigin(pi, cardName);
+      room.engine._broadcastEvent('play_pile_transfer', { owner: pi, cardName, from: fromCreation ? 'creation' : 'hand', to: 'discard', asPlay: true, fromHandIdx: flugIdx, ...(besitzer !== pi ? { toOwner: besitzer } : {}) });
+      room.engine.legeInStapel(besitzer, 'discard', cardName);
+      room.engine.log('creature_fizzle', { card: cardName, reason: 'zone_occupied_by_chain' });
+      await room.engine.zeigeFizzle(cardName, { playerIdx: pi, grund: 'zone_taken' });
+      await _gespieltOhneLandung();
+      for (let i = 0; i < roomPlayerCount(room); i++) sendGameState(room, i); sendSpectatorGameState(room);
+    };
+
     if (chainResult.negated) {
       if (gs._pendingCardReveal) room.engine._firePendingCardReveal();   // W63d: eine negierte Beschwörung war gespielt (die Karte geht öffentlich in die Ablage)
       room.engine._verwerfeSummonKosten();   // W4b: die Kosten bleiben bezahlt, der Merker für die Landung entfällt
@@ -12861,6 +12875,15 @@ async function doPlayCreature(room, pi, { cardName, handIndex, heroIdx, zoneSlot
     const beforeSummonOk = await room.engine._runBeforeSummon(cardName, pi, heroIdx, { isInherentAction: isInherentAction && !_heldZahlt, viaDragDrop: !!viaDragDrop, _isNormalSummon: true, ...(heroOwner !== pi ? { heldSeite: heroOwner } : {}) }, zoneSlot);
     const placementConsumed = ps._placementConsumedByCard === cardName;
     if (placementConsumed) delete ps._placementConsumedByCard;
+    // Regelentscheidung 1.1.2027 (letzte Zone), auch wenn Tausch oder Opfer sie erst freigemacht haben (Deepsea-Creatures, Suspicious Monster, Teocuilatl …): hat in der Kette eine andere Karte sie
+    // belegt, ist die Creature gespielt und fizzelt in die Ablage ihres Besitzers.
+    if (!beforeSummonOk && !placementConsumed && chainResult.chainFormed && !(zonenPs.supportZones[heroIdx] || []).some(z => !(z || []).length)) {
+      room.engine._verwerfeSummonKosten();
+      room.engine.takeTributeSummonExtras(cardName, pi);
+      if (gs._pendingCardReveal) room.engine._firePendingCardReveal();
+      await _zoneVerloren(commitHandRemoval());
+      return true;
+    }
     if (!beforeSummonOk && !placementConsumed) {
       // beforeSummon refused (tribute cancelled etc.) — refund Hero
       // pre-action cost.
@@ -12930,16 +12953,7 @@ async function doPlayCreature(room, pi, { cardName, handIndex, heroIdx, zoneSlot
         // Artifacts: gespielt, in die Ablage ihres Besitzers, Action und Preise verbraucht.
         if (chainResult.chainFormed) {
           if (gs._pendingCardReveal) room.engine._firePendingCardReveal();
-          await room.engine.commitHeroActionCost(heroOwner, heroIdx);
-          await _beschwoerpreisZahlen();
-          _heroCostFinalized = true;
-          const besitzer = room.engine._consumeHandCardOrigin(pi, cardName);
-          room.engine._broadcastEvent('play_pile_transfer', { owner: pi, cardName, from: fromCreation ? 'creation' : 'hand', to: 'discard', asPlay: true, fromHandIdx: _flugIdx, ...(besitzer !== pi ? { toOwner: besitzer } : {}) });
-          room.engine.legeInStapel(besitzer, 'discard', cardName);
-          room.engine.log('creature_fizzle', { card: cardName, reason: 'zone_occupied_by_chain' });
-          await room.engine.zeigeFizzle(cardName, { playerIdx: pi, grund: 'zone_taken' });
-          await _gespieltOhneLandung();
-          for (let i = 0; i < roomPlayerCount(room); i++) sendGameState(room, i); sendSpectatorGameState(room);
+          await _zoneVerloren(_flugIdx);
           return true;
         }
         // Place fizzled (full zone, etc.) — refund Hero pre-action cost.
@@ -13223,7 +13237,7 @@ async function doActivateAbility(room, pi, { heroIdx, zoneIdx, zoneKind, charmed
   const actingPs = gs.players[pi];
   const hasBonusActionAlready = isActionPhase && room.engine.bonusPlatzFuer(pi, heroIdx, charmedOwner ?? pi);   // ★ Spielgestalter 14.12.2026: Bonus-Platz nur als zweite Aktion nach der bezahlten Hauptaktion (`zweiteAktionOffen`), gesperrt unter Duigno/Mission
   const actionAlreadyUsed = isActionPhase
-    && room.engine.mainActionSpent(pi, heroIdx)
+    && room.engine.mainActionSpent(pi, heroIdx, charmedOwner ?? pi)
     && !hasBonusActionAlready;
   const needsAdditional = isMainPhase || actionAlreadyUsed;
   let consumedAdditionalInst = null;
@@ -13761,7 +13775,7 @@ async function doActivateHeroEffect(room, pi, { heroIdx, charmedOwner, chosenEff
       const actingPs = gs.players[pi];
       if (isActionPhase) {
         const hasBonus = room.engine.bonusPlatzFuer(pi, heroIdx, charmedOwner ?? pi);   // ★ Spielgestalter 14.12.2026: Bonus-Platz nur als zweite Aktion nach der bezahlten Hauptaktion (`zweiteAktionOffen`), gesperrt unter Duigno/Mission
-        const actionAlreadyUsed = room.engine.mainActionSpent(pi, heroIdx) && !hasBonus;
+        const actionAlreadyUsed = room.engine.mainActionSpent(pi, heroIdx, charmedOwner ?? pi) && !hasBonus;
         if (actionAlreadyUsed) {
           // Action 2+ in Action Phase — needs a matching additional-
           // action provider, otherwise activation is illegal.
@@ -14912,7 +14926,7 @@ function normalizeValidTargets(validTargets, casterPi, engine, config, cardName)
       if (inst.counters.untargetable_all) { validTargets.splice(i, 1); continue; }
       if (typeof casterPi !== 'number' || validTargets[i].type !== 'equip') continue;
       if (typeof engine._istKreaturenInstanz === 'function' && !engine._istKreaturenInstanz(inst)) continue;
-      if ((inst.counters.untargetable_by_opponent && inst.counters.untargetable_by_opponent_pi === casterPi)
+      if (engine.schirmGegen(inst.counters, casterPi)
           || (typeof engine._boardGuardsCreatureChoice === 'function' && engine._boardGuardsCreatureChoice(inst, casterPi))) {
         validTargets.splice(i, 1);
       }
@@ -17775,7 +17789,7 @@ async function waageSpieleAusfuehren(room) {
 {
   const vorher = (fn, nameVon) => (room, pi, params, ...rest) => {
     if (!room?.skillTest || !room.engine) return fn(room, pi, params, ...rest);
-    return require('./skilltest/gegner-wahl').vorKarte(room.engine, pi, nameVon(room, pi, params || {})).then(ok => (ok ? fn(room, pi, params, ...rest) : false));
+    return require('./skilltest/gegner-wahl').vorKarte(room.engine, pi, nameVon(room, pi, params || {}), params || {}).then(ok => (ok ? fn(room, pi, params, ...rest) : false));
   };
   const karte = (_r, _pi, p) => p.cardName;
   const amBrett = (room, pi, p) => room.engine.cardInstances.find(c => (p.instId != null ? c.id === p.instId : c.zone === 'support' && c.heroIdx === p.heroIdx && c.zoneSlot === p.zoneSlot && room.engine.physicalSide(c) === (p.charmedOwner ?? p.heroOwner ?? pi)))?.name;

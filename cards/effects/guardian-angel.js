@@ -12,7 +12,7 @@
 // ═══════════════════════════════════════════
 
 const { candidateHosts, attachmentHostsFor, attachToHero } = require('./_attachment-shared');
-const { opponentOfGs } = require('./_opp');
+const { alleSeitenGs } = require('./_opp');
 const CARD_NAME = 'Guardian Angel';
 
 module.exports = {
@@ -52,9 +52,9 @@ module.exports = {
   },
 
   spellPlayCondition(gs, pi, engine) {
-    return candidateHosts(gs, pi, engine, { sides: [pi, opponentOfGs(gs, pi)] }).length > 0;
+    return candidateHosts(gs, pi, engine, { sides: alleSeitenGs(gs, pi) }).length > 0;
   },
-  attachmentHosts(gs, pi, engine) { return attachmentHostsFor(gs, pi, engine, { sides: [pi, opponentOfGs(gs, pi)] }); }, // v651: beide Seiten als Drop-Ziel
+  attachmentHosts(gs, pi, engine) { return attachmentHostsFor(gs, pi, engine, { sides: alleSeitenGs(gs, pi) }); }, // v651: beide Seiten als Drop-Ziel
   hooks: {
     onPlay: async (ctx) => {
       if (ctx.cardZone !== 'hand' || ctx.playedCard?.id !== ctx.card.id) return;
@@ -64,7 +64,7 @@ module.exports = {
       const ps = gs.players[pi];
       // v650: Anlegen ueber den geteilten Vorgang (beide Seiten, Anti-Magic).
       const res = await attachToHero(ctx, CARD_NAME, {
-        sides: [pi, engine.opponentOf(pi)],
+        sides: engine.alleSeiten(pi),
         description: 'Choose a Hero to protect with a Guardian Angel.',
         confirmLabel: '👼 Bless!', skipEnterHook: true,
       });

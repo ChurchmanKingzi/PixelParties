@@ -88,7 +88,7 @@ module.exports = {
 
     // „your next turn" — siehe Kopf: die Zugnummer des nächsten eigenen Zuges ist das Zeitfenster des Bonus; unbenutzt läuft der Buff zu Beginn des gegnerischen Zuges danach aus.
     const opp = engine.opponentOf(pi);
-    const runde = gs.activePlayer === pi ? gs.turn + 2 : gs.turn + 1;
+    const runde = require('./_zug-fristen').naechsteZugNr(engine, pi);
     // Schon vorgemerkte, noch nicht verbrauchte Einträge bleiben (neuere Kopie für denselben Zug: +100 auf denselben nächsten Schaden; anderer Zug: eigener Eintrag).
     const alt = hero.buffs?.unreasonable_anger;
     const fenster = (Array.isArray(alt?.fenster) ? alt.fenster : []).filter(f => f && f.runde >= gs.turn).map(f => ({ ...f }));

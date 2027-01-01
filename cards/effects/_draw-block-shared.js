@@ -1,6 +1,6 @@
 'use strict';
 
-const { opponentOfGs } = require('./_opp');
+const { opponentsOfGs } = require('./_opp');
 // ═══════════════════════════════════════════════════════════════════
 //  ZIEH-SPERRE — die eine Auslegungsstelle für "Tuscan Artist"
 //
@@ -57,14 +57,14 @@ const MAX_BLOCKED = 3;
  * ohne Hook läuft.
  */
 function blockerAufDemBrett(engine, playerIdx) {
-  const gegnerIdx = opponentOfGs(engine?.gs, playerIdx);
+  const gegner = opponentsOfGs(engine?.gs, playerIdx);
   for (const inst of (engine?.cardInstances || [])) {
     if (inst.name !== BLOCKER_NAME) continue;
     if (inst.zone !== 'support') continue;
     if (inst.faceDown) continue;
     // Kontrolle, nicht Besitz — eine gestohlene/gecharmte Kopie wirkt
     // für den, der sie gerade kontrolliert.
-    if ((inst.controller ?? inst.owner) !== gegnerIdx) continue;
+    if (!gegner.includes(inst.controller ?? inst.owner)) continue;
     if (engine.isCreatureEffectSuppressed(inst)) continue;   // derselbe Prüfer wie der Hook-Verteiler (auch die Aura von The Creepy Clown of Heaven)
     return true;
   }

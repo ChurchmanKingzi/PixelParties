@@ -73,7 +73,7 @@ module.exports = {
       const ps = gs.players[pi];
       const hero = ctx.attachedHero || ps?.heroes?.[heroIdx];   // v1364: geliehener Held (Love Shot, Charme) — physische Seite
       if (!hero?.name || hero.hp <= 0) return;
-      if (oppCreatureTargets(engine, pi).length === 0) { gs._spellCancelled = true; return; }
+      if (!engine.gegnerMit(pi, () => oppCreatureTargets(engine, pi).length > 0)) { gs._spellCancelled = true; return; }
       const atk = hero.atk || 0;
 
       const target = await ctx.promptDamageTarget({

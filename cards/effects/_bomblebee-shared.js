@@ -101,6 +101,13 @@ function isOpponentTargetDeath(ctx, listenerOwner) {
   return false;
 }
 
+/** Der Gegner, dessen Ziel gefallen ist (`isOpponentTargetDeath`): „your opponent" des ganzen Effekts. */
+function gefallenBei(ctx) {
+  if (ctx.creature) return ctx.creature.controller ?? ctx.creature.originalOwner ?? ctx.creature.owner;
+  const seite = ctx._engine.gs.players.findIndex(ps => (ps.heroes || []).includes(ctx.hero));
+  return seite < 0 ? null : ctx._engine.heroSideOf(seite, ctx.hero);
+}
+
 /**
  * Live Bomblebee Creatures owned by `pi` and currently in a support zone,
  * with optional filters for Burning Fuse's eligibility rules.
@@ -161,7 +168,7 @@ async function triggerBomblebeeAsIfDeath(engine, inst, opts = {}) {
   const script = loadCardEffect(inst.name);
   if (!script?.runOpponentDeathPayload) return false;
   try {
-    await script.runOpponentDeathPayload(engine, inst, opts);
+    await engine.mitGegner(inst.controller ?? inst.owner, inst.name, 'Against which opponent?', null, () => script.runOpponentDeathPayload(engine, inst, opts));
     return true;
   } catch (err) {
     console.error(`[Bomblebees] ${inst.name} re-trigger threw:`, err.message);
@@ -170,6 +177,7 @@ async function triggerBomblebeeAsIfDeath(engine, inst, opts = {}) {
 }
 
 module.exports = {
+  gefallenBei,
   BOMBLEBEE_NAMES,
   // v333: der CPU-Bewertungshinweis der Bomblebees braucht die
   // HOPT-Auskunft, um eine bereits gezuendete Biene nicht als scharf zu

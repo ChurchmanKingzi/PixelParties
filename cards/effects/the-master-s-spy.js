@@ -43,6 +43,48 @@ function sichtbareKarten(engine, ownerIdx) {
   return [...engine.revealedHandIndices(ownerIdx)].filter(i => hand[i]).map(i => ({ index: i, name: hand[i] }));
 }
 
+async function tauschen(engine, pi) {
+  const gs = engine.gs;
+  const oi = engine.opponentOf(pi);
+  const ps = gs.players[pi], os = gs.players[oi];
+  if (!ps || !os) return;
+  // „only activates if both players have at least 1 card in their hand"
+  if ((ps.hand || []).length < 1 || (os.hand || []).length < 1) return;
+  // Sperren: ein Tausch geschieht ganz oder gar nicht.
+  if (gs.firstTurnProtectedPlayer === pi || gs.firstTurnProtectedPlayer === oi) { engine.log('spy_trade_blocked', { reason: 'first-turn protection' }); return; }
+  if (gegnerHandGesperrt(gs, pi) || gegnerHandGesperrt(gs, oi)) { engine.log('spy_trade_blocked', { reason: 'hand interaction lock' }); return; }
+  if (engine.handZugangGesperrt(pi) || engine.handZugangGesperrt(oi)) { engine.log('spy_trade_blocked', { reason: 'hand lock' }); return; }
+  // Boris: „Your opponent cannot add any cards originally owned by you to their hand" — ein Tausch gäbe dem Gegner eine solche Karte, also fällt er ganz aus (Boris zeigt sich).
+  const geblockt = [pi, oi].find(p => engine.borisHidesOpponentSide(p));
+  if (geblockt !== undefined) { await engine.borisGreiftEin(geblockt, { art: 'hand', quelle: CARD_NAME }); engine.log('spy_trade_blocked', { reason: 'boris' }); return; }
+
+  await engine.showTriggeredEffect(CARD_NAME, { playerIdx: pi });
+
+  // Reaktionsfenster (Ambush the Scout …): je Richtung einmal, VOR den Wahlen.
+  if (await engine.checkHandInteractionReaction(oi, 'steal', { byPi: pi, count: 1, sourceName: CARD_NAME })) { engine.log('spy_trade_negated', { by: 'reaction' }); return; }
+  if (await engine.checkHandInteractionReaction(pi, 'steal', { byPi: oi, count: 1, sourceName: CARD_NAME })) { engine.log('spy_trade_negated', { by: 'reaction' }); return; }
+
+  // Beide wählen blind — der Kontrolleur zuerst, keiner sieht die Wahl des anderen.
+  const wahl = async (waehler, besitzer) => engine.blindHandWahl(waehler, {
+    title: CARD_NAME,
+    description: `${CARD_NAME}: choose a card from ${gs.players[besitzer].username}'s hand. It will be traded for the card they choose from yours.`,
+    confirmLabel: '🫳 Trade!',
+    count: 1,
+    cancellable: false,
+    promptExtra: { sichtbar: sichtbareKarten(engine, besitzer) },
+  });
+  const a = await wahl(pi, oi);   // Karte aus der Hand des Gegners (kommt zu pi)
+  const b = await wahl(oi, pi);   // Karte aus der Hand des Kontrolleurs (kommt zu oi)
+  if (!a?.indices?.length || !b?.indices?.length) { engine.log('spy_trade_cancelled', {}); return; }
+
+  engine.log('spy_trade', { player: ps.username, opponent: os.username, taken: os.hand[a.indices[0]], given: ps.hand[b.indices[0]] });
+  // Dunkle Partikel von der zweiten Wahl an (`highlightMs`: bis zum Abflug der Karten); der Tausch selbst: 0,1 s nach der zweiten Wahl, beide Karten für beide Spieler markiert, dann der Flug.
+  engine._broadcastEvent('play_spy_trade', { players: [pi, oi], highlightMs: NACH_WAHL_MS + HALTE_MS, duration: FX_MS });
+  await engine.actionTradeHandCards(pi, a.indices[0], oi, b.indices[0], { nachWahlMs: NACH_WAHL_MS, halteMs: HALTE_MS, flugMs: FLUG_MS, sourceName: CARD_NAME });
+  await engine._delay(300);
+  engine.sync();
+}
+
 module.exports = {
   activeIn: ['support'],
 
@@ -63,44 +105,8 @@ module.exports = {
       if (engine.kreaturNegiert(inst) || engine.isCardPassiveDormant?.(inst)) return;
       const gs = engine.gs;
       const pi = inst.controller ?? inst.owner;
-      const oi = engine.opponentOf(pi);
-      const ps = gs.players[pi], os = gs.players[oi];
-      if (!ps || !os) return;
-      // „only activates if both players have at least 1 card in their hand"
-      if ((ps.hand || []).length < 1 || (os.hand || []).length < 1) return;
-      // Sperren: ein Tausch geschieht ganz oder gar nicht.
-      if (gs.firstTurnProtectedPlayer === pi || gs.firstTurnProtectedPlayer === oi) { engine.log('spy_trade_blocked', { reason: 'first-turn protection' }); return; }
-      if (gegnerHandGesperrt(gs, pi) || gegnerHandGesperrt(gs, oi)) { engine.log('spy_trade_blocked', { reason: 'hand interaction lock' }); return; }
-      if (engine.handZugangGesperrt(pi) || engine.handZugangGesperrt(oi)) { engine.log('spy_trade_blocked', { reason: 'hand lock' }); return; }
-      // Boris: „Your opponent cannot add any cards originally owned by you to their hand" — ein Tausch gäbe dem Gegner eine solche Karte, also fällt er ganz aus (Boris zeigt sich).
-      const geblockt = [pi, oi].find(p => engine.borisHidesOpponentSide(p));
-      if (geblockt !== undefined) { await engine.borisGreiftEin(geblockt, { art: 'hand', quelle: CARD_NAME }); engine.log('spy_trade_blocked', { reason: 'boris' }); return; }
-
-      await engine.showTriggeredEffect(CARD_NAME, { playerIdx: pi });
-
-      // Reaktionsfenster (Ambush the Scout …): je Richtung einmal, VOR den Wahlen.
-      if (await engine.checkHandInteractionReaction(oi, 'steal', { byPi: pi, count: 1, sourceName: CARD_NAME })) { engine.log('spy_trade_negated', { by: 'reaction' }); return; }
-      if (await engine.checkHandInteractionReaction(pi, 'steal', { byPi: oi, count: 1, sourceName: CARD_NAME })) { engine.log('spy_trade_negated', { by: 'reaction' }); return; }
-
-      // Beide wählen blind — der Kontrolleur zuerst, keiner sieht die Wahl des anderen.
-      const wahl = async (waehler, besitzer) => engine.blindHandWahl(waehler, {
-        title: CARD_NAME,
-        description: `${CARD_NAME}: choose a card from ${gs.players[besitzer].username}'s hand. It will be traded for the card they choose from yours.`,
-        confirmLabel: '🫳 Trade!',
-        count: 1,
-        cancellable: false,
-        promptExtra: { sichtbar: sichtbareKarten(engine, besitzer) },
-      });
-      const a = await wahl(pi, oi);   // Karte aus der Hand des Gegners (kommt zu pi)
-      const b = await wahl(oi, pi);   // Karte aus der Hand des Kontrolleurs (kommt zu oi)
-      if (!a?.indices?.length || !b?.indices?.length) { engine.log('spy_trade_cancelled', {}); return; }
-
-      engine.log('spy_trade', { player: ps.username, opponent: os.username, taken: os.hand[a.indices[0]], given: ps.hand[b.indices[0]] });
-      // Dunkle Partikel von der zweiten Wahl an (`highlightMs`: bis zum Abflug der Karten); der Tausch selbst: 0,1 s nach der zweiten Wahl, beide Karten für beide Spieler markiert, dann der Flug.
-      engine._broadcastEvent('play_spy_trade', { players: [pi, oi], highlightMs: NACH_WAHL_MS + HALTE_MS, duration: FX_MS });
-      await engine.actionTradeHandCards(pi, a.indices[0], oi, b.indices[0], { nachWahlMs: NACH_WAHL_MS, halteMs: HALTE_MS, flugMs: FLUG_MS, sourceName: CARD_NAME });
-      await engine._delay(300);
-      engine.sync();
+      const beide = (sitz) => (gs.players[pi]?.hand || []).length > 0 && (gs.players[sitz]?.hand || []).length > 0;
+      if (engine.gegnerMit(pi, beide)) await engine.mitGewaehltemGegner(pi, CARD_NAME, 'Trade a card with which opponent?', beide, () => tauschen(engine, pi));
     },
   },
 

@@ -8,11 +8,12 @@
 // ═══════════════════════════════════════════════════════════════════
 const rounds = require('./rounds');
 const { loadCardEffect } = require('../cards/effects/_loader');
+const { sitzLebt } = require('../cards/effects/_opp');
 
 /**
  * Eliminierung statt Spielende: Wer alle Heroes verloren hat, scheidet aus (seine Creatures
  * handeln weiter). Das Spiel endet, wenn höchstens ein Spieler übrig ist.
- * Die Prüfung der „ausgelöschten Seite" ist dieselbe wie in der Engine (Kontrolle, Elixir, Teleport).
+ * Die Prüfung der „ausgelöschten Seite" ist die der Engine (`seiteAusgeloescht`).
  */
 function installElimination(engine) {
   engine.checkAllHeroesDead = async function () {
@@ -24,14 +25,7 @@ function installElimination(engine) {
     const newly = [];
     for (let pi = 0; pi < gs.players.length; pi++) {
       if (st.eliminated.includes(pi)) continue;
-      const ps = gs.players[pi];
-      const controlled = this.heroesControlledBy(pi, { permanentOnly: true });
-      const hatSpalte = (ps.heroes || []).length > 0;
-      const allDead = (hatSpalte || controlled.length > 0) && controlled.every(({ hero }) => hero.hp <= 0);
-      if (!allDead) continue;
-      const hasSuspender = (ps.permanents || []).some(p => { const s = loadCardEffect(p.name); return s && s.preventsAllHeroesDeadLoss; });
-      const teleported = (ps._teleportedAway || 0) > 0;
-      if (!hasSuspender && !teleported) newly.push(pi);
+      if ((st.surrendered || []).includes(pi) || this.seiteAusgeloescht(pi)) newly.push(pi);   // wer aufgibt, scheidet auch mit übernommenem Hero oder Elixir aus
     }
     // Quetzahuitl: Wessen Quetzahuitl gefallen ist, scheidet in jedem Fall ZUERST aus (unabhängig von Schutz-Permanents/Teleport);
     // wer gleichzeitig mit ihm fällt, scheidet danach gemeinsam aus (teilt sich den Platz). Siehe quetzahuitl-receiver-of-sacrifices.js.
@@ -41,10 +35,12 @@ function installElimination(engine) {
     if (!firstOut.length && !rest.length) return;
 
     const eliminate = (group) => {
+      const gruppe = st.eliminated.length;
       for (const pi of group) {
         st.eliminated.push(pi);
         st.eliminatedRound[pi] = st.round;
-        st.eliminatedWith[pi] = group.length;     // gleichzeitig Ausgeschiedene teilen sich den Platz
+        st.eliminatedWith[pi] = group.length;     // gleichzeitig Ausgeschiedene teilen sich den Platz …
+        (st.eliminatedGroup || (st.eliminatedGroup = {}))[pi] = gruppe;   // … nur mit ihrer eigenen Gruppe, nicht mit der nächsten derselben Round
         this.log('skilltest_eliminated', { seat: pi, name: gs.players[pi].username, round: st.round });
       }
     };
@@ -57,8 +53,9 @@ function installElimination(engine) {
       if (winner == null) {
         const pool = rest.length ? rest : firstOut;
         const hint = gs._drawLoserIdx;
+        const sieger = typeof this._letzterSieger === 'function' ? this._letzterSieger(pool) : null;   // „the player who controls the most Creatures wins" (Armageddon)
         const cands = pool.filter(i => i !== hint);
-        winner = (cands.length ? cands : pool)[Math.floor(Math.random() * (cands.length || pool.length))];
+        winner = sieger != null ? sieger : (cands.length ? cands : pool)[Math.floor(Math.random() * (cands.length || pool.length))];
       }
       if (this.onGameOver) this.onGameOver(this.room, winner, 'last_standing');
       return;
@@ -85,6 +82,7 @@ function installTurnEnd(engine, host) {
     const gs = this.gs;
     if (gs.result || !gs.skillTest) return;
     const seat = gs.activePlayer;
+    if (gs.skillTest.treiber > 0) { gs.skillTest.passed[seat] = true; return; }   // mitten im Zugwechsel: der Rundentreiber schaltet selbst weiter
     gs.skillTest.turnsTaken[seat] = (gs.skillTest.turnsTaken[seat] || 0) + 1;
     gs.skillTest.passed[seat] = true;
     await rounds.advance(this, host, seat);
@@ -158,15 +156,52 @@ function installTargetWatch(engine) {
 }
 
 /**
+ * Die Listen der Oberfläche („was kann ich gerade tun?") sehen neben der eigenen Brettseite nur die des EINEN Gegners. Übernommene Heroes und Creatures (Mind Control, Charme, Spy in the
+ * Enemy's Camp …) können hier bei jedem Gegner stehen: die Liste wird je betroffener Brettseite gefragt und zusammengelegt.
+ */
+function installBorrowedLists(engine) {
+  const seiten = (e, pi) => e.gs.players.map((_, s) => s).filter(s => s !== pi && (
+    (e.gs.players[s].heroes || []).some(h => h && h.name && (h.charmedBy === pi || h.permaControlBy === pi || h.controlledBy === pi))
+    || e.cardInstances.some(c => c.zone === 'support' && e.physicalSide(c) === s && (c.controller === pi || c.stolenBy === pi || (c.counters && c.counters._spyMask) || (loadCardEffect(c.name) || {}).activatableByAnyPlayer))));
+  const gegen = (e, pi, sitz, fn) => {
+    const fokus = e.gs.stFocus || (e.gs.stFocus = {}), vorher = fokus[pi], antwort = e.gs._stAntwort;
+    delete e.gs._stAntwort; fokus[pi] = sitz;
+    try { return fn(); }
+    finally { if (vorher === undefined) delete fokus[pi]; else fokus[pi] = vorher; if (antwort) e.gs._stAntwort = antwort; }
+  };
+  for (const name of ['getActivatableAbilities', 'getActiveHeroEffects', 'getActivatableCreatures', 'getFreeActivatableAbilities']) {
+    const orig = engine[name];
+    engine[name] = function (pi, ...a) {
+      const liste = orig.call(this, pi, ...a), da = new Set(liste.map(x => JSON.stringify(x)));
+      for (const s of seiten(this, pi)) for (const x of gegen(this, pi, s, () => orig.call(this, pi, ...a))) {
+        const k = JSON.stringify(x);
+        if (!da.has(k)) { da.add(k); liste.push(x); }
+      }
+      return liste;
+    };
+  }
+  const karten = engine.getHeroPlayableCards;
+  engine.getHeroPlayableCards = function (pi, opts) {
+    const r = karten.call(this, pi, opts);
+    for (const s of seiten(this, pi)) {
+      const q = gegen(this, pi, s, () => karten.call(this, pi, opts));
+      for (const [hi, namen] of Object.entries(q.charmed || {})) r.charmed[hi] = [...new Set([...(r.charmed[hi] || []), ...namen])];
+      if (q.kopien && r.kopien) for (const [i, h] of Object.entries(q.kopien.charmed)) r.kopien.charmed[i] = [...new Set([...(r.kopien.charmed[i] || []), ...h])];
+    }
+    return r;
+  };
+}
+
+/**
  * Flächenschaden gegen „den Gegner": mit mehreren Gegnern wählt der Wirker EINEN Spieler,
  * dessen Ziele getroffen werden (wie bei „Divine Gift of Fire"). Die Wahl wird zum Fokus
  * des Wirkers (`gs.stFocus`), damit `opponentOf` danach denselben Spieler meint.
  */
 function installPlayerChoice(engine) {
-  const living = (gs, pi) => gs.players.map((_, i) => i).filter(i => i !== pi
-    && (gs.players[i].heroes || []).some(h => h && h.name && h.hp > 0));
+  const living = (gs, pi) => gs.players.map((_, i) => i).filter(i => i !== pi && sitzLebt(gs, i));
   engine._stChooseAoePlayer = async function (pi, config, cardInst) {
     const gs = this.gs;
+    if (gs._stAntwort && gs._stAntwort.fest) return;   // der Gemeinte steht fest (`gegenGegner`)
     const cands = living(gs, pi);
     if (cands.length <= 1) { if (cands.length === 1) await this.setFocusOpponent(pi, cands[0]); return; }
     const title = (cardInst && cardInst.name) || config.sourceName || 'Choose a player';
@@ -223,6 +258,23 @@ function installPlayerChoice(engine) {
       return await fn();
     } finally { zurueck(); if (antwort) this.gs._stAntwort = antwort; }
   };
+  engine.mitGegner = function (pi, titel, text, nur, fn) {
+    const a = this.gs._stAntwort;
+    if (Number.isInteger(this.gs.stFocus?.[pi]) || (a && pi !== a.von)) return fn();
+    return this.mitGewaehltemGegner(pi, titel, text, nur, fn);
+  };
+  engine.gegnerMit = function (pi, nur) {
+    const fokus = this.gs.stFocus || (this.gs.stFocus = {}), vorher = fokus[pi], antwort = this.gs._stAntwort;
+    delete this.gs._stAntwort;
+    try { return living(this.gs, pi).some(s => { fokus[pi] = s; return !!nur(s); }); }
+    finally { if (vorher === undefined) delete fokus[pi]; else fokus[pi] = vorher; if (antwort) this.gs._stAntwort = antwort; }
+  };
+  engine.gegenGegner = function (pi, sitz, fn, titel, text, nur) {
+    if (!Number.isInteger(sitz) || sitz === pi || !this.gs.players[sitz]) return this.mitGewaehltemGegner(pi, titel || 'Choose a player', text || 'Which opponent does this affect?', nur || null, fn);
+    return require('./antwort-gegner').mitAntwort(this, sitz, pi, () => { this.gs._stAntwort.fest = true; return fn(); });
+  };
+  installBorrowedLists(engine);
+  require('./gegner-wahl').bedingungenHuellen();
   require('./antwort-gegner').install(engine);
   // Bots beantworten die Spielerwahl über die Policy (schwächster bzw. stärkster Gegner).
   const baseGeneric = engine._getCpuGenericResponse.bind(engine);

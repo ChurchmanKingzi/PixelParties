@@ -63,6 +63,7 @@ module.exports = {
   isPreDamageReaction: true,
   firesOnDefeat: true,
   casterIsTarget: true,
+  ersetztNiederlage: true,   // „drop to 1 instead" ersetzt die Niederlage wie Paraseed Zombie: auch gegen Schaden, der „cannot be reduced or negated" ist (Spielgestalter 1.1.2027)
 
   preDamageCondition(gs, ownerIdx, engine, target, heroIdx, source, amount, type) {
     if (!(amount > 0)) return false;

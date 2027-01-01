@@ -78,6 +78,7 @@ const { hasCardType } = require('./_hooks');
 const { ausgegrauteRestkarten } = require('./_target-dim-shared');
 const CARD_NAME = 'Mean Cute Cat';
 const MIN_LEVEL = 3;
+const MARKE = require('./_treffer-marke');
 const REDIRECT_MARK = '_meanCatRedirected';
 const ANIM_TYPE = 'mean_cat_bats';
 const ANIM_MS = 1500;       // Laenge von `mean_cat_bats` im Client (ENDE)
@@ -375,7 +376,7 @@ module.exports = {
         if (!e || e.cancelled || e._immuneCreature || !e.inst) continue;
         if (e.inst.zone !== 'support' || e.inst._deathResolved) continue;
         if ((e.inst.controller ?? e.inst.owner) !== pi) continue;            // „a target you control"
-        if (!(e.amount > 0)) continue;
+        if (!(e.amount > 0) || MARKE.schonNegiert(engine, { inst: e.inst }, e.source)) continue;
         if (nichtUmleitbar(engine, e.source, e[REDIRECT_MARK] || e.cannotBeRedirected)) continue;
         if (!((e.inst.counters?.currentHp ?? 0) > 0)) continue;
 
@@ -417,7 +418,7 @@ async function umleitungHeld(ctx, istTrue) {
   const hero = ctx.target;
   if (!hero || hero.hp === undefined || !(hero.hp > 0)) return;
   const betrag = ctx.amount;
-  if (!(betrag > 0)) return;
+  if (!(betrag > 0) || MARKE.heldTrefferNegiert(engine, ctx)) return;
   const seite = engine._findHeroOwner(hero);
   if (seite < 0 || engine.heroSideOf(seite, hero) !== pi) return;            // „a target you control"
   if (nichtUmleitbar(engine, ctx.source, ctx.cannotBeRedirected)) return;

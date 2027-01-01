@@ -59,7 +59,7 @@ module.exports = {
       if (!hero || !ps) return;
 
       // Compute first turn number: player who goes first = turn 1, second = turn 2
-      const firstTurn = (gs.activePlayer === pi) ? (gs.turn || 1) : (gs.turn || 1) + 1;
+      const firstTurn = require('./_zug-fristen').ersteZugNr(ctx._engine, pi);
       hero._willyFirstTurn = firstTurn;
       hero._willyEffectUsed = false;
 

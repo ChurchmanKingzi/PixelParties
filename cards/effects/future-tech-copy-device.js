@@ -186,7 +186,7 @@ function equipPlaetze(engine, pi, name, sk) {
   const gs = engine.gs;
   const offen = (seite, hi) => !engine.isSupportZoneLocked?.(seite, hi, { source: 'equip', cardName: name, via: 'equip' });
   if (!sk?.placesOnOpponentBoard) {
-    const seiten = sk?.equipOwnSideOnly === true ? [pi] : [pi, engine.opponentOf(pi)];
+    const seiten = sk?.equipOwnSideOnly === true ? [pi] : engine.alleSeiten(pi);
     return equipDestinations(engine, pi, name, { sides: seiten })
       .filter(z => offen(z.side, z.heroIdx))
       .map(z => ({ owner: z.side, heroIdx: z.heroIdx, slotIdx: z.slotIdx }));

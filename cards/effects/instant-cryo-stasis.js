@@ -49,8 +49,7 @@ module.exports = {
       const engine = ctx._engine;
       const gs = ctx.gameState;
       const pi = ctx.cardOwner;
-      const kandidaten = freezbareCreatures(engine, pi);
-      if (kandidaten.length === 0) { gs._spellCancelled = true; return; }
+      if (!engine.gegnerMit(pi, () => freezbareCreatures(engine, pi).length > 0)) { gs._spellCancelled = true; return; }
 
       const target = await ctx.promptDamageTarget({
         side: 'enemy',

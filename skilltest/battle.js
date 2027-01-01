@@ -160,7 +160,7 @@ async function start(room, host, prep) {
   st.starter = starter;
   gs.skillTest = {
     phase: 'battle', round: 0, firstStarter: starter, starter, order: [], turnSeat: null,
-    exhaustedHeroes: {}, exhaustedCreatures: {}, passed: {}, eliminated: [], eliminatedRound: {}, eliminatedWith: {},
+    exhaustedHeroes: {}, exhaustedCreatures: {}, passed: {}, eliminated: [], eliminatedRound: {}, eliminatedWith: {}, eliminatedGroup: {},
     turnsTaken: {}, busy: false, botSeats: room.players.map((p, i) => (p.isBot ? i : -1)).filter(i => i >= 0),
     deserters: [],   // Menschen, die lebend gegangen und bis zum Ende nicht zurück sind (Ranked: −K, siehe applyRankedElo)
     recycled: prep.players.map(p => p.recycled), startedAt: Date.now(),
@@ -252,7 +252,7 @@ function armTurnTimer(room, host) {
   const token = (st._timerToken = (st._timerToken || 0) + 1);
   st.turnDeadline = Date.now() + st.turnTimerSec * 1000;
   hide(st, '_timer', setTimeout(() => {
-    if (gs.result || st._timerToken !== token || gs.activePlayer !== seat) return;
+    if (gs.result || st._timerToken !== token || gs.activePlayer !== seat || (st.treiber || 0) > 0) return;
     // Zeit abgelaufen: der Bot-Verstand übernimmt den Zug (sonst blockiert ein Spieler alle anderen).
     host.scheduleBotTurn(room, seat, { forced: true });
   }, st.turnTimerSec * 1000 + 500));
@@ -312,22 +312,23 @@ function startPromptWatchdog(room, host) {
 
 /** Plätze: Sieger 1., dann die Ausgeschiedenen in umgekehrter Reihenfolge (Gleichzeitige teilen sich den Platz). */
 function placementsOf(gs, winnerIdx) {
-  const st = gs.skillTest, n = gs.players.length;
+  const st = gs.skillTest;
   const place = {};
   place[winnerIdx] = 1;
   let next = 2;
-  const byRound = {};
-  for (const seat of st.eliminated) { if (seat === winnerIdx) continue; (byRound[st.eliminatedRound[seat]] = byRound[st.eliminatedRound[seat]] || []).push(seat); }
-  // Reihenfolge der Ausscheidens-Liste ist chronologisch; gleichzeitig = gleiche Gruppe
+  // Endet die Partie, während noch mehrere im Spiel sind (Duel, Clash of Champions, Rundenlimit), teilen sich die übrigen Lebenden den Platz direkt hinter dem Sieger.
+  const lebend = gs.players.map((_, s) => s).filter(s => s !== winnerIdx && !st.eliminated.includes(s));
+  for (const s of lebend) place[s] = next;
+  next += lebend.length;
+  // Reihenfolge der Ausscheidens-Liste ist chronologisch; gleichzeitig = gleiche Gruppe (`eliminatedGroup`)
   const order = st.eliminated.filter(s => s !== winnerIdx).reverse();
   const groups = [];
   for (const seat of order) {
     const last = groups[groups.length - 1];
-    if (last && st.eliminatedRound[last[0]] === st.eliminatedRound[seat] && st.eliminatedWith[seat] > 1 && st.eliminatedWith[last[0]] === st.eliminatedWith[seat]) last.push(seat);
+    if (last && (st.eliminatedGroup || {})[seat] != null && st.eliminatedGroup[last[0]] === st.eliminatedGroup[seat]) last.push(seat);
     else groups.push([seat]);
   }
   for (const g of groups) { for (const s of g) place[s] = next; next += g.length; }
-  for (let s = 0; s < n; s++) if (place[s] == null) place[s] = n;
   return place;
 }
 
@@ -461,7 +462,7 @@ function seatAway(room, seat, host, { permanent = false } = {}) {
   }
   answerPromptAsCpu(room, seat);
   zielwahlAlsCpu(room, seat, host);
-  if (gs.activePlayer === seat) { if (st.busy) st._uebernahme = seat; else host.scheduleBotTurn(room, seat, { forced: true }); }   // `_uebernahme`: rounds.act führt den Zug nach der laufenden Aktion weiter
+  if (gs.activePlayer === seat && !(st.treiber > 0)) { if (st.busy) st._uebernahme = seat; else host.scheduleBotTurn(room, seat, { forced: true }); }   // `_uebernahme`: rounds.act führt den Zug nach der laufenden Aktion weiter; während eines Zugwechsels plant ihn der Rundentreiber selbst ein
   if (room.engine) room.engine.sync();
 }
 
@@ -473,7 +474,7 @@ function seatBack(room, seat, host) {
   st.botSeats = st.botSeats.filter(s => s !== seat);
   st.deserters = st.deserters.filter(s => s !== seat);
   gs.players[seat].disconnected = false;
-  if (gs.activePlayer === seat) armTurnTimer(room, host);
+  if (gs.activePlayer === seat && !(st.treiber > 0)) armTurnTimer(room, host);
   if (room.engine) room.engine.sync();
 }
 
@@ -483,11 +484,13 @@ async function surrender(room, seat, host) {
   if (!st || gs.result || !gs.players[seat] || st.eliminated.includes(seat)) return;
   (st.surrendered = st.surrendered || []).push(seat);
   for (const h of gs.players[seat].heroes || []) if (h && h.name) h.hp = 0;
+  for (const { physOwner, heroIdx } of room.engine.heroesControlledBy(seat)) if (physOwner !== seat) await room.engine.actionReturnHeroControl(physOwner, heroIdx, { sourceName: 'Surrender' });   // geliehene Heroes gehen heim
   room.engine.log('skilltest_surrender', { seat, name: gs.players[seat].username });
   answerPromptAsCpu(room, seat, { ablehnen: true });
   await zielwahlAlsCpu(room, seat, host, { abbrechen: true });
   await room.engine.checkAllHeroesDead();
   if (gs.result) return;
+  if (st.treiber > 0) { room.engine.sync(); return; }   // mitten im Zugwechsel: der Rundentreiber überspringt den Sitz selbst
   if (gs.activePlayer === seat && !st.busy) await rounds.passRound(room, seat, host);
   else { if (gs.activePlayer === seat) st._uebernahme = seat; room.engine.sync(); }
 }

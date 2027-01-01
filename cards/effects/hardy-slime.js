@@ -58,7 +58,7 @@ module.exports = {
       inst.counters = inst.counters || {};
       // engine-direkt-ok: Selbstwirkung — der Spott der eben beschworenen eigenen Kreatur
       inst.counters.forcesTargeting = true;
-      inst.counters.forcesTargeting_pi = oppIdx;
+      inst.counters.forcesTargeting_pi = gs.skillTest ? null : oppIdx;   // engine-direkt-ok: Skill Test: jeder Gegner (`null` = jeder fremde Wirker)
       inst.counters.forcesTargeting_nurAttackSpellKreatur = true;   // engine-direkt-ok: Selbstwirkung; hängt am Spott, nicht am Kartennamen (Deepsea Monstrosity kopiert ihn)
       inst.counters.forcesTargeting_untilTurn = (gs.turn || 0) + (gs.activePlayer === oppIdx ? 0 : 1);   // im Zug des Gegners beschworen: bis zum Ende dieses Zuges
       inst.counters.forcesTargeting_fristBeginn = true;   // engine-direkt-ok: (Selbstwirkung, s. oben) W68a: „until your next turn" — endet zu BEGINN des nächsten eigenen Zuges (ein übersprungener Zug beendet ihn nicht)

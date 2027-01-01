@@ -82,7 +82,12 @@ module.exports = {
   },
 
   /** Magic Mirror: dieselbe Zahl Dämonen, das Ziel wählt der Nutzer. */
-  spiegelKopie(engine, pi, { heroIdx, heroOwner, kontext }) { return kontext?.anzahl > 0 ? this._angriff(engine, pi, kontext.anzahl, heroOwner, heroIdx) : null; },
+  spiegelKopie(engine, pi, { heroIdx, heroOwner, kontext }) {
+    if (!(kontext?.anzahl > 0)) return null;
+    stempeln(engine.gs, pi);
+    return this._angriff(engine, pi, kontext.anzahl, heroOwner, heroIdx);
+  },
+  spiegelKopieGesperrt: (engine, pi) => gestempelt(engine.gs, pi),
 
   async _angriff(engine, pi, anzahl, casterOwner, casterHeroIdx) {
     const gs = engine.gs, damage = anzahl * DMG_PRO_KREATUR;

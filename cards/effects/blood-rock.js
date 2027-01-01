@@ -81,7 +81,7 @@ module.exports = {
       const side = pi === controller ? 'own' : 'enemy';
       const engine = ctx._engine;
 
-      await ctx.aoeHit({
+      const schlag = () => ctx.aoeHit({
         side,
         types: ['hero'],
         damage: 100,
@@ -94,6 +94,7 @@ module.exports = {
         heroFilter: (hero, hi, tpi) => !isAreaImmuneHero(engine, tpi, hi),
         heldKreaturen: (inst) => !engine.spielerIstVonAreasAusgenommen?.(engine.kontrolleurVon(inst)),   // White Sacrificial Bull zählt als Hero
       });
+      if (pi === controller) await schlag(); else await engine.gegenGegner(controller, pi, schlag);   // Skill Test: trifft den Spieler am Zug, niemand wählt
 
       ctx._engine.log('blood_rock_tick', {
         turnPlayer: ctx._engine.gs.players[pi]?.username,

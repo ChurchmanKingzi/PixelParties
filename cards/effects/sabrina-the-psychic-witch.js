@@ -181,6 +181,7 @@ module.exports = {
     // surprise zone array that never contained the card.
     await engine._activateSurprise(seite, heroIdx, surpriseName, sourceInfo, surpriseScript, {
       fromDeck: true,
+      ohneWisdom: true,   // „You don't need the Abilities"
       steuerer: pi,
     });
 

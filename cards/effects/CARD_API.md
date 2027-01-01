@@ -2227,6 +2227,14 @@ der Normalfall. Negiert/halbiert eine Karte den SCHADEN per Marke statt per Immu
 Guards): `_treffer-marke.js` (Marke und Angebot je Ziel + Quelle; nie ein Merker je Spieler).
 **Worauf eine Reaction antwortet (Regelentscheidung 1.1.2027):** nur auf die OBERSTE Karte der Kette — `_kette-shared.oberstesGlied(chain)`, nie `chain[0]` oder „die jüngste passende". Pfeile dürfen gestapelt werden
 (`nurPfeileUeberDerAttack`). Ein zweites Exemplar derselben Karte ist erlaubt, außer die Karte begrenzt es selbst. Eine Reaction/Surprise kostet nie die Hauptaktion (`hauptaktionZuerst`).
+**Skill Test, „your opponent" ab drei Spielern (Testrunde 5, 1.1.2027):** `engine.opponentOf(pi)` allein meint nur den nächsten Sitz, solange nichts den Gegner bestimmt hat. Darum:
+* Sperre, Schirm, Spott, Schutz („your opponent cannot …"): gegen JEDEN Gegner — `engine.opponentsOf(pi)`, `untargetable_by_opponent_ausser`, `forcesTargeting_pi = null`.
+* Auslöser durch einen bestimmten Spieler (wer Schaden macht, besiegt, zieht): `await engine.gegenGegner(pi, sitz, fn, titel, text)`; „at the end/start of your opponent's turn": `engine.gegnerAmZug(pi)`.
+* Auslöser ohne bestimmten Gegner: `engine.mitGewaehltemGegner(pi, titel, text, nur, fn)`; nach einem eigenen Spell, der seinen Gegner vielleicht schon gewählt hat: `engine.mitGegner(…)`. Bedingung dazu: `engine.gegnerMit(pi, nur)`.
+* Ziel irgendwo auf dem Brett (Attachments, Book of Doom): `engine.alleSeiten(pi)` bzw. `alleSeitenGs(gs, pi)` statt `[pi, Gegner]`. Gespielte Karten, die nur EINEN Gegner kennen: Eintrag in `skilltest/gegner-wahl.js`.
+* „during their/your next turn" und „your first turn": `naechsteZugNr`/`ersteZugNr` (`_zug-fristen.js`), nie `gs.turn + 1` (Rounds zählen 1, 3, 5 …).
+Im Duell laufen alle diese Helfer einfach durch.
+**Zielwahl ohne Schaden:** `promptDamageTarget` immer mit `dealsDamage: false` (sonst bieten sich Bamboo Shield, Spectral Armor, Cloud in a Bottle an); macht erst das gewählte Ziel daraus Schaden: `schadetZiel: (t) => bool`.
 **Magic Mirror und Reactions (gilt für JEDE neue Reaction, die einen Hero treffen kann):** Magic Mirror negiert einen Spell und führt eine Kopie davon aus. Bei Surprises läuft sie wie durch Telekinesis
 (`canTelekinesisActivate`, `sourceInfo.telekinesis`). Eine Reaction hängt an einem Ereignis, das es für die Kopie nicht gibt — ob sie von Hand ausgelöst einen Sinn ergibt, entscheidet JE KARTE ihr Skript:
 `async spiegelKopie(engine, pi, { heroIdx, heroOwner, sourceInfo, kontext })` führt die Kopie aus (`pi` = Besitzer des Mirrors, `sourceInfo` = die negierte Karte samt ihrem Hero). Werte des ursprünglichen Ereignisses

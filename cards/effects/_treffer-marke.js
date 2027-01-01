@@ -35,4 +35,15 @@ const gefragt = (engine, feld, pi, ziel, quelle) => passend(engine.gs[feld]?.[pi
 function merken(engine, feld, pi, ziel, quelle) { ((engine.gs[feld] ||= {})[pi] ||= {})[`${ziel}|${quellName(engine, quelle) || '*'}`] = true; }
 function vergessen(engine, feld, pi) { if (pi === undefined) delete engine.gs[feld]; else if (engine.gs[feld]) delete engine.gs[feld][pi]; }
 
-module.exports = { setzen, verbrauchen, steht, gefragt, merken, vergessen };
+/** Ist dieser Schaden am Hero bzw. an der Creature schon durch Bamboo Shield oder Sculpture Guards negiert (die Marke löst erst im Schaden ein)? Dann gibt es nichts mehr umzuleiten. */
+function schonNegiert(engine, { seite, heroIdx, inst }, quelle, unsenkbar = false) {
+  if (inst) return steht(engine, '_sgShield', `creature-${inst.id}`, quelle);
+  return steht(engine, '_sgShield', `hero-${seite}-${heroIdx}`, quelle) || (!unsenkbar && steht(engine, '_bsMarks', `bs-hero-${seite}-${heroIdx}`, quelle));
+}
+/** Dasselbe im `beforeDamage`-Haken. */
+function heldTrefferNegiert(engine, ctx) {
+  const seite = engine._findHeroOwner(ctx.target);
+  return seite >= 0 && schonNegiert(engine, { seite, heroIdx: engine.gs.players[seite].heroes.indexOf(ctx.target) }, ctx.source, !!ctx.cannotBeReduced);
+}
+
+module.exports = { schonNegiert, heldTrefferNegiert, setzen, verbrauchen, steht, gefragt, merken, vergessen };

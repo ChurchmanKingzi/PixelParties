@@ -173,18 +173,21 @@ function echteZuegeVon(engine, pi, bis, ab = 1) {
 
 function echteEigeneZuegeBis(engine, pi, turn, ab = 1) {
   const t = turn ?? engine.gs.turn ?? 1;
+  if (engine.gs.skillTest) return Math.floor((t - ab) / 2) + 1;   // Rounds zählen 1, 3, 5 …, jeder Sitz ist einmal je Round dran
   if (!zweiSpieler(engine)) return Math.floor((t - ab) / Math.max(1, engine.playerCount())) + 1;
   return echteZuegeVon(engine, pi, t, ab).length;
 }
 
 function echterEigenerZugIndex(engine, pi, turn, ab = 1) {
   const t = turn ?? engine.gs.turn ?? 1;
+  if (engine.gs.skillTest) return Math.floor((t - ab) / 2) + 1;
   if (!zweiSpieler(engine)) return Math.floor((t - ab) / Math.max(1, engine.playerCount())) + 1;
   if (t < ab || zugBesitzer(engine, t) !== pi || zugFaelltAus(engine, t)) return null;
   return echteZuegeVon(engine, pi, t, ab).length;
 }
 
 function echterEigenerZugNr(engine, pi, k, ab = 1) {
+  if (engine.gs.skillTest) return 2 * k - 1;
   if (!zweiSpieler(engine)) {   // alte Rechnung (ohne Skip-Wissen)
     const gs = engine.gs, t = gs.turn || 1;
     const starter = (t % 2 === 1) ? gs.activePlayer : engine.opponentOf(gs.activePlayer);
@@ -213,6 +216,22 @@ function istFolgezug(engine, pi, letzteNr, turn) {
   return letzteNr >= (vor ?? 0);
 }
 
+/**
+ * Zugnummer des NÄCHSTEN Zuges von `pi` („during your/their next turn"), vom laufenden Zug aus. Duell: der übernächste Zug, wenn er gerade dran ist, sonst der nächste.
+ * Skill Test: alle Sitze teilen sich die Nummer ihrer Round (1, 3, 5 …; eine gerade Nummer gibt es nie). Wer nicht gerade am Zug ist und in dieser Round noch handeln kann, ist noch in ihr dran.
+ */
+function naechsteZugNr(engine, pi) {
+  const gs = engine.gs, t = gs.turn || 1;
+  if (!gs.skillTest) return gs.activePlayer === pi ? t + 2 : t + 1;
+  return gs.activePlayer === pi || gs.skillTest.passed?.[pi] || !require('../../skilltest/rounds').seatHasActor(engine, pi) ? t + 2 : t;
+}
+
+/** Zugnummer des ERSTEN Zuges von `pi`, beim Spielstart gefragt („your first turn": Willy, Night). */
+function ersteZugNr(engine, pi) {
+  const gs = engine.gs, t = gs.turn || 1;
+  return gs.skillTest || gs.activePlayer === pi ? t : t + 1;
+}
+
 /** Läuft das Fenster einer Zone (Anti Magic Zone, Null Zone) mit dieser Frist noch? */
 function windowActive(gs, expiresAtTurn, expiresForPlayer) {
   if (typeof expiresAtTurn !== 'number') return false;
@@ -226,5 +245,5 @@ function windowActive(gs, expiresAtTurn, expiresForPlayer) {
 
 module.exports = { windowActive,
   zugBesitzer, istEchterZug, fristenNachSkip,
-  zugFaelltAus, echteEigeneZuegeBis, echterEigenerZugIndex, echterEigenerZugNr, vorigerEchterEigenerZug, istFolgezug,
+  zugFaelltAus, echteEigeneZuegeBis, echterEigenerZugIndex, echterEigenerZugNr, vorigerEchterEigenerZug, istFolgezug, naechsteZugNr, ersteZugNr,
 };

@@ -98,11 +98,8 @@ module.exports = {
       const gs      = engine.gs;
       const pi      = ctx.cardOwner;
       const heroIdx = ctx.cardHeroIdx;
-      const oppIdx  = engine.opponentOf(pi);
-      const oppPs   = gs.players[oppIdx];
 
       // Must have > 1 card in hand
-      if (!oppPs || engine.handSizeWithoutResolving(oppIdx) <= 1) return;   // die Karte, die er gerade spielt, zählt nicht mehr
 
       // Respect opp-hand interaction lock (e.g. Slow was cast this turn)
       if (require('./_gegnerhand-sperre').gegnerHandGesperrt(gs, pi)) return;
@@ -118,25 +115,32 @@ module.exports = {
         c.heroIdx === heroIdx && c.name === EYE_NAME,
       ) || (ctx.schlagStand && engine.trugBeimSchlag(hero, EYE_NAME));
       const discardCount = hasWhiteEye ? 2 : 1;
+      const genug = (sitz) => engine.handSizeWithoutResolving(sitz) > 1;   // die Karte, die er gerade spielt, zählt nicht mehr
+      if (!engine.gegnerMit(pi, genug)) return;
 
-      // Flash Arthor's hero zone + stream his card to both players
-      engine._broadcastEvent('card_effect_flash', { owner: feld, heroIdx });
-      engine._broadcastEvent('card_reveal', { cardName: 'Arthor, the King of Blackport' });
-      await engine._delay(400);
+      await engine.mitGegner(pi, CARD_NAME, 'Which opponent must discard?', genug, async () => {
+        const oppIdx = engine.opponentOf(pi);
+        if (!gs.players[oppIdx] || !genug(oppIdx)) return;
 
-      await engine.actionPromptForceDiscard(oppIdx, discardCount, {
-        title: CARD_NAME,
-        source: CARD_NAME,
-        description: `Arthor forces you to discard ${discardCount} card${discardCount > 1 ? 's' : ''}.`,
+        // Flash Arthor's hero zone + stream his card to both players
+        engine._broadcastEvent('card_effect_flash', { owner: feld, heroIdx });
+        engine._broadcastEvent('card_reveal', { cardName: 'Arthor, the King of Blackport' });
+        await engine._delay(400);
+
+        await engine.actionPromptForceDiscard(oppIdx, discardCount, {
+          title: CARD_NAME,
+          source: CARD_NAME,
+          description: `Arthor forces you to discard ${discardCount} card${discardCount > 1 ? 's' : ''}.`,
+        });
+
+        engine.log('arthor_discard', {
+          player: gs.players[pi].username,
+          spell: ctx.spellName,
+          count: discardCount,
+          whiteEye: hasWhiteEye,
+        });
+        engine.sync();
       });
-
-      engine.log('arthor_discard', {
-        player: gs.players[pi].username,
-        spell: ctx.spellName,
-        count: discardCount,
-        whiteEye: hasWhiteEye,
-      });
-      engine.sync();
     },
   },
 };

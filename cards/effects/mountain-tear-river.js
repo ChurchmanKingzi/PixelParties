@@ -171,6 +171,7 @@ module.exports = {
         engine.log('mountain_tear_river_burn', { target: t.cardName || gs.players[t.owner]?.heroes?.[t.heroIdx]?.name, type: t.type, player: ps.username, telekinesis: true });
         engine.sync();
       }
+      if (!t) return null;   // das Ziel-Fenster hat die Wirkung negiert (MOE Shield …): keine zweite Frage
       sourceInfo = { ...sourceInfo, owner: -1, heroIdx: -1, cardInstance: null };   // der Angreifer-Teil unten entfaellt
     }
 

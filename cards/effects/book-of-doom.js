@@ -7,7 +7,6 @@
 //  Hard once per turn.
 // ═══════════════════════════════════════════
 
-const { opponentOfGs } = require('./_opp');
 const { szene, kartenZone, DOOM_MS } = require('./_film-szenen-shared');
 const CARD_NAME = 'Book of Doom';
 const DAMAGE_PER_TARGET = 50;
@@ -39,12 +38,11 @@ module.exports = {
 
   getValidTargets(gs, pi, engine) {
     if (!engine) return [];
-    const oppIdx = opponentOfGs(gs, pi);
     // Both sides — the player can target any hero or creature on the board
     const ownHeroes = engine.getControlledHeroTargets(pi);
     const ownCreatures = engine.getCreatureTargets(pi);
-    const oppHeroes = engine.getControlledHeroTargets(oppIdx);
-    const oppCreatures = engine.getCreatureTargets(oppIdx);
+    const oppHeroes = engine.opponentsOf(pi).flatMap(g => engine.getControlledHeroTargets(g));
+    const oppCreatures = engine.opponentsOf(pi).flatMap(g => engine.getCreatureTargets(g));
     return [...ownHeroes, ...ownCreatures, ...oppHeroes, ...oppCreatures];
   },
 

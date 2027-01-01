@@ -31,6 +31,7 @@ const { CONFIG } = require('./config');
 
 const PHASE_RESOURCE = 1;
 const PHASE_ACTION = 3;
+const PHASE_END = 5;
 
 const stOf = (engine) => engine.gs.skillTest;
 
@@ -51,16 +52,14 @@ const heroAlive = (h) => !!(h && h.name && h.hp > 0);
 
 /** Lebende, nicht erschöpfte Heroes dieses Sitzes, die handeln können. */
 function heroActors(engine, seat) {
+  return freeHeroes(engine, seat).filter(x => x.physOwner === seat).map(x => x.heroIdx);
+}
+
+/** Alle Heroes, die dieser Sitz gerade KONTROLLIERT und die noch handeln können: eigene (ohne verliehene) und übernommene. */
+function freeHeroes(engine, seat) {
   const st = stOf(engine);
-  const ps = engine.gs.players[seat];
-  const out = [];
-  (ps.heroes || []).forEach((h, hi) => {
-    if (!heroAlive(h) || st.exhaustedHeroes[heroKey(seat, hi)]) return;
-    if (engine.canHeroPerformAction && !engine.canHeroPerformAction(seat, hi)) return;
-    if (isIncapacitated(h)) return;
-    out.push(hi);
-  });
-  return out;
+  return engine.heroesControlledBy(seat).filter(({ physOwner, heroIdx, hero }) => heroAlive(hero) && !st.exhaustedHeroes[heroKey(physOwner, heroIdx)]
+    && (!engine.canHeroPerformAction || engine.canHeroPerformAction(physOwner, heroIdx)) && !isIncapacitated(hero));
 }
 
 /** Zustände, in denen ein Hero keine Aktion ausführen kann. */
@@ -100,7 +99,7 @@ function heroEffectActors(engine, seat) {
  * dass der Sitz gerade `activePlayer` ist — der Aufrufer stellt das sicher.
  */
 function hasActor(engine, seat) {
-  return heroActors(engine, seat).length > 0 || creatureActors(engine, seat).length > 0 || heroEffectActors(engine, seat).length > 0;
+  return freeHeroes(engine, seat).length > 0 || creatureActors(engine, seat).length > 0 || heroEffectActors(engine, seat).length > 0;
 }
 
 function withActive(engine, seat, fn) {
@@ -124,7 +123,7 @@ function seatHasActor(engine, seat) {
 
 // ── Eliminierung ───────────────────────────────────────────────────
 function seatAlive(engine, seat) {
-  return (engine.gs.players[seat].heroes || []).some(heroAlive);
+  return require('../cards/effects/_opp').sitzLebt(engine.gs, seat);
 }
 function livingSeats(engine) {
   return engine.gs.players.map((_, i) => i).filter(i => seatAlive(engine, i));
@@ -182,8 +181,11 @@ async function endRound(engine) {
         await engine.runHooks(HOOKS.ON_PHASE_END, { phase: 'Action Phase', phaseIndex: 3 });
         st.actionPhaseOpen[seat] = false;
       }
+      // Die End Phase des Sitzes: Karten lesen die Phase aus `gs.currentPhase` (Willy, Hot Skull Potato), Karian legt Frost/Betäubung zu ihrem Beginn zum Ablaufen zurück.
+      gs.currentPhase = PHASE_END;
+      await engine.runHooks(HOOKS.ON_PHASE_START, { phase: 'End Phase', phaseIndex: PHASE_END });
       await engine.processStatusExpiry('END');
-      await engine.runHooks(HOOKS.ON_PHASE_END, { phase: 'End Phase', phaseIndex: 5 });
+      await engine.runHooks(HOOKS.ON_PHASE_END, { phase: 'End Phase', phaseIndex: PHASE_END });
       if (engine._flushSurpriseDrawChecks) await engine._flushSurpriseDrawChecks();
       await engine._processForceKills();
       if (engine._handStufenZaehler) await engine._handStufenZaehler(seat);
@@ -243,6 +245,7 @@ async function beginTurn(engine, seat) {
   // Was im Normalspiel „pro Turn" ist, gilt hier pro Round: der Beginn der Action Phase (Phasenbeginn-Effekte,
   // Reaktionsfenster „wenn die Action Phase des Gegners beginnt", Zusatzaktions-Vergabe) läuft nur beim
   // ERSTEN Zug des Sitzes in dieser Round; spätere Züge derselben Round sind weitere Aktionen derselben Action Phase.
+  try { await engine.runHooks('onSkillTestZug', { _skipReactionCheck: true }); } catch (e) { console.error('[skilltest] onSkillTestZug:', e && e.message); }   // „during your turn"-Passive neu rechnen (Lizbeth)
   if (!st.actionPhaseOpen[seat]) {
     st.actionPhaseOpen[seat] = true;
     ps.bonusActions = null;
@@ -253,7 +256,6 @@ async function beginTurn(engine, seat) {
   }
   gs.currentPhase = PHASE_ACTION;
   try { gs.unactivatableArtifacts = engine.getUnactivatableArtifacts(seat); } catch { /* optional */ }
-  if (typeof engine._stOnTurn === 'function') engine._stOnTurn(seat);
 }
 
 /**
@@ -261,23 +263,44 @@ async function beginTurn(engine, seat) {
  * eine neue starten. Gibt zurück, ob das Spiel weiterläuft.
  */
 async function advance(engine, host, afterSeat) {
+  const st = stOf(engine);
+  if (!engine._inMctsSim && st._timer) { clearTimeout(st._timer); st._timer = null; }   // der Zug ist vorbei: sein Timer gilt nicht für Fragen am Rundenende oder den nächsten Zug
+  st.treiber = (st.treiber || 0) + 1;
+  let am = null;
+  try { am = await advanceKern(engine, host, afterSeat); } finally { st.treiber--; }
+  if (am == null) return false;
+  if (typeof engine._stOnTurn === 'function') engine._stOnTurn(am);
+  engine.sync();
+  return true;
+}
+
+/** Läuft gerade eine Aktion ODER der Rundentreiber (Zugwechsel, Rundenende, Rundenanfang)? Solange nimmt niemand einen Zug; Aufgeben, Weggang und Passen lösen ihn nicht ein zweites Mal aus. */
+function beschaeftigt(st) { return !!st.busy || (st.treiber || 0) > 0; }
+
+/** Der Ablauf selbst; gibt den Sitz zurück, der jetzt am Zug ist (`null`: Partie vorbei). */
+async function advanceKern(engine, host, afterSeat) {
   const gs = engine.gs, st = stOf(engine);
   for (let guard = 0; guard < 200; guard++) {
-    if (gs.result) return false;
+    if (gs.result) return null;
     const seat = pickNextSeat(engine, afterSeat);
-    if (seat != null) { await beginTurn(engine, seat); engine.sync(); return true; }
+    if (seat != null) {
+      await beginTurn(engine, seat);
+      if (gs.result) return null;
+      if ((st.surrendered || []).includes(seat) || st.passed[seat]) { afterSeat = seat; continue; }   // hat bei einer Frage am Zugbeginn aufgegeben
+      return seat;
+    }
     // Niemand kann mehr agieren → Round vorbei.
     await endRound(engine);
-    if (gs.result) return false;
+    if (gs.result) return null;
     // Ist überhaupt noch jemand im Rennen, der in der nächsten Round handeln könnte?
     await startRound(engine, host);
     afterSeat = null;
-    if (gs.result) return false;
+    if (gs.result) return null;
     // Sicherheitsnetz gegen Endlos-Partien (z. B. ein Sperr-Effekt, der den letzten Gegner dauerhaft schützt): nach MAX_ROUNDS entscheiden die
     // meisten Heroes/HP. Echte Partien enden nach rund 6 Rounds (selten über 40).
     if (CONFIG.MAX_ROUNDS && st.round > CONFIG.MAX_ROUNDS) {
       engine.onGameOver(engine.room, resolveStalemateWinner(engine), 'round_limit');
-      return false;
+      return null;
     }
     // Falls auch in der frischen Round niemand handeln kann (alle Sitze ohne Akteure), abbrechen — aber erst nach ein paar leeren Rounds:
     // Betäubung, Frost und Co. enden mit der Round, und Creatures ohne nutzbaren Effekt zählen nicht mehr als Akteur (siehe creatureActors).
@@ -285,11 +308,11 @@ async function advance(engine, host, afterSeat) {
       st.emptyRounds = (st.emptyRounds || 0) + 1;
       if (st.emptyRounds >= EMPTY_ROUNDS_LIMIT) {
         if (!gs.result) engine.onGameOver(engine.room, resolveStalemateWinner(engine), 'no_actors');
-        return false;
+        return null;
       }
     } else st.emptyRounds = 0;
   }
-  return false;
+  return null;
 }
 
 /** Niemand kann mehr handeln: wer die meisten lebenden Heroes/HP hat, gewinnt. */
@@ -356,7 +379,7 @@ function requiredPhase(room, pi, event, params) {
 /** Vor einem Spielereignis die passende Phase einstellen (nicht, solange eine Aktion läuft). */
 function setPhaseFor(room, pi, event, params) {
   const gs = room.gameState, st = gs && gs.skillTest;
-  if (!st || st.busy || gs.result || gs.activePlayer !== pi) return;
+  if (!st || beschaeftigt(st) || gs.result || gs.activePlayer !== pi) return;
   gs.currentPhase = requiredPhase(room, pi, event, params);
 }
 
@@ -410,7 +433,7 @@ function actedHeroesOf(st, seat) {
 /** Zähler auf den handelnden Helden stellen. Gibt die Daten fürs Zurückstellen zurück. */
 function ecoEnter(st, ps, pi, kind, params) {
   const hi = (kind === 'activate_creature_effect' || !params || params.heroIdx == null) ? null : params.heroIdx;
-  const key = hi == null ? null : heroKey(pi, hi);
+  const key = hi == null ? null : heroKey(params.charmedOwner ?? pi, hi);   // Brettseite des Heroes (übernommene haben ihre eigene Hauptaktion)
   const eco = key ? (st.heroEco[key] || (st.heroEco[key] = { played: 0, playedTurn: 0 })) : null;
   ps._actionsPlayedThisPhase = eco ? eco.played : 0;
   ps._actionsPlayedThisTurn = eco ? eco.playedTurn : 0;        // zählt (anders als die Phase) auch Main-Phase-Aktionen
@@ -424,7 +447,7 @@ function ecoLeave(st, ps, pi, ctx) {
   ps._actionsPlayedThisPhase = 0; ps._actionsPlayedThisTurn = 0;
   // Neutraler Round-Stand: alle Helden, die in dieser Round gehandelt haben (der Zug des Helden steht dann in exhaustedHeroes).
   const union = new Set(actedHeroesOf(st, pi));
-  for (const h of (ps.heroesActedThisTurn || [])) union.add(h);
+  for (const h of (ps.heroesActedThisTurn || [])) if (h !== ctx.hi || !ctx.key || ctx.key === heroKey(pi, h)) union.add(h);
   ps.heroesActedThisTurn = [...union];
 }
 
@@ -445,8 +468,9 @@ async function act(room, pi, kind, params, fn, host) {
   const gs = room.gameState, engine = room.engine, st = gs && gs.skillTest;
   if (!st) return fn();
   if (st.phase !== 'battle' || gs.result) return false;
+  if ((st.treiber || 0) > 0) return false;   // Zugwechsel läuft
   if (!CONSUMING_KINDS.has(kind)) { const r = await fn(); if (engine._stFlushReactions) engine._stFlushReactions(); return r; }
-  if (gs.activePlayer !== pi || st.busy) return false;
+  if (gs.activePlayer !== pi || beschaeftigt(st)) return false;
 
   gs.currentPhase = requiredPhase(room, pi, kind, params);
   st.busy = true;
@@ -499,7 +523,8 @@ async function act(room, pi, kind, params, fn, host) {
     return ok;
   }
 
-  for (const hi of acted) st.exhaustedHeroes[heroKey(pi, hi)] = true;
+  const seite = params && params.charmedOwner != null ? params.charmedOwner : pi;
+  for (const hi of acted) st.exhaustedHeroes[heroKey(params && hi === params.heroIdx ? seite : pi, hi)] = true;
   ecoLeave(st, ps, pi, eco);
   if (kind === 'activate_creature_effect') {
     const inst = creatureInstOf(engine, pi, params || {});
@@ -514,7 +539,7 @@ async function act(room, pi, kind, params, fn, host) {
 /** „Attack" ist im Modus keine Handkarte: ein Klick spielt die echte Karte kurz ein und räumt sie danach weg. */
 async function playBaseAttack(room, pi, heroIdx, host) {
   const gs = room.gameState, engine = room.engine, ps = gs.players[pi];
-  if (gs.activePlayer !== pi || (gs.skillTest && gs.skillTest.busy)) return false;
+  if (gs.activePlayer !== pi || (gs.skillTest && beschaeftigt(gs.skillTest))) return false;
   ps.hand.push('Attack');
   if (gs.skillTest) gs.skillTest.virtualAttack = pi;    // die Karte gibt es nur für den Server; die Oberfläche bekommt sie nie zu sehen (server.js sendGameState)
   const handIndex = ps.hand.length - 1;
@@ -540,7 +565,7 @@ async function playBaseAttack(room, pi, heroIdx, host) {
 /** Spieler beendet seine Round: alle seine übrigen Akteure verfallen bis zur nächsten Round. */
 async function passRound(room, pi, host) {
   const gs = room.gameState, engine = room.engine, st = gs.skillTest;
-  if (!st || st.phase !== 'battle' || gs.result || gs.activePlayer !== pi || st.busy) return false;
+  if (!st || st.phase !== 'battle' || gs.result || gs.activePlayer !== pi || beschaeftigt(st)) return false;
   st.passed[pi] = true;
   engine.log && engine.log('skilltest_pass', { seat: pi, round: st.round });
   await advance(engine, host, pi);
@@ -553,7 +578,7 @@ async function passRound(room, pi, host) {
  */
 async function skipWithCreature(room, pi, params, host) {
   const gs = room.gameState, engine = room.engine, st = gs.skillTest;
-  if (!st || st.phase !== 'battle' || gs.result || gs.activePlayer !== pi || st.busy) return false;
+  if (!st || st.phase !== 'battle' || gs.result || gs.activePlayer !== pi || beschaeftigt(st)) return false;
   const { heroIdx, zoneSlot, charmedOwner } = params || {};
   if (charmedOwner != null || !Number.isInteger(heroIdx) || !Number.isInteger(zoneSlot)) return false;
   const inst = engine.cardInstances.find(c => c.zone === 'support' && c.owner === pi && (c.controller ?? c.owner) === pi && c.heroIdx === heroIdx && c.zoneSlot === zoneSlot);
@@ -572,7 +597,7 @@ async function skipWithCreature(room, pi, params, host) {
 }
 
 module.exports = {
-  act, playBaseAttack, actedHeroesOf, passRound, skipWithCreature, setWatch, CONSUMING_KINDS, METER_HOOKS, requiredPhase, setPhaseFor,
+  act, beschaeftigt, playBaseAttack, actedHeroesOf, passRound, skipWithCreature, setWatch, CONSUMING_KINDS, METER_HOOKS, requiredPhase, setPhaseFor,
   roundOrder, nextStarter, heroKey, heroAlive, heroActors, creatureActors, heroEffectActors, hasActor, seatHasActor,
   seatAlive, livingSeats, withActive,
   startRound, endRound, beginTurn, advance, pickNextSeat, isIncapacitated, roundTurn,

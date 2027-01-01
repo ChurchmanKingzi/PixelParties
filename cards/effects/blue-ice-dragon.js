@@ -375,6 +375,7 @@ module.exports = {
       types: ['hero', 'creature'],
       damageType: 'creature',
       baseDamage: FROZEN_DAMAGE,
+      schadetZiel: (t) => targetIsFrozen(engine, t),   // sonst nur Freeze: kein Angebot für Bamboo Shield & Co.
       title: CARD_NAME,
         // Statusangabe fuer den LERNKANAL (Als Vorgabe 9.8.): diese Karte
         // traegt Schaden UND Status. Das Ziel-Gate filtert deshalb NICHT —

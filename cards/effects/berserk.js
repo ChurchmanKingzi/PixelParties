@@ -71,7 +71,7 @@ function _countBerserksOnHero(engine, ownerIdx, heroIdx, excludeInstId = null) {
 }
 
 const { candidateHosts, attachToHero, anhaengselUmgelenkt, statusErgebnisBuchen } = require('./_attachment-shared');
-const { opponentOfGs } = require('./_opp');
+const { alleSeitenGs } = require('./_opp');
 
 /** Berserk am Wirt anlegen — fuer das Spielen der Karte UND das Umhaengen (Inheritance Ceremony, 12.10.). */
 async function berserkAnlegen(engine, appliedBy, owner, heroIdx) {
@@ -126,7 +126,7 @@ module.exports = {
 
   // Need at least one Hero (any side) with a free Support slot.
   spellPlayCondition(gs, pi, engine) {
-    return candidateHosts(gs, pi, engine, { sides: [pi, opponentOfGs(gs, pi)] }).length > 0;
+    return candidateHosts(gs, pi, engine, { sides: alleSeitenGs(gs, pi) }).length > 0;
   },
   // ★★ v1145 (Al 17.9.): KEIN `attachmentHosts` mehr — gezogen wird wie
   // bei jedem Spell auf den WIRKER, die Zielwahl oeffnet `onPlay`
@@ -144,7 +144,7 @@ module.exports = {
       // Magic-Schutz des Wirts inklusive (blockiert → Karte in den
       // Discard des Casters, wie bisher).
       const res = await attachToHero(ctx, CARD_NAME, {
-        sides: [pi, engine.opponentOf(pi)],
+        sides: engine.alleSeiten(pi),
         ignoreDropHints: true,
         description: 'Attach Berserk to any Hero. That Hero can only Attack (max 2/turn) but gets one free additional Attack per turn.',
         confirmLabel: '😡 Attach!', confirmClass: 'btn-danger', skipEnterHook: true,
