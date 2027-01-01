@@ -42,7 +42,7 @@ def rasten(a, streu=0):
 
 
 def kulissen():
-    for n in ('sterne', 'wand', 'wurzel', 'lichtung', 'lava', 'asche'):
+    for n in ('sterne', 'wand', 'wurzel', 'lichtung', 'lava', 'asche', 'krater'):
         im = Image.open(os.path.join(Q, n + '.png')).convert('RGB')
         if n in ('wand', 'lava'):                      # schwarze Balken oben und unten weg
             a = np.array(im).max(2).max(1)

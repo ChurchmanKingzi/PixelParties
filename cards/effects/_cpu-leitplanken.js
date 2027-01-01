@@ -136,6 +136,7 @@ const LEITPLANKEN = [
   require('./_leitplanke-idej'),
   require('./_leitplanke-steamdwarfs'),
   require('./_leitplanke-klaus'),
+  require('./_leitplanke-stellan'),
 ];
 
 let _abschalter = null;

@@ -92,6 +92,30 @@ PORTRAET = {'kris': ('chars3', 5, 9, 5, 2, 'LightmapRitual', True), 'klaus': ('c
             'rachel': ('chars4', 5, 3, 6, 2, 'LightmapRachel', False), 'erwin': ('chars3', 1, 17, 6, 2, 'LightmapErwin', False)}
 
 
+def extrablatt():
+    """sprites/chars5.png, ergänzt für die Anklage: 0 Rhia, 1 Stephen, 2 Kris verschnürt (ihr Kopf auf dem gefesselten Körper des Originals, Augen zu), 3 Asriel mit
+    Pistole nach rechts, 4 Asriel stehend. Alle Richtungen und Schritte zeigen dasselbe Bild."""
+    koerper = figur('chars3', 3, 0, 2)
+    def verschnuert(blatt, nr):
+        kopf, o = figur(blatt, nr, 2, 1), Image.new('RGBA', (24, 32))
+        o.alpha_composite(koerper.crop((0, 17, 24, 32)), (0, 17))
+        o.alpha_composite(kopf.crop((0, 0, 24, 18)), (0, 0))
+        q = o.load()
+        for y in range(12, 17):
+            for x in range(6, 18):
+                r, g, b, a = q[x, y]
+                if a and b >= r - 6 and b > 90:                 # Augenweiß und Iris: zu
+                    q[x, y] = (26, 20, 18, 255) if y >= 15 else (150, 104, 74, 255)
+        return o
+    bilder = [verschnuert('chars4', 1), verschnuert('chars2', 5), verschnuert('chars3', 5), figur('chars3', 2, 2, 0).transpose(Image.FLIP_LEFT_RIGHT), figur('chars1', 5, 2, 1)]
+    blatt = Image.new('RGBA', (288, 256))
+    for n, f in enumerate(bilder):
+        for d in range(4):
+            for p in range(3):
+                blatt.paste(f, (n % 4 * 72 + p * 24, n // 4 * 128 + d * 32))
+    blatt.save(os.path.join(ZIEL, 'chars5.png'))
+
+
 def portraets(boden, oben, ev):
     for wer, (blatt, nr, x, y, d, l, kreis) in PORTRAET.items():
         im = boden.copy()
@@ -116,4 +140,5 @@ if __name__ == '__main__':
     listen = [b for e in ev.values() for s in e['seiten'] for b in s['tun']]
     for n in sorted({b[2] for b in listen if b[0] == 11110 and not b[2].startswith('IntroText') and b[2] != 'Blackscreen'}):
         lade(f'Picture/{n}.png').save(os.path.join(ZIEL, f'bild_{n}.png'))
+    extrablatt()
     portraets(boden, oben, ev)

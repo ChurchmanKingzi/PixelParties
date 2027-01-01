@@ -11,8 +11,11 @@ import json
 import os
 import re
 import struct
+import sys
 
 HIER = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HIER)
+import anklage  # noqa: E402
 Q = os.path.join(HIER, 'quellen')
 ZIEL = os.path.join(HIER, '..', 'daten')
 
@@ -155,10 +158,12 @@ def umformen(l):
                 zeilen.append(l[i][2])
                 i += 1
             if 'Rhia Vale' in s:            # ab hier erzählt das Outro (js/bilder.js) das Ende; die Boxen bekommen trotzdem ihre Kennungen
-                o.append(['ausklang', tiefe])
+                o.append(['ausklang', tiefe, 'asriel'])
                 ausklang(zeilen, l[i:])
                 break
             o.append(['text', tiefe, box(zeilen)])
+            if [b[2:3] for b in o[-2:]] == [['t0685'], ['t0686']]:
+                o += anklage.befehle()      # wer war es? Das entscheidet der Spieler (kein Teil des Originals; „Ja …“ sagt Kris auch anderswo)
         elif c == 12410:
             m = PFX.match(s)
             if m:

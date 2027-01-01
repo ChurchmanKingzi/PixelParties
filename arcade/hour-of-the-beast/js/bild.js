@@ -10,8 +10,8 @@ const LICHTER = ['LightmapRitual', 'LightmapRitual1', 'LightmapEingang', 'Lightm
 const bild = {}, nebel = {};
 const hole = async (n) => { bild[n] = await ladeBild(ORT + n + '.png'); };
 /** Alles, was die Karte braucht (der Titel zeigt sie schon). */
-export const ladeKarte = () => Promise.all([...['boden', 'oben', 'chars1', 'chars2', 'chars3', 'chars4', 'object1', 'logo'], ...LICHTER.map(n => 'bild_' + n)].map(hole));
-export const ladeKulissen = () => Promise.all([...['sterne', 'wand', 'wurzel', 'lichtung', 'lava', 'asche'].map(n => 'kulisse_' + n), 'maedchen'].map(hole));
+export const ladeKarte = () => Promise.all([...['boden', 'oben', 'chars1', 'chars2', 'chars3', 'chars4', 'chars5', 'object1', 'logo'], ...LICHTER.map(n => 'bild_' + n)].map(hole));
+export const ladeKulissen = () => Promise.all([...['sterne', 'wand', 'wurzel', 'lichtung', 'lava', 'asche', 'krater'].map(n => 'kulisse_' + n), 'maedchen'].map(hole));
 export const dasBild = (n) => bild[n];
 
 /** Ein Nebelbild in Stufe 1–16 des Rasters. */

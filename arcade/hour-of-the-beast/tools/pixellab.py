@@ -22,6 +22,7 @@ BILDER = {
     'lichtung': ('high top-down', 'Top-down view of a dark green forest clearing at night, dense round leafy bushes and trees framing the edges, a few brown tree stumps, empty grass in the center, SNES RPG map.'),
     'lava': ('high top-down', 'Hell throne hall, floor of black basalt cobblestones with glowing red lava between the stones, wall of roaring yellow and orange flames along the top edge, empty floor in the center.'),
     'asche': ('side', 'Ash covered graveyard wasteland at dusk, three simple crooked gravestones side by side in the center, burning ruined city on the horizon under a blood red sky, drifting smoke.'),
+    'krater': ('side', 'An enormous perfectly round smoking crater in a flat barren wasteland seen from its rim, tiny ruined houses at the edge, pale dawn sky with thin clouds, absurdly large empty hole filling the lower half.'),
 }
 
 
