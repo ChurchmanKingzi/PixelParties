@@ -7,7 +7,8 @@ WICHTIGSTE REGEL (Spielgestalter 1.1.2027): Der Stil passt perfekt zur Idle aus 
 * Die Grundhaltung IST das Original. Monia: ihre abgenommene Flugschleife aus MOE Wars (von vorn ihre Hero-Idle), samt Jetpack. Bartas: quellen/bartas-grund.png,
   von vorn seine Hero-Idle, Seite und Rücken aus seinen Kartenmotiven (PixelPartiesSprites, L280, L1290, L199), schräg von PixelLab genau dazu gedreht.
 * KÖPFE kommen nie aus PixelLab: In jedem Bild wird der Kopf gesucht (`suche`) und durch den Originalkopf ersetzt (`setze`), bei Liegenden um 90° gedreht. So ist er
-  überall gleich groß und nie zermatscht. Monia: 32 wehende Köpfe der Flugschleife; Bartas: quellen/bartas-koepfe.png (neutral, Schrei aus L1543/L1326, Augen zu).
+  überall gleich groß und nie zermatscht. Monia: 32 wehende Köpfe der Flugschleife; Bartas: quellen/bartas-koepfe.png (neutral, Schrei aus L1543/L1326, Augen zu; das neutrale Schräggesicht ist seine Frontansicht, um
+  einen Pixel gedreht wie die anderen beiden).
 * Das JETPACK ist das der Idle: Ausleger und Streben 3 Pixel stark, nie wie an Drähten und nie geknickt. PixelLab behält es bei, solange der Auftrag mit dem Original
   beginnt; wird es doch dünn oder bricht es, die Bewegung mit neuer Saat erzeugen, nicht im Code nachziehen.
 PixelLab liefert nur Rumpf, Arme und Beine.
