@@ -75,7 +75,7 @@ function spaltenBoni(engine, seite, heroIdx, vorher = null) {
   for (const c of engine.cardInstances) {
     if (c.heroIdx !== heroIdx || engine.physicalSide(c) !== seite || (c.zone !== 'ability' && c.zone !== 'support') || (vorher && !vorher.je[c.id])) continue;
     const atk = vorher && c.counters?._atkDyn ? vorher.je[c.id].atk : (c.counters?.atkGranted || 0), hp = c.counters?.hpGranted || 0;
-    r.je[c.id] = { atk, hp }; r.atk += atk; r.hp += hp;
+    r.je[c.id] = { atk, hp }; r.atk += atk; r.hp += hp;   // engine-direkt-ok: nur eine Summe, kein Wert eines Heroes
   }
   return r;
 }
@@ -225,7 +225,7 @@ async function zurueck(engine, inst, opts = {}) {
   // Bonuskarten (Fighting, Toughness, Lunatic Cycle …), die in der Zwischenzeit aus ihrer Spalte entfernt wurden: ihre Rücknahme traf den leeren Platz, hier wird sie nachgeholt.
   if (boni) {
     const jetzt = spaltenBoni(engine, pi, heimIdx, boni);
-    if (boni.atk > jetzt.atk) engine._applyHeroAtkDelta(heim, pi, heimIdx, jetzt.atk - boni.atk);
+    if (boni.atk > jetzt.atk) engine._applyHeroAtkDelta(heim, pi, heimIdx, jetzt.atk - boni.atk);   // engine-direkt-ok: Rücknahme eines gebuchten Kartenbonus, kein ATK-Verlust durch einen Effekt
     if (boni.hp > jetzt.hp) engine.decreaseMaxHp(heim, boni.hp - jetzt.hp, { alsoReduceCurrent: true });
   }
   if (engine.heroSideOf(pi, heim) !== kontrolleur) {
