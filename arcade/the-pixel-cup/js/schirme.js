@@ -17,12 +17,8 @@ export class Schirme {
   constructor(g, blaetter, figurblaetter, bilder) { Object.assign(this, { g, b: blaetter, fb: figurblaetter, bilder, lager: {}, spur: [1, 1], knoepfe: [], probe: null }); }
 
   // ── kleine Bilder aus den Blättern ──
-  /** Kopf eines Kämpfers (28×28), mit seinem Aussehen, auf Wunsch gespiegelt. */
-  kopf(id, look = id, links = false) {
-    const k = ['kopf', look, links].join(); if (this.lager[k]) return this.lager[k];
-    const m = this.fb[id].idle, c = flaeche(28, 28), g = c.getContext('2d'), q = this.b[look + '-idle'].bild, r = m.reihen.indexOf(links ? 'r3' : 'r1');
-    g.drawImage(q, 18, r * 64 + (id === 'bartas' ? 20 : 13), 28, 28, 0, 0, 28, 28); return this.lager[k] = c;
-  }
+  /** Porträt (28×28): das Kartenbild des Kämpfers bzw. seines Skins, auf die Figur gezoomt (tools/portraets.py). */
+  portraet(look) { return this.bilder['portraet-' + look]; }
   /** Symbol einer Fähigkeit (34×34): die Bewegung selbst bzw. ihr Effekt. */
   symbol(id, t, look = id) {
     const k = ['symbol', look, t].join(); if (this.lager[k]) return this.lager[k];
@@ -43,7 +39,7 @@ export class Schirme {
     const g = this.g, k = duell.k; for (const [y, h, n] of [[0, 52, 11], [52, 6, 8], [58, 5, 5], [63, 4, 2]]) { g.fillStyle = raster(g, '#08060c', n); g.fillRect(0, y, B, h); }
     k.figuren.forEach((f, i) => {
       const rechts = i === 1, x = rechts ? B - 12 - 62 : 12, farbe = rechts ? CPU : SPIELER, an = f.lp / f.lpMax; this.spur[i] = this.spur[i] < an ? an : Math.max(an, this.spur[i] - dt * .5);
-      rahmen(g, x, 10, 62, 62, farbe); g.drawImage(this.kopf(f.id, f.look, rechts), x + 3, 13, 56, 56);
+      rahmen(g, x, 10, 62, 62, farbe); g.drawImage(this.portraet(f.look), x + 3, 13, 56, 56);
       const w = 200, bx = rechts ? x - 8 - w : x + 70; if (rechts) { g.save(); g.translate(2 * bx + w, 0); g.scale(-1, 1); } balken(g, bx, 26, w, 12, an, this.spur[i], GRUEN); if (rechts) g.restore();
       text(g, lookName(f.id, f.look), bx + w / 2, 13, { an: 'm', farbe: '#ffffff' }); this.hp(f.lp, bx + w / 2, 43, 2); text(g, rechts ? 'CPU' : 'You', rechts ? bx : bx + w, 44, { an: rechts ? 'l' : 'r', farbe });
       for (let s = 0; s < 2; s++) this.pokal(rechts ? bx + w - 11 - s * 16 : bx + 2 + s * 16, 45, duell.siege[i] > s);
@@ -99,21 +95,21 @@ export class Schirme {
     rahmen(g, 22, 48, 308, 224, farbe); g.drawImage(p.c, 26, 52, 300, 216);
     const [art, wie] = GEWICHT_TEXT[ART[id].gewicht]; text(g, lookName(id, look), 176, 60, { an: 'm', gross: 2, farbe: '#ffffff', kontur: '#08060c' }); this.hp(h.lp, 176, 81, 2);      // feste Höhe für alle: frei über dem höchsten Kopf (Monia schwebt)
     text(g, art + ':', 34, 256, { farbe: '#fad54a' }); text(g, wie, 34 + breite(art + ':') + 5, 256, { farbe: '#ffffff' }); if (!frei) text(g, 'Locked! Unlock it in Pixel Parties first.', 34, 243, { farbe: gewarnt < 1 && Math.floor(gewarnt * 10) % 2 ? '#ffffff' : '#ff8566' }); else if (spiegel) text(g, 'Mirror match!', 34, 243, { farbe: '#fad54a' });
-    this.lookfelder = []; if (auswahl.length > 1) auswahl.forEach((a, i) => { const x = 32, y = 96 + i * 42, an = a.look === look; rahmen(g, x, y, 34, 34, an ? (Math.floor(zeit * 4) % 2 ? '#ffffff' : farbe) : MATT, '#14285a'); g.drawImage(this.kopf(id, a.look), x + 3, y + 3); if (!a.frei) { g.fillStyle = raster(g, '#08060c', 5); g.fillRect(x + 3, y + 3, 28, 28); this.schloss(x + 21, y + 20); } this.lookfelder.push([x, y, 34, 34]); });
+    this.lookfelder = []; if (auswahl.length > 1) auswahl.forEach((a, i) => { const x = 32, y = 96 + i * 42, an = a.look === look; rahmen(g, x, y, 34, 34, an ? (Math.floor(zeit * 4) % 2 ? '#ffffff' : farbe) : MATT, '#14285a'); g.drawImage(this.portraet(a.look), x + 3, y + 3); if (!a.frei) { g.fillStyle = raster(g, '#08060c', 5); g.fillRect(x + 3, y + 3, 28, 28); this.schloss(x + 21, y + 20); } this.lookfelder.push([x, y, 34, 34]); });
     rahmen(g, 340, 48, 278, 224, MATT);
     this.felder = []; TASTEN.forEach((t, i) => { this.felder.push([344, 53 + i * 42, 270, 41]); const q = h.faehig[t], y = 56 + i * 42, an = p.taste === t; if (an) { g.fillStyle = raster(g, farbe, 6); g.fillRect(344, y - 3, 270, 41); } g.fillStyle = '#08060c'; g.fillRect(348, y - 1, 36, 36); g.drawImage(this.symbol(id, t, look), 349, y); text(g, t.toUpperCase(), 392, y, { farbe: '#fad54a' }); text(g, q.name, 404, y, { farbe: '#ffffff' }); umbruch(q.text, 212).slice(0, 2).forEach((z, j) => text(g, z, 392, y + 12 + j * 11, { farbe: HELL })); });
     text(g, 'Passive:', 350, 230, { farbe: '#fad54a' }); text(g, h.passiv[0], 350 + breite('Passive: '), 230, { farbe: '#ffffff' }); umbruch(h.passiv[1], 250).slice(0, 2).forEach((z, j) => text(g, z, 350, 242 + j * 11, { farbe: HELL }));
     this.knoepfe = []; const n = 6, S = 52, x0 = B / 2 - (n * S + (n - 1) * 8) / 2;
     for (let i = 0; i < n; i++) {
       const x = x0 + i * (S + 8), y = 286, da = KOEPFE[i], an = i === nr; rahmen(g, x, y, S, S, !da ? '#291f3d' : an ? (Math.floor(zeit * 4) % 2 ? '#ffffff' : farbe) : MATT, da ? '#14285a' : '#12101f'); if (!da) { text(g, '?', x + S / 2, y + 16, { an: 'm', gross: 2, farbe: '#3e3e51' }); continue; }
-      g.drawImage(this.kopf(da, aussehen[da]), 2, 2, 22, 22, x + 4, y + 4, 44, 44); this.knoepfe.push([x, y, S, S]); text(g, HELDEN[da].name, x + S / 2, y - 9, { an: 'm', farbe: an ? '#ffffff' : MATT }); if (wer === 1 && da === ichId) text(g, 'You', x + S / 2, y + S - 11, { an: 'm', farbe: SPIELER });
+      g.drawImage(this.portraet(aussehen[da]), 3, 1, 22, 22, x + 4, y + 4, 44, 44); this.knoepfe.push([x, y, S, S]); text(g, HELDEN[da].name, x + S / 2, y - 9, { an: 'm', farbe: an ? '#ffffff' : MATT }); if (wer === 1 && da === ichId) text(g, 'You', x + S / 2, y + S - 11, { an: 'm', farbe: SPIELER });
     }
   }
   arena(nr, ich, gegner, zeit, ichLook, gegnerLook) {
     const g = this.g, K = Object.keys(ARENEN), W = 190; this.grund('Choose your arena', 'Arrows / Mouse: switch      Enter / Click: fight!      Esc: back'); this.knoepfe = [];
     K.forEach((k, i) => { const a = ARENEN[k], x = 20 + i * 205, y = 56, an = i === nr; rahmen(g, x, y, W, 126, an ? (Math.floor(zeit * 4) % 2 ? '#ffffff' : '#fad54a') : MATT); g.drawImage(this.bilder[a.bild + '-klein'], x + 4, y + 4); if (!an) { g.fillStyle = raster(g, '#08060c', 7); g.fillRect(x + 4, y + 4, 182, 118); } text(g, a.name, x + W / 2, y + 136, { an: 'm', farbe: an ? '#ffffff' : MATT }); this.knoepfe.push([x, y, W, 126]); });
     text(g, ARENEN[K[nr]].text, B / 2, 214, { an: 'm', farbe: HELL });
-    for (const [id, look, x, r, f, n] of [[ich, ichLook, B / 2 - 150, 0, SPIELER, 'You'], [gegner, gegnerLook, B / 2 + 94, 1, CPU, 'CPU']]) { rahmen(g, x, 256, 56, 56, f, '#14285a'); g.drawImage(this.kopf(id, look, r === 1), 2, 2, 24, 24, x + 4, 260, 48, 48); text(g, HELDEN[id].name, x + 28, 244, { an: 'm', farbe: '#ffffff' }); text(g, n, x + 28, 318, { an: 'm', farbe: f }); }
+    for (const [id, look, x, r, f, n] of [[ich, ichLook, B / 2 - 150, 0, SPIELER, 'You'], [gegner, gegnerLook, B / 2 + 94, 1, CPU, 'CPU']]) { rahmen(g, x, 256, 56, 56, f, '#14285a'); g.drawImage(this.portraet(look), 2, 1, 24, 24, x + 4, 260, 48, 48); text(g, HELDEN[id].name, x + 28, 244, { an: 'm', farbe: '#ffffff' }); text(g, n, x + 28, 318, { an: 'm', farbe: f }); }
     text(g, 'VS', B / 2, 272, { an: 'm', gross: 3, farbe: ['#ff8566', '#e73b41', '#8b0d0d'], kontur: '#270d0c' });
   }
 }

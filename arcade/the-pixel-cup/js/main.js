@@ -121,7 +121,7 @@ function maleTitel(dt) {
 }
 function maleEnde(dt) {
   maleKampf(dt, false); g.fillStyle = raster(g, '#08060c', Math.min(11, endeUhr * 22)); g.fillRect(0, 0, B, H); const s = duell.gewonnen, f = duell.k.figuren[s ? 0 : 1], k = Math.min(1, endeUhr / .3);
-  if (s) { const p = bilder.pokal, y = Math.round(74 - (1 - k) * (1 - k) * 60); g.drawImage(p, Math.round(B / 2 - p.width * 1.5), y + 24, p.width * 3, p.height * 3); konfetti(); } else { rahmen(g, B / 2 - 62, 92, 124, 124, CPU, '#14285a'); g.drawImage(schirme.kopf(f.id, f.look), B / 2 - 56, 98, 112, 112); }
+  if (s) { const p = bilder.pokal, y = Math.round(74 - (1 - k) * (1 - k) * 60); g.drawImage(p, Math.round(B / 2 - p.width * 1.5), y + 24, p.width * 3, p.height * 3); konfetti(); } else { rahmen(g, B / 2 - 62, 92, 124, 124, CPU, '#14285a'); g.drawImage(schirme.portraet(f.look), B / 2 - 56, 98, 112, 112); }
   schirme.ansage(s ? 'You win the Pixel Cup!' : `${HELDEN[f.id].name} takes the cup ...`, 30, 4, s ? undefined : ['#ff8566', '#e73b41', '#8b0d0d'], k); text(g, `${duell.siege[0]} : ${duell.siege[1]}`, B / 2 + (s ? 130 : 90), 130, { gross: 4, farbe: '#ffffff', kontur: '#270d0c' });
   if (endeUhr > .9) MENU.ende().forEach(([t], i) => knopf(t, B / 2 - 95, 262 + i * 27, 190, i === nr));
 }
@@ -150,7 +150,7 @@ const skinblatt = async (id, look, a) => { const q = await ladeBild('sprites/' +
 const hole = async (n) => { bilder[n] = await ladeBild('sprites/' + n + '.png'); };
 let alles = null;
 Promise.all([ladeSchrift(), hole('titel'), ...['monia-idle', 'monia-flamme', 'bartas-idle'].map(blatt)]).then(async () => {
-  alles = Promise.all([ladeTon(), hole('pokal'), hole('hp'), ...Object.values(ARENEN).flatMap(a => [hole(a.bild), hole(a.bild + '-klein')]), ...KOEPFE.flatMap(id => BEWEGUNGEN[id].filter(a => a !== 'idle').map(a => blatt(id + '-' + a))), ...KOEPFE.flatMap(id => looks(id).slice(1).flatMap(look => BEWEGUNGEN[id].map(a => skinblatt(id, look, a)))), ...EFFEKTE.map(e => blatt('fx-' + e))]);
+  alles = Promise.all([ladeTon(), hole('pokal'), hole('hp'), ...KOEPFE.flatMap(looks).map(l => hole('portraet-' + l)), ...Object.values(ARENEN).flatMap(a => [hole(a.bild), hole(a.bild + '-klein')]), ...KOEPFE.flatMap(id => BEWEGUNGEN[id].filter(a => a !== 'idle').map(a => blatt(id + '-' + a))), ...KOEPFE.flatMap(id => looks(id).slice(1).flatMap(look => BEWEGUNGEN[id].map(a => skinblatt(id, look, a)))), ...EFFEKTE.map(e => blatt('fx-' + e))]);
   bild = new Bild(w, blaetter); schirme = new Schirme(g, blaetter, figurblaetter, bilder); schirme.beiKlang = (n, x) => ton(n, x);
   titelfiguren = [new Figur('monia', figurblaetter.monia, 84, 156, 1), new Figur('bartas', figurblaetter.bartas, 236, 156, 3)];
   await freigabe(); gehe('titel');

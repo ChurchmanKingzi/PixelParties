@@ -182,3 +182,8 @@ test('Kein Cheese: Gegen jede stumpfe Dauer-Taktik gibt es einen Konter, und bli
   for (const [held, mo] of [['monia', 'nur S'], ['monia', 'nur W'], ['monia', 'nur D'], ['bartas', 'nur D'], ['bartas', 'nur A']]) for (const gegner of ['monia', 'bartas']) { let best = 0; for (const k of KONTER) if (!(k === mo && held === gegner)) { best = Math.max(best, rate([gegner, k], [held, mo])); if (best > .6) break; } assert.ok(best > .6, `${held} „${mo}“ gegen ${gegner}: bester Konter gewinnt nur ${Math.round(best * 100)} %`); }
   for (const held of ['monia', 'bartas']) for (const gegner of ['monia', 'bartas']) assert.ok(rate([gegner, 'Abstand halten'], [held, 'blind hämmern']) > .8, `${held} hämmert blind gegen ${gegner}`);
 });
+
+test('Porträts: jedes Aussehen hat eins, und es ist ein unveränderter Ausschnitt seines Kartenbilds', async () => {
+  const { KOEPFE, looks } = await modul('helden'), werkzeug = lies('tools/portraets.py');
+  for (const look of KOEPFE.flatMap(looks)) { const z = new RegExp(`'${look}': \\('(\\w+)', (\\d+), (\\d+)\\)`).exec(werkzeug); assert.ok(z, 'Ausschnitt fehlt in tools/portraets.py: ' + look); const b = fs.readFileSync(path.join(S, `portraet-${look}.png`)); assert.deepStrictEqual([b.readUInt32BE(16), b.readUInt32BE(20)], [28, 28]); assert.ok(fs.existsSync(path.join(WURZEL, 'data/card-art/native', z[1] + '.png')), z[1]); }
+});
