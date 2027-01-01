@@ -94,6 +94,7 @@ module.exports = {
         confirmLabel: '🧲 Redirect!',
         confirmClass: 'btn-danger',
         cancellable: false,           // Pflicht: „make your opponent choose"
+        _skipRedirectCheck: true,     // die Umleiter des neuen Ziels fragt die Umleitungskette danach selbst
         exclusiveTypes: true,
         maxTotal: 1,
         minRequired: 1,

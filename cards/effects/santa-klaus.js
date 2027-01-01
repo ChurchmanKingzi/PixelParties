@@ -75,7 +75,7 @@ function zahlbar(engine, pi, abzug, gs = engine.gs) {
   // Eine gerade aufloesende eigene Karte (Reaction waehrend der eigenen Attack) liegt noch auf der Hand, ist aber keine Reserve mehr.
   const reserve = engine?._handOhneAufloesendeKarte ? engine._handOhneAufloesendeKarte(ps) : (ps.hand || []);
   // Schon vergeben: gewählte, noch nicht übergebene Karten (seine laufende Attack/sein laufender Spell) und der Preis seiner Reactions, die unaufgelöst in der Kette liegen.
-  const offen = engine?.offeneReactions ? engine.offeneReactions((l, seite) => l.owner === pi && l.cardType !== 'Creature'
+  const offen = engine?.offeneReactions ? engine.offeneReactions((l, seite) => l.owner === pi && (l.cardType !== 'Creature' || l.preisOffen)
     && hatEffekt(gs.players[seite]?.heroes?.[l.casterHeroIdx], CARD_NAME) && !engine._isHeroEffectSilenced(seite, l.casterHeroIdx)).length : 0;
   return reserve.length >= PREIS + abzug + (engine ? gewirktPreis.versprochen(engine, pi, CARD_NAME) : 0) + PREIS * offen;
 }

@@ -216,6 +216,7 @@ module.exports = {
       gs._redirectedOnlyReducibleStamp = {
         owner: redirectTarget.owner, heroIdx: redirectTarget.heroIdx, turn: gs.turn,
         srcOwner: sourceCard?.controller ?? sourceCard?.owner ?? null,
+        srcName: sourceCard?.name || null,
       };
     }
 

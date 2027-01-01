@@ -105,7 +105,7 @@ function _potionIndicesInHand(ps, cardDB, engine, nurFreie = false) {
   // Seine Reactions, die noch unaufgelöst in der Kette liegen, zahlen jede ihre Potion beim Auflösen: so viele sind schon vergeben.
   const gs = engine?.gs, sitz = gs ? gs.players.indexOf(ps) : -1;
   const vergeben = sitz < 0 || !engine.offeneReactions ? 0
-    : engine.offeneReactions((l, seite) => l.owner === sitz && l.cardType !== 'Creature' && hatEffekt(gs.players[seite]?.heroes?.[l.casterHeroIdx], CARD_NAME) && !engine._isHeroEffectSilenced(seite, l.casterHeroIdx)).length;
+    : engine.offeneReactions((l, seite) => l.owner === sitz && (l.cardType !== 'Creature' || l.preisOffen) && hatEffekt(gs.players[seite]?.heroes?.[l.casterHeroIdx], CARD_NAME) && !engine._isHeroEffectSilenced(seite, l.casterHeroIdx)).length;
   // Schon versprochene Potions (Aktion in einer Aktion: Coffee, Learning …) zählen nicht noch einmal.
   for (let e = ps._stNicolasEscrow; e; e = e.vorher) {
     const j = out.indexOf(e.handIdx) >= 0 && ps.hand[e.handIdx] === e.cardName ? out.indexOf(e.handIdx) : out.findIndex(i => ps.hand[i] === e.cardName);
@@ -366,7 +366,7 @@ module.exports = {
 
       const ausStapel = !!ctx._reaktion || !!ctx.imStapel || ctx.fromHandIndex === -1;   // Sparrow/Biomancy haben sie für ihre Frage schon sichtbar abgelegt, als Reaktion gespielt bzw. selbst-räumend (Elixir of Quickness): die Potion liegt schon im Gelöscht-Stapel
       const handIdx = tgtPs.hand.length;
-      await engine.handZugangFenster(tgtPs, ctx.potionName, { source: CARD_NAME, ohneInstanz: true });
+      await engine.handZugangFenster(tgtPs, ctx.potionName, { source: CARD_NAME, ohneInstanz: true, originalOwner: ctx.pileOwner ?? userPi });   // Vampire on Fire löscht sie in den Stapel ihres Besitzers
       try { engine._autoRevealOnEnterHand?.(tgtPi, handIdx, ctx.potionName); } catch {}
       try {
         const fresh = engine._trackCard?.(ctx.potionName, tgtPi, 'hand');

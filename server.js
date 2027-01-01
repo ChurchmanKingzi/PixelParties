@@ -17989,7 +17989,7 @@ io.on('connection', (socket) => {
             room.gameState.players[pi].socketId = socket.id;
             room.gameState.players[pi].disconnected = false;
             socket.join('room:' + activeRoomId);
-            sendGameState(room, pi, { reconnected: true });
+            sendGameState(room, pi, { reconnected: true, kette: room.engine?._ketteAnzeige || undefined });
             // Send chat history on reconnect
             if (room.chatHistory?.length || Object.keys(room.privateChatHistory || {}).length) {
               socket.emit('chat_history', { main: room.chatHistory || [], private: eigenePrivatChats(room, currentUser.username) });
@@ -18142,7 +18142,7 @@ io.on('connection', (socket) => {
         // Läuft schon ein Kampf: Spielzustand an den Wiederkehrenden (Sitz) bzw. Zuschauer schicken.
         if (room.gameState) {
           const spi = room.gameState.players.findIndex(ps => ps.userId === currentUser.userId);
-          if (spi >= 0) sendGameState(room, spi, { reconnected: true });
+          if (spi >= 0) sendGameState(room, spi, { reconnected: true, kette: room.engine?._ketteAnzeige || undefined });
           else sendSpectatorGameState(room);
         }
       }

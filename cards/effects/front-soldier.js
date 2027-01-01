@@ -133,7 +133,11 @@ async function handfalle(ctx, { gegnerKarte, gegnerName, art, schon, negiere }) 
       platz = z; await schildKracht(engine, z.owner ?? pi, z.heroIdx, z.slotIdx);
     },
   });
-  if (!ok) return false;                                            // Abbruch in der Zonenwahl bzw. Soldat negiert: nichts negiert, nichts gezogen
+  if (!ok) {                                                        // Abbruch in der Zonenwahl bzw. Soldat negiert: nichts negiert, nichts gezogen
+    // Gespielt, aber kein Platz mehr (Hero im Gegenfenster gefallen …): in die Ablage wie im Kettenweg, nicht zurück auf die Hand.
+    if (platz && ['hand', 'creationZone'].includes(inst.zone)) await engine._reaktionNegiertUnterbringen(pi, CARD_NAME, 'Creature', { ort: 'hand' }, {});
+    return false;
+  }
 
   negiere();
   engine.log('front_soldier', { player: ps.username, negated: gegnerName, via: art });

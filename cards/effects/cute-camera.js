@@ -118,6 +118,7 @@ module.exports = {
       ctx.setFlag('_reactionNegated', true);
       ctx.setFlag('_reactionNegatedBy', CARD_NAME);
       if (zusatz) engine.log('chain_closed', { card: CARD_NAME, player: ps.username, extraCost: zusatz });
+      await engine._rxAufgeloest(ps, CARD_NAME, rxCast.casterIdx, { heroOwner: rxCast.casterSeite ?? pi });   // schließt ihren Rahmen: spätere Treffer gehören nicht mehr zu ihr
       engine.sync();
     },
   },

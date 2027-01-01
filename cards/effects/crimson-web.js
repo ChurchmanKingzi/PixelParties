@@ -261,7 +261,8 @@ module.exports = {
     // Das Netz betrifft den Angreifer: Balloons & Co. („would be affected by an opponent's Surprise") kommen VOR dem Anlegen dran. Ist er unbeeinflusst, haftet das Netz nicht („if possible") —
     // negiert wird trotzdem, die Karte geht in die Ablage (derselbe Rückfall wie ohne freien Platz).
     await engine.heroAffectWindow(attackerOwner, attackerHi, ctx.card);
-    let haftetNicht = engine.hasEffectImmunity(attackerOwner, attackerHi, ctx.card);
+    let haftetNicht = engine.hasEffectImmunity(attackerOwner, attackerHi, ctx.card)
+      || engine.wirkungPralltAbAmHelden(attackerHero, { sourceOwner: ownerIdx }, ctx.card);   // Charme: „unaffected by other cards and effects"
     let freeSlot = haftetNicht ? -1 : findFreeSupportSlot(attackerPs, attackerHi);
     // Energy Aura & Co. negieren, dass dieser Spell den Angreifer betrifft: das Netz kann nicht haften (sonst bliebe es wirkungslos in seiner Zone).
     if (freeSlot >= 0 && engine.heroSpellWardBlocks(attackerHero, CARD_NAME)) { haftetNicht = true; freeSlot = -1; }

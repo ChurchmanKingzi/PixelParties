@@ -103,7 +103,8 @@ module.exports = {
       ignoreUntargetable: true,
       source: CARD_NAME,
       sourceCardName: CARD_NAME,
-      _skipSurpriseCheck: true, _skipPostTargetReactions: true,   // verschont wird, nicht angegriffen: kein Fenster, das die Karte darunter negieren könnte (Glass Wall, Flooding)
+      // Verschont wird, nicht angegriffen: kein Fenster, das die Karte darunter negieren könnte (Glass Wall, Flooding), und keine Umleitung der Wahl (Anti-Magnet, Challenge).
+      _skipSurpriseCheck: true, _skipPostTargetReactions: true, _skipRedirectCheck: true,
     });
     const id = Array.isArray(antwort) ? antwort[0] : antwort;
     gewaehlt = eigene.find(t => t.id === id) || eigene[0];

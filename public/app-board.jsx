@@ -46925,6 +46925,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
   const [abilityBlockFlash, setAbilityBlockFlash] = useState(null); // { owner, heroIdx, zoneIdx } — white block flash (Resistance absorbing an effect)
   const [levelChanges, setLevelChanges] = useState([]); // [{id, delta, owner, heroIdx, zoneSlot}]
   const deckSearchPendingRef = useRef([]); // Card names queued before sync triggers opp draw anim
+  const ketteZeigenRef = useRef(null);   // `onChainUpdate` für die Kette, die beim Wiedereintritt im Zustand steht
   const [reactionChain, setReactionChain] = useState(null); // [{id, cardName, owner, cardType, isInitialCard, negated, status}]
   // ★ HANDGEISTER (Reaktionen in der Kette): Die Engine nimmt eine Reaktionskarte beim ANKETTEN aus der Hand, ihr Flug in die Ablage passiert aber erst beim
   // AUFLOESEN des Glieds. Bis dahin bleibt sie hier als ausgegrauter „Geist" mit Kettensymbol an ihrem Platz in der Hand stehen (rein visuell, der Spielzustand
@@ -48351,6 +48352,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
     socket.on('play_type_declaration', onTypeDeclaration);
     socket.on('deck_search_add', onDeckSearchAdd);
     socket.on('reaction_chain_update', onChainUpdate);
+    ketteZeigenRef.current = onChainUpdate;
     socket.on('reaction_chain_geister', onChainGeister);
     socket.on('reaction_chain_resolving_start', onChainResolvingStart);
     socket.on('reaction_chain_link_resolving', onChainLinkResolving);
@@ -57051,6 +57053,11 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
       socket.off('deck_to_deleted', onDeckToDeleted);
     };
   }, []);
+
+  // Mitten in einer Kette neu geladen bzw. wieder verbunden: die Leiste kommt mit dem ersten Zustand (`kette`), nicht erst mit dem nächsten Glied.
+  useEffect(() => {
+    if (gameState.reconnected && gameState.kette && ketteZeigenRef.current) ketteZeigenRef.current(gameState.kette);
+  }, [gameState.kette]);
 
   // ── Verworfene Aktion (`action_rejected`): der Server hat eine Aktion ohne jede Wirkung abgebrochen und uns den aktuellen Zustand geschickt. Der Spieler wird damit NICHT behelligt
   // (24.10.: kein Hinweis „That action isn't possible right now", kein Fehlerton) — scheitert im Hintergrund still etwas, gleicht der neue Zustand die Anzeige ab.

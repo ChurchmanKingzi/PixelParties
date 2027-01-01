@@ -419,12 +419,12 @@ async function finishGame(room, winnerIdx, reason, host) {
 
 // ── Sitzwechsel im Kampf ───────────────────────────────────────────
 
-/** Einen hängenden Prompt des Sitzes mit der CPU-Standardantwort auflösen. */
-function answerPromptAsCpu(room, seat) {
+/** Einen hängenden Prompt des Sitzes mit der CPU-Standardantwort auflösen; `ablehnen` (Aufgabe): was sich ablehnen lässt, wird abgelehnt — ein Ausgeschiedener spielt keine Reaction mehr. */
+function answerPromptAsCpu(room, seat, { ablehnen = false } = {}) {
   const gs = room.gameState, ep = gs && gs.effectPrompt;
   if (!ep || ep.ownerIdx !== seat || !room.engine) return;
   try {
-    const resp = room.engine._getCpuGenericResponse(ep, seat);
+    const resp = ablehnen && ep.cancellable !== false ? { cancelled: true } : room.engine._getCpuGenericResponse(ep, seat);
     gs.skillTest._promptSeen = null;
     room.engine.resolveGenericPrompt(resp === undefined ? null : resp, ep.promptId);
   } catch (e) { console.error('[skilltest] Prompt-Übernahme:', e && e.message); }
@@ -484,7 +484,7 @@ async function surrender(room, seat, host) {
   (st.surrendered = st.surrendered || []).push(seat);
   for (const h of gs.players[seat].heroes || []) if (h && h.name) h.hp = 0;
   room.engine.log('skilltest_surrender', { seat, name: gs.players[seat].username });
-  answerPromptAsCpu(room, seat);
+  answerPromptAsCpu(room, seat, { ablehnen: true });
   await zielwahlAlsCpu(room, seat, host, { abbrechen: true });
   await room.engine.checkAllHeroesDead();
   if (gs.result) return;

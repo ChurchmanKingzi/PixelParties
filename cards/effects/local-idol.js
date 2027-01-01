@@ -19,15 +19,18 @@
 const { hasCardType } = require('./_hooks');
 
 /** Juengster nicht negierter gegnerischer Trank in der Kette, falls es sein zweiter dieses Zuges ist. */
-function zielTrank(gs, chain, pi) {
+function zielTrank(engine, chain, pi) {
+  const gs = engine.gs;
   if (!chain || chain.length === 0) return null;
   for (let i = chain.length - 1; i >= 0; i--) {
     const link = chain[i];
     if (link.owner === pi || link.negated) continue;
     if (!hasCardType(link, 'Potion')) continue;
     const opp = gs.players[link.owner];
-    if (opp?._potionZaehlZug != null && opp._potionZaehlZug !== gs.turn) return null;   // Zähler stammt aus einem früheren Zug
-    if ((opp?.potionsUsedThisTurn || 0) !== 1) return null;   // der ZWEITE Trank dieses Zuges
+    const gezaehlt = opp?._potionZaehlZug != null && opp._potionZaehlZug !== gs.turn ? 0 : (opp?.potionsUsedThisTurn || 0);   // Zähler aus einem früheren Zug gilt nicht
+    // Dazu, was schon gespielt ist, aber noch wirkt: Potions tiefer in dieser Kette und äußere Karten (Punch in the Box, in deren Schaden Elixir of Rage gespielt wird).
+    const offen = chain.slice(0, i).filter(l => l.owner === link.owner && hasCardType(l, 'Potion')).length + engine.laufendePotions(link.owner, link);
+    if (gezaehlt + offen !== 1) return null;   // der ZWEITE Trank dieses Zuges
     return { link, index: i };
   }
   return null;
@@ -40,7 +43,7 @@ module.exports = {
   reactionCondition: (gs, pi, engine, chainCtx) => {
     if (!chainCtx?.chain || chainCtx.chain.length < 1) return false;
     if (chainCtx.chain.some(l => l.cardName === 'Local Idol' && l.owner === pi)) return false;
-    return !!zielTrank(gs, chainCtx.chain, pi);
+    return !!zielTrank(engine, chainCtx.chain, pi);
   },
 
   // Nur als Reaktion spielbar.
@@ -57,7 +60,7 @@ module.exports = {
 
   resolve: async (engine, pi, selectedIds, validTargets, chain, myIndex) => {
     if (!chain || myIndex === undefined) return;
-    const ziel = zielTrank(engine.gs, chain.slice(0, myIndex), pi);   // nur unterhalb des Idols: eine spätere Antwort ist schon aufgelöst
+    const ziel = zielTrank(engine, chain.slice(0, myIndex), pi);   // nur unterhalb des Idols: eine spätere Antwort ist schon aufgelöst
     if (!ziel) return;
     await engine.negiereUndNimm(chain, ziel.index, pi, { negationStyle: 'thief', source: 'Local Idol' });
     engine.log('local_idol', {

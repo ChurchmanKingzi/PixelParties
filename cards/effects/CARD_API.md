@@ -2225,6 +2225,8 @@ wurde (dritter Parameter; Pfeile gehören zu ihrer Attack) — auch mitten in de
 Rückstoß trotzdem. Ohne Quelle (oder mit einem Namen, der keine Karte ist) gilt sie wie früher gegen alles; `nurQuelle` ist damit
 der Normalfall. Negiert/halbiert eine Karte den SCHADEN per Marke statt per Immunität (Bamboo Shield, Spectral Armor, Sculpture
 Guards): `_treffer-marke.js` (Marke und Angebot je Ziel + Quelle; nie ein Merker je Spieler).
+**Kein Ziel mehr nach einer Kette:** `_spellCancelled` bzw. `{ cancelled: true }` heißt dann „gespielt und gefizzelt" (zentral in `runHooks`/`executeCardWithChain`), nie „zurück auf die Hand".
+**HP-Untergrenze eines Treffers** („cannot drop below 1 through that damage"): `nachTreffer: { karte, mindestHp: 1 }` statt `amountOverride` — der volle Betrag bleibt für weitere Reaktionen stehen.
 **Vorfenster:** `runHooks('beforeCreatureAffected')` fragt jeden Wächter für ALLE Creatures, die der laufende Effekt trifft
 (`waechterSchutzMerken`/`waechterSchuetzt`): wer mehrere Ziele auf einmal schützt (Vinny, Warrior), meldet sie dort an.
 
@@ -2981,6 +2983,7 @@ ihren Verbrauch selbst und setzt `ctx._skipHeroEffectHopt = true`, statt
 
 #### ★ Wirker handlungsunfähig → das Glied FIZZELT (v1328, Als Befund 24.9.)
 
+**Creature-Effekte (Spielgestalter 1.1.2027):** eine nur BESIEGTE Creature lässt ihren laufenden Effekt nicht entfallen; das tut erst eine Negation (Rolling Boulder, Booby Trap). Betäubt, gefroren oder hart negiert fizzelt er weiter. Unter Queen of Kings [B] wirkt er also auch nach Rolling Boulder.
 **Erweitert (Entscheidung 192, Spielgestalter 26.12.2026):** gilt auch für Beschwörungen, Creature-Effekte, Reactions und Surprises sowie in allen Zielfenstern nach der Zielwahl (`_fensterMitWirker`); neue Aufrufer von `executeCardWithChain` geben `beschwoerer` bzw. `kreaturInst` mit.
 
 Ketten lösen rückwärts auf. Bevor ein Glied mit Helden-Wirker auflöst

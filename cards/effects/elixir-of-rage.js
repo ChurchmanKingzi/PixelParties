@@ -60,10 +60,10 @@ module.exports = {
 
   async preDamageResolve(engine, pi, target, heroIdx, source, amount /*, type */) {
     if (!target || !(target.hp > 0)) return {};
-    const deckel = Math.max(0, target.hp - 1);
-    engine.log('elixir_of_rage', { player: engine.gs.players[pi]?.username, hero: target.name, damage: amount, cappedTo: Math.min(amount, deckel) });
+    engine.log('elixir_of_rage', { player: engine.gs.players[pi]?.username, hero: target.name, damage: amount });
     // `nachTreffer`: die Engine ruft `script.nachTreffer` auf, sobald DIESER Treffer angewendet wurde (lokal am Treffer — keine Marke, die hängenbleiben könnte)
-    return amount > deckel ? { amountOverride: deckel, nachTreffer: { karte: CARD_NAME } } : { nachTreffer: { karte: CARD_NAME } };
+    // `mindestHp`: Untergrenze beim HP-Abzug, keine Senkung des Betrags (Spectral Armor danach halbiert den vollen Schaden)
+    return { nachTreffer: { karte: CARD_NAME, mindestHp: 1 } };
   },
 
   /** Der Treffer ist gelandet: ATK + tatsächlich erlittener Schaden, dauerhaft. */

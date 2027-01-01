@@ -163,6 +163,7 @@ module.exports = {
 
       const inst = engine.cardInstances.find(c => c.id === tot.instId);
       if (!inst || engine.kehrtNachTodZurueck(inst)) return;   // Trial of Coolness holt sie in ihre alte Zone zurück
+      if (inst._deathClaim) return;                            // schon beansprucht (Hunting, Sas'Za): keine Frage, deren Antwort nichts mehr ändert
       const slot = await engine.platzAmHeldWaehlen(tot.controller ?? tot.owner, toeter.owner, toeter.heroIdx, plaetze, tot.name, CARD_NAME);
       if (inst._deathClaim) return;                            // schon beansprucht (Hunting, Sas'Za): das Stehlen hat Vorrang (Spielgestalter 24.12.2026)
 
