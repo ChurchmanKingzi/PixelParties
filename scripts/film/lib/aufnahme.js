@@ -6,7 +6,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   const browser = await chromium.launch(); const ctx = await browser.newContext({ viewport: { width: 1920, height: 1080 } });
   await ctx.request.post(O.BASIS + '/api/auth/login', { data: { username: P.spieler, identifier: P.spieler, password: 'film1234' } });
   const page = await ctx.newPage(); page.on('pageerror', e => console.log('[Seitenfehler]', e.message));
-  await page.goto(O.BASIS + '/'); await page.waitForFunction(() => window.socket && window.socket.connected, null, { timeout: 30000 }); await sleep(2000); await page.click('.menu-nav-btn:has-text("SINGLEPLAYER")'); await page.click('[data-sp="cpu"]'); await sleep(1200);
+  await page.goto(O.BASIS + '/'); await page.waitForFunction(() => window.socket && window.socket.connected, null, { timeout: 30000 }); await sleep(2000); await page.click('[data-menu="cpu"]'); await sleep(1200);
   await page.evaluate(([gegner, puzzle]) => { window.__rec = []; const t0 = performance.now(); socket.onAny((ev, ...args) => { __rec.push({ t: performance.now() - t0, ev, args: JSON.parse(JSON.stringify(args)) }); }); if (puzzle) { window.__alsPartie = 1; socket.emit('start_puzzle_attempt', { puzzleId: puzzle, difficulty: puzzle.split('/')[0] }); } else socket.emit('start_cpu_battle', { playerDeckId: 'film-deck', cpuDeckId: gegner }); }, [P.gegnerDeck, P.puzzle || null]);
   await page.mouse.move(5, 1075); await page.waitForFunction(() => __rec.some(r => r.ev === 'game_state'), null, { timeout: 20000 }); await sleep(3000);
   if (!P.puzzle) await page.evaluate(() => { const gs = [...__rec].reverse().find(r => r.ev === 'game_state').args[0]; socket.emit('mulligan_decision', { roomId: gs.roomId, accept: false }); });

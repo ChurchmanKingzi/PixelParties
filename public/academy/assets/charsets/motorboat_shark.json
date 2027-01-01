@@ -1,0 +1,67 @@
+{
+ "name": "motorboat_shark",
+ "sheet": "motorboat_shark.png",
+ "frontSheet": "motorboat_shark_front.png",
+ "frameWidth": 96,
+ "frameHeight": 54,
+ "frames": 8,
+ "layout": "horizontal",
+ "axisX": 48,
+ "axisY": 39,
+ "directions": [
+  "S",
+  "SE",
+  "E",
+  "NE",
+  "N",
+  "NW",
+  "W",
+  "SW"
+ ],
+ "degreesPerFrame": 45,
+ "seat": [
+  [
+   48,
+   28
+  ],
+  [
+   34,
+   32
+  ],
+  [
+   33,
+   33
+  ],
+  [
+   41,
+   35
+  ],
+  [
+   48,
+   36
+  ],
+  [
+   55,
+   35
+  ],
+  [
+   63,
+   33
+  ],
+  [
+   62,
+   32
+  ]
+ ],
+ "water": [
+  43,
+  44,
+  39,
+  45,
+  48,
+  45,
+  39,
+  44
+ ],
+ "note": "Motorboot mit Haimaul, erzeugt von academy/tools/motorboat_shark.py (nicht von Hand ändern). Richtung = wohin der Bug zeigt; S = zur Kamera. Mit Fahrer: Boot, Figur (Füße auf seat), frontSheet darüber. water = Wasserlinie je Ansicht."
+}
