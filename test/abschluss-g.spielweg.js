@@ -124,7 +124,7 @@ const SZENEN = {
     const r = [], V = [BIRD, BIRD, BIRD], zs = (g) => g.prompts.filter(p => p.ep?.zones).map(p => [...new Set(p.ep.zones.map(z => (z.owner ?? p.pi) + ':' + z.heroIdx))])[0];
     for (const voll of [0, 1]) for (const [n, o, tu] of [['Dark Gear', { hand: ['Dark Gear'] }, (g) => g.play(1, 'Dark Gear')], ['Diplomacy', { heroes: [{}, { abil: [x3('Diplomacy')] }] }, (g) => g.freeAbility(1, 1, 0)], ['Pixmarck', { heroes: [{}, { name: 'Von Pixmarck, the Iron Chancellor' }] }, (g) => g.end()], ['Liberation', { hand: ['Liberation'], heroes: [{}, { abil: [SU] }] }, (g) => g.play(1, 'Liberation', { hero: 1 })]]) {
       const g = await game({ heroes: [{ sup: ['Mimic'] }, {}, {}] }, { gold: 60, ...o, heroes: [0, 1, 2].map(i => ({ ...(o.heroes?.[i] || {}), sup: voll && i ? V : undefined })) }, { active: 1, phase: 2 }); await klau(g, 0, 1, 0); await klau(g, 1, 0, 2); if (n === 'Liberation') { g.inst(0, 0, 0).originalOwner = 1; await g.phase(3); }
-      g.on(/Mimic|Placement/, (ep) => ep.zones && { owner: 0, heroIdx: 2, slotIdx: 1 }, { kind: 'zonePick' }); const a = await tu(g), i = g.inst(0, 2, voll ? 0 : 1); r.push([n, voll, a, zs(g), i?.name, i?.controller]); }
+      g.on(/Mimic|Placement/, (ep) => ep.zones && { owner: 0, heroIdx: 2, slotIdx: 1 }, { kind: 'zonePick' }); const a = await tu(g), i = g.inst(0, 2, 1); r.push([n, voll, a, zs(g), i?.name, i?.controller]); }
     const g = await game({ heroes: [{ sup: ['Jumper Spider'] }] }, {}, { phase: 2 }); await klau(g, 0, 1, 0); await klau(g, 1, 0, 2); await g.end(); r.push(['Jumper', zs(g)]); return r;
   },
   // Creepy Clown in the Box: „any Hero your opponent controls" — auch mein Hero, den der Gegner dauerhaft übernommen hat; Piggyfication: das Schwein führt, wer den Hero beherrscht

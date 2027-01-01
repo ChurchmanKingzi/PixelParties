@@ -215,11 +215,7 @@ module.exports = {
     const ps = gs.players[pi];
     // Freier Platz wird hier noch einmal ermittelt: zwischen Pruefung
     // und Aufloesung kann die Kette das Brett veraendert haben.
-    // W62a/W63a (Al, 22.10.2026: „erst die geteilte Zone, sofern Alices Effekt aktiv ist, DANN die erste leere"): `beschwoerZonenFuer` — geteilte Zone
-    // einer gleichnamigen Creature (Alice) vorn, dahinter die freien; Old Couple waehlt die Zone nicht selbst, also `[0]`.
-    let slot = -1;
-    const zielZone = engine.beschwoerZonenFuer(pi, gewaehlt, { heroIdx, seite, nurBasis: true })[0];
-    if (zielZone) slot = zielZone.slotIdx;
+    const slot = await engine.beschwoerPlatzWaehlen(pi, gewaehlt, { heroIdx, seite, nurBasis: true }, CARD_NAME);
     if (slot < 0) return;
 
     const genommen = await engine.deckEntnahme(ps,  gewaehlt, { source: CARD_NAME, shuffle: true });

@@ -163,6 +163,10 @@ async function placeBiomancyToken(engine, pi, heroIdx, potionName, level, opts =
   // Styx 28.9.: `opts.feld` = Brettseite des Helden (geliehener Held); der
   // Token gehoert dem Beschwoerer `pi` (seitenfremd).
   const feld = opts.feld ?? pi;
+  if (opts.slot == null) {   // der Spieler wählt die Zone (geteilte zuerst); ohne freie entscheidet wie bisher `safePlaceInSupport`
+    const zs = [...teilbareSlots(engine, pi, feld, heroIdx, potionName), ...freeSupportSlots(engine, feld, heroIdx)];
+    if (zs.length > 1 && !(engine.equipPflichtPlatz?.(feld, heroIdx, potionName) >= 0)) opts = { ...opts, slot: await engine.platzAmHeldWaehlen(pi, feld, heroIdx, zs, potionName, opts.sourceName || 'Biomancy') };
+  }
   // ★ 14.11. (Nutzer: „Wenn Biomancy sich aktiviert, wird die Potion VON DER DELETED-ZONE AUS beschworen und sichtbar von dort in die Support Zone bewegt"): `opts.vonStapel` = Besitzer des Gelöscht-
   // Stapels, in dem die Potion schon sichtbar liegt (Biomancy-Hook, `_potion-hand-flight`-Pfad in server.js `doConfirmPotion`). Ablauf: Potion vom Stapel nehmen (Stapel −1, die EINE Potion IST der Token;
   // `takeFromPileSync` wie bei Elixir of Quickness) → Kartenflug Stapel → Zone (`play_pile_transfer`, `flightStyle: 'biomancy'`, `biomancy_bloom` mit `quelle: 'stapel'` merkt die Zone für den Token-Look)

@@ -121,12 +121,12 @@ module.exports = {
       }
 
       // ① Anlegen — der NUTZER ist der Wirt, es gibt nichts zu waehlen: der
-      // gezogene Zonen-Hinweis des Servers gilt, sonst der linkeste freie
-      // Platz (auch im Sofort-Guss, wo ein Prompt ins Leere liefe).
+      // gezogene Zonen-Hinweis des Servers gilt, sonst waehlt der Spieler
+      // die Zone (bei nur einer ohne Frage).
       const frei = freeSlots(gs.players[seite], heroIdx, engine, seite, CARD_NAME);
       if (frei.length === 0) { gs._spellCancelled = true; return; }
       const wunsch = gs._attachmentZoneSlot;
-      const slotIdx = frei.includes(wunsch) ? wunsch : frei[0];
+      const slotIdx = frei.includes(wunsch) ? wunsch : await engine.platzAmHeldWaehlen(pi, seite, heroIdx, frei, CARD_NAME);
       const host = { owner: seite, heroIdx, slotIdx };
       const inst0 = await placeAttachment(ctx, CARD_NAME, host, { skipEnterHook: true });
       if (!inst0) return;   // abgefangen (Anti Magic, Energy Aura, Resistance): gespielt, die Karte geht in die Ablage

@@ -21,11 +21,12 @@ const { kreaturZonenZahl } = require('./_hooks');
 const CARD_NAME = 'Disease Fairy Leprochaun';
 const TOKEN = 'Leprochaun Token';
 
-/** Erste freie Support Zone (0–2) des Helden `hi` auf Brettseite `side`, sonst -1. */
-function ersteFreieZone(engine, side, hi) {
-  if (engine.isSupportZoneLocked(side, hi, { cardName: TOKEN, via: 'place' })) return -1;   // Tri Fecta & Co. nehmen nichts auf
-  for (let z = 0; z < kreaturZonenZahl(engine.gs.players[side]?.supportZones?.[hi]); z++) if (!engine.supportSlotBelegt(side, hi, z)) return z;
-  return -1;
+/** Freie Support Zones des Helden `hi` auf Brettseite `side`. */
+function freieZonen(engine, side, hi) {
+  if (engine.isSupportZoneLocked(side, hi, { cardName: TOKEN, via: 'place' })) return [];   // Tri Fecta & Co. nehmen nichts auf
+  const out = [];
+  for (let z = 0; z < kreaturZonenZahl(engine.gs.players[side]?.supportZones?.[hi]); z++) if (!engine.supportSlotBelegt(side, hi, z)) out.push(z);
+  return out;
 }
 
 module.exports = {
@@ -42,15 +43,15 @@ module.exports = {
       const plaetze = [];
       for (const { physOwner, heroIdx: hi, hero } of engine.heroesControlledBy(pi)) {
         if (!hero?.name) continue;   // auch gefallene Helden (Spielgestalter 22.12.2026: „place“ braucht keinen lebenden Helden)
-        const z = ersteFreieZone(engine, physOwner, hi);
-        if (z >= 0) plaetze.push({ side: physOwner, heroIdx: hi, slot: z });
+        if (freieZonen(engine, physOwner, hi).length > 0) plaetze.push({ side: physOwner, heroIdx: hi });
       }
       if (plaetze.length === 0) return;
 
       await engine.showTriggeredEffect(CARD_NAME, { playerIdx: pi });
       let gelegt = 0;
       for (const p of plaetze) {
-        if (engine.supportSlotBelegt(p.side, p.heroIdx, p.slot)) continue;       // inzwischen belegt (Hook eines vorigen Tokens)
+        p.slot = await engine.platzAmHeldWaehlen(pi, p.side, p.heroIdx, freieZonen(engine, p.side, p.heroIdx), TOKEN, CARD_NAME);
+        if (p.slot < 0) continue;       // inzwischen belegt (Hook eines vorigen Tokens)
         const res = engine.summonCreature(TOKEN, p.side, p.heroIdx, p.slot, { source: CARD_NAME, ...(p.side !== pi ? { controller: pi } : {}) });
         if (!res) continue;
         gelegt++;

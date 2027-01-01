@@ -2,6 +2,7 @@
 // Hilfsmodul für `*.test.js`-Hilfsprozesse (kein eigener Test): eine echte PARTIE im Kleinen — echte Handler aus server.js, echte Phasen, zwei „Menschen" mit falschen Sockets;
 // Fragen werden wie vom Client beantwortet (Regeln über `g.on(titel, antwort)`, sonst eine Standardantwort). Animationspausen laufen sofort.
 //   const g = await game({ hand, deck, heroes: [{ name, hp, abil: [[…],[…],[…]], sup: [slot0, slot1, slot2], sur }], … }, { … }, { phase: 2|3|4, active: 0|1 });
+//   „Welche Support Zone dieses Heroes?" (nur freie Zonen EINES Heroes) beantwortet die Partie still mit der linkesten (`g.zonenfragen`), außer eine Regel nennt `kind: 'zonePick'`.
 //   await g.play(0, 'Fireball', { hero: 0 });  g.inst(1, 0, 0);  g.hp(1, 0);  g.prompts;  g.inv (verletzte Invarianten: Zonen ↔ Instanzen, Kartenzahl)
 process.env.PP_ST_SIM = '1'; if (!process.env.NODE_ENV) process.env.NODE_ENV = 'production';
 const R = require('path').join(__dirname, '..') + '/';
@@ -89,13 +90,20 @@ async function game(p0 = {}, p1 = {}, o = {}) {
     }
   }
   function autoT(pt) { const ok = pt.validTargets.filter(t => !t.ineligible); const min = Math.max(1, pt.config?.minRequired || 0); const opp = ok.filter(t => t.owner !== pt.ownerIdx); return (opp.length >= min ? opp : ok).slice(0, min).map(t => t.id); }
-  let same = 0; g.bg = 0;
+  let same = 0; g.bg = 0; g.zonenfragen = [];
   // Zielsitzungen (Artefakte/Tränke) lösen erst nach weiteren Fragen auf: nicht darauf warten, nur eine sofortige Abweisung erkennen
   async function kurz(p) { let v, fin = false; g.bg++; p.then(x => { v = x; fin = true; g.bg--; }, x => { errs.push('BESTÄTIGEN WARF ' + (x && x.stack)); fin = true; g.bg--; }); for (let k = 0; k < 6 && !fin; k++) await new Promise(r => setImmediate(r)); return fin ? v : undefined; }
   async function pumpOnce() {
     const ep = gs.effectPrompt, pt = gs.potionTargeting;
     if (ep && e._pendingGenericPrompt) {
       const pi = ep.ownerIdx;
+      if (ep.type === 'zonePick' && !ep.surpriseZone && ep.zones?.length > 1 && !g.rules.some(r => r.kind === 'zonePick' && passt(r, { kind: 'zonePick', pi, title: ep.title, msg: ep.message || ep.description }))) {
+        const z0 = ep.zones[0], frei = z => !z.shared && !e.supportSlotBelegt(z.owner ?? pi, z.heroIdx, z.slotIdx);
+        if (ep.zones.every(z => z.heroIdx === z0.heroIdx && (z.owner ?? pi) === (z0.owner ?? pi) && frei(z))) {
+          const z = ep.zones.reduce((a, b) => (b.slotIdx < a.slotIdx ? b : a)); g.zonenfragen.push({ pi, title: ep.title, zones: ep.zones });
+          e.resolveGenericPrompt({ heroIdx: z.heroIdx, slotIdx: z.slotIdx, owner: z.owner }, ep.promptId); return true;
+        }
+      }
       const rec = { kind: ep.type, pi, title: ep.title, msg: ep.message || ep.description, cancellable: ep.cancellable, ep, reaction: !!ep._handReactionWindow };
       const r = take(rec);
       let a = r === undefined ? auto(ep) : (typeof r === 'function' ? await r(ep, g) : r);
@@ -135,12 +143,15 @@ async function game(p0 = {}, p1 = {}, o = {}) {
     }
     return false;
   }
+  function passt(r, rec) {
+    if (r.used && !r.always) return false;
+    if (r.p != null && r.p !== rec.pi) return false;
+    if (r.kind && r.kind !== rec.kind) return false;
+    return !r.t || (r.t instanceof RegExp ? r.t.test((rec.title || '') + ' | ' + (rec.msg || '')) : (rec.title || '').includes(r.t));
+  }
   function take(rec) {
     for (const r of g.rules) {
-      if (r.used && !r.always) continue;
-      if (r.p != null && r.p !== rec.pi) continue;
-      if (r.kind && r.kind !== rec.kind) continue;
-      if (r.t && !(r.t instanceof RegExp ? r.t.test((rec.title || '') + ' | ' + (rec.msg || '')) : (rec.title || '').includes(r.t))) continue;
+      if (!passt(r, rec)) continue;
       r.used = true; return r.a;
     }
     return undefined;

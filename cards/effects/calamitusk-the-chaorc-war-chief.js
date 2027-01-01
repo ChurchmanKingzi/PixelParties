@@ -155,7 +155,7 @@ module.exports = {
           chosen = opts.find(o => o.name === res?.cardName && o.source === res.source) || opts.find(o => o.name === res?.cardName) || opts[0];
         }
 
-        const slot = firstFreeSupportSlot(engine, feld, calaHi, chosen.name, pi);   // W63a: geteilte Zone (Alice) zuerst, dann die erste leere
+        const slot = await engine.beschwoerPlatzWaehlen(pi, chosen.name, { seite: feld, heroIdx: calaHi, nurBasis: true, namedHeroesOnly: true }, CARD_NAME);
         if (slot < 0) { engine.sync(); return; }
         const pile = chosen.source === 'deck' ? ps.mainDeck : null;
         const calaQuelle = chosen.source === 'deck' ? null : engine._rxQuelleFuer(ps, chosen.name);   // Hand oder Crestinas Vorrat

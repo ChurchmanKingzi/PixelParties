@@ -226,10 +226,9 @@ async function runStellanEffect(ctx) {
       // could have moved cards around, which would invalidate our
       // pre-computed list.
       if (!engine._rxQuelleFuer(ps, cardName)) continue;   // Hand oder Crestinas Vorrat
-      // W63a: Zone je Karte, frisch gefragt — geteilte Zone (Alice) zuerst, dann die erste freie (eine eben belegte Zone faellt weg).
-      const zielZone = zonenFuer(engine, pi, feld, heroIdx, cardName)[0];
-      if (!zielZone) continue;
-      const res = await engine.heldPlatziert(feld, heroIdx, () => engine.actionPlaceCreature(cardName, pi, heroIdx, zielZone.slotIdx, {
+      const ziel = await engine.platzAmHeldWaehlen(pi, feld, heroIdx, zonenFuer(engine, pi, feld, heroIdx, cardName).map(z => z.slotIdx), cardName, CARD_NAME);   // je Karte, frisch gefragt
+      if (ziel < 0) continue;
+      const res = await engine.heldPlatziert(feld, heroIdx, () => engine.actionPlaceCreature(cardName, pi, heroIdx, ziel, {
         source: 'hand',
         sourceName: CARD_NAME,
         countAsSummon: false,
@@ -250,8 +249,8 @@ async function runStellanEffect(ctx) {
   const _taken_deckIdx = await engine.deckEntnahme(ps,  chosenName, { source: CARD_NAME });   // v820: Stapel-Schicht
   if (!_taken_deckIdx) return false;
 
-  const slot = zonenFuer(engine, pi, feld, heroIdx, chosenName)[0]?.slotIdx;   // W63a: geteilte Zone (Alice) zuerst, dann die erste freie
-  if (slot == null) {
+  const slot = await engine.platzAmHeldWaehlen(pi, feld, heroIdx, zonenFuer(engine, pi, feld, heroIdx, chosenName).map(z => z.slotIdx), chosenName, CARD_NAME);
+  if (slot < 0) {
     // Race: all slots filled between the free-slot check and here. Refund
     // the deck card so we don't silently eat it.
     engine.returnToPile(ps, 'deck', chosenName);

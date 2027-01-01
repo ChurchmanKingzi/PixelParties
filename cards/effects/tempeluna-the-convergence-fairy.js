@@ -307,12 +307,11 @@ module.exports = {
 
     // Index frisch suchen — zwischen Galerie und hier kann sich die
     // Hand geaendert haben (Reaktionen, Kosten).
+    const slot = await engine.platzAmHeldWaehlen(pi, feld, heroIdx, freieZonen(hostPs, heroIdx), feeName, CARD_NAME);
+    if (slot < 0) return false;
     const feeQuelle = engine._rxQuelleFuer(ps, feeName);   // Hand oder Crestinas Vorrat
     if (!feeQuelle) return false;
     const handIdx = feeQuelle.idx;
-    const frei = freieZonen(hostPs, heroIdx);
-    if (frei.length === 0) return false;
-    const slot = frei[0];
 
     // ★★ SICHTBARER FLUG Hand → Support Zone, VOR dem Splice.
     //

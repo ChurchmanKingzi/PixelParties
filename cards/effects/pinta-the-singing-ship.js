@@ -196,13 +196,15 @@ module.exports = {
     engine._broadcastEvent('play_zone_animation', { type: 'music_notes', owner: feld, heroIdx, zoneSlot: -1 });
     await engine._delay(450);
 
-    // ① PLAN — wohin soll die Karte? Erste freie Zone; sonst (alle belegt) bei Opferkosten die Zone, deren
+    // ① PLAN — wohin soll die Karte? Freie Zone (mehrere: Wahl NACH dem Aufdecken); sonst (alle belegt) bei Opferkosten die Zone, deren
     // Creature zum Opfer wird; mehrere solche Zonen = der Spieler waehlt NACH dem Aufdecken.
     let ziel = null;
     let zuWaehlen = null;
     const frei = moeglicheZonen(engine, pi, feld, heroIdx, oben);
-    if (frei.length > 0) {
+    if (frei.length === 1 || (frei.length > 1 && engine.isCpuPlayer(pi))) {
       ziel = frei[0];
+    } else if (frei.length > 1) {
+      zuWaehlen = frei;   // mehrere freie Zonen: der Spieler waehlt nach dem Aufdecken
     } else {
       const opfer = opferZonen(engine, pi, feld, heroIdx, oben);
       if (opfer.length === 1) ziel = opfer[0];
@@ -224,11 +226,11 @@ module.exports = {
     // Potion Deck: erst abwarten, bis die Karte dort liegt.
     await engine._delay(direkt ? REVEAL_MS : REVEAL_MS + 100);
 
-    // ③ Mehrere Opfer-Zonen: jetzt, mit der Karte vor Augen, waehlen. Nicht abbrechbar („immediately").
+    // ③ Mehrere Zonen: jetzt, mit der Karte vor Augen, waehlen. Nicht abbrechbar („immediately").
     if (zuWaehlen) {
       const wahl = await engine.promptGeneric(pi, {
         type: 'zonePick', title: CARD_NAME,
-        description: `Summon ${oben} into which of ${hero.name}'s Support Zones? The Creature there is sacrificed for it.`,
+        description: `Summon ${oben} into which of ${hero.name}'s Support Zones?${zuWaehlen[0].opferInstIds ? ' The Creature there is sacrificed for it.' : ''}`,
         previewCardName: oben,
         zones: zuWaehlen, cancellable: false, heroShortcut: false,
       });

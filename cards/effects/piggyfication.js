@@ -106,9 +106,10 @@ module.exports = {
         return;
       }
       // Verwandlung: Morph Held → Schwein, am Höhepunkt kommt die Kreatur auf den Platz
+      const pigPlatz = await engine.platzAmHeldWaehlen(pi, host.owner, host.heroIdx, frei, PIG, CARD_NAME);
       await morph(engine, host.owner, host.heroIdx, 'pig');
       const handIdx = ps.hand.indexOf(PIG);
-      const platziert = await engine.actionPlaceCreature(PIG, pi, host.heroIdx, frei[0], {
+      const platziert = await engine.actionPlaceCreature(PIG, pi, host.heroIdx, pigPlatz, {
         source: 'hand', sourceIdx: handIdx, sourceName: CARD_NAME, heldSeite: host.owner, ohneBedingung: true,   // nur diese Karte bringt das Schwein
         wirtFuehrt: true,   // wer den Hero beherrscht (nicht: seine Brettseite), führt das Schwein
       });

@@ -378,15 +378,10 @@ module.exports = {
         return;
       }
 
-      // Auto-pick when only one eligible host; prompt otherwise.
+      // Auto-pick when only one Support Zone is possible; prompt otherwise.
       let chosen;
       // Kontrolle statt Seite (Styx 28.9.): Eintraege tragen `owner`.
-      if (hosts.length === 1) {
-        const { owner, heroIdx: hi } = hosts[0];
-        const sup = engine.gs.players[owner]?.supportZones?.[hi] || [];
-        const slot = sup.findIndex(s => (s || []).length === 0);
-        chosen = { owner, heroIdx: hi, slotIdx: slot >= 0 ? slot : -1 };
-      } else {
+      {
         const zones = [];
         for (const { owner, heroIdx: hi } of hosts) {
           const hps = engine.gs.players[owner];
@@ -397,7 +392,7 @@ module.exports = {
             }
           }
         }
-        const picked = await engine.promptGeneric(pi, {
+        const picked = zones.length < 2 ? zones[0] : await engine.promptGeneric(pi, {
           type: 'zonePick',
           zones,
           title: CARD_NAME,
@@ -406,6 +401,7 @@ module.exports = {
         });
         chosen = zones.find(z => z.owner === (picked?.owner ?? pi) && z.heroIdx === picked?.heroIdx && z.slotIdx === picked?.slotIdx)
           || zones.find(z => z.heroIdx === picked?.heroIdx && z.slotIdx === picked?.slotIdx) || zones[0];
+        if (!chosen) return;
       }
 
       // Pop from discard pile array (the dead Familiar) and untrack

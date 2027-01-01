@@ -32,11 +32,13 @@ const OPT_CAST = 'scroll_cast';
 
 function tokenName(spellName) { return `${spellName} Scroll Token`; }
 
-/** Erste echt freie Basis-Zone (Alice-Teilen gilt für Scrolls nie). -1 = keine. */
-function freierPlatz(engine, feld, heroIdx) {
-  for (let z = 0; z < require('./_hooks').grundZonen(engine.gs.players[feld], heroIdx); z++) if (!engine.supportSlotBelegt(feld, heroIdx, z)) return z;
-  return -1;
+/** Echt freie Basis-Zonen (Alice-Teilen gilt für Scrolls nie). */
+function freiePlaetze(engine, feld, heroIdx) {
+  const out = [];
+  for (let z = 0; z < require('./_hooks').grundZonen(engine.gs.players[feld], heroIdx); z++) if (!engine.supportSlotBelegt(feld, heroIdx, z)) out.push(z);
+  return out;
 }
+function freierPlatz(engine, feld, heroIdx) { return freiePlaetze(engine, feld, heroIdx)[0] ?? -1; }
 
 /** Alle Scroll Tokens auf dem Brett, auch die des Gegners („a Scroll Token", Spielgestalter 23.12.2026) — eigene zuerst. */
 function scrollTokens(engine, pi) {
@@ -282,8 +284,8 @@ module.exports = {
         cancellable: true,
       });
       if (!engine._confirmSaidYes(ja)) return;
+      const slot = await engine.platzAmHeldWaehlen(pi, feld, heroIdx, freiePlaetze(engine, feld, heroIdx), spellName, CARD_NAME);
       if (!ticket.ablageErwartet() || !ticket.kannNehmen()) return;
-      const slot = freierPlatz(engine, feld, heroIdx);
       if (slot < 0) return;
 
       const _gespielt = engine.aufloesendeInstanz(pi, spellName) || engine.findCards({ owner: pi, zone: 'hand', name: spellName })[0];   // DIESE Kopie, nicht eine gleichnamige (gestohlene) daneben

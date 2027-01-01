@@ -106,7 +106,7 @@ function zonenFuer(engine, pi, feld, heroIdx, name) {
 }
 
 /**
- * Welche Zone? Eine einzige Möglichkeit bzw. nur freie Zonen eines Helden: die Zonenwahl der Engine nimmt selbst die linkeste (`_zonenWahlVereinfachen`); mit Alice-Teilung
+ * Welche Zone? Eine einzige Möglichkeit bzw. keine: ohne Frage; sonst wählt der Spieler; mit Alice-Teilung
  * (geteilte Zone neben freien) fragt sie. @returns {Promise<number|null>} Platz oder `null` (kein Platz / abgebrochen)
  */
 async function waehleZone(engine, pi, feld, heroIdx, name, titel, opts = {}) {

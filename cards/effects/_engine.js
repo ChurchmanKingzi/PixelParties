@@ -42221,7 +42221,8 @@ this._deathWatch = (this._deathWatchStack || []).length
         && !require('./_alice-shared').canShareInto(this, reviveAfterDeath.owner, reviveAfterDeath.heroIdx, reviveAfterDeath.zoneSlot, reviveAfterDeath.name)) {
       const _frei = this.beschwoerZonenFuer(reviveAfterDeath.owner, reviveAfterDeath.name, { livingHeroesOnly: true })
         .filter(z => this.isCreatureSummonable(reviveAfterDeath.name, reviveAfterDeath.owner, z.heroIdx, { _bypassBeforeSummon: true, wiederbelebung: true }));
-      const _z = _frei.find(z => z.heroIdx === reviveAfterDeath.heroIdx) || _frei[0];
+      const _gleich = _frei.filter(z => z.heroIdx === reviveAfterDeath.heroIdx);   // zuerst derselbe Hero; die Zone wählt der Spieler
+      const _z = await this.zoneWaehlen(reviveAfterDeath.owner, _gleich.length ? _gleich : _frei, reviveAfterDeath.name);
       if (_z) reviveAfterDeath = { ...reviveAfterDeath, heroIdx: _z.heroIdx, zoneSlot: _z.slotIdx };
     }
     // ★ v1360 (Audit „same Support Zone"): die Wiederbelebung geht in
@@ -47732,17 +47733,16 @@ this._deathWatch = (this._deathWatchStack || []).length
   }
 
   /**
-   * ★ Spielgestalter 20.12.2026: die Wahl zwischen FREIEN Support Zones DESSELBEN Helden entfällt — die linkeste freie gilt. Präzisierungen (selber Tag):
-   *  • Ist eine Wahl ohnehin nötig — mehrere Helden zur Wahl ODER eine geteilte Zone (`z.shared`: Alice, the Transfer Student, mit schon bestehendem Stack der Creature) —, bleibt die Abfrage
-   *    UNVERÄNDERT: dann sind ALLE freien Zonen wählbar (bei Alice samt dem bestehenden Stack), nicht nur die linkeste.
-   *  • Gewählt wird nur dann nicht, wenn ALLE angebotenen Zonen zu EINEM Helden (Brettseite + Held) gehören, alle frei sind und keine geteilt ist.
-   * Liegt irgendwo eine Karte (die Abfrage wählt dann eine KARTE dort: Overcharge, Rescue Mission …), bleibt sie ebenfalls unberührt. Eine Abfrage, die von Anfang an nur EINE Zone anbietet,
-   * bleibt wie sie ist (der Aufrufer entscheidet). `{ auto }` ist die Antwort im Format des Clients. Opt-out: `promptData.zonenWahlBehalten`.
+   * ★ Spielgestalter 1.1.2027 („Immer fragen, außer es gibt nur eine mögliche Zone, die dann automatisch nehmen", ersetzt seine Regel vom 20.12.2026): die Support Zone wird immer gewählt, auch
+   * zwischen freien Zonen DESSELBEN Heroes. Ohne Frage nur bei genau einer freien Zone. Eine abbrechbare Frage mit einer einzigen Zone bleibt (der Spieler darf noch ablehnen), ebenso eine Zone, in der
+   * schon eine Karte liegt (Alice-Stapel, Wahl einer KARTE: Overcharge, Rescue Mission …). `{ auto }` ist die Antwort im Format des Clients. Opt-out: `promptData.zonenWahlBehalten`.
+   * Die CPU nimmt wie bisher die linkeste freie Zone eines Heroes: der Platz ändert nichts an der Wirkung.
    * @returns {{ promptData: object, auto?: object }}
    */
   _zonenWahlVereinfachen(playerIdx, promptData) {
     const zones = promptData.zones;
-    if (promptData.zonenWahlBehalten || !Array.isArray(zones) || zones.length < 2) return { promptData };
+    if (promptData.zonenWahlBehalten || promptData.surpriseZone || !Array.isArray(zones) || zones.length === 0) return { promptData };
+    if (zones.length === 1 ? promptData.cancellable !== false : !this.isCpuPlayer(playerIdx) && !this._inMctsSim) return { promptData };
     const z0 = zones[0];
     const einHeld = zones.every(z => (z.owner ?? playerIdx) === (z0.owner ?? playerIdx) && z.heroIdx === z0.heroIdx);
     if (!einHeld) return { promptData };                                           // Heldenwahl nötig: alle freien Zonen bleiben wählbar
@@ -47754,6 +47754,32 @@ this._deathWatch = (this._deathWatchStack || []).length
     const frei = r ? zones.filter(z => !((z.owner ?? playerIdx) === r.feld && z.heroIdx === r.heroIdx && z.slotIdx === r.zoneSlot)) : zones;
     const z = (frei.length ? frei : zones).reduce((a, b) => (b.slotIdx < a.slotIdx ? b : a));
     return { promptData, auto: { heroIdx: z.heroIdx, slotIdx: z.slotIdx, ...(z.owner != null ? { owner: z.owner } : {}) } };
+  }
+
+  /**
+   * Ein Effekt legt eine Karte in „a free Support Zone": der Spieler wählt, welche (Pflichtwahl; die Entscheidung FÜR den Effekt ist gefallen). Bei nur einer Zone ohne Frage; CPU und
+   * Simulation nehmen die erste (mit Alice-Teilung die geteilte, die vorn steht).
+   * @param {object[]} zonen  `{ owner?, heroIdx, slotIdx, shared? }` · @param {string} name  Karte, die dort landet · @param {string} [titel]  wirkende Karte
+   * @returns {Promise<object|null>} die Zone, `null` ohne Zone
+   */
+  async zoneWaehlen(pi, zonen, name, titel = name) {
+    if (zonen.length < 2 || this.isCpuPlayer(pi) || this._inMctsSim || this._fastMode) return zonen[0] || null;
+    const wahl = await this.promptGeneric(pi, {
+      type: 'zonePick', title: titel, description: `Place ${name} into which Support Zone?`, previewCardName: name, zones: zonen, cancellable: false, heroShortcut: false, gerrymanderEligible: false,
+    });
+    return zonen.find(z => z.heroIdx === wahl?.heroIdx && z.slotIdx === wahl?.slotIdx && (z.owner ?? pi) === (wahl?.owner ?? pi)) || zonen.find(z => z.heroIdx === wahl?.heroIdx && z.slotIdx === wahl?.slotIdx) || zonen[0];
+  }
+
+  /** `zoneWaehlen` unter den Plätzen `slots` eines Heroes (Brettseite `seite`). @returns {Promise<number>} Slot, -1 ohne Platz */
+  async platzAmHeldWaehlen(pi, seite, heroIdx, slots, name, titel) {
+    const zonen = (slots || []).map(slotIdx => ({ owner: seite, heroIdx, slotIdx, ...(this.supportSlotBelegt(seite, heroIdx, slotIdx) ? { shared: true } : {}) }));   // belegt = geteilt (Alice)
+    return (await this.zoneWaehlen(pi, zonen, name, titel))?.slotIdx ?? -1;
+  }
+
+  /** `zoneWaehlen` unter `beschwoerZonenFuer(pi, name, { seite, heroIdx, … })`. @returns {Promise<number>} Slot, -1 ohne Platz */
+  async beschwoerPlatzWaehlen(pi, name, zonenOpts, titel) {
+    const seite = zonenOpts.seite ?? pi;
+    return (await this.zoneWaehlen(pi, this.beschwoerZonenFuer(pi, name, zonenOpts).map(z => ({ owner: seite, ...z })), name, titel))?.slotIdx ?? -1;
   }
 
   /**
@@ -47816,8 +47842,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       promptData = m.cfg;
     }
     if (promptData?.type === 'confirm') this._handFrage = { pi: playerIdx, titel: promptData.title };   // siehe `runHooks`: Hand-Reaktion abgelehnt?
-    // ★ Spielgestalter 20.12.2026 („In welcher exakten Support Zone eine Creature bei einem Hero platziert wird, hat keinerlei Auswirkungen. Jede Auswahl, bei der man eine freie Support Zone
-    // bei demselben Hero wählen müsste, soll weg — die linkest-mögliche freie wird gewählt"): ZENTRAL für jede `zonePick`-Abfrage. Siehe `_zonenWahlVereinfachen`.
+    // Welche Support Zone? Immer fragen, außer es gibt nur eine (Spielgestalter 1.1.2027), siehe `_zonenWahlVereinfachen`.
     if (promptData?.type === 'zonePick') {
       const v = this._zonenWahlVereinfachen(playerIdx, promptData);
       if (v.auto) return v.auto;
@@ -59369,7 +59394,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       }
     } else if (!surpriseNegated && !inst?._besiegtVorPlatzierung && hasCardType(cardData, 'Creature')) {   // W46a: Rolling Boulder hat die Creature-Surprise vor der Platzierung besiegt → Ablage-Zweig unten
       // Place face-up as permanent creature in first free support zone
-      const placed = this.safePlaceInSupport(cardName, playerIdx, heroIdx, -1);
+      const placed = this.safePlaceInSupport(cardName, playerIdx, heroIdx, await this.beschwoerPlatzWaehlen(playerIdx, cardName, { heroIdx }, cardName));
       if (placed && inst) {
         // safePlaceInSupport created a new instance — remove it, reuse original
         this._untrackCard(placed.inst.id);

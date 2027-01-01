@@ -268,7 +268,7 @@ module.exports = {
         const name = chosen[ci];
         const slots = slotsFor(engine, hps, pi, hs, heroIdx, name);   // W62a: frei oder geteilt (Alice)
         if (slots.length === 0) continue; // keine Zone fuer diese Karte (defensive) — sie bleibt auf Hand/Ablage
-        const slot = slots[0];
+        const slot = await engine.platzAmHeldWaehlen(pi, hs, heroIdx, slots, name, CARD_NAME);
         // W5b-B3: zwei Kopien derselben „only control 1"-Kreatur in einer Wahl – die zweite wird nicht platziert
         // (bleibt in Hand/Ablage; der Riegel steht VOR der Entnahme).
         if (engine.nurEinerSchonKontrolliert?.(pi, name)) continue;

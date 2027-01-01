@@ -332,8 +332,8 @@ async function _pickAttachmentHostRaw(ctx, CARD_NAME, opts = {}) {
   // es keinen Drop, der den Wirt ausdrueckt; der Caster als stiller
   // Standard nahm dem Spieler die Wahl. Dann fragt Schritt 4.
   if (opts.preferCaster && !gs._immediateActionContext && !hinweisDaneben) {
-    const hit = hosts.find(h => h.side === casterSide && h.heroIdx === ctx.cardHeroIdx);
-    if (hit) return { owner: hit.side, heroIdx: hit.heroIdx, slotIdx: hit.slotIdx };
+    const eigene = hosts.filter(h => h.side === casterSide && h.heroIdx === ctx.cardHeroIdx);
+    if (eigene.length) return { owner: casterSide, heroIdx: ctx.cardHeroIdx, slotIdx: await engine.platzAmHeldWaehlen(pi, casterSide, ctx.cardHeroIdx, eigene.map(h => h.slotIdx), CARD_NAME) };
   }
   // 3) Genau ein Held mit genau einem Platz → automatisch
   const byHero = new Map();

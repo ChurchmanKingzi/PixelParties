@@ -165,7 +165,8 @@ module.exports = {
     if (!ziel || ziel.zone !== 'support') return false;
     if (!ctx._infighting && (ziel.controller ?? ziel.owner) === pi) return false;   // schon meins (Infighting: gerade die eigene Creature wird bewegt)
 
-    const slot = freieZoneAmWirt(engine, spirit, ziel);   // W63a: geteilte Zone (Alice) zuerst, dann die erste freie
+    if (freieZoneAmWirt(engine, spirit, ziel) < 0) return false;
+    const slot = await engine.beschwoerPlatzWaehlen(spirit.controller ?? spirit.owner, ziel.name, { seite: engine.physicalSide(spirit), heroIdx: spirit.heroIdx, namedHeroesOnly: true }, CARD_NAME);
     if (slot < 0) return false;
 
     // Herzpfeil vom Spirit zum Ziel. Das Emoji 💘 zeigt von Haus aus
