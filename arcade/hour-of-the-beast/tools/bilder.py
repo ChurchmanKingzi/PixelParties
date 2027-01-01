@@ -144,6 +144,9 @@ if __name__ == '__main__':
         lade(f'CharSet/{n}.png').save(os.path.join(ZIEL, n + '.png'))
     listen = [b for e in ev.values() for s in e['seiten'] for b in s['tun']]
     for n in sorted({b[2] for b in listen if b[0] == 11110 and not b[2].startswith('IntroText') and b[2] != 'Blackscreen'}):
-        lade(f'Picture/{n}.png').save(os.path.join(ZIEL, f'bild_{n}.png'))
+        b = lade(f'Picture/{n}.png')
+        if n == 'Bombenrisse':                                    # Fehler des Originals: In Rachels Zimmer lag keine Bombe (t0424), also auch kein Riss
+            b.paste((0, 0, 0, 0), (0, 56, 64, 112))
+        b.save(os.path.join(ZIEL, f'bild_{n}.png'))
     extrablatt()
     portraets(boden, oben, ev)
