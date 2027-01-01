@@ -61,7 +61,7 @@ STATT = {      # Textbox des Originals → was an ihre Stelle tritt (sie selbst 
                   ('Who plans a murder and then laughs about it in front of everybody?', text('w1_c1', 'w1_c2', 'w1_c3') + plus(S))),
     't0122': [],
     # Das Opfer ist auch tot
-    't0136': wahl(('That upsets you more than Klaus\' death does.', text('w2_a1', 'w2_a2', 't0136') + plus(A, -1) + plus(S) + merke(OPFER)),
+    't0136': wahl(('Can\'t we just get another one?', text('t0136', 'w2_a1', 'w2_a2') + merke(OPFER)),
                   ('Klaus must have fallen on him.', text('t0136'))),
     # Warum gerade jetzt?
     't0166': wahl(('You might be right. It was an unbeliever.', text('t0166', 't0167', 't0168') + plus(A)),
@@ -88,7 +88,7 @@ STATT = {      # Textbox des Originals → was an ihre Stelle tritt (sie selbst 
                   ('Show your new leader some respect!', text('t0263'))),
     # Gehört das zum Ritual?
     't0270': wahl(('I just wanted to make sure!', text('t0270')),
-                  ('I wanted to hear who would answer first.', text('w10_b1', 'w10_b2') + plus(A, -1) + plus(R) + merke(ANTWORT))),
+                  ('How can you be so sure?', text('w10_b1', 'w10_b2') + plus(A, -1) + plus(R) + merke(ANTWORT))),
     # Der Kreis
     't0273': wahl(('No. It had six points. I am certain.', text('w11_a1', 'w11_a2', 'w11_a3') + plus(R, -1) + merke(SECHS)),
                   ('I am probably mistaken ...', text('t0273') + plus(A))),
@@ -150,7 +150,7 @@ def zusatz(b, vorher, seite):
 def ersetze_befehl(b, vorher):
     """Ein Befehl des Originals, der anders laufen soll; None = unverändert."""
     if b[0] == 11010 and any(v[0] == 11550 and v[2].startswith('explode') for v in vorher[-1:]):
-        return [[11010, 9]]                                                      # Die Explosion bläst das Licht schlagartig aus
+        return [['knall', 160, 14, 30]] + warte(.2) + [[11010, 9]]               # Feuerball oben an der Wand; nach einem Wimpernschlag bläst er das Licht aus
     if b[0] == 11410 and b[2] == 50 and any(v[0] == 11550 and v[2] == 'close1' for v in vorher[-4:]):
         return warte(1.5) + [['uhr', 4, 10, 11]] + warte(.6) + text('z_1') + warte(1)      # Kris schmollt: Rund eine Stunde vergeht, ehe Klaus klopft
     return None

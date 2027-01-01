@@ -22,7 +22,7 @@ const ein = new Eingabe(window), dialog = new Dialog(FIGUREN, { worte: WORTE, be
 const ton = (n, o) => bank.spiele(n, { streu: .02, ...o }), klick = () => klang('ui_click', { volume: 1 });
 
 // ── Spielstand ──
-const SPEICHER = 'pp_arcade_hour_of_the_beast', FASSUNG = 3, ANKLAGE = 'f_wer';      // FASSUNG hochzählen, wenn sich karte.json oder der Zustand des Kerns ändert
+const SPEICHER = 'pp_arcade_hour_of_the_beast', FASSUNG = 4, ANKLAGE = 'f_wer';      // FASSUNG hochzählen, wenn sich karte.json oder der Zustand des Kerns ändert
 // { v, stand: Spielstand, anklage: Spielstand vor der Frage nach dem Mörder, enden: [Kennungen der erreichten Enden] }
 const lies = () => { try { return JSON.parse(localStorage.getItem(SPEICHER)) || {}; } catch (e) { return {}; } };
 const schreibe = (o) => { try { localStorage.setItem(SPEICHER, JSON.stringify({ ...lies(), ...o, v: FASSUNG })); } catch (e) { /* ohne Speicher */ } };
@@ -122,7 +122,7 @@ function male() {
     if (endeUhr > 1) MENU.ende().forEach(([t], i) => knopf(t, B / 2 - 95, 212 + i * 27, 190, i === nr)); return;
   }
   const [bx, by] = dialog.offen ? dialog.beben : [0, 0];
-  buehne.male(spiel.z); buehne.zeige(g); if (bx || by) g.drawImage(leinwand, bx, by);
+  buehne.male(spiel.z); buehne.zeige(g, spiel.z.knall ? spiel.z.knall.t >> 1 & 1 : 0); if (bx || by) g.drawImage(leinwand, bx, by);
   if (dialog.offen && zustand !== 'pause') dialog.zeichne(g, B, H);
   if (wahlOffen()) {
     const w = Math.max(...frage.worte.map(t => breite(t))) + 52, h = frage.worte.length * 16 + 15, x = Math.max(40, B - 52 - w), y = dialog.oben ? 92 : H - 92 - h; rahmen(g, x, y, w, h, '#a89370');
