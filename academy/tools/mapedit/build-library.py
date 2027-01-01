@@ -38,10 +38,11 @@ A = os.path.join(root, 'public', 'academy', 'assets')
 cast = json.load(open(os.path.join(root, 'academy', 'pa-data.json'), encoding='utf-8'))['cast']['CAST']
 ids = sorted(f[:-4] for f in os.listdir(os.path.join(A, 'sprites')) if f.endswith('.png'))
 cs = set(f[:-4] for f in os.listdir(os.path.join(A, 'charsets')) if f.endswith('.png'))
+FASSUNGEN = {'saoirse_shark': 'Saoirse (Shark Costume)'}   # zweite Fassungen einer Figur: nur Sprites, kein eigener Eintrag in W.cast
 ppl = []
 for n in ids:
     c = cast.get(n) or {}
     im = Image.open(os.path.join(A, 'sprites', n + '.png'))
-    ppl.append({'id': n, 'name': c.get('name') or n, 'cs': n in cs, 'w': im.width, 'h': im.height})
+    ppl.append({'id': n, 'name': c.get('name') or FASSUNGEN.get(n) or n, 'cs': n in cs, 'w': im.width, 'h': im.height})
 json.dump(ppl, open(os.path.join(LIB, 'people.json'), 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
 print('Vorschaubilder:', len(items), 'auf', out.size, os.path.getsize(os.path.join(LIB, 'thumbs.png')) // 1024, 'KB; Figuren:', len(ppl))
