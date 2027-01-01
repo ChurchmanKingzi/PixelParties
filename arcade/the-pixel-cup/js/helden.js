@@ -7,20 +7,20 @@ export const HELDEN = {
   monia: {
     name: 'Monia', voll: 'Cool Rescuer Monia', lp: 100, musik: 'monia', passiv: ['Hover', 'Flies over anything on the ground.'],
     faehig: {
-      w: { name: 'Air Star', vor: .05, nach: .32, schaden: 2, text: 'Punches a fast star of compressed air.' },
+      w: { name: 'Air Star', vor: .05, nach: .38, schaden: 2, text: 'Punches a fast star of compressed air.' },
       a: { name: 'Rocket Slam', vor: .4, nach: .5, treff: .2, schaden: 6, text: 'Crashes down. The quake stuns everybody nearby.' },
-      s: { name: 'Jet Dash', vor: .07, nach: .34, treff: .1, schaden: 6, text: 'Dashes ahead and hurls away whoever is in the way.' },
+      s: { name: 'Jet Dash', vor: .1, nach: .7, treff: .4, schaden: 5, text: 'Dashes ahead and hurls away whoever is in the way.' },
       d: { name: 'Hook', vor: .07, nach: .27, treff: .12, schaden: 5, text: 'A quick punch with a little knockback.' },
     },
   },
   bartas: {
     name: 'Bartas', voll: 'Bomb Berserker Bartas', lp: 180, musik: 'bartas', passiv: ['Explosive Touch', 'His punch makes the target explode. Too close, and Bartas blows up, too!'],
-    beruehrung: { radius: 25, schaden: 12 },      // Explosive Touch: Die Explosion sitzt auf dem getroffenen Ziel; wer näher als `radius` dran ist, auch Bartas selbst, explodiert mit
+    beruehrung: { radius: 25, schaden: 9 },      // Explosive Touch: Die Explosion sitzt auf dem getroffenen Ziel; wer näher als `radius` dran ist, auch Bartas selbst, explodiert mit
     faehig: {
       w: { name: 'X Marks the Spot', vor: .08, nach: .34, schaden: 20, text: 'Blows up after one second. Hits Bartas, too!' },
-      a: { name: 'Big Bang', vor: 1, nach: .55, schaden: 30, text: 'Charges up and blasts all around him. Easy to interrupt!' },
+      a: { name: 'Big Bang', vor: .9, nach: .55, schaden: 30, text: 'Charges up and blasts all around him. Easy to interrupt!' },
       s: { name: 'Triple X', vor: .2, nach: .5, schaden: 16, text: 'Three marks, one after another. They hit Bartas, too!' },
-      d: { name: 'Punch', vor: .1, nach: .36, treff: .16, schaden: 3, text: 'A heavy straight punch.' },
+      d: { name: 'Punch', vor: .14, nach: .5, treff: .16, schaden: 3, text: 'A heavy straight punch.' },
     },
   },
 };

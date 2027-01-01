@@ -88,6 +88,12 @@ const SZENEN = {
     await g.run(g.e.actionReviveHero(1, 0, 200, { source: 'Test' })); r.push([...g.stt.eliminated]); const zuege = []; for (let k = 0; k < 4; k++) { zuege.push(g.gs.activePlayer); if ((await g.pass()).haengt) break; } r.push(zuege);
     for (const p of [3, 1]) { for (const h of g.ps[p].heroes) h.hp = 0; await g.run(g.e.checkAllHeroesDead()); } r.push(battle.placementsOf(g.gs, 0)); g.zu(); return r;
   },
+  // „the first … every turn" am Hero selbst (Cheering Rabbit, Idej Sword - Muras): ein Attack im Zug eines anderen Spielers (Reaction) verbraucht den eigenen Zug nicht [vorher, im eigenen Zug, im fremden, wieder im eigenen]
+  ersterWurf: async () => {
+    const g = await tisch(3), h = g.ps[0].heroes[0], e = g.e, M = require('../cards/effects/idej-sword-muras.js'), A = { cardType: 'Attack' }, r = [];
+    const stand = () => r.push([e.heldWuerfeDiesenZug(h), M.canPlayCard(g.gs, 0, 0, A, e)]), zaehle = (am) => { g.gs.activePlayer = am; return e.zaehleAlsArt('attack', { pi: 0, heroIdx: 0, heroOwner: 0, name: 'Party Crasher', karte: true }); };
+    await zaehle(1); stand(); g.gs.activePlayer = 0; stand(); await zaehle(0); stand(); g.gs.activePlayer = 2; stand(); g.gs.activePlayer = 0; stand(); g.zu(); return r;
+  },
   // Nr. 2: in der Vorbereitung gegangen → die CPU spielt den Sitz; rechtzeitig zurück → er selbst
   vorbereitung: async () => {
     Rules.abilityStacks = STAPEL; const r = [], { GameEngine } = require('../cards/effects/_engine.js'), H = require('../server.js').skillTestHandlers;

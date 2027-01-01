@@ -65,8 +65,13 @@ function gewaehre(engine, inst) {
 }
 
 /** Hat der Träger diesen Zug schon angegriffen? Dann ist „die erste Attack" vorbei (und jede weitere gesperrt). */
+/** Hat dieser Hero in diesem Zug schon eine Attack benutzt? Im Skill Test zählt der Zug des Spielers, der gerade dran ist: eine Reaction-Attack im Zug eines anderen verbraucht nichts. */
+function hatAngegriffen(gs, hero) {
+  return gs.skillTest ? hero?.[`_attackZug${require('./_opp').zugFeld(gs)}`] === gs.turn : (hero?._attacksThisTurn || 0) > 0;
+}
 function schonAngegriffen(ctx) {
-  return (ctx._engine.gs.players[ctx.cardHeroOwner ?? ctx.cardOwner]?.heroes?.[ctx.cardHeroIdx]?._attacksThisTurn || 0) > 0;
+  const gs = ctx._engine.gs;
+  return hatAngegriffen(gs, gs.players[ctx.cardHeroOwner ?? ctx.cardOwner]?.heroes?.[ctx.cardHeroIdx]);
 }
 
 module.exports = {
@@ -85,7 +90,7 @@ module.exports = {
   // Gezählt wird am HELDEN (`_attacksThisTurn`), nicht an der Liste des Spielers: ein übernommener Lord bzw. ein gleich nummerierter fremder Held zählt sonst falsch.
   canPlayCard(gs, pi, heroIdx, cardData, engine) {
     if (!cardData || cardData.cardType !== 'Attack') return true;
-    if ((gs.players?.[pi]?.heroes?.[heroIdx]?._attacksThisTurn || 0) > 0) return false;
+    if (hatAngegriffen(gs, gs.players?.[pi]?.heroes?.[heroIdx])) return false;
     return !(engine || gs._engineRef)?.heldKarteLaeuft?.(pi, heroIdx, 'Attack');   // die laufende Attack (Reaction-Attack mitten darin)
   },
 
@@ -95,7 +100,7 @@ module.exports = {
     for (const inst of engine.cardInstances) {
       if (inst.name !== CARD_NAME || inst.zone !== 'support' || inst.faceDown || inst.counters?._murasZug === gs.turn) continue;
       const seite = engine.physicalSide(inst), hero = gs.players[seite]?.heroes?.[inst.heroIdx];
-      if (!hero?.name || hero.hp <= 0 || engine.heroSideOf(seite, hero) !== pi || (hero._attacksThisTurn || 0) > 0) continue;
+      if (!hero?.name || hero.hp <= 0 || engine.heroSideOf(seite, hero) !== pi || hatAngegriffen(gs, hero)) continue;
       gewaehre(engine, inst);
     }
   },
@@ -117,7 +122,8 @@ module.exports = {
     },
 
     // Griff der Träger auf einem anderen Weg an, verfällt die ungenutzte Zusatz-Attack (sonst zeigt der Client sie weiter an).
-    onAnyActionResolved: (ctx) => { if (schonAngegriffen(ctx)) ctx.expireAdditionalAction(); },
+    // Skill Test: eine Attack im Zug eines anderen Spielers lässt die des eigenen Zuges stehen.
+    onAnyActionResolved: (ctx) => { const gs = ctx._engine.gs; if (schonAngegriffen(ctx) && !(gs.skillTest && gs.activePlayer !== ctx.cardOwner)) ctx.expireAdditionalAction(); },
 
     // The free Muras Attack is an ADDITIONAL action — it leaves the
     // turn-Action unspent. But the engine auto-advances out of the
