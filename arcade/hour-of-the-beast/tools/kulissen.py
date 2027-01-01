@@ -4,7 +4,7 @@
   sprites/kulisse_<name>.png   320×128, Anzeige doppelt so groß
   sprites/ding_<name>.png      Gegenstände von PixelLab (Kuchentisch, Schild, Erdhügel) und das Gitter des Kerkers
   sprites/knall.png           Explosion (Mord im Ritualraum)
-  sprites/maedchen.png         das erschrockene Mädchen von der Karte „First Contact“ (aus dem Kartenbild freigestellt)
+  sprites/beato.png            Beato von der Karte „First Contact“ (aus dem Kartenbild freigestellt)
   sprites/logo.png             „HOUR OF THE BEAST“: Serifen-Umriss, gerastert, Licht oben links, Blut läuft herunter
 Aufruf: python3 arcade/hour-of-the-beast/tools/kulissen.py
 """
@@ -103,7 +103,7 @@ def knall():
 KNALLMITTE = (52, 43, 37, 32, 26, 26)      # Zeile der Mitte des Feuerballs je Bild (er steigt auf)
 
 
-def maedchen():
+def beato():
     a = np.array(Image.open(os.path.join(WURZEL, 'data', 'card-art', 'native', 'First_Contact.png')).convert('RGB')).astype(int)[12:39, 56:76]
     h, b = a.shape[:2]
     dunkel = a.sum(2) < 70
@@ -123,7 +123,7 @@ def maedchen():
         for x in range(13, b + 1):
             if not voll[y, x] and (voll[y, x - 1] or (y and voll[y - 1, x]) or (y + 1 < h and voll[y + 1, x])):
                 o[y, x] = (8, 6, 12, 255)
-    Image.fromarray(o).save(os.path.join(ZIEL, 'maedchen.png'))
+    Image.fromarray(o).save(os.path.join(ZIEL, 'beato.png'))
 
 
 def logo():
@@ -175,5 +175,5 @@ if __name__ == '__main__':
     kulissen()
     dinge()
     knall()
-    maedchen()
+    beato()
     logo()

@@ -2,14 +2,14 @@
 // aus seiner Zeit t (Sekunden) und der Nummer der Textzeile; weiter geht es nur mit Leertaste, Enter oder Klick, Escape überspringt alles.
 // Kulissen: PixelLab (tools/pixellab.py, tools/kulissen.py). Alle Figuren sind Originalsprites: der Kult aus dem RPG-Maker-Spiel, The Root, Baaliel und die Horned
 // Demons aus Pixel Parties. Das Outro stellt zwei Karten nach: „Demonic Invasion“ (Baaliel taucht aus dem brennenden Riss auf) und „First Contact“ (er tritt mit
-// seinen Horned Demons heraus, ein Mädchen erschrickt).
+// seinen Horned Demons heraus, Beato kommt dazu; Spielgestalter 2.1.2027: Sie flieht NICHT, in der Geschichte vernichtet sie die meisten seiner Dämonen).
 import { ladeBlatt, leinwand } from '../../shared/sprites.js';
 import { raster } from '../../shared/kasten.js';
 import { text } from '../../shared/schrift.js';
 import { musik } from '../../shared/bruecke.js';
 import { B, H, BK, dasBild, figur, flamme, bayer } from './bild.js';
 import { zeile } from './figuren.js';
-const HB = 128, M = BK / 2, OBEN = 12, BLENDE = .7;
+const HB = 128, M = BK / 2, OBEN = 12, BLENDE = .8, NACHHALL = 1.6, SCHLUSSBLENDE = 2, DUNKEL = 1;      // nach dem letzten Satz eines Endes steht das Bild noch, blendet langsam aus und bleibt kurz schwarz
 const klemme = (k) => Math.max(0, Math.min(1, k)), sanft = (k) => { k = klemme(k); return k * k * (3 - 2 * k); };
 const blatt = {};
 export const ladeFiguren = () => Promise.all([['root', 'creature:the-root-of-all-evil'], ['baaliel', 'hero:baaliel-the-demon-general'], ['daemon', 'creature:horned-demon'], ['mutter', 'creature:klaus-mom']].map(async ([k, q]) => { blatt[k] = await ladeBlatt(q); if (k === 'root') blatt.riese = verdoppelt(blatt.root); }));      // The Root überragt den Wald
@@ -97,12 +97,11 @@ export const OUTRO = [
   // Demonic Invasion: Der Riss platzt auf, erst die Hörner, dann der Kopf
   { texte: ['o_baaliel'], musik: 'baaliel', nah: (t) => t > 2.3 && [BX, BY + 2], toene: [[.9, 'explode1', .9, .8], [1, 'shatter', .5, .6], [2.2, 'fire1', .7, .7], [3.2, 'earth08', .8, .5]], beben: (t) => (t > .9 && t < 1.9 ? 2 : t < 3.6 && t > 2.4 ? 1 : 0), male(g, t) {
     kulisse(g, 'lichtung'); const gr = t < .9 ? 0 : .35 + .65 * sanft((t - .9) / .35) + Math.sin(t * 3) * .015; riss(g, t, BX, BY, gr); g.save(); g.beginPath(); g.rect(0, 0, BK, BY + 21); g.clip(); wesen(g, 'baaliel', t, BX, BY + 34 + (1 - sanft((t - 2.6) / 1.8)) * 30); g.restore(); if (t > .9) funken(g, t, 26); if (t > .9 && t < 1.05) schleier(g, '#fff196', .8); } },
-  // First Contact: Er steht draußen, seine Dämonen sind da, das Mädchen flieht
-  { texte: ['t0763'], toene: [[.3, 'punch2', .6, .6], [.9, 'footstep', .6, .8], [1.3, 'footstep', .6, .9], [1.7, 'footstep', .6, .75], [3.1, 'cancel1', .5, 1.6], [4.2, 'footstep', .7, 1.5]], male(g, t) {
+  // First Contact: Er steht draußen, seine Dämonen sind da. Dann kommt Beato, ruhig und ohne Angst, bleibt vor ihnen stehen, und es wird dunkel
+  { texte: ['t0763'], mind: 8.6, toene: [[.3, 'punch2', .6, .6], [.9, 'footstep', .6, .8], [1.3, 'footstep', .6, .9], [1.7, 'footstep', .6, .75], ...[0, 1, 2, 3, 4, 5].map(i => [4.9 + i * .45, 'footstep', .3, 1.5])], male(g, t) {
     kulisse(g, 'lichtung'); riss(g, t, BX, BY - 14, 1); const s = sanft(t / .5); wesen(g, 'baaliel', t, BX, BY + 22 + s * 6 - Math.sin(klemme(t / .5) * 3.1) * 9);
     [[-34, 34, .9], [34, 32, 1.3], [2, 54, 1.7]].forEach(([dx, dy, ab], i) => { const k = sanft((t - ab) / .5); if (k > 0) wesen(g, 'daemon', t + i, BX + dx * k, BY + 6 + (dy - 6 + 8) * k - Math.sin(k * 3.1) * 10); });
-    const m = dasBild('maedchen'), weg = Math.max(0, t - 4.2), x = 214 + weg * 70, zittert = t > 2.9 && t < 4.2 ? Math.floor(t * 20) % 2 : 0, hopp = t > 2.9 && t < 3.15 ? 5 : weg ? Math.abs(Math.sin(weg * 11)) * 3 : 0;
-    if (x < BK + 30) { g.save(); g.translate(Math.round(x) + zittert, Math.round(BY + 8 - hopp)); if (weg) { g.scale(-1, 1); g.translate(-m.width, 0); } g.drawImage(m, 0, 0); g.restore(); if (t > 2.9 && t < 4.2) text(g, '!', x + 7, BY - 7, { farbe: '#fff196' }); } funken(g, t, 22); } },
+    const m = dasBild('beato'), da = klemme((t - 4.8) / 2.7), x = BK + 4 - da * 108, hopp = da > 0 && da < 1 ? Math.abs(Math.sin((t - 4.8) * 7)) * 2 : 0; if (da > 0) { boden(g, x + 10, BY + 8 + m.height - 1, 7); g.drawImage(m, Math.round(x), Math.round(BY + 8 - hopp)); } funken(g, t, 22); } },
   // Die neue Welt: Rhia neben ihrem Gott, Kris und Stephen davor
   { texte: ['t0764'], toene: [[.1, 'fire1', .6, .7], [3.4, 'strike03', .7, .8], [3.5, 'fire1', .8]], male(g, t) {
     kulisse(g, 'lava'); wesen(g, 'baaliel', t, M, 66); leute(g, 'chars4', 1, 2, t, M + 34, 68); [-84, -56, 84, 112].forEach((dx, i) => wesen(g, 'daemon', t + i * .4, M + dx, 78 + (i === 0 || i === 3 ? 18 : 0)));
@@ -111,7 +110,7 @@ export const OUTRO = [
   { texte: ['t0766'], toene: [[.6, 'punch2', .4, .7], [1.6, 'punch2', .4, .8], [2.6, 'punch2', .4, .7]], male(g, t) {
     kulisse(g, 'lava'); wesen(g, 'baaliel', t, M, 64); leute(g, 'chars4', 1, 2, t, M + 34, 66); leute(g, 'chars3', 3, 2, t, M, 102 + (Math.floor(t * 3) % 2), false, 2);
     [[-46, 100], [46, 100], [-28, 122], [28, 122], [-86, 84], [86, 84]].forEach(([dx, y], i) => wesen(g, 'daemon', t + i * .3, M + dx, y - Math.abs(Math.sin(t * 3 + i * 1.1)) * 4)); funken(g, t, 30); } },
-  { texte: ['t0767', 't0768', 't0769', 't0770'], musik: 'hotb_showdown', male(g, t) { kulisse(g, 'sterne'); schleier(g, '#520a0c', .2); STERNE.forEach(([x, y], i) => stern(g, x, y, 9, t + i * .3)); funken(g, t, 16, ['#8b0d0d', '#e73b41']); } },
+  { texte: ['t0767'], musik: 'hotb_showdown', male(g, t) { kulisse(g, 'sterne'); schleier(g, '#520a0c', .2); STERNE.forEach(([x, y], i) => stern(g, x, y, 9, t + i * .3)); funken(g, t, 16, ['#8b0d0d', '#e73b41']); } },
 ];
 
 const ANKUNFT = OUTRO[1];
@@ -143,8 +142,8 @@ const ENDE_STEPHEN = [
   { texte: ['se_4'], musik: 'hotb_showdown', toene: [[.1, 'wind07', .7, .3]], male(g, t) { if (t < .5) { g.fillStyle = '#fff196'; g.fillRect(0, 0, BK, HB); return; } kulisse(g, 'krater'); schleier(g, '#fff196', .6 - (t - .5) * .5); for (let i = 0; i < 20; i++) { const q = (t * .12 + zufall(i)) % 1; g.fillStyle = raster(g, '#808898', (1 - q) * 7); g.beginPath(); g.ellipse(70 + zufall(i, 1) * 180, 96 - q * 90, 5 + q * 11, 4 + q * 7, 0, 0, 7); g.fill(); } } },
   { texte: ['se_5', 'se_6'], toene: [[.5, 'item1', .7, 1], [.1, 'item1', .8, 1.2, 1]], male(g, t, nr) {
     kulisse(g, 'krater'); const x = 62, y = 123; ding(g, 'schild', x, y); text(g, 'HOLE', x + 1, y - 48, { an: 'm', farbe: '#270d0c', kontur: null }); text(g, 'HOLE', x, y - 49, { an: 'm', farbe: '#f7e0b5', kontur: null });
-    leute(g, 'chars2', 1, 2, t, x + 40, y - (nr ? Math.abs(Math.sin(t * 7)) * 4 : 0)); const k = Math.min(40, t * 7), geht = t < 5.7, hopp = (i) => (geht ? Math.abs(Math.sin(t * 8 + i)) * 2 : 0);      // die Kundschaft: ein Bauernjunge, Klaus' Mom und das Mädchen aus „First Contact“
-    leute(g, 'chars4', 3, 3, t, 184 - k, y - 1, geht); wesen(g, 'mutter', t, 222 - k, y - hopp(1)); { const m = dasBild('maedchen'); if (m) g.drawImage(m, Math.round(250 - k), Math.round(y - 27 - hopp(2))); } } },
+    leute(g, 'chars2', 1, 2, t, x + 40, y - (nr ? Math.abs(Math.sin(t * 7)) * 4 : 0)); const k = Math.min(40, t * 7), geht = t < 5.7, hopp = (i) => (geht ? Math.abs(Math.sin(t * 8 + i)) * 2 : 0);      // die Kundschaft: ein Bauernjunge, Klaus' Mom und Beato
+    leute(g, 'chars4', 3, 3, t, 184 - k, y - 1, geht); wesen(g, 'mutter', t, 222 - k, y - hopp(1)); { const m = dasBild('beato'); if (m) g.drawImage(m, Math.round(250 - k), Math.round(y - 27 - hopp(2))); } } },
 ];
 const ENDE_KRIS = [
   ritual(['me_1', 'me_2']),
@@ -179,26 +178,30 @@ export const ENDEN = {
 export class Bilderfolge {
   constructor(dialog, texte, ton) { this.dialog = dialog; this.texte = texte; this.ton = ton; this.offen = false; this.c = leinwand(BK, HB); this.g = this.c.getContext('2d', { alpha: false }); }
   /** letztes: Leinwand, mit der das erste Bild des Outros weiterspielt. */
-  starte(bilder, fertig, letztes = null) { this.bilder = bilder; this.fertig = fertig; this.letztes = letztes; this.offen = true; this.nr = -1; this._bild(); }
-  _bild() { this.nr++; this.z = this.zeit = this.tz = 0; this.raus = null; this.redet = false; if (this.nr >= this.bilder.length) { this._ende(); return; } this.b = this.bilder[this.nr]; if (this.b.musik) musik(this.b.musik); }
+  starte(bilder, fertig, letztes = null) { this.bilder = bilder; this.fertig = fertig; this.letztes = letztes; this.ende = !!letztes; this.offen = true; this.nr = -1; this._bild(); }
+  _bild() { this.nr++; this.z = this.zeit = this.tz = 0; this.raus = null; this.stumm = null; this.redet = false; if (this.nr >= this.bilder.length) { this._ende(); return; } this.b = this.bilder[this.nr]; if (this.b.musik) musik(this.b.musik); }
   _ende() { const f = this.fertig; this.offen = false; this.dialog.zeilen = null; if (f) f(); }
   schritt(dt, weiter, ueberspringen) {
     if (!this.offen) return; if (ueberspringen) { this._ende(); return; }
     const a = this.zeit, za = this.tz; this.zeit += dt; this.tz += dt;
     for (const [t, n, laut, rate, nr] of this.b.toene || []) if (this.raus == null && (nr == null ? a < t && this.zeit >= t : nr === this.z && za < t && this.tz >= t)) this.ton(n, { laut, rate });
-    if (this.raus != null) { this.raus += dt; if (this.raus >= BLENDE) this._bild(); return; }
+    if (this.raus != null) { this.raus += dt; if (this.raus >= (this.schluss ? SCHLUSSBLENDE + DUNKEL : BLENDE)) this._bild(); return; }
+    if (this.stumm != null) { this.stumm += dt; if (weiter || (this.zeit >= (this.b.mind || 0) && this.stumm >= (this.schluss ? NACHHALL : 0))) this.raus = 0; return; }
     if (this.zeit < BLENDE) return;
     if (!this.redet) { this.redet = true; this._sage(); return; }
     this.dialog.schritt(dt, weiter, false);
   }
-  _sage() { const t = this.texte[this.b.texte[this.z]]; this.tz = 0; this.dialog.oben = false; this.dialog.starte([zeile(t)], () => { if (this.z + 1 < this.b.texte.length) { this.z++; this._sage(); } else this.raus = 0; }); }
+  _sage() { const t = this.texte[this.b.texte[this.z]]; this.tz = 0; this.dialog.oben = false; this.dialog.starte([zeile(t)], () => { if (this.z + 1 < this.b.texte.length) { this.z++; this._sage(); } else this.stumm = 0; }); }
+  /** Letztes Bild eines Endes? */
+  get schluss() { return this.ende && this.nr === this.bilder.length - 1; }
   zeichne(g) {
     g.fillStyle = '#08060c'; g.fillRect(0, 0, B, H); if (!this.offen) return;
     this.g.imageSmoothingEnabled = false; this.b.male(this.g, this.zeit, this.z, this.letztes);
-    const d = this.raus != null ? this.raus / BLENDE : 1 - this.zeit / BLENDE; if (d > 0) { this.g.fillStyle = raster(this.g, '#08060c', Math.min(16, d * 17)); this.g.fillRect(0, 0, BK, HB); }
+    const d = this.raus != null ? this.raus / (this.schluss ? SCHLUSSBLENDE : BLENDE) : 1 - this.zeit / BLENDE; if (d > 0) { this.g.fillStyle = raster(this.g, '#08060c', Math.min(16, d * 17)); this.g.fillRect(0, 0, BK, HB); }
     const s = this.b.beben && this.raus == null ? this.b.beben(this.zeit) : 0, n = Math.floor(this.zeit * 24); g.imageSmoothingEnabled = false; g.save(); g.beginPath(); g.rect(0, OBEN, B, HB * 2); g.clip(); const q = this.b.nah && this.b.nah(this.zeit), w = q ? BK / 2 : BK, h = q ? HB / 2 : HB; g.drawImage(this.c, q ? q[0] - w / 2 : 0, q ? q[1] - h / 2 : 0, w, h, (n * 7 % 3 - 1) * s * 2, OBEN + (n * 5 % 3 - 1) * s * 2, B, HB * 2); g.restore();
     g.fillStyle = '#8b0d0d'; g.fillRect(0, OBEN - 1, B, 1); g.fillRect(0, OBEN + HB * 2, B, 1);
     text(g, 'Esc: skip', B - 8, 3, { an: 'r', farbe: '#7f7f7f', kontur: null });
+    if (this.schluss && this.raus != null) { g.fillStyle = raster(g, '#000000', Math.min(16, d * 17)); g.fillRect(0, 0, B, H); }      // auch Rahmen und Hinweis versinken im Schwarz
     if (this.dialog.offen) this.dialog.zeichne(g, B, H);
   }
 }

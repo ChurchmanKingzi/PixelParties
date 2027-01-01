@@ -22,42 +22,42 @@ GESICHT = {
         'wuetend': ['........', '.BBssBB.', '.bBkkBb.', '.wRllRw.', '.eSmmSe.', '..mSSm..', '..ssss..'],
         'traurig': ['.SBSSBS.', '.BSssSB.', '.sDllDs.', '.wRppRw.', '.bSppSs.', '..SmmS..', '..ssss..'],
         'genervt': ['........', '.SSssSS.', '.BBllBB.', '.wRppwR.', '........', '..SSmm..', '..ssss..'],
-        'froh':    ['........', '.BBssBB.', '.bDllDb.', '.wRppRw.', '.eSllSe.', '.SmttmS.', '..SmmS..']},
+        'froh':    ['........', '.BBssBB.', '.bDllDb.', '.wRppRw.', '.eSllSe.', '..mSSm..', '..smms..']},
     'klaus': {
         'wuetend': ['........', '.....BB.', '...kkBb.', '...slRw.', '...SmmS.', '...mSSm.', '...ss...'],
         'traurig': ['.....BS.', '.....SB.', '...kSDs.', '........', '........', '...Smm..', '...ss...'],
         'genervt': ['........', '.....SS.', '...kSBB.', '...slwR.', '........', '....mm..', '...ss...'],
         'froh':    ['........', '.....SS.', '...kSBB.', '...slSS.', '...mlSm.', '...Smm..', '...ss...']},
     'asriel': {
-        'wuetend': ['........', '.BBssBB.', '.bBkkBb.', '.wDllDw.', '.lmttml.', '..mrrm..', '..llll..'],
+        'wuetend': ['........', '.BBssBB.', '.bBkkBb.', '.wDllDw.', '.llmmll.', '..mmmm..', '..llll..'],
         'traurig': ['..B..B..', '.BSssSB.', '.sDllDs.', '.wRppRw.', '.bllll..', '..SmmS..', '..ssss..'],
         'genervt': ['........', '.SSssSS.', '.BBllBB.', '.wgppwg.', '........', '..SSmm..', '..ssss..'],
-        'froh':    ['........', '........', '.bDllDb.', '.wwppww.', '.mttttm.', '..mmmm..', '..llll..']},
+        'froh':    ['........', '........', '.bDllDb.', '.wwppww.', '.mllllm.', '..mmmm..', '..llll..']},
     'stephen': {
-        'wuetend': ['BB....BB', 'SBBssBBS', 'sbBkkBbs', 'kwRllRwk', '........', '..mttm..', '..mmmm..'],
+        'wuetend': ['BB....BB', 'SBBssBBS', 'sbBkkBbs', 'kwRllRwk', '........', '..mmmm..', '..ssss..'],
         'traurig': ['..B..B..', 'SBSssSBS', 'BsDllDsB', '........', '........', '..SmmS..', '..ssss..'],
         'genervt': ['........', 'SSSssSSS', 'BBBllBBB', 'kwRppwRk', '........', '..SSmm..', '..ssss..'],
-        'froh':    ['........', '........', '........', '........', '.mttttm.', '..mmmm..', '..SSSS..']},
+        'froh':    ['........', '........', '........', '........', '......m.', '..mmmm..', '..ssss..']},
     'ingo': {
-        'wuetend': ['.C......', '.SC.....', '.wD..Dw.', '........', '........', '..CttC..', '...mm...'],
+        'wuetend': ['.C......', '.SC.....', '.wD..Dw.', '........', '........', '..CmmC..', '...mm...'],
         'traurig': ['..C....b', '.CS.....', '.wD..Dw.', '........', '........', '...mm...', '........'],
         'genervt': ['........', '.SS.....', '.CC..wD.', '.ss.....', '........', '....mm..', '........'],
-        'froh':    ['.CC.....', '.SS.....', '.BB..tt.', '........', '..mCCm..', '..CttC..', '...mm...']},
+        'froh':    ['.CC.....', '.SS.....', '.BB..tt.', '........', '.m....m.', '..CmmC..', '........']},
     'rhia': {
         'wuetend': ['........', '.BBSSBB.', '.bBkkBb.', '.wRllRw.', '.SlmmlS.', '..mllm..', '........'],
         'traurig': ['..BSSB..', '.BSSSSB.', '.SDllDS.', '........', '........', '..SmmS..', '........'],
         'genervt': ['........', '.SSSSSS.', '.BBllBB.', '.wRppwR.', '........', '..Slmm..', '........'],
         'froh':    ['........', '........', '........', '........', '.SlppmS.', '..Smml..', '........']},
     'rachel': {
-        'wuetend': ['........', '.BBs.BB.', '.bBkkBb.', '.wRllRw.', '.emttme.', '..mrrm..', '..ssss..'],
+        'wuetend': ['........', '.BBs.BB.', '.bBkkBb.', '.wRllRw.', '.e.mm.e.', '..mmmm..', '..ssss..'],
         'traurig': ['..B..B..', '.BSs.SB.', '.sDllDs.', '........', '.bSppSb.', '..SmmS..', '..ssss..'],
         'genervt': ['........', '.SSs.SS.', '.BBllBB.', '.wRppwR.', '........', '..SSmm..', '..ssss..'],
         'froh':    ['........', '.BBs.SS.', '.bDllBB.', '.wRppSS.', '.emppme.', '..SrrS..', '..ssss..']},
     'erwin': {
-        'wuetend': ['........', '.BBssBB.', '.bBkkBb.', '.wRllRw.', '........', '...tt...', '..ymmy..'],
+        'wuetend': ['........', '.BBssBB.', '.bBkkBb.', '.wRllRw.', '........', '..mmmm..', '........'],
         'traurig': ['..B..B..', '.BSSSSB.', '.sDSSDs.', '........', '........', '...mm...', '........'],
         'genervt': ['........', '.SSSSSS.', '.BBSSBB.', '.wRllwR.', '........', '....mm..', '........'],
-        'froh':    ['........', '........', '........', '........', '.YmYYmY.', '..YttY..', '...mm...']},
+        'froh':    ['........', '........', '........', '........', '........', '..mYYm..', '...mm...']},
 }
 
 
