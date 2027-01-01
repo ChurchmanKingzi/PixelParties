@@ -60687,7 +60687,10 @@ this._deathWatch = (this._deathWatchStack || []).length
     const allCards = this._getCardDB();
     // Geantwortet wird auf das OBERSTE Glied: ist das schon eine Reaktion, nennt die Frage sie mit (sonst stünde dort nur die Anfangskarte, oft die eigene).
     const _oben = chain[chain.length - 1];
-    if (_oben && !_oben.isInitialCard && _oben.cardName) eventDesc = `${eventDesc}. ${_oben.cardName} was activated in response`;
+    if (_oben && !_oben.isInitialCard && _oben.cardName) {
+      const davor = chain[chain.length - 2], wer = this.gs.players[_oben.owner]?.username;
+      eventDesc = davor?.cardName && wer ? `${wer} activated ${_oben.cardName} in response to ${davor.cardName}` : `${eventDesc}. ${_oben.cardName} was activated in response`;
+    }
 
     for (const pi of checkOrder) {
       const ps = this.gs.players[pi];
