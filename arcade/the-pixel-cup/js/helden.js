@@ -1,0 +1,40 @@
+// THE PIXEL CUP: die Kämpfer mit Werten, Texten und Ersatzfarben. Neuer Kämpfer: Eintrag hier, Bewegung in ART (figur.js), Wirkung der Fähigkeiten in
+// Kampf.schlag (kampf.js), Verhalten der CPU in cpu.js, Blätter aus tools/figuren.py.
+// faehig[taste]: cd = Abklingzeit in Sekunden, schaden = Lebenspunkte, selbst = was er dabei selbst abbekommt. musik = bgm_<name> des Hauptspiels, läuft, wenn man gegen ihn antritt.
+export const HELDEN = {
+  monia: {
+    name: 'Monia', voll: 'Cool Rescuer Monia', lp: 100, musik: 'monia', passiv: ['Hover', 'Flies over anything on the ground.'],
+    faehig: {
+      w: { name: 'Air Star', cd: 1.7, schaden: 4, text: 'Punches a star of compressed air across the arena.' },
+      a: { name: 'Rocket Slam', cd: 9, schaden: 8, text: 'Jets up and crashes down. The quake stuns everybody nearby.' },
+      s: { name: 'Jet Dash', cd: 6, schaden: 10, text: 'Dashes ahead and hurls away whoever is in the way.' },
+      d: { name: 'Hook', cd: 1, schaden: 6, text: 'A quick punch with a little knockback.' },
+    },
+  },
+  bartas: {
+    name: 'Bartas', voll: 'Bomb Berserker Bartas', lp: 160, musik: 'bartas', passiv: ['Heavy', 'Slow, but very tough.'],
+    faehig: {
+      w: { name: 'X Marks the Spot', cd: 2, schaden: 20, text: 'Blows up after one second. Hits Bartas, too!' },
+      a: { name: 'Big Bang', cd: 10, schaden: 35, text: 'Charges up and blasts all around him. Easy to interrupt!' },
+      s: { name: 'Triple X', cd: 6, schaden: 18, text: 'Three marks, one after another. They hit Bartas, too!' },
+      d: { name: 'Bomb Punch', cd: 1.6, schaden: 16, selbst: 7, text: 'Explodes on contact. Blasts and hurts both of them!' },
+    },
+  },
+};
+export const KOEPFE = Object.keys(HELDEN);
+export const TASTEN = ['w', 'a', 's', 'd'];
+
+// Ersatzfarben für Spiegelkämpfe (dunkle Fassung): Blattfarbe → Palettenfarbe; was fehlt, bleibt. Monia: rotes Haar, violetter Anzug, blaue Flammen.
+// Bartas: rotes Haar, aschblaue Haut wie ein Geist.
+export const ERSATZ = {
+  monia: {
+    '001a33': '#2a0404', '002546': '#520a0c', '002e5a': '#710122', '003667': '#8c0014', '083d76': '#a60f39', '014483': '#b5171c', '1e39ff': '#ff9a1a', '7e92ff': '#fff196',
+    '000082': '#520a0c', '1000c5': '#c80000', '00fbfc': '#ff8566',
+    '40413f': '#401a66', '383937': '#2e0a51', '4d4f4c': '#47117e', '5c5e5b': '#58238c', '2f312e': '#2b0b47', '232422': '#1a0a3a', '1f201e': '#1a0a3a', '1d1f1c': '#170b28', '191b18': '#170b28',
+    ca2c29: '#0351c9', f47b22: '#1ca9fd', f6e70e: '#6be9fa', f7f5b8: '#e5f5fa', ffa5a5: '#b3e8f9',
+  },
+  bartas: {
+    676763: '#9d342f', 454542: '#6a1c14', f6bd7b: '#89abdc', ffd5a4: '#b4cff8', f6cd8b: '#b3d8f9', ffe6d5: '#e5edfa', d5a462: '#4e82cb', b47b31: '#405f8c',
+    '733900': '#2d4362', '532900': '#223962', 944118: '#2b457e', 665231: '#47117e', '725c36': '#58238c', ffff00: '#b866ff', 848400: '#6618b4', 292114: '#170b28', acd5ff: '#ff9a1a',
+  },
+};
