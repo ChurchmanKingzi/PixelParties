@@ -1,12 +1,18 @@
-// THE PIXEL CUP, Kern: der Computergegner. Er sieht nur, was ein Spieler auch sieht, und das erst nach seiner Reaktionszeit; er drückt dieselben Tasten und hat dieselben
-// Abklingzeiten. Reihenfolge: ausweichen → stören, wenn Bartas auflädt → angreifen, wenn etwas treffen würde → sich in eine gute Lage bringen.
+// THE PIXEL CUP, Kern: der Computergegner. Er spielt mit menschlicher Wahrnehmung (Spielgestalter 1.1.2027: er schlug im Nahkampf schneller zu, als ein Mensch kann):
+// Er sieht den Feind so, wie er vor `reaktion` Sekunden war (`bild`), zielt also auch dorthin, wartet im Nahkampf noch einen zufälligen Moment (`zoegern`) und braucht nach
+// einem Treffer kurz, um sich zu fangen. Er drückt dieselben Tasten und hat dieselben Abklingzeiten. Reihenfolge: ausweichen → stören, wenn Bartas auflädt → angreifen, wenn etwas treffen würde → sich in eine gute Lage bringen.
 import { ACHT, richtung } from './figur.js';
 import { abstand } from './kampf.js';
 import { innen, mitteVon } from './arenen.js';
 
 export class Cpu {
   /** zufall: 0..1 wie Math.random (Tests nehmen einen festen). */
-  constructor(kampf, ich, { reaktion = .3, pause = .55, zufall = Math.random } = {}) { Object.assign(this, { k: kampf, ich, reaktion, pause, zufall, ruhe: .5 + zufall() * .5, denk: 0, seite: zufall() < .5 ? 1 : -1, ziel: null, mut: 1, gesehen: new WeakMap() }); }
+  constructor(kampf, ich, { reaktion = .25, pause = .4, zufall = Math.random } = {}) { Object.assign(this, { k: kampf, ich, reaktion, pause, zufall, ruhe: .5 + zufall() * .5, denk: 0, seite: zufall() < .5 ? 1 : -1, ziel: null, mut: 1, gesehen: new WeakMap(), zeit: 0, spur: [], nah: 0, zoegern: .3 }); }
+  /** So hat er den Feind vor Augen: Ort und Tun von eben, nicht von jetzt. */
+  merke(f, dt) {
+    this.zeit += dt; this.spur.push({ zeit: this.zeit, id: f.id, x: f.x, y: f.y, vx: f.frei ? f.vx : 0, vy: f.frei ? f.vy : 0, anim: f.anim, seit: f.seit, hilflos: f.hilflos, aktiv: f.aktiv, schutz: f.schutz, lp: f.lp, cd: { ...f.cd } });
+    while (this.spur.length > 1 && this.spur[1].zeit <= this.zeit - this.reaktion) this.spur.shift(); return this.spur[0];
+  }
   get feind() { return this.k.andere(this.ich)[0] || null; }
   /** Lage des Ziels zur Schusslinie in Richtung r: [Strecke entlang, Abstand quer dazu]. */
   linie(r, x, y, von = this.ich) { const [dx, dy] = ACHT[r], vx = dx, vy = dy * .8, l = Math.hypot(vx, vy), a = x - von.x, b = y - von.y; return [(a * vx + b * vy) / l, Math.abs(a * vy - b * vx) / l]; }
@@ -26,19 +32,20 @@ export class Cpu {
     return [zx - ich.x, zy - ich.y];
   }
   monia(f) {
-    const { ich } = this, cd = ich.cd, d = abstand(ich, f.x, f.y), [r, quer] = this.besteRichtung(f.x, f.y), laedt = f.id === 'bartas' && f.anim === 'a' && f.seit > this.reaktion, offen = f.hilflos || f.aktiv;
-    if (!cd.s && d > 24 && d < 92 && quer < 10 && (laedt || this.zufall() < .6)) return ['s', r];
-    if (!cd.d && d < 26) return ['d', r];
+    const { ich } = this, cd = ich.cd, d = abstand(ich, f.x, f.y), [r, quer] = this.besteRichtung(f.x, f.y), laedt = f.id === 'bartas' && f.anim === 'a', offen = f.hilflos || f.aktiv;
+    if (!cd.s && d > 26 && d < 92 && quer < 10 && (laedt || this.zufall() < .6)) return ['s', r];
+    if (!cd.d && d < 28 && this.nah > this.zoegern) return ['d', r];
     if (!cd.a && d < 54 && !laedt && (offen || this.zufall() < .3)) return ['a', r];
     if (!cd.w && quer < 9 && d > 18) return ['w', r];
     return null;
   }
   bartas(f) {
-    const { ich, k } = this, cd = ich.cd, d = abstand(ich, f.x, f.y), [r, quer] = this.besteRichtung(f.x, f.y), laedt = f.id === 'bartas' && f.anim === 'a' && f.seit > this.reaktion;
-    if (!cd.d && d < 29 && (ich.lp > 20 || f.lp <= 16)) return ['d', r];
-    if (!cd.a && d < 84 && (f.hilflos || (f.id === 'monia' && f.cd.s > 1.5 && f.cd.w > .3) || this.zufall() < .05)) return ['a', r];
-    if (!cd.w && Math.abs(d - 46) < 26 && quer < 18 && (laedt || f.hilflos || this.zufall() < .7)) return ['w', r];
-    if (!cd.s && d > 44 && d < 110 && quer < 30 && this.zufall() < .6) return ['s', r];
+    const { ich, k } = this, cd = ich.cd, d = abstand(ich, f.x, f.y), [r, quer] = this.besteRichtung(f.x, f.y), laedt = f.id === 'bartas' && f.anim === 'a';
+    if (!cd.d && d < 29 && this.nah > this.zoegern && (ich.lp > 20 || f.lp <= 16)) return ['d', r];
+    if (!cd.a && d < 84 && (f.anim === 'schleudern' || (f.id === 'monia' && f.cd.s > 2 && f.aktiv) || this.zufall() < .03)) return ['a', r];
+    const [x, y] = innen(k.arena, f.x + f.vx * .55, f.y + f.vy * .55), e = abstand(ich, x, y), [q, neben] = this.besteRichtung(x, y);      // Kreuze brauchen Zeit: dorthin, wo der Feind gleich ist
+    if (!cd.w && Math.abs(e - 46) < 28 && neben < 20 && (laedt || f.hilflos || this.zufall() < .7)) return ['w', q];
+    if (!cd.s && e > 40 && e < 112 && neben < 32 && this.zufall() < .6) return ['s', q];
     if (!cd.w && d < 30 && !k.kreuze.length && this.zufall() < .3) return ['w', (r + 4) % 8];      // Rückzug: das Kreuz hinter sich
     return null;
   }
@@ -52,8 +59,10 @@ export class Cpu {
   }
   /** Ein Bild: {x, y} Laufrichtung (0, 0 = stehen), taste oder null, blick. */
   schritt(dt) {
-    const { ich } = this, f = this.feind, aus = { x: 0, y: 0, taste: null, blick: null }; this.ruhe -= dt; this.denk -= dt; if (!f || ich.anim === 'ko') return aus;
-    const g = this.gefahr(), laedt = f.id === 'bartas' && f.anim === 'a' && f.seit > this.reaktion;
+    const { ich } = this, echt = this.feind, aus = { x: 0, y: 0, taste: null, blick: null }; this.ruhe -= dt; this.denk -= dt; if (!echt || ich.anim === 'ko') return aus; const f = this.merke(echt, dt);
+    if (ich.hilflos) { this.ruhe = Math.max(this.ruhe, this.fang = this.fang || .08 + this.zufall() * .2); } else this.fang = 0;      // getroffen: erst einmal fangen
+    if (abstand(ich, f.x, f.y) < 30) this.nah += dt; else { this.nah = 0; this.zoegern = .06 + this.zufall() * .24; }
+    const g = this.gefahr(), laedt = f.id === 'bartas' && f.anim === 'a';
     if (this.denk <= 0) {
       this.denk = .1 + this.zufall() * .1; if (this.zufall() < .06) this.seite = -this.seite; if (this.zufall() < .1) this.mut = this.zufall();
       if (ich.bereit && (this.ruhe <= 0 || laedt) && (!g || laedt) && !(f.schutz > .1)) { const t = this[ich.id](f); if (t) { [aus.taste, aus.blick] = t; this.ruhe = this.pause * (.6 + this.zufall() * .8); } }

@@ -5,19 +5,19 @@ export const HELDEN = {
   monia: {
     name: 'Monia', voll: 'Cool Rescuer Monia', lp: 100, musik: 'monia', passiv: ['Hover', 'Flies over anything on the ground.'],
     faehig: {
-      w: { name: 'Air Star', cd: 1.7, schaden: 4, text: 'Punches a star of compressed air across the arena.' },
-      a: { name: 'Rocket Slam', cd: 9, schaden: 8, text: 'Jets up and crashes down. The quake stuns everybody nearby.' },
-      s: { name: 'Jet Dash', cd: 6, schaden: 10, text: 'Dashes ahead and hurls away whoever is in the way.' },
-      d: { name: 'Hook', cd: 1, schaden: 6, text: 'A quick punch with a little knockback.' },
+      w: { name: 'Air Star', cd: .7, schaden: 2, text: 'Punches a star of compressed air across the arena.' },
+      a: { name: 'Rocket Slam', cd: 4, schaden: 6, text: 'Jets up and crashes down. The quake stuns everybody nearby.' },
+      s: { name: 'Jet Dash', cd: 3, schaden: 6, text: 'Dashes ahead and hurls away whoever is in the way.' },
+      d: { name: 'Hook', cd: .4, schaden: 5, text: 'A quick punch with a little knockback.' },
     },
   },
   bartas: {
-    name: 'Bartas', voll: 'Bomb Berserker Bartas', lp: 160, musik: 'bartas', passiv: ['Heavy', 'Slow, but very tough.'],
+    name: 'Bartas', voll: 'Bomb Berserker Bartas', lp: 180, musik: 'bartas', passiv: ['Heavy', 'Air Stars hurt him, but only stop him while he charges.'],
     faehig: {
-      w: { name: 'X Marks the Spot', cd: 2, schaden: 20, text: 'Blows up after one second. Hits Bartas, too!' },
-      a: { name: 'Big Bang', cd: 10, schaden: 35, text: 'Charges up and blasts all around him. Easy to interrupt!' },
-      s: { name: 'Triple X', cd: 6, schaden: 18, text: 'Three marks, one after another. They hit Bartas, too!' },
-      d: { name: 'Bomb Punch', cd: 1.6, schaden: 16, selbst: 7, text: 'Explodes on contact. Blasts and hurts both of them!' },
+      w: { name: 'X Marks the Spot', cd: .9, schaden: 20, text: 'Blows up after one second. Hits Bartas, too!' },
+      a: { name: 'Big Bang', cd: 4.5, schaden: 30, text: 'Charges up and blasts all around him. Easy to interrupt!' },
+      s: { name: 'Triple X', cd: 3, schaden: 18, text: 'Three marks, one after another. They hit Bartas, too!' },
+      d: { name: 'Bomb Punch', cd: .7, schaden: 17, selbst: 4, text: 'Explodes on contact. Blasts and hurts both of them!' },
     },
   },
 };

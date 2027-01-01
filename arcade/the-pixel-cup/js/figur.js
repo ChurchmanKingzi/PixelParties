@@ -43,8 +43,8 @@ export class Figur {
     this.blick = richtung(x, y); this.vx = x / l * this.art.tempo; this.vy = y / l * this.art.tempo * .8;
     if (this.anim !== this.art.gang || this.nachlauf) this.starte(this.art.gang, Infinity); else if (this.teil === 'schleife' && this.blatt.zahl) { this.k = this.blatt.zahl[this.reihe]; if (this.i >= this.k) this._bild(0); }
   }
-  /** Darf gerade eine neue Aktion beginnen? Auch im Ausklang der vorigen. */
-  get bereit() { return this.frei || (this.aktiv && this.teil === 'aus'); }
+  /** Darf gerade eine neue Aktion beginnen? Auch im Ausklang der vorigen und beim Erholen von einem leichten Treffer (so kann man zurückschlagen). */
+  get bereit() { return this.frei || ((this.aktiv || this.anim === 'treffer') && this.teil === 'aus'); }
   aktion(anim, dauer = 0) { if (!this.bereit) return false; this.vx = this.vy = 0; this.starte(anim, dauer); return true; }
   /** Treffer: bricht jede eigene Aktion ab. stoss [x, y] in Pixeln je Sekunde. */
   treffe(stoss, anim = 'treffer', dauer = .15) {

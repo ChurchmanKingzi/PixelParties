@@ -13,7 +13,7 @@ import { ladebild } from '../../shared/ladebild.js';
 import { DT, richtung, Figur } from './figur.js';
 import { Bild } from './bild.js';
 import { Duell, AUFTAKT, LOS } from './duell.js';
-import { HELDEN, KOEPFE } from './helden.js';
+import { HELDEN, KOEPFE, TASTEN } from './helden.js';
 import { ARENEN, WELT } from './arenen.js';
 import { Schirme, B, H, SPIELER, CPU } from './schirme.js';
 import { ton, ladeTon } from './ton.js';
@@ -49,17 +49,19 @@ function druecke(i) {
 function menueTakt() {
   const n = anzahl(), vorher = nr, quer = !!VOR[zustand];
   if (ein.neu('Escape')) { klick(); if (zustand === 'titel') verlassen(); else if (zustand === 'pause') zustand = 'kampf'; else gehe(ZURUECK[zustand] || 'titel'); return; }
-  if (quer ? ein.neu('ArrowLeft', 'KeyA', 'ArrowUp', 'KeyW') : ein.neu('ArrowUp', 'KeyW')) nr = (nr + n - 1) % n; if (quer ? ein.neu('ArrowRight', 'KeyD', 'ArrowDown', 'KeyS') : ein.neu('ArrowDown', 'KeyS')) nr = (nr + 1) % n; if (nr !== vorher) klick();
+  if (zustand === 'ich' || zustand === 'gegner') for (const t of TASTEN) if (ein.neu('Key' + t.toUpperCase())) schirme.zeige(t);      // in der Auswahl führen W A S D die Fähigkeiten vor, gewechselt wird nur mit Pfeiltasten und Maus
+  if (quer ? ein.neu('ArrowLeft', 'ArrowUp') : ein.neu('ArrowUp', 'KeyW')) nr = (nr + n - 1) % n; if (quer ? ein.neu('ArrowRight', 'ArrowDown') : ein.neu('ArrowDown', 'KeyS')) nr = (nr + 1) % n; if (nr !== vorher) klick();
   if (ein.neu('Enter', 'Space')) druecke(nr);
 }
 
 // ── Maus ──
 const ort = (e) => { const r = feld.getBoundingClientRect(); return [(e.clientX - r.left) * B / r.width, (e.clientY - r.top) * H / r.height]; };
 const treffer = ([x, y]) => knoepfe.findIndex(([a, b, c, d]) => x >= a && x < a + c && y >= b && y < b + d);
+const vorfuehrung = ([x, y]) => (schirme && schirme.felder || []).findIndex(([a, b, c, d]) => x >= a && x < a + c && y >= b && y < b + d);      // Klick auf eine Fähigkeit in der Liste
 const inWelt = ([x, y]) => [x / 2 + (cam ? cam[0] : 0), y / 2 + (cam ? cam[1] : 0)];
 window.addEventListener('contextmenu', (e) => e.preventDefault());
-feld.addEventListener('pointerdown', (e) => { const p = ort(e); maus = p; if (zustand === 'kampf') { if (e.button === 2) { ziel = inWelt(p); mitMaus = true; zeigerMarke = { x: ziel[0], y: ziel[1], t: 0 }; try { feld.setPointerCapture(e.pointerId); } catch (f) { /* nur Komfort */ } } return; } if (e.button === 0) { const i = treffer(p); if (i >= 0) druecke(i); } });
-feld.addEventListener('pointermove', (e) => { maus = ort(e); if (zustand === 'kampf') { feld.style.cursor = 'crosshair'; if (e.buttons & 2) { ziel = inWelt(maus); mitMaus = true; } return; } const i = treffer(maus); if (i >= 0 && i !== nr) { nr = i; klick(); } feld.style.cursor = i >= 0 ? 'pointer' : 'default'; });
+feld.addEventListener('pointerdown', (e) => { const p = ort(e); maus = p; if (zustand === 'kampf') { if (e.button === 2) { ziel = inWelt(p); mitMaus = true; zeigerMarke = { x: ziel[0], y: ziel[1], t: 0 }; try { feld.setPointerCapture(e.pointerId); } catch (f) { /* nur Komfort */ } } return; } if (e.button === 0) { const i = treffer(p); if (i >= 0) druecke(i); else if (zustand === 'ich' || zustand === 'gegner') { const t = vorfuehrung(p); if (t >= 0) schirme.zeige(TASTEN[t]); } } });
+feld.addEventListener('pointermove', (e) => { maus = ort(e); if (zustand === 'kampf') { feld.style.cursor = 'crosshair'; if (e.buttons & 2) { ziel = inWelt(maus); mitMaus = true; } return; } const i = treffer(maus); if (i >= 0 && i !== nr) { nr = i; klick(); } feld.style.cursor = i >= 0 || ((zustand === 'ich' || zustand === 'gegner') && vorfuehrung(maus) >= 0) ? 'pointer' : 'default'; });
 ein.beiVerlust = () => { if (zustand === 'kampf' && !adr.has('schau')) { zustand = 'pause'; nr = 0; } };
 let zeigerMarke = null;
 
@@ -108,7 +110,7 @@ function maleTitel(dt) {
 }
 function maleEnde(dt) {
   maleKampf(dt, false); g.fillStyle = raster(g, '#08060c', Math.min(11, endeUhr * 22)); g.fillRect(0, 0, B, H); const s = duell.gewonnen, f = duell.k.figuren[s ? 0 : 1], k = Math.min(1, endeUhr / .3);
-  if (s) { const p = bilder.pokal, y = Math.round(74 - (1 - k) * (1 - k) * 60); g.drawImage(p, B / 2 - p.width, y, p.width * 2, p.height * 2); konfetti(); } else { rahmen(g, B / 2 - 62, 92, 124, 124, CPU, '#14285a'); g.drawImage(schirme.kopf(f.id, f.ersatz), B / 2 - 56, 98, 112, 112); }
+  if (s) { const p = bilder.pokal, y = Math.round(74 - (1 - k) * (1 - k) * 60); g.drawImage(p, Math.round(B / 2 - p.width * 1.5), y + 24, p.width * 3, p.height * 3); konfetti(); } else { rahmen(g, B / 2 - 62, 92, 124, 124, CPU, '#14285a'); g.drawImage(schirme.kopf(f.id, f.ersatz), B / 2 - 56, 98, 112, 112); }
   schirme.ansage(s ? 'You win the Pixel Cup!' : `${HELDEN[f.id].name} takes the cup ...`, 30, 4, s ? undefined : ['#ff8566', '#e73b41', '#8b0d0d'], k); text(g, `${duell.siege[0]} : ${duell.siege[1]}`, B / 2 + (s ? 130 : 90), 130, { gross: 4, farbe: '#ffffff', kontur: '#270d0c' });
   if (endeUhr > .9) MENU.ende().forEach(([t], i) => knopf(t, B / 2 - 95, 262 + i * 27, 190, i === nr));
 }
@@ -137,7 +139,7 @@ const hole = async (n) => { bilder[n] = await ladeBild('sprites/' + n + '.png');
 let alles = null;
 Promise.all([ladeSchrift(), hole('titel'), ...['monia-idle', 'monia-flamme', 'bartas-idle'].map(blatt)]).then(async () => {
   alles = Promise.all([ladeTon(), hole('pokal'), ...Object.values(ARENEN).flatMap(a => [hole(a.bild), hole(a.bild + '-klein')]), ...KOEPFE.flatMap(id => BEWEGUNGEN[id].filter(a => a !== 'idle').map(a => blatt(id + '-' + a))), ...EFFEKTE.map(e => blatt('fx-' + e))]);
-  bild = new Bild(w, blaetter); schirme = new Schirme(g, blaetter, figurblaetter, bilder); schirme.beiBereit = () => ton('bereit');
+  bild = new Bild(w, blaetter); schirme = new Schirme(g, blaetter, figurblaetter, bilder); schirme.beiBereit = () => ton('bereit'); schirme.beiKlang = (n, x) => ton(n, x);
   titelfiguren = [new Figur('monia', figurblaetter.monia, 84, 156, 1), new Figur('bartas', figurblaetter.bartas, 236, 156, 3)];
   await freigabe(); gehe('titel');
   const ich = KOEPFE.findIndex(k => adr.has(k)); if (ich >= 0) { await alles; wahl.ich = ich; wahl.gegner = Math.max(0, KOEPFE.indexOf(adr.get('gegner') || KOEPFE[1 - ich])); wahl.arena = Math.max(0, ARENA.indexOf(adr.get('arena'))); kampfBeginnt(); }

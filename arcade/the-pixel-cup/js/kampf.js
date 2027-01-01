@@ -7,7 +7,8 @@ import { innen, draussen } from './arenen.js';
 const PROBE = { rand: [20, 42, 300, 170] };
 export const abstand = (a, x, y) => Math.hypot(a.x - x, (a.y - y) / .72);     // Kreise am Boden sind durch den Blickwinkel flach
 const vom = (a, x, y, blick, kraft) => { let dx = a.x - x, dy = a.y - y; const l = Math.hypot(dx, dy); if (l < 2) [dx, dy] = [-ACHT[blick][0], -ACHT[blick][1]]; const m = Math.hypot(dx, dy); return [dx / m * kraft, dy / m * kraft * .8]; };
-const SCHUTZ = .55, NACHTRITT = .6;      // Sekunden Unverwundbarkeit nach dem Aufstehen; Anteil des Schadens, solange jemand schon wehrlos ist
+const SCHUTZ = .55, NACHTRITT = .6, KETTE = 3, KETTENZEIT = .6;      // Sekunden Unverwundbarkeit nach dem Aufstehen; Anteil des Schadens, solange jemand schon wehrlos ist;
+// der dritte leichte Treffer in Folge (je höchstens KETTENZEIT auseinander) schleudert weg: ein Abschluss für den Angreifer, und niemand wird endlos festgehalten
 
 export class Kampf {
   constructor(blaetter, arena = PROBE) { Object.assign(this, { blaetter, arena, figuren: [], fx: [], kreuze: [], sterne: [], klaenge: [], ruckeln: 0, zeit: 0, stopp: 0, ewig: false }); }      // ewig: niemand verliert Lebenspunkte (Vorschau)
@@ -18,13 +19,15 @@ export class Kampf {
   /** Taste w, a, s oder d; blick = Richtung, in die sie gehen soll (sonst die, in die er schaut). */
   faehigkeit(f, k, blick = null) {
     if (f.cd[k] > 0 || !f.bereit) return false; if (blick != null) f.blick = blick;
-    const ok = f.id === 'monia' ? f.aktion(k, k === 's' ? .2 : 0) : k === 'a' ? f.aktion('a', 1.15) : f.aktion(k);
+    const ok = f.id === 'monia' ? f.aktion(k, k === 's' ? .2 : 0) : k === 'a' ? f.aktion('a', .95) : f.aktion(k);
     if (ok) { f.cd[k] = HELDEN[f.id].faehig[k].cd; if (k === 'a') this.klang(f.id === 'monia' ? 'abheben' : 'aufladen', f.x); } return ok;
   }
-  /** Schaden und Rückstoß. Rückstoß bricht jede Aktion ab; wer gerade erst aufgestanden ist, ist kurz geschützt. */
-  trifft(a, n, stoss, anim, dauer) {
+  /** Schaden und Rückstoß. leicht (Luftstern): Einen schweren Kämpfer bremst das nicht, außer beim Aufladen. Rückstoß bricht jede Aktion ab; wer gerade erst aufgestanden ist, ist kurz geschützt. */
+  trifft(a, n, stoss, anim, dauer, leicht = false) {
     if (a.anim === 'ko' || a.schutz > 0) return false; if (a.hilflos) n *= NACHTRITT; n = Math.max(1, Math.round(n));
     if (!this.ewig) { a.lp = Math.max(0, a.lp - n); this.zeige('zahl', a.x, a.y, { z: a.hoehe + a.z + 32, ebene: 2, n, gross: n >= 15 }); }
+    if (leicht && a.art.schwer && a.lp > 0 && a.anim !== 'a') { a.blitz = .09; this.klang('verletzt', a.x); return true; }
+    if (anim === 'treffer') { a.kette = this.zeit - (a.kettenzeit || -9) < KETTENZEIT ? a.kette + 1 : 1; a.kettenzeit = this.zeit; if (a.kette >= KETTE) { a.kette = 0; anim = 'schleudern'; dauer = .3; stoss = [stoss[0] * 1.5, stoss[1] * 1.5]; } } else a.kette = 0;
     a.treffe(stoss, anim, dauer); a.blitz = .09;
     if (a.lp <= 0) { const [x, y] = [a.vx, a.vy]; a.starte('ko', Infinity); a.vx = x; a.vy = y; this.klang('ko', a.x); } else this.klang('verletzt', a.x);
     return true;
@@ -75,7 +78,7 @@ export class Kampf {
       s.t += dt; s.x += s.dx * 460 * dt; s.y += s.dy * 368 * dt;
       if (!(s.spur > s.t - .03)) { s.spur = s.t; this.zeige('ring', s.x - s.dx * 7, s.y - s.dy * 6, { z: s.z, ebene: 1, blick: ACHT.findIndex(a => a[0] === s.dx && a[1] === s.dy) }); }
       const a = this.andere(s.von).find(q => abstand(q, s.x, s.y) < 11 && !(q.schutz > 0));
-      if (a || draussen(this.arena, s.x, s.y, 14)) { s.weg = true; this.zeige('sternknall', s.x, s.y, { z: s.z, ebene: 2 }); this.klang('sternknall', s.x); if (a) this.trifft(a, HELDEN.monia.faehig.w.schaden, [s.dx * 90, s.dy * 70], 'treffer', .1); }
+      if (a || draussen(this.arena, s.x, s.y, 14)) { s.weg = true; this.zeige('sternknall', s.x, s.y, { z: s.z, ebene: 2 }); this.klang('sternknall', s.x); if (a) this.trifft(a, HELDEN.monia.faehig.w.schaden, [s.dx * 90, s.dy * 70], 'treffer', .1, true); }
     }
     this.sterne = this.sterne.filter(s => !s.weg);
     for (const k of this.kreuze) { k.t += dt; if (k.t >= k.zuender) this.knall(k.x, k.y, 32, 260, this.figuren.filter(f => f.anim !== 'ko'), false, k.schaden); }
