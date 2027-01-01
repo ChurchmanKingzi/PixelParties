@@ -97,8 +97,15 @@
 
 - **Zweite Sichtung von Folge 6 (Spielgestalter 1.1.2027):** **Was zur Gewohnheit gehört, wird als Gewohnheit gezeigt:** Rafa kocht jeden Tag bei Mama Odalys, niemand wundert sich darüber. Anspielungen auf etwas, das der Zuschauer nicht gesehen hat, brauchen vorher einen Satz Zusammenhang (Dmitri wartet jede Nacht, bis der Letzte zu Hause ist; der Letzte war Freya). Ein Stimmungswechsel braucht einen Anlass im Bild (Heddas knurrender Magen). Ein Echo ist dasselbe Wort, das kürzer, kleiner und blasser wird (`echo`), keine neuen Sprechblasen. **Wer antwortet, dreht sich zu dem um, dem er antwortet.** Spricht einer allein, steht er in der Bildmitte (`A_X` für Coach Rox). Eine Antwort greift das auf, was gerade gesagt wurde. Wer abgeht, läuft ganz aus dem Bild, bevor er verschwindet. Was der Stapeltisch gezeigt hat, klingt danach nicht noch einmal (`film.stumm`). **Starke Spieler wissen genau, wann sie verloren haben:** Gideon rechnet es sich in Zug 8 selbst vor (170 HP gegen 550 Schaden) und spielt trotzdem die richtige Karte. **Jede Folge nennt am Ende Nummer und Titel der nächsten.**
 
-### Folge 7 („Shark“, angekündigt vom Spielgestalter 31.12.2026)
-- Ganz grob die Jagd und das Duell zwischen **Ed und Saoirse**. Die Vorgabe kommt noch.
+### Folge 7 („Shark“, Vorgabe des Spielgestalters 1.1.2027)
+- **Saoirse trägt in ganz Phase 1 das Haikostüm** (Sprite `saoirse_shark`) und macht Hai-Geräusche („RAWWR“), dazu ihr übliches Lachen und ihre Art zu reden.
+- **Anfang:** nahtlos nach Folge 6, Dexter auf dem Vorplatz, hat von Westen Saoirse und Ed gehört und läuft den Geräuschen nach. Am Strand im unbewohnten Teil (nicht bei den Commons) rennt ein überglücklicher Ed im Zickzack vor ihr weg, bis sie ihn ins Wasser treibt. Dort hält er sich für sicher („Gute Jagd, Landhai!“), sie läuft den Strand entlang weg, er schwimmt weiter hinaus. Dann hört man den Motor: Saoirse im Motorboot, manisch lachend, holt ihn ein („Haie sind am schnellsten im Wasser, Pet!“) und fasst ihn aus dem Boot an der Schulter. Er muss selbst an Land schwimmen.
+- Dexter kommt dazu, als beide an den Strand kommen (Ed triefnass), und fragt, ob alles in Ordnung ist. Bester Tag jemals; Viktor habe auch schon so komisch gefragt. Ed duelliert gleich *einen Hai*.
+- **Das Duell:** Spielt sie Haie? Die Tiefsee hält viel Schlimmeres bereit. Sie nimmt Ed in Rekordzeit komplett auseinander. Dexter bekommt Angst und weicht immer weiter zurück; sie merkt es gegen Ende: *noch* sei er nicht auf ihrer Beuteliste.
+- Sie geht langsam ans Wasser und wirft **Eds Murmel** (grün) so weit hinaus, wie sie kann: versteckt ist versteckt, und dort ist *ihr* Jagdgebiet. Ed muss sich bei Rox in der Arena melden.
+- Dexter murmelt, dass das schon der Zweite ist. Sie ist ehrlich enttäuscht: Wer war schneller? **Inya.** Seitdem will Saoirse Inya persönlich jagen.
+- Sie fragt Dexter so lieb (und unverschämt), wie sie kann, ob er auch spielen will. Er lehnt höflich ab; zwingen darf sie ihn bis 15 Uhr nicht. Sehr enttäuscht geht sie ihr Boot vertäuen und warnt ihn: Man beobachtet ihn schon.
+- **Freddie** (gelb) steht da, Hände in den Hüften: Das Meer sei ihr Gebiet. Dexter: Dadurch gibt es keinen Bonus. „Für DICH vielleicht nicht!“ Sie kommt langsam auf ihn zu, um ihn zu berühren; Dexter stimmt dem Duell zu. **Schnitt zu Folge 8, „Stormy Sea“.**
 
 ## 3 · Nachgerechnet
 - **Plätze:** 16 − 5 = **11** für Erstis, solange kein Jäger fällt. Jeder besiegte Jäger öffnet einen weiteren.
