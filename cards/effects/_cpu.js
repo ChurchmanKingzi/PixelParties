@@ -8862,7 +8862,11 @@ function cpuGenericChoice(engine, promptData, promptedPlayerIdx) {
   // v670: Prompts, die sich selbst als reiner Vorteil deklarieren
   // (`_cpuAutoConfirm` — Aufstiegsbonus „Add X to Hero?"), nimmt die
   // CPU immer — VOR allen Karten-Overrides und Kosten-Heuristiken.
-  if (type === 'confirm' && promptData._cpuAutoConfirm) return { confirmed: true };
+  // Nur der Spielplan des Decks darf ihn ablehnen (Slimes: „nie das Level erhöhen", Spielgestalter 1.1.2027).
+  if (type === 'confirm' && promptData._cpuAutoConfirm) {
+    const lp = promptData._gerryRewritten ? undefined : Leitplanken.antwort(engine, cpuIdx, promptData);
+    return lp && lp.confirmed === false ? null : { confirmed: true };
+  }
   // W71a: ein optionPicker kann der CPU seine Wahl selbst vorschlagen (`_cpuOptionId` - Aufstiegsbonus
   // "Choose one": die Engine kennt die anlegbaren Kopien), VOR den Karten-Overrides.
   const _lpOption = type === 'optionPicker' && promptData._cpuOptionId != null ? Leitplanken.antwort(engine, cpuIdx, promptData) : undefined;   // Deck-Leitplanke vor dem Vorschlag
