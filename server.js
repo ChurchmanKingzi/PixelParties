@@ -9492,8 +9492,11 @@ async function doPlayAbility(room, pi, { cardName, handIndex, heroIdx, zoneSlot,
     }
   }
 
+  if (!room.engine.kontrollRechte(pi, heroIdx).abilities) return false;   // zurückgeholter eigener Hero (Golden Apple, Charme): keine Abilities, wie an jedem so übernommenen Hero
+
   // ★★ v1349: Zonenwahl an EINER Stelle (`engine.abilityZielZone`) —
   // verwahrte Abilities (Madame Guillotine) und versiegelte Zonen.
+  let finalZone = zoneSlot;   // die wirklich belegte Zone — nie über den Namen suchen: Performance kann auf mehreren Abilities desselben Heroes liegen
   if (script?.customPlacement) {
     if (zoneSlot < 0 || zoneSlot >= 3) return false;
     if (room.engine.abilityZielZone(pi, heroIdx, cardName, { wunschZone: zoneSlot }) !== zoneSlot) return false;
@@ -9502,6 +9505,7 @@ async function doPlayAbility(room, pi, { cardName, handIndex, heroIdx, zoneSlot,
     const _ziel = room.engine.abilityZielZone(pi, heroIdx, cardName, { wunschZone: zoneSlot });
     if (!abZones[_ziel]) abZones[_ziel] = [];
     abZones[_ziel].push(cardName);
+    finalZone = _ziel;
   } else if (require('./cards/effects/_ability-verwahrung-shared').verwahrterStapel(gs, pi, heroIdx, cardName)) {
     // Verwahrter Stapel voll (bzw. in einer Support Zone): kein zweiter.
     return false;
@@ -9531,11 +9535,10 @@ async function doPlayAbility(room, pi, { cardName, handIndex, heroIdx, zoneSlot,
   // ein Abbruch vor diesem Punkt (Zonen-/Heldenwahl) hat nichts verbraucht.
   room.engine.verbraucheAbilityAnlegen(pi, heroIdx);
 
-  const finalZone = abZones.findIndex(z => (z || []).includes(cardName));
-  const inst = room.engine._trackCard(cardName, pi, 'ability', heroIdx, Math.max(0, finalZone));
+  const inst = room.engine._trackCard(cardName, pi, 'ability', heroIdx, finalZone);
 
   room.engine.log('ability_attached', { player: ps.username, card: cardName, hero: hero.name });
-  broadcastHandToBoard(room, pi, { cardName, handIndex, zoneType: 'ability', heroIdx, slotIdx: Math.max(0, finalZone) });
+  broadcastHandToBoard(room, pi, { cardName, handIndex, zoneType: 'ability', heroIdx, slotIdx: finalZone });
 
   try {
     const chainResult = await room.engine.executeCardWithChain({
@@ -9546,8 +9549,8 @@ async function doPlayAbility(room, pi, { cardName, handIndex, heroIdx, zoneSlot,
     if (chainResult.negated) {
       const abZones2 = ps.abilityZones[heroIdx] || [];
       let zoneSlotFound = null;
-      for (let z = 0; z < abZones2.length; z++) {
-        const idx = abZones2[z].lastIndexOf(cardName);
+      for (const z of [inst.zoneSlot, ...abZones2.keys()]) {   // zuerst die Zone genau dieser Kopie
+        const idx = (abZones2[z] || []).lastIndexOf(cardName);
         if (idx >= 0) { zoneSlotFound = z; abZones2[z].splice(idx, 1); break; }
       }
       room.engine._untrackCard(inst.id);   // wie beim Anlegen in eine Support Zone: sonst wirkte die negierte Ability aus der Ablage weiter (Wealth, Cannibalism …)
@@ -12528,7 +12531,7 @@ async function doPlayCreature(room, pi, { cardName, handIndex, heroIdx, zoneSlot
   // ★ W21a (Al, 20.10.2026, Frage 2 aus W20c: Besitzer platziert bei TEMPORAERER Kontrolle weiter): ein eigener, von einem anderen kontrollierter Held
   // (Charme) blockiert hier nicht mehr — `validateActionPlay` hat ihn fuer den Besitzer ohnehin nur als Adresse einer Platzier-Karte zugelassen
   // (Beschwoeren: nur der Kontrolleur; dauerhaft abgegeben: gar nicht).
-  if (creatureHero?.statuses?.charmed && !(charmedOwner == null && room.engine.heroSideOf(pi, creatureHero) !== pi)) return _no('held-charmed');
+  if (creatureHero?.statuses?.charmed && !(charmedOwner == null && (room.engine.heroSideOf(pi, creatureHero) !== pi || room.engine.kontrollRechte(pi, heroIdx).beschwoeren))) return _no('held-charmed');   // zurückgeholter eigener Hero (Golden Apple): die Übernahme erlaubt das Beschwören
 
   // Reaction-subtype Creatures are exempt from the action-economy
   // machinery — see the Spell/Attack path for the rationale.
@@ -12829,6 +12832,7 @@ async function doPlayCreature(room, pi, { cardName, handIndex, heroIdx, zoneSlot
 
     /** Eine andere Karte der Kette hat die letzte Zone belegt: gespielt, in die Ablage ihres Besitzers, Action und Preise verbraucht. */
     const _zoneVerloren = async (flugIdx) => {
+      if (_bezahlteZusatzaktion) _alsZusatzaktionVerbuchen();   // wie beim Negieren: die Hauptaktion bleibt frei
       await room.engine.commitHeroActionCost(heroOwner, heroIdx);
       await _beschwoerpreisZahlen();
       _heroCostFinalized = true;
@@ -14744,6 +14748,7 @@ async function doPlaySurprise(room, pi, { cardName, handIndex, heroIdx, bakhmSlo
   // Als Vorgabe 29.9.: ein Held, den gerade der Gegner kontrolliert, ist
   // dessen Held — sein Besitzer setzt dort keine Surprise.
   if (room.engine.surpriseKontrolleur && room.engine.surpriseKontrolleur(pi, heroIdx) !== pi) return false;
+  if (!room.engine.kontrollRechte(pi, heroIdx).ausruesten) return false;   // zurückgeholter eigener Hero, an den nichts angelegt wird (Golden Apple)
 
   // Bakhm Support-Zone placement: Surprise Creatures can go into Bakhm's own
   // Support Zones instead of the Surprise Zone.
@@ -19965,6 +19970,8 @@ io.on('connection', (socket) => {
     const hs = (isSeat(gs, heroOwner)) ? heroOwner : pi;
     const _aufHeld = gs.players[hs]?.heroes?.[heroIdx];
     if (!_aufHeld?.name || room.engine.heroSideOf(hs, _aufHeld) !== pi) return;
+    if (getCardDB()[cardName]?.cardType === 'Ascended Hero' && !room.engine.getPlainHeroFormNames().includes(cardName)
+      && !room.engine.getAscendedFormsFor(_aufHeld.name).includes(cardName)) return;   // nicht die Form DIESES Heroes (der Client bietet sie nicht an)
     await steigeAuf(room, pi, { heroIdx, cardName, handIndex, fromCreation, heroOwner: hs });
     for (let i = 0; i < roomPlayerCount(room); i++) sendGameState(room, i);
     sendSpectatorGameState(room);

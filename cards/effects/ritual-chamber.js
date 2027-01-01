@@ -138,6 +138,7 @@ async function stufeSchnitt(engine, pi, inst) {
   await engine._delay(CUTS_MS * 0.55);
   const quelle = { name: CARD_NAME, owner: pi, controller: pi, heroIdx: -1 };
   await engine.dealDamageToTargets(quelle, eigeneZiele(engine, pi), { damage: SCHADEN, damageType: 'other', sourceName: CARD_NAME, animationType: 'none' });
+  await engine.raeumeVerbrauchteSpellSchilde(CARD_NAME);   // Energy Aura: Ablage und Ziehen gleich, nicht erst am Zugende
   engine.log('ritual_chamber_cuts', { player: engine.gs.players[pi]?.username, targets: ziele.length, damage: SCHADEN });
   engine.sync();
   await engine._delay(CUTS_MS * 0.45);

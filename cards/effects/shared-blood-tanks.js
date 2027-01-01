@@ -81,7 +81,7 @@ function istDasselbe(ziel, getroffen) {
  */
 function istAusgenommen(engine, ziel) {
   if (!ziel) return false;
-  if (ziel.type === 'hero') return engine.heldIstVonAreasAusgenommen(ziel.owner, ziel.heroIdx);
+  if (ziel.type === 'hero') return engine.heldIstVonAreasAusgenommen(ziel.owner, ziel.heroIdx, CARD_NAME);   // mit der Area: auch Anti Magic, Black-Thorn Dragon (Entscheidung 226)
   return engine.karteIstVonAreasAusgenommen(ziel.cardInstance || ziel.inst);
 }
 
@@ -185,6 +185,7 @@ module.exports = {
         // stirbt am vorigen Tick) — vor jedem Schlag neu pruefen.
         if (!isTargetBleeding(engine, ziel)) continue;
         if (istAusgenommen(engine, ziel)) continue;     // ★ W60a: Opfer-Ausnahme, Helm kam ggf. mitten in der Kette
+        if (ziel.type === 'hero' && await engine.spellSchildFaengtAb(engine.gs.players[ziel.owner]?.heroes?.[ziel.heroIdx], CARD_NAME)) continue;   // Energy Aura negiert diesen Schlag (Entscheidung 240)
         const betrag = await kettenTick(engine, ziel);
         if (betrag > 0) getroffenZahl++;
       }

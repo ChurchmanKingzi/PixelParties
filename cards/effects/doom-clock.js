@@ -58,7 +58,7 @@ module.exports = {
      */
     onTurnEnd: async (ctx) => {
       const engine = ctx._engine;
-      const uhren = D.getDoomClocks(engine);
+      const uhren = D.getDoomClocks(engine).filter(u => !engine.istKroneNegiert(u));   // eine negierte Uhr (Crown of The Emperor) arbeitet nicht und bekommt nichts
       if (uhren[0]?.id !== ctx.card?.id) return;   // nur einmal je Zug
 
       const zugspieler = engine.gs.activePlayer;
@@ -87,7 +87,7 @@ module.exports = {
     onTargetsDefeated: async (ctx) => {
       const engine = ctx._engine;
       const gs = engine.gs;
-      const uhren = D.getDoomClocks(engine);
+      const uhren = D.getDoomClocks(engine).filter(u => !engine.istKroneNegiert(u));   // eine negierte Uhr (Crown of The Emperor) arbeitet nicht und bekommt nichts
       if (uhren[0]?.id !== ctx.card?.id) return;   // nur einmal je Ereignis
 
       const defeated = ctx.defeated || [];

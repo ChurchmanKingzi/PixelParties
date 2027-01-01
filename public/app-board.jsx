@@ -43036,6 +43036,16 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
     return !!h && (h.charmedBy ?? h.permaControlBy ?? h.controlledBy ?? myIdx) !== myIdx;
   };
 
+  /** Darf ich an diesem Hero, den ich gerade nur geliehen führe, ausrüsten/beschwören/Abilities anlegen? Spiegel von `kontrollRechteVon` (_hooks.js); auch für einen eigenen Hero, den der Gegner
+   *  dauerhaft übernommen hat und den ich zurückgeholt habe (Golden Apple, Charme). Nicht geliehen: immer ja. */
+  const kontrollRecht = (hero, art) => {
+    if (!hero || hero.charmedBy !== myIdx) return true;
+    if (hero._kontrollRechte) return !!hero._kontrollRechte[art];
+    return !!hero.statuses?.charmed?.abilitiesErlaubt || art !== 'abilities';
+  };
+  /** Eigener Hero, an dem ich eine Surprise setzen darf. */
+  const surpriseHeldOk = (hi) => !eigenerHeldAbgegeben(hi) && kontrollRecht(me?.heroes?.[hi], 'ausruesten');
+
   /** Klickweg einer Ausrüstung: darf sie an diesen Hero? Gegenstück zu `sideFor` des Ziehwegs — eigene, übernommene (`kontrollAusruestZiele`), freiseitige und „a Hero your opponent controls"-Artefakte
    *  (`crossSidePlayableArtifacts`, Future Tech Control Device: auch besiegte/eingefrorene). */
   const equipZielOk = (cardName, card, handIdx, owner, hi) => {
@@ -43044,7 +43054,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
     const fuehrt = hero.charmedBy ?? hero.permaControlBy ?? owner;
     if ((gameState.crossSidePlayableArtifacts || []).includes(cardName)) { if (fuehrt === myIdx) return false; }
     else {
-      if (hero.hp <= 0 || hero.statuses?.frozen) return false;
+      if (hero.hp <= 0 || hero.statuses?.frozen || !kontrollRecht(hero, 'ausruesten')) return false;
       if (!(gameState.freeSideEquipArtifacts || []).includes(cardName)
           && (owner === myIdx ? fuehrt !== myIdx : !((gameState.kontrollAusruestZiele || {})[cardName] || []).some(z => z.owner === owner && z.heroIdx === hi))) return false;
     }
@@ -43242,7 +43252,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
       if (isSurprise) {
         const canSetSurprise = [0,1,2].some(hi => {
           const hero = me.heroes[hi];
-          if (!hero || !hero.name || hero.hp <= 0) return false;
+          if (!hero || !hero.name || hero.hp <= 0 || !surpriseHeldOk(hi)) return false;
           return ((me.surpriseZones || [])[hi] || []).length === 0;
         }) || [0,1,2].some(hi => kannSurpriseAnFremdHeld(hi));   // 29.9.
         // Also check Bakhm support zones for Surprise Creatures
@@ -43321,7 +43331,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
         if ((gameState.unactivatableArtifacts || []).includes(cardName)) return true;
         // Artifact Creature (Pollution Spewer): ohne freie Support Zone an einem eigenen oder übernommenen Hero nicht spielbar — dieselben Plätze wie im Klickweg.
         if ((gameState.ownSideSummonArtifacts || []).includes(cardName)
-            && !(me.heroes || []).some((h, hi) => h?.name && h.hp > 0 && !eigenerHeldAbgegeben(hi) && findFreeSupportSlot(me, hi) >= 0)
+            && !(me.heroes || []).some((h, hi) => h?.name && h.hp > 0 && !eigenerHeldAbgegeben(hi) && kontrollRecht(h, 'ausruesten') && findFreeSupportSlot(me, hi) >= 0)
             && !((gameState.kontrollAusruestZiele || {})[cardName] || []).some(z => z.owner === oppIdx && findFreeSupportSlot(opp, z.heroIdx) >= 0)) return true;
       }
       // Gray out Potions with no valid targets or when locked
@@ -43910,6 +43920,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
   const canHeroReceiveAbility = (playerData, heroIdx, abilityName, opts = {}) => {
     const hero = playerData.heroes[heroIdx];
     if (!hero || !hero.name || hero.hp <= 0) return false;
+    if (!opts.skipAbilityGiven && playerData === me && !kontrollRecht(hero, 'abilities')) return false;
     if (!opts.skipAbilityGiven && ppJackDurchsicht(hero, gameState.turn) === 2) return false;   // Jack nach einem Hero-Kill: von nichts wählbar (Effekte „to this Hero" kommen mit `skipAbilityGiven`)
     // Standard slot is consumed once per hero per turn. Divine Gift of
     // Skill grants up to N bonus attachments — surfaced to the client as
@@ -44867,7 +44878,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
     const isPotionActivatable = !dimmed && isMyTurn && hauptphase && card && card.cardType === 'Potion';
     const isSurprisePlayable = !dimmed && isMyTurn && hauptphase && card
       && (card.subtype || '').toLowerCase() === 'surprise'
-      && ([0,1,2].some(hi => { const h = me.heroes[hi]; return h && h.name && h.hp > 0 && ((me.surpriseZones || [])[hi] || []).length === 0; })
+      && ([0,1,2].some(hi => { const h = me.heroes[hi]; return h && h.name && h.hp > 0 && surpriseHeldOk(hi) && ((me.surpriseZones || [])[hi] || []).length === 0; })
         || [0,1,2].some(hi => kannSurpriseAnFremdHeld(hi))   // 29.9.: geliehener Gegnerheld
         || (card.cardType === 'Creature' && (gameState.bakhmSurpriseSlots || []).some(b => b.freeSlots.length > 0)));
     const isAscensionPlayable = !dimmed && isMyTurn && hauptphase && card
@@ -45381,6 +45392,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
         // Nur Helden, auf denen die Ausruestung bezahlbar ist (Tsu'Ki-
         // Rabatt gilt nur fuer SIE, Als Befund 26.9.).
         const bezahlbarAuf = (owner, hi) => equipBezahlbarAuf(me, myIdx, cardName, card, idx, owner, hi)
+          && (isCrossSideEquip || kontrollRecht(gameState.players?.[owner]?.heroes?.[hi], 'ausruesten'))
           && equipHeldErlaubt(gameState, myIdx, cardName, owner, hi);   // + kartenEIGENE Heldenregel (Race Boat: nur 1 je Held)
         let targetHero = -1, targetSlot = -1, targetOwner;
         // Check hero zones first (auto-place in first free base support zone)
@@ -45451,7 +45463,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
             if (el.dataset.surpriseOwner === 'me') {
               const hi = parseInt(el.dataset.surpriseHero);
               const hero = me.heroes[hi];
-              if (hero && hero.name && hero.hp > 0 && ((me.surpriseZones || [])[hi] || []).length === 0 && !eigenerHeldAbgegeben(hi)) {
+              if (hero && hero.name && hero.hp > 0 && ((me.surpriseZones || [])[hi] || []).length === 0 && surpriseHeldOk(hi)) {
                 targetHero = hi;
               }
             } else if (kannSurpriseAnFremdHeld(parseInt(el.dataset.surpriseHero))) {
@@ -45469,7 +45481,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
               if (el.dataset.heroOwner === 'me') {
                 const hi = parseInt(el.dataset.heroIdx);
                 const hero = me.heroes[hi];
-                if (hero && hero.name && hero.hp > 0 && ((me.surpriseZones || [])[hi] || []).length === 0 && !eigenerHeldAbgegeben(hi)) {
+                if (hero && hero.name && hero.hp > 0 && ((me.surpriseZones || [])[hi] || []).length === 0 && surpriseHeldOk(hi)) {
                   targetHero = hi;
                 }
               }
@@ -45854,7 +45866,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
             const acEligible = [];
             for (let hi = 0; hi < (me.heroes || []).length; hi++) {
               const h = me.heroes[hi];
-              if (!h?.name || h.hp <= 0 || eigenerHeldAbgegeben(hi)) continue;
+              if (!h?.name || h.hp <= 0 || eigenerHeldAbgegeben(hi) || !kontrollRecht(h, 'ausruesten')) continue;
               const slot = findFreeSupportSlot(me, hi);
               if (slot < 0) continue;
               acEligible.push({ idx: hi, name: h.name, zoneSlot: slot });
@@ -46224,7 +46236,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
             const eligible = [];
             for (let hi = 0; hi < (me.heroes || []).length; hi++) {
               const hero = me.heroes[hi];
-              if (hero && hero.name && hero.hp > 0 && ((me.surpriseZones || [])[hi] || []).length === 0 && !eigenerHeldAbgegeben(hi)) {
+              if (hero && hero.name && hero.hp > 0 && ((me.surpriseZones || [])[hi] || []).length === 0 && surpriseHeldOk(hi)) {
                 eligible.push({ idx: hi, name: hero.name });
               }
             }
@@ -61018,7 +61030,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
                   // only when the cursor is currently over one.
                   // 29.9.: auch die Zone eines geliehenen Gegnerhelden;
                   // der eigene, abgegebene Held leuchtet nicht.
-                  const draggingSurprise = (isOpp ? kannSurpriseAnFremdHeld(i) : !eigenerHeldAbgegeben(i)) && playDrag
+                  const draggingSurprise = (isOpp ? kannSurpriseAnFremdHeld(i) : surpriseHeldOk(i)) && playDrag
                     && (playDrag.card?.subtype || '').toLowerCase() === 'surprise';
                   if (draggingSurprise) {
                     const isEligible = zoneEmpty && heroAlive;

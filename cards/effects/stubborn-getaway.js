@@ -49,7 +49,11 @@ function istAttackOderSpell(engine, name, cardType, alsGlied = false) {
  */
 function meineWirkung(engine, pi, chain) {
   const oben = chain[chain.length - 1];
-  const darunter = chain.length >= 2 ? chain[chain.length - 2] : null;
+  // Eine gegnerische Hydra Blood Arrow senkt die ATTACK: die Pfeile dazwischen (auf derselben Attack gestapelt) zählen nicht als „meine Wirkung".
+  const pfeil = (l) => !!l && !l.isInitialCard && !!require('./_loader').loadCardEffect(l.cardName)?.isArrow;
+  let i = chain.length - 2;
+  if (pfeil(oben)) while (i > 0 && pfeil(chain[i])) i--;
+  const darunter = i >= 0 ? chain[i] : null;
   if (darunter) {
     if (darunter.negated || darunter.fromHero) return null;
     if (darunter.owner !== pi) return null;

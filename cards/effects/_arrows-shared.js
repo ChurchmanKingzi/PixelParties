@@ -354,7 +354,7 @@ function applyArrowsZero(engine, source, target, hookCtx) {
   if (!source || hookCtx?.type !== 'attack') return false;
   const hero = heroFromSource(engine, source);
   if (!hero?._armedArrows?.some(a => a.setAmount0)) return false;
-  stashPreZero(hero, target, Math.max(0, hookCtx.amount || 0));
+  stashPreZero(hero, target, Math.max(0, Math.min(hookCtx.amount || 0, engine._attackDeckelFuer?.(source, 'attack') ?? Infinity)));   // „full damage the Attack would have dealt": mit dem Deckel (Andras, Patty)
   if (engine._attackSchadenUnreduzierbar?.({ hookCtx })) return false;
   hookCtx.amount = 0;
   // Hydra Blood's "reduce damage to 0" is absolute — it takes

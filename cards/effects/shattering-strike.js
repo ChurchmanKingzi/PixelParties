@@ -37,6 +37,7 @@ async function smash(engine, attackSource, target, amount) {
     type: 'shattering_strike', owner: target.owner, heroIdx: target.heroIdx, zoneSlot: target.slotIdx,
   });
   await engine._delay(520);
+  if (inst.zone !== 'support') return false;   // schon vorher gefallen (Bomb Arrow im Pfeilfenster): nicht durch DIESEN Schaden besiegt
   const koStand = engine.koStand(inst);
   await engine.actionDealCreatureDamage(attackSource, inst, amount, 'attack', { sourceOwner: attackSource.owner, canBeNegated: true });
   await engine._delay(300);

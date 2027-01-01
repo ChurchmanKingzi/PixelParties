@@ -54,7 +54,7 @@ const REDIRECT_MARK = '_bubblesRedirected';
 function isRedirectable(engine, entry) {
   if (!entry || entry.cancelled) return false;
   if (!entry.inst || entry.inst.zone !== 'support') return false;
-  if ((entry.amount || 0) <= 0) return false;
+  if ((entry.amount || 0) <= 0 || require('./_treffer-marke').schonNegiert(engine, { inst: entry.inst }, entry.source)) return false;
   // Als Ruling: nicht umleitbarer Schaden loest den Effekt nicht aus.
   // Drei Schreibweisen, alle drei zaehlen: auf dem Eintrag, auf der
   // Quelle — und als Merkmal des QUELL-SKRIPTS. Letzteres ist der Weg

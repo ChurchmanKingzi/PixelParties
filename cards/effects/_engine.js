@@ -4514,7 +4514,7 @@ class GameEngine {
             // Einzelne Haken: Skript-Liste `bypassDeadHeroFilterHooks` (Marianne: die Erlaubnis zu Zugbeginn besteht, auch wenn sie erst später wiederbelebt wird).
             && !loadCardEffect(c.name)?.bypassDeadHeroFilterHooks?.includes(hookName)
             // Verlässt die Ability SELBST das Brett, läuft die Rücknahme ihres Bonus (Fighting-ATK, Toughness-HP) auch am besiegten Helden.
-            && !(hookName === 'onCardLeaveZone' && hookCtx.leavingCard && hookCtx.leavingCard.id === c.id
+            && !(hookName === 'onCardLeaveZone' && (hookCtx.leavingCard || (hookCtx.card === hookCtx._onlyCard ? hookCtx._onlyCard : null))?.id === c.id   // manche Entferner nennen die Karte nur als `card`/`_onlyCard`
                  && loadCardEffect(c.name)?.bypassStatusFilterOnLeave)) return false;
         // Frozen / Stunned silence hero + ability passives. Chilly Dog
         // (Mischief Militia) lifts the FROZEN-ONLY case for own-side
@@ -4551,7 +4551,7 @@ class GameEngine {
         // ist Buchführung und läuft in jedem Heldenzustand (sonst bliebe der Bonus einer nicht mehr vorhandenen Karte dauerhaft stehen).
         if (_hz === 'ability'
             && !loadCardEffect(c.name)?.bypassStatusFilter
-            && !(hookName === 'onCardLeaveZone' && hookCtx.leavingCard && hookCtx.leavingCard.id === c.id
+            && !(hookName === 'onCardLeaveZone' && (hookCtx.leavingCard || (hookCtx.card === hookCtx._onlyCard ? hookCtx._onlyCard : null))?.id === c.id   // manche Entferner nennen die Karte nur als `card`/`_onlyCard`
                  && loadCardEffect(c.name)?.bypassStatusFilterOnLeave)
             // Gegenstück zum Anlegen: Skript-Flag `bypassStatusFilterOnPlay` - die Vergabe eines Stempel-Bonus (Fighting-ATK) beim Anlegen der EIGENEN Karte
             // läuft in jedem Heldenzustand (sonst blieb der Bonus an einem gefrorenen/betäubten/negierten Träger dauerhaft aus, auch nach dem Auftauen).
@@ -12884,6 +12884,8 @@ class GameEngine {
       }
     }
 
+    // „can never deal more than 100 damage" (Definitely not Andras; Karten mit `damageCap`): schon hier, damit Rettungen und Vor-Schaden-Reaktionen mit dem wirklichen Schaden rechnen; unten noch einmal für Erhöhungen danach.
+    { const _dk = this._attackDeckelFuer(source, type); if (_dk != null && hookCtx.amount > _dk) { this._kettenSenkung(opts?.vollOut, hookCtx.amount, _dk); hookCtx.amount = _dk; } }
     // Immortal buff: damage cannot drop HP below 1 (v668: nicht bei True Damage)
     if (!hookCtx.trueDamage && target?.buffs?.immortal && target.hp !== undefined && target.hp > 0) {
       const maxDmg = Math.max(0, target.hp - 1);
@@ -28709,6 +28711,13 @@ this._deathWatch = (this._deathWatchStack || []).length
    *   · Die Aura-Buchfuehrung (`_atkAuraGrant`) gilt dem alten Grundwert: sie wird hier verworfen; `_signalHeroAtkReset` (Aufrufer) legt sie auf dem neuen Grundwert frisch an.
    * Der Aufrufer ruft danach `_signalHeroAtkReset(hero, heroIdx)`.
    */
+  /** Gedruckter Wert der nächsten Form unter `bis` (Standard: unter der aktuellen), die einen hat: für Formen ohne eigene Werte („stats are equal to its base Hero's stats"). */
+  _grundwertDarunter(hero, feld, bis = (hero?._formStack || []).length) {
+    const db = this._getCardDB();
+    for (let i = bis - 1; i >= 0; i--) { const w = db[hero._formStack[i]]?.[feld]; if (typeof w === 'number') return w; }
+    return null;
+  }
+
   _atkNachFormwechsel(hero, seite, heroIdx, newCardData) {
     if (!hero?.name || typeof newCardData?.atk !== 'number') return;
     const neuerBasis = newCardData.atk;
@@ -32129,7 +32138,8 @@ this._deathWatch = (this._deathWatchStack || []).length
         }
         // W19b: Rechte-Sperre des Kontrolleffekts (`zauber/attacken === false`) — gilt fuer jeden, spiegelt `validateActionPlay`.
         { const _kr = this.kontrollRechte(playerIdx, hi);
-          if ((cd.cardType === 'Spell' && !_kr.zauber) || (cd.cardType === 'Attack' && !_kr.attacken)) continue; }
+          if ((cd.cardType === 'Spell' && !_kr.zauber) || (cd.cardType === 'Attack' && !_kr.attacken)) continue;
+          if (!_platzKarte && !_kr.beschwoeren && hasCardType(cd, 'Creature')) continue; }   // eigener, zurückgeholter Hero (Charme auf einen Hero, den der Gegner übernommen hat): dieselben Rechte wie am Gegnerhero
         // Nulled heroes cannot cast Spells (Null Zone). Mirrors the play-time
         // gate in validatePlayActionCardCommon so the client grays the spell
         // out when no non-nulled hero can cast it. Status-bypass spells
@@ -32725,8 +32735,8 @@ this._deathWatch = (this._deathWatchStack || []).length
       if (!eigeneRegel && !(ps.heroes || []).some((_, hi) => gesperrt(hi))) continue;
       const erlaubt = [];
       for (let hi = 0; hi < (ps.heroes || []).length; hi++) {
-        // 29.9.: ein eigener Held, den gerade der Gegner kontrolliert, ist kein Ziel.
-        if (ps.heroes[hi]?.name && this.heroSideOf(playerIdx, ps.heroes[hi]) !== playerIdx) continue;
+        // 29.9.: ein eigener Held, den gerade der Gegner kontrolliert, ist kein Ziel — außer für freiseitige Karten (Race Boats, Storm Piano …), die an jeden Hero dürfen.
+        if (ps.heroes[hi]?.name && this.heroSideOf(playerIdx, ps.heroes[hi]) !== playerIdx && (!eigeneRegel || script.equipOwnSideOnly)) continue;
         if (gesperrt(hi)) continue;
         if (!eigeneRegel) { erlaubt.push(hi); continue; }
         try {
@@ -66004,6 +66014,8 @@ this._deathWatch = (this._deathWatchStack || []).length
       && c.heroIdx === eintrag.heroIdx && c.zoneSlot === eintrag.slotIdx && c.name === name
       && !(this._laubGeschuetzt && this._laubGeschuetzt.has(c.id))).pop();   // W73d: schon (geschützt) „abgeworfene" Kopien nicht noch einmal
     if (inst) return this.sendBoardCardToDiscard(inst, opts);
+    if (this._laubGeschuetzt && this.cardInstances.some(c => c.zone === ZONES.ABILITY && c.owner === ownerIdx && c.heroIdx === eintrag.heroIdx && c.zoneSlot === eintrag.slotIdx
+      && c.name === name && this._laubGeschuetzt.has(c.id))) return false;   // Leafagami Snake hat alle Kopien geschützt: nichts geht ab
     // Ohne Instanz (sollte nicht vorkommen — jede Kopie wird beim
     // Anlegen getrackt): Namensweg wie frueher, damit der Effekt nicht
     // ins Leere laeuft.
@@ -67531,6 +67543,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       // doesn't block effects, only Actions. Chilly Dog lifts Frozen.
       if ((hero.statuses?.stunned || hero.statuses?.webbed) || hero.statuses?.negated) continue;
       if (hero.statuses?.frozen && !chillyDogOwnSideHE) continue;
+      if (this._isHeroPiggyfied(seite, hi)) continue;   // wie der Server beim Klick
 
       for (const inst of this.cardInstances) {
         if (inst.zone !== 'support' || inst.heroIdx !== hi || inst.owner !== seite) continue;
@@ -67606,6 +67619,7 @@ this._deathWatch = (this._deathWatchStack || []).length
         const hero = ops.heroes[hi];
         if (!hero?.name || hero.hp <= 0) continue;
         if (hero.charmedBy !== playerIdx) continue;
+        if (this._isHeroPiggyfied(oi, hi)) continue;   // wie der Server beim Klick
         // Bound doesn't block hero-effect activation. Chilly Dog lifts
         // Frozen for the activator's side.
         if ((hero.statuses?.stunned || hero.statuses?.webbed || hero.statuses?.negated || (hero.statuses?.frozen && !chillyDogOwnSideHE)) && !this.heldenEffektUnnegierbar(hero)) continue;
@@ -67643,6 +67657,7 @@ this._deathWatch = (this._deathWatchStack || []).length
         if (!hero?.name || hero.hp <= 0) continue;
         if (hero.controlledBy !== playerIdx) continue;
         if (hero.charmedBy != null) continue; // Charme takes priority
+        if (this._isHeroPiggyfied(oi, hi)) continue;   // wie der Server beim Klick
         // Bound doesn't block hero-effect activation. Chilly Dog lifts
         // Frozen for the activator's side.
         if ((hero.statuses?.stunned || hero.statuses?.webbed || hero.statuses?.negated || (hero.statuses?.frozen && !chillyDogOwnSideHE)) && !this.heldenEffektUnnegierbar(hero)) continue;
@@ -67672,7 +67687,8 @@ this._deathWatch = (this._deathWatchStack || []).length
       }
     }
 
-    return result;
+    const scharf = this.freeArtifactArmed(playerIdx);   // Dajan: solange sein Gratis-Artifact bereitsteht, lehnt der Server jeden anderen Hero-Effekt ab
+    return scharf ? result.filter(r => r.heroIdx === scharf.heroIdx) : result;
   }
 
   /**
@@ -79165,7 +79181,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     const oldName = hero.name;
     await this._formAblegen(hero, hs, heroIdx, true);
     await this._gewonneneRuhen(hero, hs, heroIdx, opts);
-    const oldBaseMaxHp = cardDB[hero._shapeshiftBase || oldName]?.hp || 0;   // die geliehene Gestalt von ??? bringt keine eigenen HP mit
+    const oldBaseMaxHp = cardDB[hero._shapeshiftBase || oldName]?.hp || this._grundwertDarunter(hero, 'hp') || 0;   // die geliehene Gestalt von ??? bringt keine eigenen HP mit
     const newBaseMaxHp = newCardData.hp || oldBaseMaxHp;
     let ascensionDelta = newBaseMaxHp - oldBaseMaxHp;
     // W16d (A08-05): „cannot be increased in any way" (Paraseed Control, Divine Gift of Death …) gilt auch für den Aufstiegszuschlag.
@@ -79891,6 +79907,8 @@ this._deathWatch = (this._deathWatchStack || []).length
     let newCardData = cardDB[newName];
     if (!newCardData) return { success: false };
     // ???, the Shapeshifter lag verwandelt unter True Form: trägt er die Karte der Gestalt noch, ist er wieder sie (Werte bleiben die seiner eigenen Karte).
+    // Eine Form ohne gedruckte Werte (Styx, the Opened Gate; Formikael) hat die ihres Basis-Heroes: sonst blieben nach einer abgelegten True Form deren max HP und ATK stehen.
+    for (const feld of ['hp', 'atk']) if (typeof newCardData[feld] !== 'number') { const w = this._grundwertDarunter(hero, feld, stack.length - 1); if (w != null) newCardData = { ...newCardData, [feld]: w }; }
     const _gestalt = hero._gestaltUnter?.tiefe === stack.length ? require('./the-shapeshifter').gestaltDarunter(this, hs, heroIdx, hero._gestaltUnter.name) : null;
     if (hero._gestaltUnter?.tiefe === stack.length) delete hero._gestaltUnter;
     const _basis = newName;
