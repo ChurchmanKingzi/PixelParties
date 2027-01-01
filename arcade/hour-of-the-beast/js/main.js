@@ -22,7 +22,7 @@ const ein = new Eingabe(window), dialog = new Dialog(FIGUREN, { worte: WORTE, be
 const ton = (n, o) => bank.spiele(n, { streu: .02, ...o }), klick = () => klang('ui_click', { volume: 1 });
 
 // ── Spielstand ──
-const SPEICHER = 'pp_arcade_hour_of_the_beast', FASSUNG = 7, ANKLAGE = 'f_wer';      // FASSUNG hochzählen, wenn sich karte.json oder der Zustand des Kerns ändert
+const SPEICHER = 'pp_arcade_hour_of_the_beast', FASSUNG = 8, ANKLAGE = 'f_wer';      // FASSUNG hochzählen, wenn sich karte.json oder der Zustand des Kerns ändert
 // { v, stand: Spielstand, anklage: Spielstand vor der Frage nach dem Mörder, enden: [Kennungen der erreichten Enden] }
 const lies = () => { try { return JSON.parse(localStorage.getItem(SPEICHER)) || {}; } catch (e) { return {}; } };
 const schreibe = (o) => { try { localStorage.setItem(SPEICHER, JSON.stringify({ ...lies(), ...o, v: FASSUNG })); } catch (e) { /* ohne Speicher */ } };
