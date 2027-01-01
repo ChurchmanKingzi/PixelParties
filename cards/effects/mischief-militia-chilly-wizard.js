@@ -51,7 +51,7 @@
 // ═══════════════════════════════════════════
 
 const { sonstigeStapel } = require('./_gift-anteile');
-const { jederHeldAlsAdresse, freieZonenAller, ortNachfragen } = require('./_jeder-held-shared');
+const { jederHeldAlsAdresse, ohneEigenenPlatz, ortNachfragen } = require('./_jeder-held-shared');
 const { getrageneStatus } = require('./_hooks');
 const CARD_NAME = 'Mischief Militia - Chilly Wizard';
 
@@ -202,25 +202,6 @@ async function _verpasstesNachholen(engine, inst) {
   for (const k of offen) if (inst.counters?.[k]) await _uebertrage(engine, inst, k, { duration: inst.counters[`${k}Duration`] });
 }
 
-/** Zone für eine Beschwörung ohne freien Platz beim Beschwörer: die gezogene (Server-Hinweis), sonst Abfrage. `kontrolle`: die Creature gehorcht der Seite der Zone. */
-async function direktZone(engine, pi) {
-  const frei = freieZonenAller(engine, CARD_NAME);
-  const gleich = (a, b) => a.ownerIdx === (b.ownerIdx ?? b.owner) && a.heroIdx === b.heroIdx && a.slotIdx === b.slotIdx;
-  const hint = engine.gs._chillyWizardHint?.[pi];
-  if (hint) delete engine.gs._chillyWizardHint[pi];
-  let z = hint && frei.find(f => gleich(f, hint));
-  if (!z && frei.length > 1) {
-    const wahl = await engine.promptGeneric(pi, {
-      type: 'zonePick', zones: frei.map(f => ({ ...f, owner: f.ownerIdx })), title: CARD_NAME,
-      description: `Choose a free Support Zone of any Hero for ${CARD_NAME}.`, previewCardName: CARD_NAME,
-      cancellable: false,   // pflichtwahl: die Karte ist gespielt, sie braucht einen Platz
-    });
-    z = wahl && frei.find(f => gleich(f, wahl));
-  }
-  z = z || frei[0];
-  return z ? { ...z, kontrolle: z.ownerIdx } : null;
-}
-
 module.exports = {
   moatIgnoriert: true,   // Jungle Moat: `onPlay` ist hier kein Einsatz-Effekt (Beschwörungsort, Beschränkung oder Dauerwirkung)
   inherentAction: true,
@@ -246,13 +227,7 @@ module.exports = {
   /** Der Hero der Zone ist nur eine Adresse (auch besiegt, gefroren …) — beschwören muss trotzdem ein handlungsfähiger eigener Hero mit der Stufe: `_jeder-held-shared.js`. */
   ...jederHeldAlsAdresse((engine, seite, heroIdx) => _combinedSchoolLevel(engine, seite, heroIdx) >= BASE_LEVEL),
 
-  // Sind die Support Zones des Beschwörers voll, legt `doPlayCreature` die Karte direkt in die gewählte Zone (`gegnerZone`; der Client liest `platziertSelbst`).
-  platziertSelbst: true,
-  gegnerZone: direktZone,
-  ortsZonen: (engine) => freieZonenAller(engine, CARD_NAME),
-  /** Ohne eine Zone, die ihn aufnimmt (Brett voll, oder nur Tri Fectas Zonen sind frei), ist er nicht spielbar. */
-  canSummon: (ctx) => !!ctx._festeZone || freieZonenAller(ctx._engine, CARD_NAME).length > 0
-    || ctx._engine.beschwoerZonenFuer(ctx.cardOwner, CARD_NAME, { nachKontrolle: true }).length > 0,
+  ...ohneEigenenPlatz(CARD_NAME),   // eigene Support Zones voll: direkt in die gewählte Zone
 
   cpuMeta: {
     onDeathBenefit: 0,

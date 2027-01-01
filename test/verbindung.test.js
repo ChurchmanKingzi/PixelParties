@@ -25,3 +25,5 @@ gleich('Skill Test: wer mit offener Zielwahl geht oder nach dem Ausscheiden LEAV
 gleich('„Start" doppelt oder mitten im Spiel, Zuschauen und Raum verlassen mitten im Spiel [Hände, gleiche Engine, Sitze, Sieger, Grund, room_closed]', 'riegel', [[5, 5], true, 2, 1, 'surrender', false]);
 gleich('Doppelklick auf „Confirm" beantwortet die nächste Zielwahl nicht [mit Nummer, ohne Nummer]', 'doppelklick', ['offen', 'beantwortet']);
 gleich('Single Hero: ein gebannter äußerer Hero kommt nicht ins Side Deck [gebannt, erlaubt]', 'singlehero', [false, true]);
+gleich('Doppelklick auf Tutorial/CPU-Duell: je eine Partie; ein zweiter Tab geht zu: der Warteraum bleibt, erst der eigentliche Tab beendet ihn', 'doppeltab', [1, 1, true, false]);
+gleich('Aufgabe im Mulligan-Tausch und schnelle Revanche: die neue Partie startet nicht ohne ihren Mulligan [offen, Phase]', 'tausch', [true, 0]);

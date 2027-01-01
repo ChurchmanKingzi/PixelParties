@@ -110,6 +110,24 @@ const sz = {
     const e = room.engine; a.emit('start_game', { roomId: id }); a.emit('swap_to_spectator', { roomId: id }); await sleep(150); const gleich = room.engine === e, sitze = room.players.length;
     a.emit('leave_room', { roomId: id }); await until(() => room.gameState.result); return [haende, gleich, sitze, room.gameState.result?.winnerIdx, room.gameState.result?.reason, b.has('room_closed')];
   },
+  // Zwei schnelle Klicks auf ein Tutorial bzw. CPU-Duell: eine Partie; ein zweiter Tab geht zu: der eigene Warteraum bleibt [Tutorial, CPU, Raum nach Tab 2, nach Tab 1]
+  doppeltab: async () => {
+    const raeume = (u) => [...P.rooms.values()].filter(x => x.players.some(p => p.userId === u.id)).length, r = [];
+    const a = await user(), t = 'tutorial/' + fs.readdirSync(R + 'data/puzzles/tutorial').sort()[0].replace('.json', ''); for (let i = 0; i < 2; i++) a.emit('start_tutorial_attempt', { tutorialId: t });
+    await until(() => a.st); await sleep(300); r.push(raeume(a));
+    const b = await user(), s = P.loadSampleDecks().filter(x => !x.isStructure); for (let i = 0; i < 2; i++) b.emit('start_cpu_battle', { playerDeckId: s[0].id, cpuDeckId: s[1].id });
+    await until(() => b.st); await sleep(300); r.push(raeume(b));
+    const c = await user(); c.emit('create_room', { type: 'unranked', format: 1 }); await until(() => c.rj); const erster = c.ws; await c.connect(); await c.off(); r.push(P.rooms.has(c.rj.id)); erster.close(); await until(() => !P.rooms.has(c.rj.id), 2000); r.push(P.rooms.has(c.rj.id));
+    return r;
+  },
+  // Aufgabe mitten im Mulligan-Tausch und schnelle Revanche: die neue Partie wartet auf ihren eigenen Mulligan
+  tausch: async () => {
+    const a = await user(), b = await user(); a.emit('create_room', { type: 'unranked', format: 1 }); await until(() => a.rj); const id = a.rj.id, room = P.rooms.get(id);
+    b.emit('join_room', { roomId: id }); await until(() => room.players.length === 2); a.emit('start_game', { roomId: id }); await until(() => room.gameState?.mulliganPending);
+    b.emit('mulligan_decision', { roomId: id, accept: false }); a.emit('mulligan_decision', { roomId: id, accept: true }); await sleep(20); b.emit('surrender_game', { roomId: id }); await until(() => room.gameState.result);
+    for (const u of [a, b]) u.emit('request_rematch', { roomId: id }); await until(() => b.has('rematch_choose_first')); b.emit('rematch_first_choice', { roomId: id, goFirst: true }); await until(() => room.gameState.mulliganPending && !room.gameState.result);
+    await sleep(600); return [room.gameState.mulliganPending, room.gameState.currentPhase];
+  },
   // Doppelklick auf „Confirm": die zweite Antwort trägt die Nummer der ersten Zielwahl und beantwortet die nächste nicht; Antworten ohne Nummer gelten weiter
   doppelklick: async () => {
     const r = [];

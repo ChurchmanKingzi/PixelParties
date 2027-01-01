@@ -128,7 +128,7 @@ module.exports = {
         description: 'Choose a Creature from your deck or discard pile to reveal and add to your hand.',
         confirmLabel: '🌊 Add to Hand!',
         confirmClass: 'btn-info',
-        cancellable: true,
+        cancellable: true, neuesMay: true,   // ein zweites „you may": Gerrymanders „Ja" zum ersten gilt hier nicht
       });
       if (!picked || picked.cancelled || !picked.cardName) return;
 

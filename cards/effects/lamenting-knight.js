@@ -58,7 +58,7 @@ module.exports = {
     const ziel = await ctx.promptDamageTarget({
       side: 'any',
       types: ['hero'], heldKreaturen: true,   // White Sacrificial Bull (Entscheidung 152)
-      damageType: 'other',
+      damageType: 'other', dealsDamage: false,   // kein Schaden: Bamboo Shield & Co. werden nicht gefragt
       isHealing: true,
       condition: (t) => engine.heilZielLegal(t, ctx.card, t.cardInstance ? Math.ceil(engine.kreaturMaxHp(t.cardInstance) / 2) : healAmount(engine.gs.players[t.owner]?.heroes?.[t.heroIdx])),
       title: CARD_NAME,

@@ -213,18 +213,19 @@ module.exports = {
       });
       if (wirkbar.length === 0) return;
 
-      const ja = await engine.promptSpellAuswahl(pi, {   // W48a: Zeitfenster der Spell-Auswahl (keine Surprise aktivierbar)
+      const frage = 'Delete 2 of the chosen Spells to perform the third one immediately?';
+      const muss = await engine.gerrymanderMay(pi, CARD_NAME, frage);   // Gerrymander: `false` = nein, `true` = ja, dann ohne Abbruch
+      if (muss === false) return;
+      const ja = muss || await engine.promptSpellAuswahl(pi, {   // W48a: Zeitfenster der Spell-Auswahl (keine Surprise aktivierbar)
         type: 'confirm',
         title: CARD_NAME,
-        message: 'Delete 2 of the chosen Spells to perform the third one immediately?',
+        message: frage, _mayGeprueft: true,
         showCard: CARD_NAME,
         confirmLabel: '🌠 Perform one',
         cancelLabel: 'Keep all three',
         cancellable: true,
       });
-      const bestaetigt = typeof engine._confirmSaidYes === 'function'
-        ? engine._confirmSaidYes(ja) : !!(ja && !ja.cancelled);
-      if (!bestaetigt) return;
+      if (!muss && !engine._confirmSaidYes(ja)) return;
 
       const pick = await engine.promptSpellAuswahl(pi, {   // W48a: Zeitfenster der Spell-Auswahl
         type: 'cardGallery',
@@ -233,7 +234,7 @@ module.exports = {
         description: 'Choose the Spell to perform. The other two are deleted.',
         confirmLabel: '🌠 Perform',
         confirmClass: 'btn-info',
-        cancellable: true,
+        cancellable: !muss,
       });
       if (!pick || pick.cancelled || !pick.cardName) return;   // „you may" — nichts passiert
       const gewirkt = pick.cardName;
