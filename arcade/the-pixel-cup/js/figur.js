@@ -6,14 +6,14 @@ export const ACHT = [0, 1, 2, 3, 4, 5, 6, 7].map(i => [Math.cos(i * Math.PI / 4)
 export const richtung = (x, y) => (Math.round(Math.atan2(y, x) / (Math.PI / 4)) + 8) % 8;
 const AKTION = new Set(['w', 'a', 'los', 's', 'd']), HILFLOS = new Set(['treffer', 'schleudern', 'wackeln', 'ko']);
 export const ART = {
-  monia: { tempo: 112, schwebt: 8, gang: 'flug' },     // schwebt: Höhe über dem Boden; Fallen am Boden treffen sie nicht
-  bartas: { tempo: 58, schwebt: 0, gang: 'lauf', schwer: .8 },      // schwer: Rückstoß wirkt auf ihn nur mit diesem Anteil
+  monia: { tempo: 108, schwebt: 8, gang: 'flug' },     // schwebt: Höhe über dem Boden; Fallen am Boden treffen sie nicht
+  bartas: { tempo: 64, schwebt: 0, gang: 'lauf', schwer: .8 },      // schwer: Rückstoß wirkt auf ihn nur mit diesem Anteil
 };
 
 export class Figur {
   constructor(id, blaetter, x, y, blick = 2) {
     Object.assign(this, { id, art: ART[id], blaetter, x, y, blick, z: 0, vx: 0, vy: 0, uhr: Math.random() * 5, will: null, ereignisse: [] });
-    this.hoehe = this.art.schwebt; this.cd = { w: 0, a: 0, s: 0, d: 0 }; this.schutz = 0; this.starte('idle');
+    this.hoehe = this.art.schwebt; this.schutz = 0; this.starte('idle');
   }
   get blatt() { return this.blaetter[this.anim]; }
   get reihe() { const r = this.blatt.reihen.indexOf('r' + this.blick); return r < 0 ? 0 : r; }
@@ -25,27 +25,35 @@ export class Figur {
 
   starte(anim, dauer = 0) {
     this.anim = anim; this.schleife = dauer; this.plan = Object.entries(this.blatt.teile).sort((a, b) => a[1][0] - b[1][0]).map(q => q[0]);
-    this.seit = 0; this.nachlauf = null; this.aufprall = this.zugeschlagen = false; this._teil(0);
+    this.seit = 0; this.takt = null; this.traf = null; this.nachlauf = null; this.aufprall = this.zugeschlagen = false; this._teil(0);
   }
   _teil(n) {
     this.nr = n; this.teil = this.plan[n]; this.imTeil = 0; const [a, k] = this.blatt.teile[this.teil];
     this.a = a; this.k = this.teil === 'schleife' && this.blatt.zahl ? this.blatt.zahl[this.reihe] : k; this._bild(0);
   }
   _bild(i) { this.i = i; this.t = 0; this.bild = this.a + i; if (this.blatt.marken.schlag === this.bild && !this.nachlauf && !this.zugeschlagen) { this.zugeschlagen = true; this.ereignisse.push('schlag'); } }
-  get bildDauer() { return (this.blatt.zyklus && this.teil === 'schleife' ? this.blatt.zyklus / this.k : this.blatt.dauer[this.bild]) / 1000; }
+  get bildDauer() { return (this.takt && this.teil !== 'schleife' ? (this.bild < this.blatt.marken.schlag ? this.takt[0] : this.takt[1]) : 1) * (this.blatt.zyklus && this.teil === 'schleife' ? this.blatt.zyklus / this.k : this.blatt.dauer[this.bild]) / 1000; }
 
   /** Laufen/Fliegen beenden: den Anlauf rückwärts zurück in die Grundhaltung. */
   halte() { if (this.anim === this.art.gang && !this.nachlauf) { if (this.teil !== 'an') this._teil(this.plan.indexOf('an')); this.nachlauf = true; this.i = this.k - 1; this.bild = this.a + this.i; this.t = 0; } }
   gehe(x, y) {
-    if (!this.frei) { this.will = [x, y]; return; }
-    const l = Math.hypot(x, y);
+    const l = Math.hypot(x, y); if (!this.frei && !(this.abbruch && l > .1)) { this.will = [x, y]; return; }
     if (l < .1) { this.vx = this.vy = 0; if (this.anim !== 'idle') this.halte(); return; }
     this.blick = richtung(x, y); this.vx = x / l * this.art.tempo; this.vy = y / l * this.art.tempo * .8;
     if (this.anim !== this.art.gang || this.nachlauf) this.starte(this.art.gang, Infinity); else if (this.teil === 'schleife' && this.blatt.zahl) { this.k = this.blatt.zahl[this.reihe]; if (this.i >= this.k) this._bild(0); }
   }
-  /** Darf gerade eine neue Aktion beginnen? Auch im Ausklang der vorigen und beim Erholen von einem leichten Treffer (so kann man zurückschlagen). */
-  get bereit() { return this.frei || ((this.aktiv || this.anim === 'treffer') && this.teil === 'aus'); }
-  aktion(anim, dauer = 0) { if (!this.bereit) return false; this.vx = this.vy = 0; this.starte(anim, dauer); return true; }
+  /** Getroffen! Der Rest des End-Lags lässt sich nach `treff` Sekunden mit einer neuen Aktion oder einem Schritt abbrechen. */
+  get abbruch() { return this.aktiv && this.traf !== null && this.seit - this.traf >= this.treff; }
+  /** Darf gerade eine neue Aktion beginnen? Sonst nur aus der Ruhe und beim Erholen von einem leichten Treffer (so kann man zurückschlagen). */
+  get bereit() { return this.frei || this.abbruch || (this.anim === 'treffer' && this.teil === 'aus'); }
+  /** zeit: { vor, nach, treff } aus helden.js. Die Bilder vor dem Schlag dauern zusammen `vor`, die danach `nach` Sekunden (eine Schleife dazwischen kommt dazu). */
+  aktion(anim, dauer = 0, zeit = null) {
+    if (!this.bereit) return false; this.vx = this.vy = 0; this.starte(anim, dauer); this.seitDruck = 0; this.treff = zeit && zeit.treff != null ? zeit.treff : Infinity; this.gesamt = zeit ? zeit.vor + zeit.nach + (anim === 's' && this.blatt.teile.schleife ? dauer : 0) : 1; if (zeit) this.dehne(zeit); return true;
+  }
+  dehne({ vor, nach }) {
+    const { dauer, teile, marken, frames } = this.blatt, n = marken.schlag; if (n === undefined) return; const summe = (a, b) => { let s = 0; for (let i = a; i < b; i++) if (!(teile.schleife && i >= teile.schleife[0] && i < teile.schleife[0] + teile.schleife[1])) s += dauer[i] / 1000; return s; };
+    this.takt = [vor / (summe(0, n) || 1), nach / (summe(n, frames) || 1)];
+  }
   /** Treffer: bricht jede eigene Aktion ab. stoss [x, y] in Pixeln je Sekunde. */
   treffe(stoss, anim = 'treffer', dauer = .15) {
     if (this.anim === 'ko') return; const l = Math.hypot(...stoss);
@@ -54,7 +62,7 @@ export class Figur {
   }
 
   schritt(dt = DT) {
-    this.uhr += dt; this.seit += dt; this.t += dt; this.imTeil += dt;
+    this.uhr += dt; this.seit += dt; this.seitDruck += dt; this.t += dt; this.imTeil += dt;
     while (this.t >= this.bildDauer - 1e-6) {
       const rest = this.t - this.bildDauer, fertig = this.teil === 'schleife' && this.imTeil >= (this.schleife || 0) && !(this.anim === 'idle' || this.schleife === Infinity);
       if (this.nachlauf) { if (this.i === 0) { this.starte('idle'); break; } this.i--; this.bild = this.a + this.i; }

@@ -31,7 +31,7 @@ const wahl = { ich: 0, gegner: 1, arena: 0 };
 // ── Ablauf ──
 const gehe = (z) => { zustand = z; nr = z === 'ich' ? wahl.ich : z === 'gegner' ? wahl.gegner : z === 'arena' ? wahl.arena : 0; if (z === 'titel' || z === 'ich' || z === 'gegner' || z === 'arena') musik('champion'); };
 function kampfBeginnt() {
-  const w = { ich: KOEPFE[wahl.ich], gegner: KOEPFE[wahl.gegner], arena: ARENA[wahl.arena] }; duell = new Duell(figurblaetter, w, [adr.has('schau') ? {} : null, {}]); ziel = null; mitMaus = false; schirme.spur = [1, 1]; schirme.bereit = {}; cam = null;
+  const w = { ich: KOEPFE[wahl.ich], gegner: KOEPFE[wahl.gegner], arena: ARENA[wahl.arena] }; duell = new Duell(figurblaetter, w, [adr.has('schau') ? {} : null, {}]); ziel = null; mitMaus = false; schirme.spur = [1, 1]; cam = null;
   musik(HELDEN[w.gegner].musik); zustand = 'kampf'; for (const f of duell.k.figuren) for (const a in figurblaetter[f.id]) if (f.ersatz) bild.ersatz(f.id + '-' + a);      // Ersatzfarben vor dem Kampf rechnen, nicht mittendrin
 }
 const MENU = {
@@ -66,19 +66,20 @@ ein.beiVerlust = () => { if (zustand === 'kampf' && !adr.has('schau')) { zustand
 let zeigerMarke = null;
 
 // ── Kampf ──
+let gehaltenTaste = null, gehaltenSeit = 0;
 /** Was der Spieler gerade will, als { x, y, taste, blick } für das Duell. */
 function eingabe() {
   const f = duell.ich; let x = (ein.an('ArrowRight') ? 1 : 0) - (ein.an('ArrowLeft') ? 1 : 0), y = (ein.an('ArrowDown') ? 1 : 0) - (ein.an('ArrowUp') ? 1 : 0), blick = null;
   if (x || y) { ziel = null; mitMaus = false; } else if (ziel) { x = ziel[0] - f.x; y = (ziel[1] - f.y) / .8; if (Math.hypot(x, y) < 3) { ziel = null; x = y = 0; } }
   if (mitMaus && maus) { const [mx, my] = inWelt(maus), dx = mx - f.x, dy = my - (f.y - 14); if (Math.hypot(dx, dy) > 4) blick = richtung(dx, dy); }
-  const taste = ein.neu('KeyW') ? 'w' : ein.neu('KeyA') ? 'a' : ein.neu('KeyS') ? 's' : ein.neu('KeyD') ? 'd' : null; if (taste && f.cd[taste] > .2 && duell.phase === 'kampf') ton('nichtBereit');
+  const code = (t) => 'Key' + t.toUpperCase(); let taste = TASTEN.find(t => ein.neu(code(t))) || null; if (taste) { gehaltenTaste = taste; gehaltenSeit = zeit; } else if (gehaltenTaste && ein.an(code(gehaltenTaste))) { if (zeit - gehaltenSeit > .25 && f.bereit) taste = gehaltenTaste; } else gehaltenTaste = null;      // gehalten: immer wieder
   return { x, y, taste, blick };
 }
 let rest = 0;
 function kampfTakt(dt) {
   if (ein.neu('Escape', 'KeyP')) { zustand = 'pause'; nr = 0; klick(); return; }
   const e = eingabe(), runde = duell.runde; for (rest += dt; rest >= DT; rest -= DT) { duell.schritt(DT, e); e.taste = null; for (const [n, x] of duell.k.klaenge.splice(0)) ton(n, x); }
-  if (duell.runde !== runde) { ziel = null; schirme.spur = [1, 1]; schirme.bereit = {}; cam = null; }
+  if (duell.runde !== runde) { ziel = null; schirme.spur = [1, 1]; cam = null; }
   if (duell.phase === 'ende') { zustand = 'ende'; nr = 0; endeUhr = 0; musik(duell.gewonnen ? 'win' : 'defeat'); ton(duell.gewonnen ? 'sieg' : 'niederlage'); }
 }
 /** Die Kamera folgt der Mitte beider Kämpfer, der Spieler bleibt immer im Bild. */
@@ -139,7 +140,7 @@ const hole = async (n) => { bilder[n] = await ladeBild('sprites/' + n + '.png');
 let alles = null;
 Promise.all([ladeSchrift(), hole('titel'), ...['monia-idle', 'monia-flamme', 'bartas-idle'].map(blatt)]).then(async () => {
   alles = Promise.all([ladeTon(), hole('pokal'), ...Object.values(ARENEN).flatMap(a => [hole(a.bild), hole(a.bild + '-klein')]), ...KOEPFE.flatMap(id => BEWEGUNGEN[id].filter(a => a !== 'idle').map(a => blatt(id + '-' + a))), ...EFFEKTE.map(e => blatt('fx-' + e))]);
-  bild = new Bild(w, blaetter); schirme = new Schirme(g, blaetter, figurblaetter, bilder); schirme.beiBereit = () => ton('bereit'); schirme.beiKlang = (n, x) => ton(n, x);
+  bild = new Bild(w, blaetter); schirme = new Schirme(g, blaetter, figurblaetter, bilder); schirme.beiKlang = (n, x) => ton(n, x);
   titelfiguren = [new Figur('monia', figurblaetter.monia, 84, 156, 1), new Figur('bartas', figurblaetter.bartas, 236, 156, 3)];
   await freigabe(); gehe('titel');
   const ich = KOEPFE.findIndex(k => adr.has(k)); if (ich >= 0) { await alles; wahl.ich = ich; wahl.gegner = Math.max(0, KOEPFE.indexOf(adr.get('gegner') || KOEPFE[1 - ich])); wahl.arena = Math.max(0, ARENA.indexOf(adr.get('arena'))); kampfBeginnt(); }
