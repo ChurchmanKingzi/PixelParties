@@ -65,7 +65,7 @@ function biene(c, x, y, s, t, flip = false) { if (!BIENE) { const k = [0, 1].map
 // ── Kamera, Halten, Karten zeigen ──
 const handOben = (ms = 800, z = 1.4, x = 960) => lookAt(x, 432 / z, z, ms), handUnten = (ms = 800, x = 960, z = 1.4) => lookAt(x, 1080 - 432 / z, z, ms);
 const zuSlot = (o, h, s, z, ms, r = 0, dy = o ? 40 : -50) => { const p = slot(o, h, s); lookAt(p.wx, p.wy + dy, z, ms, r); };
-const halte = (k, szene, cond, danach = 1) => once(k, a => { film.tempo = 0; go(function* () { yield* szene(a); film.tempo = danach; }); }, cond);
+const halte = (k, szene, cond, danach = 1) => once(k, a => { film.tempo = 0; go(function* () { yield* szene(a); film.tempo = typeof danach === 'function' ? danach() : danach; }); }, cond);
 const welt = (x, y) => { const p = new DOMMatrix($('cam').style.transform).inverse().transformPoint(new DOMPoint(x * 3, y * 3)); return { x: p.x, y: p.y }; };
 const wort = (n, ko) => word(n, { y: ko ? 176 : 120, s: ko ? 16 : 11, ramp: ko ? RAMP.fire : RAMP.gold, dur: ko ? 1100 : 620 });
 // Karte groß zeigen, solange ihr Spieler dazu redet. `reden` = Generator mit den Sätzen

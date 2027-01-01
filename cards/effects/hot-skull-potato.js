@@ -196,10 +196,10 @@ async function zugEnde(ctx) {
   const ps = gs.players[holder];
   const n = inst.counters[KEY] || 1;
   // Auf Hulijing aufgelegt („place a Creature … on top of this Hero") liegt sie in keiner Support Zone: sie lässt sich nicht weiterreichen.
-  const zonen = inst.counters._heldKreatur ? [] : freieGegnerZonen(engine, holder, CARD_NAME);
+  const frei = () => !inst.counters._heldKreatur && freieGegnerZonen(engine, holder, CARD_NAME).length > 0;
 
   let weitergegeben = false;
-  if (inEigenerZone(engine, inst, holder) && zonen.length > 0 && (ps.hand || []).length >= n) {
+  if (inEigenerZone(engine, inst, holder) && engine.gegnerMit(holder, frei) && (ps.hand || []).length >= n) {
     const ja = await engine.promptGeneric(holder, {
       type: 'confirm', title: CARD_NAME, showCard: CARD_NAME,
       _kartoffel: { zaehler: n, hand: (ps.hand || []).length },
@@ -210,13 +210,15 @@ async function zugEnde(ctx) {
       // ★ W74c: von Boris erlassene Kosten gelten als bezahlt — die Kartoffel wird trotzdem weitergereicht (sie explodiert nicht).
       const kosten = await engine.zahleAbwurfKosten(holder, n, { costFor: CARD_NAME, costKind: 'disrupt', title: `${CARD_NAME} — Discard ${n}`, source: CARD_NAME, skipSourceGlow: true });
       if (kosten.erlassen || kosten.abgeworfen >= n) {
-        let ziel = zonen[0];
-        ziel = (await zielZone(engine, holder, CARD_NAME)) || ziel;
-        schildAb(inst);
-        let fensterInfo = null;
-        try { fensterInfo = await weiterreichen(engine, inst, holder, ziel); } finally { schildAuf(inst); }
-        weitergegeben = true;
-        if (fensterInfo) await engine._checkCreatureMovedHandReactions(inst, fensterInfo);
+        await engine.mitGewaehltemGegner(holder, CARD_NAME, `Pass ${CARD_NAME} to which opponent?`, frei, async () => {
+          const ziel = await zielZone(engine, holder, CARD_NAME);
+          if (!ziel) return;
+          schildAb(inst);
+          let fensterInfo = null;
+          try { fensterInfo = await weiterreichen(engine, inst, holder, ziel); } finally { schildAuf(inst); }
+          weitergegeben = true;
+          if (fensterInfo) await engine._checkCreatureMovedHandReactions(inst, fensterInfo);
+        });
       }
     }
   }

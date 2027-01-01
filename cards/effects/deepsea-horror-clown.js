@@ -74,9 +74,9 @@ module.exports = {
       inst.counters = inst.counters || {};
       // engine-direkt-ok: Selbstwirkung — der Spott der eben beschworenen eigenen Kreatur
       inst.counters.forcesTargeting = true;
-      inst.counters.forcesTargeting_pi = oppIdx;
+      inst.counters.forcesTargeting_pi = gs.skillTest ? null : oppIdx;   // engine-direkt-ok: Skill Test: jeder Gegner (`null` = jeder fremde Wirker)
       inst.counters.forcesTargeting_nurAttackSpellKreatur = true;   // engine-direkt-ok: Selbstwirkung; hängt am Spott, nicht am Kartennamen (Deepsea Monstrosity kopiert ihn)
-      inst.counters.forcesTargeting_untilTurn = (gs.turn || 0) + (gs.activePlayer === oppIdx ? 2 : 1);
+      inst.counters.forcesTargeting_untilTurn = Math.min(...engine.opponentsOf(pi).map(g => require('./_zug-fristen').naechsteZugNr(engine, g)));   // engine-direkt-ok: Selbstwirkung
       inst.counters.forcesTargeting_abZug = inst.counters.forcesTargeting_untilTurn;   // engine-direkt-ok: Selbstwirkung; „during their NEXT turn": genau dieser eine Zug, im laufenden Gegnerzug noch freie Wahl
       // Mirror as a buff entry so BuffColumn renders the standard 🎯 icon
       // (no bespoke overlay). Same key lives in BUFF_ICONS and the engine

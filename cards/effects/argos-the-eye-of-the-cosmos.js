@@ -149,11 +149,9 @@ module.exports = {
       const hero = gs.players[feld]?.heroes?.[ctx.cardHeroIdx];
       if (!hero?.name || hero.hp <= 0) return;
 
-      const oppIdx = engine.opponentOf(pi);
-      const oppHandSize = (gs.players[oppIdx]?.hand || []).length;
-
-      if (ctx.isMyTurn) {
+      if (ctx.isMyTurn) await engine.mitGewaehltemGegner(pi, CARD_NAME, 'Remove as many Change Counters as there are cards in which opponent\'s hand?', null, async () => {
         // OWN turn-start — remove counters = opp.hand.length (clamped).
+        const oppHandSize = (gs.players[engine.opponentOf(pi)]?.hand || []).length;
         if (oppHandSize <= 0) return;
         const cur = getChangeCounters(hero);
         if (cur <= 0) return;
@@ -162,8 +160,10 @@ module.exports = {
         engine.log('argos_drain', {
           player: gs.players[pi]?.username, removed, remaining: cur - removed,
         });
-      } else {
+      });
+      else {
         // OPP turn-start — add counters = opp.hand.length.
+        const oppHandSize = (gs.players[engine.gegnerAmZug(pi)]?.hand || []).length;
         if (oppHandSize <= 0) return;
         addChangeCounters(engine, hero, oppHandSize);
         engine.log('argos_charge', {

@@ -60,6 +60,45 @@ const CARD_NAME = 'Exploding Skull';
 const DAMAGE = 80;
 const HOPT_KEY_PREFIX = 'exploding-skull';
 
+/** „deal 80 damage to all targets your opponent controls" */
+async function sprengen(ctx, pi, death) {
+  const engine = ctx._engine, gs = engine.gs;
+  const oi = engine.opponentOf(pi);
+
+  // Build the opp target list — every living Hero + every face-
+  // up Creature in a support zone on opp's side. `getCreatureTargets`
+  // already filters out Equipment / Tokens / etc.
+  const oppHeroes = engine.getControlledHeroTargets(oi);
+  const oppCreatures = engine.getCreatureTargets(oi);
+  const targets = [...oppHeroes, ...oppCreatures];
+  if (targets.length === 0) return;
+
+  // Fire explosion animations on every target IN PARALLEL — same
+  // shape Book of Doom uses for its multi-target burst. The brief
+  // post-broadcast delay lets the explosion flash render before
+  // the damage numbers fly out.
+  // ★ v1043 („Interference"): ein Schlag auf alle Ziele —
+  // Helden UND Kreaturen, gezaehlt wird die echte Zielmenge.
+  // ★ v1392: Treffer über die EINE Stelle für Mehrfachtreffer.
+  await engine.dealDamageToTargets({
+    name: CARD_NAME, owner: pi, heroIdx: death.heroIdx, cardInstance: ctx.card,
+  }, targets.map(t => t.type === 'hero'
+    ? { type: 'hero', owner: t.owner, heroIdx: t.heroIdx }
+    : { type: 'creature', inst: t.cardInstance, owner: t.owner, heroIdx: t.heroIdx, slotIdx: t.slotIdx }), {
+    damage: DAMAGE, damageType: 'creature', sourceName: CARD_NAME,
+    animationType: 'explosion', animDelay: 400, hitDelay: 0,
+    istFlaeche: true,   // alle Ziele des Gegners = echter Flächenschlag: Redirecting Aura (Umleitung) wird gefragt
+    });
+
+  engine.log('exploding_skull_blast', {
+    player: gs.players[pi]?.username,
+    damage: DAMAGE,
+    targets: targets.length,
+  });
+
+  engine.sync();
+}
+
 module.exports = {
   // ★★ v1182 — ENTKOPPELTE BILDER (CARD_API): wird die Karte NEGIERT,
   // laeuft ihr Effekt-Rumpf nie — die Engine spielt dann diese Bilder.
@@ -140,41 +179,7 @@ module.exports = {
         inst.counters._explodingSkullSuppressed = engine.gs.turn;
       }
 
-      const gs = engine.gs;
-      const oi = engine.opponentOf(pi);
-
-      // Build the opp target list — every living Hero + every face-
-      // up Creature in a support zone on opp's side. `getCreatureTargets`
-      // already filters out Equipment / Tokens / etc.
-      const oppHeroes = engine.getControlledHeroTargets(oi);
-      const oppCreatures = engine.getCreatureTargets(oi);
-      const targets = [...oppHeroes, ...oppCreatures];
-      if (targets.length === 0) return;
-
-      // Fire explosion animations on every target IN PARALLEL — same
-      // shape Book of Doom uses for its multi-target burst. The brief
-      // post-broadcast delay lets the explosion flash render before
-      // the damage numbers fly out.
-      // ★ v1043 („Interference"): ein Schlag auf alle Ziele —
-      // Helden UND Kreaturen, gezaehlt wird die echte Zielmenge.
-      // ★ v1392: Treffer über die EINE Stelle für Mehrfachtreffer.
-      await engine.dealDamageToTargets({
-        name: CARD_NAME, owner: pi, heroIdx: death.heroIdx, cardInstance: ctx.card,
-      }, targets.map(t => t.type === 'hero'
-        ? { type: 'hero', owner: t.owner, heroIdx: t.heroIdx }
-        : { type: 'creature', inst: t.cardInstance, owner: t.owner, heroIdx: t.heroIdx, slotIdx: t.slotIdx }), {
-        damage: DAMAGE, damageType: 'creature', sourceName: CARD_NAME,
-        animationType: 'explosion', animDelay: 400, hitDelay: 0,
-        istFlaeche: true,   // alle Ziele des Gegners = echter Flächenschlag: Redirecting Aura (Umleitung) wird gefragt
-        });
-
-      engine.log('exploding_skull_blast', {
-        player: gs.players[pi]?.username,
-        damage: DAMAGE,
-        targets: targets.length,
-      });
-
-      engine.sync();
+      await engine.gegenGegner(pi, engine.quellSpieler(ctx.source), () => sprengen(ctx, pi, death), CARD_NAME, `Deal ${DAMAGE} damage to all targets of which opponent?`);   // Skill Test: wer ihn besiegt hat
     },
   },
 };

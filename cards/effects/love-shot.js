@@ -551,7 +551,7 @@ module.exports = {
               owner: pi, cardName: chosenName, from: 'hand', to: 'hand',
               fromHandIdx: _retIdx, toHandIdx: _retIdx,
             });
-            engine.handZugangRueckgabe(ps, chosenName, { source: CARD_NAME, ohneInstanz: true });   // W63c: Herkunft (gestohlene Handkarte) bleibt
+            engine.handZugangRueckgabe(ps, chosenName, { source: CARD_NAME });   // W63c: Herkunft (gestohlene Handkarte) bleibt
           }
           engine._untrackCard(inst.id);
         } else {

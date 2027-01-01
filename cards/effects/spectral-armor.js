@@ -245,6 +245,8 @@ module.exports = {
     })();
   },
 
+  hookPriority: { beforeDamage: 0.5, beforeCreatureDamageBatch: 0.5 },   // vor den Umleitern (Brachion, Mean Cute Cat): sie nehmen den halbierten Schaden
+
   hooks: {
     /**
      * Consume the per-target halve-mark on incoming hero damage.

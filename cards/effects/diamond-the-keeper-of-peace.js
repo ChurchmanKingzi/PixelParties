@@ -103,13 +103,13 @@ module.exports = {
       // umsonst. Also nur mit lebender Diamond.
       if (hero.hp <= 0) return;
       // Collect entries where the source is the opponent
-      const oppIdx = engine.opponentOf(pi);
+      const gegner = engine.opponentsOf(pi);
       const opponentEntries = entries.filter(e =>
         !e.cancelled &&
         e.amount > 0 &&          // „would take damage": 0 ist keiner
         !e._immuneCreature &&   // nimmt ohnehin keinen Schaden (Wowkyrie, The Egg of God, Cardinal Beasts …)
         (e.inst.controller ?? e.inst.owner) === pi &&
-        e.sourceOwner === oppIdx &&
+        gegner.includes(e.sourceOwner) &&
         e.originalLevel === 0
       );
 
@@ -159,7 +159,7 @@ module.exports = {
       const verloren = Math.max(0, hpVorher - Math.max(0, hero.hp));
       if (verloren > 0) hero._diamondSelfLoss = (hero._diamondSelfLoss || 0) + verloren;
       meldeAufstieg(hero);
-      if (await engine._passivAusloesungNegiert('Diamond, the Keeper of Peace', pi, heroIdx, { quelle: opponentEntries[0].source, sourceOwner: oppIdx })) { engine.sync(); return; }
+      if (await engine._passivAusloesungNegiert('Diamond, the Keeper of Peace', pi, heroIdx, { quelle: opponentEntries[0].source, sourceOwner: opponentEntries[0].sourceOwner })) { engine.sync(); return; }
 
       // Cancel negatable entries — un-negatable ones still proceed
       for (const e of opponentEntries) {

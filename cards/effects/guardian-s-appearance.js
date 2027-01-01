@@ -132,7 +132,7 @@ module.exports = {
       if (!placeRes) {
         // Fizzle — push the beast back to hand to avoid a permanent
         // loss on a placement we couldn't do.
-        await engine.handZugangFenster(ps, beastName, { source: CARD_NAME, ohneInstanz: true });
+        await engine.handZugangFenster(ps, beastName, { source: CARD_NAME });
         engine.log('guardians_appearance_fizzle', { player: ps.username, beast: beastName });
         return;
       }

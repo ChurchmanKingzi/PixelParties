@@ -243,7 +243,7 @@ function publicState(gs, engine) {
     exhaustedHeroes: st.exhaustedHeroes, exhaustedCreatures: st.exhaustedCreatures, passed: st.passed,
     eliminated: st.eliminated, botSeats: st.botSeats, phase: st.phase,
     turnDeadline: st.turnDeadline || null, turnTimerSec: st.turnTimerSec || 0, serverNow: Date.now(),
-    busy: !!st.busy,
+    busy: require('./rounds').beschaeftigt(st),
     bonusHeroes: bonusHeroesOf(gs, engine),
     exhaustedSlots: exhaustedSlotsOf(gs, engine),
     watch: st.watch || null,          // Hierhin schauen (Zugbeginn, Zielwahl): die Anzeige folgt dem Geschehen

@@ -12,6 +12,8 @@ const GuestRegisterModalRef = () => window.GuestRegisterModal;   // erst beim Re
 const { GameBoard } = window;
 const { SkillTestLobby, SkillTestCreateOptions, SkillTestPrepScreen, SkillTestBattlePending } = window;
 let _pendingGameState = null;
+let _pendingLobby = null;            // Raum, in den der Server nach einem Neuladen zurückführt (Skill Test, Vorbereitung)
+let _playScreenHoert = false;        // der Online-Bildschirm hört selbst auf `game_state`/`room_joined`
 
 // ═══════════════════════════════════════════
 //  CUBE DRAFT — DRAFTING SCREEN
@@ -1416,7 +1418,7 @@ function PlayScreen() {
   const [specPw, setSpecPw] = useState('');
   const [joinPw, setJoinPw] = useState('');
   const [joinTarget, setJoinTarget] = useState(null);
-  const [lobby, setLobby] = useState(null);
+  const [lobby, setLobby] = useState(() => _pendingLobby);
   const [playerJoined, setPlayerJoined] = useState(null);
   const roomMemberCountRef = useRef({ id: null, n: 0 });
   // Cube Draft live state — populated by `cube_draft_state` socket
@@ -1442,10 +1444,11 @@ function PlayScreen() {
   const [leaderboard, setLeaderboard] = useState([]);
   const [gameState, setGameState] = useState(() => {
     // Check for buffered reconnection state
-    const pending = _pendingGameState;
-    _pendingGameState = null;
-    return pending;
+    return _pendingGameState;   // geleert wird erst, wenn der eigene Zuhörer hängt (unten) — was bis dahin eintrifft, ersetzt ihn
   });
+  const lobbyRef = useRef(null); lobbyRef.current = lobby;
+  const gameStateRef = useRef(null); gameStateRef.current = gameState;
+  const wiederbeitrittRef = useRef(false);   // als Zuschauer nach einem Verbindungsabbruch wieder beigetreten, Antwort steht aus
 
   // Sync battle music state. Puzzle / tutorial games use bgm_puzzle.
   useEffect(() => {
@@ -1543,7 +1546,7 @@ function PlayScreen() {
     socket.emit('get_rooms');
 
     const onRooms = (r) => setRooms(r);
-    const onRoomJoined = (r) => { roomMemberCountRef.current = { id: r?.id, n: (r?.players?.length || 0) + (r?.spectators?.length || 0) }; setLobby(r); };
+    const onRoomJoined = (r) => { wiederbeitrittRef.current = false; roomMemberCountRef.current = { id: r?.id, n: (r?.players?.length || 0) + (r?.spectators?.length || 0) }; setLobby(r); };
     const onRoomUpdate = (r) => {
       // Akustisches Feedback, wenn jemand einem Draft-Raum beitritt (Spieler oder Zuschauer).
       const n = (r?.players?.length || 0) + (r?.spectators?.length || 0);
@@ -1554,7 +1557,20 @@ function PlayScreen() {
       setLobby(prev => prev ? r : null);
     };
     const onRoomClosed = () => { setLobby(null); setGameState(null); setCubeDraftState(null); notify('Room was closed by host', 'error'); };
-    const onJoinError = (msg) => notify(msg, 'error');
+    const onJoinError = (msg) => {
+      // Der Raum, dem wir nach dem Verbindungsabbruch wieder zuschauen wollten, ist weg: zurück zur Raumliste statt eines stehen gebliebenen Bretts.
+      if (wiederbeitrittRef.current) { wiederbeitrittRef.current = false; setLobby(null); setGameState(null); }
+      notify(msg, 'error');
+    };
+    // Zuschauer stellt der Server nach einem Verbindungsabbruch nicht selbst wieder her (`auth` kennt nur Spieler): dem Raum erneut beitreten, der Server
+    // schickt dann den aktuellen Stand. Zuschauer eines Turnierspiels (Kindraum) hängt der Server selbst wieder an.
+    const onAuthOk = () => {
+      const l = lobbyRef.current, g = gameStateRef.current;
+      if (!l || l.cubeDraft || (g && g.roomId && g.roomId !== l.id)) return;
+      if (!(g ? g.isSpectator : (l.spectators || []).includes(user.username))) return;
+      wiederbeitrittRef.current = true;
+      socket.emit('join_room', { roomId: l.id, asSpectator: true });
+    };
     const onPlayerJoined = (data) => setPlayerJoined(data.username);
     // Ein Cube-Match (Kindraum) darf den Turnierraum nicht als `lobby` ablösen — sonst fällt
     // der Spieler nach dem Match in eine tote Lobby statt zurück ins Bracket.
@@ -1598,6 +1614,11 @@ function PlayScreen() {
     socket.on('cube_match_assigned', onCubeMatchAssigned);
     socket.on('cube_match_ended', onCubeMatchEnded);
     socket.on('cube_spectate_left', onCubeSpectateLeft);
+    socket.on('auth_ok', onAuthOk);
+    // Ab hier kommt jeder Zustand hier an: den letzten zwischengelegten (er kann neuer sein als der beim ersten Zeichnen) übernehmen.
+    _playScreenHoert = true;
+    if (_pendingGameState) setGameState(_pendingGameState);
+    _pendingGameState = null; _pendingLobby = null;
 
     const poll = setInterval(() => socket.emit('get_rooms'), 4000);
 
@@ -1616,6 +1637,8 @@ function PlayScreen() {
       socket.off('cube_match_assigned', onCubeMatchAssigned);
       socket.off('cube_match_ended', onCubeMatchEnded);
       socket.off('cube_spectate_left', onCubeSpectateLeft);
+      socket.off('auth_ok', onAuthOk);
+      _playScreenHoert = false;
       clearInterval(poll);
     };
   }, []);
@@ -3741,6 +3764,14 @@ function App() {
 
     // Listen for game reconnection
     const onReconnectGame = (state) => {
+      // Der Server schickt nach dem Wiedereinstieg oft gleich einen zweiten Zustand (Sitz zurück, Zug des Gegners). Trifft er ein, bevor der
+      // Spielbildschirm selbst zuhört, ersetzt er den zwischengelegten — sonst bliebe das Brett bis zur nächsten Aktion veraltet.
+      const nachfolger = (alt) => alt && state && state.roomId === alt.roomId && !state.reconnected && !(state.stateSeq < alt.stateSeq)
+        ? { ...state, reconnected: alt.reconnected, challengeStart: alt.challengeStart, kette: alt.kette } : null;
+      const spaeter = nachfolger(_pendingGameState);
+      if (spaeter) { _pendingGameState = spaeter; return; }
+      const spaeterCpu = nachfolger(window.__ppPendingCpuBattleState);
+      if (spaeterCpu) { window.__ppPendingCpuBattleState = spaeterCpu; return; }
       // `challengeStart`: eine angenommene Herausforderung (social.js) schickt beide Spieler aus dem Menü ins Spiel.
       if (state.reconnected || state.challengeStart) {
         // Puzzle games are ephemeral — don't reconnect, just clean up
@@ -3770,12 +3801,20 @@ function App() {
           setScreen('singleplayer');
           return;
         }
+        if (_playScreenHoert) return;   // kurzer Verbindungsabbruch: der Online-Bildschirm nimmt den Zustand selbst (zwischengelegt tauchte er beim nächsten Besuch wieder auf)
         _pendingGameState = state;
         setScreen('play');
       }
     };
+    // Skill Test in der Vorbereitung: dort gibt es noch keinen Spielzustand — der Server schickt den Raum (`wieder`), die Basis holt sich der Vorbereitungs-Bildschirm.
+    const onRoomBack = (r) => {
+      if (!r || !r.wieder || _playScreenHoert) return;
+      _pendingLobby = r;
+      setScreen('play');
+    };
     socket.on('game_state', onReconnectGame);
-    return () => socket.off('game_state', onReconnectGame);
+    socket.on('room_joined', onRoomBack);
+    return () => { socket.off('game_state', onReconnectGame); socket.off('room_joined', onRoomBack); };
   }, []);
 
   // Sync accent color to user's profile color

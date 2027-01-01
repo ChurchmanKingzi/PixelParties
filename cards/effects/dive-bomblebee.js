@@ -22,7 +22,7 @@
 // ═══════════════════════════════════════════
 
 const { hasCardType } = require('./_hooks');
-const { isOpponentTargetDeath } = require('./_bomblebee-shared');
+const { isOpponentTargetDeath, gefallenBei } = require('./_bomblebee-shared');
 const { areaTargetId, coolnessSpitzeZiel } = require('./_targeting-shared');
 const { bounceToDeck } = require('./tengu-windstorm');
 
@@ -348,11 +348,11 @@ module.exports = {
   hooks: {
     onCreatureDeath: async (ctx) => {
       if (!isOpponentTargetDeath(ctx, ctx.cardOwner)) return;
-      await runOpponentDeathPayload(ctx._engine, ctx.card);
+      await ctx._engine.gegenGegner(ctx.cardOwner, gefallenBei(ctx), () => runOpponentDeathPayload(ctx._engine, ctx.card));
     },
     onHeroKO: async (ctx) => {
       if (!isOpponentTargetDeath(ctx, ctx.cardOwner)) return;
-      await runOpponentDeathPayload(ctx._engine, ctx.card);
+      await ctx._engine.gegenGegner(ctx.cardOwner, gefallenBei(ctx), () => runOpponentDeathPayload(ctx._engine, ctx.card));
     },
   },
 };

@@ -41,14 +41,14 @@ module.exports = {
       const engine = ctx._engine;
       const gs = engine.gs;
       const pi = ctx.cardController ?? ctx.cardOwner;
-      if (gs.activePlayer === pi) return;               // nur am Ende des GEGNERZUGES
+      const oi = engine.gegnerAmZug(pi);
+      if (oi == null) return;                           // nur am Ende des GEGNERZUGES
       const feld = ctx.cardHeroOwner ?? ctx.cardOwner;
       const hi = ctx.cardHeroIdx;
       const hero = gs.players[feld]?.heroes?.[hi];
       if (!hero?.name || hero.hp <= 0) return;
       if (engine._isHeroEffectSilenced(feld, hi)) return;
 
-      const oi = engine.opponentOf(pi);
       if (controlsAnyCreature(engine, oi)) return;      // Gegner hat Creatures → nichts
 
       await engine.showTriggeredEffect(CARD_NAME, { playerIdx: pi, source: `george:${gs.turn}:${hi}` });

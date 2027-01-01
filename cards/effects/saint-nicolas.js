@@ -153,6 +153,21 @@ function _clearEscrow(engine, pi) {
   _einsZurueck(ps);
 }
 
+/**
+ * Skill Test: Wer bekommt die benutzte Potion? Der Gegner, den sie getroffen hat (Ziel bzw. Fokus dieser Karte); sonst wählt der Benutzer (Spielgestalter 1.1.2027).
+ * Im Duell immer der eine Gegner.
+ */
+async function empfaenger(engine, pi) {
+  const gs = engine.gs;
+  if (!gs.skillTest) return engine.opponentOf(pi);
+  const nimmt = (s) => !gs.players[s]?.handLocked;
+  const getroffen = gs._stAntwort ? gs._stAntwort.wahl?.[pi] : gs.stFocus?.[pi];
+  if (Number.isInteger(getroffen) && require('./_opp').sitzLebt(gs, getroffen)) return getroffen;
+  let sitz = null;
+  await engine.mitGewaehltemGegner(pi, CARD_NAME, 'Choose the opponent who adds the used Potion to their hand.', nimmt, () => { sitz = engine.opponentOf(pi); });
+  return sitz;
+}
+
 /** Oberste Marke abnehmen; die der äußeren Aktion (`vorher`) gilt weiter. */
 function _einsZurueck(ps) {
   const vorher = ps._stNicolasEscrow?.vorher;
@@ -322,7 +337,7 @@ module.exports = {
       engine.sync();
       return;
     }
-    await engine.actionTransferCardToOppHand(pi, handIdx, { source: CARD_NAME });
+    await engine.mitGegner(pi, CARD_NAME, 'Choose the opponent who adds your Potion to their hand.', null, () => engine.actionTransferCardToOppHand(pi, handIdx, { source: CARD_NAME }));
     engine.log('saint_nicolas_tax_paid', {
       player: ps.username, potion: esc.cardName,
     });
@@ -359,7 +374,7 @@ module.exports = {
 
       const userPi = ctx.potionOwner;
       if (userPi == null || userPi < 0) return;
-      const tgtPi = engine.opponentOf(userPi);
+      const tgtPi = await empfaenger(engine, userPi);
       const tgtPs = engine.gs.players[tgtPi];
       if (!tgtPs) return;
       if (tgtPs.handLocked) return;

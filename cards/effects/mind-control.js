@@ -181,11 +181,11 @@ async function pruefeObergrenze(engine, ausser) {
   // `ausser`: die Karte, die gerade selbst geht (im Austritts-Hook liegt sie noch im Support) — sie nicht ein zweites Mal abräumen.
   const kopien = kopienAufDemBrett(engine).filter(c => c !== ausser && !c.counters?._mcAbraeumt);
   if (kopien.length === 0) return;
-  let zuViele = false;
-  for (const pi of alleSitze(engine)) if (lebendeKontrollierte(engine, pi).length > VERLUST_GRENZE) zuViele = true;
-  if (!zuViele) return;
   for (const inst of kopien) {
     if (inst.zone !== 'support') continue;
+    // „either player": wer den Hero führt und wem er gehört — im Skill Test nicht die Unbeteiligten
+    const beteiligte = engine.gs.skillTest ? new Set([beherrscher(engine, inst, inst.owner), inst.owner]) : alleSitze(engine);
+    if (![...beteiligte].some(pi => lebendeKontrollierte(engine, pi).length > VERLUST_GRENZE)) continue;
     engine.log('mind_control_limit', { card: CARD_NAME });
     inst.counters = inst.counters || {};
     inst.counters._mcAbraeumt = true;

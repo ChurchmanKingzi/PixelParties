@@ -148,10 +148,12 @@ module.exports = {
       const inst = ctx.card;
       if (!inst || inst.zone !== 'support') return;
       if ((inst.counters?.currentHp || 0) <= 0) return;
-      const getroffen = (ctx.entries || []).some(e => e?.inst && !e.cancelled && e.inst.id === inst.id && (e.amount || 0) > 0);
+      const getroffen = (ctx.entries || []).find(e => e?.inst && !e.cancelled && e.inst.id === inst.id && (e.amount || 0) > 0);
       if (!getroffen) return;
       ctx._engine._deferredReactionSummons.push(async () => {
-        try { await loeseAus(ctx, inst); }
+        const engine = ctx._engine, pi = inst.controller ?? ctx.cardOwner;
+        const wer = Number.isInteger(getroffen.sourceOwner) ? getroffen.sourceOwner : engine.quellSpieler(getroffen.source);   // „your opponent" = wer den Schaden gemacht hat
+        try { await engine.gegenGegner(pi, wer, () => loeseAus(ctx, inst), CARD_NAME, 'Steal a card from which opponent?'); }
         catch (err) { console.error('[Salt Worm] effect threw:', err.message); }
       });
     },

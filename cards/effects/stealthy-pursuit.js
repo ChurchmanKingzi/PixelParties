@@ -52,6 +52,7 @@
 // ═══════════════════════════════════════════
 
 const { hasCardType } = require('./_hooks');
+const { oberstesGlied } = require('./_kette-shared');
 
 const CARD_NAME = 'Stealthy Pursuit';
 const INNEN = '_stealthyPursuitInnen';   // Rekursionsriegel fuer die Anti-Lock-Frage
@@ -70,7 +71,7 @@ function handelndeHelden(gs, pi, engine, chainCtx) {
   const out = new Set();
   if (!Array.isArray(kette)) return out;
   const db = engine._getCardDB();
-  for (const glied of kette) {
+  for (const glied of [oberstesGlied(kette)]) {   // nur auf die oberste Karte der Kette (Regelentscheidung 1.1.2027)
     if (!glied || glied.owner !== pi || glied.fromHero) continue;
     if (glied.cardName === CARD_NAME) continue;                 // „a different …"
     const cd = db[glied.cardName];

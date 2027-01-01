@@ -28,9 +28,11 @@
 //  schlägt sonst an.
 // ════════════════════════════════════════════════════════════════
 
-/** Lebt der Spieler noch? (mindestens ein benannter Held mit hp > 0) */
-function imSpiel(ps) {
-  return !!ps && (ps.heroes || []).some(h => h?.name && h.hp > 0);
+/** Skill Test: ist der Sitz noch im Spiel? Ein lebender Hero, den er dauerhaft kontrolliert, oder ein White Sacrificial Bull (`gs._bullHaelt`); Ausgeschiedene nie. */
+function sitzLebt(gs, i) {
+  const ps = gs?.players?.[i];
+  if (!ps || gs.skillTest?.eliminated?.includes(i)) return false;
+  return gs.players.some((qs, s) => (qs?.heroes || []).some(h => h?.name && h.hp > 0 && (h.permaControlBy ?? s) === i)) || !!gs._bullHaelt?.[i];
 }
 
 /**
@@ -52,7 +54,7 @@ function opponentOfGs(gs, pi) {
   if (a && Number.isInteger(a.auf) && a.auf !== pi) return a.auf;
   for (let k = 1; k < n; k++) {
     const i = (pi + k) % n;
-    if (imSpiel(gs.players[i])) return i;
+    if (sitzLebt(gs, i)) return i;
   }
   return (pi + 1) % n;
 }
@@ -67,6 +69,9 @@ function opponentsOfGs(gs, pi) {
   for (let i = 0; i < gs.players.length; i++) if (i !== pi) out.push(i);
   return out;
 }
+
+/** Alle Sitze, `pi` zuerst: Karten, die ein Ziel auf dem GANZEN Brett wählen („the Hero this card is attached to", Book of Doom). Duell: `[pi, Gegner]`. */
+function alleSeitenGs(gs, pi) { return [pi, ...opponentsOfGs(gs, pi)]; }
 
 /**
  * Anzahl der Spieler. Fehlt `gs.players` (kaputter Zustand), gilt 2 —
@@ -102,4 +107,4 @@ function emitToOpponentsGs(gs, io, pi, event, payload) {
   }
 }
 
-module.exports = { opponentOfGs, opponentsOfGs, playerCountGs, emitToOpponentsGs, isSeat };
+module.exports = { opponentOfGs, opponentsOfGs, playerCountGs, emitToOpponentsGs, isSeat, sitzLebt, alleSeitenGs };

@@ -51,7 +51,7 @@ function istEquip(engine, name) {
  */
 function kandidaten(engine, pi, seite, heroIdx) {
   const out = [];
-  const piles = [engine.opponentOf(pi), pi];
+  const piles = [...engine.gs.players.keys()].filter(s => s !== pi).concat(pi);   // Skill Test: jede Ablage am Tisch (Spielgestalter 1.1.2027)
   for (const besitzer of piles) {
     const gesehen = new Set();
     // Spielgestalter-Entscheidung 18.11.2026 (ein gesperrter Weg ist nicht wählbar, `_pfad-shared.js`): „from either discard pile" sind zwei Quellen — eine gesperrte Ablage (Stab-Sperre des
@@ -103,24 +103,25 @@ module.exports = {
       return;
     }
 
-    // ── 1. Auswahl: die Ablagen beider Seiten (Karte schon gespielt: keine Abbruchmöglichkeit) ──
+    // ── 1. Auswahl: die Ablagen aller Spieler (Karte schon gespielt: keine Abbruchmöglichkeit) ──
+    const stapel = (b) => (b === pi ? 'discard' : gs.skillTest ? `discard_opp_${b}` : 'discard_opp');   // eindeutig, auch wenn mehrere Ablagen dieselbe Karte enthalten
     const wahl = await engine.promptGeneric(pi, {
       type: 'cardGallery',
       title: CARD_NAME,
       description: `Choose an Equip Artifact from either discard pile to equip to ${hero.name} without paying its Cost.`,
       cards: liste.map(k => ({
-        name: k.name, source: k.besitzer === pi ? 'discard' : 'discard_opp',   // eindeutig, auch wenn beide Ablagen dieselbe Karte enthalten
-        label: k.besitzer === pi ? 'YOURS' : 'OPPONENT', labelSide: k.besitzer === pi ? 'me' : 'opp',
+        name: k.name, source: stapel(k.besitzer),
+        label: k.besitzer === pi ? 'YOURS' : gs.skillTest ? gs.players[k.besitzer].username : 'OPPONENT', labelSide: k.besitzer === pi ? 'me' : 'opp',
       })),
       // pflichtwahl: die Reaktionskarte ist mit dem Bestätigen schon aus der Hand genommen und bezahlt
       cancellable: false,
     });
-    const k = liste.find(x => x.name === wahl?.cardName && (x.besitzer === pi ? 'discard' : 'discard_opp') === wahl?.source)
+    const k = liste.find(x => x.name === wahl?.cardName && stapel(x.besitzer) === wahl?.source)
       || liste.find(x => x.name === wahl?.cardName) || liste[0];        // defensiv: nie ohne Ergebnis aufhören
     const name = k.name;
     let besitzer = k.besitzer;
     if (!(gs.players[besitzer]?.discardPile || []).includes(name)) {    // inzwischen weg (Kette)
-      besitzer = [engine.opponentOf(pi), pi].find(b => (gs.players[b]?.discardPile || []).includes(name));
+      besitzer = [...gs.players.keys()].filter(s => s !== pi).concat(pi).find(b => (gs.players[b]?.discardPile || []).includes(name));
       if (besitzer == null) return;
     }
 

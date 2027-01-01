@@ -67,7 +67,7 @@ async function passUntilOver(c, limitMs = 150000) {
 }
 
 (async () => {
-  const srv = await startServer();
+  const srv = await startServer({ PP_ST_WEG_MS: '500' });   // Frist, bevor die CPU einen Getrennten ersetzt (sonst 15 s)
   try {
     console.log('Szenario 1: Verbindungsabbruch → CPU übernimmt');
     {

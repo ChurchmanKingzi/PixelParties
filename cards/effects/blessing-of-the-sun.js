@@ -22,6 +22,8 @@
 const CARD_NAME = 'Blessing of the Sun';
 
 module.exports = {
+  setztTor: true,   // ihr Schutz gilt der Karte, auf die sie antwortet (`_rxRahmenAuf`)
+
   isAbilityShieldReaction: true,   // Marke für `engine.blessingAbilitySchutz`
 
   /** Auflösung: nur Bilder — die Negation selbst setzt das Engine-Fenster (`gs._blessingSchild`). */

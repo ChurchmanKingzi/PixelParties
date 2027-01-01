@@ -162,6 +162,7 @@ module.exports = {
 
       const target = await ctx.promptDamageTarget({
         side: 'any', types: ['hero', 'creature'],
+        dealsDamage: false,   // Bamboo Shield, Spectral Armor …: kein Schaden, kein Angebot
         title: CARD_NAME,
         description: 'Link to any target. Damage you take will hit them; their defeat follows yours.',
         confirmLabel: '🎵 Link!',

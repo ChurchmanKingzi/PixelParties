@@ -233,7 +233,7 @@ module.exports = {
       handLevelAbgleichen(engine);
       if (!rein) return;
       // Ein Coreling betritt das Brett → Zugstempel fuer Klausel ②.
-      if (rein.name === CARD_NAME && ctx.toZone === 'support') {
+      if (rein.name === CARD_NAME && ctx.toZone === 'support' && !ctx._isMove) {   // Übernehmen und Umsetzen ist keine Beschwörung
         const ps = engine.gs.players[rein.controller ?? rein.owner];
         if (ps) ps._corelingSummonTurn = engine.gs.turn;
       }

@@ -37,18 +37,18 @@ function heldUebernehmbar(engine, pi, owner, heroIdx) {
  * Ziele für `promptEffectTarget`: Helden (`heroIdxs` = Einschränkung auf bestimmte Brettplätze { owner, heroIdx }, sonst alle des Gegners) und/oder Kreaturen,
  * die der Gegner von `pi` kontrolliert.
  */
-function ziele(engine, pi, { helden = true, kreaturen = true, nurHeld = null } = {}) {
-  const gegner = engine.opponentOf(pi);
+function ziele(engine, pi, { helden = true, kreaturen = true, nurHeld = null, alleGegner = false } = {}) {
+  const gegner = alleGegner ? engine.opponentsOf(pi) : [engine.opponentOf(pi)];   // `alleGegner`: Skill Test, ein Ziel am ganzen Tisch (Little Lyta)
   const out = [];
   if (helden) {
-    for (const t of engine.getControlledHeroTargets(gegner)) {
+    for (const t of gegner.flatMap(g => engine.getControlledHeroTargets(g))) {
       if (nurHeld && !(t.owner === nurHeld.owner && t.heroIdx === nurHeld.heroIdx)) continue;
       if (!heldUebernehmbar(engine, pi, t.owner, t.heroIdx)) continue;
       out.push(t);
     }
   }
   if (kreaturen) {
-    for (const t of engine.getCreatureTargets(gegner)) {
+    for (const t of gegner.flatMap(g => engine.getCreatureTargets(g))) {
       if (!kreaturUebernehmbar(engine, pi, t.cardInstance)) continue;
       out.push(t);
     }

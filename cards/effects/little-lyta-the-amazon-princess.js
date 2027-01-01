@@ -98,8 +98,8 @@ module.exports = {
       if (!a) return;                                                  // nur eigene Züge, solange kontrolliert und unbesiegt
       const gemerkt = a.hero._lytaZiel || null;
       const liste = [
-        ...(gemerkt ? ziele(engine, pi, { helden: true, kreaturen: false, nurHeld: gemerkt }) : []),
-        ...ziele(engine, pi, { helden: false, kreaturen: true }),
+        ...(gemerkt ? ziele(engine, pi, { helden: true, kreaturen: false, nurHeld: gemerkt, alleGegner: true }) : []),
+        ...ziele(engine, pi, { helden: false, kreaturen: true, alleGegner: true }),
       ];
       if (liste.length === 0) return;
       // Boris: der Effekt läuft ins Leere — und Boris zeigt sich dabei (2.12.2026), aber nur, wenn es sonst ein Ziel gegeben hätte.

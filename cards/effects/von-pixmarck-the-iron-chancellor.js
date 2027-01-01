@@ -237,7 +237,9 @@ module.exports = {
 
       const human = !engine.isCpuPlayer(chooser);
       const angreifer = angreiferHeld(engine, ctx, chooser);
-      const kontrolleOffen = stehlbareKreaturen(engine, chooser).length > 0;
+      const stehlbar = () => stehlbareKreaturen(engine, chooser).length > 0;
+      const kontrolleOffen = engine.gegnerMit(chooser, stehlbar);
+      const kontrolle = () => engine.mitGewaehltemGegner(chooser, CARD_NAME, 'Take control of Creatures of which opponent?', stehlbar, () => effektKontrolle(ctx, engine, chooser, human));
       const schadenOffen = !!angreifer && (() => {
         const dmg = DAMAGE_PER_CREATURE * zaehleKreaturen(engine, chooser);
         return dmg > 0 && waehlbareZiele(ctx, chooser, schlagQuelle(chooser, angreifer), dmg) >= 1;
@@ -248,7 +250,7 @@ module.exports = {
 
       // Nur EIN Effekt moeglich → kein Auswahlmenue, er laeuft direkt (der Mensch kann ihn in der Zielwahl abbrechen). Keiner moeglich → oben schon uebersprungen.
       if (kontrolleOffen !== schadenOffen) {
-        if (kontrolleOffen) await effektKontrolle(ctx, engine, chooser, human);
+        if (kontrolleOffen) await kontrolle();
         else await effektSchaden(ctx, engine, chooser, human, angreifer);
         engine.sync();
         return;
@@ -269,7 +271,7 @@ module.exports = {
       });
       if (!antwort || antwort.cancelled) return;
       const wahl = antwort.optionId ?? antwort.id;
-      if (wahl === 'control' && kontrolleOffen) await effektKontrolle(ctx, engine, chooser, human);
+      if (wahl === 'control' && kontrolleOffen) await kontrolle();
       else if (wahl === 'damage' && schadenOffen) await effektSchaden(ctx, engine, chooser, human, angreifer);
       engine.sync();
     },
