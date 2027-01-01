@@ -11,7 +11,7 @@ const hol = (cardName, source = 'deck') => ({ cardName, source }), platz = (hero
 const hand = pi => (...namen) => gs => { const h = gs.players[pi].hand, frei = h.map((c, i) => i), sel = namen.map(n => { const i = frei.find(k => h[k] === n); frei.splice(frei.indexOf(i), 1); return { handIndex: i, cardName: n }; }); return { selectedCards: sel }; };
 const abwurf = (pi, n) => gs => ({ cardName: n, handIndex: gs.players[pi].hand.indexOf(n) });
 module.exports = {
-  spieler: 'Kingzi', beginnt: 1, blick: 0, offen: true /* auch die Hand des Gegners liegt offen */, ohneSkins: true /* Toras in seiner Originalgestalt statt im Skin des Übungsdecks */, gegnerDeck: 'sample-Structure Deck Great Weapon Master',
+  bausteine: ['tiefsee'], spieler: 'Kingzi', beginnt: 1, blick: 0, offen: true /* auch die Hand des Gegners liegt offen */, ohneSkins: true /* Toras in seiner Originalgestalt statt im Skin des Übungsdecks */, gegnerDeck: 'sample-Structure Deck Great Weapon Master',
   tausch: [[1, 'Cool Cheese', 'Book of Doom'], [1, 'Cool Cheese', 'Dark Gear'], [1, 'The Sun Sword', 'Shield of Death']],
   deck: {
     helden: [{ hero: 'Teppes, the Deepsea Vampire', ability1: 'Necromancy', ability2: 'Necromancy' }, { hero: 'Siphem, the Deepsea Demon', ability1: 'Decay Magic', ability2: 'Leadership' }, { hero: 'Barker, the Monster Tamer', ability1: SM, ability2: 'Training' }],
