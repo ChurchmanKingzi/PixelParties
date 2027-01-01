@@ -30188,5 +30188,5 @@ Entscheidungen des Spielgestalters; sie gehen allen früheren Stellen dieser Dat
 * **Garland of Strength: erst +1, dann senken** (`_talisman-shared.js › zuschlag`, am Anfang beider Stufenrechnungen).
 * **Night** holt „At the start of your first turn" eines gelöschten Heroes nach, wenn es noch nicht dran war (Skript-Feld `erstzugOffen(inst)`, Barker).
 * **Fern angelegt:** ihre Abilities in der leeren Spalte zählen für Rain of Death mit.
-* **Skill Test:** Wiederbelebte Ausgeschiedene sind zurück im Spiel (`zurueckInsSpiel`; nicht nach Aufgabe oder Quetzahuitl). Cardinal Beast Baihu verlässt mit seinem Besitzer das Brett. Surprise-Creatures liegen in der Vorbereitung nur verdeckt.
+* **Skill Test:** „The first … every turn" gilt für ALLE Karten mit dieser Formulierung je Round einmal im Zug jedes Spielers (`zugFeld`). Wiederbelebte Ausgeschiedene sind zurück im Spiel (`zurueckInsSpiel`; nicht nach Aufgabe oder Quetzahuitl). Cardinal Beast Baihu verlässt mit seinem Besitzer das Brett. Surprise-Creatures liegen in der Vorbereitung nur verdeckt.
 
