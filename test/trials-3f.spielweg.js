@@ -93,7 +93,7 @@ const SZENEN = {
   waitressWebbed: async () => {
     const r = [];
     for (const st of [null, 'webbed']) { const g = await game({ hand: ['Waitress'], heroes: [{ abil: [SM] }, {}, { abil: [SM] }] }, {}, { phase: 2 });
-      if (st) await g.run(g.e.addHeroStatus(0, 0, st, { appliedBy: 1, duration: 2 })); await g.run(g.e.addHeroStatus(0, 1, 'burned', { appliedBy: 1 })); g.on(/Waitress/, 'hero-0-1', { kind: 'target' }); g.on(/Waitress/, { heroIdx: 0, slotIdx: 1 }, { kind: 'zonePick' });
+      if (st) await g.run(g.e.addHeroStatus(0, 0, st, { appliedBy: 1, duration: 2 })); await g.run(g.e.addHeroStatus(0, 1, 'burned', { appliedBy: 1 })); g.on(/Waitress/, 'hero-0-1', { kind: 'target' }); g.on(/Waitress/, (ep) => ep.zones.find(z => z.heroIdx === 0 && z.slotIdx === 1) || ep.zones[0], { kind: 'zonePick' });
       await g.play(0, 'Waitress', { hero: 2 }); r.push(g.sup(0)); }
     return r;
   },

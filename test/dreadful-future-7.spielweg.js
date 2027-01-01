@@ -7,7 +7,7 @@ const { held, hand, waehle, n } = require('./dreadful-future-6.spielweg.js');
 const karte = (datei) => require(`../cards/effects/${datei}.js`);
 
 const surprise = (t, name, pi, hi) => { t.gs.players[pi].surpriseZones[hi] = [name]; const i = t.e._trackCard(name, pi, 'surprise', hi, -1); i.faceDown = true; return i; };
-const fragt = (t, re) => t.fragen.filter(f => re.test(f.titel || '')).length;
+const fragt = (t, re) => t.fragen.filter(f => f.typ !== 'zonePick' && re.test(f.titel || '')).length;
 /** Held `hi` von `pi` wird bis Zugende von der Gegenseite geführt. */
 const uebernimm = (t, pi, hi) => { t.gs.players[pi].heroes[hi].charmedBy = 1 - pi; };
 
