@@ -95,8 +95,9 @@ async function angebotAmZugende(ctx) {
   if (!ps || gs.activePlayer === pi) return;                     // nur am Ende des GEGNERZUGES
   if (gs.firstTurnProtectedPlayer === pi) return;
   // Nur die erste Kopie fragt; sie wiederholt das Angebot selbst.
-  if (gs._clownAngebot === gs.turn) return;
-  gs._clownAngebot = gs.turn;
+  const zug = require('./_opp').zugSchluessel(gs, pi);
+  if (gs._clownAngebot === zug) return;
+  gs._clownAngebot = zug;
 
   for (let runde = 0; runde < 20; runde++) {
     // Jede Runde einzeln abgesichert: ein Fehler in einer Beschwoerung darf

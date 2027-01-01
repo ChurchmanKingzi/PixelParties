@@ -171,8 +171,9 @@ module.exports = {
       if (!ps) return;
 
       // Genau EIN Fenster je Zug, auch bei mehreren Kopien auf der Hand.
-      if (gs._diveDownPromptDone === gs.turn) return;
-      gs._diveDownPromptDone = gs.turn;
+      const zug = require('./_opp').zugSchluessel(gs, pi);
+      if (gs._diveDownPromptDone === zug) return;
+      gs._diveDownPromptDone = zug;
 
       // „while there's at least 1 Area in play"
       if (!areaImSpiel(gs)) return;

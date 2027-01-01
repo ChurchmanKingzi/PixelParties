@@ -130,8 +130,9 @@ module.exports = {
       if (!spellData || !hasCardType(spellData, 'Spell')) return;
 
       // Per-turn guard: first qualifying Spell each turn only.
-      if (ctx.card.counters.triggeredOnTurn === gs.turn) return;
-      ctx.card.counters.triggeredOnTurn = gs.turn;
+      const zug = require('./_opp').zugSchluessel(gs);   // Skill Test: jeder Spieler hat in der Round seinen eigenen Zug
+      if (ctx.card.counters.triggeredOnTurn === zug) return;
+      ctx.card.counters.triggeredOnTurn = zug;
       if (engine.spielerIstVonAreasAusgenommen(turnPlayer)) return;   // W82 (Shipwrecked): „you … are unaffected by Areas" — keine Strafe
 
       const turnPs = gs.players[turnPlayer];

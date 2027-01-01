@@ -189,7 +189,8 @@ async function anbieten(engine, pi) {
       // Arm the turn-scoped aura so later opponent summons are
       // caught (`spaeterGekommen`).
       engine._rxRahmenAuf(CARD_NAME, pi, { casterIdx: wirkerPlan.casterIdx, seiten: [wirkerPlan.casterSeite] });
-      gs._unwantedAudience = { player: oppIdx, owner: pi, turn: gs.turn };
+      const frueher = gs.skillTest && gs._unwantedAudience?.turn === gs.turn ? gs._unwantedAudience : null;   // Skill Test: in einer Round kann sie mehrere Spieler treffen
+      gs._unwantedAudience = { player: oppIdx, owner: pi, turn: gs.turn, ...(frueher ? { frueher } : {}) };
 
       // Put every current opponent Creature with an active
       // effect to sleep. (Snapshot the ids first — sleepCreature
@@ -251,9 +252,10 @@ module.exports = {
    */
   async spaeterGekommen(engine, inst) {
     const gs = engine.gs;
-    const ua = gs._unwantedAudience;
+    let ua = gs._unwantedAudience;
     if (!ua || ua.turn !== gs.turn || !inst) return;
-    if ((inst.controller ?? inst.owner) !== ua.player) return;  // opponent's side only
+    while (ua && (inst.controller ?? inst.owner) !== ua.player) ua = ua.frueher;  // opponent's side only
+    if (!ua) return;
     if (inst.counters?.active_locked) return;      // already asleep
     if (!creatureHasActiveEffect(engine, inst)) return;
     await sleepCreature(engine, inst, ua.owner);
