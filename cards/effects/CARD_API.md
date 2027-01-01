@@ -30128,3 +30128,7 @@ Entscheidungen des Spielgestalters; sie gehen allen früheren Stellen dieser Dat
 * **„Your opponent" im Skill Test:** ist der Besitzer des gewählten Ziels, darum `engine.opponentOf(pi)` erst NACH der Zielwahl lesen. Karten ohne Zielwahl oder mit Vorauswahl fragen zuerst „gegen wen?": Name in `FRAGT` (`skilltest/gegner-wahl.js`) eintragen. „Any … on the board" sammelt über `gs.players`, nie über die Sitze 0 und 1.
 * **Preis einer Reaction** (Saint Nicolas, Santa Klaus, eine Action je Zug): offene Glieder derselben Kette sind schon versprochen — `engine.offeneReactions(passt)`; ob ein Hero noch reagieren darf, sagt `reactionAktionGesperrt`.
 * **`alwaysConfirmable: true`** in einer Brett-Zielwahl: „any number (or none)" lässt sich auch ohne Ziel bestätigen.
+* **Ein zweites „you may" im selben Hook** (Slippery Narw): die Wahl trägt `neuesMay: true`, sonst macht Gerrymanders „Ja" zum ersten auch sie zur Pflicht.
+* **Reaction-Creature als Kettenglied** (Front Soldier, Rebelliokai Courtly Kirin): `reactionHelden(engine, pi)` nennt die möglichen Beschwörer; wird sie negiert, bucht die Engine Preis und Action auf einen davon.
+* **`promptDamageTarget` ohne Schaden** (Heilung, Status): immer `dealsDamage: false`, sonst werden Bamboo Shield & Co. gefragt.
+* **„into the free Support Zone of any Hero"**: `...ohneEigenenPlatz(CARD_NAME)` (`_jeder-held-shared.js`) macht die Karte auch bei vollen eigenen Zonen spielbar.

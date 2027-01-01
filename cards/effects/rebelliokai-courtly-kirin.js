@@ -83,6 +83,7 @@ function _findFreeSupportSlot(engine, pi) {
 }
 
 module.exports = {
+  reactionHelden: (engine, pi) => [_findFreeSupportSlot(engine, pi)].filter(Boolean),   // wer ihn beschwört (die Engine bucht eine negierte Reaction auf diesen Hero)
   selfDeleteOnExternalDiscard: true,
   // Kirin is a Reaction Creature — `isReaction` opens the chain-
   // reaction window for it, and the engine's hand-eligibility scan

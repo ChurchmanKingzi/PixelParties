@@ -112,6 +112,9 @@ function wirtWert(engine, side, hi) {
 }
 
 module.exports = {
+  /** „A Hero can only have 1": auch beim Umhängen (Loot the Princess, Inheritance Ceremony: `engine.canEquipCardToHero`). */
+  canEquipToHero: (gs, pi, heroIdx, engine, opts = {}) => !engine || kopienAmWirt(engine, pi, heroIdx, opts.ausser).length === 0,
+
   requiresTarget: true,
   // ^ Tagged for Blinded gating — see cards/effects/_hooks.js (blinded status).
   activeIn: ['hand', 'support'],

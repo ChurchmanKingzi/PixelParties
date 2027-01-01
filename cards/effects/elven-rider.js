@@ -202,7 +202,7 @@ async function runRiderTutor(engine, pi) {
     cards: gallery,
     title: CARD_NAME,
     description: 'Choose an Elven Creature from your deck to add to your hand.',
-    cancellable: true,
+    cancellable: false,   // pflichtwahl: kein „may" im Text
   });
 
   // Even cancellation triggers the shuffle per "search your deck" convention
