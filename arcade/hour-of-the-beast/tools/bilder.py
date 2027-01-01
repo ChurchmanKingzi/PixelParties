@@ -1,0 +1,119 @@
+# -*- coding: utf-8 -*-
+"""HOUR OF THE BEAST: Grafik aus dem RPG-Maker-Original (quellen/spiel/) für den Browser backen.
+
+  sprites/boden.png, oben.png   die Karte 320×240, getrennt in „unter den Figuren“ und „über den Figuren“
+  sprites/<charset>.png         Figuren 24×32, Farbe 0 durchsichtig
+  sprites/bild_<name>.png       Licht- und Nebelbilder der Befehle „Show Picture“
+  sprites/portraet_<wer>.png    76×51 fürs Dialogfenster: das Gesicht der Figur in dreifacher Größe, dahinter ihre Ecke des Kellers
+Aufruf: python3 arcade/hour-of-the-beast/tools/bilder.py
+"""
+import importlib
+import os
+import sys
+
+from PIL import Image
+
+HIER = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HIER)
+imp = importlib.import_module('import')
+Q = os.path.join(HIER, 'quellen', 'spiel')
+ZIEL = os.path.join(HIER, '..', 'sprites')
+# Unterkacheln (Spalte, Zeile im 3×4-Block) je Form einer Auto-Kachel: links oben, rechts oben, links unten, rechts unten
+M, I = (1, 2), (2, 0)
+FORM = [[I if n & 1 else M, I if n & 2 else M, I if n & 8 else M, I if n & 4 else M] for n in range(16)]
+L, O, R, U = (0, 2), (1, 1), (2, 2), (1, 3)
+FORM += [[L, I if n & 1 else L, L, I if n & 2 else L] for n in range(4)]
+FORM += [[O, O, I if n & 2 else O, I if n & 1 else O] for n in range(4)]
+FORM += [[I if n & 2 else R, R, I if n & 1 else R, R] for n in range(4)]
+FORM += [[I if n & 1 else U, I if n & 2 else U, U, U] for n in range(4)]
+LO, RO, RU, LU = (0, 1), (2, 1), (2, 3), (0, 3)
+FORM += [[L, R, L, R], [O, O, U, U], [LO] * 4, [LO, LO, LO, I], [RO] * 4, [RO, RO, I, RO], [RU] * 4, [I, RU, RU, RU], [LU] * 4, [LU, I, LU, LU],
+         [LO, RO, LO, RO], [LO, LO, LU, LU], [LU, RU, LU, RU], [RO, RO, RU, RU], [LO, RO, LU, RU], [LO, RO, LU, RU], [M] * 4, [M] * 4]
+
+
+def lade(pfad, key=True):
+    im = Image.open(os.path.join(Q, pfad))
+    a = im.convert('RGBA')
+    if key:            # Farbe 0 der Palette ist durchsichtig
+        a.putalpha(im.point(lambda p: 0 if p == 0 else 255, 'L') if im.mode == 'P' else 255)
+    return a
+
+
+def kachel(chip, nr):
+    k = Image.new('RGBA', (16, 16))
+    if nr >= 10000:
+        n = nr - 10000
+        x, y = (18 + n % 6, 8 + n // 6) if n < 48 else (24 + (n - 48) % 6, (n - 48) // 6)
+        return chip.crop((x * 16, y * 16, x * 16 + 16, y * 16 + 16))
+    if nr >= 5000:
+        n = nr - 5000
+        x, y = (12 + n % 6, n // 6) if n < 96 else (18 + (n - 96) % 6, (n - 96) // 6)
+        return chip.crop((x * 16, y * 16, x * 16 + 16, y * 16 + 16))
+    b, s = divmod(nr - 4000, 50)
+    bx, by = ((b % 2) * 3, 8 + b // 2 * 4) if b < 4 else (6 + b % 2 * 3, (b - 4) // 2 * 4)
+    for i, (x, y) in enumerate(FORM[s]):
+        qx, qy = (bx + x) * 16 + i % 2 * 8, (by + y) * 16 + i // 2 * 8
+        k.paste(chip.crop((qx, qy, qx + 8, qy + 8)), (i % 2 * 8, i // 2 * 8))
+    return k
+
+
+def karte():
+    m, c, ev, _ = imp.lies()
+    chip_u, chip_o = lade('ChipSet/' + c['datei'] + '.png', False), lade('ChipSet/' + c['datei'] + '.png')
+    boden, oben = Image.new('RGBA', (320, 240), (0, 0, 0, 255)), Image.new('RGBA', (320, 240))
+    for i, (u, o) in enumerate(zip(m['unten'], m['oben'])):
+        p = (i % 20 * 16, i // 20 * 16)
+        k = Image.new('RGBA', (16, 16), (0, 0, 0, 255))
+        k.alpha_composite(kachel(chip_o if u >= 5000 else chip_u, u))
+        boden.paste(k, p)
+        pl = c['pl'][18 + u - 5000] if u >= 5000 else c['pl'][6 + (u - 4000) // 50]
+        if pl & 16:
+            oben.paste(k, p)
+        k = kachel(chip_o, o)
+        (oben if c['pu'][o - 10000] & 16 else boden).alpha_composite(k, p)
+    return boden, oben, ev
+
+
+def figur(name, nr, d, pat):
+    s = lade('CharSet/' + name + '.png')
+    x, y = nr % 4 * 72 + pat * 24, nr // 4 * 128 + d * 32
+    return s.crop((x, y, x + 24, y + 32))
+
+
+def licht(im, name, deckt=.6):
+    l = lade('Picture/' + name + '.png')
+    l.putalpha(l.getchannel('A').point(lambda a: round(a * deckt)))
+    im.alpha_composite(l)
+
+
+# wer: (Blatt, Nr, Feld x, y, Richtung, Lichtbild, Ereignisse (Ritualkreis) zeigen)
+PORTRAET = {'kris': ('chars3', 5, 9, 5, 2, 'LightmapRitual', True), 'klaus': ('chars1', 2, 9, 2, 2, 'LightmapRitual1', False), 'asriel': ('chars1', 5, 18, 11, 2, 'LightmapAsriel', False),
+            'stephen': ('chars2', 5, 11, 2, 2, 'LightmapRitual1', False), 'ingo': ('chars2', 1, 7, 11, 2, 'LightmapEingang', False), 'rhia': ('chars4', 1, 2, 11, 2, 'LightmapRhia', False),
+            'rachel': ('chars4', 5, 3, 6, 2, 'LightmapRachel', False), 'erwin': ('chars3', 1, 17, 6, 2, 'LightmapErwin', False)}
+
+
+def portraets(boden, oben, ev):
+    for wer, (blatt, nr, x, y, d, l, kreis) in PORTRAET.items():
+        im = boden.copy()
+        if kreis:
+            for e in ev.values():
+                s = e['seiten'][0]
+                if s['wenn'] == [['s', 12]] and s['bild']:
+                    im.alpha_composite(figur(s['bild'], s['nr'], s['dir'], s['pat']), (e['x'] * 16 - 4, e['y'] * 16 - 16))
+        im.alpha_composite(oben)
+        licht(im, l, .5)
+        im.alpha_composite(figur(blatt, nr, d, 1), (x * 16 - 4, y * 16 - 16))
+        x0, y0 = x * 16 + 8 - 13, y * 16 - 11                     # nur Kopf und Schultern, dreifach vergrößert
+        im.crop((x0, y0, x0 + 26, y0 + 17)).convert('RGB').resize((78, 51), Image.NEAREST).crop((1, 0, 77, 51)).save(os.path.join(ZIEL, f'portraet_{wer}.png'))
+
+
+if __name__ == '__main__':
+    boden, oben, ev = karte()
+    boden.convert('RGB').save(os.path.join(ZIEL, 'boden.png'))
+    oben.save(os.path.join(ZIEL, 'oben.png'))
+    for n in ('chars1', 'chars2', 'chars3', 'chars4', 'object1'):
+        lade(f'CharSet/{n}.png').save(os.path.join(ZIEL, n + '.png'))
+    listen = [b for e in ev.values() for s in e['seiten'] for b in s['tun']]
+    for n in sorted({b[2] for b in listen if b[0] == 11110 and not b[2].startswith('IntroText') and b[2] != 'Blackscreen'}):
+        lade(f'Picture/{n}.png').save(os.path.join(ZIEL, f'bild_{n}.png'))
+    portraets(boden, oben, ev)

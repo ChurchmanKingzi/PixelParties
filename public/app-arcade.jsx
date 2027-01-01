@@ -14,7 +14,7 @@ const ppArcadeStart = {};
 function ppArcadeVorladen(liste) {
   for (const sp of liste) if (sp.id && sp.start && !ppArcadeStart[sp.id]) { const i = new Image(); i.decoding = 'sync'; i.alt = ''; i.draggable = false; i.src = sp.start; if (i.decode) i.decode().catch(() => {}); ppArcadeStart[sp.id] = i; }
 }
-// VORSTART: Sobald die Arcade-Liste aufgeht, lädt das erste Arcade-Spiel schon in einem unsichtbaren iframe (`data-wartet`: ohne Musik und Bewegung, siehe
+// VORSTART: Sobald die Arcade-Liste aufgeht, lädt das erste Arcade-Spiel (oder das, auf das man zeigt) schon in einem unsichtbaren iframe (`data-wartet`: ohne Musik und Bewegung, siehe
 // `freigabe` in arcade/shared/bruecke.js). ArcadeScreen zeigt genau diesen Rahmen; er hängt am body, weil ein iframe beim Umhängen im DOM neu laden würde.
 const ppArcadeRahmen = { el: null, id: null };
 function ppArcadeWeg() { if (ppArcadeRahmen.el) ppArcadeRahmen.el.remove(); ppArcadeRahmen.el = ppArcadeRahmen.id = null; }
@@ -63,7 +63,7 @@ function ArcadeModal({ onClose, setScreen }) {
           {/* Die Spiele tragen ihr Kartenbild */}
           <div className="arcade-liste">
             {liste.map((sp, i) => (sp.id && !sp.geheim ? (
-              <button key={i} className="btn arcade-zeile" data-arcade={sp.id} onClick={() => starte(sp)}>
+              <button key={i} className="btn arcade-zeile" data-arcade={sp.id} onMouseEnter={() => ppArcadeVorstart(sp.id)} onFocus={() => ppArcadeVorstart(sp.id)} onClick={() => starte(sp)}>
                 <span className="arcade-bild">{sp.bild && <img src={sp.bild} alt="" draggable={false} />}</span>
                 <span className="arcade-zeile-text"><span className="arcade-name">{sp.name}</span><span className="arcade-text">{sp.text}</span></span>
                 <PixelIcon name="pfeil" className="arcade-pfeil" />

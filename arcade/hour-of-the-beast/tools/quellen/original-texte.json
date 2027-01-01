@@ -1,0 +1,4287 @@
+[
+ {
+  "id": "t0001",
+  "wer": "Asriel",
+  "text": "Beeil dich gefälligst, o großer Anführer! / Wir haben nur noch etwa eine halbe Stunde, um / ein Opfer zu bringen...!"
+ },
+ {
+  "id": "t0002",
+  "wer": "",
+  "text": "\\c[3]Hier geht es aus dem Inneren Heiligtum heraus. / Die Tür wurde vor dem Ritual abgeriegelt."
+ },
+ {
+  "id": "t0003",
+  "wer": "",
+  "text": "\\c[3]Da sie zusätzlich mit Bannkreisen versehen ist, / kann nicht einmal ein Geist hier rein oder raus!"
+ },
+ {
+  "id": "t0004",
+  "wer": "",
+  "text": "\\c[3]Es ist unmöglich, dass der Mörder hier durch / gekommen ist - es muss jemand sein, der / bereits hier drin war!"
+ },
+ {
+  "id": "t0005",
+  "wer": "Ingo",
+  "text": "Nanu, \\c[9]Bruder Kris\\c[0]? / Wo ist denn \\c[10]Bruder Klaus\\c[0]?"
+ },
+ {
+  "id": "t0006",
+  "wer": "Kris",
+  "text": "Mein hochgeschätzter Bruder hat wegen \\c[2]des Rituals\\c[0] / nachher aktuell alle Hände voll zu tun. Ich kümmere  / mich statt seiner um alles weitere."
+ },
+ {
+  "id": "t0007",
+  "wer": "Kris",
+  "text": "Komm, ich führe dich ins \\c[2]Innere Heiligtum\\c[0]. / Dort kannst du auf den Beginn des Rituals warten."
+ },
+ {
+  "id": "t0008",
+  "wer": "Ingo",
+  "text": "Lernt \\c[10]Klaus\\c[0] dich schon als neuen Anführer an?"
+ },
+ {
+  "id": "t0009",
+  "wer": "Kris",
+  "text": "Was meinst du?"
+ },
+ {
+  "id": "t0010",
+  "wer": "Ingo",
+  "text": "Na, du bist doch sein Stellvertreter, und wenn du  / dich jetzt schon um wichtige Gäste kümmerst, wird  / es vielleicht bald Zeit, dass du Anführer wirst!"
+ },
+ {
+  "id": "t0011",
+  "wer": "Kris",
+  "text": "Huh... / Jetzt wo du es sagst, \\c[10]Klaus\\c[0] hat mir sogar vor ein  / paar Tagen \\c[2]das Ritual\\c[0] erklärt..."
+ },
+ {
+  "id": "t0012",
+  "wer": "Kris",
+  "text": "Ob er mich wirklich bald zum Anführer machen will?"
+ },
+ {
+  "id": "t0013",
+  "wer": "Ingo",
+  "text": "Bestimmt! Ich bin sicher, du würdest einen  / großartigen Anführer abgeben!"
+ },
+ {
+  "id": "t0014",
+  "wer": "Ingo",
+  "text": "Dann könnte ich in Zukunft Geschäfte mit dir / abschließen statt mit \\c[10]Klaus\\c[0]!"
+ },
+ {
+  "id": "t0015",
+  "wer": "Kris",
+  "text": "Apropo, was ist das eigentlich für ein Geschäft, / das du mit \\c[10]Klaus\\c[0] abgeschlossen hast?"
+ },
+ {
+  "id": "t0016",
+  "wer": "Kris",
+  "text": "Keiner außer ihm weiß was Genaues und wir sind / ganz schön am Rätseln!"
+ },
+ {
+  "id": "t0017",
+  "wer": "Ingo",
+  "text": "Ach weißt du, wir haben da so eine Abmachung / gefunden, die für uns beide..."
+ },
+ {
+  "id": "t0018",
+  "wer": "Kris",
+  "text": "Oh, wir sind da!"
+ },
+ {
+  "id": "t0019",
+  "wer": "Asriel",
+  "text": "Was hat denn dieser Abschaum hier verloren?!"
+ },
+ {
+  "id": "t0020",
+  "wer": "Asriel",
+  "text": "Unser großes Ritual, die Beschwörung des / \\c[17]Großen Sataniel\\c[0] wird gleich beginnen, da hat  / so ein Ungläubiger hier nichts verloren!"
+ },
+ {
+  "id": "t0021",
+  "wer": "Ingo",
+  "text": "Ich grüße dich auch, \\c[11]Asriel\\c[0]. / Wie läuft es mit deinem Dämonengott? / Spricht er manchmal in deinem Kopf mit dir?"
+ },
+ {
+  "id": "t0022",
+  "wer": "Kris",
+  "text": "Umm, \\c[15]Ingo\\c[0], du solltest \\c[11]Asriel\\c[0] heute / besser nicht provozieren-"
+ },
+ {
+  "id": "t0023",
+  "wer": "Asriel",
+  "text": "Was soll das denn heißen du ketzerische kleine / Mistkröte?! Du glaubst wohl nicht an den \\c[17]Großen / Sataniel\\c[0]?!"
+ },
+ {
+  "id": "t0024",
+  "wer": "Ingo",
+  "text": "Oh, doch, natürlich bin ich komplett von euren / Ansichten überzeugt und gebe mir diesen Quatsch / nicht nur, weil ich einen Deal mit \\c[10]Klaus\\c[0] habe."
+ },
+ {
+  "id": "t0025",
+  "wer": "Ingo",
+  "text": "Ich bin wirklich wahnsinnig interessiert an deinem / großen Satansbraten, bitte, erzähl mir doch mehr / von ihm, das machst du doch bestimmt am liebsten."
+ },
+ {
+  "id": "t0026",
+  "wer": "Kris",
+  "text": "\\c[15]Ingo\\c[0] im Ernst..."
+ },
+ {
+  "id": "t0027",
+  "wer": "Asriel",
+  "text": "UND SO EIN DREISTER UNGLÄUBIGER PISSER SOLL  / DEM RITUAL BEIWOHNEN?!"
+ },
+ {
+  "id": "t0028",
+  "wer": "Asriel",
+  "text": "NICHT, WENN ICH DAS VERHINDERN KANN!"
+ },
+ {
+  "id": "t0029",
+  "wer": "Kris",
+  "text": "Hör bitte auf, \\c[11]Asriel\\c[0]..."
+ },
+ {
+  "id": "t0030",
+  "wer": "Asriel",
+  "text": "ICH LASSE NICHT ZU, DASS DER UNSER HEILIGES / RITUAL ENTWEIHT!"
+ },
+ {
+  "id": "t0031",
+  "wer": "Asriel",
+  "text": "SO, DU KLEINER PISSER, DA BLEIBEN DIR DEINE / KETZERISCHEN KOMMENTARE IM HALS STECKEN, / HUH?!"
+ },
+ {
+  "id": "t0032",
+  "wer": "Ingo",
+  "text": "Urgh- Argh-"
+ },
+ {
+  "id": "t0033",
+  "wer": "Kris",
+  "text": "\\c[11]Asriel\\c[0], nicht!"
+ },
+ {
+  "id": "t0034",
+  "wer": "Asriel",
+  "text": "Schnauze, Versager!"
+ },
+ {
+  "id": "t0035",
+  "wer": "Stefan",
+  "text": "EY! / Was ist denn hier los?!"
+ },
+ {
+  "id": "t0036",
+  "wer": "Kris",
+  "text": "\\c[16]Stefan\\c[0], \\c[11]Asriel\\c[0], er..."
+ },
+ {
+  "id": "t0037",
+  "wer": "Stefan",
+  "text": "Geh mir aus dem Weg, du Lusche!"
+ },
+ {
+  "id": "t0038",
+  "wer": "Stefan",
+  "text": "\\c[11]Asriel\\c[0], lass ihn sofort los! / Wir brauchen ihn noch!"
+ },
+ {
+  "id": "t0039",
+  "wer": "Asriel",
+  "text": "Aber er ist ein Ungläubiger und-"
+ },
+ {
+  "id": "t0040",
+  "wer": "Stefan",
+  "text": "\\c[11]ASRIEL\\c[0]!"
+ },
+ {
+  "id": "t0041",
+  "wer": "Asriel",
+  "text": "Tss..."
+ },
+ {
+  "id": "t0042",
+  "wer": "Kris",
+  "text": "Verdammt noch mal, warum hört ihr denn nicht / auf mich? Ich bin doch euer Vize-Anführer!"
+ },
+ {
+  "id": "t0043",
+  "wer": "Kris",
+  "text": "Wenn ich \\c[10]Klaus\\c[0] wäre, dann würdet ihr auf / mich hören, oder? / Natürlich, auf ihn hört ihr ja IMMER!"
+ },
+ {
+  "id": "t0044",
+  "wer": "Rachel",
+  "text": "Kyaahhhh!"
+ },
+ {
+  "id": "t0045",
+  "wer": "Rachel",
+  "text": "Pass doch auf, wo du lang rennst!"
+ },
+ {
+  "id": "t0046",
+  "wer": "Kris",
+  "text": "Wa- \\c[13]Rachel\\c[0], wo kommst du denn her?"
+ },
+ {
+  "id": "t0047",
+  "wer": "Kris",
+  "text": "Hier sind doch nur die Zimmer von mir, \\c[16]Stefan\\c[0] und / \\c[10]Klau\\c[0]-"
+ },
+ {
+  "id": "t0048",
+  "wer": "Kris",
+  "text": "Ach so, natürlich, du hast mal wieder versucht,  / dich in \\c[10]Klaus'\\c[0] Zimmer zu schleichen und Zeit mit  / ihm zu verbringen. Typisch!"
+ },
+ {
+  "id": "t0049",
+  "wer": "Rachel",
+  "text": "\\.\\..\\.\\..\\.\\..\\.\\."
+ },
+ {
+  "id": "t0050",
+  "wer": "Kris",
+  "text": "Ahhhh, dass du auch nur \\c[10]Klaus\\c[0] hinterherrennst, / geht mir so auf die Nerveeeeen...!"
+ },
+ {
+  "id": "t0051",
+  "wer": "Rachel",
+  "text": "Hmm? / Etwa eifersüchtig?"
+ },
+ {
+  "id": "t0052",
+  "wer": "Kris",
+  "text": "Ach, lass mich bloß in Ruhe! / Und geh mir aus dem Weg!"
+ },
+ {
+  "id": "t0053",
+  "wer": "Rachel",
+  "text": "Au! / Das hat wehgetan du verdammter Loser!"
+ },
+ {
+  "id": "t0054",
+  "wer": "Klaus",
+  "text": "Mmmmmm~ / \\c[9]Kris\\c[0], bist du da drin?"
+ },
+ {
+  "id": "t0055",
+  "wer": "Kris",
+  "text": "\\.\\..\\.\\..\\.\\..\\.\\."
+ },
+ {
+  "id": "t0056",
+  "wer": "Klaus",
+  "text": "Na, na, schmollst du etwa, Brüderchen?"
+ },
+ {
+  "id": "t0057",
+  "wer": "Klaus",
+  "text": "Nun hab dich doch nicht so. / \\c[16]Stefan\\c[0] hat mir erzählt, dass \\c[11]Asriel\\c[0] um ein Haar  / \\c[15]Ingo\\c[0] umgebracht hätte, als er dazukam."
+ },
+ {
+  "id": "t0058",
+  "wer": "Klaus",
+  "text": "Ich bin sicher, es ist allein deinem schnellen / Eingreifen zu verdanken, dass er die Situation / noch retten konnte, als er ankam."
+ },
+ {
+  "id": "t0059",
+  "wer": "Klaus",
+  "text": "Ohne dich wäre \\c[15]Ingo\\c[0] da sicher bereits tot / gewesen! / Nicht auszudenken, wenn wir ihn verloren hätten!"
+ },
+ {
+  "id": "t0060",
+  "wer": "Kris",
+  "text": "Meinst du...?"
+ },
+ {
+  "id": "t0061",
+  "wer": "Klaus",
+  "text": "Mmmmmm~ / Aber sicher! Immerhin bist du doch meine Nummer 2!"
+ },
+ {
+  "id": "t0062",
+  "wer": "Klaus",
+  "text": "Und nun komm. \\c[11]Asriel\\c[0] hat sich inzwischen / beruhigt, und es wird Zeit, den \\c[2]Beschwörungskreis\\c[0] / für das Ritual zu zeichnen!"
+ },
+ {
+  "id": "t0063",
+  "wer": "Kris",
+  "text": "Na schön."
+ },
+ {
+  "id": "t0064",
+  "wer": "Kris",
+  "text": "\\c[3]Komisch, irgendwie sieht der Kreis... anders aus / als ich dachte..."
+ },
+ {
+  "id": "t0065",
+  "wer": "Klaus",
+  "text": "Und so ist es vollbracht, meine Brüder, der  / \\c[2]Heilige Kreis\\c[0] ist vollendet und bereit, / ein Opfer zu empfangen."
+ },
+ {
+  "id": "t0066",
+  "wer": "Klaus",
+  "text": "Er wird dem \\c[17]Großen Sataniel\\c[0] als Tor dienen, / um unsere Welt zu betreten. / Unser Traum wird sich heute Nacht erfüllen!"
+ },
+ {
+  "id": "t0067",
+  "wer": "Klaus",
+  "text": "Komm, \\c[9]Kris\\c[0]! / Lass und \\c[2]das Opfer\\c[0] für heute Nacht holen!"
+ },
+ {
+  "id": "t0068",
+  "wer": "Klaus",
+  "text": "Hmmmmm...?~"
+ },
+ {
+  "id": "t0069",
+  "wer": "Kris",
+  "text": "Ist was, Bruder?"
+ },
+ {
+  "id": "t0070",
+  "wer": "Klaus",
+  "text": "Ich glaube, jemand folgt uns."
+ },
+ {
+  "id": "t0071",
+  "wer": "Klaus",
+  "text": "Einer der anderen schleicht uns nach. / Ich frage mich, warum..."
+ },
+ {
+  "id": "t0072",
+  "wer": "Kris",
+  "text": "Dann lass ihn uns doch einfach fra-"
+ },
+ {
+  "id": "t0073",
+  "wer": "Klaus",
+  "text": "Nein, \\c[9]Kris\\c[0], dreh dich nicht um!"
+ },
+ {
+  "id": "t0074",
+  "wer": "Klaus",
+  "text": "Lassen wir denjenigen glauben, wir haben ihn / nicht bemerkt, und schauen einmal, was / passiert."
+ },
+ {
+  "id": "t0075",
+  "wer": "Kris",
+  "text": "Wenn du das sagst..."
+ },
+ {
+  "id": "t0076",
+  "wer": "Klaus",
+  "text": "Da wären wir, die Kerkerzelle mit dem \\c[2]Opfer\\c[0]."
+ },
+ {
+  "id": "t0077",
+  "wer": "Klaus",
+  "text": "Unser Verfolger scheint inzwischen aufgegeben / zu haben. / Aber vielleicht habe ich mich auch geirrt..."
+ },
+ {
+  "id": "t0078",
+  "wer": "Klaus",
+  "text": "Nun, sei es drum, lass uns das \\c[2]Opfer\\c[0] zum / \\c[2]Ritualkreis\\c[0] bringen, es ist bald Zeit!"
+ },
+ {
+  "id": "t0079",
+  "wer": "Kris",
+  "text": "Alles klar!"
+ },
+ {
+  "id": "t0080",
+  "wer": "Klaus",
+  "text": "Es ist gleich so weit, Brüder! / Die \\c[2]Stunde unseres Herren\\c[0] ist nahe!"
+ },
+ {
+  "id": "t0081",
+  "wer": "Klaus",
+  "text": "\\c[11]Asriel\\c[0]! / Geh uns hol die anderen Brüder und Schwestern!"
+ },
+ {
+  "id": "t0082",
+  "wer": "Asriel",
+  "text": "Endlich...!"
+ },
+ {
+  "id": "t0083",
+  "wer": "Asriel",
+  "text": "Es ist endlich so weit! / Kommt und nehmt am Ritual Teil! / \\c[17]Unser Herr\\c[0] wird endlich erscheinen!"
+ },
+ {
+  "id": "t0084",
+  "wer": "Asriel",
+  "text": "Wo bleibt \\c[13]Rachel\\c[0], diese Närrin?!"
+ },
+ {
+  "id": "t0085",
+  "wer": "Asriel",
+  "text": "Das Ritual muss pünktlich um Mitternacht / anfangen...!"
+ },
+ {
+  "id": "t0086",
+  "wer": "Klaus",
+  "text": "Brüder und Schwestern!"
+ },
+ {
+  "id": "t0087",
+  "wer": "Klaus",
+  "text": "Es ist so weit! / Das Ritual\\.\\.\\. beginnt!"
+ },
+ {
+  "id": "t0088",
+  "wer": "Erwin",
+  "text": "STOP!"
+ },
+ {
+  "id": "t0089",
+  "wer": "Kris",
+  "text": "Wa- Was ist jetzt los? / Gehört das zum Ritual...?"
+ },
+ {
+  "id": "t0090",
+  "wer": "Klaus",
+  "text": "Nein, Bruder..."
+ },
+ {
+  "id": "t0091",
+  "wer": "Asriel",
+  "text": "Offensichtlich nicht, du Unwürdiger! / Hat \\c[10]Klaus\\c[0] dir das Ritual nicht erklärt?!"
+ },
+ {
+  "id": "t0092",
+  "wer": "Kris",
+  "text": "Doch, schon, aber ich kann mich nicht mehr genau / erinnern..."
+ },
+ {
+  "id": "t0093",
+  "wer": "Kris",
+  "text": "Ich dachte eigentlich auch, dass er mir den  / Kreis irgendwie anders beschrieben hatte,  / aber..."
+ },
+ {
+  "id": "t0094",
+  "wer": "Stefan",
+  "text": "Mein Gott, die Dummheit unseres Vollidioten ist / doch jetzt völlig egal! / Mach mal einer die Fackeln wieder an!"
+ },
+ {
+  "id": "t0095",
+  "wer": "Kris",
+  "text": "Ich bin schon dabei!"
+ },
+ {
+  "id": "t0096",
+  "wer": "Kris",
+  "text": "Tut mir Leid, ich kann nichts sehen, ich wollte  / dich nicht anrempeln!"
+ },
+ {
+  "id": "t0097",
+  "wer": "Klaus",
+  "text": "Wa-?!"
+ },
+ {
+  "id": "t0098",
+  "wer": "Klaus",
+  "text": "AAHHHHHHH!!!"
+ },
+ {
+  "id": "t0099",
+  "wer": "Kris",
+  "text": "\\c[10]Klaus\\c[0]?!"
+ },
+ {
+  "id": "t0100",
+  "wer": "Ingo",
+  "text": "Was zum...? / Das klang aber gar nicht gut...!"
+ },
+ {
+  "id": "t0101",
+  "wer": "Stefan",
+  "text": "Meine Fresse, würde bitte endlich jemand das Licht  / wieder anmachen?!"
+ },
+ {
+  "id": "t0102",
+  "wer": "Kris",
+  "text": "Ich such ja schon nach der Fackel!"
+ },
+ {
+  "id": "t0103",
+  "wer": "Stefan",
+  "text": "Wenn man nicht alles selber macht...!"
+ },
+ {
+  "id": "t0104",
+  "wer": "Rhia",
+  "text": "Au! Was soll das denn jetzt?!"
+ },
+ {
+  "id": "t0105",
+  "wer": "Asriel",
+  "text": "RUHE! Wir müssen umgehend das Ritual  / fortsetzen! Hör auf zu jammern und hilf lieber,  / das Licht wieder anzumachen!"
+ },
+ {
+  "id": "t0106",
+  "wer": "Asriel",
+  "text": "Und lass mich gefälligst los! Hey!"
+ },
+ {
+  "id": "t0107",
+  "wer": "Rachel",
+  "text": "Ha... ha ha ha ..."
+ },
+ {
+  "id": "t0108",
+  "wer": "Rachel",
+  "text": "HA-HA-HA-HA-HA-HA-HA-HA-HA-HA!"
+ },
+ {
+  "id": "t0109",
+  "wer": "Kris",
+  "text": "\\c[10]KLAUS\\c[0]!!!"
+ },
+ {
+  "id": "t0110",
+  "wer": "Kris",
+  "text": "Er- er ist tot...!"
+ },
+ {
+  "id": "t0111",
+  "wer": "Stefan",
+  "text": "Was zur HÖLLE ist passiert?! / WER WAR DAS?!"
+ },
+ {
+  "id": "t0112",
+  "wer": "Stefan",
+  "text": "Du also, \\c[13]Rachel\\c[0]?!"
+ },
+ {
+  "id": "t0113",
+  "wer": "Stefan",
+  "text": "WIE KANNST DU ES WAGEN?! / Ich dachte, du liebst \\c[10]Klaus\\c[0] ebenso wie wir!"
+ },
+ {
+  "id": "t0114",
+  "wer": "Rachel",
+  "text": "Aua! Das hat wehge-"
+ },
+ {
+  "id": "t0115",
+  "wer": "Rachel",
+  "text": "Ah! Hör auf!"
+ },
+ {
+  "id": "t0116",
+  "wer": "Rachel",
+  "text": "Ich - ich war es nicht!"
+ },
+ {
+  "id": "t0117",
+  "wer": "Stefan",
+  "text": "Und wieso lachst du dann wie eine Verrückte?"
+ },
+ {
+  "id": "t0118",
+  "wer": "Stefan",
+  "text": "Klingt für mich, als würdest du dich freuen, dass / dein Mord erfolgreich war!"
+ },
+ {
+  "id": "t0119",
+  "wer": "Rachel",
+  "text": "Nein, ich- ich bin nur so entsetzt, dass ich / nicht aufhören kann zu- / HA-HA-HA-HA-HA!"
+ },
+ {
+  "id": "t0120",
+  "wer": "Kris",
+  "text": "Warte, \\c[16]Stefan\\c[0]!"
+ },
+ {
+  "id": "t0121",
+  "wer": "Kris",
+  "text": "Ich glaube nicht, dass sie es war! / Sie liebte \\c[10]Klaus\\c[0] sogar mehr als du! / Vielleicht sogar mehr als ich!"
+ },
+ {
+  "id": "t0122",
+  "wer": "Kris",
+  "text": "Sie muss wirklich in tiefem Schock sein, ihren / Geliebten so zu sehen...!"
+ },
+ {
+  "id": "t0123",
+  "wer": "Asriel",
+  "text": "Unser großer Anführer...!\\.\\.\\.\\.\\. / Was soll jetzt aus dem Ritual werden?!"
+ },
+ {
+  "id": "t0124",
+  "wer": "Asriel",
+  "text": "Wir müssen es fortsetzen, solange die Sterne / noch richtig stehen!"
+ },
+ {
+  "id": "t0125",
+  "wer": "Stefan",
+  "text": "Bist du bescheuert?! / Hier wird gar nichts fortgesetzt, solange wir / nicht wissen, wer das war!"
+ },
+ {
+  "id": "t0126",
+  "wer": "Rhia",
+  "text": "Aber die Chance, die Wand zwischen den Welten zu  / durchbrechen, wird sich für Jahrzehnte nicht / wiederholen...!"
+ },
+ {
+  "id": "t0127",
+  "wer": "Rhia",
+  "text": "Außerdem, wenn \\c[17]der Herr\\c[0] in unsere Welt kommt, / wird er einen wahren Gläubigen wie \\c[10]Klaus\\c[0] / sicherlich belohnen."
+ },
+ {
+  "id": "t0128",
+  "wer": "Asriel",
+  "text": "\\c[14]Schwester Rhia\\c[0] hat Recht!"
+ },
+ {
+  "id": "t0129",
+  "wer": "Asriel",
+  "text": "Unter der Schirmherrschaft des \\c[17]Großen Sataniel\\c[0] / wird ein loyaler Jünger wie \\c[10]Klaus\\c[0] sicher  / wiederbelebt werden!"
+ },
+ {
+  "id": "t0130",
+  "wer": "Asriel",
+  "text": "Und wenn das passiert, kann er uns selbst sagen, / wer der Schuldige ist!"
+ },
+ {
+  "id": "t0131",
+  "wer": "Kris",
+  "text": "Uhm... / Das wird so einfach leider nicht gehen..."
+ },
+ {
+  "id": "t0132",
+  "wer": "Rhia",
+  "text": "Was soll das heißen?"
+ },
+ {
+  "id": "t0133",
+  "wer": "Kris",
+  "text": "Nicht nur \\c[10]Klaus\\c[0] ist tot... / Unser auserwähltes Opfer für heute Nacht ist / ebenfalls tot..."
+ },
+ {
+  "id": "t0134",
+  "wer": "Kris",
+  "text": "So können wir das Ritual nicht durchführen..."
+ },
+ {
+  "id": "t0135",
+  "wer": "Asriel",
+  "text": "WAS?!"
+ },
+ {
+  "id": "t0136",
+  "wer": "Kris",
+  "text": "\\c[10]Klaus\\c[0] ist auf es gestürzt und muss ihm wohl das / Rückgrat gebrochen haben..."
+ },
+ {
+  "id": "t0137",
+  "wer": "Rhia",
+  "text": "Aber wir MÜSSEN heute Nacht das Ritual ausführen! / Eine weitere Gelegenheit bekommen wir vielleicht / niemals!"
+ },
+ {
+  "id": "t0138",
+  "wer": "Asriel",
+  "text": "Es ist auch unsere einzige Chance, \\c[10]Klaus\\c[0] / zurückzuholen!"
+ },
+ {
+  "id": "t0139",
+  "wer": "Stefan",
+  "text": "Tja, dann sehe ich nur eine Option für uns."
+ },
+ {
+  "id": "t0140",
+  "wer": "Ingo",
+  "text": "Ich wage es fast nicht, zu fragen, aber... was  / wäre diese Option...?"
+ },
+ {
+  "id": "t0141",
+  "wer": "Stefan",
+  "text": "Wir müssen den Mörder doch ohne \\c[10]Klaus\\c[0]' Hilfe / finden. Er wird unser Opfer sein!"
+ },
+ {
+  "id": "t0142",
+  "wer": "Asriel",
+  "text": "Aber wir haben nur eine Stunde - inzwischen nicht / mal mehr!"
+ },
+ {
+  "id": "t0143",
+  "wer": "Asriel",
+  "text": "Ich sage, wir opfern \\c[15]Ingo\\c[0], er hat in der neuen / Welt ohnehin keinen Platz!"
+ },
+ {
+  "id": "t0144",
+  "wer": "Asriel",
+  "text": "Den Mörder können wir auch danach noch finden!"
+ },
+ {
+  "id": "t0145",
+  "wer": "Ingo",
+  "text": "Wa-?!"
+ },
+ {
+  "id": "t0146",
+  "wer": "Erwin",
+  "text": "Auf keinen Fall!"
+ },
+ {
+  "id": "t0147",
+  "wer": "Erwin",
+  "text": "Ich meine..."
+ },
+ {
+  "id": "t0148",
+  "wer": "Erwin",
+  "text": "Leben, die dem \\c[17]Großen Sataniel\\c[0] geopfert werden, / werden doch sicher nicht von ihm zurückgegeben, / wenn er in unsere Welt kommt, oder?"
+ },
+ {
+  "id": "t0149",
+  "wer": "Erwin",
+  "text": "Also wäre es ... falsch, einen Gläubigen wie ihn / sinnlos zu opfern!"
+ },
+ {
+  "id": "t0150",
+  "wer": "Erwin",
+  "text": "Wir sollten lieber den Täter finden!"
+ },
+ {
+  "id": "t0151",
+  "wer": "Asriel",
+  "text": "Das erinnert mich, \\c[12]Bruder Erwin\\c[0]..."
+ },
+ {
+  "id": "t0152",
+  "wer": "Asriel",
+  "text": "Kurz, bevor das Licht ausging, hast du \"STOP!\" / gerufen.  / Warum?!"
+ },
+ {
+  "id": "t0153",
+  "wer": "Asriel",
+  "text": "Wolltest du etwa das Ritual unterbrechen? / Oder hast du gewusst, was passieren würde?"
+ },
+ {
+  "id": "t0154",
+  "wer": "Erwin",
+  "text": "\\.\\..\\.\\..\\.\\..\\.\\."
+ },
+ {
+  "id": "t0155",
+  "wer": "Erwin",
+  "text": "Nun, ich..."
+ },
+ {
+  "id": "t0156",
+  "wer": "Ingo",
+  "text": "Er- er hatte auch eine Pistole, ich hab's genau / gesehen!"
+ },
+ {
+  "id": "t0157",
+  "wer": "Ingo",
+  "text": "Sah aus, als wollte er gerade auf \\c[10]Klaus\\c[0] schießen, / als das Licht ausging!"
+ },
+ {
+  "id": "t0158",
+  "wer": "Erwin",
+  "text": "\\c[15]Ingo\\c[0] du Vollidiot, ich versuche gerade, deine  / Haut zu retten...!"
+ },
+ {
+  "id": "t0159",
+  "wer": "Ingo",
+  "text": "\\.\\..\\.\\..\\.\\..\\.\\."
+ },
+ {
+  "id": "t0160",
+  "wer": "Asriel",
+  "text": "Pah, wundert mich gar nicht! War doch klar, dass  / ein kleiner Berufsverbrecher wie \\c[12]Erwin\\c[0] nicht  / vertrauenswürdig ist!"
+ },
+ {
+  "id": "t0161",
+  "wer": "Asriel",
+  "text": "Und so, wie du dich für \\c[15]Ingo\\c[0] einsetzt, glaubst du / wahrscheinlich auch nicht wirklich an den / \\c[17]Großen Sataniel\\c[0]!"
+ },
+ {
+  "id": "t0162",
+  "wer": "Erwin",
+  "text": "Hey, hey, immer mit der Ruhe! / Natürlich glaube ich an ihn!"
+ },
+ {
+  "id": "t0163",
+  "wer": "Stefan",
+  "text": "Das ist jetzt völlig egal-"
+ },
+ {
+  "id": "t0164",
+  "wer": "Asriel",
+  "text": "WAS?! Wie kann das egal sein?!  / Der Mörder hat ganz offensichtlich  / versucht, unser Ritual zu verhindern!"
+ },
+ {
+  "id": "t0165",
+  "wer": "Asriel",
+  "text": "Es muss also ein Ungläubiger gewesen sein! / Wir müssen die wahren Gläubigen finden und den / Rest bestrafen!"
+ },
+ {
+  "id": "t0166",
+  "wer": "Kris",
+  "text": "Das ist... vielleicht gar nicht so falsch...?"
+ },
+ {
+  "id": "t0167",
+  "wer": "Kris",
+  "text": "Ich meine, mein Bruder war perfekt! / Alle liebten \\c[10]Klaus\\c[0]!"
+ },
+ {
+  "id": "t0168",
+  "wer": "Kris",
+  "text": "Aber der Täter muss irgendein Motiv gehabt / haben. Wahrscheinlich wollte er wirklich unser  / Ritual verhindern!"
+ },
+ {
+  "id": "t0169",
+  "wer": "Stefan",
+  "text": "Motiv, schön und gut, aber zuerst müssen wir uns / um was anderes kümmern."
+ },
+ {
+  "id": "t0170",
+  "wer": "Stefan",
+  "text": "\\c[12]Erwin\\c[0], rück deine Pistole raus!"
+ },
+ {
+  "id": "t0171",
+  "wer": "Stefan",
+  "text": "Und wenn wir schon dabei sind, werde ich alle / einer Leibesvisitation unterziehen!"
+ },
+ {
+  "id": "t0172",
+  "wer": "Rhia",
+  "text": "WAS?!"
+ },
+ {
+  "id": "t0173",
+  "wer": "Rachel",
+  "text": "Igitt, vergiss es! / Ich lass mich doch von dir nicht anfassen!"
+ },
+ {
+  "id": "t0174",
+  "wer": "Stefan",
+  "text": "Schnauze!  / Wir haben hier einen Verräter und Mörder unter  / uns! "
+ },
+ {
+  "id": "t0175",
+  "wer": "Stefan",
+  "text": "Wenn jemand hier was verdächtiges oder  / gefährliches dabei hat, müssen wir ihn  / entwaffnen - oder sie!"
+ },
+ {
+  "id": "t0176",
+  "wer": "Kris",
+  "text": "Aber\\..\\..\\..\\. \\c[10]Klaus\\c[0] wurde mit seinem eigenen / Opferdolch getötet!"
+ },
+ {
+  "id": "t0177",
+  "wer": "Kris",
+  "text": "Selbst, wenn \\c[12]Erwin\\c[0] oder jemand anders eine / Waffe dabei hat, ist es doch nicht die Tatwaffe, / oder...?"
+ },
+ {
+  "id": "t0178",
+  "wer": "Stefan",
+  "text": "Der PUNKT ist, dass hier niemand die Chance / haben soll, uns alle umzulegen, solange wir den / Mörder unter uns nicht entdeckt haben!"
+ },
+ {
+  "id": "t0179",
+  "wer": "Stefan",
+  "text": "Schluss mit der Diskussion! / Ihr seid alle verdächtig, also werde ich euch / alle filzen - basta!"
+ },
+ {
+  "id": "t0180",
+  "wer": "Stefan",
+  "text": "Und mit dir fang ich an, \\c[12]Erwin\\c[0]! / Mach ja keine falsche Bewegung!"
+ },
+ {
+  "id": "t0181",
+  "wer": "Stefan",
+  "text": "Huh? / Was ist das denn?"
+ },
+ {
+  "id": "t0182",
+  "wer": "Stefan",
+  "text": "Sieh mal einer an, die Überreste eines / Nachtsichtgeräts!"
+ },
+ {
+  "id": "t0183",
+  "wer": "Stefan",
+  "text": "Wie es aussieht, wurde es hier auf den Boden / geworfen und ist dabei zerbrochen."
+ },
+ {
+  "id": "t0184",
+  "wer": "Kris",
+  "text": "Das erklärt, wie der Täter \\c[10]Klaus\\c[0] in der / Dunkelheit finden und mit seinem eigenen Dolch / töten konnte...!"
+ },
+ {
+  "id": "t0185",
+  "wer": "Stefan",
+  "text": "Exakt!"
+ },
+ {
+  "id": "t0186",
+  "wer": "Stefan",
+  "text": "Und natürlich war es bei \\c[12]Erwin\\c[0] zu finden!"
+ },
+ {
+  "id": "t0187",
+  "wer": "Erwin",
+  "text": "Hey, hey, immer langsam, ja!"
+ },
+ {
+  "id": "t0188",
+  "wer": "Erwin",
+  "text": "Ich geb ja zu, dass ich \"STOP\" gerufen habe, aber / das war, weil ich geahnt habe, dass etwas nicht / stimmt!"
+ },
+ {
+  "id": "t0189",
+  "wer": "Stefan",
+  "text": "Aha, und zwar?"
+ },
+ {
+  "id": "t0190",
+  "wer": "Erwin",
+  "text": "Ich hab vorhin in meinem Zimmer etwas bemerkt. / In der Wand befand sich ein Riss, in dem jemand / Schwarzpulver versteckt hat."
+ },
+ {
+  "id": "t0191",
+  "wer": "Kris",
+  "text": "Der Knall, den wir gehört haben, als das Licht / ausging...!"
+ },
+ {
+  "id": "t0192",
+  "wer": "Erwin",
+  "text": "Ganz recht, es war eine Explosion - mehrere / Explosionen sogar!"
+ },
+ {
+  "id": "t0193",
+  "wer": "Erwin",
+  "text": "Seht euch doch nur die Wand zwischen den beiden / Fackeln an! Komplett verrußt, als ob da gerade / eine Bombe hochgegangen wäre!"
+ },
+ {
+  "id": "t0194",
+  "wer": "Erwin",
+  "text": "SO hat der Täter die Fackeln gelöscht, und ich / hab geahnt, dass das passieren würde!"
+ },
+ {
+  "id": "t0195",
+  "wer": "Kris",
+  "text": "Er hat Recht...! / Die ganze Wand ist voller Ruß, und in der Wand / ist ein großer Riss!"
+ },
+ {
+  "id": "t0196",
+  "wer": "Stefan",
+  "text": "So, so, und die Pistole?"
+ },
+ {
+  "id": "t0197",
+  "wer": "Erwin",
+  "text": "Hab ich dabei, falls etwas Unvorhergesehenes / passiert! So wie jetzt!"
+ },
+ {
+  "id": "t0198",
+  "wer": "Erwin",
+  "text": "Da will ich mich natürlich verteidigen können!"
+ },
+ {
+  "id": "t0199",
+  "wer": "Stefan",
+  "text": "So, so."
+ },
+ {
+  "id": "t0200",
+  "wer": "Stefan",
+  "text": "Gib sie mir! Hier läuft kein Verdächtiger mit / Pistole rum!"
+ },
+ {
+  "id": "t0201",
+  "wer": "Erwin",
+  "text": "Aber wenn ich der Täter wäre, hätte ich doch / nicht das Nachtsichtgerät neben mir auf dem / Boden zerschlagen!"
+ },
+ {
+  "id": "t0202",
+  "wer": "Ingo",
+  "text": "Umm, wenn ich etwas sagen dürfte\\..\\..\\..\\."
+ },
+ {
+  "id": "t0203",
+  "wer": "Ingo",
+  "text": "Mir war, als hätte ich in der Dunkelheit ein / Geräusch gehört, als würde etwas durch die Luft / fliegen."
+ },
+ {
+  "id": "t0204",
+  "wer": "Ingo",
+  "text": "Kurz darauf hörte ich ein splitterndes Geräusch / aus \\c[12]Erwins\\c[0] Nähe."
+ },
+ {
+  "id": "t0205",
+  "wer": "Ingo",
+  "text": "Es klang, als hätte jemand etwas dorthin geworfen, / was dann neben ihm am Boden zerschellt ist!"
+ },
+ {
+  "id": "t0206",
+  "wer": "Stefan",
+  "text": "Hmmm..."
+ },
+ {
+  "id": "t0207",
+  "wer": "Rhia",
+  "text": "Ich bin immernoch gegen eine Leibesvisitation! / Ich glaube nicht, dass \\c[12]Erwin\\c[0] der Täter ist, / also lass ihm die Pistole!"
+ },
+ {
+  "id": "t0208",
+  "wer": "Stefan",
+  "text": "Blödsinn, einen Verdächtigen bewaffnet zu lassen, / wäre dumm und-"
+ },
+ {
+  "id": "t0209",
+  "wer": "Rhia",
+  "text": "Aha, und was macht DICH so unverdächtig?"
+ },
+ {
+  "id": "t0210",
+  "wer": "Stefan",
+  "text": "Bitte was?!"
+ },
+ {
+  "id": "t0211",
+  "wer": "Rachel",
+  "text": "\\c[14]Rhia\\c[0] hat Recht! Was, wenn du der Mörder bist?! / Dann würden wir mit der Pistole unsere einzige / Chance hergeben, dich aufzuhalten!"
+ },
+ {
+  "id": "t0212",
+  "wer": "Rachel",
+  "text": "Immerhin bist du viel stärker als wir, unbewaffnet / könntest du uns doch alle leicht töten!"
+ },
+ {
+  "id": "t0213",
+  "wer": "Stefan",
+  "text": "Schwachsinn! Warum sollte ich das tun?!"
+ },
+ {
+  "id": "t0214",
+  "wer": "Rachel",
+  "text": "Woher soll ich das wissen?! Aber irgendjemand / hat \\c[10]Klaus\\c[0] getötet, den tollsten Menschen auf  / der Welt!"
+ },
+ {
+  "id": "t0215",
+  "wer": "Rachel",
+  "text": "Da würde es mich nicht wundern, wenn derjenige / auch uns andere alle töten würde!"
+ },
+ {
+  "id": "t0216",
+  "wer": "Kris",
+  "text": "Aber... Aber \\c[10]Klaus\\c[0] hat \\c[16]Stefan\\c[0] vertraut! / Er sagte mir mal, er würde niemandem außer mir / so vertrauen wie ihm!"
+ },
+ {
+  "id": "t0217",
+  "wer": "Asriel",
+  "text": "Und hat er dir vielleicht auch gesagt, wem er / weniger vertraut?"
+ },
+ {
+  "id": "t0218",
+  "wer": "Kris",
+  "text": "Ja."
+ },
+ {
+  "id": "t0219",
+  "wer": "Kris",
+  "text": "Er meinte, ich soll ein gutes Auge auf \\c[14]Rhia\\c[0] haben."
+ },
+ {
+  "id": "t0220",
+  "wer": "Rhia",
+  "text": "Bitte was?!"
+ },
+ {
+  "id": "t0221",
+  "wer": "Rhia",
+  "text": "Aber ich war und bin eine treue Anhängerin!"
+ },
+ {
+  "id": "t0222",
+  "wer": "Asriel",
+  "text": "Ich stimme zu! \\c[14]Schwester Rhia\\c[0] ist eine gute  / Jüngerin des \\c[17]Großen Sataniel\\c[0], sie kann es auf  / keinen Fall gewesen sein!"
+ },
+ {
+  "id": "t0223",
+  "wer": "Ingo",
+  "text": "Nun, wenn aber \\c[10]Klaus\\c[0] ausrücklich gesagt hat, / dass ihr nicht zu vertrauen ist, dann müssen / wir sie doch als Hauptverdächtige ansehen!"
+ },
+ {
+  "id": "t0224",
+  "wer": "Rhia",
+  "text": "Du versuchst doch nur, von dir selbst / abzulenken!"
+ },
+ {
+  "id": "t0225",
+  "wer": "Rhia",
+  "text": "DU bist doch der Fremde hier! Du gehörst nicht / zu uns und bist nur hier, weil du irgendein / Geschäft mit \\c[10]Klaus\\c[0] abwickeln wolltest!"
+ },
+ {
+  "id": "t0226",
+  "wer": "Rhia",
+  "text": "Wenn jemand nicht vertrauenswürdig ist, dann du!"
+ },
+ {
+  "id": "t0227",
+  "wer": "Ingo",
+  "text": "Aber nicht doch...! / Ich bin Geschäftsmann, ja, aber ich sehe mich / natürlich auch als Teil eurer Gruppe an..."
+ },
+ {
+  "id": "t0228",
+  "wer": "Asriel",
+  "text": "Blödsinn! / Dieser kleine Ketzer hat vorhin ganz schön / ungläubiges Zeug von sich gegeben!"
+ },
+ {
+  "id": "t0229",
+  "wer": "Rhia",
+  "text": "Bist du deswegen wieder so ausgetickt? / Ich hab dich durch meine Tür brüllen hören!"
+ },
+ {
+  "id": "t0230",
+  "wer": "Asriel",
+  "text": "Natürlich! Ketzerei muss angeprangert und darf / nicht toleriert werden!"
+ },
+ {
+  "id": "t0231",
+  "wer": "Ingo",
+  "text": "Nun, ich möchte gern zugeben, dass mein kleiner / Scherz vorhin etwas geschmacklos war, aber / natürlich spiegelt er nicht meine wahren Gedan-"
+ },
+ {
+  "id": "t0232",
+  "wer": "Asriel",
+  "text": "Spar dir die Mühe, niemand hier glaubt, dass du / unseren Glauben teilst!"
+ },
+ {
+  "id": "t0233",
+  "wer": "Asriel",
+  "text": "Nicht mal \\c[9]Kris\\c[0]."
+ },
+ {
+  "id": "t0234",
+  "wer": "Ingo",
+  "text": "Wa-?"
+ },
+ {
+  "id": "t0235",
+  "wer": "Kris",
+  "text": "Da muss ich leider zustimmen - tut mir Leid."
+ },
+ {
+  "id": "t0236",
+  "wer": "Rhia",
+  "text": "Apropo \\c[9]Kris\\c[0] - ihn hab ich auch durch meine / Tür gehört, wie er irgendwas gebrüllt hat."
+ },
+ {
+  "id": "t0237",
+  "wer": "Rhia",
+  "text": "\"Wenn ich \\c[10]Klaus\\c[0] wäre, würdet ihr auf mich / hören\" oder so ähnlich, kann das sein?"
+ },
+ {
+  "id": "t0238",
+  "wer": "Kris",
+  "text": "Wa-?"
+ },
+ {
+  "id": "t0239",
+  "wer": "Stefan",
+  "text": "Stimmt, das hat unser kleiner Dummkopf tatsächlich / gesagt."
+ },
+ {
+  "id": "t0240",
+  "wer": "Stefan",
+  "text": "Warst du etwa mit deiner Position als ewige zweite / Geige unzufrieden, \\c[9]Kris\\c[0]?"
+ },
+ {
+  "id": "t0241",
+  "wer": "Kris",
+  "text": "Nein, natürlich nicht! / Ich wollte noch gar nicht Anführer sein! / Obwohl ich das bestimmt sehr gut könnte..."
+ },
+ {
+  "id": "t0242",
+  "wer": "Asriel",
+  "text": "Anführer? Du? Dann beschwören wir am Ende  / versehentlich den falschen Gott, weil du das  / Ritual nicht richtig liest!"
+ },
+ {
+  "id": "t0243",
+  "wer": "Asriel",
+  "text": "So weit kommt's noch!"
+ },
+ {
+  "id": "t0244",
+  "wer": "Kris",
+  "text": "Aber \\c[15]Ingo\\c[0] meinte, ich wär bestimmt ein sehr / guter Anführer!"
+ },
+ {
+  "id": "t0245",
+  "wer": "Ingo",
+  "text": "Nun, sicherlich könnte man mit dir hervorragend / Geschäfte führen und..."
+ },
+ {
+  "id": "t0246",
+  "wer": "Stefan",
+  "text": "Pah, klar hätte der es gern, wenn du Anführer / wärst. Dann hätte er es nämlich sehr viel / leichter, zu verhandeln, als mit \\c[10]Klaus\\c[0]!"
+ },
+ {
+  "id": "t0247",
+  "wer": "Kris",
+  "text": "Was soll das denn heißen...?"
+ },
+ {
+  "id": "t0248",
+  "wer": "Stefan",
+  "text": "Dass du ein naiver Versager bist!"
+ },
+ {
+  "id": "t0249",
+  "wer": "Stefan",
+  "text": "Und außerdem, dass sowohl du als auch \\c[15]Ingo\\c[0] ein / sehr gutes Motiv für den Mord gehabt hätten - / nämlich \\c[10]Klaus\\c[0]' Position!"
+ },
+ {
+  "id": "t0250",
+  "wer": "Kris",
+  "text": "Das glaubst du doch nicht im Ernst?! / Ich würde niemals meinen Bruder töten!"
+ },
+ {
+  "id": "t0251",
+  "wer": "Erwin",
+  "text": "Also, ich glaube wirklich nicht, dass \\c[9]Kris\\c[0] als  / Täter in Frage kommt."
+ },
+ {
+  "id": "t0252",
+  "wer": "Kris",
+  "text": "Na seht ihr! / Meine Liebe zu \\c[10]Klaus\\c[0] war so groß-"
+ },
+ {
+  "id": "t0253",
+  "wer": "Erwin",
+  "text": "Er hätte gar nicht die Kapazität gehabt, dieses  / Verbrechen vorzubereiten und auszuführen."
+ },
+ {
+  "id": "t0254",
+  "wer": "Erwin",
+  "text": "Denkt doch mal nach!"
+ },
+ {
+  "id": "t0255",
+  "wer": "Erwin",
+  "text": "In der Wand in diesem Raum wurde Schwarzpulver / versteckt und so präpariert, dass es pünktlich / zum Start des Rituals hochgeht."
+ },
+ {
+  "id": "t0256",
+  "wer": "Erwin",
+  "text": "Vermutlich mit einem Zeitzünder."
+ },
+ {
+  "id": "t0257",
+  "wer": "Erwin",
+  "text": "Das muss im Voraus geplant und kalkuliert worden / sein - auf so eine Idee wäre \\c[9]Kris\\c[0] gar nicht / gekommen!"
+ },
+ {
+  "id": "t0258",
+  "wer": "Stefan",
+  "text": "Stimmt, so gesehen ist \\c[9]Kris\\c[0] der Unverdächtigste / hier."
+ },
+ {
+  "id": "t0259",
+  "wer": "Kris",
+  "text": "Haltet ihr mich wirklich alle für so dumm...?"
+ },
+ {
+  "id": "t0260",
+  "wer": "Stefan",
+  "text": "Ja."
+ },
+ {
+  "id": "t0261",
+  "wer": "Stefan",
+  "text": "Als ob du wüsstest, wie man eine Zeitbombe bastelt / und in der Wand versteckt, ich bitte dich!"
+ },
+ {
+  "id": "t0262",
+  "wer": "Rhia",
+  "text": "Oder wo man ein Nachtsichtgerät herbekommt / und wie man es benutzt."
+ },
+ {
+  "id": "t0263",
+  "wer": "Kris",
+  "text": "Jetzt ist aber mal gut! / Ihr solltet eurem neuen Anführer lieber mehr / Respekt entgegenbringen!"
+ },
+ {
+  "id": "t0264",
+  "wer": "Asriel",
+  "text": "Du und Anführer, pah!"
+ },
+ {
+  "id": "t0265",
+  "wer": "Kris",
+  "text": "Wa-? / Natürlich bin ich jetzt euer Anführer, ich war  / doch \\c[10]Klaus\\c[0]' Stellvertreter!"
+ },
+ {
+  "id": "t0266",
+  "wer": "Asriel",
+  "text": "Wir brauchen aber keinen Anführer, der nicht mal / das Ritual beherrscht!"
+ },
+ {
+  "id": "t0267",
+  "wer": "Erwin",
+  "text": "Woher willst du wissen, ob er das Ritual / beherrscht oder nicht?"
+ },
+ {
+  "id": "t0268",
+  "wer": "Asriel",
+  "text": "Weil er, als die Fackeln ausgingen, sofort / gerfragt hat, ob das zum Ritual gehört!"
+ },
+ {
+  "id": "t0269",
+  "wer": "Asriel",
+  "text": "Welcher Anführer würde auf so eine dumme Idee / kommen?!"
+ },
+ {
+  "id": "t0270",
+  "wer": "Kris",
+  "text": "Ich... ich dachte ja nicht, dass das zum Ritual / gehört, aber ich wollte halt sichergehen!"
+ },
+ {
+  "id": "t0271",
+  "wer": "Kris",
+  "text": "\\c[10]Klaus\\c[0] hat mir das Ritual vor ein paar Nächten / genau erklärt! Natürlich beherrsche ich es auch!"
+ },
+ {
+  "id": "t0272",
+  "wer": "Rhia",
+  "text": "Aber sagtest du nicht, der Ritualkreis, den \\c[10]Klaus\\c[0] / gezeichnet hat, sei deiner Meinung nach falsch?"
+ },
+ {
+  "id": "t0273",
+  "wer": "Kris",
+  "text": "Naja, ich war mir ziemlich sicher, dass er ihn mir / anders beschrieben hatte... / Aber da irre ich mich vermutlich..."
+ },
+ {
+  "id": "t0274",
+  "wer": "Asriel",
+  "text": "Das musst du wohl, denn der Kreis, wie er jetzt / gezeichnet ist, ist der einzig korrekte!"
+ },
+ {
+  "id": "t0275",
+  "wer": "Rhia",
+  "text": "Ich stimme zu, er sieht genau aus wie in den / Aufzeichnungen zum Beschwörungsritual."
+ },
+ {
+  "id": "t0276",
+  "wer": "Kris",
+  "text": "Von mir aus, dann hab ich mich halt ein bisschen / falsch erinnert..."
+ },
+ {
+  "id": "t0277",
+  "wer": "Kris",
+  "text": "Aber der Kreis ist ja schon gemalt, also ist das  / doch kein Problem!"
+ },
+ {
+  "id": "t0278",
+  "wer": "Asriel",
+  "text": "Pfff, weil du nämlich, wenn du schon Details am / Ritualkreis falsch erinnerst, bestimmt keine  / anderen Fehler machen wirst, natürlich."
+ },
+ {
+  "id": "t0279",
+  "wer": "Asriel",
+  "text": "\\.\\.\\..\\.\\.\\..\\.\\.\\..\\.\\."
+ },
+ {
+  "id": "t0280",
+  "wer": "Asriel",
+  "text": "Okay, pass auf."
+ },
+ {
+  "id": "t0281",
+  "wer": "Asriel",
+  "text": "Wenn du unbedingt willst, spiel von mir aus den  / neuen Anführer."
+ },
+ {
+  "id": "t0282",
+  "wer": "Asriel",
+  "text": "Aber lass \\c[14]Rhia\\c[0] und mir beim  Ritual freie  / Hand, damit wir es korrekt ausführen können!"
+ },
+ {
+  "id": "t0283",
+  "wer": "Kris",
+  "text": "\\.\\..\\.\\..\\.\\..\\.\\.\\.\\. / Okay, solange ich der Anführer bin..."
+ },
+ {
+  "id": "t0284",
+  "wer": "Stefan",
+  "text": "Mein Gott, wir haben jetzt keine Zeit für diesen / Kindergarten! "
+ },
+ {
+  "id": "t0285",
+  "wer": "Stefan",
+  "text": "Je länger ich euch zuhöre, umso mehr steigt mein / unbändiges Verlangen, jemandem das Genick / zu brechen...!"
+ },
+ {
+  "id": "t0286",
+  "wer": "Ingo",
+  "text": "A-Aber doch bitte nicht meins, ja?"
+ },
+ {
+  "id": "t0287",
+  "wer": "Ingo",
+  "text": "Immerhin komme ich doch von allen am wenigsten / als Täter in Frage...!"
+ },
+ {
+  "id": "t0288",
+  "wer": "Stefan",
+  "text": "Aha, und warum hältst du dich für so unverdächtig?"
+ },
+ {
+  "id": "t0289",
+  "wer": "Ingo",
+  "text": "Weil ich doch gar nicht die Gelegenheit gehabt / hätte, den Sprengsatz hier drin anzubringen!"
+ },
+ {
+  "id": "t0290",
+  "wer": "Ingo",
+  "text": "Im Gegensatz zu euch wohne ich nicht hier in / der Basis, also hätte ich das heute seit meiner / Ankunft machen müssen."
+ },
+ {
+  "id": "t0291",
+  "wer": "Ingo",
+  "text": "Aber \\c[11]Asriel\\c[0] und \\c[16]Stefan\\c[0] haben peinlich genau  / darauf geachtet, dass ich \"keinen Mist baue\", wie  / man so sagt, nicht wahr?"
+ },
+ {
+  "id": "t0292",
+  "wer": "Stefan",
+  "text": "\\..\\..\\..\\.\\."
+ },
+ {
+  "id": "t0293",
+  "wer": "Stefan",
+  "text": "Das stimmt tatsächlich. Seit er heute ankam, hätte  / er nicht die Chance  gehabt, hier unbemerkt  / irgendwas zu präparieren..."
+ },
+ {
+  "id": "t0294",
+  "wer": "Rhia",
+  "text": "Ha! Nach der Logik bin ich dann aber auch / unschuldig! Immerhin wohn ich auch nicht fest / hier!"
+ },
+ {
+  "id": "t0295",
+  "wer": "Stefan",
+  "text": "Nicht unbedingt. Du übernachtest und wohnst zwar / auch nicht in deinem Zimmer in der Basis, aber / du warst schon seit dem frühen Nachmittag hier!"
+ },
+ {
+  "id": "t0296",
+  "wer": "Stefan",
+  "text": "Irgendwann im Laufe des Tages hättest du sicher / eine Chance gehabt, die Ritualkammer zu / betreten, um den Sprengsatz zu deponieren!"
+ },
+ {
+  "id": "t0297",
+  "wer": "Rhia",
+  "text": "Blödsinn, ich hab seit ich heute angekommen bin  / nicht ein Mal mein Zimmer verlassen!"
+ },
+ {
+  "id": "t0298",
+  "wer": "Rhia",
+  "text": "Ich hab den ganzen Tag heilige Schriften gelesen!"
+ },
+ {
+  "id": "t0299",
+  "wer": "Asriel",
+  "text": "Stimmt, seit \\c[16]Stefan\\c[0] und ich hier Wache gehalten / hatten, kam sie zumindest nicht aus ihrem / Zimmer."
+ },
+ {
+  "id": "t0300",
+  "wer": "Asriel",
+  "text": "Niemand ist in dieser Zeit durch den Vorraum / gekommen - außer \\c[13]Rachel\\c[0]."
+ },
+ {
+  "id": "t0301",
+  "wer": "Rachel",
+  "text": "Wa- was ist mit mir?!"
+ },
+ {
+  "id": "t0302",
+  "wer": "Asriel",
+  "text": "Du kamst aus dem äußeren Bereich der Basis / herein und bist direkt zu \\c[14]Rhias\\c[0] und deinen / Zimmern gegangen."
+ },
+ {
+  "id": "t0303",
+  "wer": "Asriel",
+  "text": "Wo kamst du her? Außer \\c[10]Klaus\\c[0], \\c[9]Kris\\c[0], \\c[15]Ingo\\c[0] / und \\c[16]Stefan\\c[0] hätte niemand einen Grund gehabt, / so spät Abends noch in dem Teil der Basis zu sein!"
+ },
+ {
+  "id": "t0304",
+  "wer": "Stefan",
+  "text": "Sie kam mir entgegen, als ich in den inneren Teil / der Basis kam, um euren dummen Streit zu / schlichten."
+ },
+ {
+  "id": "t0305",
+  "wer": "Asriel",
+  "text": "Dummen-?!"
+ },
+ {
+  "id": "t0306",
+  "wer": "Rachel",
+  "text": "Genau, während ihr damit beschäftigt wart, euch / anzubrüllen wie Affen, bin ich gegangen, um \\c[10]Klaus\\c[0] / zu treffen - den einzig richtigen Mann hier!"
+ },
+ {
+  "id": "t0307",
+  "wer": "Kris",
+  "text": "Ja, ich bin bei \\c[10]Klaus'\\c[0] Zimmer mit ihr / zusammengeprallt."
+ },
+ {
+  "id": "t0308",
+  "wer": "Rachel",
+  "text": "Ach ja, genau - PASS GEFÄLLIGST BESSER AUF, / WO DU HIN RENNST!"
+ },
+ {
+  "id": "t0309",
+  "wer": "Rachel",
+  "text": "Du hast mich im Dunkeln gerade SCHON WIEDER / umgerannt, du Lusche!"
+ },
+ {
+  "id": "t0310",
+  "wer": "Kris",
+  "text": "Aber dafür konnte ich doch nichts, immerhin war / es dunkel...!"
+ },
+ {
+  "id": "t0311",
+  "wer": "Kris",
+  "text": "Tut mir Leid, wenn dadurch was kaputt gegangen / ist..."
+ },
+ {
+  "id": "t0312",
+  "wer": "Erwin",
+  "text": "Kaputt?"
+ },
+ {
+  "id": "t0313",
+  "wer": "Kris",
+  "text": "Ja, kurz nach unserem Zusammenprall hab ich / ein Geräusch wie von splitterndem Glas gehört."
+ },
+ {
+  "id": "t0314",
+  "wer": "Rachel",
+  "text": "...!"
+ },
+ {
+  "id": "t0315",
+  "wer": "Asriel",
+  "text": "Tatsache, hier liegen Glassplitter! / Sieht aus wie von einer Phiole oder einem / Reagenzglas oder sowas..."
+ },
+ {
+  "id": "t0316",
+  "wer": "Kris",
+  "text": "Tut mir Leid..."
+ },
+ {
+  "id": "t0317",
+  "wer": "Stefan",
+  "text": "Hör auf, dich zu entschuldigen, du Pfeife!"
+ },
+ {
+  "id": "t0318",
+  "wer": "Stefan",
+  "text": "So, \\c[13]Rachel\\c[0], dann erklär mal! / Was war das für ein Fläschchen?"
+ },
+ {
+  "id": "t0319",
+  "wer": "Rachel",
+  "text": "\\.\\.\\..\\.\\.\\..\\.\\.\\..\\.\\.\\."
+ },
+ {
+  "id": "t0320",
+  "wer": "Rachel",
+  "text": "Meine Medizin."
+ },
+ {
+  "id": "t0321",
+  "wer": "Stefan",
+  "text": "Was für Medizin?!"
+ },
+ {
+  "id": "t0322",
+  "wer": "Rachel",
+  "text": "Weil \\.\\.\\.\\c[10]Klaus\\c[0] mich nicht wollte, hab ich  / angefangen\\..\\..\\..\\. schlechte Gedanken zu bekommen\\.\\..\\.\\..\\.\\.."
+ },
+ {
+  "id": "t0323",
+  "wer": "Rachel",
+  "text": "Diese Medizin hilft mir, das zu vergessen..."
+ },
+ {
+  "id": "t0324",
+  "wer": "Stefan",
+  "text": "Heh, haben die vielen Körbe dich also doch / getroffen!"
+ },
+ {
+  "id": "t0325",
+  "wer": "Asriel",
+  "text": "Also, hier kleben jedenfalls ein paar Tropfen von / einer Flüssigkeit an den Scherben."
+ },
+ {
+  "id": "t0326",
+  "wer": "Asriel",
+  "text": "Farblos, geruchslos und dünnflüssig, sieht aus / wie Wasser."
+ },
+ {
+  "id": "t0327",
+  "wer": "Kris",
+  "text": "Sie trinkt Wasser, um sich besser zufühlen...?"
+ },
+ {
+  "id": "t0328",
+  "wer": "Stefan",
+  "text": "Nein, in dem Wasser wird irgendein Mittel gelöst / sein."
+ },
+ {
+  "id": "t0329",
+  "wer": "Stefan",
+  "text": "Oder ein-"
+ },
+ {
+  "id": "t0330",
+  "wer": "Rhia",
+  "text": "Gift."
+ },
+ {
+  "id": "t0331",
+  "wer": "Erwin",
+  "text": "Denkbar wäre es, es gibt genug Gifte, die sich / restlos in Wasser lösen lassen."
+ },
+ {
+  "id": "t0332",
+  "wer": "Erwin",
+  "text": "Wäre es beispielsweise..."
+ },
+ {
+  "id": "t0333",
+  "wer": "Erwin",
+  "text": "Moment, lass mich mal riechen!"
+ },
+ {
+  "id": "t0334",
+  "wer": "Erwin",
+  "text": "Tatsächlich! / Das ist Zyankali, keine Frage!"
+ },
+ {
+  "id": "t0335",
+  "wer": "Asriel",
+  "text": "Wa-? Und woher die Erkenntnis?"
+ },
+ {
+  "id": "t0336",
+  "wer": "Erwin",
+  "text": "Zyankali hat einen unverkennbaren / Mandelgeruch - allerdings kann den nicht / jeder wahrnehmen."
+ },
+ {
+  "id": "t0337",
+  "wer": "Rachel",
+  "text": "Was- was für ein Quatsch! Das ist doch kein / Gift...!"
+ },
+ {
+  "id": "t0338",
+  "wer": "Stefan",
+  "text": "Na, das lässt sich doch sehr einfach ermitteln."
+ },
+ {
+  "id": "t0339",
+  "wer": "Rachel",
+  "text": "...?"
+ },
+ {
+  "id": "t0340",
+  "wer": "Stefan",
+  "text": "Leck das Glas ab und schluck die Tropfen!"
+ },
+ {
+  "id": "t0341",
+  "wer": "Stefan",
+  "text": "Ist ja nur Medizin, nicht wahr?"
+ },
+ {
+  "id": "t0342",
+  "wer": "Rachel",
+  "text": "Aber- ich darf meine Medizin nicht einfach so / nehmen, es gibt feste Zeiten, an die ich mich / halten muss...!"
+ },
+ {
+  "id": "t0343",
+  "wer": "Erwin",
+  "text": "Keine Bange. Das sind so wenige Tröpfchen, da / sollte die Dosis eigentlich nicht letal für dich / sein."
+ },
+ {
+  "id": "t0344",
+  "wer": "Erwin",
+  "text": "Allerdings führen auch so minimale Dosen oft / zu schweren Folgeschäden und können dein / ganzes Leben ruinieren!"
+ },
+ {
+  "id": "t0345",
+  "wer": "Rachel",
+  "text": "Okay. Fein. Ich geb's zu."
+ },
+ {
+  "id": "t0346",
+  "wer": "Rachel",
+  "text": "Ja, da war Gift in dem Fläschchen. / Zyankali oder sonstwas, was weiß ich?!"
+ },
+ {
+  "id": "t0347",
+  "wer": "Rachel",
+  "text": "Aber ich hab niemanden damit umgebracht! / \\c[10]Klaus\\c[0] wurde doch erstochen!"
+ },
+ {
+  "id": "t0348",
+  "wer": "Erwin",
+  "text": "Zyankali tötet schnell. Es wird oft von Spionen / und dergleichen eingesetzt, um sich im Notfall / selbst das Leben zu nehmen."
+ },
+ {
+  "id": "t0349",
+  "wer": "Erwin",
+  "text": "Ihr wisst schon, falls eine Mission...  / fehlschlägt."
+ },
+ {
+  "id": "t0350",
+  "wer": "Rachel",
+  "text": "Wa-? Als ob ich mich selbst töten würde!"
+ },
+ {
+  "id": "t0351",
+  "wer": "Stefan",
+  "text": "Sondern wen?"
+ },
+ {
+  "id": "t0352",
+  "wer": "Rachel",
+  "text": "Niemanden! Warum sollte ich jemanden  / umbringen wollen?!"
+ },
+ {
+  "id": "t0353",
+  "wer": "Rachel",
+  "text": "Außerdem hat \\c[12]Erwin\\c[0] doch gesagt, dass das / gar nicht genug Gift ist, um jemanden / umzubringen!"
+ },
+ {
+  "id": "t0354",
+  "wer": "Stefan",
+  "text": "Aha. Und wozu dann überhaupt das Gift?"
+ },
+ {
+  "id": "t0355",
+  "wer": "Rachel",
+  "text": "\\.\\..\\.\\..\\.\\.."
+ },
+ {
+  "id": "t0356",
+  "wer": "Rachel",
+  "text": "Das ist ein Geheimnis!"
+ },
+ {
+  "id": "t0357",
+  "wer": "Asriel",
+  "text": "Dann haben wir ja unsere Täterin! / \\c[14]Schwester Rhia\\c[0], wie viel Zeit bleibt uns noch?"
+ },
+ {
+  "id": "t0358",
+  "wer": "Rhia",
+  "text": "Knapp 40 Minuten."
+ },
+ {
+  "id": "t0359",
+  "wer": "Asriel",
+  "text": "Perfekt! Dann wollen wir mal-"
+ },
+ {
+  "id": "t0360",
+  "wer": "Stefan",
+  "text": "Noch nicht."
+ },
+ {
+  "id": "t0361",
+  "wer": "Rhia",
+  "text": "Huh?"
+ },
+ {
+  "id": "t0362",
+  "wer": "Stefan",
+  "text": "Ich sagte noch nicht. / Sie ist extrem verdächtig, aber das heißt noch / nicht, dass sie \\c[10]Klaus\\c[0] getötet hat."
+ },
+ {
+  "id": "t0363",
+  "wer": "Stefan",
+  "text": "Am Ende hat sie \\c[14]Rhias\\c[0] Trinkwasser vergiftet, / damit sie keine Rivalin in ihrem Kampf um / \\c[10]Klaus\\c[0] hat, wer weiß?"
+ },
+ {
+  "id": "t0364",
+  "wer": "Stefan",
+  "text": "Würde ich ihr eher zutrauen, als ihren Angebeteten / abmurksen zu wollen!"
+ },
+ {
+  "id": "t0365",
+  "wer": "Rachel",
+  "text": "Genau! / Natürlich habe ich \\c[10]Klaus\\c[0] - meinen geliebten / \\c[10]Klaus\\c[0] - nicht getötet!"
+ },
+ {
+  "id": "t0366",
+  "wer": "Rhia",
+  "text": "Aber mich würdest du vergiften, oder was?!"
+ },
+ {
+  "id": "t0367",
+  "wer": "Rhia",
+  "text": "Na, das könnte dir so passen!"
+ },
+ {
+  "id": "t0368",
+  "wer": "Rhia",
+  "text": "Ich sage, wir opfern \\c[13]Rachel\\c[0]! / Ob sie \\c[10]Klaus\\c[0] getötet hat oder nicht, eine / angehende Mörderin ist sie auf jeden Fall!"
+ },
+ {
+  "id": "t0369",
+  "wer": "Asriel",
+  "text": "Sehr gut! Ob nun \\c[13]Rachel\\c[0] oder \\c[15]Ingo\\c[0], / Hauptsache, wir führen das Ritual endlich / durch...!"
+ },
+ {
+  "id": "t0370",
+  "wer": "Stefan",
+  "text": "Und ich sage immernoch nein!"
+ },
+ {
+  "id": "t0371",
+  "wer": "Stefan",
+  "text": "Solange wir \\c[10]Klaus'\\c[0] Mörder nicht gefunden haben, / wird hier NIEMAND umgebracht!"
+ },
+ {
+  "id": "t0372",
+  "wer": "Stefan",
+  "text": "Am Ende entgehen uns so nur wertvolle Infos, / die sie uns geben könnten!"
+ },
+ {
+  "id": "t0373",
+  "wer": "Asriel",
+  "text": "Aber wenn der \\c[17]Große Sataniel\\c[0] \\c[10]Klaus\\c[0] doch nach / dem Ritual sowieso wiederbelebt...!"
+ },
+ {
+  "id": "t0374",
+  "wer": "Stefan",
+  "text": "Darauf werde ich mich nicht verlassen!"
+ },
+ {
+  "id": "t0375",
+  "wer": "Stefan",
+  "text": "Schluss jetzt, indem wir uns gegenseitig an die / Gurgel gehen, kommen wir nicht weiter!"
+ },
+ {
+  "id": "t0376",
+  "wer": "Stefan",
+  "text": "\\c[12]Erwin\\c[0] hat eine Schusswaffe in die Basis / geschmuggelt und \\c[13]Rachel\\c[0] wollte irgendwen / vergiften."
+ },
+ {
+  "id": "t0377",
+  "wer": "Erwin",
+  "text": "Aber wie gesagt nur, um uns zu schützen!"
+ },
+ {
+  "id": "t0378",
+  "wer": "Stefan",
+  "text": "\\.\\..\\.\\..\\.\\..\\.\\.\\. / Vielleicht."
+ },
+ {
+  "id": "t0379",
+  "wer": "Stefan",
+  "text": "In jedem Fall sehe ich die beiden im Moment als / die verdächtigsten an."
+ },
+ {
+  "id": "t0380",
+  "wer": "Erwin",
+  "text": "\\..\\..\\..\\.\\. / Na schön, wenn du meinst..."
+ },
+ {
+  "id": "t0381",
+  "wer": "Rhia",
+  "text": "Moment, das ist noch nicht alles!"
+ },
+ {
+  "id": "t0382",
+  "wer": "Stefan",
+  "text": "Was meinst du?"
+ },
+ {
+  "id": "t0383",
+  "wer": "Rhia",
+  "text": "\\c[13]Rachel\\c[0] hatte ja ihr Zimmer verlassen."
+ },
+ {
+  "id": "t0384",
+  "wer": "Rhia",
+  "text": "Als sie später zurückkam, habe ich aus ihrem  / Zimmer  gehört, wie sie mit jemandem gesprochen  / hat!"
+ },
+ {
+  "id": "t0385",
+  "wer": "Rhia",
+  "text": "Sie muss ein Telefon in die Basis geschmuggelt / haben!"
+ },
+ {
+  "id": "t0386",
+  "wer": "Asriel",
+  "text": "Kontakt mit Außenstehenden ist eine SÜNDE!"
+ },
+ {
+  "id": "t0387",
+  "wer": "Rhia",
+  "text": "Exakt!"
+ },
+ {
+  "id": "t0388",
+  "wer": "Rhia",
+  "text": "Ein Grund mehr, dass ich sie überaus verdächtig / finde!"
+ },
+ {
+  "id": "t0389",
+  "wer": "Rachel",
+  "text": "Wie? Was? Ich hab mit überhaupt niemandem / geredet! Was behauptest du da?!"
+ },
+ {
+  "id": "t0390",
+  "wer": "Ingo",
+  "text": "Und wenn \\c[13]Rachel\\c[0] Kontakt mit der / Außenwelt haben sollte...?"
+ },
+ {
+  "id": "t0391",
+  "wer": "Asriel",
+  "text": "Würde sie damit gegen die Regeln unserer / Gemeinschaft - gegen \\c[10]Klaus'\\c[0] Regeln -  / verstoßen!"
+ },
+ {
+  "id": "t0392",
+  "wer": "Asriel",
+  "text": "Sie könnte eine Spionin sein oder sonstwie gegen / uns paktieren!"
+ },
+ {
+  "id": "t0393",
+  "wer": "Rachel",
+  "text": "Was für ein BLÖDSINN! / Ich würde NIEMALS gegen \\c[10]Klaus\\c[0] \"paktieren\"!"
+ },
+ {
+  "id": "t0394",
+  "wer": "Stefan",
+  "text": "Das sollte sich ja leicht herausfinden lassen."
+ },
+ {
+  "id": "t0395",
+  "wer": "Stefan",
+  "text": "\\c[9]Kris\\c[0]! / Du bist neben \\c[15]Ingo\\c[0] der Unverdächtigste hier."
+ },
+ {
+  "id": "t0396",
+  "wer": "Stefan",
+  "text": "Also werdet ihr beiden jetzt die Zimmer der / anderen durchsuchen."
+ },
+ {
+  "id": "t0397",
+  "wer": "Stefan",
+  "text": "Guckt, ob ihr bei \\c[13]Rachel\\c[0] ein Telefon findet, / aber durchsucht auch alle anderen Räume im / inneren Bereich!"
+ },
+ {
+  "id": "t0398",
+  "wer": "Asriel",
+  "text": "Bitte was?! Meinen etwa auch?!"
+ },
+ {
+  "id": "t0399",
+  "wer": "Stefan",
+  "text": "Und ob! / Keiner von euch ist völlig unverdächtig, also / wird auch jeder unter die Lupe genommen!"
+ },
+ {
+  "id": "t0400",
+  "wer": "Stefan",
+  "text": "Guckt außerdem, ob und wo ihr sonst noch / Spuren von Sprengsätzen findet."
+ },
+ {
+  "id": "t0401",
+  "wer": "Stefan",
+  "text": "Wenn sich in \\c[12]Erwins\\c[0] Zimmer keine solchen / Spuren finden, wissen wir, dass er gelogen / hat."
+ },
+ {
+  "id": "t0402",
+  "wer": "Stefan",
+  "text": "Ich werde derweil auf unsere Verdächtigen hier  / aufpassen!"
+ },
+ {
+  "id": "t0403",
+  "wer": "Kris",
+  "text": "Und... ich soll wirklich \\c[15]Ingo\\c[0] mitnehmen?"
+ },
+ {
+  "id": "t0404",
+  "wer": "Stefan",
+  "text": "Ja. Es ist praktisch unmöglich, dass er der / Mörder ist. Er könnte ein Komplize sein, also / pass auf ihn auf."
+ },
+ {
+  "id": "t0405",
+  "wer": "Stefan",
+  "text": "Aber hauptsächlich soll er auf dich aufpassen. / Auch, wenn du unverdächtig bist, könntest du / trotzdem immernoch der Mörder sein."
+ },
+ {
+  "id": "t0406",
+  "wer": "Kris",
+  "text": "\\.\\..\\.\\..\\.\\..\\.\\. / Verstanden. Komm, \\c[15]Ingo\\c[0], wir werden uns die / Räume im inneren Bereich ansehen!"
+ },
+ {
+  "id": "t0407",
+  "wer": "Ingo",
+  "text": "Aber gern!"
+ },
+ {
+  "id": "t0408",
+  "wer": "Stefan",
+  "text": "Da seid ihr ja endlich! / Hättet ihr euch nicht ein bisschen beeilen / können?!"
+ },
+ {
+  "id": "t0409",
+  "wer": "Stefan",
+  "text": "Die beiden Verrückten hier machen mich / WAHNSINNIG!"
+ },
+ {
+  "id": "t0410",
+  "wer": "Asriel",
+  "text": "VERRÜCKT?!"
+ },
+ {
+  "id": "t0411",
+  "wer": "Asriel",
+  "text": "Du sprichst wie jemand, der den \\c[17]Großen Sataniel\\c[0] / nicht ausreichend anbetet...!"
+ },
+ {
+  "id": "t0412",
+  "wer": "Stefan",
+  "text": "SCHNAUZE VERDAMMT!"
+ },
+ {
+  "id": "t0413",
+  "wer": "Stefan",
+  "text": "Ich will mit eurem okkulten Hokuspokus nichts / zu tun haben!"
+ },
+ {
+  "id": "t0414",
+  "wer": "Stefan",
+  "text": "Ich gehöre nur dazu, weil ich \\c[10]Klaus\\c[0] respektiert / habe."
+ },
+ {
+  "id": "t0415",
+  "wer": "Rachel",
+  "text": "Bah, und weil du bei uns die Gelegenheit / hattest, Leute zu drangsalieren und zu töten!"
+ },
+ {
+  "id": "t0416",
+  "wer": "Stefan",
+  "text": "Heh, du hast gar keine Vorstellung davon, was / ich mit dir machen werde, wenn wir sicher sind, / dass du die Mörderin bist...!"
+ },
+ {
+  "id": "t0417",
+  "wer": "Rachel",
+  "text": "ZUM LETZTEN MAL, ICH WAR'S NICHT!"
+ },
+ {
+  "id": "t0418",
+  "wer": "Kris",
+  "text": "Zumindest in einem hat sie nicht gelogen: / Sie hatte kein Handy oder sonstwas in ihrem / Zimmer."
+ },
+ {
+  "id": "t0419",
+  "wer": "Rachel",
+  "text": "Sag ich ja!!!"
+ },
+ {
+  "id": "t0420",
+  "wer": "Rhia",
+  "text": "Bist du sicher...? / Ich weiß, dass ich sie durch ihre Tür hindurch / mit jemandem habe reden hören..."
+ },
+ {
+  "id": "t0421",
+  "wer": "Rachel",
+  "text": "LÜGE!!!"
+ },
+ {
+  "id": "t0422",
+  "wer": "Erwin",
+  "text": "Immer mit der Ruhe..."
+ },
+ {
+  "id": "t0423",
+  "wer": "Stefan",
+  "text": "Was ist mit \\c[12]Erwins\\c[0] Zimmer? / Gab es da auch einen Riss mit / Explosionsrückständen?"
+ },
+ {
+  "id": "t0424",
+  "wer": "Kris",
+  "text": "Ja. / In jedem Zimmer war einer, außer in \\c[13]Rachels\\c[0]."
+ },
+ {
+  "id": "t0425",
+  "wer": "Rhia",
+  "text": "Schon wieder \\c[13]Rachel\\c[0]...!"
+ },
+ {
+  "id": "t0426",
+  "wer": "Rachel",
+  "text": "Na und?! Was soll das bedeuten?!"
+ },
+ {
+  "id": "t0427",
+  "wer": "Rachel",
+  "text": "Natürlich war in meinem Zimmer keine Bombe - / ich war ja auch den ganzen Tag da drin!"
+ },
+ {
+  "id": "t0428",
+  "wer": "Stefan",
+  "text": "\\.\\..\\.\\..\\.\\..\\.\\."
+ },
+ {
+  "id": "t0429",
+  "wer": "Rachel",
+  "text": "... bis auf die 5 Minuten, die ich versucht habe, / \\c[10]Klaus\\c[0] zu treffen, um ihm meine Liebe zu / gestehen, natürlich..."
+ },
+ {
+  "id": "t0430",
+  "wer": "Rachel",
+  "text": "Aber in der Zeit hatte der Täter eben keine / Gelegenheit, eine Bombe bei mir zu / verstecken!"
+ },
+ {
+  "id": "t0431",
+  "wer": "Rhia",
+  "text": "Das stimmt, ich war die ganze Zeit in meinem / Zimmer, während \\c[13]Rachel\\c[0] weg war."
+ },
+ {
+  "id": "t0432",
+  "wer": "Rhia",
+  "text": "Niemand hätte unbemerkt in ihr Zimmer gehen / können, um einen Sprengsatz anzubringen."
+ },
+ {
+  "id": "t0433",
+  "wer": "Stefan",
+  "text": "Niemand - außer dir."
+ },
+ {
+  "id": "t0434",
+  "wer": "Rhia",
+  "text": "Exakt, also scheide ich als Täterin ja wohl aus!"
+ },
+ {
+  "id": "t0435",
+  "wer": "Stefan",
+  "text": "Nicht unbedingt. Wärst du die Täterin, hättest / du doch \\c[13]Rachels\\c[0] Zimmer auslassen können, / nur um jetzt genau dieses \"Alibi\" zu haben."
+ },
+ {
+  "id": "t0436",
+  "wer": "Rhia",
+  "text": "Lächerlich!"
+ },
+ {
+  "id": "t0437",
+  "wer": "Kris",
+  "text": "Moment mal!"
+ },
+ {
+  "id": "t0438",
+  "wer": "Stefan",
+  "text": "Huh?"
+ },
+ {
+  "id": "t0439",
+  "wer": "Kris",
+  "text": "Das erinnert mich an etwas anderes."
+ },
+ {
+  "id": "t0440",
+  "wer": "Kris",
+  "text": "Während ich mit \\c[10]Klaus\\c[0] zusammen unterwegs / war, um das Opfer zu holen, sagte er zu mir, / dass wir verfolgt würden!"
+ },
+ {
+  "id": "t0441",
+  "wer": "Stefan",
+  "text": "UND DAS FÄLLT DIR JETZT EIN?!"
+ },
+ {
+  "id": "t0442",
+  "wer": "Kris",
+  "text": "\\c[10]Klaus\\c[0] meinte etwas später, dass der- oder / diejenige aufgegeben hätte - oder er sich / vielleicht geirrt hat."
+ },
+ {
+  "id": "t0443",
+  "wer": "Kris",
+  "text": "Also hab ich nicht weiter drüber nachgedacht...\\! / Aber das Gerede über Alibis und sich zu \\c[10]Klaus\\c[0] / schleichen hat mich eben daran erinnert."
+ },
+ {
+  "id": "t0444",
+  "wer": "Rachel",
+  "text": "\\c[10]Klaus\\c[0] und sich irren?! / Niemals!"
+ },
+ {
+  "id": "t0445",
+  "wer": "Asriel",
+  "text": "Also, das war, nachdem wir den Kreis gemalt haben, / also etwa eine halbe Stunde vor dem großen / Ritual, richtig?"
+ },
+ {
+  "id": "t0446",
+  "wer": "Kris",
+  "text": "Genau."
+ },
+ {
+  "id": "t0447",
+  "wer": "Stefan",
+  "text": "\\c[14]Rhia\\c[0], du sagtest, du warst die ganze Zeit in  / deinem Zimmer und hast \\c[13]Rachel\\c[0] nur einmal  / rauskommen sehen?"
+ },
+ {
+  "id": "t0448",
+  "wer": "Rhia",
+  "text": "Stimmt, und reden hören hab ich sie in dieser / Zeit auch, das kann sie also nicht gewesen sein..."
+ },
+ {
+  "id": "t0449",
+  "wer": "Rachel",
+  "text": "Natürlich nicht! / Ich sag doch, ich bin unschuldig!"
+ },
+ {
+  "id": "t0450",
+  "wer": "Stefan",
+  "text": "\\c[12]Erwin\\c[0], wo warst du denn etwa eine  / halbe Stunde vor dem Mord...?"
+ },
+ {
+  "id": "t0451",
+  "wer": "Ingo",
+  "text": "Er war mit mir zusammen. / Wir haben uns in ein Gespräch vertieft und / wirklich herrlich unterhalten!"
+ },
+ {
+  "id": "t0452",
+  "wer": "Ingo",
+  "text": "Das war kurz, nachdem ihr zu viert in den / Ritualraum gegangen wart, um den Kreis zu / malen."
+ },
+ {
+  "id": "t0453",
+  "wer": "Erwin",
+  "text": "Stimmt, ich wollte gerade mal in den Vorraum / schauen, wie die Vorbereitungen laufen, da habe  / ich \\c[15]Ingo\\c[0] getroffen."
+ },
+ {
+  "id": "t0454",
+  "wer": "Erwin",
+  "text": "Er hatte gerade \\c[11]Asriels\\c[0] Zimmer betreten / und-"
+ },
+ {
+  "id": "t0455",
+  "wer": "Asriel",
+  "text": "WAS?! / Was hatte der Pisser in meinem Zimmer zu / suchen?!"
+ },
+ {
+  "id": "t0456",
+  "wer": "Asriel",
+  "text": "Er entweiht es mit seiner bloßen Anwesen-"
+ },
+ {
+  "id": "t0457",
+  "wer": "Stefan",
+  "text": "JETZT HALT ENDLICH DIE SCHNAUZE!"
+ },
+ {
+  "id": "t0458",
+  "wer": "Stefan",
+  "text": "Dein Fanatiker-Gelaber stört!"
+ },
+ {
+  "id": "t0459",
+  "wer": "Stefan",
+  "text": "Wenn du dein Ritual durchführen willst, sei / endlich leise, bis wir den Mörder gefunden haben, / klar?!"
+ },
+ {
+  "id": "t0460",
+  "wer": "Asriel",
+  "text": "\\|.\\|.\\|.\\|"
+ },
+ {
+  "id": "t0461",
+  "wer": "Stefan",
+  "text": "Gut!"
+ },
+ {
+  "id": "t0462",
+  "wer": "Stefan",
+  "text": "Um also zusammenzufassen:"
+ },
+ {
+  "id": "t0463",
+  "wer": "Stefan",
+  "text": "\\c[13]Rachel\\c[0] hat ein Alibi von \\c[14]Rhia\\c[0], \\c[15]Ingo\\c[0] und / \\c[12]Erwin\\c[0] decken sich gegenseitig und \\c[11]Asriel\\c[0] / und ich waren die ganze Zeit im Ritualraum."
+ },
+ {
+  "id": "t0464",
+  "wer": "Stefan",
+  "text": "Sprich, es gibt nur eine Person, die als  / heimlicher Verfolger in Frage kommt."
+ },
+ {
+  "id": "t0465",
+  "wer": "Kris",
+  "text": "Ah, du hast Recht! / Die einzige Person, die als Verfolger in Frage / kommt, wäre..."
+ },
+ {
+  "id": "t0466",
+  "wer": "Stefan",
+  "text": "Häh? Du hast dich selbst verfolg oder wie?!"
+ },
+ {
+  "id": "t0467",
+  "wer": "Stefan",
+  "text": "Meine Fresse, mach gefälligst nur den Mund / auf, wenn du was Schlaues zu sagen hast!"
+ },
+ {
+  "id": "t0468",
+  "wer": "Asriel",
+  "text": "Ey! Was soll das denn heißen?! / Ich war mit \\c[16]Stefan\\c[0] zusammen hier im / Ritualraum, bis ihr zurückkamt, klar?!"
+ },
+ {
+  "id": "t0469",
+  "wer": "Stefan",
+  "text": "Das stimmt, \\c[11]Asriel\\c[0] kann euch nicht / verfolgt haben."
+ },
+ {
+  "id": "t0470",
+  "wer": "Stefan",
+  "text": "Was du gewusst hättest, wenn du mal zuhören / würdest, du Pfeife!"
+ },
+ {
+  "id": "t0471",
+  "wer": "Stefan",
+  "text": "Wa-?!\\.\\.\\. / Wenn du schon nicht zuhörst, halt wenigstens / deine dumme Fresse!"
+ },
+ {
+  "id": "t0472",
+  "wer": "Stefan",
+  "text": "Ich war die ganze Zeit, während ihr beiden / unterwegs wart, mit \\c[11]Asriel\\c[0] / zusammen hier im Ritualraum!"
+ },
+ {
+  "id": "t0473",
+  "wer": "Ingo",
+  "text": "Aber, aber... / Nicht doch! Ich habe ein so produktives Gespräch / mit \\c[12]Erwin\\c[0] geführt!"
+ },
+ {
+  "id": "t0474",
+  "wer": "Ingo",
+  "text": "Ihr werdet mich doch nicht einfach als Täter / dastehen lassen wollen...?"
+ },
+ {
+  "id": "t0475",
+  "wer": "Erwin",
+  "text": "Das stimmt! Wir waren die Stunde vor dem Ritual / die ganze Zeit zusammen!"
+ },
+ {
+  "id": "t0476",
+  "wer": "Stefan",
+  "text": "Und das wäre dir auch klar gewesen, wenn du mal / zuhören würdest, du Pfeife!"
+ },
+ {
+  "id": "t0477",
+  "wer": "Rhia",
+  "text": "Wa-?!"
+ },
+ {
+  "id": "t0478",
+  "wer": "Stefan",
+  "text": "Ganz genau!"
+ },
+ {
+  "id": "t0479",
+  "wer": "Erwin",
+  "text": "Aber nein! Ich war die ganze Zeit bis zum Ritual / mit \\c[15]Ingo\\c[0] zusammen in \\c[11]Asriels\\c[0] / Zimmer!"
+ },
+ {
+  "id": "t0480",
+  "wer": "Ingo",
+  "text": "Das ist wahr. Wir haben ein sehr angenehmes, / produktives Gespräch geführt."
+ },
+ {
+  "id": "t0481",
+  "wer": "Rachel",
+  "text": "Sag mal, bist du jetzt komplett verblödet?!"
+ },
+ {
+  "id": "t0482",
+  "wer": "Rachel",
+  "text": "\\c[14]Rhia\\c[0] hat doch gesagt, dass ich in meinem  / Zimmer war und sie mich gehört hat!"
+ },
+ {
+  "id": "t0483",
+  "wer": "Rachel",
+  "text": "Auch wenn ich natürlich mit niemandem gesprochen / habe! Keine Ahnung, WAS sie da gehört hat..."
+ },
+ {
+  "id": "t0484",
+  "wer": "Stefan",
+  "text": "Ja... und genau das war ihr Fehler."
+ },
+ {
+  "id": "t0485",
+  "wer": "Stefan",
+  "text": "Damit ist sie die einzige, die noch als heimliche / Verfolgerin in Frage kommt!"
+ },
+ {
+  "id": "t0486",
+  "wer": "Stefan",
+  "text": "Nein, dieser heimliche Verfolger kann nur eine / Person sein!"
+ },
+ {
+  "id": "t0487",
+  "wer": "Stefan",
+  "text": "\\c[14]Rhia\\c[0]!"
+ },
+ {
+  "id": "t0488",
+  "wer": "Rhia",
+  "text": "Ich bin überhaupt niemandem nachgeschlichen! / Warum sollte ich das tun?!"
+ },
+ {
+  "id": "t0489",
+  "wer": "Stefan",
+  "text": "Vielleicht, um \\c[10]Klaus\\c[0] in einem günstigen / Moment, wenn er allein ist, zu töten...?"
+ },
+ {
+  "id": "t0490",
+  "wer": "Erwin",
+  "text": "Das klingt aber nicht wie etwas, das man spontan  / machen würde, wenn man im Vorfeld Bomben  / platziert und ein Nachtsichtgerät beschafft hat."
+ },
+ {
+  "id": "t0491",
+  "wer": "Erwin",
+  "text": "Dieses Verbrechen wurde geplant!"
+ },
+ {
+  "id": "t0492",
+  "wer": "Erwin",
+  "text": "Meint ihr, der Täter würde diese Planung / riskieren, weil er eine Chance wittert, \\c[10]Klaus\\c[0] / eine halbe Stunde früher zu töten...?"
+ },
+ {
+  "id": "t0493",
+  "wer": "Stefan",
+  "text": "Huh..."
+ },
+ {
+  "id": "t0494",
+  "wer": "Stefan",
+  "text": "Das stimmt schon. / Aber vielleicht ist sie ihm nachgeschlichen, um / irgendwas zu überprüfen?"
+ },
+ {
+  "id": "t0495",
+  "wer": "Stefan",
+  "text": "Oder sie hatte noch was im äußeren Teil der / Basis zu tun und kam nur zufällig kurz nach / ihnen?"
+ },
+ {
+  "id": "t0496",
+  "wer": "Rhia",
+  "text": "Ich hatte überhaupt nichts irgendwo zu tun!"
+ },
+ {
+  "id": "t0497",
+  "wer": "Stefan",
+  "text": "Dass sie nicht zugeben will, dass sie es war, / macht sie jedenfalls verdächtig!"
+ },
+ {
+  "id": "t0498",
+  "wer": "Rhia",
+  "text": "Was \"zugeben\"?! Ich hab mein Zimmer nicht / verlassen! / Vielleicht lügt \\c[9]Kris\\c[0] auch einfach!"
+ },
+ {
+  "id": "t0499",
+  "wer": "Rhia",
+  "text": "Schon mal daran gedacht?!"
+ },
+ {
+  "id": "t0500",
+  "wer": "Kris",
+  "text": "Was? / Ich würde doch niemals über etwas lügen, das mir / \\c[10]Klaus\\c[0] erzählt hat!"
+ },
+ {
+  "id": "t0501",
+  "wer": "Stefan",
+  "text": "Aber wenn du dein Zimmer die ganze Zeit nicht / verlassen hast, wieso war dann in deinem / Zimmer auch eine Bombe?!"
+ },
+ {
+  "id": "t0502",
+  "wer": "Rhia",
+  "text": "Was weiß ich?! / Wahrscheinlich hat der Täter die platziert, bevor / ich heute Nachmittag angekommen bin!"
+ },
+ {
+  "id": "t0503",
+  "wer": "Rhia",
+  "text": "Dadurch, dass mein Zimmer die meiste Zeit / leersteht, hätte dazu ja wohl jeder massenhaft / Gelegenheiten gehabt!"
+ },
+ {
+  "id": "t0504",
+  "wer": "Ingo",
+  "text": "Bis auf mich, natürlich."
+ },
+ {
+  "id": "t0505",
+  "wer": "Asriel",
+  "text": "Ich glaube \\c[14]Schwester Rhia\\c[0]! / Wieso sollte sie \\c[10]Klaus\\c[0] töten und damit / das Ritual verhindern wollen?!"
+ },
+ {
+  "id": "t0506",
+  "wer": "Asriel",
+  "text": "Wir beide scheinen ja die einzigen hier zu sein, / denen es damit wirklich ernst ist!"
+ },
+ {
+  "id": "t0507",
+  "wer": "Kris",
+  "text": "Da fällt mir ein, \\c[11]Asriel\\c[0]... / Die Sammlung heiliger Schriftrollen in deinem / Zimmer war unvollständig."
+ },
+ {
+  "id": "t0508",
+  "wer": "Kris",
+  "text": "Hast du etwa welche verloren...?"
+ },
+ {
+  "id": "t0509",
+  "wer": "Asriel",
+  "text": "WAS?!?!?!"
+ },
+ {
+  "id": "t0510",
+  "wer": "Asriel",
+  "text": "Unmöglich! / Ich würde niemals zulassen, dass-"
+ },
+ {
+  "id": "t0511",
+  "wer": "Asriel",
+  "text": "\\c[15]Ingo\\c[0]."
+ },
+ {
+  "id": "t0512",
+  "wer": "Ingo",
+  "text": "J-ja?"
+ },
+ {
+  "id": "t0513",
+  "wer": "Asriel",
+  "text": "Du warst nicht zufällig gerade in meinem Zimmer, / als \\c[12]Erwin\\c[0] dazukam, weil du gerade / Schriftrollen aus meiner Kiste geklaut hast, oder?"
+ },
+ {
+  "id": "t0514",
+  "wer": "Ingo",
+  "text": "A-aber nicht doch! / Ein ehrenwerter Geschäftsmann würde doch / niemals..."
+ },
+ {
+  "id": "t0515",
+  "wer": "Asriel",
+  "text": "Ich habe DICH gefragt, keinen \"ehrenwerten / Geschäftsmann\", du Mistkerl!"
+ },
+ {
+  "id": "t0516",
+  "wer": "Asriel",
+  "text": "\\c[12]Erwin\\c[0]! / War er an meinen Sachen?!"
+ },
+ {
+  "id": "t0517",
+  "wer": "Erwin",
+  "text": "\\|\\|Ehrlich gesagt, ja. / Er stand gerade an deiner Kiste, als ich reinkam, / kam mir im ersten Moment verdächtig vor..."
+ },
+ {
+  "id": "t0518",
+  "wer": "Ingo",
+  "text": "\\c[12]ERWIN\\c[0]!"
+ },
+ {
+  "id": "t0519",
+  "wer": "Ingo",
+  "text": "Wie... wie kannst du nur so schamlos lügen...?"
+ },
+ {
+  "id": "t0520",
+  "wer": "Stefan",
+  "text": "Das werden wir gleich geklärt haben."
+ },
+ {
+  "id": "t0521",
+  "wer": "Ingo",
+  "text": "Wie... wie das...?"
+ },
+ {
+  "id": "t0522",
+  "wer": "Stefan",
+  "text": "Ich werde dich filzen! / Das hätte ich längst mit euch allen machen / sollen!"
+ },
+ {
+  "id": "t0523",
+  "wer": "Stefan",
+  "text": "Und wenn ich dabei Schriftrollen finde..."
+ },
+ {
+  "id": "t0524",
+  "wer": "Asriel",
+  "text": "DANN BRING ICH DICH UM, DU GOTTLOSER!"
+ },
+ {
+  "id": "t0525",
+  "wer": "Ingo",
+  "text": "Ich habe nicht gestohlen!"
+ },
+ {
+  "id": "t0526",
+  "wer": "Ingo",
+  "text": "Ja, ich habe ein paar Schriftrollen eingesteckt - / aber sie gehören mir!\\! / \\c[10]Klaus\\c[0] hat mir eure Schriften versprochen!"
+ },
+ {
+  "id": "t0527",
+  "wer": "Asriel",
+  "text": "Unmöglich! / Solch eine Sünde hätte er nicht begangen...!"
+ },
+ {
+  "id": "t0528",
+  "wer": "Ingo",
+  "text": "Und ob! / Ich gebe euch mein Geld - und dafür bekomme / ich eure Relikte, wenn ihr sie nicht mehr braucht!"
+ },
+ {
+  "id": "t0529",
+  "wer": "Ingo",
+  "text": "Ein guter Handel! Ihr bekommt die Mittel, die ihr / für Schmiergelder, Kautionen und was weiß ich / was braucht."
+ },
+ {
+  "id": "t0530",
+  "wer": "Ingo",
+  "text": "Und ich kann später all diese wundervollen / Kunstschätze gewinnbringend weiterverkaufen!"
+ },
+ {
+  "id": "t0531",
+  "wer": "Asriel",
+  "text": "DU WILLST MIT HEILIGEN SCHRIFTEN HANDELN?!"
+ },
+ {
+  "id": "t0532",
+  "wer": "Ingo",
+  "text": "Ja - mit \\c[10]Klaus'\\c[0] Segen!"
+ },
+ {
+  "id": "t0533",
+  "wer": "Asriel",
+  "text": "DICH BRING ICH UM!!!"
+ },
+ {
+  "id": "t0534",
+  "wer": "Stefan",
+  "text": "NEIN!"
+ },
+ {
+  "id": "t0535",
+  "wer": "Stefan",
+  "text": "Hier wird niemand umgebracht - bis wir den / Mörder gefunden haben."
+ },
+ {
+  "id": "t0536",
+  "wer": "Asriel",
+  "text": "Ist das dein Ernst? / Du verteidigst ihn, du VERRÄTER?!"
+ },
+ {
+  "id": "t0537",
+  "wer": "Stefan",
+  "text": "Sobald wir den Mörder haben, kannst du ihn / meinetwegen umbringen - aber erst dann!"
+ },
+ {
+  "id": "t0538",
+  "wer": "Stefan",
+  "text": "Zuerst muss \\c[10]Klaus\\c[0] gerächt werden..."
+ },
+ {
+  "id": "t0539",
+  "wer": "Ingo",
+  "text": "Ihn nennst du Verräter?!"
+ },
+ {
+  "id": "t0540",
+  "wer": "Ingo",
+  "text": "Du hast ja keine Ahnung!"
+ },
+ {
+  "id": "t0541",
+  "wer": "Ingo",
+  "text": "\\c[12]Erwin\\c[0] ist der wahre Verräter hier!"
+ },
+ {
+  "id": "t0542",
+  "wer": "Ingo",
+  "text": "Er hat es mir selbst erzählt!"
+ },
+ {
+  "id": "t0543",
+  "wer": "Ingo",
+  "text": "Der Idiot dachte, dass ich die Bombe in seinem / Zimmer platziert hätte!"
+ },
+ {
+  "id": "t0544",
+  "wer": "Ingo",
+  "text": "Sagte mir, wir sollten ZUSAMMEN versuchen, den / Kult zu zerstören!"
+ },
+ {
+  "id": "t0545",
+  "wer": "Asriel",
+  "text": "Also ist er auch ein Feind des \\c[17]Großen / Sataniel\\c[0]!"
+ },
+ {
+  "id": "t0546",
+  "wer": "Stefan",
+  "text": "Ist das dein Ernst...?"
+ },
+ {
+  "id": "t0547",
+  "wer": "Ingo",
+  "text": "Natürlich ist das mein Ernst! / Was meint ihr, worüber wir uns knapp eine Stunde / lang unterhalten haben?!"
+ },
+ {
+  "id": "t0548",
+  "wer": "Ingo",
+  "text": "\"Hast du etwa die Bombe platziert?\" / \"Wir haben das gleiche Ziel!\" / \"Wie ist dein Plan? Lass mich dir helfen!\""
+ },
+ {
+  "id": "t0549",
+  "wer": "Ingo",
+  "text": "Er war so aufgeregt, dass er mich kaum hat zu / Wort kommen lassen - zum Glück!"
+ },
+ {
+  "id": "t0550",
+  "wer": "Ingo",
+  "text": "Tut mir ja Leid, \\c[12]Erwin\\c[0], aber ich bin kein / Verräter."
+ },
+ {
+  "id": "t0551",
+  "wer": "Ingo",
+  "text": "Ich hatte nur Angst, dass du mich bei der... / Erlangung einiger Schriftrollen gesehen hattest."
+ },
+ {
+  "id": "t0552",
+  "wer": "Ingo",
+  "text": "Du kannst dir nicht vorstellen, wie froh ich war, / als du mir erzählt hast, gegen die Gruppe hier / zu arbeiten."
+ },
+ {
+  "id": "t0553",
+  "wer": "Erwin",
+  "text": "\\..\\..\\..\\.\\."
+ },
+ {
+  "id": "t0554",
+  "wer": "Erwin",
+  "text": "Das ist offensichtlich eine dreiste Lü-"
+ },
+ {
+  "id": "t0555",
+  "wer": "Kris",
+  "text": "Ach, deshalb das Testament!"
+ },
+ {
+  "id": "t0556",
+  "wer": "Erwin",
+  "text": "!!!"
+ },
+ {
+  "id": "t0557",
+  "wer": "Stefan",
+  "text": "Was für ein Testament?"
+ },
+ {
+  "id": "t0558",
+  "wer": "Kris",
+  "text": "Es war in \\c[12]Erwins\\c[0] Bett versteckt, hier."
+ },
+ {
+  "id": "t0559",
+  "wer": "Stefan",
+  "text": "Hiermit vermache ich, Erwin Elias Mittler, all  / meinen weltlichen Besitz meiner geliebten Frau  / Elena."
+ },
+ {
+  "id": "t0560",
+  "wer": "Stefan",
+  "text": "Sollte dieses Testament gefunden werden, bitte / ich, mich für tot zu erklären und gemäß anderer / von mir im Vorfeld getroffener Vorkehrungen..."
+ },
+ {
+  "id": "t0561",
+  "wer": "Stefan",
+  "text": "...bezüglich meines Ablebens zu verfahren."
+ },
+ {
+  "id": "t0562",
+  "wer": "Stefan",
+  "text": "In dem Fall konnte ich meine Mission leider nicht / erfüllen, was mir Leid tut."
+ },
+ {
+  "id": "t0563",
+  "wer": "Stefan",
+  "text": "Falls jemals jemand Vertrauenswürdiges diese / Zeilen liest, so bitte ich ihn darum, meine  / Mission an meiner Stelle fortzusetzen."
+ },
+ {
+  "id": "t0564",
+  "wer": "Erwin",
+  "text": "\\.\\..\\.\\..\\.\\.."
+ },
+ {
+  "id": "t0565",
+  "wer": "Stefan",
+  "text": "Dann erklär mal. / Was ist deine \"Mission\"?"
+ },
+ {
+  "id": "t0566",
+  "wer": "Asriel",
+  "text": "Unser Ritual zu verhindern natürlich!"
+ },
+ {
+  "id": "t0567",
+  "wer": "Rhia",
+  "text": "Genau! Das war offensichtlich das Motiv hier! / Er muss \\c[10]Klaus\\c[0] getötet haben!"
+ },
+ {
+  "id": "t0568",
+  "wer": "Erwin",
+  "text": "Ihr irrt euch! / Ich habe überhaupt niemanden getötet!"
+ },
+ {
+  "id": "t0569",
+  "wer": "Stefan",
+  "text": "Und deine Mission?!"
+ },
+ {
+  "id": "t0570",
+  "wer": "Erwin",
+  "text": "Euch aufzuhalten."
+ },
+ {
+  "id": "t0571",
+  "wer": "Asriel",
+  "text": "SAG ICH JA!"
+ },
+ {
+  "id": "t0572",
+  "wer": "Erwin",
+  "text": "Ich meine nicht euer Ritual!"
+ },
+ {
+  "id": "t0573",
+  "wer": "Erwin",
+  "text": "Ich meine eure ganze Gruppe! / Ihr habt schon zu viele Unschuldige auf dem / Gewissen!"
+ },
+ {
+  "id": "t0574",
+  "wer": "Erwin",
+  "text": "Früher oder später müsst ihr aufgehalten werden - / wenn nötig mit Gewalt!"
+ },
+ {
+  "id": "t0575",
+  "wer": "Stefan",
+  "text": "Das könnte dir so pass-"
+ },
+ {
+  "id": "t0576",
+  "wer": "Ingo",
+  "text": "Hey, hey, immer langsam...! / Ich gehöre doch eigentlich gar nicht dazu...!"
+ },
+ {
+  "id": "t0577",
+  "wer": "Erwin",
+  "text": "Ich hätte gehofft, dass ich euch weniger ... / blutig aufhalten kann."
+ },
+ {
+  "id": "t0578",
+  "wer": "Erwin",
+  "text": "Aber ihr habt inzwischen einfach zu viele / getötet!"
+ },
+ {
+  "id": "t0579",
+  "wer": "Erwin",
+  "text": "Deswegen habe ich den Entschluss gefasst, euch / heute Nacht endlich ein Ende zu machen!"
+ },
+ {
+  "id": "t0580",
+  "wer": "Erwin",
+  "text": "Keine Überfälle, Geiselnahmen und Menschenopfer / mehr!"
+ },
+ {
+  "id": "t0581",
+  "wer": "Rachel",
+  "text": "!"
+ },
+ {
+  "id": "t0582",
+  "wer": "Asriel",
+  "text": "So so, und wie sollten wir ohne ein Opfer den / \\c[17]Großen Sataniel\\c[0] beschwören, du Idiot?! / Opfer müssen eben gebracht werden!"
+ },
+ {
+  "id": "t0583",
+  "wer": "Erwin",
+  "text": "Überhaupt nicht! / Heute Nacht hat es sich ausgeopfert!"
+ },
+ {
+  "id": "t0584",
+  "wer": "Erwin",
+  "text": "Alle außer \\c[9]Kris\\c[0], \\c[16]Stefan\\c[0], \\c[11]Asriel\\c[0] und  / \\c[14]Rhia\\c[0] können jetzt den Raum verlassen."
+ },
+ {
+  "id": "t0585",
+  "wer": "Erwin",
+  "text": "Nur die vier sind für die Opfer verantwortlich, / also muss ich nur sie beseitigen...!"
+ },
+ {
+  "id": "t0586",
+  "wer": "Stefan",
+  "text": "\\c[15]Ingo\\c[0] du feiger...!"
+ },
+ {
+  "id": "t0587",
+  "wer": "Erwin",
+  "text": "Willst du nicht fliehen, \\c[13]Rachel\\c[0]?"
+ },
+ {
+  "id": "t0588",
+  "wer": "Rachel",
+  "text": "Oh nein! / Ich sehe zu, wie dieser Abschaum getötet wird...!"
+ },
+ {
+  "id": "t0589",
+  "wer": "Erwin",
+  "text": "?"
+ },
+ {
+  "id": "t0590",
+  "wer": "Stefan",
+  "text": "Was-?!"
+ },
+ {
+  "id": "t0591",
+  "wer": "Rachel",
+  "text": "Bei \\c[10]Klaus\\c[0] konnte ich nicht zusehen, wie stirbt, / aber bei euch ... \\c[2]Kreaturen\\c[0] werde ich genau / beobachten, wie ihr elendig verreckt!"
+ },
+ {
+  "id": "t0592",
+  "wer": "Kris",
+  "text": "Ha-Hat der Tod deines Geliebten dich so hart / getroffen?"
+ },
+ {
+  "id": "t0593",
+  "wer": "Kris",
+  "text": "Willst du uns wirklich alle sterben sehen, nur  / damit \\c[10]Klaus'\\c[0] Mörder auch stirbt...?"
+ },
+ {
+  "id": "t0594",
+  "wer": "Rachel",
+  "text": "Ha! Mit dem Mörder hätte ich wirklich ein  / Hühnchen zu rupfen!"
+ },
+ {
+  "id": "t0595",
+  "wer": "Rachel",
+  "text": "Wenn mir schon einer von euch zuvorkommt, / macht es wenigstens so, dass ich zusehen kann, / wie dieser verfluchte..."
+ },
+ {
+  "id": "t0596",
+  "wer": "Kris",
+  "text": "Zuvorkommen?! / Wolltest du etwa \\c[10]Klaus\\c[0]-?"
+ },
+ {
+  "id": "t0597",
+  "wer": "Rachel",
+  "text": "Und wie! Seit ich hier bin, versuche ich nichts / anderes...!"
+ },
+ {
+  "id": "t0598",
+  "wer": "Rachel",
+  "text": "Und heute hatte ich endlich die Gelegenheit! / Dieser Gorilla \\c[16]Stefan\\c[0] war endlich mal nicht / da, um mich zu stören!"
+ },
+ {
+  "id": "t0599",
+  "wer": "Stefan",
+  "text": "\\|.\\|.\\|.\\|"
+ },
+ {
+  "id": "t0600",
+  "wer": "Rachel",
+  "text": "Immer, wenn ich versucht habe, mich in \\c[10]Klaus'\\c[0] / Zimmer zu schleichen, war er sofort zur Stelle, / um mich rauszuschmeißen!"
+ },
+ {
+  "id": "t0601",
+  "wer": "Stefan",
+  "text": "Also wolltest du nicht mit \\c[10]Klaus\\c[0]..."
+ },
+ {
+  "id": "t0602",
+  "wer": "Rachel",
+  "text": "Bah, nein!"
+ },
+ {
+  "id": "t0603",
+  "wer": "Rachel",
+  "text": "Die Fassade des heillos verliebten Dummchens, / das diesen Abschaum verehrt wie sonstwas, ist  / inzwischen unglaublich anstrengend geworden...!"
+ },
+ {
+  "id": "t0604",
+  "wer": "Rachel",
+  "text": "Ich hab sogar angefangen, mit mir selbst zu / reden, um den Stress abzubauen...!"
+ },
+ {
+  "id": "t0605",
+  "wer": "Rhia",
+  "text": "!"
+ },
+ {
+  "id": "t0606",
+  "wer": "Rachel",
+  "text": "Aber sie hat funktioniert!"
+ },
+ {
+  "id": "t0607",
+  "wer": "Rachel",
+  "text": "Ihr dachtet, ich schleiche mich \\c[2]deswegen\\c[0] nachts zu / ihm, und nicht, um sein Wasser zu vergiften!"
+ },
+ {
+  "id": "t0608",
+  "wer": "Kris",
+  "text": "Dein Gift war für \\c[10]Klaus\\c[0]?!"
+ },
+ {
+  "id": "t0609",
+  "wer": "Rachel",
+  "text": "Heh, keine Sorge, ihr wärt auch alle noch / drangekommen!"
+ },
+ {
+  "id": "t0610",
+  "wer": "Kris",
+  "text": "Die anderen Fläschchen in deinem Zimmer..."
+ },
+ {
+  "id": "t0611",
+  "wer": "Rachel",
+  "text": "Eins für \\c[16]den Gorilla\\c[0], \\c[11]den absolut Verrückten\\c[0],  / \\c[14]die andere Verrückte\\c[0] und dich, du Mitläufer!"
+ },
+ {
+  "id": "t0612",
+  "wer": "Kris",
+  "text": "Aber warum?!"
+ },
+ {
+  "id": "t0613",
+  "wer": "Kris",
+  "text": "Warum würde irgendjemand versuchen, \\c[10]Klaus\\c[0] / zu töten?! Er war doch so großartig und-"
+ },
+ {
+  "id": "t0614",
+  "wer": "Rachel",
+  "text": "Uwe Engel."
+ },
+ {
+  "id": "t0615",
+  "wer": "Kris",
+  "text": "Bitte was?"
+ },
+ {
+  "id": "t0616",
+  "wer": "Rachel",
+  "text": "Ihr kennt nicht mal seinen Namen?!"
+ },
+ {
+  "id": "t0617",
+  "wer": "Rachel",
+  "text": "Das war der Mann, den ihr vor vier Monaten / \"geopfert\" und auf brutale Weise getötet habt."
+ },
+ {
+  "id": "t0618",
+  "wer": "Rachel",
+  "text": "Das war mein Vater."
+ },
+ {
+  "id": "t0619",
+  "wer": "Asriel",
+  "text": "Vor vier Monaten? Da hatten wir gerade eine  / sehr produktive Phase."
+ },
+ {
+  "id": "t0620",
+  "wer": "Asriel",
+  "text": "Du musst schon etwas spezifischer sein! / War es der, dem ich die Hände abgehackt habe? / Oder der, den ich angezündet habe?"
+ },
+ {
+  "id": "t0621",
+  "wer": "Rachel",
+  "text": "DUUUU...!"
+ },
+ {
+  "id": "t0622",
+  "wer": "Rachel",
+  "text": "TÖTE IHN! / ERSCHIESS IHN!"
+ },
+ {
+  "id": "t0623",
+  "wer": "Asriel",
+  "text": "Hier wird überhaupt niemand erschossen."
+ },
+ {
+  "id": "t0624",
+  "wer": "Erwin",
+  "text": "Hey, keinen Schritt nä-"
+ },
+ {
+  "id": "t0625",
+  "wer": "Erwin",
+  "text": "Wa-?"
+ },
+ {
+  "id": "t0626",
+  "wer": "Stefan",
+  "text": "Was zum...?"
+ },
+ {
+  "id": "t0627",
+  "wer": "Asriel",
+  "text": "Dachtest du, du könntest unbemerkt eine Pistole / in die Basis schmuggeln?"
+ },
+ {
+  "id": "t0628",
+  "wer": "Asriel",
+  "text": "Ich hab dich beobachtet, wie du sie in deinem / Zimmer versteckt hast."
+ },
+ {
+  "id": "t0629",
+  "wer": "Asriel",
+  "text": "Und dann hab ich sie entladen. / Schade für dich, Herr Ketzer!"
+ },
+ {
+  "id": "t0630",
+  "wer": "Stefan",
+  "text": "Du wusstest du ganze Zeit, dass er eine / Pistole dabei hat?!"
+ },
+ {
+  "id": "t0631",
+  "wer": "Asriel",
+  "text": "Natürlich! / Nichts, was in der Basis passiert, entgeht mir!"
+ },
+ {
+  "id": "t0632",
+  "wer": "Asriel",
+  "text": "Und nun zu euch beiden! / \\c[13]Rachel\\c[0], du kleines Miststück hast \\c[10]Klaus\\c[0] nicht / getötet, ja?"
+ },
+ {
+  "id": "t0633",
+  "wer": "Rachel",
+  "text": "ICH WÜNSCHTE ICH HÄTTE ES! / UND DICH AUCH!"
+ },
+ {
+  "id": "t0634",
+  "wer": "Asriel",
+  "text": "Allerliebst!\\! / Und du, gottloses Verräterschwein?"
+ },
+ {
+  "id": "t0635",
+  "wer": "Erwin",
+  "text": "\\.\\..\\.\\..\\.\\..\\.\\. / Nein. Hätte ich sonst meine Pistole gezogen, / kurz bevor das Licht ausging, statt zu warten?"
+ },
+ {
+  "id": "t0636",
+  "wer": "Asriel",
+  "text": "Das hab ich mir fast gedacht."
+ },
+ {
+  "id": "t0637",
+  "wer": "Asriel",
+  "text": "Tja, das war's dann mit eurer gottlosen Revolte!"
+ },
+ {
+  "id": "t0638",
+  "wer": "Asriel",
+  "text": "\\c[16]Stefan\\c[0]! / Fessel sie, damit wir sie opfern können!"
+ },
+ {
+  "id": "t0639",
+  "wer": "Kris",
+  "text": "Und was machen wir jetzt? / Uns läuft die Zeit davon, und wir wissen immer / noch nicht, wer der Mörder ist...!"
+ },
+ {
+  "id": "t0640",
+  "wer": "Stefan",
+  "text": "\\c[15]Ingo\\c[0] kann es nicht gewesen sein. / \\c[13]Rachel\\c[0] und \\c[12]Erwin\\c[0] waren es auch nicht. / Sie hätten keinen Grund mehr zum Lügen gehabt."
+ },
+ {
+  "id": "t0641",
+  "wer": "Stefan",
+  "text": "Und ich weiß, dass ich es auch nicht war.\\! / Also muss einer von euch drei \\c[10]Klaus\\c[0] / getötet haben!"
+ },
+ {
+  "id": "t0642",
+  "wer": "Rhia",
+  "text": "Ist das jetzt nicht unwichtig?! / Wir haben nicht mal mehr 10 Minuten! / Wir müssen uns beeilen!"
+ },
+ {
+  "id": "t0643",
+  "wer": "Asriel",
+  "text": "\\c[14]Schwester Rhia\\c[0] hat Recht! / Wir müssen den Kreis noch neu malen, das wird / Zeit kosten!"
+ },
+ {
+  "id": "t0644",
+  "wer": "Asriel",
+  "text": "Wenn wir jetzt nicht endlich anfangen, war alles / umsonst!"
+ },
+ {
+  "id": "t0645",
+  "wer": "Stefan",
+  "text": "\\.\\.\\..\\.\\.\\..\\.\\.\\..\\.\\.\\. / Gut, dann stimmen wir jetzt ab!"
+ },
+ {
+  "id": "t0646",
+  "wer": "Kris",
+  "text": "Was?"
+ },
+ {
+  "id": "t0647",
+  "wer": "Stefan",
+  "text": "Wir entscheiden gemeinsam, wen wir für den / Mörder halten, und opfern den dann."
+ },
+ {
+  "id": "t0648",
+  "wer": "Kris",
+  "text": "Aber laufen wir so nicht Gefahr, den falschen-"
+ },
+ {
+  "id": "t0649",
+  "wer": "Stefan",
+  "text": "Oh nein - ich weiß bereits, wer der Mörder ist!"
+ },
+ {
+  "id": "t0650",
+  "wer": "Asriel",
+  "text": "Sehr gut! Wer war es?!"
+ },
+ {
+  "id": "t0651",
+  "wer": "Stefan",
+  "text": "Du bist \\c[10]Klaus\\c[0] nachgeschlichen! / Warum solltest du das tun - und nicht zugeben -, / außer, wenn du der Mörder bist?!"
+ },
+ {
+  "id": "t0652",
+  "wer": "Stefan",
+  "text": "Außerdem hat \\c[10]Klaus\\c[0] selbst gesagt, dass er / dir nicht vertraut!"
+ },
+ {
+  "id": "t0653",
+  "wer": "Rhia",
+  "text": "Ich bin überhaupt nirgendwo rumgeschlichen!"
+ },
+ {
+  "id": "t0654",
+  "wer": "Rhia",
+  "text": "Diese Aussagen kommen beide nur von \\c[9]Kris\\c[0]! / Was, wenn er der Mörder ist?!"
+ },
+ {
+  "id": "t0655",
+  "wer": "Kris",
+  "text": "Aber ich war's nicht!"
+ },
+ {
+  "id": "t0656",
+  "wer": "Stefan",
+  "text": "Das glaube ich auch. / Er wäre gar nicht dazu fähig gewesen."
+ },
+ {
+  "id": "t0657",
+  "wer": "Asriel",
+  "text": "Ich vertraue \\c[14]Schwester Rhia\\c[0]! / Sie ist eine gute Gläubige!"
+ },
+ {
+  "id": "t0658",
+  "wer": "Asriel",
+  "text": "Dass du, \\c[16]Stefan\\c[0], so gegen sie anredest, macht dich / für mich am verdächtigsten!"
+ },
+ {
+  "id": "t0659",
+  "wer": "Asriel",
+  "text": "Und du hast offensichtlich sehr wenig Interesse an / dem Ritual oder unseren Zielen!"
+ },
+ {
+  "id": "t0660",
+  "wer": "Asriel",
+  "text": "Wenn jemand ein Motiv hatte, dann du!"
+ },
+ {
+  "id": "t0661",
+  "wer": "Stefan",
+  "text": "Lächerlich! / Hätte ich \\c[10]Klaus\\c[0] töten wollen, hätte / ich es jederzeit tun können!"
+ },
+ {
+  "id": "t0662",
+  "wer": "Stefan",
+  "text": "ICH war sein Leibwächter! / ICH hab auf ihn aufgepasst!"
+ },
+ {
+  "id": "t0663",
+  "wer": "Asriel",
+  "text": "Und hättest DU ihn \"jederzeit getötet\", wäre / genau deswegen sofort jedem klargewesen, dass / du der Mörder bist!"
+ },
+ {
+  "id": "t0664",
+  "wer": "Stefan",
+  "text": "\\..\\..\\..\\.!"
+ },
+ {
+  "id": "t0665",
+  "wer": "Stefan",
+  "text": "Glaubst du echt, dass ich so ein Theater darum / veranstalten würde, den Mörder zu finden, wenn / ich es wäre?!"
+ },
+ {
+  "id": "t0666",
+  "wer": "Stefan",
+  "text": "Ich hätte einfach gesagt \"Okay, \\c[11]Asriel\\c[0], opfer \\c[15]Ingo\\c[0] / und führ das Ritual durch!\""
+ },
+ {
+  "id": "t0667",
+  "wer": "Asriel",
+  "text": "Wahrscheinlich hast du einfach Angst vor dem / Urteil des \\c[17]Großen Sataniel\\c[0], wenn wir ihn / erfolgreich beschwören!"
+ },
+ {
+  "id": "t0668",
+  "wer": "Asriel",
+  "text": "Dem Mörder eines guten, treuen Anhängers würde / er nicht vergeben!"
+ },
+ {
+  "id": "t0669",
+  "wer": "Stefan",
+  "text": "Wie oft noch?! / Bleib mir mit deinem okkulten Mist weg! / Ich bin nur hier, um Leute zu töten!"
+ },
+ {
+  "id": "t0670",
+  "wer": "Asriel",
+  "text": "Zum Beispiel \\c[10]Klaus\\c[0]!"
+ },
+ {
+  "id": "t0671",
+  "wer": "Rhia",
+  "text": "Ihr liegt beide falsch!"
+ },
+ {
+  "id": "t0672",
+  "wer": "Stefan",
+  "text": "So?!"
+ },
+ {
+  "id": "t0673",
+  "wer": "Rhia",
+  "text": "Ich bin mir ziemlich sicher, dass es \\c[11]Asriel\\c[0] war!"
+ },
+ {
+  "id": "t0674",
+  "wer": "Asriel",
+  "text": "Was?! / Du würdest einem wahren Gläubigen den Mord an / seinem Anführer unterstellen?!"
+ },
+ {
+  "id": "t0675",
+  "wer": "Rhia",
+  "text": "Du sagtest es doch selbst - \"Nichts, was in der / Basis passiert, entgeht dir!\""
+ },
+ {
+  "id": "t0676",
+  "wer": "Rhia",
+  "text": "Eine ziemlich dumme Aussage, wenn man bedenkt, / was dir gerade erst so alles entgangen ist!"
+ },
+ {
+  "id": "t0677",
+  "wer": "Rhia",
+  "text": "Jemand hat ein Nachtsichtgerät reingeschmuggelt / und im Ritualraum versteckt, Bomben in den / Wänden präpariert..."
+ },
+ {
+  "id": "t0678",
+  "wer": "Rhia",
+  "text": "Das ist eine ganze Menge, was du da NICHT / mitbekommen hast - außer natürlich, wenn du / es selbst warst!"
+ },
+ {
+  "id": "t0679",
+  "wer": "Asriel",
+  "text": "Was für eine Unterstellung!!!"
+ },
+ {
+  "id": "t0680",
+  "wer": "Asriel",
+  "text": "Okay, ich hab mich vielleicht ein bisschen / mitreißen lassen und ein bisschen übertrieben. / Zufrieden?!"
+ },
+ {
+  "id": "t0681",
+  "wer": "Asriel",
+  "text": "\\c[13]Rachels\\c[0] Selbstgespräche hatte ich ja auch / nicht mitbekommen!"
+ },
+ {
+  "id": "t0682",
+  "wer": "Asriel",
+  "text": "Außerdem, warum sollte ich \\c[10]Klaus\\c[0] töten und / das Ritual sabotieren?!"
+ },
+ {
+  "id": "t0683",
+  "wer": "Asriel",
+  "text": "Ich bin außer dir der einzige, der es / unbedingt durchführen will!!!"
+ },
+ {
+  "id": "t0684",
+  "wer": "Kris",
+  "text": "Moment mal\\..\\..\\..\\.!\\.\\."
+ },
+ {
+  "id": "t0685",
+  "wer": "Rhia",
+  "text": "Hast du was zu sagen, \\c[9]Kris\\c[0]?"
+ },
+ {
+  "id": "t0686",
+  "wer": "Kris",
+  "text": "Ja..."
+ },
+ {
+  "id": "t0687",
+  "wer": "Kris",
+  "text": "\\c[11]Asriel\\c[0]!"
+ },
+ {
+  "id": "t0688",
+  "wer": "Asriel",
+  "text": "Was?!"
+ },
+ {
+  "id": "t0689",
+  "wer": "Kris",
+  "text": "Wenn du \"alles mitbekommst\", heißt das, du / lauscht an unseren Türen...?"
+ },
+ {
+  "id": "t0690",
+  "wer": "Asriel",
+  "text": "Natürlich!"
+ },
+ {
+  "id": "t0691",
+  "wer": "Rhia",
+  "text": "Wo ist das bitte \"natürlich\"?!"
+ },
+ {
+  "id": "t0692",
+  "wer": "Kris",
+  "text": "Das heißt, du hast auch an \\c[10]Klaus'\\c[0] Tür / gelauscht...?"
+ },
+ {
+  "id": "t0693",
+  "wer": "Stefan",
+  "text": "!"
+ },
+ {
+  "id": "t0694",
+  "wer": "Asriel",
+  "text": "\\.\\..\\.\\..\\.\\..\\.\\."
+ },
+ {
+  "id": "t0695",
+  "wer": "Asriel",
+  "text": "Ich weiß, dass ich dem Propheten des \\c[17]Großen / Sataniel\\c[0] mehr Vertrauen entgegenbringen / sollte..."
+ },
+ {
+  "id": "t0696",
+  "wer": "Asriel",
+  "text": "Aber dennoch hielt ich es für besser, mich / regelmäßig von seiner Charakterstärke zu / überzeugen."
+ },
+ {
+  "id": "t0697",
+  "wer": "Stefan",
+  "text": "Indem du ihn heimlich beobachtest und / belauschst?"
+ },
+ {
+  "id": "t0698",
+  "wer": "Asriel",
+  "text": "Wenn sie sich unbeobachtet glauben, enthüllen / Menschen oft ihr wahres Gesicht!"
+ },
+ {
+  "id": "t0699",
+  "wer": "Asriel",
+  "text": "\\c[12]Erwins\\c[0] Verrat habe ich so auch schon / im Voraus geahnt!"
+ },
+ {
+  "id": "t0700",
+  "wer": "Kris",
+  "text": "Hast du dann auch belauscht, wie \\c[10]Klaus\\c[0] mir das / Ritual erklärt hat?"
+ },
+ {
+  "id": "t0701",
+  "wer": "Kris",
+  "text": "Wie er es FALSCH erklärt hat?"
+ },
+ {
+  "id": "t0702",
+  "wer": "Asriel",
+  "text": "!"
+ },
+ {
+  "id": "t0703",
+  "wer": "Kris",
+  "text": "Anscheinend ja!"
+ },
+ {
+  "id": "t0704",
+  "wer": "Kris",
+  "text": "Und ich wette, die Erkenntnis, dass \\c[10]Klaus\\c[0] das / Ritual nicht richtig zu kennen scheint, war / genug, um dir seinen Tod zu wünschen!"
+ },
+ {
+  "id": "t0705",
+  "wer": "Kris",
+  "text": "Ganz zu schweigen davon, dass du ja das / falsche Ritual verhindern musstest!"
+ },
+ {
+  "id": "t0706",
+  "wer": "Asriel",
+  "text": "Wa-?!"
+ },
+ {
+  "id": "t0707",
+  "wer": "Kris",
+  "text": "Und wo kamst du eigentlich her, als ich mit / \\c[15]Ingo\\c[0] im inneren Bereich ankam?"
+ },
+ {
+  "id": "t0708",
+  "wer": "Kris",
+  "text": "Du bist direkt auf ihn zugestürmt und hast ihn / angepöbelt."
+ },
+ {
+  "id": "t0709",
+  "wer": "Kris",
+  "text": "Das war selbst für deine Verhältnisse etwas / zu aggressiv! / Es sei denn-"
+ },
+ {
+  "id": "t0710",
+  "wer": "Stefan",
+  "text": "... du wolltest von dir selbst ablenken, weil du / gerade aus dem Ritualraum gekommen warst...!"
+ },
+ {
+  "id": "t0711",
+  "wer": "Kris",
+  "text": "Genau!"
+ },
+ {
+  "id": "t0712",
+  "wer": "Kris",
+  "text": "Das Nachtsichtgerät war zu groß, um es unter / der Kutte zu verstecken, also muss es im / Voraus hier drin platziert worden sein!"
+ },
+ {
+  "id": "t0713",
+  "wer": "Asriel",
+  "text": "Sicher, aber das hätte jeder tun können!"
+ },
+ {
+  "id": "t0714",
+  "wer": "Kris",
+  "text": "Ich nicht, ich war den ganzen Tag mit \\c[10]Klaus\\c[0] / und später mit \\c[15]Ingo\\c[0] zusammen!"
+ },
+ {
+  "id": "t0715",
+  "wer": "Stefan",
+  "text": "Ich war auch mit \\c[10]Klaus\\c[0] zusammen, bis ich / zu eurem Streit dazugekommen bin..."
+ },
+ {
+  "id": "t0716",
+  "wer": "Rhia",
+  "text": "Und ich war den ganzen Tag in meinem Zimmer!"
+ },
+ {
+  "id": "t0717",
+  "wer": "Kris",
+  "text": "Wo kamst du her, wenn nicht aus dem Ritualraum, / \\c[11]Asriel\\c[0]?"
+ },
+ {
+  "id": "t0718",
+  "wer": "Kris",
+  "text": "Und wenn du von da kamst - was hattest du da / drin zu suchen?!"
+ },
+ {
+  "id": "t0719",
+  "wer": "Asriel",
+  "text": "Ich - ich stand neben der Tür Wache, schon seit / einer Weile!"
+ },
+ {
+  "id": "t0720",
+  "wer": "Asriel",
+  "text": "Das Nachtsichtgerät muss halt irgendwie / anders da reingekommen sein!"
+ },
+ {
+  "id": "t0721",
+  "wer": "Kris",
+  "text": "Du standest also schon lange dort an der Tür?"
+ },
+ {
+  "id": "t0722",
+  "wer": "Asriel",
+  "text": "Ja doch!"
+ },
+ {
+  "id": "t0723",
+  "wer": "Kris",
+  "text": "Wieso hab ich dann eine Tür ins Schloss / fallen hören, kurz bevor ich mit \\c[15]Ingo\\c[0] / zusammen hier ankam?!"
+ },
+ {
+  "id": "t0724",
+  "wer": "Kris",
+  "text": "Es ist, wie ich vermutet habe, oder?"
+ },
+ {
+  "id": "t0725",
+  "wer": "Kris",
+  "text": "Du hast belauscht, wie \\c[10]Klaus\\c[0] das Ritual / falsch erklärt hat."
+ },
+ {
+  "id": "t0726",
+  "wer": "Kris",
+  "text": "Deswegen hast du beschlossen, dass du ihn / im letzten Moment töten und das Ritual selbst / in die Hand nehmen musst."
+ },
+ {
+  "id": "t0727",
+  "wer": "Kris",
+  "text": "Also hast du das Nachtsichtgerät versteckt, als / gerade niemand in der Nähe war."
+ },
+ {
+  "id": "t0728",
+  "wer": "Kris",
+  "text": "Aber als du gerade aus dem Ritualraum kamst, / hörtest du uns schon an der Tür zum inneren / Bereich!"
+ },
+ {
+  "id": "t0729",
+  "wer": "Kris",
+  "text": "Wir würden dich auf jeden Fall sehen!"
+ },
+ {
+  "id": "t0730",
+  "wer": "Kris",
+  "text": "Also hast du eine Szene gemacht, um von der / Frage abzulenken, was du überhaupt da zu / suchen hattest!"
+ },
+ {
+  "id": "t0731",
+  "wer": "Kris",
+  "text": "Wahrscheinlich hast du das Nachtsichtgerät / hinter der Säule mit dem heiligen Buch / versteckt."
+ },
+ {
+  "id": "t0732",
+  "wer": "Kris",
+  "text": "Du hattest dich, wenn ich mich richtig erinnere, / ja, als wir den Kreis zeichneten, sofort auf  / diese Seite gestellt."
+ },
+ {
+  "id": "t0733",
+  "wer": "Kris",
+  "text": "Klar - wäre ja auch furchtbar, wenn \\c[16]Stefan\\c[0] / da gestanden und zufällig das Nachtsichtgerät / entdeckt hätte!"
+ },
+ {
+  "id": "t0734",
+  "wer": "Kris",
+  "text": "Die Sprengsätze wirst du irgendwann heute morgen / versteckt haben, bevor \\c[14]Schwester Rhia\\c[0] / angekommen ist."
+ },
+ {
+  "id": "t0735",
+  "wer": "Kris",
+  "text": "Deswegen warst du auch so wild darauf, dass / das Ritual um Punkt Mitternacht anfängt, / obwohl wir eine ganze Stunde haben..."
+ },
+ {
+  "id": "t0736",
+  "wer": "Kris",
+  "text": "Du hattest den Timer auf Punkt Mitternacht / eingestellt, also mussten wir bis dahin alle / anwesend sein!"
+ },
+ {
+  "id": "t0737",
+  "wer": "Kris",
+  "text": "In der Dunkelheit hast du dich dann an der Wand / entlang bis zur Säule getastet - und zu deinem / Nachtsichtgerät!"
+ },
+ {
+  "id": "t0738",
+  "wer": "Kris",
+  "text": "Du hast \\c[10]Bruder Klaus\\c[0] seinen Dolch aus / der Hand gerissen und ihn damit getötet...!"
+ },
+ {
+  "id": "t0739",
+  "wer": "Kris",
+  "text": "Dann bist du schnell zurück an deine  / ursprüngliche Position gelaufen und hast das / Nachtsichtgerät weggeworfen!"
+ },
+ {
+  "id": "t0740",
+  "wer": "Rhia",
+  "text": "Natürlich, deswegen ist er auch erst nach / Minuten der Dunkelheit in mich reingelaufen!"
+ },
+ {
+  "id": "t0741",
+  "wer": "Kris",
+  "text": "Ich wette du hast uns auch deswegen nichts von  / \\c[12]Erwins\\c[0] Pistole erzählt, weil du gehofft  / hast, dass er als Täter dastehen könnte!"
+ },
+ {
+  "id": "t0742",
+  "wer": "Kris",
+  "text": "Und- genau! / Deswegen hast du ihn nicht einfach mit der / Explosion getötet!"
+ },
+ {
+  "id": "t0743",
+  "wer": "Kris",
+  "text": "\\c[10]Bruder Klaus\\c[0] und das Opfer standen viel / näher an der Wand mit der Explosion als der / Rest von uns!"
+ },
+ {
+  "id": "t0744",
+  "wer": "Kris",
+  "text": "Der Mörder hätte \\c[10]Klaus\\c[0] ganz einfach mit / einer stärkeren Explosion töten können!"
+ },
+ {
+  "id": "t0745",
+  "wer": "Kris",
+  "text": "Aber das ging nicht - weil du unbedingt das / eigentliche Opfer verschonen wolltest, um es / danach selbst zu opfern!"
+ },
+ {
+  "id": "t0746",
+  "wer": "Kris",
+  "text": "Deswegen hat dich die Nachricht vom Tod des / Opfers auch mehr schockiert als die von / \\c[10]Klaus'\\c[0] Tod!!!"
+ },
+ {
+  "id": "t0747",
+  "wer": "Asriel",
+  "text": "Er war ein Ungläubiger, ein falscher Prophet!"
+ },
+ {
+  "id": "t0748",
+  "wer": "Asriel",
+  "text": "Als ich hörte, wie er das Ritual FALSCH / wiedergibt, wusste ich, dass ein falscher Gott / Besitz von ihm ergriffen hatte!"
+ },
+ {
+  "id": "t0749",
+  "wer": "Asriel",
+  "text": "Ich musste ihn töten, bevor er diesen falschen / Gott beschwört!"
+ },
+ {
+  "id": "t0750",
+  "wer": "Kris",
+  "text": "Aber als du gesehen hast, dass er den Kreis / doch richtig gezeichnet hat, muss dir doch / klargeworden sein, dass er das Ritual jetzt-"
+ },
+ {
+  "id": "t0751",
+  "wer": "Asriel",
+  "text": "Das ist egal! / Es reicht schon, dass er es einmal nicht / richtig gemacht hätte!"
+ },
+ {
+  "id": "t0752",
+  "wer": "Asriel",
+  "text": "In den Augen des \\c[17]Großen Sataniel\\c[0] - und in / meinen Augen - war er ein Betrüger!\\! / Einer, der den Tod verdient!!!"
+ },
+ {
+  "id": "t0753",
+  "wer": "Kris",
+  "text": "Aha!!! / Na, wer ist jetzt der Dummkopf und naive Idiot?!"
+ },
+ {
+  "id": "t0754",
+  "wer": "Stefan",
+  "text": "Zugegeben, das war... eine beeindruckende / Ausführung."
+ },
+ {
+  "id": "t0755",
+  "wer": "Asriel",
+  "text": "\\c[14]Schwester Rhia\\c[0]! / Zumindest du musst mich verstehen!"
+ },
+ {
+  "id": "t0756",
+  "wer": "Asriel",
+  "text": "Ja, ich habe ihn getötet - aber ist das denn / etwas Schlechtes?!"
+ },
+ {
+  "id": "t0757",
+  "wer": "Rhia",
+  "text": "\\.\\..\\.\\..\\.\\..\\.\\."
+ },
+ {
+  "id": "t0758",
+  "wer": "Rhia",
+  "text": "Das können wir auch nach dem Ritual noch / entscheiden! / Wir haben nur noch 5 Minuten! Schnell jetzt!"
+ },
+ {
+  "id": "t0759",
+  "wer": "Rhia",
+  "text": "\\c[16]Stefan\\c[0]! / Fessel \\c[11]Asriel\\c[0]! Ich kümmere mich um den / Kreis!"
+ },
+ {
+  "id": "t0760",
+  "wer": "Rhia",
+  "text": "\\c[9]Kris\\c[0]! / Schaff du eines unserer Opfer in die Kreismitte, / sobald ich fertig bin!"
+ },
+ {
+  "id": "t0761",
+  "wer": "",
+  "text": "\\c[3]So konnte der grausame Mord am Kultführer / \\c[10]Klaus Ultist\\c[3] gerade noch rechtzeitig / aufgeklärt werden."
+ },
+ {
+  "id": "t0762",
+  "wer": "",
+  "text": "\\c[14]Rhia Vale\\c[3], die einzige wahre Gläubige Kultistin, / die am Ende noch übrig war, vollführte ihr Ritual  / - und beschwor \\c[17]Baaliel\\c[3], einen Gott, der  / dem \\c[17]Großen Sataniel\\c[3] feindlich gesinnt ist."
+ },
+ {
+  "id": "t0763",
+  "wer": "",
+  "text": "\\c[3]Bei all seinem detektivischen Scharfsinn hatte / \\c[9]Kris Ultist\\c[3], der neue Anführer, doch nicht / mitbekommen, dass sie den Beschwörungskreis / beim Neuzeichnen verändert hatte..."
+ },
+ {
+  "id": "t0764",
+  "wer": "",
+  "text": "\\c[3]Somit wurde \\c[14]Rhia\\c[3] die Prophetin des neuen  / Gottes und Herrin der Welt, während \\c[9]Kris Ultist\\c[3]  / und \\c[16]Stefan Läger\\c[3] als Heiden hingerichtet  / wurden."
+ },
+ {
+  "id": "t0765",
+  "wer": "",
+  "text": "\\c[3]Den eingeschleusten Privatdetektiv \\c[12]Erwin / Mittler\\c[3] und \\c[13]Rachel Engel\\c[3] wurden von  / ihr ebenso grausam getötet wie \\c[15]Ingo Vestor\\c[3],  / der mit heiligen Schriften handelte."
+ },
+ {
+  "id": "t0766",
+  "wer": "",
+  "text": "\\c[3]Einzig \\c[11]Asriel\\c[3] ließ sie am Leben - zu ihrer  / Unterhaltung, denn die neue Welt des \"falschen\" / Gottes war für ihn schlimmer als jede Hölle!"
+ },
+ {
+  "id": "t0767",
+  "wer": "",
+  "text": " /  / \\c[3]So endet die Dämonenstunde sehr ereignisreich!"
+ },
+ {
+  "id": "t0768",
+  "wer": "",
+  "text": "\\c[14]Rhia\\c[3] dankt all jenen, die nötig waren, um ihr / die Beschwörung ihres Dämonengottes zu / ermöglichen."
+ },
+ {
+  "id": "t0769",
+  "wer": "",
+  "text": "\\c[3]Dem RTP für Grafiken, Sounds und Musik, / Cherry für DynRPG, Kazesui für das Particle-Plugin / und PepsiOtaku für den OpenGL Renderer."
+ },
+ {
+  "id": "t0770",
+  "wer": "",
+  "text": " / \\c[3]Ohne sie hätte die Dämonenstunde ereignislos / verstreichen müssen!"
+ },
+ {
+  "id": "t0771",
+  "wer": "",
+  "text": " /                      \\c[3]ENDE"
+ },
+ {
+  "id": "t0772",
+  "wer": "Kris",
+  "text": "Es ist zu dunkel, ich sollte erstmal das Licht / wieder anmachen!"
+ },
+ {
+  "id": "t0773",
+  "wer": "",
+  "text": "\\c[3]Diverse Heilige Schriften über den \\c[17]Großen  / Sataniel\\c[3]."
+ },
+ {
+  "id": "t0774",
+  "wer": "",
+  "text": "\\c[12]Bruder Erwin\\c[3] geht wirklich sehr gründlich mit  / den Werken \\c[17]des Meisters\\c[3] um!  / Sie sehen fast aus wie neu, als wären sie noch  / gar nicht gelesen worden!"
+ },
+ {
+  "id": "t0775",
+  "wer": "",
+  "text": "\\c[11]Bruder Asriels\\c[3] Schriften über den großen \\c[17]Sataniel\\c[3]."
+ },
+ {
+  "id": "t0776",
+  "wer": "",
+  "text": "\\c[3]Sie sind völlig zerlesen und halten teilweise  / kaum noch zusammen - manche Seiten zeigen sogar / handschriftliche Korrekturen, wenn Rituale nicht / zu \\c[11]Asriels \\c[3]Zufriedenheit wiedergegeben sind!"
+ },
+ {
+  "id": "t0777",
+  "wer": "",
+  "text": "\\c[3]Dahinter in der Wand sind weitere Spuren einer / Explosion..."
+ },
+ {
+  "id": "t0778",
+  "wer": "",
+  "text": "\\c[3]Bei der Dunkelheit kann ich nicht sehen, was in / der Kiste ist."
+ },
+ {
+  "id": "t0779",
+  "wer": "",
+  "text": "\\c[3]Darin befindet sich verschiedenes / Einbrecherwerkzeug."
+ },
+ {
+  "id": "t0780",
+  "wer": "",
+  "text": "\\c[12]Bruder Erwin\\c[3] ist zwar kein guter Anhänger des  / \\c[17]Großen Sataniel\\c[3], aber ein herausragender / Einbrecher! Nur ihm ist es zu verdanken, dass wir  / viele unserer heiligen Schriften erbeutet haben."
+ },
+ {
+  "id": "t0781",
+  "wer": "",
+  "text": "\\c[3]Da sind einige heilige Schriftrollen drin. / Sie beschreiben verschiedene Aspekte des \\c[17]Großen / Sataniel\\c[3]."
+ },
+ {
+  "id": "t0782",
+  "wer": "",
+  "text": "\\c[3]Einige Schriftrollen, die eigentlich hier sein  / sollten, fehlen offensichtlich..."
+ },
+ {
+  "id": "t0783",
+  "wer": "",
+  "text": "\\c[3]Nanu...? / Ich kann auf einen Blick sehen, dass da mehrere / Schriftrollen fehlen!"
+ },
+ {
+  "id": "t0784",
+  "wer": "",
+  "text": "\\c[3]Das sieht \\c[11]Bruder Asriel\\c[3] aber gar nicht / ähnlich...!"
+ },
+ {
+  "id": "t0785",
+  "wer": "",
+  "text": "\\c[3]Vielleicht sollte ich ihn nachher darauf  / ansprechen..."
+ },
+ {
+  "id": "t0786",
+  "wer": "",
+  "text": "\\c[3]Die Kiste enthält einige heilige Bücher,  / ordentlich verstaut und gestapelt."
+ },
+ {
+  "id": "t0787",
+  "wer": "",
+  "text": "\\c[3]Mehrere ordentlich gestapelte heilige Bücher. / Ganz unten liegt eines, das die Beschwörung / eines Dämonen namens Baaliel beschreibt..."
+ },
+ {
+  "id": "t0788",
+  "wer": "",
+  "text": "\\c[3]Da \\c[14]Schwester Rhia\\c[3] nicht fest in der Basis / wohnt, bringt sie sich immer ein paar Bücher / mit, wenn sie herkommt."
+ },
+ {
+  "id": "t0789",
+  "wer": "",
+  "text": " / \\c[3]Was haben wir denn da...?"
+ },
+ {
+  "id": "t0790",
+  "wer": "",
+  "text": "\\c[3]Ganz unten liegt ein Buch über die Beschwörung / eines Dämonengottes namens Baaliel. / Wozu hat sie das denn...?"
+ },
+ {
+  "id": "t0791",
+  "wer": "",
+  "text": "\\c[3]Die Kiste ist fast leer. / Sie enthält nur ein paar Glasfläschchen mit Wasser / oder sowas darin."
+ },
+ {
+  "id": "t0792",
+  "wer": "",
+  "text": "\\c[3]Sieht so aus, als ob \\c[13]Rachel\\c[3] hier einiges / an Gift gelagert hätte..."
+ },
+ {
+  "id": "t0793",
+  "wer": "",
+  "text": "\\c[3]Ein Telefon ist hier aber nicht zu finden. / Ob \\c[13]Rachel\\c[3] die Wahrheit gesagt hat...?"
+ },
+ {
+  "id": "t0794",
+  "wer": "",
+  "text": "\\c[14]Schwester Rhia\\c[3] ist die einzige von uns, die ihre / Heiligen Schriften über den großen \\c[17]Sataniel\\c[3] nicht / in ihrer Kammer aufbewahrt."
+ },
+ {
+  "id": "t0795",
+  "wer": "",
+  "text": "\\c[3]Sie sagte einmal, sie könne ihm besser huldigen, / wenn sie es allein in ihrer Wohnung tut."
+ },
+ {
+  "id": "t0796",
+  "wer": "",
+  "text": "\\c[3]Diverse Heilige Schriften über den großen  / \\c[17]Sataniel\\c[3]. Sie sind noch ziemlich neu, \\c[13]Schwester  / Rachel\\c[3] ist uns erst vor ein paar Monaten  / beigetreten."
+ },
+ {
+  "id": "t0797",
+  "wer": "",
+  "text": "\\c[3]Zwischen den Büchern findet sich kein Handy / oder dergleichen."
+ },
+ {
+  "id": "t0798",
+  "wer": "Erwin",
+  "text": "Geh und überzeug dich selbst, dass auch in / meinem Zimmer ein Sprengsatz war!"
+ },
+ {
+  "id": "t0799",
+  "wer": "Ingo",
+  "text": "Mein verehrter Anführer, wir sollten uns erst / einmal umsehen."
+ },
+ {
+  "id": "t0800",
+  "wer": "Ingo",
+  "text": "Nicht, dass der gute \\c[16]Stefan\\c[0] uns am Ende / noch für pflichtvergessen hält!"
+ },
+ {
+  "id": "t0801",
+  "wer": "Ingo",
+  "text": "Nicht auszudenken, wenn ich- wir dadurch seinen / Unmut erregen würden!"
+ },
+ {
+  "id": "t0802",
+  "wer": "",
+  "text": "\\^\\c[14]Rhia\\c[0] / - nur noch knapp 20 Minuten! / Wir können nicht ewig auf diese Lusche \\c[9]Kris\\c[0] / warten!\\|"
+ },
+ {
+  "id": "t0803",
+  "wer": "",
+  "text": "\\^\\c[14]Rhia\\c[0] / Wir sollten zumindest den Kreis schon mal neu / malen! Er wurde von \\c[10]Bruder Klaus'\\c[0] Blut / zerstört.\\.\\."
+ },
+ {
+  "id": "t0804",
+  "wer": "Stefan",
+  "text": "Im inneren Bereich sind die Zimmer von \\c[14]Rhia\\c[0], / \\c[13]Rachel\\c[0], \\c[11]Asriel\\c[0] und \\c[12]Erwin\\c[0]. / Sie sind alle verdächtig, also durchsuch sie alle!"
+ },
+ {
+  "id": "t0805",
+  "wer": "Rhia",
+  "text": "Sei ja vorsichtig mit den heiligen Büchern in / meinem Zimmer...! / Fass sie nicht an...!"
+ },
+ {
+  "id": "t0806",
+  "wer": "Kris",
+  "text": "\\c[10]Klaus\\c[0]..."
+ },
+ {
+  "id": "t0807",
+  "wer": "",
+  "text": "\\c[3]Die Reste eines Nachtsichtgeräts..."
+ },
+ {
+  "id": "t0808",
+  "wer": "",
+  "text": "\\c[3]Explosionsrückstände..."
+ },
+ {
+  "id": "t0809",
+  "wer": "Kris",
+  "text": "Hier sind auch Risse mit Resten von / Schwarzpulver!"
+ },
+ {
+  "id": "t0810",
+  "wer": "Kris",
+  "text": "Und die Wand ist auch völlig verrußt - sieht / genauso aus wie in der Ritualkammer."
+ },
+ {
+  "id": "t0811",
+  "wer": "Ingo",
+  "text": "Ganz schön gefährlich, mit sowas rumzuspielen..."
+ },
+ {
+  "id": "t0812",
+  "wer": "Kris",
+  "text": "Stimmt, so eine Explosion ist-"
+ },
+ {
+  "id": "t0813",
+  "wer": "Ingo",
+  "text": "Was denn, mein Anführer?"
+ },
+ {
+  "id": "t0814",
+  "wer": "Kris",
+  "text": "Die Bombe im Ritualraum war in der Wand / zwischen den Fackeln."
+ },
+ {
+  "id": "t0815",
+  "wer": "Ingo",
+  "text": "Ja, und?"
+ },
+ {
+  "id": "t0816",
+  "wer": "Kris",
+  "text": "\\c[10]Bruder Klaus\\c[0] und das Opfer waren die / einzigen von uns, die in die Nähe dieser / Wand kamen!"
+ },
+ {
+  "id": "t0817",
+  "wer": "Kris",
+  "text": "Mit anderen Worten, hätte man nur \\c[10]Bruder Klaus\\c[0] / töten wollen, hätte man doch auch eine / stärkere Bombe verstecken können?"
+ },
+ {
+  "id": "t0818",
+  "wer": "Kris",
+  "text": "Mit genug Wumms hätte man \\c[10]Klaus\\c[0] bestimmt / auch viel einfacher töten können!"
+ },
+ {
+  "id": "t0819",
+  "wer": "Ingo",
+  "text": "Hmm, möglich. / Vielleicht solltest du diesen Punkt ansprechen, / wenn wir uns wieder mit den anderen treffen."
+ },
+ {
+  "id": "t0820",
+  "wer": "Kris",
+  "text": "Ein weiterer Riss mit Resten von Schwarzpulver."
+ },
+ {
+  "id": "t0821",
+  "wer": "Kris",
+  "text": "Damit steht auf jeden Fall fest, dass \\c[12]Bruder / Erwin\\c[0] die Wahrheit gesagt hat."
+ },
+ {
+  "id": "t0822",
+  "wer": "Kris",
+  "text": "Er hat wirklich eine Bombe in seiner Wand  / gefunden!"
+ },
+ {
+  "id": "t0823",
+  "wer": "Ingo",
+  "text": "Nun, zumindest zeigt dies, dass er die Wahrheit / gesagt haben \\c[2]könnte\\c[0]."
+ },
+ {
+  "id": "t0824",
+  "wer": "Ingo",
+  "text": "Natürlich hätte er, sollte er der Mörder sein, in / seinem eigenen Zimmer auch eine Bombe präpariert, / um nicht unnötig verdächtig zu wirken!"
+ },
+ {
+  "id": "t0825",
+  "wer": "Kris",
+  "text": "Hmm\\.\\..\\.\\..\\.\\..\\.\\. / Auch wahr..."
+ },
+ {
+  "id": "t0826",
+  "wer": "",
+  "text": "\\c[3]Auf der Säule liegt das \\c[2]Heilige Buch des / \\c[17]Großen Sataniel\\c[3], in dem sich die / Instruktionen für das Ritual befinden."
+ },
+ {
+  "id": "t0827",
+  "wer": "",
+  "text": "\\c[3]Ob ich sie einmal durchgehen sollte, nur der / Sicherheit halber?"
+ },
+ {
+  "id": "t0828",
+  "wer": "",
+  "text": "\\c[3]Hmm...\\.\\. / Der Beschwörungskreis ist genau so beschrieben, / wie \\c[10]Bruder Klaus\\c[3] ihn gezeichnet hat."
+ },
+ {
+  "id": "t0829",
+  "wer": "",
+  "text": "\\c[3]Das designierte Opfer muss, während es noch / am Leben ist, mit einem geweihten Opferdolch  / getötet werden, indem sein Hals aufgeschnitten / wird."
+ },
+ {
+  "id": "t0830",
+  "wer": "",
+  "text": "\\c[3]Sodann muss der \\c[17]Große Sataniel\\[3] / angerufen und in diese Welt gebeten werden."
+ },
+ {
+  "id": "t0831",
+  "wer": "",
+  "text": "\\c[3]Zuerst muss seine \\c[2]Macht\\c[3] gepriesen werden, / dann seine \\c[2]Weisheit\\c[3]."
+ },
+ {
+  "id": "t0832",
+  "wer": "",
+  "text": "\\c[3]Zum Schluss muss derjenige, der das Ritual / ausführt, den Schwur leisten, \\c[17]Ihm\\c[3] für die / Ewigkeit als \\c[2]tapferer Anhänger\\c[3] zu folgen."
+ },
+ {
+  "id": "t0833",
+  "wer": "",
+  "text": "\\c[3]\\.\\.\\..\\.\\.\\..\\.\\.\\..\\.\\. / Das ist tatsächlich ein wenig anders, als \\c[10]Klaus\\c[3] / es mir erklärt hat."
+ },
+ {
+  "id": "t0834",
+  "wer": "",
+  "text": "\\c[3]Gut, dass ich noch mal nachgeschaut habe!"
+ },
+ {
+  "id": "t0835",
+  "wer": "",
+  "text": "\\c[12]Bruder Erwins\\c[3] Bett."
+ },
+ {
+  "id": "t0836",
+  "wer": "Kris",
+  "text": "Nanu? Da ragt doch ein Blatt Papier zwischen / den Laken hervor..."
+ },
+ {
+  "id": "t0837",
+  "wer": "",
+  "text": " /  / - TESTAMENT -"
+ },
+ {
+  "id": "t0838",
+  "wer": "",
+  "text": " / Hiermit vermache ich, Erwin Elias Mittler, all  / meinen weltlichen Besitz meiner geliebten Frau  / Elena."
+ },
+ {
+  "id": "t0839",
+  "wer": "",
+  "text": "Sollte dieses Testament gefunden werden, bitte / ich, mich für tot zu erklären und gemäß anderer / von mir im Vorfeld getroffener Vorkehrungen / bezüglich meines Ablebens zu verfahren."
+ },
+ {
+  "id": "t0840",
+  "wer": "",
+  "text": " / In dem Fall konnte ich meine Mission leider nicht / erfüllen, was mir Leid tut."
+ },
+ {
+  "id": "t0841",
+  "wer": "",
+  "text": "Falls jemals jemand Vertrauenswürdiges diese / Zeilen liest, so bitte ich ihn darum, meine  / Mission an meiner Stelle fortzusetzen."
+ },
+ {
+  "id": "t0842",
+  "wer": "Kris",
+  "text": "Dann folgen eine Entschuldigung an seine  / Hinterbliebenen und ein Danke für alles."
+ },
+ {
+  "id": "t0843",
+  "wer": "Kris",
+  "text": "Was zum Geier...?"
+ },
+ {
+  "id": "t0844",
+  "wer": "Ingo",
+  "text": "Das klingt aber sehr verdächtig, wenn ich das / einmal so sagen darf, großer Anführer!"
+ },
+ {
+  "id": "t0845",
+  "wer": "Kris",
+  "text": "Allerdings...!"
+ },
+ {
+  "id": "t0846",
+  "wer": "Kris",
+  "text": "Das sollten wir auf jeden Fall den anderen / mitteilen, sobald wir mit der Durchsuchung / fertig sind!"
+ },
+ {
+  "id": "t0847",
+  "wer": "",
+  "text": "\\c[11]Bruder Asriels\\c[3] Bett."
+ },
+ {
+  "id": "t0848",
+  "wer": "",
+  "text": "\\c[14]Schwester Rhias\\c[3] Bett. / Es ist kalt und wurde noch nie benutzt."
+ },
+ {
+  "id": "t0849",
+  "wer": "",
+  "text": "\\c[13]Schwester Rachels\\c[3] Bett."
+ },
+ {
+  "id": "t0850",
+  "wer": "Ingo",
+  "text": "Gute Güte, hier ist es ja auch stockfinster!"
+ },
+ {
+  "id": "t0851",
+  "wer": "Kris",
+  "text": "Wenigstens fällt etwas Licht unter der Tür zur / Ritualkammer durch."
+ },
+ {
+  "id": "t0852",
+  "wer": "Ingo",
+  "text": "Hast du Streichhölzer oder sowas dabei?"
+ },
+ {
+  "id": "t0853",
+  "wer": "Kris",
+  "text": "Natürlich! In der Ritualkammer hab ich ja auch / die Fackel angemacht."
+ },
+ {
+  "id": "t0854",
+  "wer": "Ingo",
+  "text": "Dann machen wir hier doch erst mal Licht, mein / lieber Anführer!"
+ },
+ {
+  "id": "t0855",
+  "wer": "Kris",
+  "text": "Schon dabei!"
+ },
+ {
+  "id": "t0856",
+  "wer": "Kris",
+  "text": "So... / Ich glaube, wir haben alles gesehen. Lass uns / zurück zu den anderen gehen!"
+ },
+ {
+  "id": "t0857",
+  "wer": "Ingo",
+  "text": "Ganz wie du meinst, mein glorreicher Anführer."
+ }
+]
