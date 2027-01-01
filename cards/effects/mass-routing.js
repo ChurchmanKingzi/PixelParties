@@ -243,9 +243,9 @@ module.exports = {
       // ── ③ Je zurueckgemischter Kreatur, die man KONTROLLIERTE, eine Karte ──
       // Reihenfolge: erst der Spieler dieser Karte, dann der Gegner.
       const reihenfolge = [pi, engine.opponentOf(pi)];
-      for (const p of reihenfolge) {
-        if (proZieher[p] > 0) await engine.actionDrawCards(p, proZieher[p]);
-      }
+      await engine.gemeinsamZiehen(pi, async () => {
+        for (const p of reihenfolge) if (proZieher[p] > 0) await engine.actionDrawCards(p, proZieher[p]);
+      });
       await engine.noteShuffledBack(pi, proDeck[pi] || 0, CARD_NAME);   // Hatusbal: gemischt hat der Spieler dieser Karte
       engine.sync();
     },

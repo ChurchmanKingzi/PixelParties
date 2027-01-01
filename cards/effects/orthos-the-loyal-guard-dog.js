@@ -135,7 +135,7 @@ module.exports = {
       }
 
       // Re-pick the slot fresh — board state can shift across awaits.
-      const destSlot = zoneFuer(pickedLoyal)?.slotIdx ?? -1;   // W63a: geteilte Zone (Alice) zuerst, dann die erste leere
+      const destSlot = await engine.beschwoerPlatzWaehlen(pi, pickedLoyal, { seite: feld, heroIdx: ctx.cardHeroIdx, nurBasis: true, namedHeroesOnly: true }, CARD_NAME);
       if (destSlot < 0) {
         if (gs.hoptUsed) delete gs.hoptUsed[`${hoptKey}:${pi}`];
         return;

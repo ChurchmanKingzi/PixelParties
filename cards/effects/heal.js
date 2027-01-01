@@ -104,7 +104,7 @@ module.exports = {
       const target = await ctx.promptDamageTarget({
         side: 'any',
         types: ['hero', 'creature'],
-        damageType: 'support_spell',
+        damageType: 'support_spell', dealsDamage: false,   // kein Schaden: Bamboo Shield & Co. werden nicht gefragt
         // CPU-Vertrag (Als Heal-Burn-Befund): markiert den Prompt als
         // HEILUNG, damit der Ziel-Picker Gegner ohne healReversed
         // aussortieren kann — "Gegner heilen → gewinnen" wurde sonst

@@ -256,7 +256,7 @@ module.exports = {
     const treffer = eintraege.find(e => e.name === chosenName && (!pickCard.source || e.source === pickCard.source));
     if (!treffer) return false;
     const source = treffer.source;
-    const slot = argosPlatzFuer(engine, pi, feld, heroIdx, chosenName);   // geteilte Zone zuerst, sonst die erste freie
+    const slot = await engine.beschwoerPlatzWaehlen(pi, chosenName, { seite: feld, heroIdx }, CARD_NAME);
     if (slot < 0) return false;
 
     // Pay the counter cost AFTER the source is locked in (so a UI

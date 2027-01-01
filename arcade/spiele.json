@@ -2,7 +2,7 @@
   "_": "Liste der Arcade-Spiele (Hauptmenü › ARCADE). Jedes Spiel hat einen eigenen Ordner arcade/<id>/ mit index.html. `start` = erstes Bild des Titels (640×360): überbrückt das Laden, steht schon beim Klick da. `skins` = Belohnung für den ersten Abschluss (arcade-belohnung.js). Einträge ohne `id` sind noch geheim (?????, ausgegraut).",
   "spiele": [
     { "id": "moe-wars", "name": "MOE Wars", "text": "Molinda's absolute authority in the Cute Heavens is challenged by a couple of lousy wenches. Fly, Molinda, and remind them who's Cutest!", "bild": "/data/card-art/native/Cute_Angel_Molinda.png", "start": "/arcade/moe-wars/sprites/himmel/titel-start.png", "skins": ["Sickly Mary", "Dead Singer Molinda", "Delusional Monia"] },
-    { "geheim": true },
+    { "id": "hour-of-the-beast", "name": "Hour of the Beast", "text": "Midnight approaches, The Root is waiting, and somebody just murdered Klaus, the Cult Leader! One of his devoted disciples did it. But who?", "bild": "/data/card-art/native/Klaus_the_Cult_Leader.png", "start": "/arcade/hour-of-the-beast/sprites/titel-start.png", "skins": ["Monster Prince Asriel", "ELEGANT Ingo", "Overlord Baaliel"] },
     { "geheim": true },
     { "geheim": true },
     { "geheim": true }

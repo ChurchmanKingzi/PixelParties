@@ -159,7 +159,7 @@ function _firstFreeSupportSlot(ps, helHeroIdx) {
 }
 
 /**
- * Place `name` into Hel's first free Support Zone, mark it as equipped
+ * Place `name` into a free Support Zone of Hel (the player chooses), mark it as equipped
  * by Hel's own effect, fire the standard placement lifecycle (so the
  * equip's own onPlay — ATK grants, etc. — applies), and animate it.
  * Returns the tracked instance, or null if no slot was free.
@@ -167,7 +167,9 @@ function _firstFreeSupportSlot(ps, helHeroIdx) {
 async function _equipOnHel(engine, pi, helHeroIdx, name, feld = pi) {
   // Styx 28.9.: Zone auf Hels Brettseite `feld`; die Karte gehoert `pi`.
   const ps = engine.gs.players[feld];
-  const slot = _firstFreeSupportSlot(ps, helHeroIdx);
+  const zonen = ps.supportZones?.[helHeroIdx] || [[], [], []];
+  const frei = [...Array(require('./_hooks').grundZonen(ps, helHeroIdx)).keys()].filter(s => (zonen[s] || []).length === 0);
+  const slot = await engine.platzAmHeldWaehlen(pi, feld, helHeroIdx, frei, name, CARD_NAME);
   if (slot < 0) return null;
 
   engine.zoneEinsetzen(ps, helHeroIdx, slot, name, { ersetzen: true });

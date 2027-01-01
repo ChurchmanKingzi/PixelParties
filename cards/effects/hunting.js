@@ -174,7 +174,7 @@ module.exports = {
       // (`feld`); die Kreatur gehoert trotzdem `pi` (seitenfremd).
       // W63a (Al, 22.10.2026: Alices Effekt gilt fuer ALLE Platzierungs-Effekte; „erst die geteilte Zone, DANN die erste leere"): mit Alice-Teilung des
       // Jaegers `pi` zaehlt auch die Zone einer GLEICHNAMIGEN Creature (die Beute teilt sich die Zone) — `engine.ersteBeschwoerZone`, geteilte zuerst.
-      const zone = engine.ersteBeschwoerZone(pi, tot.name, { seite: feld, heroIdx: hi, namedHeroesOnly: true })?.slotIdx ?? -1;
+      let zone = engine.ersteBeschwoerZone(pi, tot.name, { seite: feld, heroIdx: hi, namedHeroesOnly: true })?.slotIdx ?? -1;
       if (zone < 0) return;                       // Als Ruling ③
       // Als Ruling (Al 26.10., Dark Gear × Creepy Villager): „Control of this Creature cannot change" — keine Uebernahme anbieten (die Kreatur stirbt ganz normal).
       if (engine.controlIsLocked(inst)) return;
@@ -189,6 +189,8 @@ module.exports = {
         confirmLabel: '🕸️ Capture', cancelLabel: 'No', cancellable: true,
       });
       if (!ja) return;
+      zone = await engine.beschwoerPlatzWaehlen(pi, tot.name, { seite: feld, heroIdx: hi, namedHeroesOnly: true }, CARD_NAME);
+      if (zone < 0) return;
       if (!gs.hoptUsed) gs.hoptUsed = {};
       gs.hoptUsed[hoptKey] = gs.turn;
       await engine.showTriggeredEffect(CARD_NAME);   // Regel: aktivierter Effekt zeigt seine Karte

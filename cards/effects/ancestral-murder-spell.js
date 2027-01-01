@@ -23,7 +23,7 @@ module.exports = {
       const hero = ctx.attachedHero || gs.players[pi]?.heroes?.[heroIdx];
       if (!hero?.name || engine.wirkerBesiegt(hero)) return;
       const ziel = await ctx.promptDamageTarget({
-        side: 'any', types: ['hero', 'creature'], damageType: 'decay_spell', appliesStatus: 'poisoned',
+        side: 'any', types: ['hero', 'creature'], damageType: 'decay_spell', dealsDamage: false, appliesStatus: 'poisoned',
         title: CARD_NAME, description: 'Inflict 1 Stack of Poison to a target. Choose a Hero you control to draw 1 card.', confirmLabel: '🗡️ Strike', confirmClass: 'btn-danger', cancellable: true,
       });
       if (!ziel || A.abgebrochen(engine)) return;

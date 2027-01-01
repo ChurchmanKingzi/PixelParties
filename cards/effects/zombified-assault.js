@@ -101,7 +101,7 @@ function zoneFrei(engine, pi, heroIdx, slot, name = null, sharer = pi) {
 
 /**
  * Zielzone nach Als Ruling: alte Zone → andere freie Zone desselben
- * Helden (automatisch) → Wahl unter allen eigenen freien Zonen → null.
+ * Helden (bei mehreren wählt der Spieler) → Wahl unter allen eigenen freien Zonen → null.
  */
 async function zielZone(engine, pi, d) {
   // Die alte Zone gilt nur, wenn die Creature auf der EIGENEN Seite
@@ -117,7 +117,10 @@ async function zielZone(engine, pi, d) {
   if (altSeite != null && d.heroIdx != null && d.zoneSlot != null) {
     if (zoneFrei(engine, altSeite, d.heroIdx, d.zoneSlot, d.name, pi)) return { owner: altSeite, heroIdx: d.heroIdx, slotIdx: d.zoneSlot };
     const gleicherHeld = engine.beschwoerZonenFuer(pi, d.name, { seite: altSeite, heroIdx: d.heroIdx, namedHeroesOnly: true, source: CARD_NAME });   // W62a: + geteilte Zone (Alice)
-    if (gleicherHeld.length) return { owner: altSeite, heroIdx: gleicherHeld[0].heroIdx, slotIdx: gleicherHeld[0].slotIdx };
+    if (gleicherHeld.length) {
+      const slotIdx = await engine.platzAmHeldWaehlen(pi, altSeite, d.heroIdx, gleicherHeld.map(z => z.slotIdx), d.name, CARD_NAME);
+      return { owner: altSeite, heroIdx: d.heroIdx, slotIdx };
+    }
   }
   // Kontrolle statt Seite (Styx 28.9.): Ausweichzonen = alle Helden, die `pi` kontrolliert.
   const alle = engine.beschwoerZonenFuer(pi, d.name, { nachKontrolle: true, source: CARD_NAME });   // W62a: + geteilte Zonen (Alice)

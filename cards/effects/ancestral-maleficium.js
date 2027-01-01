@@ -46,9 +46,9 @@ async function waehle(ctx, menge, erste) {
   });
 }
 
-async function triff(ctx, engine, ziel, menge) {
+async function triff(ctx, engine, ziel, menge, vollOut) {
   await engine.dealDamageToTargets(ctx.card, [ziel.type === 'hero' ? { type: 'hero', owner: ziel.owner, heroIdx: ziel.heroIdx } : { type: 'creature', inst: ziel.cardInstance }], {
-    damage: menge, damageType: 'destruction_spell', sourceName: CARD_NAME, surpriseCheck: false, postTargetCheck: false, animDelay: 0, hitDelay: 0,
+    damage: menge, damageType: 'destruction_spell', sourceName: CARD_NAME, surpriseCheck: false, postTargetCheck: false, animDelay: 0, hitDelay: 0, trefferOpts: { vollOut },
   });
 }
 
@@ -76,9 +76,13 @@ module.exports = {
       if (ziel.type !== 'hero' && !ziel.cardInstance) ziel.cardInstance = engine.kreaturAnBrett(ziel.owner, ziel.heroIdx, ziel.slotIdx);
       const vorher = hp(engine, ziel);
       await A.zeige(engine, 'maleficium', { from: A.ortHeld(ctx.cardHeroOwner, heroIdx), to: [A.ortZiel(ziel)], n: abilityZahl(engine, pi) }, 1200);
-      await triff(ctx, engine, ziel, menge);
+      // „defeats a target": auch ein sofort wiederbelebter Hero war besiegt (Fans in High Positions, Cheat Chair); erlittener Schaden aus dem Treffer, nicht aus den HP danach (Guardian Angel heilt sofort).
+      const objekt = ziel.type === 'hero' ? gs.players[ziel.owner]?.heroes?.[ziel.heroIdx] : ziel.cardInstance;
+      const stand = engine.koStand(objekt);
+      const erlitten = { wert: 0 };
+      await triff(ctx, engine, ziel, menge, erlitten);
       const nachher = hp(engine, ziel);
-      if (vorher > 0 && nachher <= 0) {
+      if (vorher > 0 && engine.besiegtSeit(objekt, stand)) {
         const ps = gs.players[pi];
         if (!ps.mainDeck.includes(CARD_NAME) || ps.handLocked || engine._isSearchBlocked(pi, { source: CARD_NAME }, 'deck')) return;
         const ja = await engine.promptGeneric(pi, {
@@ -88,7 +92,7 @@ module.exports = {
         if (ja && !ja.cancelled) await engine.actionAddCardFromDeckToHand(pi, CARD_NAME, { source: CARD_NAME });
         return;
       }
-      const halb = Math.ceil(Math.max(0, vorher - nachher) / 2);
+      const halb = Math.ceil(Math.max(0, vorher - nachher, erlitten.wert || 0) / 2);
       if (halb <= 0 || engine.gs.result) return;
       const zweites = await waehle(ctx, halb, ziel);
       if (!zweites || A.abgebrochen(engine)) return;

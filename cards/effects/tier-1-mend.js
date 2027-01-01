@@ -32,7 +32,7 @@ module.exports = {
       const hero = ctx.attachedHero || gs.players[pi]?.heroes?.[heroIdx];
       if (!hero?.name || engine.wirkerBesiegt(hero)) return;
       const ziel = await ctx.promptDamageTarget({
-        side: 'any', types: ['hero', 'creature'], damageType: 'support_spell', isHealing: true,
+        side: 'any', types: ['hero', 'creature'], damageType: 'support_spell', dealsDamage: false, isHealing: true,
         title: CARD_NAME, description: `Heal a target for ${HEILUNG} HP.`, confirmLabel: `💚 Mend! (${HEILUNG})`, confirmClass: 'btn-success', cancellable: true,
       });
       if (!ziel || T.abgebrochen(engine)) return;

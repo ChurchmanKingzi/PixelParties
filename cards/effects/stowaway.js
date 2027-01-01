@@ -29,7 +29,7 @@
 // ═══════════════════════════════════════════
 
 const { anhaengselStatusHooks, setzeOderRuhe } = require('./_attachment-shared');
-const { jederHeldAlsAdresse, freieZonenAller, ortNachfragen } = require('./_jeder-held-shared');
+const { jederHeldAlsAdresse, ohneEigenenPlatz, ortNachfragen } = require('./_jeder-held-shared');
 
 const CARD_NAME = 'Stowaway';
 const BASE_LEVEL = 1;
@@ -127,7 +127,7 @@ module.exports = {
   /** Der Hero der Zone ist nur eine Adresse (auch besiegt, gefroren …) — beschwören muss trotzdem ein handlungsfähiger eigener Hero mit der Stufe: `_jeder-held-shared.js`. */
   ...jederHeldAlsAdresse((engine, seite, heroIdx) => _combinedSchoolLevel(engine, seite, heroIdx) >= BASE_LEVEL),
 
-  ortsZonen: (engine) => freieZonenAller(engine, CARD_NAME),   // wo sie hin darf (Slave Trader)
+  ...ohneEigenenPlatz(CARD_NAME),   // eigene Support Zones voll: direkt in die gewählte Zone
 
   cpuMeta: {
     onDeathBenefit: 0,

@@ -20,6 +20,10 @@ const { ziehenGesperrt } = require('./_pfad-shared');
 const CARD_NAME = 'Intrude';
 
 module.exports = {
+  /** „only have one … attached to your Heroes": auch beim Umhängen (Loot the Princess: `engine.canEquipCardToHero`); die umgehängte Kopie selbst zählt nicht mit. */
+  canEquipToHero: (gs, pi, heroIdx, engine, opts = {}) => !engine?.kopienAnKontrolliertenHelden
+    || engine.kopienAnKontrolliertenHelden(engine.kontrolleurVonHeld(pi, heroIdx), c => c !== opts.ausser && c.name === CARD_NAME) === 0,
+
   // Legt sich an „the user": den wirkenden Hero — wirkt eine Creature (Demon's Gate), ihren Wirts-Hero (Entscheidung 86).
   attachesToUser: true,
 

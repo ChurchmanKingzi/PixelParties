@@ -9,8 +9,10 @@
 //    • Die Karte meint „den Gegner", ohne dass ihre Zielwahl ihn bestimmt (Arcane Lamp, Cool Presents, Deepsea Pirate …: `FRAGT`): bei mehreren lebenden Gegnern
 //      fragt sie vorher, gegen wen (`vorKarte`, gerufen vor jedem Spielweg in server.js). Bots entscheiden über die Policy (`choosePlayer`).
 //    • Flächen und Sonderfälle fragen selbst (`_stChooseAoePlayer`, `_stChooseOpponent`: Chain Lightning, Cardinal Beast Qinglong …).
-//  Dauer- und spätere Auslöser („your opponent" ohne Wahl: Bomb Mite, Mimic, Moonlight Butterfly …) meinen weiter den nächsten Sitz: der Fokus einer Karte endet mit
-//  dem Zug.
+//    • Dauer-Auslöser („your opponent" ohne Zielwahl: Bomb Mite, Mimic, Tree of Golden Apples) fragen den Besitzer bei jedem
+//      Auslösen (`engine.mitGewaehltemGegner`, Spielgestalter 1.1.2027). Auslöser „at the start/end of your opponent's turn" (Gathering Storm, Moonlight Butterfly) meinen
+//      JEDEN Gegner, und zwar den, dessen Zug gerade beginnt oder endet (`gs.activePlayer`).
+//  Der Fokus einer Karte endet mit dem Zug; wer dann nicht fragt, meint den nächsten Sitz.
 //
 //  NEUE KARTE, die „your opponent" sagt und ihn nicht über ein Ziel am ganzen Tisch bestimmt: hier in `FRAGT` eintragen.
 // ═══════════════════════════════════════════
@@ -23,7 +25,7 @@ const FRAGT = new Set([
   'Accusation', 'At the Source of the Light', 'Detection', 'Flashbang', 'Overflowing Chalice', 'Spreading Rumor',
   'Alluring Light', 'Arcane Lamp', 'Betrayal', 'Boulder in a Bottle', 'Clash of Champions', 'Cool Presents',
   'Cute Conversion', 'Dark Gear', 'Deepsea Pirate', 'Deepsea Zombie', 'Divine Gift of Forgetting', 'Duel', 'Elusive Hind', 'Forbidden Zone',
-  'Gather Intel', 'Golden Apple', 'Guard Duty', 'Hot Skull Potato', 'Howling in the Night', 'I Found You!', 'Iceage',
+  'Gather Intel', 'Golden Apple', 'Guard Duty', 'Hook-Up Haunting', 'Hot Skull Potato', 'Howling in the Night', 'I Found You!', 'Iceage',
   'Kidnapping', 'Laser Volley', 'Live Show', 'Love Shot', 'Magic Amber', 'Magic Amethyst', 'Magic Ruby',
   'Medusa\'s Curse', 'Memory Blast', 'Mine! Mine! Mine!', 'Missing People', 'Plant Golem', 'Poisoned Meat', 'Poisoned Well', 'Powder Keg',
   'Rain of Death', 'Rain of Spores', 'Secret Entrance', 'Slow', 'Smoke Vial', 'Snow Cannon', 'Spell Shackle',

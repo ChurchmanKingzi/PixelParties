@@ -67,8 +67,10 @@ function gegnerReaktion(engine, pi, link) {
 
 /** „Then, both players draw 2 cards." — der Besitzer zuerst, dann der Gegner. */
 async function beideZiehen(engine, pi) {
-  await engine.actionDrawCards(pi, DRAW);
-  await engine.actionDrawCards(engine.opponentOf(pi), DRAW);
+  await engine.gemeinsamZiehen(pi, async () => {
+    await engine.actionDrawCards(pi, DRAW);
+    await engine.actionDrawCards(engine.opponentOf(pi), DRAW);
+  });
 }
 
 /** Schild-Auftritt am Platz des Soldaten, dann der Aufprall abwarten. */
@@ -142,6 +144,7 @@ async function handfalle(ctx, { gegnerKarte, gegnerName, art, schon, negiere }) 
 }
 
 module.exports = {
+  reactionHelden: zonen,   // wer ihn beschwören könnte: wird er negiert, wählt der Spieler unter ihnen
   selfDeleteOnExternalDiscard: false,
   // Reaction-Creature: `isReaction` öffnet das Kettenfenster, die Engine verwehrt proaktives Spielen (Untertyp Reaction, kein `proactivePlay`).
   isReaction: true,

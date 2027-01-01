@@ -396,8 +396,8 @@ module.exports = {
 
     const frei = freieZonen(hostPs, heroIdx);
     if (frei.length === 0) return false;
-    const zielZone = frei[0];
     const gewaehlt = auswahl;
+    const zielZone = await engine.zoneWaehlen(pi, frei.map(z => ({ owner: hs, ...z })), gewaehlt.cardName, CARD_NAME);
 
     const gestaltName = gewaehlt.cardName;
     const quelle = gewaehlt.source;

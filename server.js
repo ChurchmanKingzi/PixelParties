@@ -11790,6 +11790,7 @@ async function doActivateCreatureEffect(room, pi, { heroIdx, zoneSlot, charmedOw
       heroIdx,
     };
     let creatureEffectChainResult;
+    const _fragen = room.engine.fragenAnGegner(pi);
     try {
       creatureEffectChainResult = await room.engine.executeCardWithChain({
         cardName: creatureName, owner: pi, heroIdx, cardType: room.engine.aktivEffektTyp(inst),
@@ -11866,7 +11867,8 @@ async function doActivateCreatureEffect(room, pi, { heroIdx, zoneSlot, charmedOw
     let resolved;
     const _negStand = room.engine.negationsStand();   // Negation nach der Zielwahl ≠ Abbruch (unten, `negiertSeit`)
     try {
-      resolved = await room.engine._alsAkteur(ctx, () => script.onCreatureEffect(ctx));   // 29.9.: Animationen auf die Brettseite
+      const _effekt = () => room.engine._alsAkteur(ctx, () => script.onCreatureEffect(ctx));
+      resolved = _umgelenkt != null ? await _effekt() : await room.engine.mitFensterPflicht(pi, _fragen, creatureEffectChainResult, _effekt);   // 29.9.: Animationen auf die Brettseite
       if (room.engine.nimmOpferFizzle()) resolved = true;   // v1313: fizzelt, aber verbraucht
       // Karten mit eigener Zielwahl haben den Auftritt schon selbst
       // ausgeloest; alle anderen bekommen ihn hier, nach dem Effekt.
@@ -12239,6 +12241,7 @@ async function doActivateFreeAbility(room, pi, { heroIdx, zoneIdx, zoneKind, cha
     // beide Seiten sehen den Auftritt.
     room.engine.armEffectAnnounce(abilityName, pi, 'board', { seite: borrowedFromOwner != null ? borrowerOwner : heroOwner, heroIdx: borrowedFromOwner != null ? borrowerHeroIdx : heroIdx });   // v349; Wirker fuer Blinded
     const _aktivierer = borrowedFromOwner != null ? { seite: borrowerOwner, heroIdx: borrowerHeroIdx } : { seite: heroOwner, heroIdx };   // Entscheidung 235: fällt dieser Hero vor der Auflösung aus, fizzelt die Ability
+    const _fragen = room.engine.fragenAnGegner(pi);
     const chainResult = await room.engine.executeCardWithChain({
       cardName: abilityName, owner: pi, heroIdx, cardType: 'Ability', goldCost: 0,
       resolve: null, fromBoard: true,
@@ -12309,7 +12312,7 @@ async function doActivateFreeAbility(room, pi, { heroIdx, zoneIdx, zoneKind, cha
     const aufLevel = abilityStufeNachKette(room.engine, heroOwner, heroIdx, zoneKind, zoneIdx, abilityName, level);
     const idolPflicht = aufLevel < level;   // W82 (Sinister Idol, Al): die Kette hat die Stufe gesenkt → die Auflösung ist Pflicht (kein Abbrechen)
     const _negStand = room.engine.negationsStand();   // Negation nach der Zielwahl ≠ Abbruch (unten, `negiertSeit`)
-    const resolved = await mitIdolPflicht(room.engine, pi, idolPflicht, () => room.engine._alsAktivierung(ctx, () => script.onFreeActivate(ctx, aufLevel)));
+    const resolved = await mitIdolPflicht(room.engine, pi, idolPflicht, () => room.engine.mitFensterPflicht(pi, _fragen, chainResult, () => room.engine._alsAktivierung(ctx, () => script.onFreeActivate(ctx, aufLevel))));
     // ── AUFTRITT ERST HIER (12.8., Als Befund an "Trade") ────────────
     // Vorher stand der Auftritt direkt hinter dem Chain-Fenster, also
     // VOR `onFreeActivate` und damit vor jeder Abfrage der Karte. Bei
@@ -13302,6 +13305,7 @@ async function doActivateAbility(room, pi, { heroIdx, zoneIdx, zoneKind, charmed
     // Luecke, keine Absicht. `'board'`: beide Seiten sehen sie.
     room.engine.armEffectAnnounce(abilityName, pi, 'board', { seite: borrowedFromOwner != null ? borrowerOwner : heroOwner, heroIdx: borrowedFromOwner != null ? borrowerHeroIdx : heroIdx });   // Wirker fuer Blinded
     const _aktivierer = borrowedFromOwner != null ? { seite: borrowerOwner, heroIdx: borrowerHeroIdx } : { seite: heroOwner, heroIdx };   // Entscheidung 235: fällt dieser Hero vor der Auflösung aus, fizzelt die Ability
+    const _fragen = room.engine.fragenAnGegner(pi);
     const chainResult = await room.engine.executeCardWithChain({
       cardName: abilityName, owner: pi, heroIdx, cardType: 'Ability', goldCost: 0, resolve: null,
       fromBoard: true,
@@ -13366,7 +13370,7 @@ async function doActivateAbility(room, pi, { heroIdx, zoneIdx, zoneKind, charmed
     const idolPflicht = aufLevel < level;   // W82 (Sinister Idol, Al): gesenkte Auflösung = Pflicht, kein Abbrechen
     const _negStand = room.engine.negationsStand();   // Negation nach der Zielwahl ≠ Abbruch (unten, `negiertSeit`)
     const _aktionspreis = room.engine.aktionspreisBereit(heroOwner, heroIdx);   // Saint Nicolas: die Potion geht mit dem ersten Schritt der Ability, vor ihrer Wirkung
-    let result = await mitIdolPflicht(room.engine, pi, idolPflicht, () => room.engine._alsAktivierung(ctx, () => script.onActivate(ctx, aufLevel)));
+    let result = await mitIdolPflicht(room.engine, pi, idolPflicht, () => room.engine.mitFensterPflicht(pi, _fragen, chainResult, () => room.engine._alsAktivierung(ctx, () => script.onActivate(ctx, aufLevel))));
     if (room.engine.nimmOpferFizzle()) result = true;   // v1313: fizzelt, aber verbraucht
     // Auftritt NACH dem Handler (siehe doActivateFreeAbility) — eine
     // abgebrochene Aktivierung darf keine Karte einblenden.
@@ -14074,10 +14078,12 @@ async function doActivateEquipEffect(room, pi, { heroIdx, zoneSlot, heroOwner: h
 
   try {
     // „treated as an Ability": die Aktivierung öffnet dieselben Fenster wie die einer freien Ability (`doActivateFreeAbility`) — Kette (Ragnarock …), danach Surprises (Cybug LADYBUG).
+    const _fragen = room.engine.fragenAnGegner(pi);
+    let _kette = null;
     if (_alsAbility) {
       const _nutzer = { seite: _leiher?.borrowerOwner ?? _brett, heroIdx: _leiher?.borrowerHeroIdx ?? heroIdx };   // Entscheidung 235
       room.engine.armEffectAnnounce(cardName, pi, 'board', { seite: _leiher?.borrowerOwner ?? _brett, heroIdx: _leiher?.borrowerHeroIdx ?? heroIdx });
-      const kette = await room.engine.executeCardWithChain({
+      const kette = _kette = await room.engine.executeCardWithChain({
         cardName, owner: pi, heroIdx, cardType: 'Ability', goldCost: 0, resolve: null, fromBoard: true,
         abilityZone: { heroOwner: _brett, heroIdx, zoneIdx: zoneSlot, zoneKind: 'support', level: 1 }, beschwoerer: _nutzer,
       });
@@ -14104,7 +14110,8 @@ async function doActivateEquipEffect(room, pi, { heroIdx, zoneSlot, heroOwner: h
     const _negStand = room.engine.negationsStand();   // Negation nach der Zielwahl ≠ Abbruch (unten, `negiertSeit`)
     room.engine._ausruestungsEffekt = ctx.card?.id;   // welche Kopie gerade benutzt wird (Rocket Sneeze: zwei Pocket Catapults an einem Hero sind zwei Anlässe)
     let resolved;
-    try { resolved = await room.engine[_alsAbility ? '_alsAktivierung' : '_alsAkteur'](ctx, () => script.onEquipEffect(ctx)); } finally { room.engine._ausruestungsEffekt = null; }
+    const _effekt = () => room.engine[_alsAbility ? '_alsAktivierung' : '_alsAkteur'](ctx, () => script.onEquipEffect(ctx));
+    try { resolved = _kette ? await room.engine.mitFensterPflicht(pi, _fragen, _kette, _effekt) : await _effekt(); } finally { room.engine._ausruestungsEffekt = null; }
     if (room.engine.nimmOpferFizzle()) resolved = true;   // v1313: fizzelt, aber verbraucht
     if (resolved !== false) room.engine.announceActiveEffect();
     room.engine.clearEffectAnnounce();
@@ -17800,6 +17807,18 @@ const EREIGNIS_ALLGEMEIN = [2000, 200];   // je Socket 100 Ereignisse/s im Schni
 // Solo-Partien (CPU/Tutorial/Puzzle/Kampagne) je IP und insgesamt begrenzen — das CPU-Limit (30) galt nur fuer `singleplayer`,
 // Tutorial-/Puzzle-/Kampagnenraeume waren frei (Audit: 100 Gast-Sockets = 100 Raeume, bleiben nach dem Trennen 3 min im Speicher).
 const _userIp = new Map();            // userId -> IP (im 'auth'-Handler gesetzt)
+/**
+ * Ein Solo-Start (Puzzle, Tutorial, CPU-Duell) je Konto zur selben Zeit: zwei schnelle Klicks legten zwei Partien an, die erste blieb verwaist liegen. Der zweite Start verfällt still, der erste
+ * bringt den Client ja schon ins Spiel. `activeGames` wird hier noch einmal gefragt, weil die Aufrufer zwischen ihrer Prüfung und dem Start auf die Datenbank warten.
+ */
+const soloStarts = new Set();
+async function soloStartEinmal(userId, fn) {
+  const offen = rooms.get(activeGames.get(userId));
+  if (soloStarts.has(userId) || (offen?.gameState && !offen.gameState.result)) return;
+  soloStarts.add(userId);
+  try { return await fn(); } finally { soloStarts.delete(userId); }
+}
+
 const SOLO_MAX_JE_IP = 8, SOLO_MAX_GESAMT = 300;
 function soloGrenzeErreicht(userId) {
   const ip = _userIp.get(userId);
@@ -18576,6 +18595,7 @@ io.on('connection', (socket) => {
 
     const checkBothReady = () => {
       if (!gs.mulliganDecisions) return; // Already processed
+      if (room.gameState !== gs || gs.result) return;   // während des Tauschs aufgegeben (die Revanche hat ihren eigenen Mulligan)
       if (gs.mulliganDecisions[0] !== null && gs.mulliganDecisions[1] !== null) {
         console.log(`[SP trace] mulligan both decided — activePlayer=${gs.activePlayer}, calling engine.startGame()`);
         gs.mulliganPending = false;
@@ -19933,6 +19953,8 @@ io.on('connection', (socket) => {
     if (room.gameState.players.some(ps => ps.left)) { for (let i=0;i<2;i++) sendGameState(room, i); return; }
     if (room.gameState.rematchRequests.length >= 2) {
       const loserIdx = room.gameState.result.winnerIdx === 0 ? 1 : 0;
+      // Die Revanche beginnt mit den Ausgangsdecks, nicht mit dem Stand nach dem Seitendeck-Tausch des vorigen Satzes (Spielgestalter 1.1.2027)
+      (room._originalDecks || []).forEach((d, i) => { if (d?.mainDeck && room._currentDecks?.[i]) room._currentDecks[i] = JSON.parse(JSON.stringify(d)); });
       // Set up fresh game state FIRST so both players see their new hands
       try {
         await setupGameState(room);
@@ -19990,7 +20012,8 @@ io.on('connection', (socket) => {
   }
 
   // Shared function: create and start a puzzle game from puzzle data
-  async function createPuzzleGame(puzzleData, opts = {}) {
+  function createPuzzleGame(puzzleData, opts = {}) { return soloStartEinmal(currentUser.userId, () => puzzleAnlegen(puzzleData, opts)); }
+  async function puzzleAnlegen(puzzleData, opts) {
     if (soloGrenzeErreicht(currentUser.userId)) { socket.emit('puzzle_error', 'The server is very busy right now — please try again in a minute.'); return; }
     // Gleichnamige Ability-Stapel eines Helden zusammenlegen (Editor-Test, Bibliothek, Tutorial, Neuversuch ueber `_puzzleRawData`).
     puzzleAbilityStapelPruefen(puzzleData, 'Laden');
@@ -21176,7 +21199,11 @@ io.on('connection', (socket) => {
   // Gegner-Freischaltung — die Story wertet selbst aus).
   async function createCpuBattle({ playerDeckId, cpuDeckId, campaign }) {
     if (!currentUser) { socket.emit('cpu_battle_error', 'Not authenticated'); return; }
+    if (soloStarts.has(currentUser.userId)) return;   // Doppelklick: der erste Start läuft noch
     if (activeGames.has(currentUser.userId)) { socket.emit('cpu_battle_error', 'Already in a game'); return; }
+    return soloStartEinmal(currentUser.userId, () => cpuPartieAnlegen({ playerDeckId, cpuDeckId, campaign }));
+  }
+  async function cpuPartieAnlegen({ playerDeckId, cpuDeckId, campaign }) {
     if (soloGrenzeErreicht(currentUser.userId)) { socket.emit('cpu_battle_error', 'The server is very busy right now — please try again in a minute.', { busy: true }); return; }
     // Zulassungsgrenze: jede laufende CPU-Partie rechnet im selben Prozess (Lasttest: ab ~10 gleichzeitigen wird der Server traege). Lieber einer
     // wartet kurz, als dass alle ruckeln. Kampagne und Tutorials (kein MCTS) sind ausgenommen.
@@ -21445,7 +21472,7 @@ io.on('connection', (socket) => {
       // human handler's checkBothReady, incl. its single-fire guard).
       const maybeStartAfterCpuMulligan = () => {
         const gs = room.gameState;
-        if (!gs || !gs.mulliganDecisions) return; // already started, or aborted
+        if (!gs || !gs.mulliganDecisions || gs.result) return; // already started, or aborted
         if (gs.mulliganDecisions[0] === null || gs.mulliganDecisions[1] === null) return;
         console.log(`[SP trace] mulligan both decided — activePlayer=${gs.activePlayer}, calling engine.startGame()`);
         gs.mulliganPending = false;
@@ -23572,8 +23599,9 @@ io.on('connection', (socket) => {
       }
     }
     for (const [rid, room] of rooms) {
-      if (room.players.some(p => p.username === currentUser.username) || room.spectators.some(s => s.username === currentUser.username))
-        handleLeaveRoom(socket, rid, currentUser);
+      const sitz = room.players.find(p => p.username === currentUser.username) || room.spectators.find(s => s.username === currentUser.username);
+      // Nur ein zweiter Tab ging zu: der Sitz gehört einer anderen, noch stehenden Verbindung (sonst löschte er den eigenen Warteraum).
+      if (sitz && !(sitz.socketId && sitz.socketId !== socket.id && io.sockets.sockets.get(sitz.socketId)?.connected)) handleLeaveRoom(socket, rid, currentUser);
     }
   });
 });

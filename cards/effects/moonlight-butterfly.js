@@ -68,14 +68,16 @@ module.exports = {
       const pi = ctx.cardOwner;
       if (engine.handZugangGesperrt(pi)) return;      // „add this Creature … to your hand" geht gerade nicht
       const gs = engine.gs;
+      if (gs.skillTest && !gs.players[gs.activePlayer]?.heroes?.some(h => h?.name && h.hp > 0)) return;   // ausgeschiedener Gegner
       const heroIdx = inst.heroIdx;
 
       // Wen traefe es? Fuer den Prompt-Text, nicht als Tor.
       // Brettseite gegenüber (auch bei einem gestohlenen Falter), nur ein vom Gegner kontrollierter Held (`gegenueberHeld`).
-      const platz = engine.gegenueberHeld(inst, pi, { lebend: false });
+      // Skill Test: nach dem Zug JEDES Gegners die Frage, ob er jetzt zurückkehrt und diesen Gegner trifft (Spielgestalter 1.1.2027).
+      const platz = engine.gegenueberHeld(inst, pi, { lebend: false, seite: gs.skillTest ? gs.activePlayer : undefined });
       const gegenueber = platz?.hero;
       const zielText = (gegenueber?.name && gegenueber.hp > 0)
-        ? `${gegenueber.name} takes ${SCHADEN} damage.`
+        ? `${gegenueber.name}${gs.skillTest ? ` (${gs.players[platz.owner].username})` : ''} takes ${SCHADEN} damage.`
         : 'No Hero stands opposite — no damage.';
 
       // ★ Prompt im Gegnerzug: Bedenkzeit ausklammern.

@@ -67,11 +67,11 @@ function permanentlyOwnedCreature(engine, inst, pi) {
   // Die alte Regel verlangte zusaetzlich `originalOwner === pi` und schloss damit Dark-Gear-Kreaturen aus (Q89).
   if ((inst.controller ?? inst.owner) !== pi) return false;
   if (inst.stolenBy != null) return false;
-  // Der Wirtsheld: auf der eigenen Brettseite kein fremd kontrollierter Held (ob er gefallen ist, ist egal: die Kreatur gehört weiter mir, wie bei Book of Doom);
+  // Auf der eigenen Brettseite gehört sie weiter mir, auch wenn der Hero ihrer Zone gefallen ist oder dem Gegner gehorcht (W31a: „Creatures sind unabhängig von Heroes", wie bei Book of Doom);
   // auf der Gegenseite (ueber einen geliehenen Helden beschworen) nur, wenn er DAUERHAFT meiner ist.
   const seite = engine.physicalSide(inst);
   const host = engine.gs.players[seite]?.heroes?.[inst.heroIdx];
-  if (seite === pi) return !(host?.charmedBy != null && host.charmedBy !== pi);
+  if (seite === pi) return true;
   return !!host?.name && host.permaControlBy === pi;
 }
 

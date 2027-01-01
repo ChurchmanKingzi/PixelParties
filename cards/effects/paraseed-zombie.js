@@ -29,7 +29,7 @@
 // ═══════════════════════════════════════════
 
 const {
-  isParaseedCreature, freeSlotOnHero, syncParaseedPoison,
+  isParaseedCreature, freeSlotOnHero, freeSlotsOnHero, syncParaseedPoison,
 } = require('./_paraseed-shared');
 
 const CARD_NAME = 'Paraseed Zombie';
@@ -102,8 +102,10 @@ module.exports = {
       if (wahl?.source === 'deck') fund = { name: fund.name, from: 'deck' };
     }
     const seite = engine._findHeroOwner(target);    // W20c: Brettseite des Nutzers (uebernommener Held der Gegenspalte moeglich)
-    const slot = fund ? freeSlotOnHero(engine, seite, heroIdx, fund.name, ownerIdx) : -1;   // W63a: geteilte Zone (Alice) zuerst, dann die erste freie
-    if (!fund || slot < 0) return null;             // Bedingung war erfuellt, Brett hat sich gedreht
+    if (!fund || freeSlotOnHero(engine, seite, heroIdx, fund.name, ownerIdx) < 0) return null;             // Bedingung war erfuellt, Brett hat sich gedreht
+
+    const slot = await engine.platzAmHeldWaehlen(ownerIdx, seite, heroIdx, freeSlotsOnHero(engine, seite, heroIdx, fund.name, ownerIdx), fund.name, CARD_NAME);
+    if (slot < 0) return null;
 
     if (fund.from === 'deck') {
       // Aus dem Deck: selbst ausbuchen und den Weg sichtbar machen —
@@ -151,4 +153,7 @@ module.exports = {
   // Gelesen von `_checkPreDamageHandReactions`: die Karte wandert in
   // den Deleted Pile statt in die Ablage (dieselbe Weiche wie Potions).
   deleteOnUse: true,
+
+  // „drop to 1 INSTEAD" ersetzt die Niederlage wie Guardian Angel: rettet auch vor Schaden, der „cannot be reduced or negated" ist (Spielgestalter 1.1.2027).
+  ersetztNiederlage: true,
 };

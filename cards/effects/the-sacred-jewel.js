@@ -65,8 +65,10 @@ module.exports = {
     // Caster draws 1, opponent draws 1. Lock is set AFTER both draws
     // so the caster's own draw isn't blocked by the lock we're about
     // to apply.
-    await engine.actionDrawCards(pi, 1, { source: CARD_NAME });
-    if (!engine.ersterZugGeschuetzt(oi, pi)) await engine.actionDrawCards(oi, 1, { source: CARD_NAME });   // Erste-Runden-Immunität: der Geschützte zieht nicht
+    await engine.gemeinsamZiehen(pi, async () => {
+      await engine.actionDrawCards(pi, 1, { source: CARD_NAME });
+      if (!engine.ersterZugGeschuetzt(oi, pi)) await engine.actionDrawCards(oi, 1, { source: CARD_NAME });   // Erste-Runden-Immunität: der Geschützte zieht nicht
+    });
     // Als Ruling: das Jewel sperrt NUR Draws, NICHT Searches — deshalb
     // eigener drawLocked-Status statt des vollen handLocked (der auch
     // searchDeckForNamedCard/actionAddCardFromDeckToHand blockiert).

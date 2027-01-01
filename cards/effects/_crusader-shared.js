@@ -87,12 +87,13 @@ function crusaderArtefaktAufHeld(engine, playerIdx, heroIdx, ausserInst) {
   return false;
 }
 
-/** Erste freie Basis-Support-Zone (0-2) des Helden, sonst -1. */
-function freierPlatz(ps, heroIdx) {
-  const zonen = ps?.supportZones?.[heroIdx] || [];
-  for (let z = 0; z < require('./_hooks').grundZonen(ps, heroIdx); z++) if ((zonen[z] || []).length === 0) return z;
-  return -1;
+/** Freie Basis-Support-Zonen (0-2) des Helden. */
+function freiePlaetze(ps, heroIdx) {
+  const zonen = ps?.supportZones?.[heroIdx] || [], out = [];
+  for (let z = 0; z < require('./_hooks').grundZonen(ps, heroIdx); z++) if ((zonen[z] || []).length === 0) out.push(z);
+  return out;
 }
+function freierPlatz(ps, heroIdx) { return freiePlaetze(ps, heroIdx)[0] ?? -1; }
 
 /**
  * Gemeinsame Ausruest-Regel beider Saetze des Kartentexts.
@@ -194,7 +195,7 @@ async function zugEndeKreislauf(ctx, selbstName) {
   }
   if (!gewaehlt) return;
 
-  const platz = freierPlatz(feldPs, heroIdx);
+  const platz = await engine.platzAmHeldWaehlen(pi, feld, heroIdx, freiePlaetze(feldPs, heroIdx), gewaehlt.name, selbstName);
   if (platz < 0) return;
 
   // Aus der Quellzone nehmen — und nur dann weitermachen, wenn das

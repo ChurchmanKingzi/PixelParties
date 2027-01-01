@@ -610,7 +610,7 @@ async function resolveElixirPending(engine, pi, perm) {
  */
 function findeLandeplatz(engine, pi, chosen) {
   const ps = engine.gs.players[pi];
-  let targetHi = -1, targetSi = -1;
+  let targetHi = -1, targetSi = -1, ausweich = false;
 
   // Per-Hero `canSummon` filter (`_bypassBeforeSummon: true`) — this
   // revival places without running `beforeSummon`, so cards like King
@@ -624,7 +624,7 @@ function findeLandeplatz(engine, pi, chosen) {
   if (chosen.zoneEntfernt) {
     if (!(ps.heroes[chosen.heroIdx]?.hp > 0) || !canPlaceOn(chosen.heroIdx)) return null;
     const z = engine.beschwoerZonenFuer(pi, chosen.name, { heroIdx: chosen.heroIdx, livingHeroesOnly: true })[0];
-    return z ? { targetHi: chosen.heroIdx, targetSi: z.slotIdx } : null;
+    return z ? { targetHi: chosen.heroIdx, targetSi: z.slotIdx, ausweich: true } : null;
   }
 
   // ★ W62a: mit Alice-Teilung gilt auch die Zone einer GLEICHNAMIGEN Creature als Landeplatz (W63a: der alte Platz, sonst geteilt vor frei) — `engine.zoneEintragen` legt dazu.
@@ -636,20 +636,20 @@ function findeLandeplatz(engine, pi, chosen) {
     targetSi = chosen.zoneSlot;
   }
 
-  // ★ W63a (Al, 22.10.2026: „erst die geteilte Zone, sofern Alices Effekt aktiv ist, DANN die erste leere"): faellt der alte Platz weg, waehlt das Elixir die
-  // Zone selbst — zuerst eine geteilte Zone (gleichnamige Creature, Alice), sonst die erste freie; zuerst am Helden des Gefallenen, dann an den anderen.
+  // ★ W63a (Al, 22.10.2026: „erst die geteilte Zone, sofern Alices Effekt aktiv ist, DANN die erste leere"): faellt der alte Platz weg, gilt zuerst derselbe Held
+  // (die Zone waehlt der Spieler) — vorn eine geteilte Zone (gleichnamige Creature, Alice), sonst die erste freie; zuerst am Helden des Gefallenen, dann an den anderen.
   if (targetHi < 0 && ps.heroes[chosen.heroIdx]?.hp > 0 && canPlaceOn(chosen.heroIdx)) {
     const z0 = engine.beschwoerZonenFuer(pi, chosen.name, { heroIdx: chosen.heroIdx, livingHeroesOnly: true })[0];
-    if (z0) { targetHi = chosen.heroIdx; targetSi = z0.slotIdx; }
+    if (z0) { targetHi = chosen.heroIdx; targetSi = z0.slotIdx; ausweich = true; }
   }
 
   if (targetHi < 0) {
     const kand = engine.beschwoerZonenFuer(pi, chosen.name, { livingHeroesOnly: true })
       .filter(z => z.heroIdx !== chosen.heroIdx && canPlaceOn(z.heroIdx));
-    if (kand.length) { targetHi = kand[0].heroIdx; targetSi = kand[0].slotIdx; }
+    if (kand.length) { targetHi = kand[0].heroIdx; targetSi = kand[0].slotIdx; ausweich = kand; }
   }
 
-  return targetHi < 0 ? null : { targetHi, targetSi };
+  return targetHi < 0 ? null : { targetHi, targetSi, ausweich };   // `ausweich`: nicht der alte Platz — die Zone wählt der Spieler (`reviveCreature`)
 }
 
 async function reviveCreature(engine, pi, chosen) {
@@ -671,7 +671,12 @@ async function reviveCreature(engine, pi, chosen) {
     engine.log('elixir_fizzle', { reason: 'no_free_zone', creature: chosen.name });
     return;
   }
-  const { targetHi, targetSi } = platz;
+  let { targetHi, targetSi } = platz;
+  if (platz.ausweich) {
+    const zonen = Array.isArray(platz.ausweich) ? platz.ausweich : engine.beschwoerZonenFuer(seite, chosen.name, { heroIdx: targetHi, livingHeroesOnly: true });
+    const z = await engine.zoneWaehlen(pi, zonen.map(q => ({ owner: seite, ...q })), chosen.name, 'Elixir of Immortality');
+    if (z) { targetHi = z.heroIdx; targetSi = z.slotIdx; }
+  }
 
   // v1389: aus der ABLAGE über die EINE Stelle (Sperre „cannot be
   // revived", Lethe, Signal, SC); der Deleted Pile bleibt direkt.

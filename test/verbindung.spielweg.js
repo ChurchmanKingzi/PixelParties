@@ -110,6 +110,24 @@ const sz = {
     const e = room.engine; a.emit('start_game', { roomId: id }); a.emit('swap_to_spectator', { roomId: id }); await sleep(150); const gleich = room.engine === e, sitze = room.players.length;
     a.emit('leave_room', { roomId: id }); await until(() => room.gameState.result); return [haende, gleich, sitze, room.gameState.result?.winnerIdx, room.gameState.result?.reason, b.has('room_closed')];
   },
+  // Zwei schnelle Klicks auf ein Tutorial bzw. CPU-Duell: eine Partie; ein zweiter Tab geht zu: der eigene Warteraum bleibt [Tutorial, CPU, Raum nach Tab 2, nach Tab 1]
+  doppeltab: async () => {
+    const raeume = (u) => [...P.rooms.values()].filter(x => x.players.some(p => p.userId === u.id)).length, r = [];
+    const a = await user(), t = 'tutorial/' + fs.readdirSync(R + 'data/puzzles/tutorial').sort()[0].replace('.json', ''); for (let i = 0; i < 2; i++) a.emit('start_tutorial_attempt', { tutorialId: t });
+    await until(() => a.st); await sleep(300); r.push(raeume(a));
+    const b = await user(), s = P.loadSampleDecks().filter(x => !x.isStructure); for (let i = 0; i < 2; i++) b.emit('start_cpu_battle', { playerDeckId: s[0].id, cpuDeckId: s[1].id });
+    await until(() => b.st); await sleep(300); r.push(raeume(b));
+    const c = await user(); c.emit('create_room', { type: 'unranked', format: 1 }); await until(() => c.rj); const erster = c.ws; await c.connect(); await c.off(); r.push(P.rooms.has(c.rj.id)); erster.close(); await until(() => !P.rooms.has(c.rj.id), 2000); r.push(P.rooms.has(c.rj.id));
+    return r;
+  },
+  // Aufgabe mitten im Mulligan-Tausch und schnelle Revanche: die neue Partie wartet auf ihren eigenen Mulligan
+  tausch: async () => {
+    const a = await user(), b = await user(); a.emit('create_room', { type: 'unranked', format: 1 }); await until(() => a.rj); const id = a.rj.id, room = P.rooms.get(id);
+    b.emit('join_room', { roomId: id }); await until(() => room.players.length === 2); a.emit('start_game', { roomId: id }); await until(() => room.gameState?.mulliganPending);
+    b.emit('mulligan_decision', { roomId: id, accept: false }); a.emit('mulligan_decision', { roomId: id, accept: true }); await sleep(20); b.emit('surrender_game', { roomId: id }); await until(() => room.gameState.result);
+    for (const u of [a, b]) u.emit('request_rematch', { roomId: id }); await until(() => b.has('rematch_choose_first')); b.emit('rematch_first_choice', { roomId: id, goFirst: true }); await until(() => room.gameState.mulliganPending && !room.gameState.result);
+    await sleep(600); return [room.gameState.mulliganPending, room.gameState.currentPhase];
+  },
   // Doppelklick auf „Confirm": die zweite Antwort trägt die Nummer der ersten Zielwahl und beantwortet die nächste nicht; Antworten ohne Nummer gelten weiter
   doppelklick: async () => {
     const r = [];
@@ -132,6 +150,14 @@ const sz = {
       g.a.emit('side_deck_swap', { roomId: g.id, from: 'hero', fromIdx: 0, to: 'side', toIdx: 0 }); await until(() => g.a.has('side_deck_rejected') || g.a.has('side_deck_update'), 1500); r.push(d.sideDeck[0] === aussen);
     }
     return r;
+  },
+  // Revanche nach einem Satz mit Seitendeck-Tausch: sie beginnt mit dem Ausgangsdeck [Tausch wirkte im Satz, Deck der Revanche = Ausgangsdeck]
+  ausgangsdeck: async () => {
+    const g = await partie(3, true), vorher = JSON.stringify(g.room._originalDecks[0].mainDeck); let v = g.b.ev.length;
+    g.b.emit('surrender_game', { roomId: g.id }); await until(() => g.b.has('side_deck_phase')); const d = g.room._currentDecks[0]; d.mainDeck[0] = d.sideDeck[0]; d.sideDeck[0] = JSON.parse(vorher)[0];
+    for (const u of [g.a, g.b]) u.emit('side_deck_done', { roomId: g.id }); await naechstes(g, v); const getauscht = JSON.stringify(g.room._currentDecks[0].mainDeck) !== vorher;
+    g.b.emit('surrender_match', { roomId: g.id }); await until(() => g.gs().result?.setOver); v = g.b.ev.length; for (const u of [g.a, g.b]) u.emit('request_rematch', { roomId: g.id }); await naechstes(g, v);
+    return [getauscht, JSON.stringify(g.room._currentDecks[0].mainDeck) === vorher];
   },
   // Skill Test: der Spieler am Zug geht mit offener Zielwahl (Aufgabe, LEAVE, Verbindung weg) → niemand hängt, der Nächste greift an
   skilltest: async () => {
@@ -156,6 +182,25 @@ const sz = {
     { const g = await kampf(); g.us[0].emit('use_potion', { roomId: g.id, cardName: 'Smoke Vial', handIndex: 0 }); const f = await until(() => g.gs.effectPrompt);
       g.us[0].emit('effect_prompt_response', { roomId: g.id, promptId: f?.promptId, response: { playerIdx: 2 } }); await until(() => g.gs.players[2].heroes[0].statuses?.blinded);
       r.gegnerwahl = [f?.type, ...g.gs.players.map(p => p.heroes.filter(h => h.statuses?.blinded).length)]; g.us.forEach(u => u.ws.close()); }
+    // Dauer-Auslöser („your opponent" ohne Zielwahl): der Besitzer wählt bei jedem Auslösen, hier den, der nicht der nächste Sitz ist [Auswahl, Gold aller]
+    { const g = await kampf('Mimic'); g.gs.players.forEach(p => { p.gold = 20; }); let f = null;
+      for (let i = 0; i < 6 && !f; i++) { const pi = g.gs.activePlayer; g.us[pi].emit('st_pass_round', { roomId: g.id }); await until(() => (f = g.gs.effectPrompt?.type === 'playerPicker' ? g.gs.effectPrompt : null) || (g.gs.activePlayer !== pi && !g.st.busy), 3000); }
+      if (f) { g.us[1].emit('effect_prompt_response', { roomId: g.id, promptId: f.promptId, response: { playerIdx: 0 } }); await until(() => g.gs.players[0].gold === 10, 3000); }
+      r.dauer = [f?.ownerIdx, f?.allowedPlayers, g.gs.players.map(p => p.gold)]; g.us.forEach(u => u.ws.close()); }
+    // „At the end of your opponent's turn" fragt nach dem Zug jedes Gegners; getroffen wird genau dieser; „at the start of each of their turns" trifft jeden [gefragt nach dem Zug von, verlorene HP je Spieler]
+    for (const [n, k] of [['Moonlight Butterfly', 'butterfly'], ['Gathering Storm', 'storm']]) {
+      const g = await kampf(); g.gs.players[1].supportZones[0][0] = [n]; g.e._trackCard(n, 1, 'support', 0, 0);   // erst jetzt: der Sturm fragte sonst schon beim Start
+      const vor = g.gs.players.map(p => p.heroes.reduce((s, h) => s + h.hp, 0)), runde = g.st.round, gefragt = [];
+      for (const ende = Date.now() + 8000; Date.now() < ende;) {
+        const ep = g.gs.effectPrompt, pt = g.gs.potionTargeting;
+        if (ep) { gefragt.push(g.gs.activePlayer); g.us[ep.ownerIdx].emit('effect_prompt_response', { roomId: g.id, promptId: ep.promptId, response: gefragt.length === 2 ? { confirmed: true } : { cancelled: true } }); await until(() => g.gs.effectPrompt !== ep, 1000); }
+        else if (pt) { g.us[pt.ownerIdx].emit('confirm_potion', { roomId: g.id, selectedIds: pt.validTargets.slice(0, 3).map(t => t.id) }); await until(() => g.gs.potionTargeting !== pt, 1000); }
+        else if (g.st.busy) await sleep(10);
+        else if (g.st.round !== runde) { if (!await until(() => g.gs.effectPrompt || g.gs.potionTargeting || g.st.busy, 700)) break; }   // Rundenwechsel abwarten
+        else { const pi = g.gs.activePlayer; g.us[pi].emit('st_pass_round', { roomId: g.id }); await until(() => g.gs.activePlayer !== pi || g.st.busy || g.st.round !== runde, 1000); }
+      }
+      r[k] = [gefragt, g.gs.players.map((p, i) => vor[i] - p.heroes.reduce((s, h) => s + h.hp, 0))]; g.us.forEach(u => u.ws.close());
+    }
     // LEAVE nach dem Ausscheiden: die CPU führt die Creature (Haressassin) weiter
     const g = await kampf('Haressassin'); for (const h of g.gs.players[1].heroes) h.hp = 0; await g.e.checkAllHeroesDead(); g.us[1].emit('leave_game', { roomId: g.id });
     await until(() => g.gs.players[1].left); g.us[0].emit('st_pass_round', { roomId: g.id });
