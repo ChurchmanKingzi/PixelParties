@@ -16,6 +16,7 @@ import sys
 HIER = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HIER)
 import anklage  # noqa: E402
+import gespraech  # noqa: E402
 Q = os.path.join(HIER, 'quellen')
 ZIEL = os.path.join(HIER, '..', 'daten')
 
@@ -240,8 +241,21 @@ def lies():
     return m, chips[z(md, 1, 1)], liste(md[0x51], ereignis), liste(ld[0x19], lambda d: {'start': z(d, 0xb), 'wenn': z(d, 0xd, 1) if z(d, 0xc) else 0, 'tun': umformen(befehle(d.get(0x16, b'')))})
 
 
+def ergaenze(l, seite):
+    """Gesprächsoptionen, Geräusche und Übergänge aus gespraech.py in einen Hauptablauf des Originals setzen."""
+    o = []
+    for b in l:
+        t = b[1]
+        neu = gespraech.STATT.get(b[2]) if b[0] == 'text' and t == 0 else gespraech.ersetze_befehl(b, o)
+        o += [[c[0], c[1] + t] + c[2:] for c in gespraech.block(gespraech.zusatz(b, o, seite))]
+        o += [b] if neu is None else [[c[0], c[1] + t] + c[2:] for c in gespraech.block(neu)]
+    return o
+
+
 if __name__ == '__main__':
     m, chip, ev, gem = lies()
+    for n in (1, 3):
+        ev[7]['seiten'][n]['tun'] = ergaenze(ev[7]['seiten'][n]['tun'], n)
     karte = {'b': m['b'], 'h': m['h'], 'frei': begehbar(m, chip), 'ereignisse': ev, 'gemeinsam': {k: v for k, v in gem.items() if v['tun']}}
     json.dump(karte, open(os.path.join(ZIEL, 'karte.json'), 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
     json.dump(texte, open(os.path.join(Q, 'original-texte.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)

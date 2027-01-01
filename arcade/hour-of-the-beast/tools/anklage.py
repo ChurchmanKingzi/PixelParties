@@ -9,6 +9,8 @@ Die anderen lassen sich von jeder Anklage überzeugen; jede hat ihren eigenen Di
 
 Die falschen Enden verraten nie, wer es wirklich war. import.py fügt diese Befehle hinter t0686 ein; Texte stehen wie alle in daten/texte.json (Kennungen f_, r_, s_, m_).
 """
+import gespraech
+
 KRIS, ASRIEL, ERWIN, RACHEL, STEPHEN, RHIA, BLUT = 10001, 3, 17, 19, 25, 26, 52
 HOCH, RECHTS, RUNTER, LINKS = 12, 13, 14, 15
 ENDE, KERZEN_AUS, MARKE = 67, 14, 60
@@ -68,12 +70,18 @@ KRIS_WEG = (
     + SCHWARZ + SCHLAEGE + schalter(ENDE, True) + setze(KRIS, 9, 5, nr=VERSCHNUERT[KRIS]) + setze(RHIA, 9, 4) + setze(STEPHEN, 7, 4, RECHTS) + setze(ASRIEL, 12, 4, LINKS, STEHT)
     + warte(1) + HELL + MUSIK + warte(1) + text('m_12', 'm_13') + [['ausklang', 'kris']])
 
-NACHDENKEN = text('f_1', 'f_2', 'f_3', 'f_4', 'f_5', 'f_6') + [[12120, MARKE]]
+def wenn(nr, ids):
+    return [[12010, 0, nr, 0, 0, 0, 0]] + [['+text', i] for i in ids] + [[22011]]
+
+
+# Was Kris noch weiß, hängt daran, was er unterwegs gefragt hat (Schalter aus gespraech.py)
+NACHDENKEN = (text('f_2', 'f_3', 'f_4') + wenn(gespraech.MITTERNACHT, ['f_1']) + wenn(gespraech.KLEIN, ['f_5']) + wenn(gespraech.SECHS, ['f_6']) + wenn(gespraech.OPFER, ['f_7']) + wenn(gespraech.ANTWORT, ['f_8'])
+              + wenn(gespraech.LEER, ['f_9']) + [[12120, MARKE]])
 
 
 def befehle():
     """Liste wie aus dem Import: [Code, Tiefe, …]."""
     o = [[12110, 0, MARKE], ['text', 0, 'f_wer'], [10140, 0, 0]]
     for n, (wort, tun) in enumerate([('Stephen', STEPHEN_WEG), ('Rhia', RHIA_WEG), ('Asriel', []), ('Myself', KRIS_WEG), ('Let me think again ...', NACHDENKEN)]):
-        o += [[20140, 0, wort, n]] + [[b[0], 1] + b[1:] for b in tun]
+        o += [[20140, 0, wort, n]] + [['text', 2] + b[1:] if b[0] == '+text' else [b[0], 1] + b[1:] for b in tun]
     return o + [[20141, 0]]

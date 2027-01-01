@@ -2,6 +2,7 @@
 """HOUR OF THE BEAST: Kulissen für Intro und Outro (quellen/pixellab/*.png, 320×128) und der Schriftzug des Titels, alles in Farben von data/palette.json.
 
   sprites/kulisse_<name>.png   320×128, Anzeige doppelt so groß
+  sprites/ding_<name>.png      Gegenstände von PixelLab (Kuchentisch, Schild, Erdhügel) und das Gitter des Kerkers
   sprites/maedchen.png         das erschrockene Mädchen von der Karte „First Contact“ (aus dem Kartenbild freigestellt)
   sprites/logo.png             „HOUR OF THE BEAST“: Serifen-Umriss, gerastert, Licht oben links, Blut läuft herunter
 Aufruf: python3 arcade/hour-of-the-beast/tools/kulissen.py
@@ -42,7 +43,7 @@ def rasten(a, streu=0):
 
 
 def kulissen():
-    for n in ('sterne', 'wand', 'wurzel', 'lichtung', 'lava', 'asche', 'krater'):
+    for n in ('sterne', 'wand', 'wurzel', 'lichtung', 'lava', 'asche', 'krater', 'kirchhof', 'kerker'):
         im = Image.open(os.path.join(Q, n + '.png')).convert('RGB')
         if n in ('wand', 'lava'):                      # schwarze Balken oben und unten weg
             a = np.array(im).max(2).max(1)
@@ -57,14 +58,37 @@ def kulissen():
         if n == 'lichtung':                            # Nachtgrün der Karten Demonic Invasion und First Contact
             g = a @ [.3, .59, .11]
             a = np.stack([g * .46 + a[..., 0] * .14, g * .52 + a[..., 1] * .16, g * .30 + a[..., 2] * .12], -1)
-        Image.fromarray(rasten(a, 5 if n == 'sterne' else 10)).save(os.path.join(ZIEL, f'kulisse_{n}.png'), optimize=True)
+        if n == 'kerker':                              # die schwarzen Streifen oben und unten ohne Raster
+            a[(np.arange(128) < 8) | (np.arange(128) >= 120)] = 0
+        q = rasten(a, 5 if n == 'sterne' else 10)
+        if n == 'kerker':
+            q[(np.arange(128) < 8) | (np.arange(128) >= 120)] = 0
+        Image.fromarray(q).save(os.path.join(ZIEL, f'kulisse_{n}.png'), optimize=True)
+
+
+def dinge():
+    """sprites/ding_<name>.png: Gegenstände von PixelLab, freigestellt, zugeschnitten und gerastert. ding_gitter.png: die Gitterstäbe des Kerkers, liegen vor den Gefangenen."""
+    for n in ('kuchentisch', 'schild', 'erde1', 'erde2'):
+        im = Image.open(os.path.join(Q, f'ding_{n}.png')).convert('RGBA')
+        im.putalpha(im.getchannel('A').point(lambda v: 255 if v > 127 else 0))
+        im = im.crop(im.getbbox())
+        a = np.array(im)
+        a[..., :3] = np.where(a[..., 3:] > 0, rasten(a[..., :3].astype(float), 6), 0)
+        Image.fromarray(a).save(os.path.join(ZIEL, f'ding_{n}.png'))
+    fertig, o = np.array(Image.open(os.path.join(ZIEL, 'kulisse_kerker.png')).convert('RGB')), np.zeros((128, 320, 4), np.uint8)
+    for x in GITTER:
+        o[24:111, x - 1:x + 2, :3], o[24:111, x - 1:x + 2, 3] = fertig[24:111, x - 1:x + 2], 255
+    Image.fromarray(o).save(os.path.join(ZIEL, 'ding_gitter.png'))
+
+
+GITTER = (57, 66, 76, 86, 95, 105, 115, 124, 193, 202, 212, 222, 231, 241, 251, 261)      # Mitte der Gitterstäbe im Kerkerbild
 
 
 def maedchen():
     a = np.array(Image.open(os.path.join(WURZEL, 'data', 'card-art', 'native', 'First_Contact.png')).convert('RGB')).astype(int)[12:39, 56:76]
     h, b = a.shape[:2]
     dunkel = a.sum(2) < 70
-    frei, rand = np.zeros((h, b), bool), [(y, 0) for y in range(h)] + [(0, x) for x in range(b)] + [(h - 1, x) for x in range(b)]
+    frei, rand = np.zeros((h, b), bool), [(y, 0) for y in range(h)] + [(0, x) for x in range(b)] + [(h - 1, x) for x in range(b)] + [(y, b - 1) for y in range(h)]
     while rand:                                        # von außen alles Grün (und links den Baumstumpf) fluten
         y, x = rand.pop()
         if 0 <= y < h and 0 <= x < b and not frei[y, x] and not dunkel[y, x] and (x < 4 or (a[y, x, 1] >= a[y, x, 0] - 4 and a[y, x, 1] > a[y, x, 2] and a[y, x, 0] < 150)):
@@ -72,7 +96,14 @@ def maedchen():
             rand += [(y + 1, x), (y - 1, x), (y, x + 1), (y, x - 1)]
     o = np.zeros((h, b + 1, 4), np.uint8)
     o[:, :b, :3], o[:, :b, 3] = a, np.where(frei, 0, 255)
-    o[:, b] = [[0, 0, 0, 255 if y and not frei[y, b - 1] else 0] for y in range(h)]
+    for y in range(h):                                 # der Zopf ist auf der Karte am Bildrand gerade abgeschnitten: abrunden, dann wie überall schwarz umranden
+        ende = b - round(4 * min(1, abs((y - 13.5) / 10.5)) ** 2.5)
+        o[y, ende:] = 0
+    voll = o[..., 3] > 0
+    for y in range(h):
+        for x in range(13, b + 1):
+            if not voll[y, x] and (voll[y, x - 1] or (y and voll[y - 1, x]) or (y + 1 < h and voll[y + 1, x])):
+                o[y, x] = (8, 6, 12, 255)
     Image.fromarray(o).save(os.path.join(ZIEL, 'maedchen.png'))
 
 
@@ -123,5 +154,6 @@ def logo():
 
 if __name__ == '__main__':
     kulissen()
+    dinge()
     maedchen()
     logo()

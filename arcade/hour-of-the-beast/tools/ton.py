@@ -7,13 +7,14 @@
 Schleife: RPG Maker springt am Ende zum Ereignis CC 111. Der Spieler von Pixel Parties wiederholt die ganze Datei, darum beginnt sie dort, wo die Schleife
 beginnt (ein längeres Vorspiel bleibt dran: VORSPIEL), und der Nachhall des Endes wird an den Anfang gemischt. So hört man keine Naht.
 Fünf Klänge fehlten dem Archiv (explode1, explode2, fire1, strike02, wind04 aus dem RPG-Maker-Grundpaket); sie kommen aus dem Hauptspiel bzw. aus Verwandten.
-Aufruf: python3 arcade/hour-of-the-beast/tools/ton.py
+Aufruf: python3 arcade/hour-of-the-beast/tools/ton.py [--klaenge]   (nur die Klänge, ohne Musik)
 """
 import json
 import os
 import re
 import struct
 import subprocess
+import sys
 import tempfile
 import wave
 
@@ -119,11 +120,15 @@ def klaenge(namen):
             if not os.path.isabs(quelle):
                 quelle = os.path.join(WURZEL, 'public', 'sounds', quelle + '.ogg')
         subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', quelle, '-af', filt + 'aresample=44100', '-c:a', 'libvorbis', '-q:a', '3', os.path.join(ziel, n + '.ogg')], check=True)
+    for i, (ab, laenge) in enumerate([(0, .13), (.2, .13), (.42, .13), (.64, .15)]):      # vier einzelne Schritte aus footstep.wav (Varianten von „schritt“)
+        subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-ss', str(ab), '-t', str(laenge), '-i', os.path.join(Q, 'Sound', 'footstep.wav'), '-af', f'aresample=44100,lowpass=f=5200,afade=t=out:st={laenge - .05:.2f}:d=0.05', '-c:a', 'libvorbis', '-q:a', '3', os.path.join(ziel, f'schritt_{i + 1}.ogg')], check=True)
+    namen = namen | {f'schritt_{i}' for i in range(1, 5)}
     json.dump(sorted(namen), open(os.path.join(ziel, 'liste.json'), 'w', encoding='utf-8'))
 
 
 if __name__ == '__main__':
-    with tempfile.TemporaryDirectory() as t:
+    if '--klaenge' not in sys.argv:
+      with tempfile.TemporaryDirectory() as t:
         for n in LAUT:
             musik(n, t)
     subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-f', 'lavfi', '-i', 'anullsrc=r=44100:cl=stereo', '-t', '20', '-c:a', 'libvorbis', '-q:a', '0', os.path.join(WURZEL, 'public', 'music', 'bgm_hotb_stille.ogg')], check=True)

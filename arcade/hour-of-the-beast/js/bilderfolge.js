@@ -24,12 +24,17 @@ function verdoppelt(b) {
   g.putImageData(ziel, 0, 0); return { bild: c, w: b.w * 2, h: b.h * 2, n: b.n, frame: (t) => b.frame(t) };
 }
 
+/** Gerasterter Schatten unter den Füßen, rechts unten etwas länger (Licht von oben links). Auf der Karte (kult) hat das Original keinen: `schatten` aus. */
+let schatten = true;
+function boden(g, x, y, w) { if (!schatten) return; for (let dy = -2; dy <= 2; dy++) { const b = Math.round(w * Math.sqrt(1 - (dy / 2.6) ** 2)); for (let dx = -b; dx <= b + 2; dx++) if (bayer(Math.round(x) + dx, Math.round(y) + dy) < (Math.abs(dx) < b * .6 ? 11 : 6)) { g.fillStyle = '#08060c'; g.fillRect(Math.round(x) + dx, Math.round(y) + dy, 1, 1); } } }
+/** Gegenstand von PixelLab; (x, y) = Mitte der Unterkante. */
+function ding(g, n, x, y, spiegel = false) { const b = dasBild('ding_' + n); if (!b) return; boden(g, x, y - 1, b.width * .46); g.save(); g.translate(Math.round(x), Math.round(y)); if (spiegel) g.scale(-1, 1); g.drawImage(b, -Math.floor(b.width / 2), -b.height); g.restore(); }
 /** Sprite von Pixel Parties; (x, y) = Mitte der Unterkante. bis: nur die oberen Anteile zeigen (taucht auf). */
 function wesen(g, n, t, x, y, bis = 1, spiegel = false) {
-  const b = blatt[n]; if (!b) return; const h = Math.round(b.h * klemme(bis)); if (!h) return;
+  const b = blatt[n]; if (!b) return; const h = Math.round(b.h * klemme(bis)); if (!h) return; if (bis === 1 && (n === 'daemon' || n === 'mutter')) boden(g, x, y - 1, 8);
   g.save(); g.translate(Math.round(x), Math.round(y)); if (spiegel) g.scale(-1, 1); g.drawImage(b.bild, b.frame(t) * b.w, 0, b.w, h, -Math.floor(b.w / 2), -h, b.w, h); g.restore();
 }
-const leute = (g, blattname, nr, dir, t, x, y, geht = false, pat = 1) => figur(g, blattname, nr, dir, geht ? [1, 2, 1, 0][Math.floor(t * 5) % 4] : pat, Math.round(x) - 12, Math.round(y) - 32);
+const leute = (g, blattname, nr, dir, t, x, y, geht = false, pat = 1) => { boden(g, x, y - 1, 8); figur(g, blattname, nr, dir, geht ? [1, 2, 1, 0][Math.floor(t * 5) % 4] : pat, Math.round(x) - 12, Math.round(y) - 32); };
 const zufall = (i, j = 0) => { const s = Math.sin(i * 127.1 + j * 311.7) * 43758.5453; return s - Math.floor(s); };
 /** Aufsteigende Funken über das ganze Bild. */
 function funken(g, t, n, farben = ['#ffdd00', '#ff8b1a', '#e73b41']) { for (let i = 0; i < n; i++) { const v = 8 + zufall(i) * 22, y = HB - (t * v + zufall(i, 1) * HB * 2) % (HB + 10), x = (zufall(i, 2) * BK + Math.sin(t * 1.3 + i) * 5 + BK) % BK; g.fillStyle = farben[i % farben.length]; g.fillRect(Math.round(x), Math.round(y), 1 + (i % 5 === 0), 1); } }
@@ -62,11 +67,12 @@ const kulisse = (g, n) => { const b = dasBild('kulisse_' + n); if (b) g.drawImag
 const STERNE = Array.from({ length: 5 }, (_, i) => { const a = -Math.PI / 2 + i * Math.PI * 2 / 5; return [Math.round(206 + Math.cos(a) * 27), Math.round(35 + Math.sin(a) * 26)]; });
 /** Der Ritualraum (aus der Karte geschnitten) mit dem ganzen Kult vor dem Kreis. */
 function kult(g, t) {
+  schatten = false;
   g.fillStyle = '#000000'; g.fillRect(0, 0, BK, HB); g.drawImage(dasBild('boden'), 80, 0, 160, 120, 80, 4, 160, 120); g.drawImage(dasBild('oben'), 80, 0, 160, 120, 80, 4, 160, 120);
   for (const n of ['EIngang', 'Rachel', 'Erwin', 'Rhia', 'Asriel', 'DoorLeft', 'DoorRight']) g.drawImage(dasBild('bild_FogOfWar' + n), 80, 0, 160, 120, 80, 4, 160, 120);      // wie im Spiel: Die Nachbarräume liegen im Dunkeln, sonst endet das Licht mit einer hellen Kante
   for (const [x, y, d, p] of [[8, 4, 0, 0], [9, 4, 0, 1], [10, 4, 0, 2], [11, 4, 2, 0], [8, 6, 1, 0], [9, 6, 1, 1], [10, 6, 1, 2], [11, 6, 3, 0]]) figur(g, 'chars1', 7, d, p, x * 16 - 4, y * 16 - 12);
   leute(g, 'chars1', 2, 2, t, M, 52); for (const [b, nr, x, y, d] of [['chars2', 5, 112, 68, 1], ['chars1', 5, 208, 68, 3], ['chars4', 5, 104, 92, 1], ['chars4', 1, 216, 92, 3], ['chars3', 1, 120, 116, 0], ['chars2', 1, 200, 116, 0], ['chars3', 5, 160, 120, 0]]) leute(g, b, nr, d, t, x, y);
-  g.globalAlpha = .55 + Math.floor(Math.sin(t * 7) * 1.5) * .02; g.drawImage(dasBild('bild_LightmapRitual'), 80, 0, 160, 120, 80, 4, 160, 120); g.globalAlpha = 1; flamme(g, t, 120, 28); flamme(g, t, 200, 28);
+  g.globalAlpha = .55 + Math.floor(Math.sin(t * 7) * 1.5) * .02; g.drawImage(dasBild('bild_LightmapRitual'), 80, 0, 160, 120, 80, 4, 160, 120); g.globalAlpha = 1; flamme(g, t, 120, 28); flamme(g, t, 200, 28); schatten = true;
 }
 
 /** texte: Kennungen aus daten/texte.json. beben(t, nr): Stärke in Pixeln. toene: [[Zeit, Klang, laut, Tonhöhe, nur in Zeile nr (Zeit ab dort)]]. nah(t): Nahaufnahme
@@ -112,7 +118,6 @@ const ANKUNFT = OUTRO[1];
 // ── Die Enden der falschen Anklagen (Ablauf davor: tools/anklage.py). Sie verraten nie, wer es wirklich war. ──
 /** Busch aus der Lichtung geschnitten: Mitte (x, y). */
 function busch(g, x, y) { const b = dasBild('kulisse_lichtung'); if (!b) return; g.save(); g.beginPath(); g.ellipse(x, y, 25, 21, 0, 0, 7); g.fillStyle = '#08060c'; g.fill(); g.beginPath(); g.ellipse(x, y, 24, 20, 0, 0, 7); g.clip(); g.drawImage(b, 39, 84, 52, 42, Math.round(x - 26), Math.round(y - 21), 52, 42); g.restore(); }
-const erde = (g, x, y) => { g.fillStyle = '#08060c'; g.fillRect(x - 13, y - 5, 26, 6); g.fillRect(x - 9, y - 8, 18, 4); g.fillStyle = '#5a341a'; g.fillRect(x - 12, y - 4, 24, 4); g.fillRect(x - 8, y - 7, 16, 4); g.fillStyle = raster(g, '#270d0c', 7); g.fillRect(x - 2, y - 6, 14, 6); };
 const wurzelwald = (ids, mehr, o = {}) => ({ texte: ids, ...o, male(g, t, nr) { kulisse(g, 'wurzel'); wesen(g, 'riese', t, M, 126); mehr(g, t, nr); } });
 const ENDE_RHIA = [
   ritual(['re_1']),
@@ -120,7 +125,7 @@ const ENDE_RHIA = [
   wurzelwald(['re_3'], (g, t) => { const h = Math.abs(Math.sin(t * 5)) * 4; leute(g, 'chars1', 5, 0, t, M - 62, 118 - h); leute(g, 'chars2', 5, 0, t, M + 58, 122); leute(g, 'chars3', 5, 0, t, M + 88, 118); if (Math.floor(t / 2) % 2) text(g, '...', M + 86, 76, { farbe: '#e2d8cb' }); }, { toene: [[1.2, 'punch2', .3, 1.4], [3, 'cancel1', .3, .5]] }),
   { texte: ['re_4'], toene: [[.3, 'earth08', .9, .5], [1.1, 'earth04', .9, .7], [1.9, 'explode2', .6, .7], [2.9, 'earth08', .9, .4], [3.8, 'explode1', .6, .6]], beben: (t) => (t > .3 && t < 5 ? 1 : 0), male(g, t) {
     kulisse(g, 'asche'); [['root', 38, 86, .3], ['root', 268, 90, 1], ['riese', 112, 118, 1.8], ['riese', 226, 124, 2.8], ['riese', 30, 130, 3.7], ['riese', 300, 130, 4.1]].forEach(([n, x, y, ab], i) => { const k = sanft((t - ab) / 1.1), h = n === 'riese' ? 128 : 64; if (k <= 0) return; g.save(); g.beginPath(); g.rect(0, 0, BK, y); g.clip(); wesen(g, n, t + i, x, y + (1 - k) * h); g.restore(); }); funken(g, t, 20, ['#5a341a', '#e73b41', '#8b0d0d']); } },
-  wurzelwald(['re_5'], (g, t) => { const x = M - 60 + Math.sin(t * .9) * 14; leute(g, 'chars1', 5, Math.cos(t * .9) > 0 ? 1 : 3, t, x, 120, true); [0, 1, 2, 3].forEach((i) => { erde(g, M + 44 + i * 28, 122 - i % 2 * 6); }); g.fillStyle = '#66b6ff'; for (let i = 0; i < 5; i++) { const q = (t * 2 + i / 5) % 1; g.fillRect(Math.round(x + 10 + i), Math.round(98 + q * 20), 1, 2); } }, { toene: [[.6, 'footstep', .4, 1], [1.9, 'footstep', .4, 1.1], [3.2, 'footstep', .4, .9]] }),
+  wurzelwald(['re_5'], (g, t) => { const x = M - 60 + Math.sin(t * .9) * 14; leute(g, 'chars1', 5, Math.cos(t * .9) > 0 ? 1 : 3, t, x, 120, true); [0, 1, 2].forEach((i) => ding(g, i % 2 ? 'erde1' : 'erde2', M + 52 + i * 42, 123 - i % 2 * 7, i === 2)); g.fillStyle = '#66b6ff'; for (let i = 0; i < 5; i++) { const q = (t * 2 + i / 5) % 1; g.fillRect(Math.round(x + 10 + i), Math.round(98 + q * 20), 1, 2); } }, { toene: [[.6, 'footstep', .4, 1], [1.9, 'footstep', .4, 1.1], [3.2, 'footstep', .4, .9]] }),
   wurzelwald(['re_6'], (g, t) => { const x = 252, y = 104; busch(g, x, y); const b = dasBild('chars3'); if (b) { g.save(); g.beginPath(); g.ellipse(x, y - 1, 9, 8, 0, 0, 7); g.clip(); figur(g, 'chars3', 5, 2, 1, x - 12, y - 15); g.restore(); } if (t > 2.4) { const k = Math.min(1, (t - 2.4) * 5); text(g, '!', x - 1, y - 34 - Math.round(Math.sin(k * 3.1) * 4), { farbe: '#fff196' }); } }, { musik: 'hotb_showdown', toene: [[2.4, 'key', .6, 1.2]] }),
 ];
 /** Beide Götter auf der Lichtung; kampf = sie gehen aufeinander los. */
@@ -137,20 +142,33 @@ const ENDE_STEPHEN = [
   { texte: ['se_3'], musik: 'hotb_godslayer', toene: Array.from({ length: 12 }, (_, i) => [[.4 + i * 1.85, 'explode1', .6, .9 + i % 3 * .15], [.3 + i * 1.85, 'punch7', .8, .7], [1.2 + i * 1.85, 'earth03', .6, .7]]).flat(), beben: (t) => ((t * 3.4 / Math.PI / 2) % 1 < .45 ? 2 : 0), male(g, t) { duell(g, t, 1, true); } },
   { texte: ['se_4'], musik: 'hotb_showdown', toene: [[.1, 'wind07', .7, .3]], male(g, t) { if (t < .5) { g.fillStyle = '#fff196'; g.fillRect(0, 0, BK, HB); return; } kulisse(g, 'krater'); schleier(g, '#fff196', .6 - (t - .5) * .5); for (let i = 0; i < 20; i++) { const q = (t * .12 + zufall(i)) % 1; g.fillStyle = raster(g, '#808898', (1 - q) * 7); g.beginPath(); g.ellipse(70 + zufall(i, 1) * 180, 96 - q * 90, 5 + q * 11, 4 + q * 7, 0, 0, 7); g.fill(); } } },
   { texte: ['se_5', 'se_6'], toene: [[.5, 'item1', .7, 1], [.1, 'item1', .8, 1.2, 1]], male(g, t, nr) {
-    kulisse(g, 'krater'); const x = 62, y = 121; g.fillStyle = '#08060c'; g.fillRect(x - 21, y - 51, 42, 19); g.fillRect(x - 2, y - 34, 5, 34); g.fillStyle = '#5a341a'; g.fillRect(x - 1, y - 33, 3, 33); g.fillStyle = '#e2d8cb'; g.fillRect(x - 20, y - 50, 40, 17); g.fillStyle = raster(g, '#a89370', 6); g.fillRect(x - 20, y - 38, 40, 5); text(g, 'HOLE', x + 1, y - 46, { an: 'm', farbe: '#8b0d0d', kontur: null });
-    leute(g, 'chars2', 1, 2, t, x + 36, y - (nr ? Math.abs(Math.sin(t * 7)) * 4 : 0)); const k = Math.min(40, t * 7), geht = t < 5.7, hopp = (i) => (geht ? Math.abs(Math.sin(t * 8 + i)) * 2 : 0);      // die Kundschaft: ein Bauernjunge, Klaus' Mom und das Mädchen aus „First Contact“
-    leute(g, 'chars4', 3, 3, t, 150 - k, y + 1, geht); wesen(g, 'mutter', t, 186 - k, y - hopp(1)); { const m = dasBild('maedchen'); if (m) g.drawImage(m, Math.round(212 - k), Math.round(y - 26 - hopp(2))); } } },
+    kulisse(g, 'krater'); const x = 62, y = 123; ding(g, 'schild', x, y); text(g, 'HOLE', x + 1, y - 48, { an: 'm', farbe: '#270d0c', kontur: null }); text(g, 'HOLE', x, y - 49, { an: 'm', farbe: '#f7e0b5', kontur: null });
+    leute(g, 'chars2', 1, 2, t, x + 40, y - (nr ? Math.abs(Math.sin(t * 7)) * 4 : 0)); const k = Math.min(40, t * 7), geht = t < 5.7, hopp = (i) => (geht ? Math.abs(Math.sin(t * 8 + i)) * 2 : 0);      // die Kundschaft: ein Bauernjunge, Klaus' Mom und das Mädchen aus „First Contact“
+    leute(g, 'chars4', 3, 3, t, 184 - k, y - 1, geht); wesen(g, 'mutter', t, 222 - k, y - hopp(1)); { const m = dasBild('maedchen'); if (m) g.drawImage(m, Math.round(250 - k), Math.round(y - 27 - hopp(2))); } } },
 ];
 const ENDE_KRIS = [
   ritual(['me_1', 'me_2']), { ...ANKUNFT, texte: ['me_3'] },
   { ...OUTRO[3], texte: ['me_4'], toene: [[.1, 'fire1', .6, .7]], male(g, t) { kulisse(g, 'lava'); wesen(g, 'baaliel', t, M, 66); leute(g, 'chars4', 1, 2, t, M + 34, 68); leute(g, 'chars1', 5, 0, t, M - 18, 110); leute(g, 'chars2', 5, 0, t, M + 18, 110); [-84, -56, 84, 112].forEach((dx, i) => wesen(g, 'daemon', t + i * .4, M + dx, 78 + (i === 0 || i === 3 ? 18 : 0) - Math.abs(Math.sin(t * 3 + i)) * 3)); funken(g, t, 30); } },
 ];
-/** Die vier Enden, je nachdem, wen Kris beschuldigt. geloest: nur das richtige bringt die Belohnung. */
+// ── Ende „gehoert“: Asriel überführt UND Stephen vertraut Kris genug, um auf seine Warnung vor dem falschen Kreis zu hören (tools/gespraech.py) ──
+const ENDE_GEHOERT = [
+  { ...ritual(['ge_1'], false), toene: [[.6, 'clock', .5, .7], [1.6, 'clock', .5, .7], [2.6, 'clock', .5, .7]] },
+  { texte: ['ge_2'], toene: STERNE.map((_, i) => [1.2 + i * .6, 'clock', .45, 1.2 - i * .1]), male(g, t) { kulisse(g, 'sterne'); g.fillStyle = '#8b0d0d'; for (let i = 0; i < 5; i++) linie(g, ...STERNE[i * 2 % 5], ...STERNE[(i * 2 + 2) % 5], 1 - klemme((t - 1.2 - i * .6) / .5)); STERNE.forEach(([x, y], i) => { const k = t - 1.6 - i * .6; if (k < .4) stern(g, x, y, k < 0 ? 9 : .1, t + i * .3); }); } },
+  { texte: ['ge_3'], toene: [[1.4, 'footstep', .5, .7], [2.4, 'footstep', .4, .75], [3.4, 'footstep', .3, .8]], male(g, t) { kulisse(g, 'lava'); wesen(g, 'baaliel', t, M, 70); text(g, '...', M - 6, 22, { farbe: '#e2d8cb' }); const k = Math.max(0, t - 1.2) * 15; [[-46, 104, -1], [-82, 88, -1], [46, 104, 1], [82, 88, 1], [-20, 122, -1], [20, 122, 1]].forEach(([dx, y, r], i) => wesen(g, 'daemon', t + i * .3, M + dx + r * k, y - (k ? Math.abs(Math.sin(t * 7 + i)) * 3 : 0))); funken(g, t, 16); } },
+  { texte: ['ge_4'], toene: [[1, 'item1', .6, 1], [3, 'item1', .6, 1.2], [5, 'item1', .6, 1.1]], male(g, t) {      // alle stehen auf dem Platz (ab y = 76); wer weiter hinten steht, wird zuerst gemalt
+    kulisse(g, 'kirchhof'); leute(g, 'chars2', 1, 3, t, 292, 108); leute(g, 'chars3', 5, 2, t, 221, 95); leute(g, 'chars2', 5, 2, t, 245, 95); ding(g, 'kuchentisch', 236, 121); const k = Math.min(40, t * 9), geht = k < 40, hopp = geht ? Math.abs(Math.sin(t * 8)) * 2 : 0;
+    wesen(g, 'mutter', t, 138 + k, 112 - hopp); leute(g, 'chars4', 5, 1, t, 104 + k, 117, geht); leute(g, 'chars3', 1, 1, t, 72 + k, 121, geht); } },
+  { texte: ['ge_5'], toene: [[.8, 'punch2', .4, 1.2], [2.2, 'punch2', .4, .9], [3.6, 'punch2', .4, 1.2]], male(g, t) {
+    const wer = Math.floor(t / 1.4) % 2, hopp = (an) => (an ? Math.abs(Math.sin(t * 9)) * 3 : 0); kulisse(g, 'kerker'); leute(g, 'chars1', 5, 1, t, 100, 109 - hopp(!wer)); leute(g, 'chars4', 1, 3, t, 222, 109 - hopp(wer)); g.drawImage(dasBild('ding_gitter'), 0, 0);
+    text(g, wer ? 'SIX!' : 'FIVE!', wer ? 222 : 100, 58, { an: 'm', farbe: wer ? '#ba74ff' : '#e73b41', kontur: '#08060c' }); } },
+];
+/** Die fünf Enden, je nachdem, wen Kris beschuldigt. geloest: nur das richtige bringt die Belohnung. */
 export const ENDEN = {
   asriel: { nr: 1, titel: 'Nobody Listens to Kris', bilder: OUTRO, geloest: true },
   rhia: { nr: 2, titel: 'Deep Roots', bilder: ENDE_RHIA },
   stephen: { nr: 3, titel: 'A Very Large Hole', bilder: ENDE_STEPHEN },
   kris: { nr: 4, titel: 'Everybody Listens to Kris', bilder: ENDE_KRIS },
+  gehoert: { nr: 5, titel: 'Somebody Listens to Kris', bilder: ENDE_GEHOERT, geloest: true, gut: true },
 };
 
 export class Bilderfolge {

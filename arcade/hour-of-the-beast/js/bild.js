@@ -11,7 +11,7 @@ const bild = {}, nebel = {};
 const hole = async (n) => { bild[n] = await ladeBild(ORT + n + '.png'); };
 /** Alles, was die Karte braucht (der Titel zeigt sie schon). */
 export const ladeKarte = () => Promise.all([...['boden', 'oben', 'chars1', 'chars2', 'chars3', 'chars4', 'chars5', 'object1', 'logo'], ...LICHTER.map(n => 'bild_' + n)].map(hole));
-export const ladeKulissen = () => Promise.all([...['sterne', 'wand', 'wurzel', 'lichtung', 'lava', 'asche', 'krater'].map(n => 'kulisse_' + n), 'maedchen'].map(hole));
+export const ladeKulissen = () => Promise.all([...['sterne', 'wand', 'wurzel', 'lichtung', 'lava', 'asche', 'krater', 'kirchhof', 'kerker'].map(n => 'kulisse_' + n), ...['kuchentisch', 'schild', 'erde1', 'erde2', 'gitter'].map(n => 'ding_' + n), 'maedchen'].map(hole));
 export const dasBild = (n) => bild[n];
 
 /** Ein Nebelbild in Stufe 1–16 des Rasters. */
@@ -44,6 +44,21 @@ export function flamme(g, t, x, y) {
   }
 }
 
+/** Die Zeit vergeht: Wanduhr, deren Zeiger von z.uhr.von nach .bis laufen (Stunden). Licht oben links, gerastert. */
+function wanduhr(g, u, cx, cy) {
+  const k = u.t / u.d, R = 30, h = u.von + (u.bis - u.von) * Math.max(0, Math.min(1, (k - .12) / .76)), sicht = Math.min(1, k / .1, (1 - k) / .1);
+  for (let y = -R - 3; y <= R + 3; y++) for (let x = -R - 3; x <= R + 3; x++) {
+    const r = Math.hypot(x, y), b = bayer(x + 64, y + 64) / 16; if (r > R + 2.6 || b >= sicht) continue; const licht = .5 - (x + y) / (R * 3.2);
+    let T, w; if (r > R + 1.6) { g.fillStyle = '#08060c'; g.fillRect(cx + x, cy + y, 1, 1); continue; }
+    if (r > R - 3.4) { T = ['#270d0c', '#5a341a', '#b06746', '#f4ae64']; w = licht * 3.4; } else { T = ['#a89370', '#e2d8cb', '#fff8e8']; w = .7 + licht * 1.5 - (r > R - 5.4 ? .7 : 0); }
+    w = Math.max(0, Math.min(T.length - 1.01, w)); g.fillStyle = T[Math.floor(w) + (w % 1 > b ? 1 : 0)]; g.fillRect(cx + x, cy + y, 1, 1);
+  }
+  if (sicht < 1) return;
+  for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2; g.fillStyle = i % 3 ? '#a89370' : '#520a0c'; g.fillRect(Math.round(cx + Math.sin(a) * 22 - (i % 3 ? 0 : .5)), Math.round(cy - Math.cos(a) * 22 - (i % 3 ? 0 : .5)), i % 3 ? 1 : 2, i % 3 ? 1 : 2); }
+  const zeiger = (a, l, d, f) => { g.fillStyle = f; for (let i = -3; i <= l; i += .5) g.fillRect(Math.round(cx + Math.sin(a) * i), Math.round(cy - Math.cos(a) * i), d, d); };
+  zeiger(h / 12 * Math.PI * 2, 13, 2, '#270d0c'); zeiger(h % 1 * Math.PI * 2, 20, 1, '#8b0d0d'); g.fillStyle = '#f4ae64'; g.fillRect(cx, cy, 2, 2);
+}
+
 export class Buehne {
   constructor() { this.c = leinwand(BK, HK); this.g = this.c.getContext('2d', { alpha: false }); this.fackeln = {}; this.cam = null; }
   /** Ein Takt (1/60 s) für alles, was nur Anzeige ist. */
@@ -66,6 +81,7 @@ export class Buehne {
     }
     for (const n in this.fackeln) this.fackeln[n].male(g);
     const dunkel = Math.max(1 - z.ton.jetzt, z.blende.jetzt); if (dunkel > 0) { g.fillStyle = dunkel >= 1 ? SCHWARZ : raster(g, SCHWARZ, dunkel * 16); g.fillRect(0, 0, BK, HK); }
+    if (z.uhr) wanduhr(g, z.uhr, 160, Math.round(this.cam) + 84);
   }
   zeige(g, dy = 0) { g.imageSmoothingEnabled = false; g.drawImage(this.c, 0, Math.round(this.cam + dy), BK, SICHT, 0, 0, B, H); }
 }
