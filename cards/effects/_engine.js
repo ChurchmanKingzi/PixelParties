@@ -60099,12 +60099,14 @@ this._deathWatch = (this._deathWatchStack || []).length
   /** W73b: wie viele Attacks/Spells hat dieser Held DIESEN Zug schon benutzt (gezählt nach der Auflösung, `zaehleAlsArt`)? Während der Auflösung der ersten Karte also 0 — Effekte, die nur
    *  als Attack/Spell ZÄHLEN, zählen dagegen VOR ihrer Auflösung (dort also 1); welcher Wurf gerade läuft, sagt `laufenderWurf`. */
   heldWuerfeDiesenZug(hero) {
-    return (hero && hero._wuerfeZug === this.gs.turn) ? (hero._wuerfeZahl || 0) : 0;
+    const z = zugFeld(this.gs);   // Skill Test: im Zug jedes Spielers neu
+    return (hero && hero[`_wuerfeZug${z}`] === this.gs.turn) ? (hero[`_wuerfeZahl${z}`] || 0) : 0;
   }
 
   /** Wie `heldWuerfeDiesenZug`, aber ohne die Reactions, die dieser Held WÄHREND seiner noch laufenden (ungezählten) Karte gespielt hat: die Karte davor bleibt „the first Attack or Spell it uses". */
   heldWuerfeVorLaufender(hero) {
-    return this.heldWuerfeDiesenZug(hero) - ((hero && hero._wuerfeNebenZug === this.gs.turn) ? (hero._wuerfeNeben || 0) : 0);
+    const z = zugFeld(this.gs);
+    return this.heldWuerfeDiesenZug(hero) - ((hero && hero[`_wuerfeNebenZug${z}`] === this.gs.turn) ? (hero[`_wuerfeNeben${z}`] || 0) : 0);
   }
 
   async zaehleAlsArt(art, { pi, heroIdx, heroOwner, name, karte, schule, surprise, ohneLimit, reaktion }) {   // W47a: `schule` = Zauberschule einer aktivierten Spell-Surprise (Log für Fire Bolts)
@@ -60132,13 +60134,14 @@ this._deathWatch = (this._deathWatchStack || []).length
     }
     // W73b (Cheering Rabbit): Zähler „Attacks UND Spells, die dieser Held diesen Zug benutzt hat" (`heldWuerfeDiesenZug`) — Stempel mit dem Zug statt Rücksetzen.
     if (hero) {
-      hero._wuerfeZahl = (hero._wuerfeZug === gs.turn ? (hero._wuerfeZahl || 0) : 0) + 1;
-      hero._wuerfeZug = gs.turn;
+      const z = zugFeld(gs);   // Skill Test: im Zug jedes Spielers neu
+      const zahl = hero[`_wuerfeZahl${z}`] = this.heldWuerfeDiesenZug(hero) + 1;
+      hero[`_wuerfeZug${z}`] = gs.turn;
       if (reaktion) {   // Reaction aus der Hand: gezählt mit dem Ausspielen, aufgelöst danach
         const w = this.laufenderWurf(seite, heroIdx), neben = !!w && ((w.eigen && !w.art) || w.andere > 0);
-        if (neben) { hero._wuerfeNeben = (hero._wuerfeNebenZug === gs.turn ? (hero._wuerfeNeben || 0) : 0) + 1; hero._wuerfeNebenZug = gs.turn; }
-        hero._reaktionErster = !neben && hero._wuerfeZahl === 1 ? { name, turn: gs.turn } : null;   // Cheering Rabbit: sie selbst ist der erste Attack/Spell dieses Zuges
-      } else hero._wuerfeNeben = 0;
+        if (neben) { hero[`_wuerfeNeben${z}`] = (hero[`_wuerfeNebenZug${z}`] === gs.turn ? (hero[`_wuerfeNeben${z}`] || 0) : 0) + 1; hero[`_wuerfeNebenZug${z}`] = gs.turn; }
+        hero._reaktionErster = !neben && zahl === 1 ? { name, turn: gs.turn, z } : null;   // Cheering Rabbit: sie selbst ist der erste Attack/Spell dieses Zuges
+      } else hero[`_wuerfeNeben${z}`] = 0;
     }
     // „First <Schule> Spell you use this turn" (`schoolSpellSeenThisTurn`): die Reaction-Spells aus der Hand stehen in keinem der ausgewerteten Log-Einträge. `neben` = während einer noch
     // laufenden eigenen Attack/Spell-Karte gespielt — der nimmt sie den ersten Platz nicht; ist sie gezählt, zählen sie als frühere Spells.
@@ -60154,6 +60157,7 @@ this._deathWatch = (this._deathWatchStack || []).length
         if (!ps.heroesAttackedThisTurn) ps.heroesAttackedThisTurn = [];
         if (!ps.heroesAttackedThisTurn.includes(heroIdx)) ps.heroesAttackedThisTurn.push(heroIdx);
         hero._attacksThisTurn = (hero._attacksThisTurn || 0) + 1;
+        if (gs.skillTest) hero[`_attackZug${zugFeld(gs)}`] = gs.turn;   // „the first Attack … every turn" (Idej Sword - Muras) gilt dort je Spielerzug
       }
     } else {
       ps.spellsPlayedThisTurn = (ps.spellsPlayedThisTurn || 0) + 1;

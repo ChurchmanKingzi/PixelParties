@@ -37,6 +37,8 @@ gleich('Jump in the River, Dive Down, Fun-Fun Circus Clown: jeder Halter wird im
 
 gleich('Wer wieder einen lebenden Hero hat, ist zurück im Spiel; Cardinal Beast Baihu verlässt mit seinem Besitzer das Brett', 'wiederda', [[1], ['', 'Bird', ''], true, [], [0, 1, 2, 3], { 0: 1, 2: 2, 1: 3, 3: 4 }]);
 
+gleich('Cheering Rabbit, Idej Sword - Muras: der erste Attack zählt im Zug jedes Spielers für sich', 'ersterWurf', [[1, false], [0, true], [1, false], [0, true], [1, false]]);
+
 test('Duell: die Zugmarke ist genau `gs.turn`, im Skill Test je Spieler am Zug', () => {
   const { zugFeld } = require('../cards/effects/_opp.js');
   assert.strictEqual(zugFeld({ turn: 7, activePlayer: 1 }), '');
