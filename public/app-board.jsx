@@ -46794,7 +46794,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
     </div>
   );
   const surrenderOpenedAt = React.useRef(0);
-  const [sideDeckPhase, setSideDeckPhase] = useState(null); // { currentDeck, originalDeck, opponentDone, setScore, format }
+  const [sideDeckPhase, setSideDeckPhase] = useState(null); // { currentDeck, originalDeck, opponentDone, setScore, format, problems }
   const [sideDeckDone, setSideDeckDone] = useState(false);
   const [sideDeckNotice, setSideDeckNotice] = useState('');   // Ablehnungsgrund des Servers (Chaos-Diamond)
   const [sideDeckSel, setSideDeckSel] = useState(null); // { pool: 'main'|'potion'|'side'|'hero', idx: number }
@@ -57733,7 +57733,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
       }
     };
     const onSideDeckUpdate = (data) => {
-      setSideDeckPhase(prev => prev ? { ...prev, currentDeck: data.currentDeck, opponentDone: data.opponentDone } : null);
+      setSideDeckPhase(prev => prev ? { ...prev, currentDeck: data.currentDeck, opponentDone: data.opponentDone, problems: data.problems } : null);
     };
     const onSideDeckOppDone = () => {
       setSideDeckPhase(prev => prev ? { ...prev, opponentDone: true } : null);
@@ -58664,6 +58664,9 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
   // shown visually (dimmed) so the player can see which board Creatures
   // WOULD qualify for the effect but don't meet its filter (e.g. Dragon
   // Pilot's ≤Lv1 requirement on the inherent path).
+  // Touch: die Vorschau der eben ausgespielten (angetippten) Karte bleibt sonst stehen und deckt die Ziele rechts ab
+  const wahlOffen = !!(isTargeting || (gameState.effectPrompt && gameState.effectPrompt.ownerIdx === myIdx));
+  useEffect(() => { if (wahlOffen && window._isTouchDevice && window._ppTipTouch) window._ppTipSchliessen(); }, [wahlOffen]);
   const validTargetIds = isTargeting ? new Set((pt.validTargets || []).filter(t => !t.ineligible && !blockedTargetIds.has(t.id)).map(t => t.id)) : new Set();
   const ineligibleTargetIds = isTargeting ? new Set((pt.validTargets || []).filter(t => t.ineligible || blockedTargetIds.has(t.id)).map(t => t.id)) : new Set();
   // Al 5.12.2026 (Snow Cannon: „illegale Ziele, hier eigene, werden nicht ausgegraut"): wählt der Prompt Helden oder Support-Karten (`hero`/`equip`), werden
@@ -63234,7 +63237,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
               Platzhalter existiere „only for visual symmetry". */}
           {/* ★ 10.10.: KEIN `isolation: isolate` mehr — die Isolation sitzt jetzt an `.board-plane-clip` (style.css), damit die
               Sprite-Huelle (letztes Kind) im Kontext der Phasenspalte steht und ueber ihr liegt. */}
-          <div className="board-center" ref={boardCenterRef} style={{ position: 'relative' }}>
+          <div className="board-center" data-st-mehrere={stMulti ? '1' : undefined} ref={boardCenterRef} style={{ position: 'relative' }}>
             {pendingAdditionalPlay && <div style={{ position: 'absolute', top: '50%', left: '50%', transform: 'translate(-50%, -50%)', zIndex: 200, fontSize: 13, fontWeight: 700, color: '#fad54a', textShadow: '0 0 10px rgba(255,198,28,.5), 2px 2px 0 #000', textAlign: 'center', pointerEvents: 'none', animation: 'summonLockPulse 1.5s ease-in-out infinite', whiteSpace: 'nowrap' }}>Choose which additional Action to use!</div>}
             {/* ── Pseudo-3D ground plane ─────────────────────────────────
                 ONE wrapper around both player sides + the area zones +
@@ -63260,7 +63263,8 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
                 near-edge content width (the overhang padding reserves
                 exactly (f−1)/2 per side), so no visible content is cut. */}
             {stMulti && (
-              <div className="st-mini-strip" data-st-strip="1">
+              <div className="st-mini-strip" data-st-strip="1" ref={window.stStreifenRef}
+                onWheel={e => { const d = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? 0 : e.deltaY; if (d) e.currentTarget.scrollLeft += d; }}>
                 {gameState.players.map((pl, k) => {
                   if (k === myIdx || k === oppIdx) return null;
                   const tot = (pl.heroes || []).every(h => !h?.name || h.hp <= 0);
@@ -65034,6 +65038,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
         const potionCards = dk.potionDeck || [];
         const sideCards = dk.sideDeck || [];
         const oppDone = sideDeckPhase.opponentDone;
+        const probleme = sideDeckPhase.problems || [];   // Verstöße gegen die Deckbau-Regeln; Zwischenschritte eines Umbaus dürfen sie haben
 
         const getCardType = (pool, idx) => {
           let name;
@@ -65062,69 +65067,10 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
           const toName = getCardName(toPool, toIdx);
           if (!fromName || !toName) return false;
 
-          // Simulate deck state after swap for Nicolas checks
-          const simDeck = {
-            mainDeck: [...mainCards], potionDeck: [...potionCards], sideDeck: [...sideCards],
-            heroes: heroes.map(h => h ? { ...h } : h),
-          };
-          // Perform the simulated swap
-          if (fromPool === 'hero' && toPool === 'side') {
-            simDeck.heroes[fromIdx] = { hero: toName, ability1: null, ability2: null };
-            simDeck.sideDeck[toIdx] = fromName;
-          } else if (fromPool === 'side' && toPool === 'hero') {
-            simDeck.heroes[toIdx] = { hero: fromName, ability1: null, ability2: null };
-            simDeck.sideDeck[fromIdx] = toName;
-          }
-          // ── Potion-Deck-Klauseln (Spiegel von server.js `side_deck_swap`) ──
-          // Rein (Held mit Klausel, z. B. Chaos-Diamond, Pinta): nur mit
-          // gemerktem Potion Deck und leerem Potion Deck. Potion Deck mit
-          // Klausel: Tausch muss die Klauselregeln halten (Kartenart,
-          // verschiedene Namen, Level-Grenze); Verschieben ist gesperrt.
-          // Die Regeln stehen in public/potion-deck-clauses.js.
-          const PDCl = window.PotionDeckClauses;
-          const kartenDaten = (nm) => CARDS_BY_NAME[nm];
-          const einHeld = (fromPool === 'side' && toPool === 'hero') ? fromName
-            : (fromPool === 'hero' && toPool === 'side') ? toName : null;
-          if (einHeld && PDCl.heroSwapProblem({ potionDeck: potionCards, potionClauseMemory: dk.potionClauseMemory }, einHeld, kartenDaten)) return false;
-          const klauseln = window.potionClauses(simDeck);
-          if (einHeld && PDCl.conflictProblem(klauseln, CARDS_BY_NAME)) return false;   // Chaos-Diamond und Pinta schliessen einander aus
-          if ((fromPool === 'potion' || toPool === 'potion') && klauseln.length > 0) {
-            const pd = [...potionCards];
-            const pi2 = fromPool === 'potion' ? fromIdx : toIdx;
-            pd[pi2] = fromPool === 'potion' ? toName : fromName;
-            if (!PDCl.poolOk(klauseln, pd, kartenDaten)) return false;
-          }
-          // Erlaubnisse (Kerthwack, Spiegel der Pruefungen in server.js): verlaesst der Held das Team, duerfen im Potion Deck
-          // nur noch Karten liegen, die dann noch hineindurfen; und je Name hoechstens so viele Kopien, wie die Erlaubnis sagt.
-          if (einHeld) {
-            const altName = fromPool === 'hero' ? fromName : toName;
-            if (PDCl.swapPotionDeckProblem({ potionDeck: potionCards, potionClauseMemory: dk.potionClauseMemory }, altName, einHeld, simDeck.heroes, kartenDaten)) return false;
-          }
-          if ((fromPool === 'potion' || toPool === 'potion') && klauseln.length === 0) {
-            const erlaubnisse = window.potionPermissions(simDeck);
-            if (erlaubnisse.length > 0) {
-              const pd = [...potionCards];
-              const pi2 = fromPool === 'potion' ? fromIdx : toIdx;
-              pd[pi2] = fromPool === 'potion' ? toName : fromName;
-              if (!PDCl.permissionPoolOk(klauseln, erlaubnisse, pd, kartenDaten)) return false;
-            }
-          }
-          // Use canCardTypeEnterSection to validate both directions
+          // Nur die Kartenart (Deck-Regeln: public/deck-rules.js). Alles andere prüft der Server und nennt den Grund (`sideDeckNotice`);
+          // was am Deck danach noch nicht stimmt, steht in `sideDeckPhase.problems` und sperrt „Done Siding".
           const canEnter = window.canCardTypeEnterSection;
-          if (!canEnter(simDeck, fromName, toPool)) return false;
-          if (!canEnter(simDeck, toName, fromPool)) return false;
-
-          // Das Deck NACH dem Tausch: jede Potion im Main Deck braucht Nicolas oder einen Gewuerz-Platz (Spiegel von server.js `side_deck_swap`).
-          const nachher = { mainDeck: [...simDeck.mainDeck], potionDeck: [...simDeck.potionDeck], sideDeck: [...simDeck.sideDeck], heroes: simDeck.heroes };
-          if (!einHeld) {
-            const ablage = { main: nachher.mainDeck, potion: nachher.potionDeck, side: nachher.sideDeck };
-            if (ablage[fromPool]) ablage[fromPool][fromIdx] = toName;
-            if (ablage[toPool]) ablage[toPool][toIdx] = fromName;
-          }
-          if (PDCl.uncoveredMainPotions(nachher, CARDS_BY_NAME) > 0) return false;
-          if (PDCl.countedPotions(nachher, CARDS_BY_NAME) > Math.max(15, PDCl.countedPotions(simDeck, CARDS_BY_NAME))) return false;
-
-          return true;
+          return canEnter(dk, fromName, toPool) && canEnter(dk, toName, fromPool);
         };
 
         // Simplified pool-level check for highlighting (without specific indices)
@@ -65242,9 +65188,18 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
               <div style={{ fontSize: 11, color: 'var(--text2)', marginBottom: 12, lineHeight: 1.5 }}>
                 Click a card to select it, then click a card in the Side Deck (or vice versa) to swap them. Heroes can only be swapped with Side Deck Heroes.
               </div>
-              {sideDeckNotice && (
-                <div style={{ fontSize: 12, color: '#f9ac20', marginBottom: 10, padding: '6px 10px', borderRadius: 0, background: 'rgba(249,172,32,.1)', border: '1px solid rgba(249,172,32,.35)' }}>
-                  ⚠ {sideDeckNotice}
+              {/* bleibt beim Scrollen oben stehen: die Karten, um die es geht, liegen weiter unten */}
+              {(sideDeckNotice || (probleme.length > 0 && !sideDeckDone)) && (
+                <div style={{ position: 'sticky', top: -24, zIndex: 2, marginBottom: 10, fontSize: 12, lineHeight: 1.5 }}>
+                  {sideDeckNotice && (
+                    <div style={{ color: '#f9ac20', padding: '6px 10px', background: 'var(--bg2)', border: '2px solid #f9ac20' }}>⚠ {sideDeckNotice}</div>
+                  )}
+                  {probleme.length > 0 && !sideDeckDone && (
+                    <div data-side-deck-probleme="1" style={{ color: 'var(--danger)', padding: '6px 10px', background: 'var(--bg2)', border: '2px solid var(--danger)' }}>
+                      <b>This deck is not legal yet. Keep swapping or use Reset.</b>
+                      {probleme.map((t, i) => <div key={i}>⚠ {t}</div>)}
+                    </div>
+                  )}
                 </div>
               )}
 
@@ -65291,7 +65246,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
                   🔄 Reset
                 </button>
                 <button className={'btn' + (sideDeckDone ? '' : ' btn-success')} style={{ padding: '10px 24px', fontSize: 12 }}
-                  disabled={sideDeckDone}
+                  disabled={sideDeckDone || probleme.length > 0}
                   onClick={() => {
                     setSideDeckDone(true);
                     setSideDeckSel(null);

@@ -46,6 +46,7 @@ pixel-parties/
 │   ├── card-render.js # Draws cards at runtime (frame, icons, text, art) — see docs/karten-renderer.md
 │   ├── card-image-shim.js # Maps /cards/*.png image sources to the renderer (blob: URLs)
 │   ├── potion-deck-clauses.js # Potion Deck rules of Heroes like Chaos-Diamond, Pinta and Kerthwack (one table, read by client and server)
+│   ├── deck-rules.js # All deck-building rules (one file, read by the deck editor and the server: deck check at game start, side decking)
 │   └── cardgen/       # Sprites, glyph outlines and the art atlas used by the renderer
 ├── cards/             # No card images any more — cards are drawn in the browser
 │   └── effects/
