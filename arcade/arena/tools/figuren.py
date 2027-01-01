@@ -440,6 +440,13 @@ def streifen(figur, bew, seite, saat):
                     p = a[y, x].astype(int)
                     if p[3] and (p[:3].min() > 200 and p[2] > 205 or tuple(p[:3]) in ((150, 40, 40), (90, 10, 16)) or p[0] > 190 and p[1] < 110):
                         a[y, x] = (*rgb('f6bd7b'), 255)
+        if figur == 'bartas' and d == 0 and bew not in ('ko', 'schleudern'):      # nie größer als in der Idle (25 Pixel, beim Gehen 26): überzählige Beinzeilen heraus
+            oben, unten = np.nonzero(k[..., 3].any(1))[0].min(), np.nonzero(a[..., 3].any(1))[0].max()
+            zuviel = unten - oben + 1 - (26 if bew == 'lauf' else 25)
+            if zuviel > 0:
+                schnitt = unten - 2                    # über den Stiefeln
+                a[zuviel:schnitt] = a[:schnitt - zuviel].copy()
+                a[:zuviel] = 0
         bilder[i] = kruemel(a)
     _roh[sch] = bilder, [[[int(round(x)), int(round(y)), int(round(w / 22.5)) % 16] for x, y, w in t] for t in fein] if fein else None
     return _roh[sch]
