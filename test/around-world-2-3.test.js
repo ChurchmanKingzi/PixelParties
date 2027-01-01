@@ -93,6 +93,6 @@ test('Secret Spices decken Potions im Main Deck, auch ohne Nicolas; der Client k
   assert.equal(P.uncoveredMainPotions(deck([B, B, B, B, Q, V]), DB), 0);
   assert.ok(P.uncoveredMainPotions(deck([Q, V]), DB) > 0);
   assert.ok(P.spiceTable(DB)[B].includes(Q));
-  const client = require('node:fs').readFileSync(path.join(__dirname, '..', 'public', 'app-shared.jsx'), 'utf-8');
+  const client = require('node:fs').readFileSync(path.join(__dirname, '..', 'public', 'deck-rules.js'), 'utf-8');
   for (const [, feld] of client.matchAll(/\bPDC\.(\w+)/g)) assert.ok(feld in P, `PotionDeckClauses.${feld} fehlt`);
 });

@@ -31,6 +31,7 @@
 
 const { usesLeft, spendUse } = require('./_charges');
 const { hasCardType } = require('./_hooks');
+const { Merker } = require('./_gedaechtnis');
 
 const CARD_NAME = 'Test Dummy';
 const ZAEHLER = { key: 'testDummyRedirect', max: 1 };
@@ -40,7 +41,7 @@ const ANIM_MS = 900;
 const LOCK_MS = 520;    // die Zielscheibe sitzt — dann darf der Effekt auf der Kreatur auflösen
 
 /** Quelle der letzten Anfrage je Instanz (nur für die CPU-Antwort auf die Rückfrage direkt danach). */
-const LETZTE_QUELLE = new WeakMap();
+const LETZTE_QUELLE = new Merker();
 
 // ─── HELFER ──────────────────────────────────
 

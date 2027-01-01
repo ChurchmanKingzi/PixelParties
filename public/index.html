@@ -180,6 +180,8 @@
   <!-- Potion-Deck-Klauseln der Helden (Chaos-Diamond, Pinta): eine Tabelle fuer Deckbau und
        Server (wird dort ebenfalls require()d). Setzt window.PotionDeckClauses vor den Bundles. -->
   <script defer src="/potion-deck-clauses.js"></script>
+  <!-- Alle Deckbau-Regeln (Deck-Editor und Server): setzt window.DeckRules, braucht die Klauseln davor -->
+  <script defer src="/deck-rules.js"></script>
   <!-- Karten entstehen zur Laufzeit (Rahmen + Kunst-Atlas + Schrift) statt als 1.200 fertige PNGs.
        card-render.js zeichnet, card-image-shim.js haengt es an die <img>-Quellen /cards/…. -->
   <!-- Rang-Rahmen (Silber … Obsidian, Duplikate) für Karten, Sleeves und Avatare: Pixelart-Generator, setzt window.ppRankFrames; vor dem Karten-Shim, der ihn in Skin-Karten einbackt -->

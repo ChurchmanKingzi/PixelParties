@@ -26,8 +26,15 @@ module.exports = {
 
     beforeBleedDamage: async (ctx) => {
       if (ctx.card?.zone !== 'area') return;
+      const z = ctx.bleedTarget, engine = ctx._engine;
+      // Ausgenommen wie bei jeder Spell-Area: Diver Helmet, Shipwrecked, Anti Magic, Black-Thorn Dragon (Entscheidung 226); Energy Aura fängt die Erhöhung ab (Entscheidung 240).
+      if (z?.kind === 'creature') { if (engine.karteIstVonAreasAusgenommen(z.inst)) return; }
+      else if (z) {
+        if (engine.heldIstVonAreasAusgenommen(z.owner, z.heroIdx, ctx.card)) return;
+        const hero = engine.gs.players[z.owner]?.heroes?.[z.heroIdx];
+        if (hero?.hp > 0 && await engine.spellSchildFaengtAb(hero, CARD_NAME)) return;
+      }
       ctx.modifyAmount(PLUS);
-      const z = ctx.bleedTarget;
       if (z) {
         const ort = { owner: z.owner, heroIdx: z.heroIdx, zoneSlot: z.kind === 'creature' ? (z.inst?.zoneSlot ?? -1) : -1 };
         await B.zeige(ctx._engine, 'altar', { from: ort, to: [ort] }, 0);

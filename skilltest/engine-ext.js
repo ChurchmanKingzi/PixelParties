@@ -83,7 +83,7 @@ function installTurnEnd(engine, host) {
     const gs = this.gs;
     if (gs.result || !gs.skillTest) return;
     const seat = gs.activePlayer;
-    if (gs.skillTest.treiber > 0) { gs.skillTest.passed[seat] = true; return; }   // mitten im Zugwechsel: der Rundentreiber schaltet selbst weiter
+    if (rounds.beschaeftigt(gs.skillTest)) { gs.skillTest.passed[seat] = true; return; }   // mitten in einer Karte oder im Zugwechsel: weitergeschaltet wird, wenn sie fertig aufgelöst ist (rounds.act, freieAktion, advance)
     gs.skillTest.turnsTaken[seat] = (gs.skillTest.turnsTaken[seat] || 0) + 1;
     gs.skillTest.passed[seat] = true;
     await rounds.advance(this, host, seat);
@@ -96,11 +96,29 @@ function installTurnEnd(engine, host) {
     if (this.gs.skillTest && targetPhase !== 5) return true;
     return origAdvance(playerIdx, targetPhase, opts);
   };
+  // Die End Phase des Sitzes läuft am Ende der Round (rounds.endRound), nicht schon hier — sonst hätte er zwei.
+  const origWechsel = engine._phaseWechseln.bind(engine);
+  engine._phaseWechseln = async function (von, nach) {
+    if (!this.gs.skillTest || nach !== 5) return origWechsel(von, nach);
+    await this.switchTurn();
+    return true;
+  };
 }
 
 /** Prompts für CPU-Sitze automatisch beantworten (die Engine hat dafür `isCpuPlayer`). */
 function installBotSeats(engine, isBotSeat) {
   engine.isCpuPlayer = (pi) => !!isBotSeat(pi);
+  // Der Zug-Timer steht, solange ein anderer Mensch eine Frage des Zuges beantwortet (battle.js armTurnTimer).
+  for (const name of ['promptGeneric', 'promptEffectTarget']) {
+    const orig = engine[name].bind(engine);
+    engine[name] = async function (pi, ...a) {
+      const st = this.gs.skillTest, am = this.gs.activePlayer;
+      if (!st || !st.turnDeadline || pi === am || this._inMctsSim || this.isCpuPlayer(pi)) return orig(pi, ...a);
+      const seit = Date.now(), zug = st.turnDeadline;
+      try { return await orig(pi, ...a); }
+      finally { if (st.turnDeadline === zug && this.gs.activePlayer === am) st.turnDeadline += Date.now() - seit; }
+    };
+  }
 }
 
 /**
@@ -161,8 +179,10 @@ function installTargetWatch(engine) {
  * Enemy's Camp …) können hier bei jedem Gegner stehen: die Liste wird je betroffener Brettseite gefragt und zusammengelegt.
  */
 function installBorrowedLists(engine) {
-  const seiten = (e, pi) => e.gs.players.map((_, s) => s).filter(s => s !== pi && (
-    (e.gs.players[s].heroes || []).some(h => h && h.name && (h.charmedBy === pi || h.permaControlBy === pi || h.controlledBy === pi))
+  // … dazu die Seiten, von denen ein Hero gerade Abilities leiht (Lizbeth, Smugbeth: alle Gegner)
+  const leihSeiten = (e, pi) => new Set(e.heroesControlledBy(pi).flatMap(({ physOwner, heroIdx }) => e._getAbilityBorrowSources(physOwner, heroIdx, 'active').map(q => q.playerIdx)));
+  const seiten = (e, pi, leihen = leihSeiten(e, pi)) => e.gs.players.map((_, s) => s).filter(s => s !== pi && (leihen.has(s)
+    || (e.gs.players[s].heroes || []).some(h => h && h.name && (h.charmedBy === pi || h.permaControlBy === pi || h.controlledBy === pi))
     || e.cardInstances.some(c => c.zone === 'support' && e.physicalSide(c) === s && (c.controller === pi || c.stolenBy === pi || (c.counters && c.counters._spyMask) || (loadCardEffect(c.name) || {}).activatableByAnyPlayer))));
   const gegen = (e, pi, sitz, fn) => {
     const fokus = e.gs.stFocus || (e.gs.stFocus = {}), vorher = fokus[pi], antwort = e.gs._stAntwort;
@@ -366,7 +386,7 @@ function installRunawayBreaker(engine) {
   const orig = engine._delay.bind(engine);
   engine._delay = (ms) => {
     const st = engine.gs && engine.gs.skillTest;
-    if (st && st.busy && ++st._delays > MAX_DELAYS_PER_ACTION) {
+    if (st && (st.busy || st.frei) && ++st._delays > MAX_DELAYS_PER_ACTION) {
       st._delays = -1e9;                                    // nur einmal werfen
       // Diagnose für die Fehlersuche (selten): welche Karte/Prompts treiben die Schleife? Aufrufkette und Prompt-Zähler der Aktion.
       try {

@@ -379,7 +379,7 @@ module.exports = {
       let candidate = null, unreduzierbar = false, unberuehrt = false;
       for (const e of entries) {
         if (e.cancelled || e._immuneCreature) continue;   // nimmt ohnehin keinen Schaden (Wowkyrie, The Egg of God, Cardinal Beasts …)
-        if (!e.inst) continue;
+        if (!e.inst || require('./_treffer-marke').schonNegiert(engine, { inst: e.inst }, e.source)) continue;
         // Controller-aware "Creatures you control" — the OR form
         // wrongly included cross-side-placed Creatures still owned by
         // us but currently controlled by opp.

@@ -140,11 +140,13 @@ module.exports = {
       const maxEquips = Math.min(2, otherHeroes.filter(h => hasFreeZone(h.heroIdx)).length);
       /** Die anderen Helden, an die `equipName` JETZT legal darf
        *  (Spielbedingung der Karte + freie Support-Zone). */
+      const darfTragen = (equipName, hi) => engine.canEquipCardToHero(equipName, pi, hi)
+        && !engine.isSupportZoneLocked(pi, hi, { source: 'equip', cardName: equipName, via: 'equip' });   // Tri Fecta, Tri Ad: ihre Zonen nehmen nichts auf
       const legalHeroesFor = (equipName, excludeHeroIndices = []) => otherHeroes
         .map(h => h.heroIdx)
         .filter(hi => !excludeHeroIndices.includes(hi)
           && hasFreeZone(hi)
-          && engine.canEquipCardToHero(equipName, pi, hi));
+          && darfTragen(equipName, hi));
 
       // Find eligible Equipment Artifacts in deck (cost ≤ 20) that can
       // legally be equipped to at least one of the other Heroes.
@@ -241,7 +243,7 @@ module.exports = {
         for (const h of otherHeroes) {
           if (excludeHeroIndices.includes(h.heroIdx)) continue;
           if (!hasFreeZone(h.heroIdx)) continue;
-          if (equipName && !engine.canEquipCardToHero(equipName, pi, h.heroIdx)) continue;
+          if (equipName && !darfTragen(equipName, h.heroIdx)) continue;
           if (partnerName
               && legalHeroesFor(partnerName, [...excludeHeroIndices, h.heroIdx]).length === 0) continue;
           // Hero target

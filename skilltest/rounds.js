@@ -115,7 +115,8 @@ function withActive(engine, seat, fn) {
  * Aktion kostet (Spawn Mother …), stehen nur dort in der Liste; nach einem freien Effekt steht die Engine sonst noch in der Main Phase.
  */
 function seatHasActor(engine, seat) {
-  if (stOf(engine).passed[seat]) return false;
+  const st = stOf(engine);
+  if (st.passed[seat] || (st.surrendered || []).includes(seat)) return false;   // wer aufgegeben hat, bekommt nie einen Zug, auch nicht mit einem wiederbelebten oder übernommenen Hero
   const gs = engine.gs, prevPhase = gs.currentPhase;
   gs.currentPhase = PHASE_ACTION;
   try { return withActive(engine, seat, () => hasActor(engine, seat)); } finally { gs.currentPhase = prevPhase; }
@@ -157,6 +158,7 @@ async function startRound(engine, host) {
     if (gs.result) return;
     gs.activePlayer = seat;
     await engine.startTurn();
+    zugendeEinloesen(engine, seat);
     if (st.round === 1 && CONFIG.START_GOLD_TICK) {
       // Resource-Tick am Spielbeginn (+4 plus Boni wie Wealth/Semi) — nur Round 1. Er läuft in der Resource Phase des
       // Sitzes (Karten wie The Golden Abomination lenken Gold nur dort um).
@@ -237,6 +239,7 @@ async function beginTurn(engine, seat) {
   require('./gegner-wahl').fokusEnde(engine);
   if (gs.stFocus) delete gs.stFocus[seat];      // der Fokus-Gegner gilt nur für den einen Zug
   st.turnSeat = seat;
+  delete st.zeitUm;                             // der nächste Zug hat wieder seine eigene Zeit
   st.turnStartedAt = Date.now();
   setWatch(engine, seat, null);                 // Anzeige: der Spieler am Zug
   const ps = gs.players[seat];
@@ -265,6 +268,7 @@ async function beginTurn(engine, seat) {
 async function advance(engine, host, afterSeat) {
   const st = stOf(engine);
   if (!engine._inMctsSim && st._timer) { clearTimeout(st._timer); st._timer = null; }   // der Zug ist vorbei: sein Timer gilt nicht für Fragen am Rundenende oder den nächsten Zug
+  delete st.zeitUm;
   st.treiber = (st.treiber || 0) + 1;
   let am = null;
   try { am = await advanceKern(engine, host, afterSeat); } finally { st.treiber--; }
@@ -274,8 +278,25 @@ async function advance(engine, host, afterSeat) {
   return true;
 }
 
-/** Läuft gerade eine Aktion ODER der Rundentreiber (Zugwechsel, Rundenende, Rundenanfang)? Solange nimmt niemand einen Zug; Aufgeben, Weggang und Passen lösen ihn nicht ein zweites Mal aus. */
-function beschaeftigt(st) { return !!st.busy || (st.treiber || 0) > 0; }
+/**
+ * Läuft gerade eine Aktion, eine freie Karte (Potion, Artifact, Ability …, `freieAktion`) ODER der Rundentreiber (Zugwechsel, Rundenende, Rundenanfang)?
+ * Solange nimmt niemand einen Zug; Aufgeben, Weggang und Passen lösen ihn nicht ein zweites Mal aus.
+ */
+function beschaeftigt(st) { return !!st.busy || (st.frei || 0) > 0 || (st.treiber || 0) > 0; }
+
+/**
+ * Ein Karteneffekt hat „immediately end your turn" vorgemerkt (`_terrorForceEndTurn`: Terror, Armageddon, Gangster Angel …). Im Duell führt ihn server.js aus, sobald alles ruht (500 ms später) — hier
+ * wäre der Zug dann schon beim nächsten Sitz. Darum endet die ROUND des Sitzes mit der laufenden Aktion; gerufen, wenn sie aufgelöst ist.
+ */
+function zugendeEinloesen(engine, pi) {
+  const gs = engine.gs, st = stOf(engine), fuer = gs._terrorForceEndTurn;
+  if (fuer == null) return;
+  const quelle = gs._terrorForceEndSource || { owner: fuer };
+  delete gs._terrorForceEndTurn; delete gs._terrorForceEndSource;
+  if (fuer !== pi || gs.result) return;      // gilt nur dem Sitz am Zug (wie im Duell)
+  if (engine._blackstacheBlocksTurnEnd(pi, quelle)) { engine.log('turn_end_blocked', { player: gs.players[pi]?.username, source: quelle.name || null, via: 'terrorForceEndTurn' }); return; }
+  st.passed[pi] = true;
+}
 
 /** Der Ablauf selbst; gibt den Sitz zurück, der jetzt am Zug ist (`null`: Partie vorbei). */
 async function advanceKern(engine, host, afterSeat) {
@@ -286,6 +307,7 @@ async function advanceKern(engine, host, afterSeat) {
     if (seat != null) {
       await beginTurn(engine, seat);
       if (gs.result) return null;
+      zugendeEinloesen(engine, seat);
       if ((st.surrendered || []).includes(seat) || st.passed[seat]) { afterSeat = seat; continue; }   // hat bei einer Frage am Zugbeginn aufgegeben
       return seat;
     }
@@ -312,6 +334,8 @@ async function advanceKern(engine, host, afterSeat) {
       }
     } else st.emptyRounds = 0;
   }
+  // Immer wieder Züge, die schon bei ihrem Beginn enden: als Patt werten statt still stehen zu bleiben.
+  if (!gs.result) engine.onGameOver(engine.room, resolveStalemateWinner(engine), 'no_actors');
   return null;
 }
 
@@ -472,6 +496,7 @@ async function act(room, pi, kind, params, fn, host) {
   if (!CONSUMING_KINDS.has(kind)) { const r = await fn(); if (engine._stFlushReactions) engine._stFlushReactions(); return r; }
   if (gs.activePlayer !== pi || beschaeftigt(st)) return false;
 
+  const runde = st.round;
   gs.currentPhase = requiredPhase(room, pi, kind, params);
   st.busy = true;
   st.acting = actingOf(engine, pi, kind, params);       // leuchtet auf den Brettern, bis die Aktion vorbei ist; danach ergraut er (erschöpft)
@@ -495,12 +520,11 @@ async function act(room, pi, kind, params, fn, host) {
   if (engine._stFlushReactions) engine._stFlushReactions();      // Reaktionen dieser Aktion bewerten (Lernkanal)
   if (st.actToken !== token) { ecoLeave(st, ps, pi, eco); return ok; }     // vom Wächter aufgegeben (siehe battle.js startPromptWatchdog)
   meter.active = false;
-  st.busy = false;
   st.acting = null;
 
   const acted = (ps.heroesActedThisTurn || []).slice(actedBefore);
   const actedHeroes = acted.slice();
-  if (gs.result) { ecoLeave(st, ps, pi, eco); return ok; }
+  if (gs.result) { st.busy = false; ecoLeave(st, ps, pi, eco); return ok; }
   const hopt = changedHopt(gs, hoptBefore);
   const ev = (n) => meter.events.some(e => e.name === n);
   let consumed = false;
@@ -511,36 +535,80 @@ async function act(room, pi, kind, params, fn, host) {
   } else if (kind === 'activate_creature_effect') {
     consumed = ev('afterCreatureEffect') || acted.length > 0 || hopt.some(k => k.startsWith('creature-effect:'));
   }
-  // Der Spieler ist mitten in dieser Aktion gegangen oder hat aufgegeben: hat sie den Zug nicht verbraucht (abgebrochene Zielwahl), geht es hier weiter.
-  const uebernommen = st._uebernahme === pi;
-  delete st._uebernahme;
-  if (!consumed) {
-    ecoLeave(st, ps, pi, eco);
-    engine.sync();   // der letzte Zustand trug noch `busy`: nach einer abgebrochenen Karte blieb „END MY ROUND" sonst grau
-    if (uebernommen && gs.activePlayer === pi) {
-      if ((st.surrendered || []).includes(pi)) await passRound(room, pi, host);
-      else host.scheduleBotTurn(room, pi, { forced: true });
-    }
-    return ok;
-  }
-
   const seite = params && params.charmedOwner != null ? params.charmedOwner : pi;
-  for (const hi of acted) st.exhaustedHeroes[heroKey(params && hi === params.heroIdx ? seite : pi, hi)] = true;
+  if (consumed) for (const hi of acted) st.exhaustedHeroes[heroKey(params && hi === params.heroIdx ? seite : pi, hi)] = true;
   ecoLeave(st, ps, pi, eco);
-  if (kind === 'activate_creature_effect') {
+  if (consumed && kind === 'activate_creature_effect') {
     const inst = creatureInstOf(engine, pi, params || {});
     if (inst) st.exhaustedCreatures[inst.id] = true;
   }
+  await nachKette(engine);
+  if (st.actToken !== token) return ok;
+  st.busy = false;
+  if (!consumed) { await weiterNachAktion(room, pi, host); return ok; }
+  delete st._uebernahme;
+  if (gs.result) return ok;
+  zugendeEinloesen(engine, pi);
   st.turnsTaken[pi] = (st.turnsTaken[pi] || 0) + 1;
   engine.log && engine.log('skilltest_turn', { seat: pi, kind, round: st.round });
-  await advance(engine, host, pi);
+  if (gs.activePlayer === pi && st.round === runde) await advance(engine, host, pi);
   return ok;
+}
+
+/** Aufgeschobenes der Karte („after that …", Gate to the Armory: Zugende) gehört noch zu ihr: vor dem Zugwechsel auflösen. Im Lookahead nicht (wie bisher). */
+async function nachKette(engine) {
+  if (engine._inMctsSim || engine.gs.result) return;
+  try { await engine._runPostChainActions(); } catch (e) { console.error('[skilltest] Nach-Ketten-Aktionen:', e && e.message); }
+}
+
+/**
+ * Nach einer Aktion, die den Zug nicht verbraucht (freie Karte, abgebrochene Karte): Der Sitz bleibt am Zug — außer ein Effekt hat ihn beendet, der Spieler hat aufgegeben oder ist
+ * dabei ausgeschieden und hat keinen Akteur mehr. Ist er mittendrin gegangen oder war seine Zeit um (`_uebernahme`), spielt jetzt die CPU weiter.
+ */
+async function weiterNachAktion(room, pi, host) {
+  const gs = room.gameState, engine = room.engine, st = gs.skillTest;
+  if (gs.result || gs.activePlayer !== pi || beschaeftigt(st)) return;
+  if (!gs.potionTargeting) require('./gegner-wahl').fokusEnde(engine);   // „your opponent" der nächsten Karte ist wieder offen; wartet noch die Zielwahl der Karte, gilt er weiter
+  const uebernommen = st._uebernahme === pi;
+  delete st._uebernahme;
+  zugendeEinloesen(engine, pi);
+  if ((st.surrendered || []).includes(pi)) { await passRound(room, pi, host); return; }
+  if (st.passed[pi] || ((st.eliminated || []).includes(pi) && !seatHasActor(engine, pi))) {
+    if (st.passed[pi]) st.turnsTaken[pi] = (st.turnsTaken[pi] || 0) + 1;
+    await advance(engine, host, pi);
+    return;
+  }
+  engine.sync();   // der letzte Zustand trug noch `busy`: „END MY ROUND" blieb sonst grau
+  if (uebernommen) host.scheduleBotTurn(room, pi, { forced: true });
+}
+
+/**
+ * Freie Karten und Effekte (Potion, Artifact, Ability, Surprise, Area …) verbrauchen den Zug nicht, aber solange eine läuft (samt Antworten der anderen), ist der Sitz beschäftigt. server.js legt
+ * diesen Rahmen um alle freien Spielwege; in einer laufenden Aktion (`busy`) ist er ein Durchgriff. Eine eröffnete, noch nicht bestätigte Zielwahl (Potion) zählt nicht: sie lässt sich zurücknehmen.
+ */
+async function freieAktion(room, pi, fn, host) {
+  const gs = room.gameState, engine = room.engine, st = gs && gs.skillTest;
+  if (!st || st.phase !== 'battle' || gs.result || st.busy) return fn();
+  if ((st.treiber || 0) > 0) return false;   // Zugwechsel läuft
+  const marke = st.freiMarke || 0;
+  if (!st.frei) { st.freiNr = (st.freiNr || 0) + 1; st._delays = 0; engine._stPromptCounts = {}; }   // wie in `act`: Schrittbudget und Wiederholungszähler gelten je Karte
+  st.frei = (st.frei || 0) + 1;
+  try {
+    const r = await fn();
+    if (st.frei === 1) { if (engine._stFlushReactions) engine._stFlushReactions(); await nachKette(engine); }
+    return r;
+  } finally {
+    if ((st.freiMarke || 0) === marke) {     // sonst hat sie der Wächter schon aufgegeben (battle.js startPromptWatchdog)
+      st.frei--;
+      if (!st.frei) await weiterNachAktion(room, pi, host).catch(e => console.error('[skilltest] nach freier Karte:', e && e.stack || e));
+    }
+  }
 }
 
 /** „Attack" ist im Modus keine Handkarte: ein Klick spielt die echte Karte kurz ein und räumt sie danach weg. */
 async function playBaseAttack(room, pi, heroIdx, host) {
   const gs = room.gameState, engine = room.engine, ps = gs.players[pi];
-  if (gs.activePlayer !== pi || (gs.skillTest && beschaeftigt(gs.skillTest))) return false;
+  if (gs.activePlayer !== pi || gs.potionTargeting || (gs.skillTest && beschaeftigt(gs.skillTest))) return false;
   ps.hand.push('Attack');
   if (gs.skillTest) gs.skillTest.virtualAttack = pi;    // die Karte gibt es nur für den Server; die Oberfläche bekommt sie nie zu sehen (server.js sendGameState)
   const handIndex = ps.hand.length - 1;
@@ -567,6 +635,7 @@ async function playBaseAttack(room, pi, heroIdx, host) {
 async function passRound(room, pi, host) {
   const gs = room.gameState, engine = room.engine, st = gs.skillTest;
   if (!st || st.phase !== 'battle' || gs.result || gs.activePlayer !== pi || beschaeftigt(st)) return false;
+  if (gs.potionTargeting && host && host.zielwahlAbbrechen) host.zielwahlAbbrechen(room);   // eröffnete, nicht bestätigte Karte: zurück auf die Hand
   st.passed[pi] = true;
   engine.log && engine.log('skilltest_pass', { seat: pi, round: st.round });
   await advance(engine, host, pi);
@@ -579,7 +648,7 @@ async function passRound(room, pi, host) {
  */
 async function skipWithCreature(room, pi, params, host) {
   const gs = room.gameState, engine = room.engine, st = gs.skillTest;
-  if (!st || st.phase !== 'battle' || gs.result || gs.activePlayer !== pi || beschaeftigt(st)) return false;
+  if (!st || st.phase !== 'battle' || gs.result || gs.activePlayer !== pi || gs.potionTargeting || beschaeftigt(st)) return false;
   const { heroIdx, zoneSlot, charmedOwner } = params || {};
   if (charmedOwner != null || !Number.isInteger(heroIdx) || !Number.isInteger(zoneSlot)) return false;
   const inst = engine.cardInstances.find(c => c.zone === 'support' && c.owner === pi && (c.controller ?? c.owner) === pi && c.heroIdx === heroIdx && c.zoneSlot === zoneSlot);
@@ -598,7 +667,7 @@ async function skipWithCreature(room, pi, params, host) {
 }
 
 module.exports = {
-  act, beschaeftigt, playBaseAttack, actedHeroesOf, passRound, skipWithCreature, setWatch, CONSUMING_KINDS, METER_HOOKS, requiredPhase, setPhaseFor,
+  act, freieAktion, zugendeEinloesen, beschaeftigt, playBaseAttack, actedHeroesOf, passRound, skipWithCreature, setWatch, CONSUMING_KINDS, METER_HOOKS, requiredPhase, setPhaseFor,
   roundOrder, nextStarter, heroKey, heroAlive, heroActors, creatureActors, heroEffectActors, hasActor, seatHasActor,
   seatAlive, livingSeats, withActive,
   startRound, endRound, beginTurn, advance, pickNextSeat, isIncapacitated, roundTurn,

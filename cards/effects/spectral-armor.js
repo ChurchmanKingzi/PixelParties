@@ -48,6 +48,8 @@
 const CARD_NAME = 'Spectral Armor';
 
 const MARKE = require('./_treffer-marke');   // Schutz gilt je Ziel UND Quelle
+/** Bamboo Shield, Sculpture Guards haben den Schaden an diesem Ziel schon negiert: nichts mehr zu halbieren. */
+const _zielNegiert = (engine, t, quelle) => !!engine && MARKE.schonNegiert(engine, t.cardInstance ? { inst: t.cardInstance } : { seite: t.owner, heroIdx: t.heroIdx }, quelle);
 function angebotVergessen(ctx) { const gs = ctx._engine.gs; if (gs._saPromptedFor) delete gs._saPromptedFor; }
 
 module.exports = {
@@ -80,6 +82,7 @@ module.exports = {
     // Kontrolle statt Seite (Styx 28.9.): Merker am PHYSISCHEN Helden
     // (t.owner), wie ihn der Pre-Damage-Rueckfall bildet.
     const offen = _collectOwnedTargets(gs, pi, targetedTargets)
+      .filter(t => !_zielNegiert(engine, t, sourceCard))
       .filter(t => !_alreadyPrompted(gs, _zielKey(gs, t, sourceCard)));
     if (!offen.some(t => t.type === 'hero')) return false;   // nur Creatures getroffen: deren eigenes Schadensfenster fragt
     // Side effect — covers decline path. Once the prompt is offered
@@ -90,7 +93,7 @@ module.exports = {
   },
 
   async postTargetResolve(engine, pi, targetedTargets, sourceCard /*, opts */) {
-    const candidates = _collectOwnedTargets(engine.gs, pi, targetedTargets);
+    const candidates = _collectOwnedTargets(engine.gs, pi, targetedTargets).filter(t => !_zielNegiert(engine, t, sourceCard));
     if (candidates.length === 0) return { effectNegated: false };
 
     let picked;
@@ -127,8 +130,9 @@ module.exports = {
   // ── Per-hero fallback (direct hero damage paths) ─────────────────
   isPreDamageReaction: true,
 
-  preDamageCondition(gs, ownerIdx, _engine, _target, heroIdx, source, amount /*, type */) {
+  preDamageCondition(gs, ownerIdx, _engine, _target, heroIdx, source, amount, _type, flags) {
     if (!(amount > 0)) return false;
+    if (_engine && MARKE.schonNegiert(_engine, { seite: _engine._findHeroOwner(_target), heroIdx }, source, !!flags?.cannotBeReduced)) return false;   // Bamboo Shield, Sculpture Guards: es kommt kein Schaden mehr
     // Kontrolle statt Seite (Styx 28.9.): „a target you control" — der
     // Rueckfall fragt den physischen Besitzer; gehoert der Held gerade
     // dem Gegner, gibt es hier nichts zu halbieren.

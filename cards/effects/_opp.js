@@ -70,6 +70,16 @@ function opponentsOfGs(gs, pi) {
   return out;
 }
 
+/**
+ * Marke für „dieser Zug DIESES Spielers": Auslöser, die in jedem Zug einmal gelten (Acid Rain „every turn the turn player …", Ghazma „at the end of every turn", Fenster „at the beginning of
+ * your opponent's turn"). Im Skill Test trägt die ganze Round EIN `gs.turn`, alle Sitze haben ihren Zug darin; `halter`: fragt je Kartenhalter (mehrere Spieler können die Karte halten).
+ * Normalspiel: genau `gs.turn`. „Once per turn" des Besitzers bleibt bei `gs.turn` (im Skill Test je Round).
+ */
+function zugSchluessel(gs, halter = null) {
+  if (!gs.skillTest) return gs.turn;
+  return `${gs.turn}:${gs.activePlayer}${halter == null ? '' : ':' + halter}`;
+}
+
 /** Alle Sitze, `pi` zuerst: Karten, die ein Ziel auf dem GANZEN Brett wählen („the Hero this card is attached to", Book of Doom). Duell: `[pi, Gegner]`. */
 function alleSeitenGs(gs, pi) { return [pi, ...opponentsOfGs(gs, pi)]; }
 
@@ -107,4 +117,4 @@ function emitToOpponentsGs(gs, io, pi, event, payload) {
   }
 }
 
-module.exports = { opponentOfGs, opponentsOfGs, playerCountGs, emitToOpponentsGs, isSeat, sitzLebt, alleSeitenGs };
+module.exports = { opponentOfGs, opponentsOfGs, playerCountGs, emitToOpponentsGs, isSeat, sitzLebt, alleSeitenGs, zugSchluessel };

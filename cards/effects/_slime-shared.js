@@ -60,7 +60,8 @@ function slimeSzene(ctx, art, to = null, staerke = undefined) {
 
 /** So lange braucht ein Slime vom Zustand bis zur fertigen Figur: Karte im Feld, die Figur steigt aus ihr auf (app-fx-46: 567 ms). */
 const LANDUNG_MS = 700;
-const gelandet = new WeakMap();   // Instanz → Platz und Zug der letzten Landung (Slime Rancher löst denselben Einsatz-Effekt zweimal aus: gewartet wird einmal)
+const { Merker } = require('./_gedaechtnis');
+const gelandet = new Merker();   // Instanz → Platz und Zug der letzten Landung (Slime Rancher löst denselben Einsatz-Effekt zweimal aus: gewartet wird einmal)
 
 /** Erste Zeile jedes Einsatz-Effekts (`onPlay`) eines Slimes (Spielgestalter 24.12.2026: „Slimes sollen erst komplett auf dem Board erscheinen, inklusive ihres Idle-Sprites, ehe ihre Effekte auslösen"). */
 async function slimeGelandet(ctx) {

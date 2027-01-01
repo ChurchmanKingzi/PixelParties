@@ -78,6 +78,7 @@ const { potionCreatureCounters } = require('./cards/effects/_potion-creature-sha
 const { containsProfanity, MESSAGE_MAX_LEN } = require('./public/profanity.js');
 // Potion-Deck-Klauseln der Helden (Chaos-Diamond, Pinta, …) — dieselbe Tabelle liest der Deckbau im Client.
 const PotionDeckClauses = require('./public/potion-deck-clauses.js');
+const DeckRules = require('./public/deck-rules.js').create(() => getCardDB());   // Deckbau-Regeln, dieselbe Datei liest der Deckbau im Client
 
 
 const { sendMail } = require('./mailer');
@@ -346,10 +347,6 @@ function getDailyHeroPool() {
   return _cachedDailyHeroPool;
 }
 
-// ★ v704 (Als Auftrag 3.9.): „This cannot be one of your Starting Heroes."
-// — Spiegel der Client-Regel `isNonStartingHero` in app-shared.jsx
-// (aus dem Kartentext ausgelegt, damit neue Karten automatisch mitgehen).
-const NON_STARTING_HERO_RE = /cannot be one of your starting heroes/i;
 /** Je Held die erlaubten Ability-Namen (`erlaubteAbilities`, Asar/Balta) oder `null` — fürs Ausgrauen beim Ziehen. */
 function abilityNurJeHeld(room, ps, pi) {
   return (ps.heroes || []).map((h, hi) => {
@@ -363,17 +360,14 @@ function eigenePrivatChats(room, name) {
   return Object.fromEntries(Object.entries(room.privateChatHistory || {}).filter(([, liste]) => liste.some(e => e.from === name || e.to === name)));
 }
 
-function isNonStartingHero(cardName) {
-  const cd = getCardDB()?.[cardName];
-  return !!cd && cd.cardType === 'Hero' && NON_STARTING_HERO_RE.test(String(cd.effect || ''));
-}
+/** Steht die Karte laut Text nie im Startteam („This cannot be one of your Starting Heroes.")? */
+function isNonStartingHero(cardName) { return DeckRules.isNonStartingHero(cardName); }
 
-/** „If this is one of your Starting Heroes, you must also play „X" as one of your Starting Heroes." (Balta, the Ancestral Student) — Spiegel von `pflichtStartheld` in app-shared.jsx. */
-const PFLICHT_HELD_RE = /you must also play "([^"]+)" as one of your starting heroes/i;
+/** „If this is one of your Starting Heroes, you must also play „X" as one of your Starting Heroes." (Balta, the Ancestral Student) */
 function pflichtStartheldProblem(cardDB, heroNames) {
   for (const n of heroNames) {
-    const m = PFLICHT_HELD_RE.exec(String(cardDB?.[n]?.effect || ''));
-    if (m && !heroNames.includes(m[1])) return `"${n}" needs "${m[1]}" as one of your Starting Heroes.`;
+    const pflicht = DeckRules.pflichtStartheld(n);
+    if (pflicht && !heroNames.includes(pflicht)) return `"${n}" needs "${pflicht}" as one of your Starting Heroes.`;
   }
   return null;
 }
@@ -3160,11 +3154,7 @@ app.get('/api/profile/deck-stats', authMiddleware, async (req, res) => {
     const main = JSON.parse(d.main_deck || '[]');
     const heroes = JSON.parse(d.heroes || '[]').filter(h => h && h.hero);
     const potions = JSON.parse(d.potion_deck || '[]');
-    const pc = potions.length;
-    const mainOk = mainDeckSizeOk(main, JSON.parse(d.side_deck || '[]'));
-    const heroOk = heldenzahlOk(heroes);   // v1167: Zhigao-Aufstellung hat zwei
-    const potionOk = potionDeckGroesseOk(heroes, pc);
-    const legal = mainOk && heroOk && potionOk;
+    const legal = isCustomDeckRowLegal(d);
     if (legal) legalCount++;
     // Use cover card if set, otherwise pick a random card
     const allCards = [...main, ...heroes.map(h => h.hero), ...potions];
@@ -4034,13 +4024,29 @@ function heldenzahlOk(heroes) {
 function isCustomDeckRowLegal(row) {
   if (!row) return false;
   try {
-    const main = JSON.parse(row.main_deck || '[]');
-    const heroes = JSON.parse(row.heroes || '[]').filter(h => h && h.hero);
-    const potions = JSON.parse(row.potion_deck || '[]');
-    const pc = potions.length;
-    return mainDeckSizeOk(main, JSON.parse(row.side_deck || '[]')) && heldenzahlOk(heroes) && potionDeckGroesseOk(heroes, pc);   // v1167
+    const deck = parseDeck(row);
+    return !DeckRules.isCubeDeck(deck) && DeckRules.isDeckLegal({ ...deck, mode: 'standard' }).legal;   // dieselben Regeln wie im Deck-Editor; ein Cube ist kein Spieldeck
   } catch { return false; }
 }
+
+/**
+ * Gespeichertes Deck vor dem Spiel (Ranked, Unranked, CPU): Der Deck-Editor speichert auch unfertige und alte Decks, darum zählt allein diese
+ * Prüfung. Die Starting Abilities kommen aus den Kartendaten, nicht aus der gespeicherten Zeile. Wirft bei einem unerlaubten Deck (`err.deckAbgelehnt`).
+ * `gedraftet`: ein gedraftetes Deck darf die Kopiengrenzen verlassen (Übung gegen die CPU, wie im Client).
+ */
+function spielbaresDeck(deck, username, { gedraftet = false } = {}) {
+  const reasons = DeckRules.isCubeDeck(deck) ? ['A Cube cannot be played as a deck'] : DeckRules.isDeckLegal(gedraftet ? deck : { ...deck, mode: 'standard' }).reasons;
+  if (reasons.length) {
+    const mehr = reasons.length > 3 ? ` (+${reasons.length - 3} more)` : '';
+    const err = new Error(`${username ? username + "'s deck" : 'Your deck'} is not legal: ${reasons.slice(0, 3).join('; ')}${mehr}`);
+    err.deckAbgelehnt = reasons;
+    throw err;
+  }
+  const db = getCardDB();
+  return { ...deck, heroes: (deck.heroes || []).map(h => (h?.hero ? { ...h, ability1: db[h.hero].startingAbility1 || null, ability2: db[h.hero].startingAbility2 || null } : h)) };
+}
+/** Ist das die Ablehnung eines Decks (unerlaubt oder im Modus Single Hero gebannte Karten)? Dann startet die Partie nicht und `err.message` nennt den Grund. */
+const deckAblehnung = (err) => !!(err && (err.singleHeroBanned || err.deckAbgelehnt));
 
 /**
  * If the user's currently-selected default deck is missing or not legal,
@@ -6498,7 +6504,7 @@ function sendGameState(room, playerIdx, extra) {
   // response — the effect then resumes during the *next* turn. The flag
   // stays set, so the next `sendGameState` after the effect / chain fully
   // resolves picks it up.
-  if (gs._terrorForceEndTurn != null && !gs._terrorProcessing && room.engine) {
+  if (gs._terrorForceEndTurn != null && !gs._terrorProcessing && room.engine && !gs.skillTest) {   // Skill Test: endet mit der laufenden Aktion (skilltest/rounds.js `zugendeEinloesen`)
     const phase = gs.currentPhase;
     const engine = room.engine;
     const heroEffectActive = gs._heroEffectInProgress
@@ -8621,21 +8627,15 @@ function sideDeckAblehnen(socket, grund) {
 }
 
 /**
- * Server-side mirror of canCardTypeEnterSection (app-shared.jsx).
- * Checks if a card's TYPE is compatible with a deck pool.
- * Only type rules — no copy limits or deck size checks.
- * IMPORTANT: When adding new card effects that modify deckbuilding rules,
- * update BOTH this function AND canCardTypeEnterSection() in app-shared.jsx.
- * (Potion-Deck-Klauseln von Helden stehen NICHT hier, sondern in der Tabelle
- * public/potion-deck-clauses.js — dort genuegt eine neue Zeile.)
+ * Passt die KARTENART in diesen Stapel (Gegenstück zu `canCardTypeEnterSection` in public/deck-rules.js)? Kopien, Deckgröße und Team prüft
+ * `sideDeckGruende` spätestens beim Bestätigen. Potion-Deck-Klauseln von Helden: public/potion-deck-clauses.js.
  */
 function canCardTypeEnterPool(cardDB, deck, cardName, pool) {
   const card = cardDB[cardName];
   if (!card) return false;
   const ct = card.cardType;
   if (ct === 'Token') return false;
-  if (pool === 'main') {
-    if (ct === 'Hero') return false;
+  if (pool === 'main') {   // auch Heroes, wie im Deckbau (Tri Ad, Quetzahuitl, angehängte Heroes)
     if (ct === 'Potion') {
       return (deck.heroes || []).some(h => h?.hero === 'Nicolas, the Hidden Alchemist')
         || PotionDeckClauses.spiceOpens(deck, cardName, cardDB);   // „Secret Spice"-Artefakte: ob ein Platz frei ist, prüft `potionenProblem` am Deck nach dem Tausch
@@ -8693,8 +8693,13 @@ function sideDeckAnsicht(room, i) {
   return {
     currentDeck: room._currentDecks[i], originalDeck: room._originalDecks?.[i],
     opponentDone: !!room._sideDeckDone[i === 0 ? 1 : 0], autoDone: !!room._sideDeckDone[i],
-    setScore: [...room.setScore], format: room.format,
+    setScore: [...room.setScore], format: room.format, problems: sideDeckGruende(room, i),
   };
+}
+/** Was am getauschten Deck von Sitz `i` (noch) nicht stimmt; leer = das nächste Spiel darf damit beginnen. */
+function sideDeckGruende(room, i) {
+  const deck = room._currentDecks?.[i], anfang = room._originalDecks?.[i];
+  return deck && anfang ? DeckRules.sideDeckProblems(deck, anfang, !!room.parentCubeRoomId) : [];
 }
 /**
  * Ein Spieler hat das ERGEBNIS eines entschiedenen Satzes verlassen (Knopf oder Verbindung weg): er gilt als gegangen, der andere behält sein
@@ -9492,8 +9497,11 @@ async function doPlayAbility(room, pi, { cardName, handIndex, heroIdx, zoneSlot,
     }
   }
 
+  if (!room.engine.kontrollRechte(pi, heroIdx).abilities) return false;   // zurückgeholter eigener Hero (Golden Apple, Charme): keine Abilities, wie an jedem so übernommenen Hero
+
   // ★★ v1349: Zonenwahl an EINER Stelle (`engine.abilityZielZone`) —
   // verwahrte Abilities (Madame Guillotine) und versiegelte Zonen.
+  let finalZone = zoneSlot;   // die wirklich belegte Zone — nie über den Namen suchen: Performance kann auf mehreren Abilities desselben Heroes liegen
   if (script?.customPlacement) {
     if (zoneSlot < 0 || zoneSlot >= 3) return false;
     if (room.engine.abilityZielZone(pi, heroIdx, cardName, { wunschZone: zoneSlot }) !== zoneSlot) return false;
@@ -9502,6 +9510,7 @@ async function doPlayAbility(room, pi, { cardName, handIndex, heroIdx, zoneSlot,
     const _ziel = room.engine.abilityZielZone(pi, heroIdx, cardName, { wunschZone: zoneSlot });
     if (!abZones[_ziel]) abZones[_ziel] = [];
     abZones[_ziel].push(cardName);
+    finalZone = _ziel;
   } else if (require('./cards/effects/_ability-verwahrung-shared').verwahrterStapel(gs, pi, heroIdx, cardName)) {
     // Verwahrter Stapel voll (bzw. in einer Support Zone): kein zweiter.
     return false;
@@ -9531,11 +9540,10 @@ async function doPlayAbility(room, pi, { cardName, handIndex, heroIdx, zoneSlot,
   // ein Abbruch vor diesem Punkt (Zonen-/Heldenwahl) hat nichts verbraucht.
   room.engine.verbraucheAbilityAnlegen(pi, heroIdx);
 
-  const finalZone = abZones.findIndex(z => (z || []).includes(cardName));
-  const inst = room.engine._trackCard(cardName, pi, 'ability', heroIdx, Math.max(0, finalZone));
+  const inst = room.engine._trackCard(cardName, pi, 'ability', heroIdx, finalZone);
 
   room.engine.log('ability_attached', { player: ps.username, card: cardName, hero: hero.name });
-  broadcastHandToBoard(room, pi, { cardName, handIndex, zoneType: 'ability', heroIdx, slotIdx: Math.max(0, finalZone) });
+  broadcastHandToBoard(room, pi, { cardName, handIndex, zoneType: 'ability', heroIdx, slotIdx: finalZone });
 
   try {
     const chainResult = await room.engine.executeCardWithChain({
@@ -9546,8 +9554,8 @@ async function doPlayAbility(room, pi, { cardName, handIndex, heroIdx, zoneSlot,
     if (chainResult.negated) {
       const abZones2 = ps.abilityZones[heroIdx] || [];
       let zoneSlotFound = null;
-      for (let z = 0; z < abZones2.length; z++) {
-        const idx = abZones2[z].lastIndexOf(cardName);
+      for (const z of [inst.zoneSlot, ...abZones2.keys()]) {   // zuerst die Zone genau dieser Kopie
+        const idx = (abZones2[z] || []).lastIndexOf(cardName);
         if (idx >= 0) { zoneSlotFound = z; abZones2[z].splice(idx, 1); break; }
       }
       room.engine._untrackCard(inst.id);   // wie beim Anlegen in eine Support Zone: sonst wirkte die negierte Ability aus der Ablage weiter (Wealth, Cannibalism …)
@@ -12528,7 +12536,7 @@ async function doPlayCreature(room, pi, { cardName, handIndex, heroIdx, zoneSlot
   // ★ W21a (Al, 20.10.2026, Frage 2 aus W20c: Besitzer platziert bei TEMPORAERER Kontrolle weiter): ein eigener, von einem anderen kontrollierter Held
   // (Charme) blockiert hier nicht mehr — `validateActionPlay` hat ihn fuer den Besitzer ohnehin nur als Adresse einer Platzier-Karte zugelassen
   // (Beschwoeren: nur der Kontrolleur; dauerhaft abgegeben: gar nicht).
-  if (creatureHero?.statuses?.charmed && !(charmedOwner == null && room.engine.heroSideOf(pi, creatureHero) !== pi)) return _no('held-charmed');
+  if (creatureHero?.statuses?.charmed && !(charmedOwner == null && (room.engine.heroSideOf(pi, creatureHero) !== pi || room.engine.kontrollRechte(pi, heroIdx).beschwoeren))) return _no('held-charmed');   // zurückgeholter eigener Hero (Golden Apple): die Übernahme erlaubt das Beschwören
 
   // Reaction-subtype Creatures are exempt from the action-economy
   // machinery — see the Spell/Attack path for the rationale.
@@ -12829,6 +12837,7 @@ async function doPlayCreature(room, pi, { cardName, handIndex, heroIdx, zoneSlot
 
     /** Eine andere Karte der Kette hat die letzte Zone belegt: gespielt, in die Ablage ihres Besitzers, Action und Preise verbraucht. */
     const _zoneVerloren = async (flugIdx) => {
+      if (_bezahlteZusatzaktion) _alsZusatzaktionVerbuchen();   // wie beim Negieren: die Hauptaktion bleibt frei
       await room.engine.commitHeroActionCost(heroOwner, heroIdx);
       await _beschwoerpreisZahlen();
       _heroCostFinalized = true;
@@ -14744,6 +14753,7 @@ async function doPlaySurprise(room, pi, { cardName, handIndex, heroIdx, bakhmSlo
   // Als Vorgabe 29.9.: ein Held, den gerade der Gegner kontrolliert, ist
   // dessen Held — sein Besitzer setzt dort keine Surprise.
   if (room.engine.surpriseKontrolleur && room.engine.surpriseKontrolleur(pi, heroIdx) !== pi) return false;
+  if (!room.engine.kontrollRechte(pi, heroIdx).ausruesten) return false;   // zurückgeholter eigener Hero, an den nichts angelegt wird (Golden Apple)
 
   // Bakhm Support-Zone placement: Surprise Creatures can go into Bakhm's own
   // Support Zones instead of the Surprise Zone.
@@ -16290,6 +16300,8 @@ function validateDraftedDeck(deck, pool, cardDB) {
     if (cardDB[h.hero]?.cardType !== 'Hero') return { ok: false, reason: `"${h.hero}" is not a Hero` };
     if (isNonStartingHero(h.hero)) return { ok: false, reason: `"${h.hero}" cannot be one of your Starting Heroes (play it in the Main Deck)` };
   }
+  const team = DeckRules.heroTeamProblems(filledList);   // derselbe Hero zweimal, zwei Alices
+  if (team.length) return { ok: false, reason: team[0] };
   const pflicht = pflichtStartheldProblem(cardDB, filledList.map(h => h.hero));
   if (pflicht) return { ok: false, reason: pflicht };
   const startersInPool = cubeStarterCapacity(pool, cardDB);
@@ -17289,6 +17301,8 @@ async function setupGameState(room) {
         }
       }
 
+      // Eigener Raum zweier Spieler: nur erlaubte Decks (das Cube-Turnier prüft seine Decks selbst gegen den gedrafteten Pool).
+      if (deck && (room.type === 'ranked' || room.type === 'unranked') && !room.parentCubeRoomId && !room.skillTest) deck = spielbaresDeck(deck, p.username);
       deck = await withProfileHeroSkins(p.userId, deck);
       // Rarity je Kartenkopie: Besitz-Konsistenz pruefen (Fallback: auf Common herabstufen, nie abbrechen) und als Kopienvorrat je Name festhalten.
       const rarityInfo = await rarityLedgerFor(p.userId, deck);
@@ -17836,6 +17850,28 @@ doConfirmPotion = async function doConfirmPotion(room, pi, ...rest) {   // eslin
   return r;
 };
 
+// ★ SKILL TEST: Solange eine freie Karte läuft, ist der Sitz beschäftigt (skilltest/rounds.js `freieAktion`): kein Passen, kein Zugwechsel, kein CPU-Zug mitten hinein. Im normalen Spiel ein Durchgriff.
+function stFrei(room, pi, fn) { return room?.skillTest && room.engine ? require('./skilltest/rounds').freieAktion(room, pi, fn, skillTestHost) : fn(); }
+{
+  const frei = (fn) => (room, pi, ...rest) => stFrei(room, pi, () => fn(room, pi, ...rest));
+  /* eslint-disable no-func-assign */
+  doPlayAbility = frei(doPlayAbility);
+  doPlaySurprise = frei(doPlaySurprise);
+  doPlayArtifact = frei(doPlayArtifact);
+  doUseArtifactEffect = frei(doUseArtifactEffect);
+  doUsePotion = frei(doUsePotion);
+  doActivateFreeAbility = frei(doActivateFreeAbility);
+  doActivateAreaEffect = frei(doActivateAreaEffect);
+  doActivateDiscardEffect = frei(doActivateDiscardEffect);
+  doActivateEquipEffect = frei(doActivateEquipEffect);
+  doActivatePermanent = frei(doActivatePermanent);
+  doTriggerTreacherousCrystal = frei(doTriggerTreacherousCrystal);
+  steigeAuf = frei(steigeAuf);
+  const bestaetigen = doConfirmPotion, bestaetigenFrei = frei(doConfirmPotion);   // die Antwort auf eine Frage der Engine ist keine eigene Karte
+  doConfirmPotion = (room, pi, ...rest) => (room?.gameState?.potionTargeting?.isEffectPrompt ? bestaetigen : bestaetigenFrei)(room, pi, ...rest);
+  /* eslint-enable no-func-assign */
+}
+
 // ───────────────────────────────────────────────────────────────
 //  VERBINDUNGS-/EREIGNIS-LIMITS (Sicherheitsaudit 25.11.)
 //  Gemessen: 3000 Sockets einer IP = +623 MB RSS und 1,4 s Loop-Stillstand; 5000 `get_rooms` = 1,9 s CPU; ein Client erzeugte 500
@@ -18342,6 +18378,7 @@ io.on('connection', (socket) => {
     const room = rooms.get(roomId); if (!room) return;
     const playerIdx = room.players.findIndex(p => p.userId === currentUser.userId);
     if (playerIdx < 0) return;
+    if (room.gameState && !room.gameState.result?.setOver) return;   // mitten im Satz steht das Deck fest (dafür gibt es den Seitendeck-Tausch)
     const player = room.players[playerIdx];
     const prevDeckId = player.deckId;
     player.deckId = deckId || null;
@@ -18376,8 +18413,8 @@ io.on('connection', (socket) => {
       await setupGameState(room);
     } catch (err) {
       room._startLaeuft = false;
-      // Single Hero: gebannte Karten im Deck → die Partie startet nicht, beide im Raum erfahren warum
-      if (err && err.singleHeroBanned) { io.to('room:' + roomId).emit('join_error', err.message); return; }
+      // Unerlaubtes Deck oder (Single Hero) gebannte Karten → die Partie startet nicht, beide im Raum erfahren warum; der nächste Versuch liest die Decks neu
+      if (deckAblehnung(err)) { delete room._currentDecks; delete room._originalDecks; io.to('room:' + roomId).emit('join_error', err.message); return; }
       throw err;
     }
     try { await startGameEngine(room, roomId, activePlayer); } finally { room._startLaeuft = false; }
@@ -18973,7 +19010,7 @@ io.on('connection', (socket) => {
   });
 
   // Summon a creature placed by Ushabti from surprise zone
-  socket.on('summon_ushabti', async ({ roomId, heroIdx, heroOwner } = {}) => {
+  const ushabtiBeschwoeren = async ({ roomId, heroIdx, heroOwner } = {}) => {
     if (!currentUser) return;
     const room = rooms.get(roomId);
     if (!room?.engine || !room.gameState) return;
@@ -19120,7 +19157,7 @@ io.on('connection', (socket) => {
       type: 'gold_sparkle', owner: seite, heroIdx, zoneSlot: freeSlot,
     });
 
-    (async () => {
+    await (async () => {
       try {
         await room.engine.runHooks('onPlay', { _onlyCard: inst, playedCard: inst, cardName, zone: 'support', heroIdx, zoneSlot: freeSlot, _skipReactionCheck: true, ..._tribExtra });
         await room.engine.runHooks('onCardEnterZone', { enteringCard: inst, toZone: 'support', toHeroIdx: heroIdx, ..._tribExtra });
@@ -19144,6 +19181,10 @@ io.on('connection', (socket) => {
       }
       for (let i = 0; i < roomPlayerCount(room); i++) sendGameState(room, i); sendSpectatorGameState(room);
     })();
+  };
+  socket.on('summon_ushabti', (params) => {
+    const room = currentUser && rooms.get(params?.roomId);
+    stFrei(room, room?.gameState ? room.gameState.players.findIndex(ps => ps.userId === currentUser.userId) : -1, () => ushabtiBeschwoeren(params)).catch(err => console.error('[summon_ushabti]', err.message));
   });
 
   // Activate an action-costing ability on the board
@@ -19310,7 +19351,7 @@ io.on('connection', (socket) => {
     if (_gsC.result || pi !== _gsC.activePlayer || _gsC.currentPhase < 2 || _gsC.currentPhase > 4) return;
     (async () => {
       try {
-        await room.engine.actionPlayTopOfCoolnessStack(pi);
+        await stFrei(room, pi, () => room.engine.actionPlayTopOfCoolnessStack(pi));
       } catch (err) {
         console.error('[play_from_coolness_stack]', err.message);
       }
@@ -19338,7 +19379,7 @@ io.on('connection', (socket) => {
     if (typeof handIndex !== 'number' || handIndex < 0) return;
     (async () => {
       try {
-        await room.engine.doHandActivate(pi, cardName, handIndex, !!params?.fromCreation);
+        await stFrei(room, pi, () => room.engine.doHandActivate(pi, cardName, handIndex, !!params?.fromCreation));
         await effektgrenzeNachAktion(room);
       } catch (err) {
         console.error('[activate_hand_card]', err.message);
@@ -19734,6 +19775,9 @@ io.on('connection', (socket) => {
       if (heldPotions) return sideDeckAblehnen(socket, heldPotions);
       const heldPflicht = pflichtStartheldProblem(cardDB, simHeroes.map(h => h?.hero).filter(Boolean));
       if (heldPflicht) return sideDeckAblehnen(socket, heldPflicht);
+      // Zhigao ändert die Heldenzahl des Teams; ein Tausch Held gegen Held kann sie nie ausgleichen
+      const zahlPasst = (heroes) => DeckRules.requiredHeroCount({ heroes }) === heroes.filter(h => h?.hero).length;
+      if (zahlPasst(deck.heroes) && !zahlPasst(simHeroes)) return sideDeckAblehnen(socket, 'With Zhigao, the Heavenly Emperor you may only bring 1 other starting Hero, so he cannot be swapped in or out.');
 
       // Find starting abilities for the new hero from card data
       const newHeroData = cardDB[sideCardName];
@@ -19827,7 +19871,7 @@ io.on('connection', (socket) => {
     if (sid) {
       io.to(sid).emit('side_deck_update', {
         currentDeck: deck,
-        opponentDone: room._sideDeckDone[pi === 0 ? 1 : 0] || false,
+        opponentDone: room._sideDeckDone[pi === 0 ? 1 : 0] || false, problems: sideDeckGruende(room, pi),
       });
     }
   });
@@ -19890,7 +19934,7 @@ io.on('connection', (socket) => {
     if (sid) {
       io.to(sid).emit('side_deck_update', {
         currentDeck: deck,
-        opponentDone: room._sideDeckDone[pi === 0 ? 1 : 0] || false,
+        opponentDone: room._sideDeckDone[pi === 0 ? 1 : 0] || false, problems: sideDeckGruende(room, pi),
       });
     }
   });
@@ -19909,7 +19953,7 @@ io.on('connection', (socket) => {
     if (sid) {
       io.to(sid).emit('side_deck_update', {
         currentDeck: room._currentDecks[pi],
-        opponentDone: room._sideDeckDone[pi === 0 ? 1 : 0] || false,
+        opponentDone: room._sideDeckDone[pi === 0 ? 1 : 0] || false, problems: sideDeckGruende(room, pi),
       });
     }
   });
@@ -19920,6 +19964,13 @@ io.on('connection', (socket) => {
     if (!room || !room._sideDeckPhase || !room._sideDeckDone) return;
     const pi = room.players.findIndex(p => p.userId === currentUser.userId);
     if (pi < 0) return;
+    // Zwischenschritte dürfen gegen die Deckbau-Regeln verstoßen, das bestätigte Deck nicht
+    const gruende = sideDeckGruende(room, pi);
+    if (!room._sideDeckDone[pi] && gruende.length) {
+      const sid = room.gameState?.players[pi]?.socketId;
+      if (sid) io.to(sid).emit('side_deck_phase', sideDeckAnsicht(room, pi));   // der Client hatte „fertig" schon angezeigt
+      return sideDeckAblehnen(socket, `This deck is not legal: ${gruende.join('; ')}`);
+    }
 
     room._sideDeckDone[pi] = true;
 
@@ -19965,6 +20016,8 @@ io.on('connection', (socket) => {
     const hs = (isSeat(gs, heroOwner)) ? heroOwner : pi;
     const _aufHeld = gs.players[hs]?.heroes?.[heroIdx];
     if (!_aufHeld?.name || room.engine.heroSideOf(hs, _aufHeld) !== pi) return;
+    if (getCardDB()[cardName]?.cardType === 'Ascended Hero' && !room.engine.getPlainHeroFormNames().includes(cardName)
+      && !room.engine.getAscendedFormsFor(_aufHeld.name).includes(cardName)) return;   // nicht die Form DIESES Heroes (der Client bietet sie nicht an)
     await steigeAuf(room, pi, { heroIdx, cardName, handIndex, fromCreation, heroOwner: hs });
     for (let i = 0; i < roomPlayerCount(room); i++) sendGameState(room, i);
     sendSpectatorGameState(room);
@@ -20020,8 +20073,8 @@ io.on('connection', (socket) => {
       try {
         await setupGameState(room);
       } catch (err) {
-        // Single Hero: ein Deckwechsel vor der Revanche brachte gebannte Karten mit — keine Revanche, beide erfahren warum
-        if (!(err && err.singleHeroBanned)) throw err;
+        // Ein Deckwechsel vor der Revanche brachte ein unerlaubtes Deck (oder in Single Hero gebannte Karten) — keine Revanche, beide erfahren warum
+        if (!deckAblehnung(err)) throw err;
         room.gameState.rematchRequests = [];
         io.to('room:' + roomId).emit('join_error', err.message);
         for (let i=0;i<2;i++) sendGameState(room, i);
@@ -21354,8 +21407,18 @@ io.on('connection', (socket) => {
       playerDeck = await fetchDeck(playerDeckId, { label: 'player' });
       cpuDeck = await fetchDeck(cpuDeckId, { allowUnownedStructure: true, label: 'cpu' });
       if (!playerDeck) { socket.emit('cpu_battle_error', 'Your deck is not available'); return; }
+      try { playerDeck = spielbaresDeck(playerDeck, null, { gedraftet: true }); } catch (err) {
+        if (!deckAblehnung(err)) throw err;
+        socket.emit('cpu_battle_error', err.message); return;
+      }
       playerDeck = await withProfileHeroSkins(currentUser.userId, playerDeck);
       if (!cpuDeck) { socket.emit('cpu_battle_error', 'CPU deck is not available'); return; }
+      if (!String(cpuDeckId).startsWith('sample-')) {   // eigenes Deck als Gegner
+        try { cpuDeck = spielbaresDeck(cpuDeck, null, { gedraftet: true }); } catch (err) {
+          if (!deckAblehnung(err)) throw err;
+          socket.emit('cpu_battle_error', err.message.replace('Your deck', "The opponent's deck")); return;
+        }
+      }
 
       // Opponents are unlock-gated. The gallery only surfaces unlocked ones,
       // but guard the socket path against crafted requests / stale clients.

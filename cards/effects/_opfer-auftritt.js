@@ -38,7 +38,7 @@ async function nachholen(engine, hookName, hookCtx) {
   if (!hookCtx._tributePaid || still(engine)) return;
   const inst = hookName === 'onPlay' ? hookCtx.playedCard : hookCtx.enteringCard;
   if (!inst || inst.zone !== 'support') return;
-  const fertig = engine._opferTafelFertig || (engine._opferTafelFertig = new WeakSet());
+  const fertig = engine._opferTafelFertig || (engine._opferTafelFertig = new (require('./_gedaechtnis').Merker)());
   if (fertig.has(inst)) return;
   fertig.add(inst);
   const jetzt = Date.now(), liste = engine._opferTafeln || [];

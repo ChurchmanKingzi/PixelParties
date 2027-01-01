@@ -52,7 +52,7 @@
 //  pass reads it and floor-divides by 30 for the stack count.
 // ═══════════════════════════════════════════
 
-const { arrowTriggerCondition, armAttackerWithArrow } = require('./_arrows-shared');
+const { arrowTriggerCondition, armAttackerWithArrow, noteArrowActivated } = require('./_arrows-shared');
 
 const CARD_NAME = 'Hydra Blood Arrow';
 
@@ -75,6 +75,7 @@ module.exports = {
     const _initial = chain?.find?.(l => l.isInitialCard);
     if (_initial && engine._attackSchadenUnreduzierbar?.({ link: _initial })) {
       engine.log('arrow_useless', { player: engine.gs.players[pi]?.username, arrow: CARD_NAME, reason: 'damage_cannot_be_reduced' });
+      noteArrowActivated(engine, pi, chain);   // gespielt ist gespielt: Bow Sniper Darge zählt ihn mit
       engine.sync();
       return;
     }

@@ -64,6 +64,7 @@ async function negiere(engine, pi, z) {
     return;
   }
   const inst = z.cardInstance || z._cardInstance;
+  if (inst.zone === ZONES.AREA && await engine.tryAreaProtection(inst, { name: CARD_NAME, owner: pi }, pi)) return;   // Wowhalla, Guardian of Teocuilatl: „would be affected"
   if (inst.zone === ZONES.SUPPORT && istCreature(engine, inst) && !engine.istAbilityImSupport(inst)) {
     await engine.actionNegateCreature(inst, CARD_NAME, { cleansable: true, sourceOwner: pi, ...bis });
     return;
