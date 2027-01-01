@@ -21,7 +21,8 @@ gleich('wer nach der Frist nicht zurück ist, verliert den Satz; der andere beh�
 gleich('der Gastgeber als Zuschauer geht: die Partie läuft weiter [Raum, room_closed, Zuschauer, neuer Gastgeber, Ergebnis]', 'zuschauer', [true, false, 0, true, false]);
 gleich('Tab auf dem Ergebnis eines CPU-Duells zu: der Raum wird nach der Frist abgebaut, bei Rückkehr bleibt er', 'solo', [true, true, false, true, true, true]);
 gleich('Skill Test: wer mit offener Zielwahl geht oder nach dem Ausscheiden LEAVE klickt, hält niemanden auf [Zielwahl offen, weiter, Nächster greift an, ausgeschieden]; „your opponent" ist der gewählte Gegner', 'skilltest',
-  { surrender_game: [true, true, true, 1], leave_game: [true, true, true, 1], weg: [true, true, true, 0], gegnerwahl: ['playerPicker', 0, 0, 3], dauer: [1, [0, 2], [10, 30, 20]], ausgeschieden: [[1], [1], true] });
+  { surrender_game: [true, true, true, 1], leave_game: [true, true, true, 1], weg: [true, true, true, 0], gegnerwahl: ['playerPicker', 0, 0, 3], dauer: [1, [0, 2], [10, 30, 20]],
+    butterfly: [[0, 2], [0, 0, 150]], storm: [[], [210, 0, 210]], ausgeschieden: [[1], [1], true] });
 gleich('„Start" doppelt oder mitten im Spiel, Zuschauen und Raum verlassen mitten im Spiel [Hände, gleiche Engine, Sitze, Sieger, Grund, room_closed]', 'riegel', [[5, 5], true, 2, 1, 'surrender', false]);
 gleich('eine Revanche beginnt mit dem Ausgangsdeck, nicht mit dem Stand nach dem Seitendeck-Tausch [im Satz getauscht, Revanche = Ausgang]', 'ausgangsdeck', [true, true]);
 gleich('Doppelklick auf „Confirm" beantwortet die nächste Zielwahl nicht [mit Nummer, ohne Nummer]', 'doppelklick', ['offen', 'beantwortet']);

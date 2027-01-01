@@ -9,8 +9,9 @@
 //    • Die Karte meint „den Gegner", ohne dass ihre Zielwahl ihn bestimmt (Arcane Lamp, Cool Presents, Deepsea Pirate …: `FRAGT`): bei mehreren lebenden Gegnern
 //      fragt sie vorher, gegen wen (`vorKarte`, gerufen vor jedem Spielweg in server.js). Bots entscheiden über die Policy (`choosePlayer`).
 //    • Flächen und Sonderfälle fragen selbst (`_stChooseAoePlayer`, `_stChooseOpponent`: Chain Lightning, Cardinal Beast Qinglong …).
-//    • Dauer-Auslöser („your opponent" ohne Zielwahl: Bomb Mite, Mimic, Gathering Storm, Moonlight Butterfly, Tree of Golden Apples) fragen den Besitzer bei jedem
-//      Auslösen (`engine.mitGewaehltemGegner`, Spielgestalter 1.1.2027).
+//    • Dauer-Auslöser („your opponent" ohne Zielwahl: Bomb Mite, Mimic, Tree of Golden Apples) fragen den Besitzer bei jedem
+//      Auslösen (`engine.mitGewaehltemGegner`, Spielgestalter 1.1.2027). Auslöser „at the start/end of your opponent's turn" (Gathering Storm, Moonlight Butterfly) meinen
+//      JEDEN Gegner, und zwar den, dessen Zug gerade beginnt oder endet (`gs.activePlayer`).
 //  Der Fokus einer Karte endet mit dem Zug; wer dann nicht fragt, meint den nächsten Sitz.
 //
 //  NEUE KARTE, die „your opponent" sagt und ihn nicht über ein Ziel am ganzen Tisch bestimmt: hier in `FRAGT` eintragen.

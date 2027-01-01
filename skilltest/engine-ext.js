@@ -220,11 +220,6 @@ function installPlayerChoice(engine) {
       return await fn();
     } finally { zurueck(); }
   };
-  engine.istGegnerzug = function (pi) {
-    const n = this.gs.players.length, lebt = living(this.gs, pi);
-    for (let k = 1; k < n; k++) if (lebt.includes((pi + k) % n)) return this.gs.activePlayer === (pi + k) % n;
-    return false;
-  };
   // Bots beantworten die Spielerwahl über die Policy (schwächster bzw. stärkster Gegner).
   const baseGeneric = engine._getCpuGenericResponse.bind(engine);
   engine._getCpuGenericResponse = (promptData, promptedPlayerIdx) => withCpuSeat(engine, promptedPlayerIdx, () => {

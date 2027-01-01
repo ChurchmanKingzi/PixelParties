@@ -25,5 +25,6 @@ gleich('Gerrymander entscheidet beim „you may" im Ausspielen [gefragt; gelösc
 gleich('nach abgelehntem Reaktionsfenster ist die Wahl eines aktiven Effekts Pflicht [Gegner gefragt, abbrechbar, benutzt]', 'aktivPflicht',
   { Creature: [1, false, true], Hero: [1, false, true], Ability: [1, false, true], 'Creature ohne Reaction': [0, true, true], 'Ability ohne Reaction': [0, true, true] });
 gleich('Winged Haressassin: Fireball auf genau ein Ziel zählt als „exactly one" [ein Ziel, zwei Ziele]', 'einZiel', [true, false]);
-gleich('Reaction-Creatures: der Spieler wählt den Beschwörer, die Zone ist seine erste freie [angebotene Plätze, gelandet]', 'beschwoerer',
-  { 'Front Soldier': [['0/1', '1/0'], '1/0'], 'Chaorc Rider Warg': [['0/0', '1/0'], '1/0'], 'Doomed Town Guard': [['0/0', '1/0'], '1/0'], 'Explosive Drone': [['0/0', '1/0'], '1/0'] });
+const alle = ['0/0', '0/1', '0/2', '1/0', '1/1', '1/2'];
+gleich('Reaction-Creatures: der Spieler wählt die Zone unter allen freien seiner möglichen Beschwörer [angebotene Plätze, gelandet]', 'beschwoerer',
+  { 'Rebelliokai Courtly Kirin': [6, '1/2'], 'Front Soldier': [alle.slice(1), '1/2'], 'Chaorc Rider Warg': [alle, '1/2'], 'Doomed Town Guard': [alle, '1/2'], 'Explosive Drone': [alle, '1/2'] });

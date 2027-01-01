@@ -86,9 +86,15 @@ const sz = {
     }
     return r;
   },
-  // Reaction-Creatures: der Spieler wählt den Beschwörer, die Zone ist seine erste freie [angebotene Plätze, gelandet]
+  // Reaction-Creatures: der Spieler wählt die Zone unter allen freien seiner möglichen Beschwörer [angebotene Plätze, gelandet]
   beschwoerer: async () => {
     const r = {}; const S = H({ abil: [SM] });
+    { // Kirin: wer die Kosten zahlt, wählt ebenfalls die Zone
+      const n = 'Rebelliokai Courtly Kirin', andere = require('../data/cards.json').find(c => /^Rebelliokai/.test(c.name) && c.cardType === 'Creature' && c.name !== n).name;
+      const g = await game({ heroes: [H({ name: 'Patty, the Ninja of Revenge', abil: [FI] }), H(), H()] }, { hand: [n, andere], heroes: [H({ abil: [SM] }), H({ abil: [SM] }), H({ hp: 0 })] }, { phase: 2 });
+      let z = null; g.on(/Kirin/, 'yes', { p: 1, kind: 'confirm' }); g.on(/Kirin/, (ep) => { z = ep.zones.length; return { heroIdx: 1, slotIdx: 2 }; }, { p: 1, kind: 'zonePick' });
+      await g.heroFx(0, 0); const i = g.e.cardInstances.find(c => c.name === n && c.zone === 'support'); r[n] = [z, i && `${i.heroIdx}/${i.zoneSlot}`];
+    }
     for (const [n, hand, p0, akt] of [
       ['Front Soldier', ['Fireball'], { abil: [DM] }, async g => { await g.play(0, 'Fireball', { hero: 0 }); }],
       ['Chaorc Rider Warg', ['Acid Vial'], {}, async g => { await g.play(0, 'Acid Vial', {}); }],
@@ -99,7 +105,7 @@ const sz = {
         { hand: [n, ...(n === 'Front Soldier' ? ["The Master's Plan"] : [])], heroes: [{ ...S, sup: ['Bird'] }, { ...S, abil: [SM, DC] }, H({ hp: 0 })] }, { phase: n === 'Front Soldier' ? 3 : 2 });
       g.on(/Silence/, n === 'Front Soldier' ? 'yes' : 'no', { p: 0 }); g.on(/Master/, 'yes', { p: 1 }); g.on(/Acid/, 'equip-1-0-0', { p: 0, kind: 'target' }); g.on(/Fireball/, 'hero-1-0', { p: 0, kind: 'target' });
       g.on(new RegExp(n), 'yes', { p: 1, kind: 'confirm' }); let z = null; g.on(new RegExp(n), (ep) => { z = (ep.zones || [])
-        .map(q => `${q.heroIdx}/${q.slotIdx}`); return { heroIdx: 1, slotIdx: 0 }; }, { p: 1, kind: 'zonePick' });
+        .map(q => `${q.heroIdx}/${q.slotIdx}`); return { heroIdx: 1, slotIdx: 2 }; }, { p: 1, kind: 'zonePick' });
       await akt(g); const i = g.e.cardInstances.find(c => c.name === n && c.zone === 'support'); r[n] = [z, i && `${i.heroIdx}/${i.zoneSlot}`];
     }
     return r;

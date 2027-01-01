@@ -187,6 +187,20 @@ const sz = {
       for (let i = 0; i < 6 && !f; i++) { const pi = g.gs.activePlayer; g.us[pi].emit('st_pass_round', { roomId: g.id }); await until(() => (f = g.gs.effectPrompt?.type === 'playerPicker' ? g.gs.effectPrompt : null) || (g.gs.activePlayer !== pi && !g.st.busy), 3000); }
       if (f) { g.us[1].emit('effect_prompt_response', { roomId: g.id, promptId: f.promptId, response: { playerIdx: 0 } }); await until(() => g.gs.players[0].gold === 10, 3000); }
       r.dauer = [f?.ownerIdx, f?.allowedPlayers, g.gs.players.map(p => p.gold)]; g.us.forEach(u => u.ws.close()); }
+    // „At the end of your opponent's turn" fragt nach dem Zug jedes Gegners; getroffen wird genau dieser; „at the start of each of their turns" trifft jeden [gefragt nach dem Zug von, verlorene HP je Spieler]
+    for (const [n, k] of [['Moonlight Butterfly', 'butterfly'], ['Gathering Storm', 'storm']]) {
+      const g = await kampf(); g.gs.players[1].supportZones[0][0] = [n]; g.e._trackCard(n, 1, 'support', 0, 0);   // erst jetzt: der Sturm fragte sonst schon beim Start
+      const vor = g.gs.players.map(p => p.heroes.reduce((s, h) => s + h.hp, 0)), runde = g.st.round, gefragt = [];
+      for (const ende = Date.now() + 8000; Date.now() < ende;) {
+        const ep = g.gs.effectPrompt, pt = g.gs.potionTargeting;
+        if (ep) { gefragt.push(g.gs.activePlayer); g.us[ep.ownerIdx].emit('effect_prompt_response', { roomId: g.id, promptId: ep.promptId, response: gefragt.length === 2 ? { confirmed: true } : { cancelled: true } }); await until(() => g.gs.effectPrompt !== ep, 1000); }
+        else if (pt) { g.us[pt.ownerIdx].emit('confirm_potion', { roomId: g.id, selectedIds: pt.validTargets.slice(0, 3).map(t => t.id) }); await until(() => g.gs.potionTargeting !== pt, 1000); }
+        else if (g.st.busy) await sleep(10);
+        else if (g.st.round !== runde) { if (!await until(() => g.gs.effectPrompt || g.gs.potionTargeting || g.st.busy, 700)) break; }   // Rundenwechsel abwarten
+        else { const pi = g.gs.activePlayer; g.us[pi].emit('st_pass_round', { roomId: g.id }); await until(() => g.gs.activePlayer !== pi || g.st.busy || g.st.round !== runde, 1000); }
+      }
+      r[k] = [gefragt, g.gs.players.map((p, i) => vor[i] - p.heroes.reduce((s, h) => s + h.hp, 0))]; g.us.forEach(u => u.ws.close());
+    }
     // LEAVE nach dem Ausscheiden: die CPU führt die Creature (Haressassin) weiter
     const g = await kampf('Haressassin'); for (const h of g.gs.players[1].heroes) h.hp = 0; await g.e.checkAllHeroesDead(); g.us[1].emit('leave_game', { roomId: g.id });
     await until(() => g.gs.players[1].left); g.us[0].emit('st_pass_round', { roomId: g.id });

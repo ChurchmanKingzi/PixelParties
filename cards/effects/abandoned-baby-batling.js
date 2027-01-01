@@ -19,7 +19,6 @@
 //  CPU (auch Puzzle-Gegner): setzt die Reaction ein, außer der ERHÖHTE Schaden würde den Helden töten, der normale aber nicht (`cpuResponse`).
 // ═══════════════════════════════════════════
 
-const { beschwoererWaehlen } = require('./_summon-eligibility');
 const CARD_NAME = 'Abandoned Baby Batling';
 const ZUSCHLAG = 40;
 
@@ -105,8 +104,18 @@ async function reagiere(ctx) {
   if (!engine._rxQuelleFuer(ps, CARD_NAME) || !(hero.hp > 0)) return;
   zones = zonenDesHelden(engine, pi, feld, hi);
   if (zones.length === 0) return;
-  const dest = await beschwoererWaehlen(engine, pi, zones, CARD_NAME);   // Beschwörer wählen, Zone = seine erste freie
-  if (!dest) return;
+  let dest = zones[0];
+  if (zones.length > 1) {
+    const pick = await engine.promptGeneric(pi, {
+      type: 'zonePick', title: CARD_NAME,
+      description: `Summon ${CARD_NAME} into which Support Zone of ${hero.name}?`,
+      zones, cancellable: true,
+    });
+    if (!pick || pick.cancelled) return;
+    dest = zones.find(z => (z.owner ?? pi) === (pick.owner ?? feld) && z.heroIdx === pick.heroIdx && z.slotIdx === pick.slotIdx)
+      || zones.find(z => z.heroIdx === pick.heroIdx && z.slotIdx === pick.slotIdx);
+    if (!dest) return;
+  }
 
   // Grundregel (CARD_API): ein aus einem Hook aktivierter Effekt streamt seine Karte an BEIDE Spieler — erst NACH dem Ja.
   await engine.showTriggeredEffect(CARD_NAME, { playerIdx: pi, source: `batling:${gs.turn}:${hero.name}` });

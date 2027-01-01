@@ -188,22 +188,6 @@ function kopieFuerHeld(engine, pi, name, ziel) {
 }
 
 /**
- * Reaction-Creature aus der Hand (Spielgestalter 1.1.2027): der Spieler wählt den BESCHWÖRER, wenn mehrere Heroes infrage kommen; die Zone ist immer dessen erste (mit Alice die geteilte vor der
- * ersten freien). Gefragt wird mit genau einer Zone je Hero.
- * @param {object[]} zonen  mögliche Plätze `{ owner?, heroIdx, slotIdx }`, geteilte vorn
- * @returns {Promise<object|null>} der Platz; `null` = abgebrochen
- */
-async function beschwoererWaehlen(engine, pi, zonen, cardName, { abbrechbar = true } = {}) {
-  const jeHero = [...zonen.reduce((m, z) => { const k = `${z.owner ?? pi}:${z.heroIdx}`; return m.has(k) ? m : m.set(k, z); }, new Map()).values()];
-  if (jeHero.length < 2) return jeHero[0] || null;
-  const wahl = await engine.promptGeneric(pi, {
-    type: 'zonePick', title: cardName, description: `Which Hero summons ${cardName}?`, zones: jeHero, cancellable: abbrechbar, _cpuKreatur: cardName,
-  });
-  if (!wahl || wahl.cancelled) return abbrechbar ? null : jeHero[0];
-  return jeHero.find(z => z.heroIdx === wahl.heroIdx && (z.owner ?? pi) === (wahl.owner ?? pi)) || jeHero.find(z => z.heroIdx === wahl.heroIdx) || (abbrechbar ? null : jeHero[0]);
-}
-
-/**
  * „…you may immediately summon this Creature from your hand as an
  * additional Action": eine GANZ NORMALE Beschwoerung (Als Ruling 8.8.),
  * also tauglicher Caster Pflicht, Zone waehlbar, Entnahme ueber die
@@ -214,7 +198,6 @@ async function beschwoererWaehlen(engine, pi, zonen, cardName, { abbrechbar = tr
  * @param {object} [opts]
  *   `source`       — Quellname fuer Log/Prompt
  *   `zonenFilter`  — (zone) → bool, schraenkt die Zonen weiter ein
- *   `reaktion`     — Reaction-Creature: Beschwörer wählen, Zone = seine erste (`beschwoererWaehlen`)
  *   `nachZonenwahl`— async () → void, laeuft NACH der bindenden Wahl und
  *                    VOR der Beschwoerung (Platz fuer den Auftritt). Liefert
  *                    es 'negiert' (die Beschwoerung wurde in einem Gegenreaktions-
@@ -231,10 +214,7 @@ async function sofortAusHandBeschwoeren(engine, pi, name, opts = {}) {
   if (typeof zonenFilter === 'function') zonen = zonen.filter(zonenFilter);
   if (zonen.length === 0) return false;
   let ziel = zonen[0];
-  if (opts.reaktion) {   // Reaction-Creature (Front Soldier, Wendy): nur der Beschwörer wird gewählt
-    ziel = await beschwoererWaehlen(engine, pi, zonen, name);
-    if (!ziel) return false;
-  } else if (zonen.length > 1) {
+  if (zonen.length > 1) {
     const wahl = await engine.promptGeneric(pi, {
       type: 'zonePick', title: source || name, _cpuKreatur: name,   // CPU-Platzierungsregel (`zonenNachPlatzRegel` in _cpu.js)
       description: `Summon ${name} into which Support Zone?`,
@@ -380,4 +360,4 @@ function ushabtiBeschwoerbar(engine, pi, seite, heroIdx) {
   return { inst, cardData, zone };
 }
 
-module.exports = { beschwoererWaehlen, ushabtiBeschwoerbar, nurUnterBedingungBeschwoerbar, hatOnSummonText, canHeroSummon, eligibleSummonZones, heroActionLocked, sofortAusHandBeschwoeren, kopieFuerHeld, heroAgiert, heroAbgegeben, beschwoerStufeOk };
+module.exports = { ushabtiBeschwoerbar, nurUnterBedingungBeschwoerbar, hatOnSummonText, canHeroSummon, eligibleSummonZones, heroActionLocked, sofortAusHandBeschwoeren, kopieFuerHeld, heroAgiert, heroAbgegeben, beschwoerStufeOk };

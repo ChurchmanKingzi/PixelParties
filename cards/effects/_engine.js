@@ -18283,7 +18283,7 @@ class GameEngine {
    */
   gegenueberHeld(inst, pi, opts = {}) {
     const seite = this.physicalSide(inst);
-    const owner = seite >= 0 && this.gs.players[seite] && !this.gs.skillTest ? this.opponentOf(seite) : this.opponentOf(pi);
+    const owner = opts.seite ?? (seite >= 0 && this.gs.players[seite] && !this.gs.skillTest ? this.opponentOf(seite) : this.opponentOf(pi));   // `opts.seite`: Skill Test, der Spieler am Zug
     const heroIdx = inst?.heroIdx;
     const hero = this.gs.players[owner]?.heroes?.[heroIdx];
     if (!hero?.name || (opts.lebend !== false && hero.hp <= 0)) return null;
@@ -47162,14 +47162,11 @@ this._deathWatch = (this._deathWatchStack || []).length
   }
 
   /**
-   * DAUER-AUSLÖSER, der „your opponent" meint (Mimic, Bomb Mite, Gathering Storm, Moonlight Butterfly, Tree of Golden Apples): im Skill Test wählt `pi` bei jedem Auslösen, wen er meint
+   * DAUER-AUSLÖSER, der „your opponent" meint (Mimic, Bomb Mite, Tree of Golden Apples): im Skill Test wählt `pi` bei jedem Auslösen, wen er meint
    * (Spielgestalter 1.1.2027); `opponentOf(pi)` ist in `fn` genau er. Im Duell läuft einfach `fn`. Überschrieben in `skilltest/engine-ext.js`.
    * @param {(sitz:number)=>boolean} [nur]  wer überhaupt infrage kommt (geprüft mit diesem Gegner als `opponentOf`)
    */
   async mitGewaehltemGegner(pi, titel, text, nur, fn) { return fn(); }
-
-  /** Läuft gerade „your opponent's turn"? Im Skill Test zählt je Round nur EIN Zug dafür (der des nächsten Sitzes), sonst löste ein Dauereffekt für jeden Gegner einzeln aus. */
-  istGegnerzug(pi) { return this.gs.activePlayer === this.opponentOf(pi); }
 
   /** Wie oft wurden die Gegner von `pi` bisher etwas gefragt? Vor dem Fenster einer Aktivierung merken, danach an `mitFensterPflicht` geben (erfasst auch die Surprise-Fenster hinter der Kette). */
   fragenAnGegner(pi) { return Object.entries(this._fragenZaehler || {}).reduce((n, [p, k]) => n + (Number(p) === pi ? 0 : k), 0); }

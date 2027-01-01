@@ -47,7 +47,7 @@ const {
   isRebelliokaiCreature,
   DISCARD_SOURCE_TAG,
 } = require('./_rebelliokai-shared');
-const { eligibleSummonZones, beschwoererWaehlen } = require('./_summon-eligibility');
+const { eligibleSummonZones } = require('./_summon-eligibility');
 
 const CARD_NAME = 'Rebelliokai Courtly Kirin';
 
@@ -169,7 +169,15 @@ module.exports = {
     };
 
     // Find a free support slot for Kirin's body.
-    const dest = await beschwoererWaehlen(engine, pi, _freiePlaetze(engine, pi), CARD_NAME, { abbrechbar: false });   // Beschwörer wählen, Zone = seine erste freie
+    // Die Zone wird gewählt wie bei jeder Reaction-Creature (Spielgestalter 1.1.2027); vorher nahm Kirin still die erste freie.
+    const frei = _freiePlaetze(engine, pi);
+    let dest = frei[0] || null;
+    if (frei.length > 1) {
+      const wahl = await engine.promptGeneric(pi, {
+        type: 'zonePick', title: CARD_NAME, description: `Summon ${CARD_NAME} into which Support Zone?`, zones: frei, cancellable: false, heroShortcut: false,
+      });
+      dest = frei.find(z => z.heroIdx === wahl?.heroIdx && z.slotIdx === wahl?.slotIdx && z.owner === (wahl?.owner ?? pi)) || frei[0];
+    }
     if (!dest) {
       // No slot left — cost was paid but Kirin can't land. Failsafe
       // discard for Kirin so it doesn't vanish.
