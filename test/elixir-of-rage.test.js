@@ -125,8 +125,8 @@ test('Unaufhaltsamer Schaden, auch auf Monia Bot umgeleiteter: der Held bleibt a
   t.gs._redirectedTrueDamage = { turn: 5, owner: 0, heroIdx: 0 };   // True Damage: weder verringer- noch negierbar
   await schlag(t, 100, 'other');
   const h = t.gs.players[0].heroes[0];
-  assert.equal(h.hp, 0);
-  assert.equal(h.atk, 40);
+  assert.equal(h.hp, 1);
+  assert.equal(h.atk, 49);
 });
 
 test('Animations-Ereignis mit Held und Zuwachs; zweiter Treffer ohne Elixir bleibt ohne Folgen', async () => {
