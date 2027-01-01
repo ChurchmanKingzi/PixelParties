@@ -140,6 +140,64 @@ const SZENEN = {
     for (const geerbt of [false, true]) { const g = await game({ heroes: ['Little Lyta, the Amazon Princess', {}, {}] }, {}, { phase: 2, start: false }); if (geerbt) require('../cards/effects/little-lyta-the-amazon-princess.js').startTeilErben(g.e, { alt: { _lytaZiel: { owner: 1, heroIdx: 2 } }, neu: g.ps[0].heroes[0] }); await g.run(g.e.runHooks('onGameStart', { _skipReactionCheck: true })); r.push([g.prompts.filter(p => /Lyta/.test(p.title)).length, g.ps[0].heroes[0]._lytaZiel.heroIdx]); }
     return r;
   },
+  // ── Regelentscheidungen vom 1.1.2027 ──
+  // ATK und Zahl der Creatures zählen erst beim Schaden: Racket Arrow nimmt im Pfeilfenster eine Creature vom Brett (Massacre: 80 + 50 statt 100); mit Ancient Tech Infinite Energy Core
+  // bringt jeder Pfeil in der Ablage 10 ATK [nicht gespielt, Schaden ohne Pfeil, Schaden mit Golden Arrow samt dessen eigenem Bonus]
+  zaehlzeit: async () => {
+    const r = {};
+    { const g = await game({ hand: ['Massacre', 'Racket Arrow'], gold: 60, heroes: [M(H(FI, SU, DC), { sup: ['Bird'] }), H(), H()] }, { heroes: [M(H(), { sup: ['Bird'] }), H(), H()] }, { phase: 3 });
+      ziel(g, /Racket/, ['equip-1-0-0']); ziel(g, /^(?!Racket)/, ['hero-1-1']); folge(g, [[0, 'Racket Arrow']]); await g.play(0, 'Massacre', { hero: 0 }); await g.settle(); r.Massacre = [g.rest.length, 900 - g.hp(1, 1)]; }
+    for (const a of ['Attack', 'Critical Strike', 'Rocket Fist']) { const e = []; for (const f of [[], [[0, 'Golden Arrow']]]) {
+      const g = await game({ hand: [a, 'Golden Arrow'], gold: 60, heroes: [M(H(FI, SU, DC), { sup: ['Ancient Tech Infinite Energy Core'] }), H(), H()] }, { heroes: [H(), H(), H()] }, { phase: 3 });
+      await g.settle(); ziel(g, /./, ['hero-1-0']); folge(g, f); await g.play(0, a, { hero: 0 }); await g.settle(); e.push(g.rest.length, 900 - g.hp(1, 0)); } r[a] = e; }
+    return r;
+  },
+  // Besiegt ein Pfeil das Ziel vorher, verpufft die Attack auch bei einem Hero [gefragte Ziele der Attack, HP der anderen]
+  verpufft: async () => {
+    const g = await game({ hand: ['Attack', 'Golden Arrow'], gold: 60, heroes: [H(FI, SU, DC), M(H(), { sup: ['Archer'] }), H()] }, { heroes: [M(H(), { hp: 30 }), H(), H()] }, { phase: 3 });
+    ziel(g, /./, ['hero-1-0']); folge(g, [[0, 'Golden Arrow']], ['Archer']); await g.play(0, 'Attack', { hero: 0 }); await g.settle();
+    return [g.rest.length, g.prompts.filter(p => p.kind === 'target' && /^Attack/.test(p.title)).length, g.ps[1].heroes.map(h => h.hp)];
+  },
+  // Senkungen wirken in der Reihenfolge ihrer Aktivierung: Aquatic Shield, dann Cloud in a Bottle: (150 − 100) / 2 = 25; umgekehrt 0
+  wolke: async () => {
+    const r = [];
+    for (const f of [['Aquatic Shield', 'Cloud in a Bottle'], ['Cloud in a Bottle', 'Aquatic Shield']]) {
+      const g = await game({ hand: ['Fireball'], heroes: [H(DE), H(), H()] }, { hand: ['Cloud in a Bottle'], gold: 60, heroes: [M(H(SU, MA, DC), { sur: 'Aquatic Shield' }), H(), H()] }, { phase: 3 });
+      ziel(g, /./, ['hero-1-0']); folge(g, f.map(n => [1, n])); await g.play(0, 'Fireball', { hero: 0 }); await g.settle(); r.push([g.rest.length, 900 - g.hp(1, 0)]);
+    }
+    return r;
+  },
+  // Monia Bot: Smug Coin und Elixir of Rage retten sie auch vor umgeleitetem Schaden
+  moniaBot: async () => {
+    const B = 'Monia Bot, the Foretold Rescuer of Coolness', r = {};
+    for (const n of ['Smug Coin', 'Elixir of Rage', '']) {
+      const g = await game({ hand: ['Fireball'], heroes: [H(DE), H(), H()] }, { hand: n === 'Elixir of Rage' ? [n] : [], gold: 60, heroes: [H(), M(H(), { name: B, hp: 60, sup: n === 'Smug Coin' ? ['', n] : [] }), H()] }, { phase: 3 });
+      ziel(g, /./, ['hero-1-0']); folge(g, [[1, 'Monia Bot'], ...(n === 'Elixir of Rage' ? [[1, n]] : [])]); await g.play(0, 'Fireball', { hero: 0 }); await g.settle(); r[n || '-'] = [g.rest.length, g.hp(1, 1), g.hp(1, 0)];
+    }
+    return r;
+  },
+  // Night links von Barker holt sein „At the start of your first turn" nach, unter seinem wie unter ihrem eigenen Namen; stand er links, kommt es nicht doppelt
+  barker: async () => {
+    const N = 'Night, the Herald of Chess', K = 'Barker, the Monster Tamer', r = [];
+    for (const [heroes, name] of [[[N, K, {}], true], [[N, K, {}], false], [[K, N, {}], true]]) {
+      const g = await game({ deck: Array(6).fill('Bird'), heroes }, {}, { phase: 2, start: false, turn: 1, active: 0 }); await g.run(g.e.runHooks('onGameStart', { _skipReactionCheck: true }));
+      g.on(/Night/, () => name ? { cardName: K } : { cancelled: true }, { kind: 'cardGallery', always: true }); await g.run(g.e.startTurn());
+      r.push([g.ps[0].heroes.map(h => (h?.name || '').split(',')[0]).slice(0, 2), g.ps[0].supportZones.map(z => z.flat().filter(c => c === 'Bird').length).slice(0, 2), g.prompts.filter(p => p.kind === 'cardGallery' && /Barker/.test(p.title)).length]);
+    }
+    return r;
+  },
+  // Garland of Strength: erst +1, dann senken (Burning Finger 1 + 1 − 2 mit Forbidden Grimoire = 0)
+  girlande: async () => {
+    const g = await game({ hand: ['Burning Finger', ...Array(7).fill('Bird')], heroes: [M(H(DE), { sup: ['Forbidden Grimoire of a Forgotten Sorceress'] }), M(H(), { sup: ['Garland of Strength'] }), H()] }, {}, { phase: 3 });
+    g.ps[0].hand.length = 8; const cd = g.e._getCardDB()['Burning Finger'], L = (heroIdx) => g.e.effectiveCardLevel(cd, 0, { heroIdx, handIdx: 0 });
+    return [g.ps[0].hand.length, L(0), L(1), g.e.heroMeetsLevelReq(0, 2, cd, { handIdx: 0 })];
+  },
+  // Rain of Death löscht auch die Abilities, die Fern in ihrer leeren Spalte zurückgelassen hat [Abilities, max HP und ATK nach der Rückkehr gegenüber vorher]
+  fernRegen: async () => {
+    const g = await game({ heroes: [{ name: 'Fern, the Liberated Fairy', abil: [['Fighting'], x3('Toughness')] }, {}, {}] }, { hand: ['Rain of Death'], heroes: [H(DC, DE, MA), H(), H()] }, { phase: 2, start: false });
+    await spielstart(g); const vor = werte(g.ps[0].heroes[0]); await g.heroFx(0, 0); await g.end(); await g.settle(); await g.phase(3); await g.play(1, 'Rain of Death', { hero: 0 }); await g.settle(); const z = g.ps[0].abilityZones[0].map(q => q.length);
+    while (g.gs.activePlayer !== 0) await g.end(); await g.heroFx(0, 1); const nach = werte(g.ps[0].heroes[0]); return [z, vor[1] - nach[1], vor[2] - nach[2]];
+  },
 };
 
 (async () => {

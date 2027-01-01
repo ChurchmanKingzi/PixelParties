@@ -89,7 +89,7 @@ module.exports = {
       // animation + damage. Listeners may mutate the about-to-deal
       // damage.
       const attackSource = { name: 'Ferocious Tiger Kick', owner: pi, heroIdx, controller: pi, heroOwner: ctx.cardHeroOwner ?? pi, usesHeroAtk: true };   // Als Befund 29.9.: Brettseite des Angreifers
-      const finalDmg = await engine._fireAttackDeclare(attackSource, target, baseAtk);
+      const finalDmg = await engine._fireAttackDeclare(attackSource, target, () => hero.baseAtk || 0);
 
       // Ram animation: der Held rast BIS ZUM Ziel (`durch: false`), Standard-Nachbilder. Kontakt nach 12 % der Dauer (144 ms).
       engine._broadcastEvent('play_ram_animation', {

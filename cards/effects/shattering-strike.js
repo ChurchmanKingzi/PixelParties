@@ -90,7 +90,7 @@ module.exports = {
       });
       if (!target) return;
       const attackSource = { name: CARD_NAME, owner: pi, heroIdx, controller: pi, heroOwner: ctx.cardHeroOwner ?? pi };   // Als Befund 29.9.: Brettseite des Angreifers
-      const amount = await engine._fireAttackDeclare(attackSource, target, atk);
+      const amount = await engine._fireAttackDeclare(attackSource, target, () => hero.atk || 0);
 
       let hits = 0, defeats = 0;
       let defeated = await smash(engine, attackSource, target, amount);

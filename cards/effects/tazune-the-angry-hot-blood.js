@@ -102,12 +102,13 @@ module.exports = {
 
       // Zwei Ladungen je Zug, Reset bei jedem Zugwechsel.
       const counters = inst.counters || (inst.counters = {});
-      if (counters._tazuneTurn !== engine.gs.turn) {
-        counters._tazuneTurn = engine.gs.turn;
-        counters._tazuneUsed = 0;
+      const z = require('./_opp').zugFeld(engine.gs), wann = `_tazuneTurn${z}`, wieOft = `_tazuneUsed${z}`;   // Skill Test: in jedem Spielerzug neu
+      if (counters[wann] !== engine.gs.turn) {
+        counters[wann] = engine.gs.turn;   // engine-direkt-ok: eigener Merker der Karte
+        counters[wieOft] = 0;   // engine-direkt-ok: eigener Merker der Karte
       }
-      if ((counters._tazuneUsed || 0) >= USES_PER_TURN) return;
-      counters._tazuneUsed = (counters._tazuneUsed || 0) + 1;
+      if ((counters[wieOft] || 0) >= USES_PER_TURN) return;
+      counters[wieOft] = (counters[wieOft] || 0) + 1;   // engine-direkt-ok: eigener Merker der Karte
 
       const prevented = ctx.amount;
       ctx.setAmount(0);
@@ -120,7 +121,7 @@ module.exports = {
         hero: CARD_NAME,
         source: ctx.source?.name || '?',
         prevented,
-        usesLeft: USES_PER_TURN - counters._tazuneUsed,
+        usesLeft: USES_PER_TURN - counters[wieOft],
       });
     },
   },

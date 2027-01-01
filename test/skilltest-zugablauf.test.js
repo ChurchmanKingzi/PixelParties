@@ -30,13 +30,21 @@ gleich('Kommt der Mensch zurück, beginnt die CPU keine weitere Karte', 'rueckke
 gleich('Lizbeth nutzt Spell Schools und aktive Abilities der Heroes jedes Gegners', 'lizbeth', [1, 2, 3].map(d => [true, [['Leadership', d]], true]));
 gleich('Betrayal ist gegen jeden Gegner spielbar; nach einer freien Karte gegen einen Spieler sind Karten gegen andere nicht grau', 'spielbar', { betrayal: true, nachLampe: [['Dark Gear'], false] });
 gleich('Drei Heroes auf der Hand, einer davon Zhigao: das automatische Aufstellen ergibt ein erlaubtes Brett', 'zhigao', [[true, true, null], [true, true, null], [true, true, null], 'Zamorin, the Spice Rajah']);
-gleich('Acid Rain und Ghazma gelten jedem Spieler in seinem Zug', 'jederZug', { regen: [[0, true], [1, true], [2, true]], ghazma: [[2, 0], [2, 0], [2, 0]] });
+gleich('Acid Rain, Ghazma und Resistance („first … every turn") gelten je Round genau einmal im Zug jedes Spielers, auch wenn er wieder an die Reihe kommt', 'jederZug', { abwehr: [[1, false], [2, false], [1, true]], regen: [[0, true], [1, true], [2, true], [0, false], [1, false], [2, false]], ghazma: [[2, 0], [2, 0], [2, 0]] });
 gleich('Skeleton Demon antwortet auf eine CPU-Karte noch in deren Auflösung [Fragen: am Zug, beschäftigt], danach am Zug, Schaden', 'folgen', { Boomerang: [[[0, true]], 0, 50], 'Spontaneous Reappearance': [[[0, true]], 1, 50] });
 const jeder = ['1@0', '1@2', '2@0', '2@1'];
 gleich('Jump in the River, Dive Down, Fun-Fun Circus Clown: jeder Halter wird im Zug jedes Gegners gefragt', 'halter', { 'Jump in the River': jeder, 'Dive Down': jeder, 'Fun-Fun Circus Clown': jeder, audience: true });
 
-test('Duell: die Zugmarke ist genau `gs.turn`', () => {
-  const { zugSchluessel } = require('../cards/effects/_opp.js');
-  assert.strictEqual(zugSchluessel({ turn: 7, activePlayer: 1 }, 0), 7);
-  assert.strictEqual(zugSchluessel({ turn: 7, activePlayer: 2, skillTest: {} }, 0), '7:2:0');
+gleich('Wer wieder einen lebenden Hero hat, ist zurück im Spiel; Cardinal Beast Baihu verlässt mit seinem Besitzer das Brett', 'wiederda', [[1], ['', 'Bird', ''], true, [], [0, 1, 2, 3], { 0: 1, 2: 2, 1: 3, 3: 4 }]);
+
+test('Duell: die Zugmarke ist genau `gs.turn`, im Skill Test je Spieler am Zug', () => {
+  const { zugFeld } = require('../cards/effects/_opp.js');
+  assert.strictEqual(zugFeld({ turn: 7, activePlayer: 1 }), '');
+  assert.strictEqual(zugFeld({ turn: 7, activePlayer: 2, skillTest: {} }), '@2');
+});
+
+test('Vorbereitung: Surprise-Creatures liegen nur verdeckt in Surprise Zones', () => {
+  const Rules = require('../public/skilltest-rules.js'), cards = Object.fromEntries(require('../data/cards.json').map(c => [c.name, c])), ps = Rules.emptyPlayer(); ps.heroes[0] = 'Gon, the Frostbringer';
+  const nimmt = (n, kind) => Rules.zoneAccepts({ cards }, ps, n, { kind, hi: 0, slot: 0 });
+  assert.deepEqual([nimmt('Water Golem', 'support'), nimmt('Water Golem', 'surprise'), nimmt('Bird', 'support')], [false, true, true]);
 });

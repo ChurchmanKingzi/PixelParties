@@ -247,7 +247,7 @@ module.exports = {
       // ── ② Schaden = aktuelle Attack-Stat beim Auflösen ──
       const atk = Math.max(0, hero.atk || 0);
       const attackSource = { name: CARD_NAME, owner: pi, heroIdx, controller: pi, heroOwner: seite, usesHeroAtk: true };
-      const finalDmg = await engine._fireAttackDeclare(attackSource, target, atk);
+      const finalDmg = await engine._fireAttackDeclare(attackSource, target, () => hero.atk || 0);
 
       zeigePeitsche(engine, seite, heroIdx, target);
       await engine._delay(SCHLAG_WARTE_MS);

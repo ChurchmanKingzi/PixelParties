@@ -96,7 +96,7 @@ const { Gedaechtnis, Merker } = require('./_gedaechtnis');
 const Ruhe = require('./_status-ruhe-shared');   // liegende Status ruhen unter späterem Schutz (Entscheidung 263)
 const Stufenmarken = require('./_stufenmarken');   // dauerhafte Stufenmarken je Kartenkopie (Rocky Slime)
 const { schoolSpellSeenThisTurn } = require('./_log-scan-shared');   // Rubin 15.12.2026: „schon ein Spell der Schule diesen Zug?"
-const { isSeat, opponentOfGs, opponentsOfGs, playerCountGs, sitzLebt } = require('./_opp');   // N-Spieler-Umbau
+const { isSeat, opponentOfGs, opponentsOfGs, playerCountGs, sitzLebt, zugFeld } = require('./_opp');   // N-Spieler-Umbau
 const { gainedNames, hatEffekt, istHeldenTraeger, heroScriptsOf, heroScriptOf, eigenesHeldenSkript, heroReaktionsQuelle } = require('./_gained-effects-shared');
 const { charges: ladungenLesen } = require('./_charges');
 const ScTracking = require('./_sc-tracking');   // v1381
@@ -6009,7 +6009,8 @@ class GameEngine {
         const hero = gs.players[heroOwnerIdx]?.heroes?.[heroIdx];
         if (!hero || hero.hp <= 0) return null;
 
-        const atkDamage = Math.max(0, Math.floor((hero.atk || 0) * (config.damageMultiplier || 1)) + (config.flatDamage || 0));
+        const atkJetzt = () => Math.max(0, Math.floor((hero.atk || 0) * (config.damageMultiplier || 1)) + (config.flatDamage || 0));
+        const atkDamage = atkJetzt();   // Anzeige bei der Zielwahl; der Schaden liest nach den Pfeilen neu
 
         // Build condition that excludes self if requested
         const baseCondition = config.condition;
@@ -6062,7 +6063,7 @@ class GameEngine {
         // about-to-deal amount via ctx.modifyAmount and run side
         // effects (Doq's guess game prompts here so the +150 lands
         // before the swoosh).
-        const finalDamage = await engine._fireAttackDeclare(attackSource, target, atkDamage);
+        const finalDamage = await engine._fireAttackDeclare(attackSource, target, atkJetzt);
 
         // Play animation on target
         if (config.animationType) {
@@ -6930,9 +6931,10 @@ class GameEngine {
                 const deadIdx = gs._spellDamageLog.findIndex(t => t.id === selected.id);
                 if (deadIdx >= 0) gs._spellDamageLog.splice(deadIdx, 1);
               }
-              // Recursive retarget — rebuild targets, dead hero excluded naturally
-              // ★ 17.11.2026 (ARW-01): hat das Pfeil-Fenster nach der Zielwahl schon geoeffnet, ist die Attack verbindlich — die neue Wahl ist nicht abbrechbar (kein Abbruch nach der Zielwahl).
-              return ctx.promptDamageTarget({ ...config, _skipPostTargetReactions: false, ...(gs._pfeilFenster?.geoeffnet && gs._pfeilFenster.cardName === cardInstance.name ? { cancellable: false } : {}) });
+              // ★ Spielgestalter 1.1.2027: eine ATTACK verpufft, wenn ein Pfeil (Bomb Arrow, Archer …) ihr Ziel schon besiegt hat — wie bei einer Creature; kein neues Ziel.
+              // Spells und Effekte wählen neu (Recursive retarget — rebuild targets, dead hero excluded naturally).
+              if (config.damageType === 'attack' || hasCardType(engine._getCardDB()[cardInstance.name], 'Attack')) return selected;
+              return ctx.promptDamageTarget({ ...config, _skipPostTargetReactions: false });
             }
           }
         }
@@ -7855,10 +7857,13 @@ class GameEngine {
    * multi-target Attacks, pass the targets array as `target` and
    * listeners that need a singular reference defensively handle both.
    * Returns the (possibly modified) damage amount.
+   *
+   * ★ `baseDamage` als FUNKTION (Spielgestalter 1.1.2027: „erst beim Schaden"): ATK bzw. die Zahl der Creatures wird hier gelesen, nach allen Pfeilen — nicht bei der Zielwahl.
    */
   async _fireAttackDeclare(source, target, baseDamage, opts) {
-    if (source && source._attackDeclareFired) return Math.max(0, baseDamage || 0);
-    if (this.istKlonQuelle(source)) return Math.max(0, baseDamage || 0);   // der Klon greift an, nicht der Held: keine „when this Hero attacks"-Fenster
+    const grund = () => Math.max(0, (typeof baseDamage === 'function' ? baseDamage() : baseDamage) || 0);
+    if (source && source._attackDeclareFired) return grund();
+    if (this.istKlonQuelle(source)) return grund();   // der Klon greift an, nicht der Held: keine „when this Hero attacks"-Fenster
     // ★ Spielgestalter-Entscheidung 17.11.2026 (ARW-01): Rueckfall fuer das Pfeil-Fenster NACH der Zielwahl (`_pfeilFensterNachZielwahl`) — eine Attack, deren Ziel nicht ueber `_zielwahlAbschliessen` lief
     // (Zwangsziel, feste Ziele), bietet die Pfeile spaetestens hier an, bevor der Schaden feststeht. Nur fuer die gespielte Attack-Karte selbst (Name + Besitzer + Held).
     {
@@ -7867,7 +7872,7 @@ class GameEngine {
         await this._pfeilFensterNachZielwahl();
       }
     }
-    const hookCtx = { source, target, amount: Math.max(0, baseDamage || 0) };
+    const hookCtx = { source, target, amount: grund() };
     await this.runHooks('onAttackDeclare', hookCtx);
     if (source) source._attackDeclareFired = true;
     // ── v760: PROJEKTION statt Rohwert ───────────────────────────────
@@ -12069,8 +12074,9 @@ class GameEngine {
     // Umleiter setzt `gs._redirectedTrueDamage = { owner, heroIdx, turn }`;
     // der NAECHSTE Treffer auf genau diesen Helden kann weder verringert
     // noch negiert werden UND ignoriert die Unsterblichkeits-Deckel
-    // (immortal, capAtHPMinus1, lethalProtection) — Als Vorgabe 30.8.:
-    // „damit man sie nicht unzerstoerbar machen kann". Der Stempel
+    // (immortal, capAtHPMinus1) — Als Vorgabe 30.8.: „damit man sie nicht
+    // unzerstoerbar machen kann". Smug Coin und Elixir of Rage retten sie
+    // trotzdem (Spielgestalter 1.1.2027): sie senken den Schaden nicht. Der Stempel
     // faellt mit dem Treffer oder am Zugbeginn.
     {
       const rt = this.gs._redirectedTrueDamage;
@@ -12321,11 +12327,18 @@ class GameEngine {
         && (this.istKlonQuelle(source) || !require('./_arrows-shared').hydraWirdNullen(this, source, hookCtx))) {
       const _fruehBetrag = this._projectedAmount(hookCtx);
       if (_fruehBetrag > 0) {
+        const _warCloudy = !!target.buffs?.cloudy;
         const _fr = await this._checkPreDamageHandReactions(target, source, _fruehBetrag, type,
           { early: true, cannotBeNegated: !!hookCtx.cannotBeNegated, cannotBeReduced: !!hookCtx.cannotBeReduced });
         if (_fr && typeof _fr.multiplier === 'number' && _fr.multiplier < 1 && !hookCtx.cannotBeReduced && !hookCtx.cannotBeNegated) {
           hookCtx._mul = (hookCtx._mul ?? 1) * _fr.multiplier;
           hookCtx._kMul = (hookCtx._kMul ?? 1) * _fr.multiplier;
+        }
+        // Senkungen wirken in der Reihenfolge ihrer Aktivierung (Spielgestalter 1.1.2027): Cloud in a Bottle NACH Aquatic Shield halbiert den schon gesenkten Betrag (150 → 50 → 25). Der Durchgang
+        // unten rechnet „mal" vor „minus", darum zählt der Abzug der Surprise hier nur noch halb.
+        if (_surpriseAbzug > 0 && !_warCloudy && (target.buffs?.cloudy || _fr?.multiplier < 1) && !hookCtx.cannotBeReduced && !hookCtx.cannotBeNegated && !hookCtx.onlyReducibleBySurprise) {
+          const zurueck = _surpriseAbzug - Math.floor(_surpriseAbzug / 2);
+          hookCtx._flat += zurueck; hookCtx._kFlat += zurueck;
         }
       }
     }
@@ -12598,7 +12611,7 @@ class GameEngine {
     // as damage falls below lethal.
     // Spielgestalter 23.12.2026: Champion, the Eye of the Storm senkt VOR Smug Coin — liegt ein aktives Eye, das hier gefragt wird, prüft der Schützer erst danach (unten).
     const _muenzeNachAuge = !hookCtx.cannotBeReduced && !!loadCardEffect('Champion, the Eye of the Storm')?.hatAktivesAuge?.(this);
-    if (!_muenzeNachAuge && !hookCtx.trueDamage && target?.hp > 0 && target.hp !== undefined && hookCtx.amount >= target.hp) {
+    if (!_muenzeNachAuge && target?.hp > 0 && target.hp !== undefined && hookCtx.amount >= target.hp) {
       await this._lethalProtectionPruefen(target, source, type, hookCtx);
     }
 
@@ -12694,13 +12707,13 @@ class GameEngine {
       }
     }
     // „That Hero's HP cannot drop below 1 through that damage" (Elixir of Rage, `nachTreffer.mindestHp`): eine Untergrenze am fertigen Betrag — wer danach noch halbiert oder heilt, rechnet mit dem vollen.
-    // Gilt auch gegen Schaden, der „cannot be reduced or negated" ist (Spielgestalter 1.1.2027); nur die Umleitung auf Monia Bot (`trueDamage`) schlägt durch.
-    const _mindestHp = hookCtx.trueDamage ? 0 : Math.max(0, ..._nachTrefferKarten.map(n => n.mindestHp || 0));
+    // Gilt auch gegen Schaden, der „cannot be reduced or negated" ist (Spielgestalter 1.1.2027), auch nach der Umleitung auf Monia Bot.
+    const _mindestHp = Math.max(0, ..._nachTrefferKarten.map(n => n.mindestHp || 0));
     if (_mindestHp && target?.hp > 0 && hookCtx.amount > target.hp - _mindestHp) {
       this.log('damage_capped', { target: this._heroLabel(target), reason: 'mindestHp', cappedTo: Math.max(0, target.hp - _mindestHp) });
       hookCtx.amount = Math.max(0, target.hp - _mindestHp);
     }
-    if (_muenzeNachAuge && !hookCtx.trueDamage && target?.hp > 0 && hookCtx.amount >= target.hp) await this._lethalProtectionPruefen(target, source, type, hookCtx);
+    if (_muenzeNachAuge && target?.hp > 0 && hookCtx.amount >= target.hp) await this._lethalProtectionPruefen(target, source, type, hookCtx);
     // ★ Definitely not Andras, the Human Weapon: „… but they can never deal more than 100 damage" — Heldenvertrag `attackSchadenDeckel`, GANZ am Ende (nach allen Boni und Senkungen).
     { const _dk = this._attackDeckelFuer(source, type); if (_dk != null && hookCtx.amount > _dk) { this._kettenSenkung(opts?.vollOut, hookCtx.amount, _dk); hookCtx.amount = _dk; } }
     const actualAmount = Math.max(0, hookCtx.amount);
@@ -26718,7 +26731,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     const machte = (quelle, typ, betrag) => {
       if (!(betrag > 0) || !quelle || typeof quelle !== 'object' || !(quelle.heroIdx >= 0) || this.gs._spellCasterOverride || RB.inFlaechenschlag(this)) return;
       const seite = quelle.heroOwner ?? quelle.owner ?? quelle.controller, hero = this.gs.players[seite]?.heroes?.[quelle.heroIdx];
-      if (hero?.name && RB.schadenKommtVomTraeger(this, { seite, heroIdx: quelle.heroIdx }, quelle, typ)) hero._einzelschadenZug = this.gs.turn;
+      if (hero?.name && RB.schadenKommtVomTraeger(this, { seite, heroIdx: quelle.heroIdx }, quelle, typ)) hero[`_einzelschadenZug${zugFeld(this.gs)}`] = this.gs.turn;
     };
     if (hookName === HOOKS.AFTER_CREATURE_DAMAGE_BATCH) {
       const e = (ctx.entries || []).length === 1 ? ctx.entries[0] : null;
@@ -26729,8 +26742,9 @@ this._deathWatch = (this._deathWatchStack || []).length
     machte(ctx.source, ctx.type, betrag);
     const ziel = ctx.target, von = ctx.source?.controller ?? ctx.source?.owner;
     if (!ziel || ziel.zone !== undefined || ctx.ersterGegnerschaden !== undefined || !(betrag >= 1) || ctx.type === 'status' || von == null || von === this.heroSideOf(this._findHeroOwner(ziel), ziel)) return;
-    ctx.ersterGegnerschaden = ziel._gegnerschadenZug !== this.gs.turn;
-    ziel._gegnerschadenZug = this.gs.turn;
+    const feld = `_gegnerschadenZug${zugFeld(this.gs)}`;
+    ctx.ersterGegnerschaden = ziel[feld] !== this.gs.turn;
+    ziel[feld] = this.gs.turn;
   }
 
   /** Verursacher in einen Helden-Statuseintrag schreiben. */
@@ -35736,7 +35750,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     // Reset Nomu bonus draw counter each turn
     this.gs._nomuDrawCount = {};
     // Reset Resistance block counters each turn
-    this.gs._resistanceBlocks = {};
+    if (!this.gs.skillTest || this.gs._resistanceRound !== this.gs.turn) { this.gs._resistanceBlocks = {}; if (this.gs.skillTest) this.gs._resistanceRound = this.gs.turn; }   // Skill Test: einmal je Round, die Zähler tragen den Spieler am Zug
     // Refresh Anti Magic Enchantment charges on every enchanted artifact each
     // turn start ("once per turn" per the card text). Engine-level refresh so
     // the behaviour doesn't depend on any particular card instance staying
@@ -48062,7 +48076,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     // per-turn flag eagerly here — the redirect IS the once-per-turn
     // use, regardless of whether the chooser confirms or cancels.
     if (mode === 'may') {
-      const flagKey = `gerry-may-redirected:${oppIdx}`;
+      const flagKey = `gerry-may-redirected:${oppIdx}${zugFeld(this.gs)}`;
       if (this.gs.gerryUsed?.[flagKey] === this.gs.turn) return null;
       // ── HAUSHALTS-TOR (Als Vorgabe): das Negate NICHT verschwenden ──
       // Der Riegel unten verbraucht die Einmal-je-Zug-Umleitung am
@@ -48223,7 +48237,7 @@ this._deathWatch = (this._deathWatchStack || []).length
    */
   /** Der Gegner von `pi`, dessen wirksamer Gerrymander für ihn entscheidet (`frei`: dessen „may"-Nutzung ist diesen Zug noch offen), sonst `null`. */
   _gerryGegner(pi, frei = false) {
-    return this.opponentsOf(pi).find(g => this._findActiveGerrymander(g) && !(frei && this.gs.gerryUsed?.[`gerry-may-redirected:${g}`] === this.gs.turn)) ?? null;
+    return this.opponentsOf(pi).find(g => this._findActiveGerrymander(g) && !(frei && this.gs.gerryUsed?.[`gerry-may-redirected:${g}${zugFeld(this.gs)}`] === this.gs.turn)) ?? null;
   }
 
   _findActiveGerrymander(pi) {
@@ -50856,7 +50870,7 @@ this._deathWatch = (this._deathWatchStack || []).length
           // v1278: neunter Parameter — ist der Schaden durchschlagend? Eine
           // Karte, die nur AUFHEBT (Homerun!), bietet sich dann gar nicht
           // erst an, statt bezahlt und hinterher verworfen zu werden.
-          !script.preDamageCondition(this.gs, targetOwner, this, target, targetHeroIdx, source, opts.mindestHp && !opts.trueDamage ? Math.min(amount, Math.max(0, target.hp - opts.mindestHp)) : amount, type,
+          !script.preDamageCondition(this.gs, targetOwner, this, target, targetHeroIdx, source, opts.mindestHp ? Math.min(amount, Math.max(0, target.hp - opts.mindestHp)) : amount, type,
             { cannotBeNegated: !!opts.cannotBeNegated, cannotBeReduced: !!opts.cannotBeReduced, ...(opts.isSacrifice ? { isSacrifice: true, cause: 'sacrifice' } : {}) })) continue;
 
       // Prompt
@@ -70244,6 +70258,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     const _ausHand = Number.isInteger(opts.handIdx) || (!opts.pileSide && !opts.surpriseAufBrett);   // Setzungen und Abzüge EINER Handkopie gelten nicht für gleichnamige Karten in Ablage, Deck oder Surprise Zone
     const _setLvl = _ausHand ? this._handLevelSetFor(lvlPi, cardData.name, opts.handIdx) : null;
     if (_setLvl != null) rawLevel = _setLvl;
+    if (!opts.pileSide && !opts.surpriseAufBrett) rawLevel += require('./_talisman-shared').zuschlag(this, cardData);   // Garland of Strength: vor allen Senkungen
     const _unsenkbar = this.stufeUnsenkbar(cardData.name) ? rawLevel : 0;   // Last Resort: Handabzüge (unten) wirken nicht, Zuschläge schon
     // Per-instance hand-card level offsets (Rocky Slime). The map lives
     // at `ps._handLevelOffsets[handIdx]` — keyed by the SPECIFIC hand
@@ -70622,7 +70637,7 @@ this._deathWatch = (this._deathWatchStack || []).length
    * including wildcards on top). Returned reductions are summed and
    * clamped at zero — engine never knows which cards participate.
    */
-  /** Talismans of Fate (Scales-Leihgabe doppelt, Garland of Strength +1/−1): nur Karten in der Hand, auf den AKTUELLEN Stand nach allen Senkungen (wie `effectiveCardLevel` und beim Preis). */
+  /** Talismans of Fate (Scales-Leihgabe doppelt, bezahlte Senkungen der Garland of Strength; ihr +1 kommt schon in `_spielRohStufe` dazu): nur Karten in der Hand, auf den AKTUELLEN Stand nach allen Senkungen (wie `effectiveCardLevel` und beim Preis). */
   _talismanStufe(cardData, level, pi, opts = {}) {
     return opts.pileSide || opts.surpriseAufBrett ? level : require('./_talisman-shared').stufe(this, pi, cardData, opts.handIdx, level);
   }
@@ -71075,6 +71090,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     // senken danach weiter.
     const _setLvl2 = pileSide ? null : this._handLevelSetFor(playerIdx, cardData.name, handIdx);   // die Setzung einer Handkopie gilt nicht für Ablage/Deck
     if (_setLvl2 != null) raw = _setLvl2;
+    if (!pileSide && !(opts.inst && opts.inst.zone !== 'hand')) raw += require('./_talisman-shared').zuschlag(this, cardData);   // Garland of Strength: vor allen Senkungen (wie `_spielRohStufe`)
     const _unsenkbar2 = this.stufeUnsenkbar(cardData.name) ? raw : 0;   // Last Resort (wie `_spielRohStufe`)
 
     // (2) Per-hand-position offset (only when a specific slot is given).
@@ -75006,11 +75022,17 @@ this._deathWatch = (this._deathWatchStack || []).length
       if (e.inst && !e._immuneCreature && e.amount > 0
           && e.type !== 'destroy' && e.inst.zone === 'support' && (e.inst.counters?.currentHp || 0) > 0
           && !require('./_arrows-shared').hydraWirdNullen(this, e.source, { type: e.type, _unreduzierbar: e.trueDamage === true || e._unreduzierbar === true })) {   // R5: eine nullende Hydra — die Reaktion am Ziel sieht schon die 0
+        const _warCloudy = !!e.inst.counters?.buffs?.cloudy;
         const _fr = await this._checkCreaturePreDamageHandReactions(e.inst, e.source, e.amount, e.type,
           { early: true, cannotBeNegated: e.canBeNegated === false || !!e.cannotBeNegated || e.trueDamage === true, cannotBeReduced: !!e.cannotBeReduced || e.trueDamage === true });
         if (_fr && typeof _fr.multiplier === 'number' && _fr.multiplier < 1 && !_eNichtSenkbar) {
           if (typeof e.multiplyAmount === 'function') { e._mul = (e._mul ?? 1) * _fr.multiplier; e._kMul = (e._kMul ?? 1) * _fr.multiplier; }
           else e.amount = Math.ceil(e.amount * _fr.multiplier);
+        }
+        // Wie im Heldenpfad: Cloud in a Bottle nach einer senkenden Surprise (Banner Bearer) halbiert den schon gesenkten Betrag.
+        if (e._surpriseAbzug && !_warCloudy && (e.inst.counters?.buffs?.cloudy || _fr?.multiplier < 1) && !_eNichtSenkbar && typeof e.modifyAmount === 'function') {
+          const zurueck = e._surpriseAbzug.um - Math.floor(e._surpriseAbzug.um / 2);
+          e._flat += zurueck; e._kFlat += zurueck;   // kein Erhöhen: die Senkung fällt kleiner aus
         }
       }
       const _eAmountBeforeBuffMul = e.amount;

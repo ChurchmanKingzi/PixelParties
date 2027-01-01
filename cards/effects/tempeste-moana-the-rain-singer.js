@@ -83,9 +83,10 @@ module.exports = {
 
       // Zugweiter Zaehler ueber beide Seiten.
       const gs = engine.gs;
-      if (!gs._moanaZaehler || gs._moanaZaehler.turn !== gs.turn) gs._moanaZaehler = { turn: gs.turn, n: 0 };
-      if (gs._moanaZaehler.n >= MAX_PER_TURN) return;
-      gs._moanaZaehler.n++;
+      const feld = `_moanaZaehler${require('./_opp').zugFeld(gs)}`;   // Skill Test: in jedem Spielerzug neu
+      if (!gs[feld] || gs[feld].turn !== gs.turn) gs[feld] = { turn: gs.turn, n: 0 };
+      if (gs[feld].n >= MAX_PER_TURN) return;
+      gs[feld].n++;
 
       alsCreature(engine, inst);
       engine.log('moana_creature', { card: inst.name });

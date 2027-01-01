@@ -23,8 +23,9 @@
 //  ── True Damage ──
 //  `onHeroRedirect` setzt `gs._redirectedTrueDamage` (v668); der naechste
 //  Treffer auf Monia kann weder verringert noch negiert werden und
-//  ignoriert immortal / capAtHPMinus1 / lethalProtection (Al: „damit
-//  man sie nicht unzerstoerbar machen kann").
+//  ignoriert immortal / capAtHPMinus1 (Al: „damit man sie nicht
+//  unzerstoerbar machen kann"). Smug Coin und Elixir of Rage halten sie
+//  trotzdem auf 1 HP (Spielgestalter 1.1.2027).
 // ═══════════════════════════════════════════
 
 const { ASCEND_TARGET, moniaAscensionMet } = require('./_monia-shared');

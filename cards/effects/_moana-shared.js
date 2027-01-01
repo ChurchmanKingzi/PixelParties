@@ -63,7 +63,7 @@ function moanaAktiv(engine) {
 
 /** Wie viele Karten macht Moana in diesem Zug noch zu Creatures? */
 function restImZug(engine) {
-  const z = engine.gs._moanaZaehler;
+  const z = engine.gs[`_moanaZaehler${require('./_opp').zugFeld(engine.gs)}`];
   return MAX_PRO_ZUG - (z && z.turn === engine.gs.turn ? z.n : 0);
 }
 

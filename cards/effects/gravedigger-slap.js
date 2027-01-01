@@ -97,7 +97,7 @@ module.exports = {
       // animation + damage. Listeners may mutate the about-to-deal
       // damage.
       const attackSource = { name: CARD_NAME, owner: pi, heroIdx, controller: pi, heroOwner: ctx.cardHeroOwner ?? pi };   // Als Befund 29.9.: Brettseite des Angreifers
-      const finalDmg = await engine._fireAttackDeclare(attackSource, target, damage);
+      const finalDmg = await engine._fireAttackDeclare(attackSource, target, () => PER_CREATURE_DAMAGE * countCreaturesInOwnDiscard(engine, ps));
 
       engine._broadcastEvent('play_zone_animation', {
         type: 'red_cut', owner: tgtOwner,

@@ -31,7 +31,7 @@ const { verdoppelt } = require('./_zweitlauf-shared');
 
 /** Einmal-Stempel je Jetpack und Zug; an Future Tech Mecha Pilot Heinz (Spielgestalter 24.12.2026) nach dem ersten ein zweiter. */
 function freierStempel(engine, inst, pi, heroIdx) {
-  const key = `cool-tech-jetpack:${inst?.id || `${pi}-${heroIdx}`}`;
+  const key = `cool-tech-jetpack:${inst?.id || `${pi}-${heroIdx}`}${require('./_opp').zugFeld(engine.gs)}`;
   return engine.gs.hoptUsed?.[key] === engine.gs.turn && verdoppelt(engine, inst) ? `${key}:heinz` : key;
 }
 

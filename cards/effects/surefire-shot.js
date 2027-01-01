@@ -73,7 +73,7 @@ module.exports = {
         const source = { name: CARD_NAME, owner: pi, heroIdx, controller: pi, usesHeroAtk: true, cardType: 'Attack' };
         if (heroOwner !== pi) source.heroOwner = heroOwner;
         // Angriffsbonus-Fenster (Doq & Co.) — wie ctx.executeAttack.
-        const betrag = await engine._fireAttackDeclare(source, target, atk);
+        const betrag = await engine._fireAttackDeclare(source, target, () => Math.floor(hero.atk || 0));
 
         engine._broadcastEvent('play_projectile_animation', {
           sourceOwner: heroOwner, sourceHeroIdx: heroIdx,

@@ -242,7 +242,7 @@ async function tauscheHeldenplaetze(engine, seite, a, b, wirker) {
     }
   });
   // Zähler und Merker, die einen Hero über seinen Platz benennen: Resistance (auch Lizbeths Leihe), Sparrows Potions je Zug, Gabby, Ragnarocks Ability-Sperre, Lytas gewählter Hero.
-  tauscheSchluessel(gs._resistanceBlocks, `${seite}:${a}`, `${seite}:${b}`);
+  for (const z of gs.skillTest ? gs.players.map((_, i) => `@${i}`) : ['']) tauscheSchluessel(gs._resistanceBlocks, `${seite}:${a}${z}`, `${seite}:${b}${z}`);   // Skill Test: je Spielerzug ein Zähler (`zugFeld`)
   { const ctrl = engine.heroSideOf(seite, ps.heroes[a]); tauscheSchluessel(gs.sparrowEinsaetze, `${ctrl}:${a}`, `${ctrl}:${b}`); }
   tauscheSchluessel(gs._gabbyZombieReady, `gabbyZombie:${seite}-${a}`, `gabbyZombie:${seite}-${b}`);
   if (ps._abilityHeroLocks) ps._abilityHeroLocks = Object.fromEntries(Object.entries(ps._abilityHeroLocks).map(([k, v]) => { const i = k.indexOf(':'), hi = Number(k.slice(0, i)); return [(hi === a ? b : hi === b ? a : hi) + k.slice(i), v]; }));

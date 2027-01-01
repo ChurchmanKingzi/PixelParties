@@ -7100,7 +7100,9 @@ function sendGameState(room, playerIdx, extra) {
             const gesetzt = room.engine._handLevelSetFor?.(pi, ps.hand[i], i);
             const basis = Math.max(0, (typeof gesetzt === 'number' ? gesetzt : cd.level)
               + Math.min(0, ((ps._handLevelOffsets || {})[i] || 0) + ((ps._handLevelOffsetsTransient || {})[i] || 0)));
-            const neu = require('./cards/effects/_talisman-shared').stufe(room.engine, pi, cd, i, basis);
+            const T = require('./cards/effects/_talisman-shared'), mitPlus = Math.max(0, (typeof gesetzt === 'number' ? gesetzt : cd.level) + T.zuschlag(room.engine, cd)   // Garland: erst +1, dann senken
+              + Math.min(0, ((ps._handLevelOffsets || {})[i] || 0) + ((ps._handLevelOffsetsTransient || {})[i] || 0)));
+            const neu = T.stufe(room.engine, pi, cd, i, mitPlus);
             if (neu !== basis) out[i] = neu - basis;
           } catch { /* ohne Anzeige weiter */ }
         }

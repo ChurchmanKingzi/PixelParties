@@ -63,7 +63,7 @@ module.exports = {
       // animation + damage. Listeners may mutate the about-to-deal
       // damage.
       const attackSource = { name: CARD_NAME, owner: pi, heroIdx, controller: pi, heroOwner: ctx.cardHeroOwner ?? pi, usesHeroAtk: true };   // Als Befund 29.9.: Brettseite des Angreifers
-      const finalDmg = await engine._fireAttackDeclare(attackSource, target, damage);
+      const finalDmg = await engine._fireAttackDeclare(attackSource, target, () => (hero.atk || 0) * ATK_MULT);
 
       // Kraft sammeln (app-fx-146), dann der Anlauf (Spielgestalter 24.12.2026: Animation aus dem Werbefilm)
       await szene(engine, 'play_critical_charge', { owner: ctx.cardHeroOwner ?? pi, heroIdx }, KRAFT_MS);
