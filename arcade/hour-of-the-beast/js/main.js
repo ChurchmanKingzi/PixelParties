@@ -2,7 +2,8 @@
 // Ein RPG-Maker-Spiel des Spielgestalters („Dämonenstunde“, 2021), auf Englisch und mit The Root statt des Großen Sataniel. Aufbau: rpg.js Kern (Karte, Ereignisse,
 // läuft in Node) · daten/karte.json Ablauf des Originals (tools/import.py) · daten/texte.json alle Texte · bild.js Anzeige · bilderfolge.js Intro und Outro ·
 // figuren.js Figuren der Textbox. Textboxen: gemeinsames Dialogfenster (arcade/shared/dialog.js).
-// Der Spielstand speichert sich bei jeder Textbox von selbst (localStorage). Testhilfe: ?outro, ?intro, ?skip=<Textkennung> (spult bis dorthin vor).
+// Der Spielstand speichert sich bei jeder Textbox von selbst (localStorage). Kurz vor der Auflösung muss der Spieler den Mörder benennen (tools/anklage.py);
+// jede Anklage hat ihr Ende (ENDEN in bilderfolge.js), nur die richtige bringt die Belohnung. Testhilfe: ?outro=<asriel|rhia|stephen|kris>, ?intro, ?skip=<Textkennung> (spult bis dorthin vor).
 import { Eingabe } from '../../shared/eingabe.js';
 import { ladeSchrift, text, breite } from '../../shared/schrift.js';
 import { Dialog } from '../../shared/dialog.js';
@@ -12,7 +13,7 @@ import { KlangBank } from '../../shared/klang.js';
 import { ladebild } from '../../shared/ladebild.js';
 import { Rpg, DT } from './rpg.js';
 import { Buehne, B, H, py, ladeKarte, ladeKulissen, dasBild } from './bild.js';
-import { Bilderfolge, INTRO, OUTRO, ladeFiguren } from './bilderfolge.js';
+import { Bilderfolge, INTRO, ENDEN, ladeFiguren } from './bilderfolge.js';
 import { FIGUREN, WORTE, BETONT, zeile, zeilen } from './figuren.js';
 
 const leinwand = document.getElementById('feld'), g = leinwand.getContext('2d', { alpha: false }), adr = new URLSearchParams(location.search);
@@ -20,34 +21,38 @@ const ein = new Eingabe(window), dialog = new Dialog(FIGUREN, { worte: WORTE, be
 const ton = (n, o) => bank.spiele(n, { streu: .02, ...o }), klick = () => klang('ui_click', { volume: 1 });
 
 // ── Spielstand ──
-const SPEICHER = 'pp_arcade_hour_of_the_beast', FASSUNG = 1;      // FASSUNG hochzählen, wenn sich karte.json oder der Zustand des Kerns ändert
-const gespeichert = () => { try { const o = JSON.parse(localStorage.getItem(SPEICHER)); return o && o.v === FASSUNG && o.stand ? o : null; } catch (e) { return null; } };
-const speichere = () => { try { localStorage.setItem(SPEICHER, JSON.stringify({ v: FASSUNG, stand: spiel.stand() })); } catch (e) { /* ohne Speicher */ } };
-const loesche = () => { try { localStorage.removeItem(SPEICHER); } catch (e) { /* ohne Speicher */ } };
+const SPEICHER = 'pp_arcade_hour_of_the_beast', FASSUNG = 2, ANKLAGE = 'f_wer';      // FASSUNG hochzählen, wenn sich karte.json oder der Zustand des Kerns ändert
+// { v, stand: Spielstand, anklage: Spielstand vor der Frage nach dem Mörder, enden: [Kennungen der erreichten Enden] }
+const lies = () => { try { return JSON.parse(localStorage.getItem(SPEICHER)) || {}; } catch (e) { return {}; } };
+const schreibe = (o) => { try { localStorage.setItem(SPEICHER, JSON.stringify({ ...lies(), ...o, v: FASSUNG })); } catch (e) { /* ohne Speicher */ } };
+const gespeichert = () => { const o = lies(); return o.v === FASSUNG && o.stand ? o : null; };
+const speichere = () => schreibe({ stand: spiel.stand() });
+const gefunden = () => (lies().enden || []).filter(e => ENDEN[e]);
 
-let karte, texte, folge, spiel = null, titelspiel = null, zustand = 'titel', nr = 0, zeit = 0, knoepfe = [], klickWeiter = false, frage = null, wahlNr = 0, sperre = 0, endeUhr = 0, seitSpeichern = 0;
+let karte, texte, folge, spiel = null, titelspiel = null, zustand = 'titel', nr = 0, zeit = 0, knoepfe = [], klickWeiter = false, frage = null, wahlNr = 0, sperre = 0, endeUhr = 0, ende = null, seitSpeichern = 0;
 const buehne = new Buehne(), titelbuehne = new Buehne();
 
 function verarbeite() {
   for (const e of spiel.ereignisse) { if (e.art === 'musik') musik('hotb_' + (e.name || 'stille')); else if (e.art === 'klang') ton(e.name, { laut: e.laut, rate: e.rate, x: e.x, dedupe: 30 }); }
   spiel.ereignisse.length = 0;
 }
-function neuesSpiel() { loesche(); zustand = 'folge'; musik('hotb_haunted'); folge.starte(INTRO, () => beginne(null)); }
+function neuesSpiel() { schreibe({ stand: null, anklage: null }); zustand = 'folge'; musik('hotb_haunted'); folge.starte(INTRO, () => beginne(null)); }
 function beginne(stand) { spiel = new Rpg(karte); if (stand) spiel.lade(stand); buehne.fackeln = {}; buehne.cam = null; frage = null; zustand = 'spiel'; verarbeite(); }
 function zumTitel() { zustand = 'titel'; nr = 0; spiel = null; frage = null; dialog.zeilen = null; musik('hotb_malice'); }
-function outro() {
-  abschluss(); loesche(); buehne.fackeln = {}; buehne.male(spiel.z); const ab = Math.min(112, Math.round(buehne.cam) + 8);      // die Flammen malt das Outro selbst, lebendig
-  const c = document.createElement('canvas'); c.width = 320; c.height = 128; c.ab = ab; c.getContext('2d').drawImage(buehne.c, 0, ab, 320, 128, 0, 0, 320, 128);
-  zustand = 'folge'; folge.starte(OUTRO, () => { zustand = 'ende'; endeUhr = 0; nr = 0; musik('hotb_showdown'); }, c);
+/** Das Ende zu einer Anklage. Danach steht der Spielstand wieder vor der Frage, damit man jemand anderen beschuldigen kann. */
+function outro(wie) {
+  ende = ENDEN[wie]; if (ende.geloest) abschluss(); schreibe({ stand: lies().anklage, enden: [...new Set([...gefunden(), wie])] });
+  buehne.fackeln = {}; buehne.male(spiel.z); const ab = Math.min(112, Math.round(buehne.cam) + 8), c = document.createElement('canvas'); c.width = 320; c.height = 128; c.ab = ab; c.getContext('2d').drawImage(buehne.c, 0, ab, 320, 128, 0, 0, 320, 128);      // die Flammen malt das Outro selbst, lebendig
+  zustand = 'folge'; folge.starte(ende.bilder, () => { zustand = 'ende'; endeUhr = 0; nr = 0; musik('hotb_showdown'); }, c);
 }
 
 // ── Textboxen und Auswahl des Kerns ──
 function nimmFrage() {
   frage = spiel.z.frage; if (!frage) return;
-  if (frage.art === 'ende') { outro(); return; }
+  if (frage.art === 'ende') { outro(frage.wie); return; }
   const fuss = (py(spiel.z.held) + 16 - buehne.cam) * 2;      // das Fenster verdeckt Kris nie
   dialog.oben = frage.oben ? fuss - 64 > 92 : fuss > H - 92;
-  if (frage.art === 'text') { speichere(); dialog.starte(zeilen(texte[frage.id]), () => { frage = null; spiel.antwort(); }); return; }
+  if (frage.art === 'text') { speichere(); if (frage.id === ANKLAGE) schreibe({ anklage: spiel.stand() }); dialog.starte(zeilen(texte[frage.id]), () => { frage = null; spiel.antwort(); }); return; }
   wahlNr = 0; sperre = .25; if (!dialog.offen && texte[frage.text]) { dialog.starte([zeile(texte[frage.text])], null); dialog.zeit = 99; }
 }
 function waehle(i) { ton('choice1', { laut: .7 }); dialog.zeilen = null; frage = null; spiel.antwort(i); }
@@ -72,7 +77,7 @@ function szeneWeiter() { dialog.zeilen = null; frage = null; spiel.vorspulen(); 
 const MENU = {
   titel: () => [...(gespeichert() ? [['Continue', () => beginne(gespeichert().stand)]] : []), ['New Game', neuesSpiel], ['Back to Pixel Parties', verlassen]],
   pause: () => [['Resume', () => { zustand = 'spiel'; }], ...(spiel.heldFrei ? [] : [['Skip this scene', szeneWeiter]]), ['Save and quit', () => { speichere(); zumTitel(); }]],
-  ende: () => [['Back to title', zumTitel], ['Back to Pixel Parties', verlassen]],
+  ende: () => [...(gespeichert() ? [['Accuse somebody else', () => beginne(gespeichert().stand)]] : []), ['Back to title', zumTitel], ['Back to Pixel Parties', verlassen]],
 };
 function menueTakt() {
   const m = MENU[zustand](); nr = Math.min(nr, m.length - 1);
@@ -104,13 +109,16 @@ function male() {
     const l = dasBild('logo'), d = Math.floor(Math.sin(zeit * 1.3) * 1.5); g.drawImage(l, B / 2 - l.width, 4 + d, l.width * 2, l.height * 2);
     const m = MENU.titel(); m.forEach(([t], i) => knopf(t, B / 2 - 95, 289 + (3 - m.length) * 11 + i * 23, 190, i === nr));
     [['WASD / Arrows', 'walk'], ['Space', 'look, talk'], ['Esc', 'pause']].forEach(([k, was], i) => { text(g, k, 12, 318 + i * 12, { farbe: '#f4ae64' }); text(g, was, 12 + breite(k) + 6, 318 + i * 12, { farbe: '#a89370' }); });
+    if (gefunden().length) text(g, `Endings ${gefunden().length}/${Object.keys(ENDEN).length}`, B - 12, 318, { an: 'r', farbe: '#f4ae64' });
     if (wartet) text(g, 'One moment' + '.'.repeat(1 + Math.floor(zeit * 3) % 3), B - 90, 342, { farbe: '#a89370' });
     return;
   }
   if (zustand === 'ende') {
     titelHintergrund(g); g.fillStyle = raster(g, '#000000', 12); g.fillRect(0, 0, B, H);
     text(g, 'THE END', B / 2, 110, { gross: 5, an: 'm', farbe: ['#f7e0b5', '#ff8b1a', '#e73b41', '#cc2b00', '#8b0d0d'], kontur: '#08060c' });
-    if (endeUhr > 1) MENU.ende().forEach(([t], i) => knopf(t, B / 2 - 95, 210 + i * 27, 190, i === nr)); return;
+    text(g, `Ending ${ende.nr} of ${Object.keys(ENDEN).length}: ${ende.titel}`, B / 2, 168, { an: 'm', farbe: '#f7e0b5' });
+    text(g, ende.geloest ? 'Case closed! You found the murderer.' : 'The real murderer got away ...', B / 2, 184, { an: 'm', farbe: ende.geloest ? '#5bbd7e' : '#e73b41' });
+    if (endeUhr > 1) MENU.ende().forEach(([t], i) => knopf(t, B / 2 - 95, 212 + i * 27, 190, i === nr)); return;
   }
   const [bx, by] = dialog.offen ? dialog.beben : [0, 0];
   buehne.male(spiel.z); buehne.zeige(g); if (bx || by) g.drawImage(leinwand, bx, by);
@@ -130,7 +138,7 @@ function bildtakt(jetzt) {
   requestAnimationFrame(bildtakt); const dt = Math.min((jetzt - letzte) / 1000, .1); if (dt < .012) return; letzte = jetzt; zeit += dt;
   if (zustand === 'folge') folge.schritt(dt, ein.neu('Space', 'Enter', 'KeyE') || klickWeiter, ein.neu('Escape'));
   else if (zustand === 'spiel') { if (ein.neu('Escape', 'KeyP')) { zustand = 'pause'; nr = 0; klick(); } else spielTakt(dt); }
-  else { endeUhr += dt; if (zustand !== 'ende' || endeUhr > 1) { if (zustand === 'ende' && endeUhr - dt <= 1) abspann(); menueTakt(); } }
+  else { endeUhr += dt; if (zustand !== 'ende' || endeUhr > 1) { if (zustand === 'ende' && endeUhr - dt <= 1 && ende.geloest) abspann(); menueTakt(); } }
   if (zustand === 'titel' || zustand === 'ende') for (let n = Math.round(dt * 60); n > 0; n--) { titelspiel.z.takte++; titelbuehne.schritt(titelspiel.z); }
   klickWeiter = false; ein.bildEnde(); male(); laden.schleier(g, Math.min(.05, dt));
 }
@@ -147,6 +155,6 @@ Promise.all([hole('karte.json'), hole('texte.json'), ladeKarte(), ladeSchrift()]
 }).then(freigabe).then(async () => {
   male(); laden.schleier(g, 0); laden.fertig(); leinwand.focus(); musik('hotb_malice');
   window.__hotb = { bank, dialog, folge, buehne, titelHintergrund, alles, get spiel() { return spiel; }, get zustand() { return zustand; } };      // Testzugang
-  if (adr.has('skip') || adr.has('outro') || adr.has('intro')) { await alles; if (adr.has('intro')) neuesSpiel(); else { beginne(null); spuleBis(spiel, adr.get('skip')); frage = null; buehne.schritt(spiel.z); if (adr.has('outro')) { outro(); } else if (spiel.z.frage) nimmFrage(); } }
+  if (adr.has('skip') || adr.has('outro') || adr.has('intro')) { await alles; if (adr.has('intro')) neuesSpiel(); else { beginne(null); spuleBis(spiel, adr.get('skip')); frage = null; buehne.schritt(spiel.z); if (adr.has('outro')) { outro(ENDEN[adr.get('outro')] ? adr.get('outro') : 'asriel'); } else if (spiel.z.frage) nimmFrage(); } }
   requestAnimationFrame((t) => { letzte = t; bildtakt(t); });
 }).catch(e => { laden.fertig(); console.error(e); g.fillStyle = '#12101f'; g.fillRect(0, 0, B, H); document.title = 'Hour of the Beast: ' + e.message; });

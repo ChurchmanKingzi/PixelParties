@@ -12,7 +12,7 @@ import { zeile } from './figuren.js';
 const HB = 128, M = BK / 2, OBEN = 12, BLENDE = .7;
 const klemme = (k) => Math.max(0, Math.min(1, k)), sanft = (k) => { k = klemme(k); return k * k * (3 - 2 * k); };
 const blatt = {};
-export const ladeFiguren = () => Promise.all([['root', 'creature:the-root-of-all-evil'], ['baaliel', 'hero:baaliel-the-demon-general'], ['daemon', 'creature:horned-demon']].map(async ([k, q]) => { blatt[k] = await ladeBlatt(q); if (k === 'root') blatt.root = verdoppelt(blatt.root); }));      // The Root überragt den Wald
+export const ladeFiguren = () => Promise.all([['root', 'creature:the-root-of-all-evil'], ['baaliel', 'hero:baaliel-the-demon-general'], ['daemon', 'creature:horned-demon'], ['mutter', 'creature:klaus-mom']].map(async ([k, q]) => { blatt[k] = await ladeBlatt(q); if (k === 'root') blatt.riese = verdoppelt(blatt.root); }));      // The Root überragt den Wald
 /** Sheet doppelt so groß im selben Pixelraster (Scale2x: Schrägen bekommen halbe Stufen, es entstehen keine neuen Farben). */
 function verdoppelt(b) {
   const w = b.bild.width, h = b.bild.height, q = leinwand(w, h).getContext('2d', { willReadFrequently: true }), c = leinwand(w * 2, h * 2), g = c.getContext('2d'), ziel = g.createImageData(w * 2, h * 2); q.drawImage(b.bild, 0, 0);
@@ -79,13 +79,15 @@ export const INTRO = [
     funken(g, t, 34); g.fillStyle = raster(g, '#fff196', 5 + Math.sin(t * 5) * 3); g.fillRect(150, 104, 22, 16); } },
   { texte: ['i_kult', 'i_klaus'], toene: [[.1, 'fire1', .5]], male: kult },
   { texte: ['i_wurzel'], toene: [[.3, 'earth08', .8, .6], [1, 'earth03', .7, .7], [1.7, 'earth08', .9, .5], [3.1, 'wind07', .8, .5]], beben: (t) => (t > .3 && t < 2.6 ? 1 : 0), male(g, t) {
-    kulisse(g, 'wurzel'); const k = sanft((t - .3) / 2.3); g.save(); g.beginPath(); g.rect(0, 0, BK, 125); g.clip(); wesen(g, 'root', t, M, 126 + (1 - k) * 128); g.restore();
+    kulisse(g, 'wurzel'); const k = sanft((t - .3) / 2.3); g.save(); g.beginPath(); g.rect(0, 0, BK, 125); g.clip(); wesen(g, 'riese', t, M, 126 + (1 - k) * 128); g.restore();
     if (k < 1) for (let i = 0; i < 34; i++) { const q = (t * 2 + zufall(i)) % 1; g.fillStyle = i % 3 ? '#5a341a' : '#270d0c'; g.fillRect(Math.round(M + (zufall(i, 1) - .5) * 92 * (1 + q * .6)), Math.round(125 - Math.sin(q * 3.1) * 26), 2, 2); } funken(g, t, 10, ['#8b0d0d', '#e73b41']); } },
 ];
 const BX = 128, BY = 66;      // Mitte des Risses auf der Lichtung
+/** Erstes Bild jedes Endes: Der letzte Raum des Spiels lebt weiter, der Kreis beginnt zu glühen. */
+const ritual = (ids, glueht = true) => ({ texte: ids, musik: 'hotb_showdown', toene: [[.4, 'earth03', .8, .6], [1.6, 'earth08', .8, .5], [2.6, 'strike03', .6, .5]], beben: (t) => (glueht && t > .4 ? 1 : 0), male(g, t, nr, letztes) {
+  g.fillStyle = '#000000'; g.fillRect(0, 0, BK, HB); if (letztes) { g.drawImage(letztes, 0, 0, BK, HB, 0, 0, BK, HB); flamme(g, t, 120, 24 - letztes.ab); flamme(g, t, 200, 24 - letztes.ab); } if (glueht) { glut(g, M, 82 - (letztes ? letztes.ab : 8), 26 + Math.max(0, t - 1) * 9 + Math.sin(t * 5) * 2); funken(g, t, 30); } } });
 export const OUTRO = [
-  { texte: ['t0762'], musik: 'hotb_showdown', toene: [[.4, 'earth03', .8, .6], [1.6, 'earth08', .8, .5], [2.6, 'strike03', .6, .5]], beben: (t) => (t > .4 ? 1 : 0), male(g, t, nr, letztes) {
-    g.fillStyle = '#000000'; g.fillRect(0, 0, BK, HB); if (letztes) { g.drawImage(letztes, 0, 0, BK, HB, 0, 0, BK, HB); flamme(g, t, 120, 24 - letztes.ab); flamme(g, t, 200, 24 - letztes.ab); } glut(g, M, 74, 26 + Math.max(0, t - 1) * 9 + Math.sin(t * 5) * 2); funken(g, t, 30); } },
+  ritual(['t0762']),
   // Demonic Invasion: Der Riss platzt auf, erst die Hörner, dann der Kopf
   { texte: ['o_baaliel'], musik: 'baaliel', nah: (t) => t > 2.3 && [BX, BY + 2], toene: [[.9, 'explode1', .9, .8], [1, 'shatter', .5, .6], [2.2, 'fire1', .7, .7], [3.2, 'earth08', .8, .5]], beben: (t) => (t > .9 && t < 1.9 ? 2 : t < 3.6 && t > 2.4 ? 1 : 0), male(g, t) {
     kulisse(g, 'lichtung'); const gr = t < .9 ? 0 : .35 + .65 * sanft((t - .9) / .35) + Math.sin(t * 3) * .015; riss(g, t, BX, BY, gr); g.save(); g.beginPath(); g.rect(0, 0, BK, BY + 21); g.clip(); wesen(g, 'baaliel', t, BX, BY + 34 + (1 - sanft((t - 2.6) / 1.8)) * 30); g.restore(); if (t > .9) funken(g, t, 26); if (t > .9 && t < 1.05) schleier(g, '#fff196', .8); } },
@@ -105,6 +107,51 @@ export const OUTRO = [
     [[-46, 100], [46, 100], [-28, 122], [28, 122], [-86, 84], [86, 84]].forEach(([dx, y], i) => wesen(g, 'daemon', t + i * .3, M + dx, y - Math.abs(Math.sin(t * 3 + i * 1.1)) * 4)); funken(g, t, 30); } },
   { texte: ['t0767', 't0768', 't0769', 't0770'], musik: 'hotb_showdown', male(g, t) { kulisse(g, 'sterne'); schleier(g, '#520a0c', .2); STERNE.forEach(([x, y], i) => stern(g, x, y, 9, t + i * .3)); funken(g, t, 16, ['#8b0d0d', '#e73b41']); } },
 ];
+
+const ANKUNFT = OUTRO[1];
+// ── Die Enden der falschen Anklagen (Ablauf davor: tools/anklage.py). Sie verraten nie, wer es wirklich war. ──
+/** Busch aus der Lichtung geschnitten: Mitte (x, y). */
+function busch(g, x, y) { const b = dasBild('kulisse_lichtung'); if (!b) return; g.save(); g.beginPath(); g.ellipse(x, y, 25, 21, 0, 0, 7); g.fillStyle = '#08060c'; g.fill(); g.beginPath(); g.ellipse(x, y, 24, 20, 0, 0, 7); g.clip(); g.drawImage(b, 39, 84, 52, 42, Math.round(x - 26), Math.round(y - 21), 52, 42); g.restore(); }
+const erde = (g, x, y) => { g.fillStyle = '#08060c'; g.fillRect(x - 13, y - 5, 26, 6); g.fillRect(x - 9, y - 8, 18, 4); g.fillStyle = '#5a341a'; g.fillRect(x - 12, y - 4, 24, 4); g.fillRect(x - 8, y - 7, 16, 4); g.fillStyle = raster(g, '#270d0c', 7); g.fillRect(x - 2, y - 6, 14, 6); };
+const wurzelwald = (ids, mehr, o = {}) => ({ texte: ids, ...o, male(g, t, nr) { kulisse(g, 'wurzel'); wesen(g, 'riese', t, M, 126); mehr(g, t, nr); } });
+const ENDE_RHIA = [
+  ritual(['re_1']),
+  { ...INTRO[INTRO.length - 1], texte: ['re_2'], musik: 'hotb_demonic' },
+  wurzelwald(['re_3'], (g, t) => { const h = Math.abs(Math.sin(t * 5)) * 4; leute(g, 'chars1', 5, 0, t, M - 62, 118 - h); leute(g, 'chars2', 5, 0, t, M + 58, 122); leute(g, 'chars3', 5, 0, t, M + 88, 118); if (Math.floor(t / 2) % 2) text(g, '...', M + 86, 76, { farbe: '#e2d8cb' }); }, { toene: [[1.2, 'punch2', .3, 1.4], [3, 'cancel1', .3, .5]] }),
+  { texte: ['re_4'], toene: [[.3, 'earth08', .9, .5], [1.1, 'earth04', .9, .7], [1.9, 'explode2', .6, .7], [2.9, 'earth08', .9, .4], [3.8, 'explode1', .6, .6]], beben: (t) => (t > .3 && t < 5 ? 1 : 0), male(g, t) {
+    kulisse(g, 'asche'); [['root', 38, 86, .3], ['root', 268, 90, 1], ['riese', 112, 118, 1.8], ['riese', 226, 124, 2.8], ['riese', 30, 130, 3.7], ['riese', 300, 130, 4.1]].forEach(([n, x, y, ab], i) => { const k = sanft((t - ab) / 1.1), h = n === 'riese' ? 128 : 64; if (k <= 0) return; g.save(); g.beginPath(); g.rect(0, 0, BK, y); g.clip(); wesen(g, n, t + i, x, y + (1 - k) * h); g.restore(); }); funken(g, t, 20, ['#5a341a', '#e73b41', '#8b0d0d']); } },
+  wurzelwald(['re_5'], (g, t) => { const x = M - 60 + Math.sin(t * .9) * 14; leute(g, 'chars1', 5, Math.cos(t * .9) > 0 ? 1 : 3, t, x, 120, true); [0, 1, 2, 3].forEach((i) => { erde(g, M + 44 + i * 28, 122 - i % 2 * 6); }); g.fillStyle = '#66b6ff'; for (let i = 0; i < 5; i++) { const q = (t * 2 + i / 5) % 1; g.fillRect(Math.round(x + 10 + i), Math.round(98 + q * 20), 1, 2); } }, { toene: [[.6, 'footstep', .4, 1], [1.9, 'footstep', .4, 1.1], [3.2, 'footstep', .4, .9]] }),
+  wurzelwald(['re_6'], (g, t) => { const x = 252, y = 104; busch(g, x, y); const b = dasBild('chars3'); if (b) { g.save(); g.beginPath(); g.ellipse(x, y - 1, 9, 8, 0, 0, 7); g.clip(); figur(g, 'chars3', 5, 2, 1, x - 12, y - 15); g.restore(); } if (t > 2.4) { const k = Math.min(1, (t - 2.4) * 5); text(g, '!', x - 1, y - 34 - Math.round(Math.sin(k * 3.1) * 4), { farbe: '#fff196' }); } }, { musik: 'hotb_showdown', toene: [[2.4, 'key', .6, 1.2]] }),
+];
+/** Beide Götter auf der Lichtung; kampf = sie gehen aufeinander los. */
+function duell(g, t, k, kampf) {
+  kulisse(g, 'lichtung'); const stoss = kampf ? Math.max(0, Math.sin(t * 3.4)) ** 3 : 0, bx = 92 + stoss * 58, ry = 126 + (1 - k) * 128;
+  riss(g, t, 88, 60, sanft(t / .5 + (kampf ? 1 : 0))); g.save(); g.beginPath(); g.rect(0, 0, BK, 125); g.clip(); wesen(g, 'riese', t, 224 - stoss * 8 + (kampf ? Math.sin(t * 13) * 1.5 : 0), ry); g.restore();
+  wesen(g, 'baaliel', t, bx, 96 - stoss * 22 + (1 - k) * 20, k); if (kampf) { [[-30, 108], [-8, 120], [20, 112]].forEach(([dx, y], i) => wesen(g, 'daemon', t + i, 92 + dx + Math.max(0, Math.sin(t * 3.4 - .6 - i * .4)) * 60, y - Math.abs(Math.sin(t * 5 + i)) * 6));
+    const q = (t * 3.4 / Math.PI / 2) % 1; if (q > .2 && q < .42) { const r = 8 + (q - .2) * 110; for (const [f, farbe] of [[1, '#e73b41'], [.72, '#ff8b1a'], [.45, '#fff196']]) { g.fillStyle = raster(g, farbe, 16 - (q - .2) * 50); g.beginPath(); g.ellipse(180, 78, r * f, r * f * .85, 0, 0, 7); g.fill(); } } }
+  funken(g, t, kampf ? 44 : 24);
+}
+const ENDE_STEPHEN = [
+  ritual(['se_1']),
+  { texte: ['se_2'], musik: 'hotb_demonic', toene: [[.1, 'explode1', .9, .8], [.4, 'earth08', .9, .5], [1.2, 'earth04', .9, .6], [2.4, 'explode2', .6, .6]], beben: (t) => (t < 2.6 ? 1 : 0), male(g, t) { duell(g, t, sanft((t - .5) / 2), false); } },
+  { texte: ['se_3'], musik: 'hotb_godslayer', toene: Array.from({ length: 12 }, (_, i) => [[.4 + i * 1.85, 'explode1', .6, .9 + i % 3 * .15], [.3 + i * 1.85, 'punch7', .8, .7], [1.2 + i * 1.85, 'earth03', .6, .7]]).flat(), beben: (t) => ((t * 3.4 / Math.PI / 2) % 1 < .45 ? 2 : 0), male(g, t) { duell(g, t, 1, true); } },
+  { texte: ['se_4'], musik: 'hotb_showdown', toene: [[.1, 'wind07', .7, .3]], male(g, t) { if (t < .5) { g.fillStyle = '#fff196'; g.fillRect(0, 0, BK, HB); return; } kulisse(g, 'krater'); schleier(g, '#fff196', .6 - (t - .5) * .5); for (let i = 0; i < 20; i++) { const q = (t * .12 + zufall(i)) % 1; g.fillStyle = raster(g, '#808898', (1 - q) * 7); g.beginPath(); g.ellipse(70 + zufall(i, 1) * 180, 96 - q * 90, 5 + q * 11, 4 + q * 7, 0, 0, 7); g.fill(); } } },
+  { texte: ['se_5', 'se_6'], toene: [[.5, 'item1', .7, 1], [.1, 'item1', .8, 1.2, 1]], male(g, t, nr) {
+    kulisse(g, 'krater'); const x = 62, y = 121; g.fillStyle = '#08060c'; g.fillRect(x - 21, y - 51, 42, 19); g.fillRect(x - 2, y - 34, 5, 34); g.fillStyle = '#5a341a'; g.fillRect(x - 1, y - 33, 3, 33); g.fillStyle = '#e2d8cb'; g.fillRect(x - 20, y - 50, 40, 17); g.fillStyle = raster(g, '#a89370', 6); g.fillRect(x - 20, y - 38, 40, 5); text(g, 'HOLE', x + 1, y - 46, { an: 'm', farbe: '#8b0d0d', kontur: null });
+    leute(g, 'chars2', 1, 2, t, x + 36, y - (nr ? Math.abs(Math.sin(t * 7)) * 4 : 0)); const k = Math.min(40, t * 7), geht = t < 5.7, hopp = (i) => (geht ? Math.abs(Math.sin(t * 8 + i)) * 2 : 0);      // die Kundschaft: ein Bauernjunge, Klaus' Mom und das Mädchen aus „First Contact“
+    leute(g, 'chars4', 3, 3, t, 150 - k, y + 1, geht); wesen(g, 'mutter', t, 186 - k, y - hopp(1)); { const m = dasBild('maedchen'); if (m) g.drawImage(m, Math.round(212 - k), Math.round(y - 26 - hopp(2))); } } },
+];
+const ENDE_KRIS = [
+  ritual(['me_1', 'me_2']), { ...ANKUNFT, texte: ['me_3'] },
+  { ...OUTRO[3], texte: ['me_4'], toene: [[.1, 'fire1', .6, .7]], male(g, t) { kulisse(g, 'lava'); wesen(g, 'baaliel', t, M, 66); leute(g, 'chars4', 1, 2, t, M + 34, 68); leute(g, 'chars1', 5, 0, t, M - 18, 110); leute(g, 'chars2', 5, 0, t, M + 18, 110); [-84, -56, 84, 112].forEach((dx, i) => wesen(g, 'daemon', t + i * .4, M + dx, 78 + (i === 0 || i === 3 ? 18 : 0) - Math.abs(Math.sin(t * 3 + i)) * 3)); funken(g, t, 30); } },
+];
+/** Die vier Enden, je nachdem, wen Kris beschuldigt. geloest: nur das richtige bringt die Belohnung. */
+export const ENDEN = {
+  asriel: { nr: 1, titel: 'Nobody Listens to Kris', bilder: OUTRO, geloest: true },
+  rhia: { nr: 2, titel: 'Deep Roots', bilder: ENDE_RHIA },
+  stephen: { nr: 3, titel: 'A Very Large Hole', bilder: ENDE_STEPHEN },
+  kris: { nr: 4, titel: 'Everybody Listens to Kris', bilder: ENDE_KRIS },
+};
 
 export class Bilderfolge {
   constructor(dialog, texte, ton) { this.dialog = dialog; this.texte = texte; this.ton = ton; this.offen = false; this.c = leinwand(BK, HB); this.g = this.c.getContext('2d', { alpha: false }); }

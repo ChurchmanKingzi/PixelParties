@@ -3,7 +3,7 @@
 //
 // Aller Zustand steht in `z` und ist reines JSON: `stand()` / `lade()` sind der Spielstand, mitten in einem Ablauf.
 // Nach außen: `ereignisse` (Klang, Musik, …; der Aufrufer leert sie), `z.frage` = worauf das Spiel wartet
-//   { art: 'text', id, oben }   Textbox aus daten/texte.json         { art: 'wahl', worte: […], abbruch, text }   Auswahl         { art: 'ende' }   das Outro beginnt
+//   { art: 'text', id, oben }   Textbox aus daten/texte.json         { art: 'wahl', worte: […], abbruch, text }   Auswahl         { art: 'ende', wie }   eines der Enden beginnt
 // und `antwort(n)` löst sie ein.
 //
 // Befehle sind Listen [Code, Tiefe, …]; die Codes sind die des RPG Makers, dazu 'text', 'flamme', 'flammenaus', 'ausklang' vom Import.
@@ -141,7 +141,7 @@ export class Rpg {
         case 'text': if (z.frage) { r.i--; return true; } z.frage = { art: 'text', id: a, oben: z.oben, neben }; z.letzter = a; return true;
         case 10140: if (z.frage) { r.i--; return true; } { const worte = []; for (let i = r.i; !(l[i][0] === 20141 && l[i][1] === tiefe); i++) if (l[i][0] === 20140 && l[i][1] === tiefe && l[i][2]) worte.push(l[i][2]); z.frage = { art: 'wahl', worte, abbruch: a, tiefe, text: z.letzter, oben: z.oben, neben }; } return true;
         case 20140: this._bis(r, l, tiefe, [20141]); break;
-        case 'ausklang': z.frage = { art: 'ende', neben }; return true;
+        case 'ausklang': z.frage = { art: 'ende', wie: a, neben }; return true;
         case 10120: z.oben = a2 === 0; break;
         case 10210: for (let i = a2; i <= (a === 1 ? a3 : a2); i++) z.s[i] = a4 === 2 ? !z.s[i] : a4 === 0; this.seiten(); break;
         case 10220: { const x = this.wert(a2), y = a5 === 0 ? a6 : a5 === 1 ? this.wert(a6) : a5 === 6 ? this._feld(this.wer(a6, f.id), a7) : 0; z.v[a2] = [y, x + y, x - y, x * y, y ? Math.trunc(x / y) : x, y ? x % y : 0][a4]; this.seiten(); break; }
