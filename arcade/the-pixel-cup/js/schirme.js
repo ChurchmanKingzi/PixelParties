@@ -54,7 +54,7 @@ export class Schirme {
   /** HP wie in Pixel Parties: das Herz der Karten und die Zahl in Grün, zusammen mittig um x. */
   hp(n, x, y, z = 1) { const g = this.g, t = String(n), b = breite(t, z) + 11 * z, l = Math.round(x - b / 2); g.drawImage(this.bilder.hp, l, y - z, 9 * z, 8 * z); text(g, t, l + 11 * z, y, { farbe: GRUEN_TEXT, kontur: '#000000', gross: z }); }
   /** Schild über einer Figur: Name mittig, darunter die HP. (x, y) = Mitte über dem Kopf. */
-  schild(name, n, x, y, farbe = '#ffffff', z = 1) { text(this.g, name, x, y - 13 - 8 * z, { an: 'm', farbe, kontur: '#08060c' }); this.hp(n, x, y - 2 - 8 * z, z); }
+  schild(name, n, x, y, farbe = '#ffffff') { text(this.g, name, x, y - 21, { an: 'm', farbe, kontur: '#08060c' }); this.hp(n, x, y - 10); }
   /** Die vier Fähigkeiten des Spielers. Sie sind immer bereit; nur solange gerade eine läuft, sind die anderen abgedunkelt. */
   leiste(f) {
     const g = this.g, S = 42, y = H - S - 12, x0 = Math.round(B / 2 - (4 * S + 3 * 6) / 2), frei = f.bereit;
@@ -75,14 +75,14 @@ export class Schirme {
   _probe(id, ersatz, dt) {
     const k = id + ersatz;
     if (!this.probe || this.probe.k !== k) {
-      const kampf = new Kampf(this.fb, { rand: [134, 104, 268, 186] }), c = flaeche(150, 108); kampf.ewig = true; this.probe = { k, kampf, f: kampf.dazu(id, 176, 152, 2, ersatz), ziel: kampf.dazu(KOEPFE.find(q => q !== id) || id, 214, 152, 4), wunsch: null, taste: null, fern: 0, rest: 0, c, m: new Bild(c.getContext('2d'), this.b) };
+      const kampf = new Kampf(this.fb, { rand: [134, 104, 274, 186] }), c = flaeche(150, 108); kampf.ewig = true; this.probe = { k, kampf, f: kampf.dazu(id, 200, 156, 2, ersatz), ziel: kampf.dazu(KOEPFE.find(q => q !== id) || id, 232, 156, 4), wunsch: null, taste: null, fern: 0, rest: 0, c, m: new Bild(c.getContext('2d'), this.b) };
     }
     const p = this.probe, { f, ziel, kampf } = p, geh = (a, x, y) => { const dx = x - a.x, dy = (y - a.y) / .8; if (Math.hypot(dx, dy) > 5 || (a.anim !== 'idle' && Math.hypot(dx, dy) > 2)) a.gehe(dx, dy); else a.gehe(0, 0); };
     if (p.wunsch && f.bereit) {
-      const t = p.wunsch; p.wunsch = null; if (Math.abs(f.y - 152) < 8 && f.x < ziel.x) { f.y += (152 - f.y) * .5; } if (kampf.faehigkeit(f, t, id === 'monia' && t === 'a' ? 2 : 0)) { p.taste = t; p.fern = id === 'bartas' && t === 's' ? 74 : 0; }      // das Dreierkreuz liegt weiter draußen: der Partner läuft hinein
+      const t = p.wunsch; p.wunsch = null; if (Math.abs(f.y - 156) < 8 && f.x < ziel.x) { f.y += (156 - f.y) * .5; } if (kampf.faehigkeit(f, t, id === 'monia' && t === 'a' ? 2 : 0)) { p.taste = t; p.fern = id === 'bartas' && t === 's' ? 70 : 0; }      // das Dreierkreuz liegt weiter draußen: der Partner läuft hinein
     }
-    if (f.frei) { p.taste = kampf.kreuze.length ? p.taste : null; geh(f, 176, 152); if (f.anim === 'idle' && !p.taste) f.blick = 2; } if (!kampf.kreuze.length && f.frei) p.fern = 0;
-    if (ziel.frei) { geh(ziel, 176 + (p.fern || 30), 152); if (ziel.anim === 'idle') ziel.blick = 4; } ziel.schutz = f.schutz = 0;
+    if (f.frei) { p.taste = kampf.kreuze.length ? p.taste : null; geh(f, 200, 156); if (f.anim === 'idle' && !p.taste) f.blick = 2; } if (!kampf.kreuze.length && f.frei) p.fern = 0;
+    if (ziel.frei) { geh(ziel, 200 + (p.fern || 30), 156); if (ziel.anim === 'idle') ziel.blick = 4; } ziel.schutz = f.schutz = 0;
     for (p.rest += dt; p.rest >= 1 / 60; p.rest -= 1 / 60) kampf.schritt(1 / 60); for (const [n, x] of kampf.klaenge.splice(0)) if (n !== 'schritt' && this.beiKlang) this.beiKlang(n, x);
     const g = p.c.getContext('2d'), r = kampf.ruckeln; g.setTransform(1, 0, 0, 1, -125 + (r > .5 ? Math.round(Math.sin(kampf.zeit * 90) * r * .3) : 0), -86); g.drawImage(this.bilder['arena-ring'], 0, 0); p.m.kampf(kampf); g.setTransform(1, 0, 0, 1, 0, 0);
     return p;
@@ -94,8 +94,8 @@ export class Schirme {
     const g = this.g, id = KOEPFE[nr], h = HELDEN[id], ersatz = wer === 1 && id === ichId, p = this._probe(id, ersatz, dt), farbe = wer ? CPU : SPIELER;
     this.grund(wer ? 'Choose your opponent' : 'Choose your fighter', 'Arrows / Mouse: switch      W A S D: show skill      Enter / Click: choose      Esc: back');
     rahmen(g, 22, 48, 308, 224, farbe); g.drawImage(p.c, 26, 52, 300, 216);
-    const f = p.f, [art, wie] = GEWICHT_TEXT[ART[id].gewicht]; if (f.anim !== 'schleudern') this.schild(h.voll, h.lp, Math.max(112, Math.min(244, 26 + (f.x - 125) * 2)), Math.max(90, 52 + (f.y - f.hoehe - f.z - 33 - 86) * 2), '#ffffff', 2);
-    text(g, art + ':', 34, 256, { farbe: '#fad54a' }); text(g, wie, 34 + breite(art + ':') + 5, 256, { farbe: '#ffffff' }); if (ersatz) text(g, 'Mirror match!', 318, 60, { an: 'r', farbe: '#fad54a' });
+    const [art, wie] = GEWICHT_TEXT[ART[id].gewicht]; text(g, h.voll, 176, 60, { an: 'm', gross: 2, farbe: '#ffffff', kontur: '#08060c' }); this.hp(h.lp, 176, 81, 2);      // feste Höhe für alle: frei über dem höchsten Kopf (Monia schwebt)
+    text(g, art + ':', 34, 256, { farbe: '#fad54a' }); text(g, wie, 34 + breite(art + ':') + 5, 256, { farbe: '#ffffff' }); if (ersatz) text(g, 'Mirror match!', 34, 243, { farbe: '#fad54a' });
     rahmen(g, 340, 48, 278, 224, MATT);
     this.felder = []; TASTEN.forEach((t, i) => { this.felder.push([344, 53 + i * 42, 270, 41]); const q = h.faehig[t], y = 56 + i * 42, an = p.taste === t; if (an) { g.fillStyle = raster(g, farbe, 6); g.fillRect(344, y - 3, 270, 41); } g.fillStyle = '#08060c'; g.fillRect(348, y - 1, 36, 36); g.drawImage(this.symbol(id, t, ersatz), 349, y); text(g, t.toUpperCase(), 392, y, { farbe: '#fad54a' }); text(g, q.name, 404, y, { farbe: '#ffffff' }); umbruch(q.text, 212).slice(0, 2).forEach((z, j) => text(g, z, 392, y + 12 + j * 11, { farbe: HELL })); });
     text(g, 'Passive:', 350, 230, { farbe: '#fad54a' }); text(g, h.passiv[0], 350 + breite('Passive: '), 230, { farbe: '#ffffff' }); umbruch(h.passiv[1], 250).slice(0, 2).forEach((z, j) => text(g, z, 350, 242 + j * 11, { farbe: HELL }));
