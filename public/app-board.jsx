@@ -49091,6 +49091,14 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
       d.targets.forEach((z, i) => setTimeout(() => filmStrahl(d.from, z, { thickness: 1, impactOpacity: 0.4, miss: !!z.spared }), i * 80));
     };
     socket.on('play_laser_volley', onLaserVolley);
+    // Sandy Blob spuckt eine Sandkugel (app-fx-137); läuft sie nicht, wirbelt wie früher der Sand am Ziel
+    const onSandSpit = (d) => {
+      if (!d || !d.from || !d.to) return;
+      const quelleEl = filmZone(d.from), zielEl = filmZone(d.to);
+      filmKamera(quelleEl, zielEl);
+      if (window.ppFx137Sandball && window.ppFx137Sandball({ quelleEl, zielEl })) return;
+      onZoneAnim({ type: 'sand_twister', ...d.to });
+    };
     const onCatapultShot = (d) => {
       if (!d || !d.from || !d.to) return;
       const quelleEl = filmZone(d.from), zielEl = filmZone(d.to);
@@ -49100,6 +49108,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
       setTimeout(() => onZoneAnim({ type: 'stone_break', ...d.to }), 480);
     };
     socket.on('play_catapult_shot', onCatapultShot);
+    socket.on('play_sand_spit', onSandSpit);
     const onAdventureGold = (d) => {
       if (!d) return;
       const heldEl = filmZone({ owner: d.owner, heroIdx: d.heroIdx, zoneSlot: -1 });
@@ -56907,7 +56916,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
       socket.off('punch_impact', onPunchImpact);
       socket.off('play_guard_rush', onGuardRush);
       FILM146.forEach(([n, f]) => socket.off(n, f));
-      socket.off('play_heinz_laser', onHeinzLaser); socket.off('play_laser_volley', onLaserVolley); socket.off('play_catapult_shot', onCatapultShot); socket.off('play_adventure_gold', onAdventureGold); socket.off('play_moana_storm', onMoanaStorm); socket.off('play_phoenix_cannon', onPhoenixCannon); socket.off('play_puppet_laser', onPuppetLaser); socket.off('play_arrow_muster', onArrowMuster); socket.off('play_slime_effect', onSlimeEffect);
+      socket.off('play_heinz_laser', onHeinzLaser); socket.off('play_laser_volley', onLaserVolley); socket.off('play_catapult_shot', onCatapultShot); socket.off('play_sand_spit', onSandSpit); socket.off('play_adventure_gold', onAdventureGold); socket.off('play_moana_storm', onMoanaStorm); socket.off('play_phoenix_cannon', onPhoenixCannon); socket.off('play_puppet_laser', onPuppetLaser); socket.off('play_arrow_muster', onArrowMuster); socket.off('play_slime_effect', onSlimeEffect);
       socket.off('play_pusher_fling', onPusherFling);
       socket.off('play_card_throw', onCardThrow);
       socket.off('baihu_petrify', onBaihuPetrify);
