@@ -7,8 +7,9 @@ import { innen, draussen } from './arenen.js';
 const PROBE = { rand: [20, 42, 300, 170] };
 export const abstand = (a, x, y) => Math.hypot(a.x - x, (a.y - y) / .72);     // Kreise am Boden sind durch den Blickwinkel flach
 const vom = (a, x, y, blick, kraft) => { let dx = a.x - x, dy = a.y - y; const l = Math.hypot(dx, dy); if (l < 2) [dx, dy] = [-ACHT[blick][0], -ACHT[blick][1]]; const m = Math.hypot(dx, dy); return [dx / m * kraft, dy / m * kraft * .8]; };
-const SCHUTZ = .35, NACHTRITT = .6, KETTE = 3, KETTENZEIT = .6, REICHWEITE = .36;      // Sekunden Unverwundbarkeit nach dem Aufstehen; Anteil des Schadens, solange jemand schon wehrlos ist;
-// REICHWEITE: Sekunden, bis ein Luftstern verpufft; der dritte leichte Treffer in Folge (je höchstens KETTENZEIT auseinander) schleudert weg: ein Abschluss für den Angreifer, und niemand wird endlos festgehalten
+const SCHUTZ = .35, FEST = 2, NACHTRITT = .6, KETTE = 3, KETTENZEIT = .6, REICHWEITE = .36;      // Sekunden Unverwundbarkeit nach dem Aufstehen; Anteil des Schadens, solange jemand schon wehrlos ist;
+// FEST: Wer umgeworfen oder betäubt war, lässt sich danach so viele Sekunden nicht noch einmal umwerfen oder betäuben (Spielgestalter 2.1.2027: Monias Dash warf den
+// Gegner immer wieder um, sobald er aufstand); er spürt solche Schläge nur als leichten Treffer. REICHWEITE: Sekunden, bis ein Luftstern verpufft; der dritte leichte Treffer in Folge (je höchstens KETTENZEIT auseinander) schleudert weg: ein Abschluss für den Angreifer, und niemand wird endlos festgehalten
 
 export class Kampf {
   constructor(blaetter, arena = PROBE) { Object.assign(this, { blaetter, arena, figuren: [], fx: [], kreuze: [], sterne: [], klaenge: [], ruckeln: 0, zeit: 0, stopp: 0, ewig: false }); }      // ewig: niemand verliert Lebenspunkte (Vorschau)
@@ -16,11 +17,12 @@ export class Kampf {
   zeige(art, x, y, o = {}) { const e = Object.assign({ art, x, y, z: 0, t: 0, ebene: 1 }, o); this.fx.push(e); return e; }
   klang(name, x) { this.klaenge.push([name, x]); }
   andere(f) { return this.figuren.filter(a => a !== f && a.anim !== 'ko'); }
-  /** Taste w, a, s oder d; blick = Richtung, in die sie gehen soll (sonst die, in die er schaut). */
+  /** Taste w, a, s oder d; blick = Richtung, in die sie gehen soll (sonst die, in die er schaut). Nach einem Treffer bricht nur eine ANDERE Fähigkeit den End-Lag ab (oder der
+   *  nächste Haken), sonst ließe sich jemand mit demselben Dash festnageln. */
   faehigkeit(f, k, blick = null) {
-    if (!f.bereit) return false; if (blick != null) f.blick = blick; const zeit = HELDEN[f.id].faehig[k];
+    if (!f.bereit || (f.abbruch && !f.frei && k === f.taste && k !== 'd')) return false; if (blick != null) f.blick = blick; const zeit = HELDEN[f.id].faehig[k];
     const ok = f.aktion(k, k === 's' && f.id === 'monia' ? .2 : k === 'a' && f.id === 'bartas' ? zeit.vor - .25 : 0, zeit);      // .25: die Bilder vor und nach der Ladeschleife; der Nahangriff macht einen kleinen Ausfallschritt
-    if (ok) { f.taste = k; if (k === 'd') { const v = f.id === 'monia' ? 130 : 45; f.vx = ACHT[f.blick][0] * v; f.vy = ACHT[f.blick][1] * v * .8; } if (k === 'a') this.klang(f.id === 'monia' ? 'abheben' : 'aufladen', f.x); } return ok;
+    if (ok) { f.schutz = Math.min(f.schutz, .12); f.taste = k; if (k === 'd') { const v = f.id === 'monia' ? 130 : 45; f.vx = ACHT[f.blick][0] * v; f.vy = ACHT[f.blick][1] * v * .8; } if (k === 'a') this.klang(f.id === 'monia' ? 'abheben' : 'aufladen', f.x); } return ok;
   }
   /** Schaden und Rückstoß. Wer durch die Luft fliegt, kann genau einmal nachgetroffen werden. wucht zählt nur für leichte Treffer (`haelt`). Rückstoß bricht jede Aktion ab; wer gerade erst aufgestanden ist, ist kurz geschützt. */
   trifft(a, n, stoss, anim, dauer, wucht = 2) {
@@ -28,8 +30,16 @@ export class Kampf {
     if (!this.ewig) { a.lp = Math.max(0, a.lp - n); this.zeige('zahl', a.x, a.y, { z: a.hoehe + a.z + 44, ebene: 2, n, gross: n >= 15 }); }
     if (anim === 'treffer' && a.lp > 0 && this.haelt(a, wucht)) { a.blitz = .09; this.klang('verletzt', a.x); return true; }
     if (a.nachgesetzt && a.lp > 0 && anim !== 'schleudern') { a.blitz = .09; a.vx += stoss[0] * .5; a.vy += stoss[1] * .5; this.klang('verletzt', a.x); return true; }      // im Flug getroffen: er fliegt weiter, sonst finge die Kette von vorn an
-    if (anim === 'treffer' && wucht > 1) { a.kette = this.zeit - (a.kettenzeit || -9) < KETTENZEIT ? a.kette + 1 : 1; a.kettenzeit = this.zeit; if (a.kette >= KETTE) { a.kette = 0; anim = 'schleudern'; dauer = .3; stoss = [stoss[0] * 1.5, stoss[1] * 1.5]; } } else a.kette = 0;
-    a.treffe(stoss, anim, dauer); a.blitz = .09;
+    let schirm = 0;
+    if (a.lp > 0) {
+      if (a.anim === 'wackeln' && anim === 'wackeln') { a.blitz = .09; return true; }      // schon betäubt: die Uhr beginnt nicht von vorn
+      if (a.fest > 0 && anim !== 'treffer') { anim = 'treffer'; dauer = .1; stoss = [stoss[0] * .6, stoss[1] * .6]; }
+      if (anim === 'treffer' && wucht > 1) {
+        a.kette = this.zeit - (a.kettenzeit || -9) < KETTENZEIT ? a.kette + 1 : 1; a.kettenzeit = this.zeit;
+        if (a.kette >= KETTE) { a.kette = 0; if (a.fest > 0) schirm = .5; else { anim = 'schleudern'; dauer = .22; } }      // steht er gerade fest, endet die Kette mit kurzer Unangreifbarkeit statt mit einem Wurf
+      }
+    }
+    a.treffe(stoss, anim, dauer); a.blitz = .09; a.schutz = schirm;
     if (a.lp <= 0) { const [x, y] = [a.vx, a.vy]; a.starte('ko', Infinity); a.vx = x; a.vy = y; this.klang('ko', a.x); } else this.klang('verletzt', a.x);
     return true;
   }
@@ -43,12 +53,12 @@ export class Kampf {
    *  Gesicht, explodiert er mit. Gilt auch für alle anderen im Umkreis. Rückgabe: hat es ihn selbst erwischt? */
   explosion(f, x, y, ziel) {
     const { radius, schaden } = HELDEN[f.id].beruehrung; this.zeige('explosion-klein', x, y + 1, { ebene: 1 }); this.zeige('brand', x, y, { ebene: 0, r: 11 }); this.ruckeln = Math.max(this.ruckeln, 4); this.klang('explosion', x);
-    for (const a of this.figuren) if (a !== ziel && a.anim !== 'ko' && abstand(a, x, y) <= radius && (a === f || !(a.schutz > 0))) this.trifft(a, schaden, vom(a, x, y, a.blick, 230), 'schleudern', .3);
+    for (const a of this.figuren) if (a !== ziel && a.anim !== 'ko' && abstand(a, x, y) <= radius && (a === f || !(a.schutz > 0))) this.trifft(a, schaden, vom(a, x, y, a.blick, 170), 'schleudern', .22);
     return f.anim !== 'd';
   }
   knall(x, y, r, kraft, wen, gross, schaden = 0) {
     this.zeige(gross ? 'explosion-gross' : 'explosion', x, y, { ebene: 1 }); this.zeige('brand', x, y, { ebene: 0, r: gross ? 34 : 15 }); this.ruckeln = Math.max(this.ruckeln, gross ? 9 : 4); this.klang(gross ? 'grosseExplosion' : 'explosion', x);
-    for (const a of wen) if (abstand(a, x, y) < r) this.trifft(a, schaden, vom(a, x, y, a.blick, kraft), 'schleudern', gross ? .5 : .34);
+    for (const a of wen) if (abstand(a, x, y) < r) this.trifft(a, schaden, vom(a, x, y, a.blick, kraft), 'schleudern', gross ? .4 : .24);
   }
   schlag(f) {
     const [dx, dy] = ACHT[f.blick], T = (k) => HELDEN[f.id].faehig[k].schaden, W = { monia: {
@@ -58,11 +68,11 @@ export class Kampf {
       d: () => { this.klang('schwung', f.x); for (const a of this.andere(f)) if (abstand(a, f.x + dx * 15, f.y + dy * 11) < 17 && this.trifft(a, T('d'), [dx * 190, dy * 150], 'treffer', .12)) { f.traf = f.seit; this.faust(a, f); } },
     }, bartas: {
       w: () => this.kreuz(f.x + dx * 46, f.y + dy * 36, 1, T('w')),
-      los: () => { this.zeige('wirbel', f.x, f.y, { z: 14, ebene: 2 }); this.knall(f.x, f.y, 84, 300, this.andere(f), true, T('a')); },
+      los: () => { this.zeige('wirbel', f.x, f.y, { z: 14, ebene: 2 }); this.knall(f.x, f.y, 84, 260, this.andere(f), true, T('a')); },
       s: () => [0, -1, 1].forEach((s, i) => { const [a, b] = ACHT[(f.blick + s + 8) % 8], w = s ? 58 : 84; this.kreuz(f.x + a * w, f.y + b * w * .78, .8 + i * .3, T('s')); }),
       d: () => {
         this.klang('schwung', f.x); const a = this.andere(f).filter(q => abstand(q, f.x + dx * 18, f.y + dy * 13) < 19 && !(q.schutz > 0)).sort((p, q) => abstand(p, f.x, f.y) - abstand(q, f.x, f.y))[0]; if (!a) return; const { x, y } = a;
-        if (this.trifft(a, T('d') + HELDEN.bartas.beruehrung.schaden, [dx * 250, dy * 200], 'schleudern', .36) && !this.explosion(f, x, y, a)) f.traf = f.seit;      // heil davongekommen: nachsetzen
+        if (this.trifft(a, T('d') + HELDEN.bartas.beruehrung.schaden, [dx * 180, dy * 144], 'schleudern', .24) && !this.explosion(f, x, y, a)) f.traf = f.seit;      // heil davongekommen: nachsetzen
       },
     } }[f.id][f.anim]; if (W) W();
   }
@@ -73,22 +83,22 @@ export class Kampf {
     if (this.stopp > 0) { this.stopp -= dt; return; }                    // Trefferstopp: ein Wimpernschlag Stillstand gibt dem Schlag Gewicht
     this.zeit += dt; this.ruckeln = Math.max(0, this.ruckeln - dt * 22);
     for (const f of this.figuren) {
-      f.schutz = Math.max(0, f.schutz - dt); f.blitz = Math.max(0, (f.blitz || 0) - dt);
+      f.schutz = Math.max(0, f.schutz - dt); f.fest = Math.max(0, (f.fest || 0) - dt); f.blitz = Math.max(0, (f.blitz || 0) - dt);
       f.schritt(dt); [f.x, f.y] = innen(this.arena, f.x, f.y);
       for (const e of f.ereignisse.splice(0)) {
         if (e === 'schlag') this.schlag(f);
         if (e === 'ende:a' && f.id === 'bartas') { f.starte('los'); f.dehne({ vor: .07, nach: HELDEN.bartas.faehig.a.nach }); }      // zu Ende aufgeladen, niemand hat ihn gestört
-        if (e === 'ende:schleudern' || e === 'ende:wackeln') f.schutz = SCHUTZ;
+        if (e === 'ende:wackeln') { f.schutz = SCHUTZ; f.fest = FEST; }
         if (e === 'aufprall') { this.zeige('staub', f.x, f.y, { ebene: 0, gross: true }); this.ruckeln = Math.max(this.ruckeln, 3); this.klang('aufprall', f.x); }
       }
       if (f.id === 'monia' && f.anim === 's') {
         if (f.teil === 'schleife') {
           if (!(f._geist > f.uhr - .035)) { f._geist = f.uhr; this.zeige('geist', f.x, f.y, { ebene: 1, f, bild: f.bild, reihe: f.reihe, hoehe: f.hoehe + f.z }); }
-          const [dx, dy] = ACHT[f.blick]; if (!f.beute) { f.beute = this.andere(f).find(a => abstand(a, f.x + dx * 9, f.y + dy * 7) < 18 && !(a.schutz > 0)) || null; if (f.beute) { this.faust(f.beute, f); this.trifft(f.beute, HELDEN.monia.faehig.s.schaden, [dx * 400, dy * 320], 'schleudern', .32); f.traf = f.seit; } }
+          const [dx, dy] = ACHT[f.blick]; if (!f.beute) { f.beute = this.andere(f).find(a => abstand(a, f.x + dx * 9, f.y + dy * 7) < 18 && !(a.schutz > 0)) || null; if (f.beute) { this.faust(f.beute, f); this.trifft(f.beute, HELDEN.monia.faehig.s.schaden, [dx * 210, dy * 168], 'schleudern', .22); f.traf = f.seit; } }
         } else if (f.teil === 'aus' && Math.hypot(f.vx, f.vy) > 150) { f.vx *= .55; f.vy *= .55; }
       }
       if (f.anim === 'lauf' && f.teil === 'schleife') { const h = f.i % Math.ceil(f.k / 2); if (h === 0 && f._tritt !== f.i) { this.zeige('staub', f.x - ACHT[f.blick][0] * 5, f.y - ACHT[f.blick][1] * 3 + 1, { ebene: 0 }); this.klang('schritt', f.x); } f._tritt = f.i; }
-      if (f.anim === 'schleudern' && f.teil === 'aus' && !f.gelandet) { f.gelandet = true; if (f.id === 'bartas') { this.zeige('staub', f.x, f.y, { ebene: 0, gross: true }); this.klang('aufprall', f.x); } } else if (f.anim !== 'schleudern') f.gelandet = false;
+      if (f.anim === 'schleudern' && f.teil === 'aus' && !f.gelandet) { f.gelandet = true; f.schutz = SCHUTZ + .2; f.fest = FEST; if (f.id === 'bartas') { this.zeige('staub', f.x, f.y, { ebene: 0, gross: true }); this.klang('aufprall', f.x); } } else if (f.anim !== 'schleudern') f.gelandet = false;
     }
     this._trenne(dt);
     for (const s of this.sterne) {
@@ -98,7 +108,7 @@ export class Kampf {
       if (a || s.t > REICHWEITE || draussen(this.arena, s.x, s.y, 14)) { s.weg = true; this.zeige('sternknall', s.x, s.y, { z: s.z, ebene: 2 }); this.klang('sternknall', s.x); if (a) this.trifft(a, HELDEN.monia.faehig.w.schaden, [s.dx * 90, s.dy * 70], 'treffer', .1, 1); }
     }
     this.sterne = this.sterne.filter(s => !s.weg);
-    for (const k of this.kreuze) { k.t += dt; if (k.t >= k.zuender) this.knall(k.x, k.y, 32, 260, this.figuren.filter(f => f.anim !== 'ko'), false, k.schaden); }
+    for (const k of this.kreuze) { k.t += dt; if (k.t >= k.zuender) this.knall(k.x, k.y, 32, 180, this.figuren.filter(f => f.anim !== 'ko'), false, k.schaden); }
     this.kreuze = this.kreuze.filter(k => k.t < k.zuender);
     for (const e of this.fx) { e.t += dt; if (e.t > 5) e.weg = true; } if (this.fx.length > 400) this.fx = this.fx.filter(e => !e.weg);
   }

@@ -139,3 +139,15 @@ test('Gewicht: leicht ist schneller, schwer hält mehr aus; durch den ersten Hak
   ({ k, m, b } = await duell(100, 250)); k.faehigkeit(m, 's'); k.schritt(); k.trifft(m, 5, [50, 0], 'treffer', .1, 1); assert.strictEqual(m.anim, 'treffer', 'Leichte stoppt schon der Luftstern');
   ({ k, m, b } = await duell(100, 250)); k.faehigkeit(b, 'a'); k.schritt(); k.trifft(b, 2, [50, 0], 'treffer', .1, 1); assert.strictEqual(b.anim, 'treffer');
 });
+
+test('Kein Festnageln: Wer pausenlos dieselbe Fähigkeit drückt, hält niemanden länger als gut eine Sekunde hilflos; Würfe bleiben kurz', async () => {
+  const { abstand } = await modul('kampf'), { richtung } = await modul('figur');
+  for (const [ich, t, opfer, nah] of [['monia', 's', 'bartas', 80], ['monia', 's', 'monia', 80], ['monia', 'd', 'bartas', 28], ['monia', 'a', 'bartas', 50], ['monia', 'a', 'monia', 50], ['bartas', 'd', 'monia', 28], ['bartas', 'w', 'monia', 46]]) {
+    const { Kampf } = await modul('kampf'), { ARENEN } = await modul('arenen'), k = new Kampf(blaetter(), ARENEN.ring), a = k.dazu(ich, 150, 135, 0), b = k.dazu(opfer, 190, 135, 4); k.ewig = true; let am = 0, frei = 0, x0 = 0, y0 = 0, vor = '';
+    for (let i = 0; i < 720; i++) {
+      const d = abstand(a, b.x, b.y); if (d < nah) k.faehigkeit(a, t, richtung(b.x - a.x, b.y - a.y)); if (d > nah * .7) a.gehe(b.x - a.x, (b.y - a.y) / .8); else a.gehe(0, 0); b.gehe(0, 0); k.schritt();
+      if (b.bereit) { frei++; am = 0; } else am++; assert.ok(am < 72, `${ich} ${t} hält ${opfer} ${(am / 60).toFixed(2)} s fest`); if (b.anim === 'schleudern' && vor !== 'schleudern') [x0, y0] = [b.x, b.y]; if (b.anim === 'schleudern') assert.ok(Math.hypot(b.x - x0, b.y - y0) < 105, `${ich} ${t}: Wurf zu weit`); vor = b.anim;
+    }
+    assert.ok(frei / 720 > .33, `${opfer} ist gegen ${ich} ${t} nur ${Math.round(frei / 7.2)} % der Zeit handlungsfähig`);
+  }
+});

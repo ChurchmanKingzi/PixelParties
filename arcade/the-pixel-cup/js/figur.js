@@ -22,7 +22,7 @@ export class Figur {
   get blatt() { return this.blaetter[this.anim]; }
   get reihe() { const r = this.blatt.reihen.indexOf('r' + this.blick); return r < 0 ? 0 : r; }
   get frei() { return this.anim === 'idle' || this.anim === this.art.gang; }
-  get hilflos() { return HILFLOS.has(this.anim); }
+  get hilflos() { return HILFLOS.has(this.anim) && !this.steigtAuf; }
   get aktiv() { return AKTION.has(this.anim); }
   /** In der Luft ist Monia immer, am Boden nur, wenn sie aufschlägt oder liegt. */
   get fliegt() { return this.art.schwebt > 0 && this.hoehe + this.z > 4 && !(this.anim === 'a' && this.teil === 'einschlag'); }
@@ -41,15 +41,17 @@ export class Figur {
   /** Laufen/Fliegen beenden: den Anlauf rückwärts zurück in die Grundhaltung. */
   halte() { if (this.anim === this.art.gang && !this.nachlauf) { if (this.teil !== 'an') this._teil(this.plan.indexOf('an')); this.nachlauf = true; this.i = this.k - 1; this.bild = this.a + this.i; this.t = 0; } }
   gehe(x, y) {
-    const l = Math.hypot(x, y); if (!this.frei && !(this.abbruch && l > .1)) { this.will = [x, y]; return; }
+    const l = Math.hypot(x, y); if (!this.frei && !((this.abbruch || this.steigtAuf) && l > .1)) { this.will = [x, y]; return; }
     if (l < .1) { this.vx = this.vy = 0; if (this.anim !== 'idle') this.halte(); return; }
     this.blick = richtung(x, y); this.vx = x / l * this.art.tempo; this.vy = y / l * this.art.tempo * .8;
     if (this.anim !== this.art.gang || this.nachlauf) this.starte(this.art.gang, Infinity); else if (this.teil === 'schleife' && this.blatt.zahl) { this.k = this.blatt.zahl[this.reihe]; if (this.i >= this.k) this._bild(0); }
   }
   /** Getroffen! Der Rest des End-Lags lässt sich nach `treff` Sekunden mit einer neuen Aktion oder einem Schritt abbrechen. */
   get abbruch() { return this.aktiv && this.traf !== null && this.seit - this.traf >= this.treff; }
-  /** Darf gerade eine neue Aktion beginnen? Sonst nur aus der Ruhe und beim Erholen von einem leichten Treffer (so kann man zurückschlagen). */
-  get bereit() { return this.frei || this.abbruch || (this.anim === 'treffer' && this.teil === 'aus'); }
+  /** Liegt nicht mehr, steht gerade wieder auf: Man kann schon handeln und weglaufen. */
+  get steigtAuf() { return this.anim === 'schleudern' && this.teil === 'aus'; }
+  /** Darf gerade eine neue Aktion beginnen? Sonst nur aus der Ruhe, beim Aufstehen und beim Erholen von einem leichten Treffer (so kann man zurückschlagen). */
+  get bereit() { return this.frei || this.abbruch || this.steigtAuf || (this.anim === 'treffer' && this.teil === 'aus'); }
   /** zeit: { vor, nach, treff } aus helden.js. Die Bilder vor dem Schlag dauern zusammen `vor`, die danach `nach` Sekunden (eine Schleife dazwischen kommt dazu). */
   aktion(anim, dauer = 0, zeit = null) {
     if (!this.bereit) return false; this.vx = this.vy = 0; this.starte(anim, dauer); this.seitDruck = 0; this.treff = zeit && zeit.treff != null ? zeit.treff : Infinity; this.gesamt = zeit ? zeit.vor + zeit.nach + (anim === 's' && this.blatt.teile.schleife ? dauer : 0) : 1; if (zeit) this.dehne(zeit); return true;
@@ -78,7 +80,7 @@ export class Figur {
     }
     // Bewegung: Rückstoß bremst am Boden, im Flug kaum
     this.x += this.vx * dt; this.y += this.vy * dt;
-    if (this.hilflos || (this.aktiv && this.teil !== 'schleife')) { const b = Math.exp(-dt * (this.anim === 'schleudern' && this.seit < this.flug ? .6 : 9)); this.vx *= b; this.vy *= b; }
+    if (this.hilflos || this.steigtAuf || (this.aktiv && this.teil !== 'schleife')) { const b = Math.exp(-dt * (this.anim === 'schleudern' && this.seit < this.flug ? .6 : 9)); this.vx *= b; this.vy *= b; }
     this.z = this._z();
   }
   _z() {
