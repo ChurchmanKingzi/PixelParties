@@ -19,7 +19,7 @@ function wasWaereWenn(engine, pi, aendern, bewerten) {
     else if (ziel.pile === 'deleted') probe.geloescht.push(name);
   };
   probe.ausHand = (idx) => {
-    probe.hand = probe.hand.filter((_, i) => i !== idx);
+    probe.hand = probe.hand.filter((_, i) => i !== idx);   // engine-direkt-ok: Bewertung auf einer Kopie
     for (const feld of engine._handIndexedFields?.keys() || []) {
       const m = ps[feld];
       if (!m || typeof m !== 'object' || !Object.keys(m).length) continue;

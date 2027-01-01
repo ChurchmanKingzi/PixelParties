@@ -31,7 +31,7 @@ function ablageOderHand(engine, pi, name, evalState) {
   const probe = (wohin) => {
     try { return wasWaereWenn(engine, pi, p => { p.deck.splice(p.deck.indexOf(name), 1); wohin(p); }, () => evalState(pi)); } catch { return -Infinity; }
   };
-  return { scoreDiscard: probe(p => p.ablegen(name)), scoreHand: probe(p => p.hand.push(name)) };
+  return { scoreDiscard: probe(p => p.ablegen(name)), scoreHand: probe(p => p.hand.push(name)) };   // engine-direkt-ok: Bewertung auf einer Kopie
 }
 
 const CARD_NAME = 'Soul Shard Ren';

@@ -12777,7 +12777,7 @@ function mctsValueGoldVsDraw(engine, pi, opts = {}) {
   // Die Reihenfolge des eigenen Decks kennt die CPU nicht: eine gemischte Kopie steht für die nächsten Karten.
   const drawScore = wasWaereWenn(engine, pi, probe => {
     probe.deck = shuffle(probe.deck);
-    probe.hand.push(...probe.deck.splice(0, drawCount));
+    probe.hand.push(...probe.deck.splice(0, drawCount));   // engine-direkt-ok: Bewertung auf einer Kopie
   }, () => evaluateState(engine, pi));
 
   return drawScore >= goldScore ? 'draw' : 'gold';

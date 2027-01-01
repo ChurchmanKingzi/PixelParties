@@ -53,7 +53,7 @@ function gegnerAuswuerfeln(engine, pi, og, zufall, behalten) {
   const oben = (ps.deckTopVisible || []).length;
   // Verdeckte Surprises (eigene Zone, bei Bakhm auch Support): Tausch gegen eine gleichartige Karte aus Deck, Hand oder einer anderen verdeckten
   const deck = ps.mainDeck || [], quelle = [];
-  for (let i = oben; i < deck.length; i++) quelle.push({ get: () => deck[i], set: (n) => { deck[i] = n; } });
+  for (let i = oben; i < deck.length; i++) quelle.push({ get: () => deck[i], set: (n) => { deck[i] = n; } });   // engine-direkt-ok: nur in der Simulation, restore() setzt zurück
   for (const i of plaetze) quelle.push({ get: () => hand[i], set: (n) => { hand[i] = n; umbenennen(insts.get(i), n); } });
   for (const inst of engine.cardInstances) {
     if (!inst.faceDown || inst.knownToOpponent || (inst.controller ?? inst.owner) !== og || (inst.zone !== 'surprise' && inst.zone !== 'support')) continue;
