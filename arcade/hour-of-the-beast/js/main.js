@@ -135,11 +135,18 @@ leinwand.addEventListener('click', (e) => { const i = mausfeld(e); if (wahlOffen
 ein.beiVerlust = () => { if (zustand === 'spiel' && !wahlOffen()) { zustand = 'pause'; nr = 0; } };
 
 // ── Anzeige ──
+const ENDE_DA = 4.6;      // Sekunden, bis auf dem Schlussbild alles steht und die Knöpfe kommen; eine Taste springt dorthin
 const TITELTIEF = 64;      // die Szene steht im Titel tiefer, damit das Logo niemanden verdeckt
 function knopf(t, x, y, w, an) {
   rahmen(g, x, y, w, 21, an ? '#e73b41' : '#520a0c', an ? '#8b0d0d' : '#12101f'); text(g, t, x + w / 2, y + 7, { an: 'm', farbe: an ? '#ffffff' : '#a89370' });
   if (an) for (const s of [-1, 1]) { const fx = s < 0 ? x + 12 : x + w - 13, n = Math.floor(zeit * 8) % 2; g.fillStyle = '#fae5eb'; g.fillRect(fx - 1, y + 10, 3, 6); g.fillStyle = '#ff8b1a'; g.fillRect(fx - 1, y + 7, 3, 2); g.fillRect(fx, y + 5 + n, 1, 2); g.fillStyle = '#fff196'; g.fillRect(fx, y + 7, 1, 2); }      // Kerzen
   knoepfe.push([x, y, w, 21]);
+}
+/** Etwas mit dem Bayer-Raster einblenden (k = 0…1), ohne den Hintergrund dahinter zu verdecken. */
+const ebene = document.createElement('canvas'); ebene.width = B; ebene.height = H;
+function loese(k, male) {
+  if (k <= 0) return; if (k >= 1) { male(g); return; } const q = ebene.getContext('2d'); q.globalCompositeOperation = 'source-over'; q.clearRect(0, 0, B, H); male(q);
+  q.globalCompositeOperation = 'destination-out'; q.fillStyle = raster(q, '#000000', 16 - k * 16); q.fillRect(0, 0, B, H); g.drawImage(ebene, 0, 0);
 }
 function titelHintergrund(g, flammen = true) { titelbuehne.male(titelspiel.z); if (!flammen) titelbuehne.fackeln = {}; g.fillStyle = '#000000'; g.fillRect(0, 0, B, H); g.imageSmoothingEnabled = false; g.drawImage(titelbuehne.c, 0, 0, 320, 148, 0, TITELTIEF, B, 296); }
 function male() {
@@ -155,11 +162,12 @@ function male() {
     return;
   }
   if (zustand === 'ende') {
-    titelHintergrund(g); g.fillStyle = raster(g, '#000000', 12); g.fillRect(0, 0, B, H);
-    text(g, 'THE END', B / 2, 110, { gross: 5, an: 'm', farbe: ['#f7e0b5', '#ff8b1a', '#e73b41', '#cc2b00', '#8b0d0d'], kontur: '#08060c' });
-    text(g, `Ending ${ende.nr} of ${Object.keys(ENDEN).length}: ${ende.titel}`, B / 2, 168, { an: 'm', farbe: '#f7e0b5' });
-    text(g, ende.gut ? 'Case closed! And nobody had to go to hell for it.' : ende.geloest ? 'Case closed! If only somebody had listened ...' : 'The real murderer got away ...', B / 2, 184, { an: 'm', farbe: ende.geloest ? '#5bbd7e' : '#e73b41' });
-    if (endeUhr > 1) MENU.ende().forEach(([t], i) => knopf(t, B / 2 - 95, 212 + i * 27, 190, i === nr)); return;
+    const auf = (ab, d) => Math.max(0, Math.min(1, (endeUhr - ab) / d));      // alles löst sich nacheinander aus dem Schwarz
+    titelHintergrund(g); g.fillStyle = raster(g, '#000000', 16 - auf(.2, 2) * 4); g.fillRect(0, 0, B, H);
+    loese(auf(1, 1.5), q => text(q, 'THE END', B / 2, 110, { gross: 5, an: 'm', farbe: ['#f7e0b5', '#ff8b1a', '#e73b41', '#cc2b00', '#8b0d0d'], kontur: '#08060c' }));
+    loese(auf(2.7, .7), q => text(q, `Ending ${ende.nr} of ${Object.keys(ENDEN).length}: ${ende.titel}`, B / 2, 168, { an: 'm', farbe: '#f7e0b5' }));
+    loese(auf(3.5, .7), q => text(q, ende.gut ? 'Case closed! And nobody had to go to hell for it.' : ende.geloest ? 'Case closed! If only somebody had listened ...' : 'The real murderer got away ...', B / 2, 184, { an: 'm', farbe: ende.geloest ? '#5bbd7e' : '#e73b41' }));
+    MENU.ende().forEach(([t], i) => { if (endeUhr > ENDE_DA + i * .15) knopf(t, B / 2 - 95, 212 + i * 27, 190, i === nr); }); return;
   }
   const [bx, by] = dialog.offen ? dialog.beben : [0, 0];
   buehne.male(spiel.z); buehne.zeige(g, spiel.z.knall ? spiel.z.knall.t >> 1 & 1 : 0); if (bx || by) g.drawImage(leinwand, bx, by);
@@ -181,7 +189,7 @@ function bildtakt(jetzt) {
   requestAnimationFrame(bildtakt); const dt = Math.min((jetzt - letzte) / 1000, .1); if (dt < .012) return; letzte = jetzt; zeit += dt; bildDt = dt;
   if (zustand === 'folge') { const eil = eilt(dt); folge.schritt(eil ? dt * EIL_TEMPO : dt, eil ? eilBlatt(dt) : ein.neu(...AKTION) || klickWeiter, ein.neu('Escape')); }
   else if (zustand === 'spiel') { if (ein.neu('Escape', 'KeyP')) { zustand = 'pause'; nr = 0; klick(); } else spielTakt(dt); }
-  else { endeUhr += dt; if (zustand !== 'ende' || endeUhr > 1) { if (zustand === 'ende' && endeUhr - dt <= 1 && ende.geloest) abspann(); menueTakt(); } }
+  else { const vor = endeUhr; endeUhr += dt; if (zustand === 'ende') { if (vor > .5 && endeUhr < ENDE_DA && (ein.neu(...AKTION) || klickWeiter)) endeUhr = ENDE_DA + .01; if (vor <= 1 && endeUhr > 1) ton('earth08', { laut: .45, rate: .55 }); if (vor <= ENDE_DA && endeUhr > ENDE_DA && ende.geloest) abspann(); } if (zustand !== 'ende' || vor > ENDE_DA) menueTakt(); }
   if (zustand === 'titel' || zustand === 'ende') for (let n = Math.round(dt * 60); n > 0; n--) { titelspiel.z.takte++; titelbuehne.schritt(titelspiel.z); }
   klickWeiter = false; ein.bildEnde(); male(); laden.schleier(g, Math.min(.05, dt));
 }

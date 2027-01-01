@@ -7892,7 +7892,7 @@ function sendGameState(room, playerIdx, extra) {
       return result;
     })() : [],
     ushabtiSummonable: room.engine ? (() => {
-      if (playerIdx !== gs.activePlayer || (gs.currentPhase !== 2 && gs.currentPhase !== 4)) return [];   // dieselben Phasen wie `summon_ushabti`
+      if (playerIdx !== gs.activePlayer || (gs.currentPhase !== 2 && gs.currentPhase !== 4 && !gs.skillTest)) return [];   // dieselben Phasen wie `summon_ushabti` (Skill Test: jederzeit im Zug)
       const result = [];
       for (const inst of room.engine.cardInstances) {
         if (inst.zone !== 'surprise' || !inst.ushabtiPlaced) continue;
@@ -17787,6 +17787,20 @@ async function waageSpieleAusfuehren(room) {
   } finally { gs._waageLaeuft = false; }
   for (let i = 0; i < roomPlayerCount(room); i++) sendGameState(room, i);
   sendSpectatorGameState(room);
+}
+
+// ★ SKILL TEST: Der Server stellt die Phase vor jedem Ereignis ein (rounds.setPhaseFor); nach einer freien Karte steht sie bis zum nächsten auf 2. Die Oberfläche bekommt immer die Ruhephase
+// (Action Phase) und dafür gerechnete Listen; freie Karten erlaubt sie dort selbst (app-board.jsx `getCardDimmed`, `hauptphase`). Sonst waren nach jeder freien Karte Spells, Attacks und Creatures grau.
+{
+  const inRuhephase = (kern) => (room, ...rest) => {
+    const gs = room?.skillTest ? room.gameState : null;
+    if (!gs || (gs.currentPhase !== 2 && gs.currentPhase !== 4)) return kern(room, ...rest);
+    const phase = gs.currentPhase;
+    gs.currentPhase = 3;
+    try { return kern(room, ...rest); } finally { gs.currentPhase = phase; }
+  };
+  sendGameState = inRuhephase(sendGameState);                     // eslint-disable-line no-func-assign
+  sendSpectatorGameState = inRuhephase(sendSpectatorGameState);   // eslint-disable-line no-func-assign
 }
 
 // ★ SKILL TEST: „your opponent" je Karte bestimmen, bevor sie gespielt wird (skilltest/gegner-wahl.js). Im normalen Spiel ein Durchgriff.

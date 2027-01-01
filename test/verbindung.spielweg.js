@@ -213,6 +213,10 @@ const sz = {
     // „your opponent": der Wirker wählt, wen er meint (hier den Übernächsten) — betroffen ist nur er
     { const g = await kampf(); g.us[0].emit('use_potion', { roomId: g.id, cardName: 'Smoke Vial', handIndex: 0 }); const f = await until(() => g.gs.effectPrompt);
       g.us[0].emit('effect_prompt_response', { roomId: g.id, promptId: f?.promptId, response: { playerIdx: 2 } }); await until(() => g.gs.players[2].heroes[0].statuses?.blinded);
+      // Nach der freien Karte sieht der Spieler weiter die Ruhephase und seine Spells; nach einer abgebrochenen Karte ist die Aktion auch im Bild vorbei (END MY ROUND) [Phase beim Spieler, Fireball spielbar, offen, danach frei]
+      const u = g.us[0], frei = () => u.st?.currentPhase === 3 && (u.st.heroPlayableCards?.own?.[0] || []).includes('Fireball'); await until(() => !g.e._aktionsTiefe); await sleep(60); r.danach = [u.st.currentPhase, frei()];
+      u.emit('play_spell', { roomId: g.id, cardName: 'Fireball', handIndex: u.st.players.find(p => p.userId === u.id || p.username === u.name).hand.indexOf('Fireball'), heroIdx: 0 }); r.danach.push(!!(await until(() => u.st?.potionTargeting && u.st.skillTest.busy)));
+      u.emit('cancel_potion', { roomId: g.id }); r.danach.push(!!(await until(() => !u.st?.potionTargeting && !u.st.skillTest.busy && frei(), 3000)));
       r.gegnerwahl = [f?.type, ...g.gs.players.map(p => p.heroes.filter(h => h.statuses?.blinded).length)]; zu(g); }
     // Dauer-Auslöser („your opponent" ohne Zielwahl): der Besitzer wählt bei jedem Auslösen, hier den, der nicht der nächste Sitz ist [Auswahl, Gold aller]
     { const g = await kampf('Mimic'); g.gs.players.forEach(p => { p.gold = 20; }); let f = null;
