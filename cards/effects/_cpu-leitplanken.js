@@ -138,6 +138,7 @@ const LEITPLANKEN = [
   require('./_leitplanke-klaus'),
   require('./_leitplanke-stellan'),
   require('./_leitplanke-pollution'),
+  require('./_leitplanke-sparkfly'),
 ];
 
 let _abschalter = null;

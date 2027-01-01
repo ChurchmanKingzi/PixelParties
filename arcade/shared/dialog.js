@@ -3,6 +3,7 @@
 // (bild = Kartenbild, größere werden 1:1 auf 76×51 beschnitten, `mitte` = [x, y] des Ausschnitts; seite 'l' | 'r'). Weiter: Leertaste, Enter oder Klick (die ersten 0,3 s nicht, damit Tastendrücke aus dem Kampf nichts überspringen); Escape überspringt die ganze Szene.
 // Zusätzlich (für Spiele mit viel Text, zuerst Hour of the Beast): `new Dialog(figuren, { worte: { Klaus: '#66b6ff' }, betont: '#f9b3b3' })` färbt Namen mitten im
 // Text, `*Wort*` färbt es in `betont`; `oben = true` setzt das Fenster an den oberen Rand; eine Figur ohne Namen erzählt (ohne Namenszeile, `textfarbe`);
+// Gesichtsausdrücke: Hat eine Figur `mimik: ['neutral', 'wuetend', …]`, liegen im `bild` so viele Porträts nebeneinander; die Zeile wählt mit `mimik: 'wuetend'` (sonst das erste).
 // eine Zeile mit `auto: Sekunden` blättert nach dem letzten Zeichen von selbst um, `langsam: true` schreibt sie gemächlich (Auslassungspunkte).
 import { text, umbruch, breite } from './schrift.js';
 import { ladeBild } from './sprites.js';
@@ -47,7 +48,7 @@ export class Dialog {
     const [bx, by] = this.beben, h = 71, x = 40 + bx, y = (this.oben ? 14 : H - h - 14) + by, w = B - 80, rechts = f.seite === 'r';
     rahmen(g, x, y, w, h, z.wut ? (Math.floor(this.zeit * 8) % 2 ? '#ff1a1a' : '#ffdd00') : f.farbe, z.wut ? '#4b1021' : undefined);
     const px = rechts ? x + w - 86 : x + 10;
-    if (b) { g.fillStyle = f.farbe || '#a89370'; g.fillRect(px - 2, y + 8, 80, 55); g.fillStyle = '#12101f'; g.fillRect(px - 1, y + 9, 78, 53); const w0 = Math.min(76, b.width), h0 = Math.min(51, b.height), [mx, my] = f.mitte || [b.width / 2, b.height / 2]; g.drawImage(b, Math.max(0, Math.min(b.width - w0, Math.round(mx - w0 / 2))), Math.max(0, Math.min(b.height - h0, Math.round(my - h0 / 2))), w0, h0, px, y + 10, 76, 51); }
+    if (b) { g.fillStyle = f.farbe || '#a89370'; g.fillRect(px - 2, y + 8, 80, 55); g.fillStyle = '#12101f'; g.fillRect(px - 1, y + 9, 78, 53); const stufen = f.mimik ? f.mimik.length : 1, bw = b.width / stufen, w0 = Math.min(76, bw), h0 = Math.min(51, b.height), [mx, my] = f.mitte || [bw / 2, b.height / 2]; g.drawImage(b, Math.max(0, stufen > 1 ? f.mimik.indexOf(z.mimik) : 0) * bw + Math.max(0, Math.min(bw - w0, Math.round(mx - w0 / 2))), Math.max(0, Math.min(b.height - h0, Math.round(my - h0 / 2))), w0, h0, px, y + 10, 76, 51); }
     const tx = b && !rechts ? x + 100 : x + 14, tw = w - (b ? 116 : 28);
     text(g, f.name, tx, y + 11, { farbe: f.farbe || '#fbc86a' });
     let rest = Math.floor(this.zeit * this.tempo), ab = 0; const [t, farben] = this._lies(z), grund = z.wut ? '#fff196' : f.textfarbe || '#ffffff', zl = umbruch(t, tw).slice(0, 4), ty = y + (f.name ? 24 : 13 + (4 - zl.length) * 5);

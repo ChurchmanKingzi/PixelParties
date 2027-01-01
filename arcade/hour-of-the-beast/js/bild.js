@@ -10,8 +10,8 @@ const LICHTER = ['LightmapRitual', 'LightmapRitual1', 'LightmapEingang', 'Lightm
 const bild = {}, nebel = {};
 const hole = async (n) => { bild[n] = await ladeBild(ORT + n + '.png'); };
 /** Alles, was die Karte braucht (der Titel zeigt sie schon). */
-export const ladeKarte = () => Promise.all([...['boden', 'oben', 'chars1', 'chars2', 'chars3', 'chars4', 'chars5', 'object1', 'logo'], ...LICHTER.map(n => 'bild_' + n)].map(hole));
-export const ladeKulissen = () => Promise.all([...['sterne', 'wand', 'wurzel', 'lichtung', 'lava', 'asche', 'krater', 'kirchhof', 'kerker'].map(n => 'kulisse_' + n), ...['kuchentisch', 'schild', 'erde1', 'erde2', 'gitter'].map(n => 'ding_' + n), 'maedchen'].map(hole));
+export const ladeKarte = () => Promise.all([...['boden', 'oben', 'chars1', 'chars2', 'chars3', 'chars4', 'chars5', 'object1', 'logo', 'knall'], ...LICHTER.map(n => 'bild_' + n)].map(hole));
+export const ladeKulissen = () => Promise.all([...['sterne', 'wand', 'wurzel', 'lichtung', 'lava', 'asche', 'krater', 'kirchhof', 'kerker'].map(n => 'kulisse_' + n), ...['kuchentisch', 'schild', 'erde1', 'erde2', 'gitter', 'lupe'].map(n => 'ding_' + n), 'maedchen', 'testament'].map(hole));
 export const dasBild = (n) => bild[n];
 
 /** Ein Nebelbild in Stufe 1–16 des Rasters. */
@@ -59,6 +59,14 @@ function wanduhr(g, u, cx, cy) {
   zeiger(h / 12 * Math.PI * 2, 13, 2, '#270d0c'); zeiger(h % 1 * Math.PI * 2, 20, 1, '#8b0d0d'); g.fillStyle = '#f4ae64'; g.fillRect(cx, cy, 2, 2);
 }
 
+/** Feuerschein der Explosion, Bild n: von (x, y) aus dünner werdendes Raster, nur im Ritualraum. */
+const RITUALRAUM = [[112, 16, 96, 96], [96, 48, 128, 48], [144, 0, 32, 16], [144, 112, 32, 32]], scheine = [];
+function schein(x, y, n) {
+  if (scheine[n]) return scheine[n]; const c = leinwand(BK, HK), g = c.getContext('2d'), R = [150, 130, 100, 70][n]; g.fillStyle = ['#fff196', '#ffb91a', '#ff8b1a', '#e73b41'][n];
+  for (const [a, b, w, h] of RITUALRAUM) for (let v = b; v < b + h; v++) for (let u = a; u < a + w; u++) if (bayer(u, v) < 11 * (1 - Math.hypot(u - x, v - y) / R)) g.fillRect(u, v, 1, 1);
+  return scheine[n] = c;
+}
+
 export class Buehne {
   constructor() { this.c = leinwand(BK, HK); this.g = this.c.getContext('2d', { alpha: false }); this.fackeln = {}; this.cam = null; }
   /** Ein Takt (1/60 s) für alles, was nur Anzeige ist. */
@@ -80,6 +88,10 @@ export class Buehne {
       if (p.name.startsWith('Fog')) { const s = Math.round(p.deckt / 100 * 16); if (s > 0) g.drawImage(nebelbild(p.name, s), 0, 0); } else { g.globalAlpha = Math.round(p.deckt / 5) / 20; g.drawImage(bild['bild_' + p.name], 0, 0); g.globalAlpha = 1; }
     }
     for (const n in this.fackeln) this.fackeln[n].male(g);
+    if (z.knall) {      // Feuerschein im Ritualraum, der Feuerball an der Wand, davor noch einmal, wer dort steht; die Dunkelheit legt sich darüber
+      const k = z.knall, n = Math.min(5, Math.floor(k.t / k.d * 6)); if (n < 4) g.drawImage(schein(k.x, k.y, n), 0, 0); g.drawImage(bild.knall, n * 96, 0, 96, 96, k.x - 48, k.y - 51, 96, 96);
+      if (n < 4) [...stuecke.filter(([f]) => f.ebene === 1), [z.held, 0]].filter(([f]) => Math.abs(px(f) + 8 - k.x) < 72 && py(f) < 112).sort((a, b) => py(a[0]) - py(b[0])).forEach(malen);
+    }
     const dunkel = Math.max(1 - z.ton.jetzt, z.blende.jetzt); if (dunkel > 0) { g.fillStyle = dunkel >= 1 ? SCHWARZ : raster(g, SCHWARZ, dunkel * 16); g.fillRect(0, 0, BK, HK); }
     if (z.uhr) wanduhr(g, z.uhr, 160, Math.round(this.cam) + 84);
   }

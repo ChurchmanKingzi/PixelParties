@@ -6,7 +6,7 @@
 //   { art: 'text', id, oben }   Textbox aus daten/texte.json         { art: 'wahl', worte: […], abbruch, text }   Auswahl         { art: 'ende', wie }   eines der Enden beginnt
 // und `antwort(n)` löst sie ein.
 //
-// Befehle sind Listen [Code, Tiefe, …]; die Codes sind die des RPG Makers, dazu 'text', 'flamme', 'flammenaus', 'uhr', 'ausklang' vom Import.
+// Befehle sind Listen [Code, Tiefe, …]; die Codes sind die des RPG Makers, dazu 'text', 'flamme', 'flammenaus', 'uhr', 'knall', 'ausklang' vom Import.
 // Richtungen wie im Figurenblatt: 0 oben, 1 rechts, 2 unten, 3 links.
 export const DT = 1 / 60;
 const DX = [0, 1, 0, -1], DY = [-1, 0, 1, 0], BIT = [8, 4, 1, 2];      // Bit der Begehbarkeit je Richtung
@@ -18,6 +18,9 @@ const LAUT = [0, .14, .16, .2, .26, .42, .5], SPUR = 20000;      // Takte eines 
 const LAUFTAKT = [16, 12, 10, 8, 7, 6], STEHTAKT = [12, 10, 8, 6, 5, 4], DREHTAKT = [24, 16, 12, 8, 6, 4];
 /** Ingos Erinnerung, wenn man ihn anspricht: [Schalter, der den Fund vermerkt, Text]. */
 const SPUREN = [[59, 'h_tuer'], [58, 'h_rachel'], [57, 'h_rhia'], [56, 'h_asriel'], [50, 'h_bett'], [48, 'h_erwin'], [47, 'h_riss']];
+
+/** Echte Hinweise der Durchsuchung: Textbox, nach der das Pop-Up kommt → Text des Hinweises (daten/texte.json, c_…). Jeder nur einmal je Spielstand (z.funde). */
+export const FUNDE = { t0774: 'c_neu', t0776: 'c_korrektur', t0782: 'c_rollen', t0785: 'c_rollen', t0787: 'c_baaliel', t0790: 'c_baaliel', t0792: 'c_gift', t0793: 'c_handy', t0795: 'c_schriften', t0796: 'c_neuling', t0810: 'c_bomben', t0818: 'c_staerke', t0822: 'c_erwin', t0833: 'c_ritual', t0846: 'c_testament' };
 
 const figur = (x, y, o = {}) => ({ x, y, rest: 0, zug: [0, 0], dir: 2, pat: 1, bild: '', nr: 0, tempo: 4, takt: 8, anim: 0, durch: false, fest: false, starr: false, halb: 0, ebene: 1, weg: null, pause: 0, uhr: 0, klemmt: 0, ...o });
 
@@ -129,10 +132,11 @@ export class Rpg {
   hinweis() { if (!this.an(SCHALTER.intro) || this.an(SCHALTER.zurueck)) return false; const h = SPUREN.find(([s]) => !this.an(s)); if (!h) return false; this.z.frage = { art: 'text', id: h[1], oben: this.z.oben, lose: true }; return true; }
   klang(name, laut, tempo, lage) { if (!this.schnell && name && name !== '(OFF)') this.melde('klang', { name, laut: laut / 100, rate: tempo / 100, x: (lage - 50) / 50 }); }
   antwort(n = 0) {
-    const q = this.z.frage; if (!q) return; this.z.frage = null; if (q.lose) return;
+    const q = this.z.frage; if (!q) return; this.z.frage = null; this._fund(q.id); if (q.lose) return;
     const f = q.neben ? this.z.neben[q.neben] : this.z.haupt; if (!f) return; f.w = 0;
     if (q.art === 'wahl') { const r = f.stapel[f.stapel.length - 1], t = this.liste(r.l); while (!(t[r.i][0] === 20140 && t[r.i][1] === q.tiefe && t[r.i][3] === n)) r.i++; r.i++; }
   }
+  _fund(id) { const c = FUNDE[id], z = this.z; z.funde = z.funde || {}; if (!c || z.funde[c] || !this.an(SCHALTER.intro)) return; z.funde[c] = 1; if (!this.schnell) this.melde('fund', { id: c }); }
   /** Zum nächsten Befehl derselben Tiefe springen, dessen Code in `codes` steht (dahinter). */
   _bis(r, l, tiefe, codes) { while (r.i < l.length && !(codes.includes(l[r.i][0]) && l[r.i][1] === tiefe)) r.i++; r.i++; }
   /** Einen Ablauf laufen lassen, bis er warten muss. Rückgabe: false = zu Ende. */
@@ -161,6 +165,7 @@ export class Rpg {
         case 11330: { const g = this.wer(a, f.id); if (g) { g.weg = { schritte: b[6], i: 0, rep: b[4], skip: b[5] }; g.takt = a2; g.pause = 0; g.klemmt = 0; } break; }
         case 11340: f.auf = 'bewegung'; return true;
         case 'uhr': z.uhr = { t: 0, d: a * 60, von: a2, bis: a3 }; f.w = a * 60; return true;      // die Zeit vergeht: eine Uhr läuft von a2 bis a3
+        case 'knall': z.knall = { t: 0, x: a, y: a2, d: a3 }; break;      // Explosion an der Stelle (x, y) der Karte, a3 Takte lang
         case 11410: f.w = Math.max(0, a * 6 - 1); return true;
         case 11510: this.musik(a); break;
         case 11520: this.musik('stille'); break;
@@ -192,7 +197,7 @@ export class Rpg {
   // ── Takt ── e: { dir: 0–3 oder null, tu: gerade gedrückt }
   schritt(e = {}) {
     const z = this.z; z.takte++;
-    const schritt = this.schnell ? 1 : z.blende.flott ? SCHNELLBLENDE : BLENDE; if (z.uhr && ++z.uhr.t >= z.uhr.d) delete z.uhr; z.blende.jetzt = z.blende.ziel > z.blende.jetzt ? Math.min(z.blende.ziel, z.blende.jetzt + schritt) : Math.max(z.blende.ziel, z.blende.jetzt - schritt);
+    const schritt = this.schnell ? 1 : z.blende.flott ? SCHNELLBLENDE : BLENDE; if (z.uhr) { if (z.uhr.t % 30 === 0) this.klang('clock', 45, z.uhr.t % 60 ? 88 : 100, 50); if (++z.uhr.t >= z.uhr.d) delete z.uhr; } if (z.knall && ++z.knall.t >= z.knall.d) delete z.knall; z.blende.jetzt = z.blende.ziel > z.blende.jetzt ? Math.min(z.blende.ziel, z.blende.jetzt + schritt) : Math.max(z.blende.ziel, z.blende.jetzt - schritt);
     if (z.ton.t < z.ton.d) { z.ton.t++; z.ton.jetzt = z.ton.von + (z.ton.ziel - z.ton.von) * z.ton.t / z.ton.d; }
     for (const i in z.bilder) { const p = z.bilder[i]; if (p.t < p.d) { p.t++; p.deckt = p.von + (p.ziel - p.von) * p.t / p.d; } }
     for (const g in this.k.gemeinsam) { const q = this.k.gemeinsam[g]; if (q.start === 4 && (!q.wenn || this.an(q.wenn))) this._nebenher('g.' + g, null); }

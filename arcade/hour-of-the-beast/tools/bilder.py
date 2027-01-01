@@ -4,7 +4,7 @@
   sprites/boden.png, oben.png   die Karte 320×240, getrennt in „unter den Figuren“ und „über den Figuren“
   sprites/<charset>.png         Figuren 24×32, Farbe 0 durchsichtig
   sprites/bild_<name>.png       Licht- und Nebelbilder der Befehle „Show Picture“
-  sprites/portraet_<wer>.png    76×51 fürs Dialogfenster: das Gesicht der Figur in dreifacher Größe, dahinter ihre Ecke des Kellers
+  sprites/portraet_<wer>.png    fünfmal 76×51 fürs Dialogfenster: das Gesicht der Figur in vierfacher Größe mit jedem Ausdruck (gesichter.py), dahinter ihre Ecke des Kellers
 Aufruf: python3 arcade/hour-of-the-beast/tools/bilder.py
 """
 import importlib
@@ -16,6 +16,7 @@ from PIL import Image
 HIER = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HIER)
 imp = importlib.import_module('import')
+gesichter = importlib.import_module('gesichter')
 Q = os.path.join(HIER, 'quellen', 'spiel')
 ZIEL = os.path.join(HIER, '..', 'sprites')
 # Unterkacheln (Spalte, Zeile im 3×4-Block) je Form einer Auto-Kachel: links oben, rechts oben, links unten, rechts unten
@@ -126,9 +127,13 @@ def portraets(boden, oben, ev):
                     im.alpha_composite(figur(s['bild'], s['nr'], s['dir'], s['pat']), (e['x'] * 16 - 4, e['y'] * 16 - 16))
         im.alpha_composite(oben)
         licht(im, l, .5)
-        im.alpha_composite(figur(blatt, nr, d, 1), (x * 16 - 4, y * 16 - 16))
-        x0, y0 = x * 16 + 8 - 13, y * 16 - 11                     # nur Kopf und Schultern, dreifach vergrößert
-        im.crop((x0, y0, x0 + 26, y0 + 17)).convert('RGB').resize((78, 51), Image.NEAREST).crop((1, 0, 77, 51)).save(os.path.join(ZIEL, f'portraet_{wer}.png'))
+        x0, y0 = x * 16 - 2, y * 16 - 9                           # Kopf und Schultern: 20×13 Punkte, vierfach vergrößert, Ränder je 2 px ab
+        streifen = Image.new('RGB', (76 * len(gesichter.MIMIK), 51))
+        for n, m in enumerate(gesichter.MIMIK):
+            k = im.copy()
+            k.alpha_composite(gesichter.zieh(figur(blatt, nr, d, 1), wer, m), (x * 16 - 4, y * 16 - 16))
+            streifen.paste(k.crop((x0, y0, x0 + 20, y0 + 13)).convert('RGB').resize((80, 52), Image.NEAREST).crop((2, 0, 78, 51)), (n * 76, 0))
+        streifen.save(os.path.join(ZIEL, f'portraet_{wer}.png'))
 
 
 if __name__ == '__main__':
@@ -139,6 +144,9 @@ if __name__ == '__main__':
         lade(f'CharSet/{n}.png').save(os.path.join(ZIEL, n + '.png'))
     listen = [b for e in ev.values() for s in e['seiten'] for b in s['tun']]
     for n in sorted({b[2] for b in listen if b[0] == 11110 and not b[2].startswith('IntroText') and b[2] != 'Blackscreen'}):
-        lade(f'Picture/{n}.png').save(os.path.join(ZIEL, f'bild_{n}.png'))
+        b = lade(f'Picture/{n}.png')
+        if n == 'Bombenrisse':                                    # Fehler des Originals: In Rachels Zimmer lag keine Bombe (t0424), also auch kein Riss
+            b.paste((0, 0, 0, 0), (0, 56, 64, 112))
+        b.save(os.path.join(ZIEL, f'bild_{n}.png'))
     extrablatt()
     portraets(boden, oben, ev)

@@ -3,6 +3,7 @@
 
   sprites/kulisse_<name>.png   320×128, Anzeige doppelt so groß
   sprites/ding_<name>.png      Gegenstände von PixelLab (Kuchentisch, Schild, Erdhügel) und das Gitter des Kerkers
+  sprites/knall.png           Explosion (Mord im Ritualraum)
   sprites/maedchen.png         das erschrockene Mädchen von der Karte „First Contact“ (aus dem Kartenbild freigestellt)
   sprites/logo.png             „HOUR OF THE BEAST“: Serifen-Umriss, gerastert, Licht oben links, Blut läuft herunter
 Aufruf: python3 arcade/hour-of-the-beast/tools/kulissen.py
@@ -68,7 +69,7 @@ def kulissen():
 
 def dinge():
     """sprites/ding_<name>.png: Gegenstände von PixelLab, freigestellt, zugeschnitten und gerastert. ding_gitter.png: die Gitterstäbe des Kerkers, liegen vor den Gefangenen."""
-    for n in ('kuchentisch', 'schild', 'erde1', 'erde2'):
+    for n in ('kuchentisch', 'schild', 'erde1', 'erde2', 'lupe'):
         im = Image.open(os.path.join(Q, f'ding_{n}.png')).convert('RGBA')
         im.putalpha(im.getchannel('A').point(lambda v: 255 if v > 127 else 0))
         im = im.crop(im.getbbox())
@@ -82,6 +83,24 @@ def dinge():
 
 
 GITTER = (57, 66, 76, 86, 95, 105, 115, 124, 193, 202, 212, 222, 231, 241, 251, 261)      # Mitte der Gitterstäbe im Kerkerbild
+
+
+def knall():
+    """sprites/knall.png: Explosion an der Wand des Ritualraums, 6 Bilder 96×96 (PixelLab: Feuerball, dann /animate-with-text-v3). Der Steinkranz am Boden fällt weg: unten das Spiegelbild der oberen Hälfte."""
+    a = np.array(Image.open(os.path.join(Q, 'ding_knall.png')).convert('RGBA'))
+    o = np.zeros_like(a)
+    for n, mitte in enumerate(KNALLMITTE):              # jedes Bild um seine eigene Mitte gespiegelt, alle Mitten auf Zeile 51
+        for d in range(mitte + 1):
+            o[51 - d, n * 96:n * 96 + 96] = a[mitte - d, n * 96:n * 96 + 96]
+            if 51 + d < 96:
+                o[51 + d, n * 96:n * 96 + 96] = a[mitte - d, n * 96:n * 96 + 96]
+    a = o
+    a[..., 3] = np.where(a[..., 3] > 127, 255, 0)
+    a[..., :3] = np.where(a[..., 3:] > 0, rasten(a[..., :3].astype(float), 6), 0)
+    Image.fromarray(a).save(os.path.join(ZIEL, 'knall.png'))
+
+
+KNALLMITTE = (52, 43, 37, 32, 26, 26)      # Zeile der Mitte des Feuerballs je Bild (er steigt auf)
 
 
 def maedchen():
@@ -155,5 +174,6 @@ def logo():
 if __name__ == '__main__':
     kulissen()
     dinge()
+    knall()
     maedchen()
     logo()

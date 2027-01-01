@@ -241,6 +241,27 @@ def lies():
     return m, chips[z(md, 1, 1)], liste(md[0x51], ereignis), liste(ld[0x19], lambda d: {'start': z(d, 0xb), 'wenn': z(d, 0xd, 1) if z(d, 0xc) else 0, 'tun': umformen(befehle(d.get(0x16, b'')))})
 
 
+def flach(l):
+    """Eine Auswahl, deren letzter Zweig („Someone else“) nur eine zweite Auswahl öffnet, zu EINER Liste machen: Der RPG Maker kannte höchstens vier Möglichkeiten. Der leere Zweig
+    zurück zur ersten Liste fällt weg."""
+    i = next((i for i, b in enumerate(l) if b[0] == 20140 and b[2] == 'Someone else'), None)
+    if i is None:
+        return l
+    t = l[i][1]
+    ende = next(j for j in range(i + 1, len(l)) if l[j][:2] == [20141, t + 1])
+    innen, nr, weg = [], l[i][3], False
+    assert l[i + 1][:2] == [10140, t + 1] and l[ende + 1][:2] == [20141, t]
+    for b in l[i + 2:ende]:
+        if b[:2] == [20140, t + 1]:
+            weg = not b[2]
+            if not weg:
+                innen.append([20140, t, b[2], nr])
+                nr += 1
+        elif not weg:
+            innen.append([b[0], b[1] - 1] + b[2:])
+    return l[:i] + innen + l[ende + 1:]
+
+
 def ergaenze(l, seite):
     """Gesprächsoptionen, Geräusche und Übergänge aus gespraech.py in einen Hauptablauf des Originals setzen."""
     o = []
@@ -255,7 +276,7 @@ def ergaenze(l, seite):
 if __name__ == '__main__':
     m, chip, ev, gem = lies()
     for n in (1, 3):
-        ev[7]['seiten'][n]['tun'] = ergaenze(ev[7]['seiten'][n]['tun'], n)
+        ev[7]['seiten'][n]['tun'] = ergaenze(flach(ev[7]['seiten'][n]['tun']), n)
     karte = {'b': m['b'], 'h': m['h'], 'frei': begehbar(m, chip), 'ereignisse': ev, 'gemeinsam': {k: v for k, v in gem.items() if v['tun']}}
     json.dump(karte, open(os.path.join(ZIEL, 'karte.json'), 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
     json.dump(texte, open(os.path.join(Q, 'original-texte.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)

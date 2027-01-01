@@ -5,7 +5,10 @@ GESPRÄCHSOPTIONEN: Nach dem Mord wählt der SPIELER an vielen Stellen, was Kris
   VERTRAUEN  Variablen S/A/R: wie sehr Stephen, Asriel und Rhia Kris ernst nehmen. Nirgends angezeigt; man merkt es höchstens am Ton („dummy“ oder „Kris“).
              Glaubt Stephen ihm am Ende (ab GLAUBT), hört er auf Kris' Warnung vor dem falschen Kreis: Ende „gehoert“ statt „asriel“.
   WISSEN     Schalter: was Kris durch gute Fragen erfahren hat. Taucht in „Let me think again ...“ (anklage.py) und als Zusatzzeile in der Auflösung wieder auf.
-Der alte Satz aus dem Original ist immer eine der Möglichkeiten. Die naive steht nicht immer oben. Texte: daten/texte.json, Kennungen w<Nr>_<Zweig><Zeile>.
+Der alte Satz aus dem Original ist immer eine der Möglichkeiten. Die naive steht nicht immer oben.
+  KEINE MÖGLICHKEIT DARF KLÜGER AUSSEHEN ALS DIE ANDEREN (Spielgestalter 2.1.2027): gleich lang, gleicher Ton, lauter Sätze, die Kris einfach so sagen würde, keine
+  Beobachtung neben einer dummen Frage. Was eine Wahl bringt, zeigt erst die Antwort, und auch die nimmt die Lösung nie vorweg. Beruft sich jemand auf Früheres („I told you“, „you said“), muss es im
+  Spiel wirklich vorgekommen sein. Texte: daten/texte.json, Kennungen w<Nr>_<Zweig><Zeile>.
 """
 S, A, R = 81, 82, 83
 OPFER, KLEIN, MITTERNACHT, ANTWORT, SECHS, LEER = 81, 82, 83, 84, 85, 86
@@ -56,62 +59,63 @@ def wenn(nr, tun, sonst=None, ab=None):
 
 STATT = {      # Textbox des Originals → was an ihre Stelle tritt (sie selbst kommt in einem der Zweige wieder vor)
     # Rachel lacht neben der Leiche, Stephen schlägt sie
-    't0121': wahl(('She loved Klaus! She would never do this!', text('t0121', 't0122')),
-                  ('Stop it! You are getting blood on the circle!', text('w1_b1', 'w1_b2', 'w1_b3') + plus(A)),
-                  ('Who plans a murder and then laughs about it in front of everybody?', text('w1_c1', 'w1_c2', 'w1_c3') + plus(S))),
+    't0121': wahl(('Wait! She loved Klaus!', text('t0121', 't0122')),
+                  ('Wait! Not on the circle!', text('w1_b1', 'w1_b2', 'w1_b3') + plus(A)),
+                  ('Wait! Why would she laugh, then?', text('w1_c1', 'w1_c2', 'w1_c3') + plus(S))),
     't0122': [],
     # Das Opfer ist auch tot
-    't0136': wahl(('That upsets you more than Klaus\' death does.', text('w2_a1', 'w2_a2', 't0136') + plus(A, -1) + plus(S) + merke(OPFER)),
-                  ('Klaus must have fallen on him.', text('t0136'))),
+    't0136': wahl(('Klaus must have fallen on him.', text('t0136')),
+                  ('Can\'t we just get another one?', text('t0136', 'w2_a1', 'w2_a2') + merke(OPFER))),
     # Warum gerade jetzt?
-    't0166': wahl(('You might be right. It was an unbeliever.', text('t0166', 't0167', 't0168') + plus(A)),
-                  ('But why at midnight, of all times?', text('w3_b1', 'w3_b2', 'w3_b3') + plus(R) + merke(MITTERNACHT))),
+    't0166': wahl(('You might be right, Asriel.', text('t0166', 't0167', 't0168') + plus(A)),
+                  ('But why at midnight?', text('w3_b1', 'w3_b2', 'w3_b3', 'w3_b4', 'w3_b5', 'w3_b6') + plus(R) + merke(MITTERNACHT))),
     't0167': [], 't0168': [],
     # Leibesvisitation
-    't0176': wahl(('Search me first. I have nothing to hide.', text('w4_a1', 'w4_a2') + plus(S)),
-                  ('But he was killed with his own dagger ...', text('t0176', 't0177'))),
+    't0176': wahl(('Fine. Search me first!', text('w4_a1', 'w4_a2') + plus(S)),
+                  ('But it was his own dagger!', text('t0176', 't0177'))),
     't0177': [],
     # Der Riss
-    't0195': wahl(('Erwin is telling the truth!', text('t0195')),
-                  ('For a bomb, that was a very small explosion ...', text('w5_b1', 'w5_b2') + merke(KLEIN))),
+    't0195': wahl(('Look! Erwin is right!', text('t0195')),
+                  ('Look how small it is!', text('w5_b1', 'w5_b2', 'w5_b3') + merke(KLEIN))),
     # Wem hat Klaus misstraut?
-    't0219': wahl(('He told me to keep an eye on Rhia.', text('t0219') + plus(R, -1)),
-                  ('Rhia. But he never told me why, and it proves nothing.', text('w6_b1') + plus(R, 2))),
+    't0219': wahl(('Rhia.', text('t0219') + plus(R, -1)),
+                  ('I would rather not say ...', text('w6_b1') + plus(R, 2))),
     # „Not even Kris.“
-    't0235': wahl(('I think Ingo believes in whatever pays the most.', text('w7_a1', 'w7_a2', 'w7_a3') + plus(S)),
-                  ('I have to agree. Sorry, Ingo.', text('t0235') + plus(A))),
+    't0235': wahl(('I think he believes in money.', text('w7_a1', 'w7_a2', 'w7_a3') + plus(S)),
+                  ('I think so, too. Sorry, Ingo.', text('t0235') + plus(A))),
     # Ewig zweite Geige
     't0241': wahl(('No! Of course not!', text('t0241')),
-                  ('... Sometimes. But he was my brother.', text('w8_b1') + warte(.5) + text('w8_b2') + plus(S, 2))),
+                  ('... Sometimes.', text('w8_b1') + warte(.5) + text('w8_b2') + plus(S, 2))),
     # „Hältst du mich für so dumm?“
-    't0263': wahl(('A bomb like that is not even that hard to build.', text('w9_a1', 'w9_a2') + plus(S)),
-                  ('Show your new leader some respect!', text('t0263'))),
+    't0263': wahl(('I could build a bomb if I wanted to!', text('w9_a1', 'w9_a2') + plus(S)),
+                  ('I want more respect, all of you!', text('t0263'))),
     # Gehört das zum Ritual?
-    't0270': wahl(('I just wanted to make sure!', text('t0270')),
-                  ('I wanted to hear who would answer first.', text('w10_b1', 'w10_b2') + plus(A, -1) + plus(R) + merke(ANTWORT))),
+    't0270': wahl(('I just wanted to be sure!', text('t0270')),
+                  ('Well, how did YOU know?', text('w10_b1', 'w10_b2') + plus(A, -1) + plus(R) + merke(ANTWORT))),
     # Der Kreis
-    't0273': wahl(('No. It had six points. I am certain.', text('w11_a1', 'w11_a2', 'w11_a3') + plus(R, -1) + merke(SECHS)),
-                  ('I am probably mistaken ...', text('t0273') + plus(A))),
+    't0273': wahl(('No, I know what I saw!', text('w11_a1', 'w11_a2', 'w11_a3') + plus(R, -1) + merke(SECHS)),
+                  ('I am probably wrong ...', text('t0273') + plus(A))),
     # Freie Hand beim Ritual
-    't0283': wahl(('Fine. As long as I am the leader.', text('t0283') + plus(A) + plus(R)),
-                  ('Fine. But I want to see the circle before you start.', text('w12_b1', 'w12_b2') + plus(S) + plus(R, -1))),
+    't0283': wahl(('Fine. But I am the leader!', text('t0283') + plus(A) + plus(R)),
+                  ('Fine. But I want to watch!', text('w12_b1', 'w12_b2') + plus(S) + plus(R, -1))),
     # Das Fläschchen
-    't0327': wahl(('Water does not leave a film like that on the glass.', text('w13_a1', 'w13_a2') + plus(S)),
-                  ('She drinks water to feel better?', text('t0327', 't0328'))),
+    't0327': wahl(('Does it help?', text('w13_b1', 'w13_b2', 't0328')),
+                  ('You drink water to feel better?', text('t0327', 't0328')),
+                  ('Why didn\'t you tell us?', text('w13_a1', 'w13_a2') + plus(S))),
     't0328': [],
     # Die Durchsuchung
-    't0403': wahl(('I really have to take Ingo with me?', text('t0403')),
-                  ('When was this room last checked, Stephen?', text('w14_b1', 'w14_b2', 't0403') + plus(S) + merke(LEER))),
+    't0403': wahl(('Do I have to take Ingo?', text('t0403')),
+                  ('What about this room?', text('w14_b1', 'w14_b2', 't0403') + plus(S) + merke(LEER))),
     # ── zurück im Ritualraum ──
-    't0443': wahl(('I did not think about it anymore ...', text('t0443')),
-                  ('I did try to tell you. Twice.', text('w15_b1', 'w15_b2') + plus(S))),
-    't0500': wahl(('If I had made it up, why would I accuse nobody?', text('w16_a1', 'w16_a2') + plus(R) + plus(S)),
-                  ('I would never lie about Klaus!', text('t0500'))),
+    't0443': wahl(('I forgot about it ...', text('t0443')),
+                  ('You never listen to me!', text('w15_b1', 'w15_b2') + plus(S))),
+    't0500': wahl(('Why would I make that up?', text('w16_a1', 'w16_a2') + plus(R) + plus(S)),
+                  ('I would never lie about that!', text('t0500'))),
     't0592': wahl(('Did his death hit you that hard?', text('t0592', 't0593')),
-                  ('You never loved him, did you?', text('w17_b1', 'w17_b2') + plus(S))),
+                  ('Do you hate us that much?', text('w17_b1', 'w17_b2') + plus(S))),
     't0593': [],
     't0655': wahl(('But it was not me!', text('t0655')),
-                  ('I was never alone today. Not for a minute.', text('w18_b1') + plus(S) + plus(R))),
+                  ('But I was busy sulking!', text('w18_b1') + plus(S) + plus(R))),
     't0656': wenn(S, text('w18_s'), text('t0656'), ab=BEINAHE),
     # ── Auflösung: Was Kris unterwegs bemerkt hat, kommt zur Sprache ──
     't0688': wenn(A, text('w20_a'), text('t0688'), ab=3),
@@ -150,7 +154,7 @@ def zusatz(b, vorher, seite):
 def ersetze_befehl(b, vorher):
     """Ein Befehl des Originals, der anders laufen soll; None = unverändert."""
     if b[0] == 11010 and any(v[0] == 11550 and v[2].startswith('explode') for v in vorher[-1:]):
-        return [[11010, 9]]                                                      # Die Explosion bläst das Licht schlagartig aus
+        return [['knall', 160, 14, 30]] + warte(.2) + [[11010, 9]]               # Feuerball oben an der Wand; nach einem Wimpernschlag bläst er das Licht aus
     if b[0] == 11410 and b[2] == 50 and any(v[0] == 11550 and v[2] == 'close1' for v in vorher[-4:]):
-        return warte(1.5) + [['uhr', 5, 8, 11]] + warte(.6) + text('z_1') + warte(1)      # Kris schmollt: Die Stunden vergehen, ehe Klaus klopft
+        return warte(1.5) + [['uhr', 4, 10, 11]] + warte(.6) + text('z_1') + warte(1)      # Kris schmollt: Rund eine Stunde vergeht, ehe Klaus klopft
     return None

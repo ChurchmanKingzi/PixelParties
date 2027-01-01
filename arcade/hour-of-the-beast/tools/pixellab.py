@@ -28,6 +28,7 @@ BILDER = {
 }
 # Einzelne Gegenstände mit durchsichtigem Grund: (Breite, Höhe, Blick, Beschreibung)
 DINGE = {
+    'lupe': (32, 32, 'side', 'A magnifying glass icon, round brass rim, pale blue glass with a white glint, short brown wooden handle pointing to the lower right.'),
     'kuchentisch': (96, 56, 'low top-down', 'A wooden folding table with a white tablecloth, on it four different cakes and pies: a pink frosted cake with cherry, a chocolate cake, an apple pie, a cupcake tower. Bake sale.'),
     'schild': (64, 72, 'side', 'An empty blank wooden sign board on a single wooden post, old planks, no writing.'),
     'erde': (48, 32, 'low top-down', 'A fresh grave mound, a small oblong heap of loose brown dirt with a few pebbles.'),
