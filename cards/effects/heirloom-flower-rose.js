@@ -28,6 +28,7 @@ const { isAttackSpellOrCreatureSource, resolveAttacker } = require('./_hooks');
 
 const CARD_NAME = 'Heirloom Flower Rose';
 const { bullen } = require('./_held-kreatur-shared');   // White Sacrificial Bull (Entscheidung 152)
+const { Merker } = require('./_gedaechtnis');
 const SCHWELLE = 4;
 const DORN_JE_COUNTER = 40;
 const DORNEN_MS = 1000;    // = GESAMT_MS von `heirloom_thorns` (app-fx-131)
@@ -37,11 +38,11 @@ const DORNEN_TREFFER_MS = 520;
 /** Dedupe „ein Treffer = einmal Dornen": ZWEI Wege melden denselben Treffer (`afterDamage` bei Schaden, Nach-Fenster bei jedem Treffer). Eine Auflösung ist NICHT über `engine._currentEffectSource`
  *  zu erkennen — dort steht während eines Hooks der Zuhörer selbst (je Aufruf ein neues Objekt). Darum zählen wir je Rose und Held: `vorgemerkt` = vom Nach-Fenster gemeldete, noch nicht
  *  gefeuerte Treffer; `gefeuert` = in `afterDamage` gefeuerte Treffer, deren Nach-Fenster-Meldung noch aussteht (Reihenfolge der beiden Wege ist so egal). Beides leert `leere` am Ende der Auflösung. */
-const gefeuert = new WeakMap();
+const gefeuert = new Merker();
 /** „Einmal pro Zug und Held": gezählt am Held in diesem Zug. */
-const gezaehlt = new WeakMap();
+const gezaehlt = new Merker();
 /** Vorgemerkte Treffer ohne Schaden je Rose. */
-const vorgemerkt = new WeakMap();
+const vorgemerkt = new Merker();
 
 /** Kontrolleur der Rose: der ihres Trägers — am übernommenen Hero wirkt sie für dessen neuen Kontrolleur. */
 const ctrl = (engine, inst) => engine.effektiveSeiten(inst).controller ?? inst.owner;

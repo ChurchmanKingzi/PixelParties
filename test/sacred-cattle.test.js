@@ -161,10 +161,9 @@ test('Animation: app-fx-109 (Zeiten, Klänge, Verdrahtung) und Spiegel im Skript
 test('CPU: wählt für den Pflicht-Stun eine eigene Creature statt eines Helden', () => {
   const s = require('../cards/effects/sacred-cattle');
   const e = { creatureCurrentHp: (i) => i.hp };
-  const r = s.cpuResponse(e, 'effectTarget', { source: CARD, validTargets: [
-    { id: 'hero-0-0', type: 'hero' }, { id: 'equip-0-1-0', type: 'equip', cardInstance: { hp: 50 } }, { id: 'equip-0-1-1', type: 'equip', cardInstance: { hp: 10 } } ] });
-  assert.deepEqual(r, { selectedIds: ['equip-0-1-1'] });
-  assert.equal(s.cpuResponse(e, 'effectTarget', { source: 'Other', validTargets: [] }), null);
+  const frage = (ziele) => s.cpuResponse(e, 'effectTarget', { validTargets: ziele, config: { source: CARD, title: CARD }, playerIdx: 0 });   // so fragt die Engine (`_getCpuTargetResponse`); Antwort = Liste der Ziel-Ids
+  assert.deepEqual(frage([{ id: 'hero-0-0', owner: 0, type: 'hero' }, { id: 'equip-0-1-0', owner: 0, type: 'equip', cardInstance: { hp: 50 } }, { id: 'equip-0-1-1', owner: 0, type: 'equip', cardInstance: { hp: 10 } }]), ['equip-0-1-1']);
+  assert.equal(frage([{ id: 'hero-1-0', owner: 1, type: 'hero' }]), undefined, 'Opfer-Stun auf den Gegner: allgemeine Zielwahl');
 });
 
 test('Kartenbild: Sacred Cattle hat natives Raster (76×51) und Index-Eintrag', () => {

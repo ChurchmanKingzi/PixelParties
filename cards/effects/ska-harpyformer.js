@@ -148,6 +148,7 @@ module.exports = {
       engine._inMctsSim = true;
       engine.enterFastMode();
       try {
+        require('./_cpu').unbekanntesAuswuerfeln(engine, cpuIdx, Math.floor(Math.random() * 4294967296));   // die CPU kennt Hand und Deckreihenfolge des Gegners nicht
         const source = { name: CARD_NAME, owner: cpuIdx, heroIdx };
         const psSim = engine.gs.players[cpuIdx];
         const hostSim = psSim?.heroes?.[heroIdx];

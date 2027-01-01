@@ -2787,6 +2787,8 @@ Any prompt whose `title` carries a dash, colon or interpolation needs an explici
 
 **Keep the play-gate and the handler on the same logic.** If `cpuResponse` will only ever pick certain targets (e.g. opponent-owned ones), gate the play itself with `cpuShouldPlay(engine, pi) → bool` using the SAME predicate. Otherwise the CPU plays the card, declines its own prompt, and the resolve aborts — repeatedly, since `{ aborted: true }` re-opens the targeting session.
 
+The answer to `'effectTarget'` is a plain array of target ids (`[pick.id]`), `null` = decline, `undefined` = let the brain decide. `{ selectedIds }` is never read, and a trailing `return null` also declines every `'generic'` prompt of the card.
+
 **3. Branchable prompts (`zonePick`, `cardGallery`, `confirm` …) are answered by the MCTS plan first.** If your `cpuResponse` encodes a rule the rollouts cannot see (Echo: keep her Support Zones free for later Salt Creatures), put `_cpuKarteEntscheidet: true` on the prompt data — then the card answers, not the plan (`promptHasPinnedAnswer` in `_cpu.js`).
 
 ### Platzierungsregel (Spielgestalter 18.12.2026)
@@ -2815,6 +2817,15 @@ Burn decks win by burning the **opponent's** targets, then Goff (doubled Burn wi
 ### Rein negative Effekte nie auf die eigene Seite (Spielgestalter 21.12.2026)
 
 A target prompt that only lays a **negative** status (`appliesStatus` in `getNegativeStatuses()`, no damage, no `allowOwnSide`/`side:'own'`) offers the CPU's MCTS plan, area pick, heuristic and MCTS recording no own targets while enemy targets exist (`negativOhneEigeneZiele` in `_cpu.js`). Exceptions: own Heroes the status helps (`cpuStatusSelfValue` > 0, e.g. Fiona), and anything **learned or declared**: deck rails, card `cpuResponse` and the learned target prior see the full list — if the prior picks an own target (a combo deck that wants to hit its own Heroes), that wins over the rule and over the MCTS plan; its training exploration draws from the full list too. If every enemy is protected (first-turn shield …), a cancellable prompt is cancelled and a forced one (`zwangBeginnen`, Chaos-Diamond) fizzles on a protected enemy — the same holds for forced damage prompts. So a card whose prompt lays a negative status (attachments like Curse included) passes `appliesStatus: '<status>'` in its target config.
+
+### Die Simulation hinterlässt nichts, und sie kennt nichts Verdecktes (Testrunde 6, 1.1.2027)
+
+`snapshot()` merkt den Inhalt jedes Objekts, das von `gs`, den Kartenkopien und den Engine-Feldern aus erreichbar ist (`_gedaechtnis.js`), `restore()` schreibt ihn in **dieselben** Objekte zurück. Ein Skript darf Heroes, Kopien, Listen und Closures also über eine CPU-Antwort hinweg festhalten, und neue Engine-Felder sind von selbst geschützt (Ausnahmen: `BLEIBT_NACH_SIMULATION` in `_engine.js`).
+
+* **Merker eines Kartenskripts nie in eine Modul-Variable** (`WeakMap`/`Map`/`Set`): sie überlebt die Simulation und gilt im echten Spiel als „schon geschehen". Entweder `inst.counters`/`gs` oder `const gezaehlt = new Merker()` (`require('./_gedaechtnis')`, Bedienung wie `WeakMap`, Schlüssel = Kartenkopie, Hero oder Engine).
+* **Was-wäre-wenn-Bewertungen** nie mit `push`/`pop`/`splice` auf den echten Stapeln (die `push`-Überlagerung leitet unter The Root of all Evil um): `wasWaereWenn` (`_was-waere-wenn.js`) rechnet auf Kopien.
+* Die Vorausschau würfelt unbekannte Gegnerhand, verdeckte Surprises und die Reihenfolge beider Decks aus (`_cpu-unbekannt.js`). Aufgedecktes bleibt.
+* Wächter: `test/cpu-spurlos.test.js`.
 
 ## CPU-Leitplanken (Deck-Regeln, `_cpu-leitplanken.js`)
 
@@ -27503,8 +27514,8 @@ Betroffen: Partien mit CPU-Gehirn (Rollouts auf der echten Engine). Reiner Mensc
 
 **Regel (neu):**
 * Keine Merker-Flags für „Abholung angemeldet". `_loeschAbholungAnmelden()` fragt, was WIRKLICH da ist: läuft die Abholung (`_loeschAbholungLaeuft`) oder liegt ihre Aktion (`_loeschAbholungFn`) in `_postChainActions`? Sonst wird sie (erneut) angemeldet — bei jeder Löschung UND zu Beginn jedes echten `_runPostChainActions`.
-* `snapshot()`/`restore()` führen `_loeschWarteschlange` mit (`loeschQ`): Einträge eines Rollouts gehören nie ins echte Spiel. Wird im echten Drain eine Simulations-Abholung verworfen, fällt die Warteschlange mit.
-* Neue Karten mit Zustand AUSSERHALB von `gs` (Engine-Felder) müssen in `snapshot()`/`restore()` oder selbstheilend (wie hier) sein.
+* `snapshot()`/`restore()` führen `_loeschWarteschlange` (wie jedes Engine-Feld) mit: Einträge eines Rollouts gehören nie ins echte Spiel. Wird im echten Drain eine Simulations-Abholung verworfen, fällt die Warteschlange mit.
+* Zustand in Engine-Feldern sichern `snapshot()`/`restore()` seit 1.1.2027 von selbst („Die Simulation hinterlässt nichts …“).
 
 **Matrix (Harness; a-04 mit Dante auf Sitz 0 und 1):** 7 Circles (2.–8.) × Dantes Spell-Weg (Selbst-Löschung / „−1"-Löschung) × Zustand (erster Zug · Vorzug mit gespielter Area · Vorzug mit Circle-Replay · Vorzug mit Third · eigene/gegnerische Area liegt · Dante nur DM1 · Dante ohne DM, anderer Held DM2 · Deck 3 Karten · Hand voll · 4 Zugwechsel) und alle 42 Paarungen „Circle X auf dem Brett, Circle Y gelöscht": Angebot erscheint und Replay läuft überall, wo der Kartentext es erlaubt (Ausnahme nach Text: Third mit leerem Deck nach Dantes Ziehen; Third zweimal im Zug). Seventh vom Vorzug zerstört/gelöscht + Creativity-Zug + Elixir of Quickness + Dante löscht eine von zwei Third Circle: Angebot erscheint (keine Sperre durch Creativity/Elixir/Seventh-Abgang). Abgelehntes erstes Third-Angebot verbraucht die Einmal-Sperre nicht. Echter Server (Puzzle-Raum, Socket-Pfad `activate_hero_effect`, echte Prompts) und echtes CPU-Spiel (3 eigene Züge mit Zugwechsel, Dante + Circles-Deck, „Which Hero casts"-Wahl): Angebot und Replay jedes Zuges.
 

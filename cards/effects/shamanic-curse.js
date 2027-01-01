@@ -30,6 +30,16 @@ module.exports = {
   // „If the Spell's level is now too high … it is negated" — nur dann ist sie eine Negation (Stubborn Getaway, Unguarded Gate; `_negation-shared.js`).
   wuerdeNegieren: (engine, ziel) => !ziel || !kostenNachErhoehung(engine, ziel).affordable,
 
+  // CPU: nur, wenn es den Gegner etwas kostet — der Spell wird zu hoch (negiert), oder sein Hero muss dafür mehr Karten abwerfen (Wisdom). Sonst bleiben Karte und Reaction für später.
+  cpuMeta: {
+    reactionHeuristic(engine) {
+      const link = engine._offeneKetten?.at(-1)?.at(-1);   // oberste Karte der offenen Kette
+      if (!link) return true;
+      const k = kostenNachErhoehung(engine, link);
+      return !k.affordable || k.newCost > k.oldCost;
+    },
+  },
+
   canActivate: () => false,
 
   reactionCondition: (gs, pi, engine, chainCtx) => {

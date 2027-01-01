@@ -130,7 +130,7 @@ module.exports = {
 
   // CPU: alle Hearts einsetzen.
   cpuResponse(engine, kind, p) {
-    if (kind === 'effectTarget' && p?.title === CARD_NAME) {
+    if (kind === 'effectTarget' && p?.config?.title === CARD_NAME) {
       return (p.validTargets || []).filter(t => !t.ineligible).map(t => t.id);
     }
     return undefined;

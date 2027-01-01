@@ -101,14 +101,14 @@ module.exports = {
 
   /** CPU: den eigenen Stun (Todeseffekt ①, Pflichtwahl) auf das entbehrlichste eigene Ziel legen: lieber eine Creature (schwächste zuerst) als einen Helden. */
   cpuResponse(engine, kind, promptData) {
-    if (kind === 'effectTarget' && promptData?.source === CARD_NAME) {
-      const ziele = promptData.validTargets || [];
+    const ziele = kind === 'effectTarget' ? (promptData.validTargets || []).filter(t => !t.ineligible) : [];
+    if (ziele.length && ziele.every(t => t.owner === (promptData.playerIdx ?? engine._cpuPlayerIdx))) {   // Opfer-Stun ② (Gegnerziele): die allgemeine Zielwahl
       const hp = (t) => (t.cardInstance ? engine.creatureCurrentHp?.(t.cardInstance) ?? 0 : 1e6);
       const kreaturen = ziele.filter(t => t.type === 'equip').sort((a, b) => hp(a) - hp(b));
       const pick = kreaturen[0] || ziele[0];
-      return pick ? { selectedIds: [pick.id] } : null;
+      return [pick.id];
     }
-    return null;
+    return undefined;
   },
 
   hooks: {
