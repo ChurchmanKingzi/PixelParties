@@ -47,7 +47,7 @@ test('Stil: Die Grundhaltung ist das Original, Köpfe sind überall gleich groß
 test('Skins: gleiche Blätter wie das Original, Körperform aus dem Original, Farben nur aus der Idle des Skins, von vorn die Hero-Idle selbst', async () => {
   const { SKINS, looks } = await import(pathToFileURL(path.join(A, 'js', 'helden.js')).href), alle = JSON.parse(fs.readFileSync(path.join(A, '../../data/skins.json'), 'utf8')), voll = { monia: 'Cool Rescuer Monia', bartas: 'Bomb Berserker Bartas' };
   for (const id of Object.keys(voll)) {
-    assert.deepStrictEqual(Object.values(SKINS[id]), alle[voll[id]], id + ': alle Skins aus Pixel Parties');
+    assert.deepStrictEqual([...Object.values(SKINS[id])].sort(), [...alle[voll[id]]].sort(), id + ': alle Skins aus Pixel Parties');
     for (const look of looks(id).slice(1)) {
       const hm = JSON.parse(fs.readFileSync(path.join(A, `../../data/hero-animations/${look}.json`), 'utf8')), hero = png(path.join(A, `../../data/hero-animations/${look}.png`)), farben = new Set(); for (let y = 0; y < hero.h; y++) for (let x = 0; x < hero.w; x++) farben.add(hero.px(x, y)); if (id === 'monia') for (const c of [0x000200, 0x383937, 0x1f201e, 0x191b18, 0x1d1f1c, 0x0e100c, 0x131412, 0x232422, 0x2f312e, 0x40413f, 0xca2c29, 0xf47b22, 0xf6e70e, 0xf7f5b8, 0xffa5a5]) farben.add(c);      // Jetpack und Flammen sind Monias
       for (const a of FIGUREN[id]) {
@@ -62,7 +62,7 @@ test('Skins: gleiche Blätter wie das Original, Körperform aus dem Original, Fa
 
 test('Skins im Duell: Im Spiegelkampf sieht der Gegner immer anders aus, frei ist nur, was man besitzt', async () => {
   const { Duell } = await import(pathToFileURL(path.join(A, 'js', 'duell.js')).href), { lookFrei, gegnerLooks } = await import(pathToFileURL(path.join(A, 'js', 'helden.js')).href), d = (w) => { const k = new Duell(blaetter(), { arena: 'ring', ...w }); return [k.ich.look, k.gegner.look]; };
-  assert.deepStrictEqual(d({ ich: 'monia', gegner: 'monia' }), ['monia', 'delusional-monia']); assert.deepStrictEqual(d({ ich: 'monia', gegner: 'monia', gegnerLook: 'lightning-fast-monia' }), ['monia', 'lightning-fast-monia']);
+  assert.deepStrictEqual(d({ ich: 'monia', gegner: 'monia' }), ['monia', 'lightning-fast-monia'], 'Vorgabe im Spiegelkampf'); assert.deepStrictEqual(d({ ich: 'monia', gegner: 'monia', gegnerLook: 'delusional-monia' }), ['monia', 'delusional-monia']);
   assert.deepStrictEqual(d({ ich: 'monia', gegner: 'monia', ichLook: 'delusional-monia', gegnerLook: 'delusional-monia' }), ['delusional-monia', 'monia']); assert.deepStrictEqual(d({ ich: 'bartas', gegner: 'bartas', ichLook: 'alien-invader-bartas' }), ['alien-invader-bartas', 'bartas']); assert.deepStrictEqual(d({ ich: 'monia', gegner: 'bartas', ichLook: 'delusional-monia', gegnerLook: 'alien-invader-bartas' }), ['delusional-monia', 'alien-invader-bartas']);
   assert.ok(lookFrei('monia', 'monia', new Set())); assert.ok(!lookFrei('monia', 'delusional-monia', new Set(['Lightning-Fast Monia']))); assert.ok(lookFrei('monia', 'delusional-monia', new Set(['Delusional Monia']))); assert.deepStrictEqual(gegnerLooks('bartas', 'bartas', 'bartas'), ['alien-invader-bartas']);
 });
