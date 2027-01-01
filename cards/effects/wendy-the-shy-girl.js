@@ -50,7 +50,7 @@ async function handAngebot(ctx) {
   });
   if (!engine._confirmSaidYes(ja)) return;
   const ok = await sofortAusHandBeschwoeren(engine, pi, CARD_NAME, {
-    source: CARD_NAME,
+    source: CARD_NAME, reaktion: true,
     nachZonenwahl: () => engine.showTriggeredEffect(CARD_NAME, { playerIdx: pi }),
   });
   if (ok) engine.sync();

@@ -111,20 +111,22 @@ module.exports = {
         return;
       }
 
-      const oi = engine.opponentOf(pi);
-      await engine.showTriggeredEffect(CARD_NAME, { playerIdx: pi });
+      await engine.mitGewaehltemGegner(pi, CARD_NAME, `Deal ${SCHADEN_GEGNER} damage to all Heroes of which opponent?`, null, async () => {
+        const oi = engine.opponentOf(pi);
+        await engine.showTriggeredEffect(CARD_NAME, { playerIdx: pi });
 
-      // ── Erst in die Ablage, dann zuenden ────────────────────────
-      // Reihenfolge nach dem Text: „send it to the discard pile AND
-      // deal …". So kann die Zuendung die Mite nicht noch einmal
-      // ueber ihren eigenen Todeszweig erwischen.
-      inst.counters._bombMiteSelfSend = true;         // kein Rueckschlag
-      await engine.actionMoveCard(inst, 'discard', { source: CARD_NAME, sourceOwner: pi });
+        // ── Erst in die Ablage, dann zuenden ────────────────────────
+        // Reihenfolge nach dem Text: „send it to the discard pile AND
+        // deal …". So kann die Zuendung die Mite nicht noch einmal
+        // ueber ihren eigenen Todeszweig erwischen.
+        inst.counters._bombMiteSelfSend = true;         // kein Rueckschlag
+        await engine.actionMoveCard(inst, 'discard', { source: CARD_NAME, sourceOwner: pi });
 
-      const quelle = { name: CARD_NAME, owner: pi, controller: pi, heroIdx: inst.heroIdx };
-      const getroffen = await explodiere(engine, quelle, oi, SCHADEN_GEGNER);
-      engine.log('bomb_mite_detonate', {
-        player: gs.players[pi]?.username, targets: getroffen, damage: SCHADEN_GEGNER,
+        const quelle = { name: CARD_NAME, owner: pi, controller: pi, heroIdx: inst.heroIdx };
+        const getroffen = await explodiere(engine, quelle, oi, SCHADEN_GEGNER);
+        engine.log('bomb_mite_detonate', {
+          player: gs.players[pi]?.username, targets: getroffen, damage: SCHADEN_GEGNER,
+        });
       });
     },
 
@@ -139,13 +141,12 @@ module.exports = {
       if (inst.counters?._bombMiteBackfired) return;
       const engine = ctx._engine;
       const pi = inst.controller ?? inst.owner;
-      const oi = engine.opponentOf(pi);
 
       // „by an OPPONENT's card or effect": ohne Quelle oder mit eigener
       // Quelle passiert nichts.
       const q = ctx.source;
       const taeter = q ? (q.owner ?? q.controller) : null;
-      if (taeter == null || taeter !== oi) return;
+      if (taeter == null || !engine.opponentsOf(pi).includes(taeter)) return;
 
       inst.counters = inst.counters || {};
       inst.counters._bombMiteBackfired = true;

@@ -16,9 +16,9 @@
 //  • „chooses another target you control": das GEWÄHLTE Ziel ist ein Held oder eine Kreatur, die der Besitzer der Winged Haressassin KONTROLLIERT (Kontrolle,
 //    nicht Brettseite) und NICHT diese Kreatur selbst. Flächeneffekte („all targets") wählen niemanden und lösen nichts aus; Ausrüstung/Anhängsel/Surprises/
 //    Areas/Abilities und Spielerziele sind keine „targets you control" in diesem Sinn (nur Held/Kreatur).
-//  • „chooses EXACTLY ONE … target" (Al 27.10.): das Angebot kommt nur, wenn die GESAMTWAHL des Effekts genau ein Ziel ist (`genauEinZiel`). KEIN Angebot — für keines der
+//  • „chooses EXACTLY ONE … target" : das Angebot kommt nur, wenn die GESAMTWAHL des Effekts genau ein Ziel ist (`genauEinZiel`). KEIN Angebot — für keines der
 //    Ziele —, wenn der Effekt mehrere Ziele wählt: Fireball mit zwei Zielen (`_redirectPickCount` > 1), Chain Lightning und andere Mehrfachketten (`_mehrTreffer`, von
-//    `engine.trefferAlsWahl` gesetzt), Mehrfachwähler (`maxTotal`/`selectCount`/`max`/`maxTargets` > 1) auch dann, wenn nur ein Ziel gültig ist/gewählt wurde. Macht ein
+//    `engine.trefferAlsWahl` gesetzt). Fireball auf nur EIN Ziel zählt als eines (Spielgestalter 1.1.2027, ersetzt Al 27.10.; wie Alleria, Anti-Magnet, Invisibility Cloak). Macht ein
 //    Effekt nacheinander mehrere EINZELwahlen (jede eine eigene Zielwahl, z. B. „trigger this effect as many times"), gilt jede Einzelwahl als eigene Wahl.
 //  • „redirect it to this Creature": die Kreatur muss in der Zielliste des Effekts stehen und wählbar sein (nicht `ineligible`: Zielschutz, Typ-/Level-Filter,
 //    „cannot be chosen"). Sonst gibt es kein Angebot (kein Leerlauf). (Mehrere Ziele ⇒ ohnehin kein Angebot, damit kann die Kreatur nie doppelt getroffen werden.)
@@ -92,10 +92,9 @@ function passendesZiel(engine, ownerIdx, inst, selected) {
 }
 
 /**
- * „chooses EXACTLY ONE other target": hat der Effekt insgesamt genau ein Ziel gewählt (Al 27.10.)? Nein, wenn
+ * „chooses EXACTLY ONE other target": hat der Effekt insgesamt genau ein Ziel gewählt? Es zählt die tatsächliche Wahl: Fireball auf nur ein Ziel gilt (Spielgestalter 1.1.2027, wie bei Alleria,
+ * Anti-Magnet und Invisibility Cloak). Nein, wenn
  *  • das Fenster mehrere gewählte Ziele sieht (`_redirectPickCount` > 1: Fireball mit zwei Zielen, Mehrfachwahlen),
- *  • der Wähler MEHRERE Ziele erlaubt, auch wenn nur eines gewählt wurde (Obergrenze `maxTotal`/`selectCount`/`max`/`maxTargets` > 1, Untergrenze > 1 —
- *    „Mehrfachziel-Karte mit nur einem gültigen Ziel": der Effekt wählt trotzdem mehrere),
  *  • der Treffer ein Einzelglied einer Mehrfachkette ist (`_mehrTreffer`, `engine.trefferAlsWahl`: Chain Lightning & Co.).
  * Effekte, die nacheinander mehrere EINZELwahlen machen (jede eine eigene Zielwahl), gelten je Wahl als eigener Fall.
  */
@@ -103,8 +102,6 @@ function genauEinZiel(config) {
   const c = config || {};
   if ((c._redirectPickCount ?? 1) !== 1) return false;
   if (c._mehrTreffer) return false;
-  for (const k of ['maxTotal', 'selectCount', 'max', 'maxTargets']) if (typeof c[k] === 'number' && c[k] > 1) return false;
-  if ((c.minRequired ?? c.minSelect ?? 0) > 1) return false;
   return true;
 }
 

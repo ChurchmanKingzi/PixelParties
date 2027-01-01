@@ -47,6 +47,149 @@ function hostHasWhiteEye(engine, ownerIdx, heroIdx) {
     c.heroIdx === heroIdx && c.name === EYE_NAME);
 }
 
+/** Der Gegner (`opponentOf`) wählt seine Ziele, der Sturm schlägt ein. */
+async function sturm(ctx) {
+  const engine = ctx._engine;
+  const gs     = engine.gs;
+  const ownerIdx = ctx.cardOwner;
+  const oppIdx   = engine.opponentOf(ownerIdx);
+
+  // Host must still be alive.
+  // ★ W25b (N2-06, Al: „Spell-Anhängsel liegen an gefrorenem/betäubtem/negiertem Träger NICHT still"): die frühere
+  // Prüfung frozen/stunned/negated entfällt — der Sturm tickt auch bei gestatusem Träger (Anhänge sind eigene Karten).
+  const host = ctx.attachedHero;
+  if (!host?.name || host.hp <= 0) return;
+
+  const oppPs = gs.players[oppIdx];
+  if (!oppPs) return;
+
+  // ── Collect every target the opponent controls ──
+  const cardDB = engine._getCardDB();
+  const targets = [];
+  // Kontrolle statt Seite (Styx 28.9.); IDs/owner bleiben physisch.
+  for (const { physOwner, heroIdx: hi, hero: h } of engine.heroesControlledBy(oppIdx)) {
+    if (!h?.name || h.hp <= 0) continue;
+    targets.push({
+      id: `hero-${physOwner}-${hi}`, type: 'hero',
+      owner: physOwner, heroIdx: hi, cardName: h.name,
+    });
+  }
+  for (const inst of engine.cardInstances) {
+    if ((inst.controller ?? inst.owner) !== oppIdx || inst.zone !== 'support') continue;
+    if (inst.faceDown) continue;
+    const cd = engine.getEffectiveCardData(inst) || cardDB[inst.name];
+    if (!cd || !engine.isChoosableAsCreature(inst, cd)) continue;   // Puppets: „can still be chosen like" eine Creature
+    const seite = engine.physicalSide(inst);
+    targets.push({
+      id: `equip-${seite}-${inst.heroIdx}-${inst.zoneSlot}`,
+      type: 'equip', owner: seite,
+      heroIdx: inst.heroIdx, slotIdx: inst.zoneSlot,
+      cardName: inst.name, cardInstance: inst,
+    });
+  }
+  if (targets.length === 0) return;
+
+  const dmg = hostHasWhiteEye(engine, ctx.cardHeroOwner ?? ownerIdx, ctx.cardHeroIdx)   // Styx 28.9.: Brettseite
+    ? BASE_DMG * 2 : BASE_DMG;
+  const pickCount = Math.min(MAX_TGTS, targets.length);
+
+  // ── Opponent picks up to `pickCount` of their own targets ──
+  // `damage: dmg` is consumed by `cpuResponse` so the CPU brain can
+  // distinguish "this hit kills the target" from "this hit leaves
+  // them alive" when assigning damage slots — same heuristic as
+  // chainTargetPick (Bottled Lightning).
+  const picked = await engine.promptEffectTarget(oppIdx, targets, {
+    title: CARD_NAME,
+    description: `${host.name}'s Gathering Storm forces you to pick ${pickCount} target${pickCount > 1 ? 's' : ''} to take ${dmg} damage.`,
+    confirmLabel: `⚡ Take ${dmg} Damage!`,
+    confirmClass: 'btn-danger',
+    cancellable: false,   // pflichtwahl: der GEGNER „must choose"
+    exclusiveTypes: false,
+    maxPerType: { hero: pickCount, equip: pickCount },
+    maxTotal: pickCount,
+    minRequired: pickCount,
+    damage: dmg,
+    // Spielgestalter 19.12.2026: Gathering Storm ist NICHT umleitbar (der Gegner wählt seine Ziele selbst; kein Umleitungsfenster). Ausdrücklich gesetzt, damit eine künftige zentrale
+    // Quellenauflösung für Wahlen des Gegners das nicht ändert.
+    _skipRedirectCheck: true,
+  });
+  if (!picked || picked.length === 0) return;
+
+  const source = { name: CARD_NAME, owner: ownerIdx, heroOwner: ctx.cardHeroOwner ?? ownerIdx, heroIdx: ctx.cardHeroIdx };
+  const chosen = picked.map(id => targets.find(t => t.id === id)).filter(Boolean);
+
+  // Pre-damage post-target hand-reaction window — one consolidated
+  // prompt per Gathering Storm tick for Sculpture Guards etc.
+  // A full-negate reaction (Storm Ring / Invisibility Cloak) bails
+  // this tick entirely — no animation, no damage, no side effects.
+  const _negR = await engine.preDamageMultiTargetWindow(source, chosen);
+  if (_negR?.effectNegated) return;
+
+  // ── Animate + damage each picked target ──
+  // Eigene Pixelart-Animation (Al 5.12.2026): rote Sturmblitze aus einer Gewitterwolke; mit The White Eye (doppelter Schaden)
+  // die extreme Fassung (`gathering_storm_bolt_eye`: weißes Auge in der Wolke, sechs Blitze, Hauptblitz). Klänge über ZONE_ANIM_SFX.
+  // Gewartet wird bis kurz nach dem letzten (Haupt-)Einschlag, dann fällt der Schaden.
+  const extrem = dmg !== BASE_DMG;
+  for (const t of chosen) {
+    engine._broadcastEvent('play_zone_animation', {
+      type: extrem ? 'gathering_storm_bolt_eye' : 'gathering_storm_bolt', owner: t.owner,
+      heroIdx: t.heroIdx, zoneSlot: t.type === 'hero' ? -1 : t.slotIdx,
+      duration: extrem ? 1350 : 900,
+    });
+  }
+  await engine._delay(extrem ? 760 : 480);
+
+  // ★ v1061 („Interference", Als Rulings 14.9.): EIN Einsatz, mehrere
+  // Ziele — das ist ein Flaechenschlag. Die Klammer nimmt die ECHTE
+  // gewaehlte Zielmenge; bei einem einzigen Ziel bleibt es ein
+  // Einzeltreffer und der Schutz greift korrekt nicht.
+  // ★★ v1185: Klammer meldet zusaetzlich die Kreaturen an das
+  // Anti-AoE-Fenster (Deepsea Idol).
+  await engine.beginAoeStrike(chosen.length, {
+    creatures: chosen
+      .filter(t => t.type !== 'hero')
+      .map(t => t.cardInstance || engine.zielKreatur(t))
+      .filter(Boolean),
+    heroes: chosen.filter(t => t.type === 'hero'),   // W78 (Pythia): Helden, die dieser Schlag faellt, sind todgeweiht
+    source, amount: dmg, type: 'destruction_spell', sourceOwner: ownerIdx,
+  });
+  try {
+    for (const t of chosen) {
+      if (t.type === 'hero') {
+        const tgtHero = gs.players[t.owner]?.heroes?.[t.heroIdx];
+        if (tgtHero && tgtHero.hp > 0) {
+          // Auftritt links am Feld (Als Regel 21.8.: beim Schadenzufuegen).
+          // `source` als Schluessel: ein Flaechenschlag reicht dasselbe
+          // Objekt an jeden Treffer weiter → EIN Auftritt, nicht je Ziel.
+          await engine.announceHookActivation(CARD_NAME, ownerIdx, { source });
+          // `festesZiel`: der Gegner waehlt seine Ziele selbst (Als Ruling 9.10.).
+          await engine.actionDealDamage(source, tgtHero, dmg, 'destruction_spell', { festesZiel: true });
+        }
+      } else {
+        const inst = t.cardInstance || engine.zielKreatur(t);
+        if (inst && inst.zone === 'support') {
+          await engine.actionDealCreatureDamage(
+            source, inst, dmg, 'destruction_spell',
+            { sourceOwner: ownerIdx, canBeNegated: true }
+          );
+        }
+      }
+    }
+  } finally { await engine.endMultiHit(); }
+
+  // W24b N2-13: ein Tick ist kein gewirkter Spell (`afterSpellResolved` feuert nie) — eine dabei verbrauchte Energy Aura sofort abraeumen
+  // (Ablage + 2 Karten), damit sie nicht bis zum Zugende liegt und den naechsten Tick (anderer Gathering Storm) abwehrt.
+  await engine.raeumeVerbrauchteSpellSchilde();
+
+  engine.log('gathering_storm_tick', {
+    player: gs.players[ownerIdx]?.username,
+    opponent: oppPs.username,
+    damage: dmg, doubled: dmg !== BASE_DMG,
+    targets: chosen.map(t => t.cardName),
+  });
+  engine.sync();
+}
+
 module.exports = {
   // Legt sich an „the user": den wirkenden Hero — wirkt eine Creature (Demon's Gate), ihren Wirts-Hero (Entscheidung 86).
   attachesToUser: true,
@@ -204,148 +347,11 @@ module.exports = {
      */
     onTurnStart: async (ctx) => {
       if (ctx.card.zone !== 'support') return;
-      const engine = ctx._engine;
-      const gs     = engine.gs;
-      const ownerIdx = ctx.cardOwner;
-      const oppIdx   = engine.opponentOf(ownerIdx);
-
-      // Only fires when the opponent is the active player (their turn start).
-      if (gs.activePlayer !== oppIdx) return;
-
-      // Host must still be alive.
-      // ★ W25b (N2-06, Al: „Spell-Anhängsel liegen an gefrorenem/betäubtem/negiertem Träger NICHT still"): die frühere
-      // Prüfung frozen/stunned/negated entfällt — der Sturm tickt auch bei gestatusem Träger (Anhänge sind eigene Karten).
+      const engine = ctx._engine, pi = ctx.cardOwner;
+      if (!engine.istGegnerzug(pi)) return;   // „at the start of each of THEIR turns"
       const host = ctx.attachedHero;
       if (!host?.name || host.hp <= 0) return;
-
-      const oppPs = gs.players[oppIdx];
-      if (!oppPs) return;
-
-      // ── Collect every target the opponent controls ──
-      const cardDB = engine._getCardDB();
-      const targets = [];
-      // Kontrolle statt Seite (Styx 28.9.); IDs/owner bleiben physisch.
-      for (const { physOwner, heroIdx: hi, hero: h } of engine.heroesControlledBy(oppIdx)) {
-        if (!h?.name || h.hp <= 0) continue;
-        targets.push({
-          id: `hero-${physOwner}-${hi}`, type: 'hero',
-          owner: physOwner, heroIdx: hi, cardName: h.name,
-        });
-      }
-      for (const inst of engine.cardInstances) {
-        if ((inst.controller ?? inst.owner) !== oppIdx || inst.zone !== 'support') continue;
-        if (inst.faceDown) continue;
-        const cd = engine.getEffectiveCardData(inst) || cardDB[inst.name];
-        if (!cd || !engine.isChoosableAsCreature(inst, cd)) continue;   // Puppets: „can still be chosen like" eine Creature
-        const seite = engine.physicalSide(inst);
-        targets.push({
-          id: `equip-${seite}-${inst.heroIdx}-${inst.zoneSlot}`,
-          type: 'equip', owner: seite,
-          heroIdx: inst.heroIdx, slotIdx: inst.zoneSlot,
-          cardName: inst.name, cardInstance: inst,
-        });
-      }
-      if (targets.length === 0) return;
-
-      const dmg = hostHasWhiteEye(engine, ctx.cardHeroOwner ?? ownerIdx, ctx.cardHeroIdx)   // Styx 28.9.: Brettseite
-        ? BASE_DMG * 2 : BASE_DMG;
-      const pickCount = Math.min(MAX_TGTS, targets.length);
-
-      // ── Opponent picks up to `pickCount` of their own targets ──
-      // `damage: dmg` is consumed by `cpuResponse` so the CPU brain can
-      // distinguish "this hit kills the target" from "this hit leaves
-      // them alive" when assigning damage slots — same heuristic as
-      // chainTargetPick (Bottled Lightning).
-      const picked = await engine.promptEffectTarget(oppIdx, targets, {
-        title: CARD_NAME,
-        description: `${host.name}'s Gathering Storm forces you to pick ${pickCount} target${pickCount > 1 ? 's' : ''} to take ${dmg} damage.`,
-        confirmLabel: `⚡ Take ${dmg} Damage!`,
-        confirmClass: 'btn-danger',
-        cancellable: false,   // pflichtwahl: der GEGNER „must choose"
-        exclusiveTypes: false,
-        maxPerType: { hero: pickCount, equip: pickCount },
-        maxTotal: pickCount,
-        minRequired: pickCount,
-        damage: dmg,
-        // Spielgestalter 19.12.2026: Gathering Storm ist NICHT umleitbar (der Gegner wählt seine Ziele selbst; kein Umleitungsfenster). Ausdrücklich gesetzt, damit eine künftige zentrale
-        // Quellenauflösung für Wahlen des Gegners das nicht ändert.
-        _skipRedirectCheck: true,
-      });
-      if (!picked || picked.length === 0) return;
-
-      const source = { name: CARD_NAME, owner: ownerIdx, heroOwner: ctx.cardHeroOwner ?? ownerIdx, heroIdx: ctx.cardHeroIdx };
-      const chosen = picked.map(id => targets.find(t => t.id === id)).filter(Boolean);
-
-      // Pre-damage post-target hand-reaction window — one consolidated
-      // prompt per Gathering Storm tick for Sculpture Guards etc.
-      // A full-negate reaction (Storm Ring / Invisibility Cloak) bails
-      // this tick entirely — no animation, no damage, no side effects.
-      const _negR = await engine.preDamageMultiTargetWindow(source, chosen);
-      if (_negR?.effectNegated) return;
-
-      // ── Animate + damage each picked target ──
-      // Eigene Pixelart-Animation (Al 5.12.2026): rote Sturmblitze aus einer Gewitterwolke; mit The White Eye (doppelter Schaden)
-      // die extreme Fassung (`gathering_storm_bolt_eye`: weißes Auge in der Wolke, sechs Blitze, Hauptblitz). Klänge über ZONE_ANIM_SFX.
-      // Gewartet wird bis kurz nach dem letzten (Haupt-)Einschlag, dann fällt der Schaden.
-      const extrem = dmg !== BASE_DMG;
-      for (const t of chosen) {
-        engine._broadcastEvent('play_zone_animation', {
-          type: extrem ? 'gathering_storm_bolt_eye' : 'gathering_storm_bolt', owner: t.owner,
-          heroIdx: t.heroIdx, zoneSlot: t.type === 'hero' ? -1 : t.slotIdx,
-          duration: extrem ? 1350 : 900,
-        });
-      }
-      await engine._delay(extrem ? 760 : 480);
-
-      // ★ v1061 („Interference", Als Rulings 14.9.): EIN Einsatz, mehrere
-      // Ziele — das ist ein Flaechenschlag. Die Klammer nimmt die ECHTE
-      // gewaehlte Zielmenge; bei einem einzigen Ziel bleibt es ein
-      // Einzeltreffer und der Schutz greift korrekt nicht.
-      // ★★ v1185: Klammer meldet zusaetzlich die Kreaturen an das
-      // Anti-AoE-Fenster (Deepsea Idol).
-      await engine.beginAoeStrike(chosen.length, {
-        creatures: chosen
-          .filter(t => t.type !== 'hero')
-          .map(t => t.cardInstance || engine.zielKreatur(t))
-          .filter(Boolean),
-        heroes: chosen.filter(t => t.type === 'hero'),   // W78 (Pythia): Helden, die dieser Schlag faellt, sind todgeweiht
-        source, amount: dmg, type: 'destruction_spell', sourceOwner: ownerIdx,
-      });
-      try {
-        for (const t of chosen) {
-          if (t.type === 'hero') {
-            const tgtHero = gs.players[t.owner]?.heroes?.[t.heroIdx];
-            if (tgtHero && tgtHero.hp > 0) {
-              // Auftritt links am Feld (Als Regel 21.8.: beim Schadenzufuegen).
-              // `source` als Schluessel: ein Flaechenschlag reicht dasselbe
-              // Objekt an jeden Treffer weiter → EIN Auftritt, nicht je Ziel.
-              await engine.announceHookActivation(CARD_NAME, ownerIdx, { source });
-              // `festesZiel`: der Gegner waehlt seine Ziele selbst (Als Ruling 9.10.).
-              await engine.actionDealDamage(source, tgtHero, dmg, 'destruction_spell', { festesZiel: true });
-            }
-          } else {
-            const inst = t.cardInstance || engine.zielKreatur(t);
-            if (inst && inst.zone === 'support') {
-              await engine.actionDealCreatureDamage(
-                source, inst, dmg, 'destruction_spell',
-                { sourceOwner: ownerIdx, canBeNegated: true }
-              );
-            }
-          }
-        }
-      } finally { await engine.endMultiHit(); }
-
-      // W24b N2-13: ein Tick ist kein gewirkter Spell (`afterSpellResolved` feuert nie) — eine dabei verbrauchte Energy Aura sofort abraeumen
-      // (Ablage + 2 Karten), damit sie nicht bis zum Zugende liegt und den naechsten Tick (anderer Gathering Storm) abwehrt.
-      await engine.raeumeVerbrauchteSpellSchilde();
-
-      engine.log('gathering_storm_tick', {
-        player: gs.players[ownerIdx]?.username,
-        opponent: oppPs.username,
-        damage: dmg, doubled: dmg !== BASE_DMG,
-        targets: chosen.map(t => t.cardName),
-      });
-      engine.sync();
+      await engine.mitGewaehltemGegner(pi, CARD_NAME, `Which opponent must choose ${MAX_TGTS} targets?`, null, () => sturm(ctx));
     },
   },
 };

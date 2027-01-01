@@ -38,6 +38,7 @@
 //     sie still — dieselbe Quellenpruefung wie beim Ausloeser.
 // ═══════════════════════════════════════════
 
+const { beschwoererWaehlen } = require('./_summon-eligibility');
 const CARD_NAME = 'Explosive Drone';
 const SCHADEN   = 150;
 
@@ -99,20 +100,8 @@ async function reagiereAufTod(ctx, opferName) {
   zonen = beschwoerbareZonen(engine, pi);
   if (zonen.length === 0) return;
 
-  let ziel = zonen[0];
-  if (zonen.length > 1) {
-    const wahl = await engine.promptGeneric(pi, {
-      type: 'zonePick',
-      title: CARD_NAME,
-      description: `Summon ${CARD_NAME} into which Support Zone?`,
-      zones: zonen,
-      cancellable: true,
-    });
-    if (!wahl || wahl.cancelled) return;
-    ziel = zonen.find(z => z.owner === (wahl.owner ?? pi) && z.heroIdx === wahl.heroIdx && z.slotIdx === wahl.slotIdx)
-      || zonen.find(z => z.heroIdx === wahl.heroIdx && z.slotIdx === wahl.slotIdx);
-    if (!ziel) return;
-  }
+  const ziel = await beschwoererWaehlen(engine, pi, zonen, CARD_NAME);   // Beschwörer wählen, Zone = seine erste freie
+  if (!ziel) return;
   const feld = ziel.owner ?? pi;   // Kontrolle statt Seite (Styx 28.9.)
 
   // ★ Grundregel (CARD_API): ein Effekt, der sich aus einem Hook heraus

@@ -151,10 +151,12 @@ module.exports = {
       await engine._delay(200);
 
       // ── Then draw ──
-      await engine.actionDrawCardsAnimated(pi, youDraw);
-      // Boris verzichtet nur aufs ABWERFEN — gezogen wird trotzdem.
       const _gegnerGeschuetzt = gs.firstTurnProtectedPlayer === oppIdx;
-      if (!_gegnerGeschuetzt && !gegnerAmbush) await engine.actionDrawCardsAnimated(oppIdx, oppDraw);
+      await engine.gemeinsamZiehen(pi, async () => {
+        await engine.actionDrawCardsAnimated(pi, youDraw);
+        // Boris verzichtet nur aufs ABWERFEN — gezogen wird trotzdem.
+        if (!_gegnerGeschuetzt && !gegnerAmbush) await engine.actionDrawCardsAnimated(oppIdx, oppDraw);
+      });
 
       engine.log('draw_card', {
         player: gs.players[pi]?.username,

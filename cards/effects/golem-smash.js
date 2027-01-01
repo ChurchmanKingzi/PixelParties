@@ -60,25 +60,29 @@ module.exports = {
 
       // ① Wie viele Karten? (0 … 10, hoechstens die Decksize)
       const max = deckAusgangGesperrt(engine, pi) ? 0 : Math.min(MAX_KARTEN, (ps.mainDeck || []).length);   // Knight of Kings [B]: nichts zu löschen
-      let menge = 0;
+      let menge = 0, abbrechbar = true;   // hat Gerrymander entschieden, ist die Attack gespielt
       if (max > 0) {
+        // „You may delete …": Gerrymander (Spielgestalter 1.1.2027) — Nein: nichts löschen; Ja: mindestens eine Karte.
+        const muss = await engine.gerrymanderMay(pi, CARD_NAME, `Delete up to ${MAX_KARTEN} of the top cards of your deck to increase the damage by ${PRO_KARTE} each?`);
+        const min = muss ? 1 : 0;
+        abbrechbar = muss == null;
         const optionen = [];
-        for (let k = 0; k <= max; k++) {
+        for (let k = min; k <= max; k++) {
           optionen.push({ id: String(k), label: `Delete ${k} card${k === 1 ? '' : 's'}  →  +${k * PRO_KARTE} damage` });
         }
-        const wahl = await engine.promptGeneric(pi, {
+        const wahl = muss === false ? { optionId: '0' } : await engine.promptGeneric(pi, {
           type: 'optionPicker',
           renderAs: 'slider',
-          sliderMin: 0, sliderMax: max, sliderStep: 1, sliderDefault: 0,
+          sliderMin: min, sliderMax: max, sliderStep: 1, sliderDefault: min,
           sliderUnit: ' cards',
           title: CARD_NAME,
           showCard: CARD_NAME,
           description: `Delete up to ${MAX_KARTEN} of the top cards of your deck: +${PRO_KARTE} damage per card (on top of ${hero.atk || 0} ATK).`,
           options: optionen,
-          cancellable: true,
+          cancellable: abbrechbar,
         });
         if (!wahl || wahl.cancelled) { gs._spellCancelled = true; return; }
-        menge = Math.max(0, Math.min(max, Number(wahl.optionId ?? wahl.id ?? 0) || 0));
+        menge = Math.max(min, Math.min(max, Number(wahl.optionId ?? wahl.id ?? 0) || 0));
       }
 
       // ② Ziel — Schadensanzeige mit der gewaehlten Menge.
@@ -92,7 +96,7 @@ module.exports = {
         description: `Delete ${menge} card${menge === 1 ? '' : 's'} and deal ${vorschau} damage to a target.`,
         confirmLabel: `🗿 Smash! (${vorschau})`,
         confirmClass: 'btn-danger',
-        cancellable: true,
+        cancellable: abbrechbar,
         condition: (t) => !(t.type === 'hero' && t.owner === seite && t.heroIdx === heroIdx),
       });
       if (!target) { gs._spellCancelled = true; return; }

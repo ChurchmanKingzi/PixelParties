@@ -11790,6 +11790,7 @@ async function doActivateCreatureEffect(room, pi, { heroIdx, zoneSlot, charmedOw
       heroIdx,
     };
     let creatureEffectChainResult;
+    const _fragen = room.engine.fragenAnGegner(pi);
     try {
       creatureEffectChainResult = await room.engine.executeCardWithChain({
         cardName: creatureName, owner: pi, heroIdx, cardType: room.engine.aktivEffektTyp(inst),
@@ -11866,7 +11867,8 @@ async function doActivateCreatureEffect(room, pi, { heroIdx, zoneSlot, charmedOw
     let resolved;
     const _negStand = room.engine.negationsStand();   // Negation nach der Zielwahl ≠ Abbruch (unten, `negiertSeit`)
     try {
-      resolved = await room.engine._alsAkteur(ctx, () => script.onCreatureEffect(ctx));   // 29.9.: Animationen auf die Brettseite
+      const _effekt = () => room.engine._alsAkteur(ctx, () => script.onCreatureEffect(ctx));
+      resolved = _umgelenkt != null ? await _effekt() : await room.engine.mitFensterPflicht(pi, _fragen, creatureEffectChainResult, _effekt);   // 29.9.: Animationen auf die Brettseite
       if (room.engine.nimmOpferFizzle()) resolved = true;   // v1313: fizzelt, aber verbraucht
       // Karten mit eigener Zielwahl haben den Auftritt schon selbst
       // ausgeloest; alle anderen bekommen ihn hier, nach dem Effekt.
@@ -12239,6 +12241,7 @@ async function doActivateFreeAbility(room, pi, { heroIdx, zoneIdx, zoneKind, cha
     // beide Seiten sehen den Auftritt.
     room.engine.armEffectAnnounce(abilityName, pi, 'board', { seite: borrowedFromOwner != null ? borrowerOwner : heroOwner, heroIdx: borrowedFromOwner != null ? borrowerHeroIdx : heroIdx });   // v349; Wirker fuer Blinded
     const _aktivierer = borrowedFromOwner != null ? { seite: borrowerOwner, heroIdx: borrowerHeroIdx } : { seite: heroOwner, heroIdx };   // Entscheidung 235: fällt dieser Hero vor der Auflösung aus, fizzelt die Ability
+    const _fragen = room.engine.fragenAnGegner(pi);
     const chainResult = await room.engine.executeCardWithChain({
       cardName: abilityName, owner: pi, heroIdx, cardType: 'Ability', goldCost: 0,
       resolve: null, fromBoard: true,
@@ -12309,7 +12312,7 @@ async function doActivateFreeAbility(room, pi, { heroIdx, zoneIdx, zoneKind, cha
     const aufLevel = abilityStufeNachKette(room.engine, heroOwner, heroIdx, zoneKind, zoneIdx, abilityName, level);
     const idolPflicht = aufLevel < level;   // W82 (Sinister Idol, Al): die Kette hat die Stufe gesenkt → die Auflösung ist Pflicht (kein Abbrechen)
     const _negStand = room.engine.negationsStand();   // Negation nach der Zielwahl ≠ Abbruch (unten, `negiertSeit`)
-    const resolved = await mitIdolPflicht(room.engine, pi, idolPflicht, () => room.engine._alsAktivierung(ctx, () => script.onFreeActivate(ctx, aufLevel)));
+    const resolved = await mitIdolPflicht(room.engine, pi, idolPflicht, () => room.engine.mitFensterPflicht(pi, _fragen, chainResult, () => room.engine._alsAktivierung(ctx, () => script.onFreeActivate(ctx, aufLevel))));
     // ── AUFTRITT ERST HIER (12.8., Als Befund an "Trade") ────────────
     // Vorher stand der Auftritt direkt hinter dem Chain-Fenster, also
     // VOR `onFreeActivate` und damit vor jeder Abfrage der Karte. Bei
@@ -13302,6 +13305,7 @@ async function doActivateAbility(room, pi, { heroIdx, zoneIdx, zoneKind, charmed
     // Luecke, keine Absicht. `'board'`: beide Seiten sehen sie.
     room.engine.armEffectAnnounce(abilityName, pi, 'board', { seite: borrowedFromOwner != null ? borrowerOwner : heroOwner, heroIdx: borrowedFromOwner != null ? borrowerHeroIdx : heroIdx });   // Wirker fuer Blinded
     const _aktivierer = borrowedFromOwner != null ? { seite: borrowerOwner, heroIdx: borrowerHeroIdx } : { seite: heroOwner, heroIdx };   // Entscheidung 235: fällt dieser Hero vor der Auflösung aus, fizzelt die Ability
+    const _fragen = room.engine.fragenAnGegner(pi);
     const chainResult = await room.engine.executeCardWithChain({
       cardName: abilityName, owner: pi, heroIdx, cardType: 'Ability', goldCost: 0, resolve: null,
       fromBoard: true,
@@ -13366,7 +13370,7 @@ async function doActivateAbility(room, pi, { heroIdx, zoneIdx, zoneKind, charmed
     const idolPflicht = aufLevel < level;   // W82 (Sinister Idol, Al): gesenkte Auflösung = Pflicht, kein Abbrechen
     const _negStand = room.engine.negationsStand();   // Negation nach der Zielwahl ≠ Abbruch (unten, `negiertSeit`)
     const _aktionspreis = room.engine.aktionspreisBereit(heroOwner, heroIdx);   // Saint Nicolas: die Potion geht mit dem ersten Schritt der Ability, vor ihrer Wirkung
-    let result = await mitIdolPflicht(room.engine, pi, idolPflicht, () => room.engine._alsAktivierung(ctx, () => script.onActivate(ctx, aufLevel)));
+    let result = await mitIdolPflicht(room.engine, pi, idolPflicht, () => room.engine.mitFensterPflicht(pi, _fragen, chainResult, () => room.engine._alsAktivierung(ctx, () => script.onActivate(ctx, aufLevel))));
     if (room.engine.nimmOpferFizzle()) result = true;   // v1313: fizzelt, aber verbraucht
     // Auftritt NACH dem Handler (siehe doActivateFreeAbility) — eine
     // abgebrochene Aktivierung darf keine Karte einblenden.
@@ -14074,10 +14078,12 @@ async function doActivateEquipEffect(room, pi, { heroIdx, zoneSlot, heroOwner: h
 
   try {
     // „treated as an Ability": die Aktivierung öffnet dieselben Fenster wie die einer freien Ability (`doActivateFreeAbility`) — Kette (Ragnarock …), danach Surprises (Cybug LADYBUG).
+    const _fragen = room.engine.fragenAnGegner(pi);
+    let _kette = null;
     if (_alsAbility) {
       const _nutzer = { seite: _leiher?.borrowerOwner ?? _brett, heroIdx: _leiher?.borrowerHeroIdx ?? heroIdx };   // Entscheidung 235
       room.engine.armEffectAnnounce(cardName, pi, 'board', { seite: _leiher?.borrowerOwner ?? _brett, heroIdx: _leiher?.borrowerHeroIdx ?? heroIdx });
-      const kette = await room.engine.executeCardWithChain({
+      const kette = _kette = await room.engine.executeCardWithChain({
         cardName, owner: pi, heroIdx, cardType: 'Ability', goldCost: 0, resolve: null, fromBoard: true,
         abilityZone: { heroOwner: _brett, heroIdx, zoneIdx: zoneSlot, zoneKind: 'support', level: 1 }, beschwoerer: _nutzer,
       });
@@ -14104,7 +14110,8 @@ async function doActivateEquipEffect(room, pi, { heroIdx, zoneSlot, heroOwner: h
     const _negStand = room.engine.negationsStand();   // Negation nach der Zielwahl ≠ Abbruch (unten, `negiertSeit`)
     room.engine._ausruestungsEffekt = ctx.card?.id;   // welche Kopie gerade benutzt wird (Rocket Sneeze: zwei Pocket Catapults an einem Hero sind zwei Anlässe)
     let resolved;
-    try { resolved = await room.engine[_alsAbility ? '_alsAktivierung' : '_alsAkteur'](ctx, () => script.onEquipEffect(ctx)); } finally { room.engine._ausruestungsEffekt = null; }
+    const _effekt = () => room.engine[_alsAbility ? '_alsAktivierung' : '_alsAkteur'](ctx, () => script.onEquipEffect(ctx));
+    try { resolved = _kette ? await room.engine.mitFensterPflicht(pi, _fragen, _kette, _effekt) : await _effekt(); } finally { room.engine._ausruestungsEffekt = null; }
     if (room.engine.nimmOpferFizzle()) resolved = true;   // v1313: fizzelt, aber verbraucht
     if (resolved !== false) room.engine.announceActiveEffect();
     room.engine.clearEffectAnnounce();
@@ -19946,6 +19953,8 @@ io.on('connection', (socket) => {
     if (room.gameState.players.some(ps => ps.left)) { for (let i=0;i<2;i++) sendGameState(room, i); return; }
     if (room.gameState.rematchRequests.length >= 2) {
       const loserIdx = room.gameState.result.winnerIdx === 0 ? 1 : 0;
+      // Die Revanche beginnt mit den Ausgangsdecks, nicht mit dem Stand nach dem Seitendeck-Tausch des vorigen Satzes (Spielgestalter 1.1.2027)
+      (room._originalDecks || []).forEach((d, i) => { if (d?.mainDeck && room._currentDecks?.[i]) room._currentDecks[i] = JSON.parse(JSON.stringify(d)); });
       // Set up fresh game state FIRST so both players see their new hands
       try {
         await setupGameState(room);

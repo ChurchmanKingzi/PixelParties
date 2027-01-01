@@ -151,6 +151,14 @@ const sz = {
     }
     return r;
   },
+  // Revanche nach einem Satz mit Seitendeck-Tausch: sie beginnt mit dem Ausgangsdeck [Tausch wirkte im Satz, Deck der Revanche = Ausgangsdeck]
+  ausgangsdeck: async () => {
+    const g = await partie(3, true), vorher = JSON.stringify(g.room._originalDecks[0].mainDeck); let v = g.b.ev.length;
+    g.b.emit('surrender_game', { roomId: g.id }); await until(() => g.b.has('side_deck_phase')); const d = g.room._currentDecks[0]; d.mainDeck[0] = d.sideDeck[0]; d.sideDeck[0] = JSON.parse(vorher)[0];
+    for (const u of [g.a, g.b]) u.emit('side_deck_done', { roomId: g.id }); await naechstes(g, v); const getauscht = JSON.stringify(g.room._currentDecks[0].mainDeck) !== vorher;
+    g.b.emit('surrender_match', { roomId: g.id }); await until(() => g.gs().result?.setOver); v = g.b.ev.length; for (const u of [g.a, g.b]) u.emit('request_rematch', { roomId: g.id }); await naechstes(g, v);
+    return [getauscht, JSON.stringify(g.room._currentDecks[0].mainDeck) === vorher];
+  },
   // Skill Test: der Spieler am Zug geht mit offener Zielwahl (Aufgabe, LEAVE, Verbindung weg) → niemand hängt, der Nächste greift an
   skilltest: async () => {
     const r = {}, x3 = s => [s, s, s], Rules = require(R + 'public/skilltest-rules.js'), battle = require(R + 'skilltest/battle.js'), { CardPool } = require(R + 'skilltest/pool.js'), { getCardDB } = require(R + 'cards/effects/_card-db');
@@ -174,6 +182,11 @@ const sz = {
     { const g = await kampf(); g.us[0].emit('use_potion', { roomId: g.id, cardName: 'Smoke Vial', handIndex: 0 }); const f = await until(() => g.gs.effectPrompt);
       g.us[0].emit('effect_prompt_response', { roomId: g.id, promptId: f?.promptId, response: { playerIdx: 2 } }); await until(() => g.gs.players[2].heroes[0].statuses?.blinded);
       r.gegnerwahl = [f?.type, ...g.gs.players.map(p => p.heroes.filter(h => h.statuses?.blinded).length)]; g.us.forEach(u => u.ws.close()); }
+    // Dauer-Auslöser („your opponent" ohne Zielwahl): der Besitzer wählt bei jedem Auslösen, hier den, der nicht der nächste Sitz ist [Auswahl, Gold aller]
+    { const g = await kampf('Mimic'); g.gs.players.forEach(p => { p.gold = 20; }); let f = null;
+      for (let i = 0; i < 6 && !f; i++) { const pi = g.gs.activePlayer; g.us[pi].emit('st_pass_round', { roomId: g.id }); await until(() => (f = g.gs.effectPrompt?.type === 'playerPicker' ? g.gs.effectPrompt : null) || (g.gs.activePlayer !== pi && !g.st.busy), 3000); }
+      if (f) { g.us[1].emit('effect_prompt_response', { roomId: g.id, promptId: f.promptId, response: { playerIdx: 0 } }); await until(() => g.gs.players[0].gold === 10, 3000); }
+      r.dauer = [f?.ownerIdx, f?.allowedPlayers, g.gs.players.map(p => p.gold)]; g.us.forEach(u => u.ws.close()); }
     // LEAVE nach dem Ausscheiden: die CPU führt die Creature (Haressassin) weiter
     const g = await kampf('Haressassin'); for (const h of g.gs.players[1].heroes) h.hp = 0; await g.e.checkAllHeroesDead(); g.us[1].emit('leave_game', { roomId: g.id });
     await until(() => g.gs.players[1].left); g.us[0].emit('st_pass_round', { roomId: g.id });
