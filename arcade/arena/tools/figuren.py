@@ -406,6 +406,33 @@ def setze(a, k, d, figur):
     return o
 
 
+def hals(a, o, k, seite, d):
+    """Der Originalkopf ist oft kleiner als der gemalte: Was dadurch zwischen Kopf und Rumpf leer wurde, schließen (a = vorher, o = mit Originalkopf k). Wo Haar war,
+    fällt es bis auf die Schultern, sonst Jacke. Von hinten sieht man keinen nackten Nacken."""
+    p = a[..., :3].astype(int)
+    haar = (a[..., 3] > 0) & (p[..., 2] > p[..., 0] + 18) & (p[..., 2] > p[..., 1] + 8) & (p[..., 0] < 150)
+    dunkel = (a[..., 3] > 0) & (p.max(-1) < 110) & ~haar
+    kopf_nah = dicker(k[..., 3] > 0, 5)
+    for _ in range(3):
+        voll = o[..., 3] > 0
+        seiten = [np.maximum.accumulate(voll, 0), np.flip(np.maximum.accumulate(np.flip(voll, 0), 0), 0), np.maximum.accumulate(voll, 1), np.flip(np.maximum.accumulate(np.flip(voll, 1), 1), 1)]
+        nachbarn = sum(np.pad(voll, 1)[1 + y:65 + y, 1 + x:65 + x].astype(int) for y, x in ((0, 1), (1, 0), (0, -1), (-1, 0)))
+        luecke = ~voll & (a[..., 3] > 0) & kopf_nah & (sum(q.astype(int) for q in seiten) >= 3) & (nachbarn >= 1)
+        if not luecke.any():
+            break
+        o[luecke & haar] = (*rgb('001a33'), 255)
+        o[luecke & ~haar] = (*rgb('191b18'), 255)
+        o[luecke & dunkel] = a[luecke & dunkel]
+    if seite in ('nw', 'n') and d == 0:
+        ys, xs = np.nonzero(k[..., 3])
+        haut = (o[..., 3] > 0) & (k[..., 3] == 0) & (o[..., 0] > 190) & (o[..., 2] < 215)
+        for i in inseln(haut):
+            y, x = np.nonzero(i)
+            if y.min() <= ys.max() + 2 and xs.min() <= x.mean() <= xs.max() and not (dicker(i, 1) & ist(o, [rgb('311800')])).any():
+                o[i] = (*rgb('001a33'), 255)
+    return o
+
+
 _roh = {}
 
 
@@ -440,8 +467,13 @@ def streifen(figur, bew, seite, saat):
         v, d = (liegt[0], liegt[1]) if liegt and liegt[2] <= i <= liegt[3] else (seite, 0)
         such = drehkopf(kopf(figur, v, '', 0), d)
         _, dy, dx = suche(a, such)
+        if (figur, bew, seite) == ('monia', 'flug', 'nw') and i:
+            dy += 1                                    # satt auf den Schultern
         k = np.roll(drehkopf(kopf(figur, v, '' if ruhe else aus, i), d), (dy, dx), (0, 1))
+        vorher = a
         a = setze(a, k, d, figur)
+        if figur == 'monia':
+            a = hals(vorher, a, k, v, d)
         if aus == 'schrei':                            # vom größeren gemalten Mund bleibt unter dem Kinn nichts stehen
             ys, xs = np.nonzero(k[..., 3])
             for y in range(ys.max() + 1, ys.max() + 4):
