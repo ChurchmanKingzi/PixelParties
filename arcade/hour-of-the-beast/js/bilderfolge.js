@@ -145,12 +145,32 @@ const ENDE_KRIS = [
   ritual(['me_1', 'me_2']), { ...ANKUNFT, texte: ['me_3'] },
   { ...OUTRO[3], texte: ['me_4'], toene: [[.1, 'fire1', .6, .7]], male(g, t) { kulisse(g, 'lava'); wesen(g, 'baaliel', t, M, 66); leute(g, 'chars4', 1, 2, t, M + 34, 68); leute(g, 'chars1', 5, 0, t, M - 18, 110); leute(g, 'chars2', 5, 0, t, M + 18, 110); [-84, -56, 84, 112].forEach((dx, i) => wesen(g, 'daemon', t + i * .4, M + dx, 78 + (i === 0 || i === 3 ? 18 : 0) - Math.abs(Math.sin(t * 3 + i)) * 3)); funken(g, t, 30); } },
 ];
-/** Die vier Enden, je nachdem, wen Kris beschuldigt. geloest: nur das richtige bringt die Belohnung. */
+// ── Ende „gehoert“: Asriel überführt UND Stephen vertraut Kris genug, um auf seine Warnung vor dem falschen Kreis zu hören (tools/gespraech.py) ──
+/** Klapptisch mit Kuchen, Licht von oben links. */
+function kuchentisch(g, x, y) {
+  g.fillStyle = '#08060c'; g.fillRect(x - 31, y - 17, 62, 9); for (const d of [-27, 23]) g.fillRect(x + d, y - 9, 5, 10); g.fillStyle = '#5a341a'; for (const d of [-26, 24]) g.fillRect(x + d, y - 8, 3, 8);
+  g.fillStyle = '#e2d8cb'; g.fillRect(x - 30, y - 16, 60, 7); g.fillStyle = '#fff8e8'; g.fillRect(x - 30, y - 16, 60, 2); g.fillStyle = raster(g, '#8b0d0d', 8); g.fillRect(x - 30, y - 12, 60, 3); g.fillStyle = raster(g, '#a89370', 6); g.fillRect(x + 10, y - 14, 20, 5);
+  [[-22, '#f8b4c8'], [-8, '#5a341a'], [6, '#f4ae64'], [19, '#f8b4c8']].forEach(([d, f]) => { g.fillStyle = '#08060c'; g.fillRect(x + d - 5, y - 22, 11, 7); g.fillStyle = '#b06746'; g.fillRect(x + d - 4, y - 18, 9, 2); g.fillStyle = f; g.fillRect(x + d - 4, y - 21, 9, 3); g.fillStyle = raster(g, '#ffffff', 6); g.fillRect(x + d - 4, y - 21, 5, 1); g.fillStyle = '#e73b41'; g.fillRect(x + d, y - 24, 2, 2); });
+}
+/** Zwei Zellen nebeneinander: Mauer und Boden aus der Karte, davor Gitter. */
+function zellen(g, t, male) {
+  g.fillStyle = '#000000'; g.fillRect(0, 0, BK, HB); const b = dasBild('boden'); for (const x0 of [56, 168]) { g.drawImage(b, 96, 144, 48, 48, x0, 22, 48, 48); g.drawImage(b, 96, 144, 48, 48, x0 + 48, 22, 48, 48); g.drawImage(b, 112, 176, 48, 32, x0, 70, 48, 32); g.drawImage(b, 112, 176, 48, 32, x0 + 48, 70, 48, 32); }
+  male(); for (const x0 of [56, 168]) { for (let x = x0 + 3; x < x0 + 96; x += 11) { g.fillStyle = '#08060c'; g.fillRect(x - 1, 20, 4, 84); g.fillStyle = '#808898'; g.fillRect(x, 20, 1, 84); g.fillStyle = '#3e3e51'; g.fillRect(x + 1, 20, 1, 84); } g.fillStyle = '#08060c'; g.fillRect(x0 - 2, 17, 100, 6); g.fillRect(x0 - 2, 101, 100, 6); g.fillStyle = '#3e3e51'; g.fillRect(x0 - 1, 18, 98, 4); g.fillRect(x0 - 1, 102, 98, 4); g.fillStyle = raster(g, '#808898', 8); g.fillRect(x0 - 1, 18, 98, 2); g.fillRect(x0 - 1, 102, 98, 2); }
+}
+const ENDE_GEHOERT = [
+  { ...ritual(['ge_1'], false), toene: [[.6, 'clock', .5, .7], [1.6, 'clock', .5, .7], [2.6, 'clock', .5, .7]] },
+  { texte: ['ge_2'], toene: STERNE.map((_, i) => [1.2 + i * .6, 'clock', .45, 1.2 - i * .1]), male(g, t) { kulisse(g, 'sterne'); g.fillStyle = '#8b0d0d'; for (let i = 0; i < 5; i++) linie(g, ...STERNE[i * 2 % 5], ...STERNE[(i * 2 + 2) % 5], 1 - klemme((t - 1.2 - i * .6) / .5)); STERNE.forEach(([x, y], i) => { const k = t - 1.6 - i * .6; if (k < .4) stern(g, x, y, k < 0 ? 9 : .1, t + i * .3); }); } },
+  { texte: ['ge_3'], toene: [[1.4, 'footstep', .5, .7], [2.4, 'footstep', .4, .75], [3.4, 'footstep', .3, .8]], male(g, t) { kulisse(g, 'lava'); wesen(g, 'baaliel', t, M, 70); text(g, '...', M - 6, 22, { farbe: '#e2d8cb' }); const k = Math.max(0, t - 1.2) * 15; [[-46, 104, -1], [-82, 88, -1], [46, 104, 1], [82, 88, 1], [-20, 122, -1], [20, 122, 1]].forEach(([dx, y, r], i) => wesen(g, 'daemon', t + i * .3, M + dx + r * k, y - (k ? Math.abs(Math.sin(t * 7 + i)) * 3 : 0))); funken(g, t, 16); } },
+  { texte: ['ge_4'], toene: [[1, 'item1', .6, 1], [3, 'item1', .6, 1.2], [5, 'item1', .6, 1.1]], male(g, t) { kulisse(g, 'sterne'); leute(g, 'chars3', 5, 2, t, 196, 106); leute(g, 'chars2', 5, 2, t, 224, 107); leute(g, 'chars2', 1, 3, t, 252, 108); kuchentisch(g, 212, 120); const k = Math.min(34, t * 9); leute(g, 'chars4', 5, 1, t, 92 + k, 121, k < 34); leute(g, 'chars3', 1, 1, t, 66 + k, 123, k < 34); wesen(g, 'mutter', t, 122 + k, 124 - (k < 34 ? Math.abs(Math.sin(t * 8)) * 2 : 0)); } },
+  { texte: ['ge_5'], toene: [[.8, 'punch2', .4, 1.2], [2.2, 'punch2', .4, .9], [3.6, 'punch2', .4, 1.2]], male(g, t) { const wer = Math.floor(t / 1.4) % 2; zellen(g, t, () => { leute(g, 'chars1', 5, 1, t, 104, 98 - (wer ? 0 : Math.abs(Math.sin(t * 9)) * 3)); leute(g, 'chars4', 1, 3, t, 216, 98 - (wer ? Math.abs(Math.sin(t * 9)) * 2 : 0)); }); text(g, wer ? 'SIX!' : 'FIVE!', wer ? 216 : 104, 54, { an: 'm', farbe: wer ? '#903ae6' : '#e73b41' }); } },
+];
+/** Die fünf Enden, je nachdem, wen Kris beschuldigt. geloest: nur das richtige bringt die Belohnung. */
 export const ENDEN = {
   asriel: { nr: 1, titel: 'Nobody Listens to Kris', bilder: OUTRO, geloest: true },
   rhia: { nr: 2, titel: 'Deep Roots', bilder: ENDE_RHIA },
   stephen: { nr: 3, titel: 'A Very Large Hole', bilder: ENDE_STEPHEN },
   kris: { nr: 4, titel: 'Everybody Listens to Kris', bilder: ENDE_KRIS },
+  gehoert: { nr: 5, titel: 'Somebody Listens to Kris', bilder: ENDE_GEHOERT, geloest: true, gut: true },
 };
 
 export class Bilderfolge {

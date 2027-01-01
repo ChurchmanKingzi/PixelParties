@@ -6,14 +6,15 @@
 //   { art: 'text', id, oben }   Textbox aus daten/texte.json         { art: 'wahl', worte: […], abbruch, text }   Auswahl         { art: 'ende', wie }   eines der Enden beginnt
 // und `antwort(n)` löst sie ein.
 //
-// Befehle sind Listen [Code, Tiefe, …]; die Codes sind die des RPG Makers, dazu 'text', 'flamme', 'flammenaus', 'ausklang' vom Import.
+// Befehle sind Listen [Code, Tiefe, …]; die Codes sind die des RPG Makers, dazu 'text', 'flamme', 'flammenaus', 'uhr', 'ausklang' vom Import.
 // Richtungen wie im Figurenblatt: 0 oben, 1 rechts, 2 unten, 3 links.
 export const DT = 1 / 60;
 const DX = [0, 1, 0, -1], DY = [-1, 0, 1, 0], BIT = [8, 4, 1, 2];      // Bit der Begehbarkeit je Richtung
 const SCHRAEG = { 4: [0, 1], 5: [2, 1], 6: [2, 3], 7: [0, 3] };      // schräge Laufbefehle: senkrecht, waagerecht
 const HELD = 10001, DIESES = 10005, INGO = 24;
 export const SCHALTER = { intro: 7, zurueck: 60 }, HINWEISE = 70;
-const WARTEN = 20, SPUR = 20000;      // Takte eines Wartebefehls im Laufweg; Höchstzahl der Befehle in einem Takt
+const WARTEN = 20, GEHTEMPO = 21, BLENDE = 1 / 84, SCHNELLBLENDE = 1 / 12;      // Kris geht 21/256 Feld je Takt (rund 5 Felder je Sekunde); eine Blende dauert 1,4 s, die der Explosion einen Wimpernschlag
+const LAUT = [0, .14, .16, .2, .26, .42, .5], SPUR = 20000;      // Takte eines Wartebefehls im Laufweg; Höchstzahl der Befehle in einem Takt
 const LAUFTAKT = [16, 12, 10, 8, 7, 6], STEHTAKT = [12, 10, 8, 6, 5, 4], DREHTAKT = [24, 16, 12, 8, 6, 4];
 /** Ingos Erinnerung, wenn man ihn anspricht: [Schalter, der den Fund vermerkt, Text]. */
 const SPUREN = [[59, 'h_tuer'], [58, 'h_rachel'], [57, 'h_rhia'], [56, 'h_asriel'], [50, 'h_bett'], [48, 'h_erwin'], [47, 'h_riss']];
@@ -64,7 +65,11 @@ export class Rpg {
     for (const id in this.z.fig) if (this.z.fig[id].seite >= 0 && !this.z.fig[id].weggeraeumt && im(this.z.fig[id])) return false;
     return !im(this.z.held);
   }
-  gehe(f, dx, dy) { f.x += dx; f.y += dy; f.zug = [dx, dy]; f.rest = 256; }
+  gehe(f, dx, dy) {
+    f.x += dx; f.y += dy; f.zug = [dx, dy]; f.rest = 256;
+    if (this.schnell || !f.bild || this.z.blende.jetzt > .6 || this.z.ton.jetzt < .4 || (f === this.z.fig[INGO] && this.an(SCHALTER.intro) && !this.an(61))) return;      // Schritte hört man, auch aus dem Nebenraum
+    this.melde('klang', { name: 'schritt', laut: f === this.z.held && !f.weg ? .15 : LAUT[f.tempo], rate: f.tempo >= 5 ? 1.12 : 1, x: (f.x - 10) / 10, dedupe: f.tempo >= 5 ? 95 : 150 });
+  }
   schaue(f, d) { if (!f.fest) f.dir = d; }
   zu(f, g) { const dx = g.x - f.x, dy = g.y - f.y; if (dx || dy) this.schaue(f, Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 1 : 3) : dy > 0 ? 2 : 0); }
   /** Ein Schritt eines Laufwegs; false = blockiert. */
@@ -90,8 +95,10 @@ export class Rpg {
     else if (c === 38 || c === 39) f.starr = c === 38;
     return true;
   }
+  /** Kris (und Ingo hinter ihm) gehen beim Erkunden gemächlicher, als die festen Stufen des RPG Makers erlauben. */
+  tempoVon(f) { const t = 1 << (1 + f.tempo); return (f === this.z.held && !f.weg) || (f === this.z.fig[INGO] && this.an(SCHALTER.intro) && !this.an(61)) ? Math.min(t, GEHTEMPO) : t; }
   bewege(f, id) {
-    if (f.rest > 0) f.rest = Math.max(0, f.rest - (1 << (1 + f.tempo)));
+    if (f.rest > 0) f.rest = Math.max(0, f.rest - this.tempoVon(f));
     if (f.pause > 0) { f.pause--; return; }
     for (let n = 0; f.weg && !f.rest && !f.pause && n < 60; n++) {
       const w = f.weg; if (w.i >= w.schritte.length) { if (w.rep) { w.i = 0; if (n) break; } else { f.weg = null; break; } }
@@ -146,13 +153,14 @@ export class Rpg {
         case 10210: for (let i = a2; i <= (a === 1 ? a3 : a2); i++) z.s[i] = a4 === 2 ? !z.s[i] : a4 === 0; this.seiten(); break;
         case 10220: { const x = this.wert(a2), y = a5 === 0 ? a6 : a5 === 1 ? this.wert(a6) : a5 === 6 ? this._feld(this.wer(a6, f.id), a7) : 0; z.v[a2] = [y, x + y, x - y, x * y, y ? Math.trunc(x / y) : x, y ? x % y : 0][a4]; this.seiten(); break; }
         case 10860: { const g = this.wer(a, f.id); g.x = a2 ? this.wert(a3) : a3; g.y = a2 ? this.wert(a4) : a4; g.rest = 0; if (a5) g.dir = a5 - 1; break; }
-        case 11010: case 11020: z.blende.ziel = c === 11010 ? 1 : 0; if (this.schnell) z.blende.jetzt = z.blende.ziel; f.auf = 'blende'; this.melde(c === 11010 ? 'zu' : 'auf'); return true;
+        case 11010: case 11020: z.blende.ziel = c === 11010 ? 1 : 0; z.blende.flott = a === 9; if (this.schnell) z.blende.jetzt = z.blende.ziel; f.auf = 'blende'; this.melde(c === 11010 ? 'zu' : 'auf'); return true;
         case 11030: z.ton = { jetzt: z.ton.jetzt, von: z.ton.jetzt, ziel: a / 100, t: 0, d: b[6] * 6 }; if (!z.ton.d) z.ton.jetzt = z.ton.ziel; if (b[7]) { f.w = b[6] * 6; return true; } break;
         case 11110: z.bilder[a2] = { name: a, deckt: 100 - b[9], von: 0, ziel: 100 - b[9], t: 0, d: 0 }; break;
         case 11120: { const p = z.bilder[a], ziel = 100 - b[8]; if (p) { p.von = p.deckt; p.ziel = ziel; p.t = 0; p.d = b[16] * 6; if (!p.d) p.deckt = ziel; } break; }
         case 11130: delete z.bilder[a]; break;
         case 11330: { const g = this.wer(a, f.id); if (g) { g.weg = { schritte: b[6], i: 0, rep: b[4], skip: b[5] }; g.takt = a2; g.pause = 0; g.klemmt = 0; } break; }
         case 11340: f.auf = 'bewegung'; return true;
+        case 'uhr': z.uhr = { t: 0, d: a * 60, von: a2, bis: a3 }; f.w = a * 60; return true;      // die Zeit vergeht: eine Uhr läuft von a2 bis a3
         case 11410: f.w = Math.max(0, a * 6 - 1); return true;
         case 11510: this.musik(a); break;
         case 11520: this.musik('stille'); break;
@@ -184,7 +192,7 @@ export class Rpg {
   // ── Takt ── e: { dir: 0–3 oder null, tu: gerade gedrückt }
   schritt(e = {}) {
     const z = this.z; z.takte++;
-    const schritt = this.schnell ? 1 : 1 / 32; z.blende.jetzt = z.blende.ziel > z.blende.jetzt ? Math.min(z.blende.ziel, z.blende.jetzt + schritt) : Math.max(z.blende.ziel, z.blende.jetzt - schritt);
+    const schritt = this.schnell ? 1 : z.blende.flott ? SCHNELLBLENDE : BLENDE; if (z.uhr && ++z.uhr.t >= z.uhr.d) delete z.uhr; z.blende.jetzt = z.blende.ziel > z.blende.jetzt ? Math.min(z.blende.ziel, z.blende.jetzt + schritt) : Math.max(z.blende.ziel, z.blende.jetzt - schritt);
     if (z.ton.t < z.ton.d) { z.ton.t++; z.ton.jetzt = z.ton.von + (z.ton.ziel - z.ton.von) * z.ton.t / z.ton.d; }
     for (const i in z.bilder) { const p = z.bilder[i]; if (p.t < p.d) { p.t++; p.deckt = p.von + (p.ziel - p.von) * p.t / p.d; } }
     for (const g in this.k.gemeinsam) { const q = this.k.gemeinsam[g]; if (q.start === 4 && (!q.wenn || this.an(q.wenn))) this._nebenher('g.' + g, null); }
