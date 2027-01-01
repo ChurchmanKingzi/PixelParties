@@ -108,7 +108,9 @@ module.exports = {
     const schaden = Number(sourceInfo.amount);
 
 
+    const gegner = gs.skillTest ? engine.ausloeserGegner(pi, sourceInfo.controller ?? sourceInfo.owner) : null;   // nur Ziele des Angreifers
     const ziel = await ctx.promptDamageTarget({
+      ...(gegner ? { condition: (t) => gegner.includes(engine.zielSeite(t, t.owner)) } : {}),
       side: 'enemy',
       types: ['hero', 'creature'],
       damageType: DAMAGE_TYPE,

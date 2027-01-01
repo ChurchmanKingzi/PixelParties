@@ -27,3 +27,8 @@ gleich('Exploding Skull, Ghoul Guard, Salt Worm und Corpse Explosion (von einem 
 gleich('Mind Control über den Tisch: der übernommene Hero hat seine eigene Aktion; Aufgeben scheidet aus und gibt ihn zurück', 'uebernahme', [0, true, '0:0', true, [0], null]);
 gleich('White Sacrificial Bull hält im Spiel; nach einem Sofortsieg stehen die Lebenden vor den Ausgeschiedenen; zwei Paare teilen sich nicht denselben Platz', 'ende', { bull: 0, sofort: { 0: 1, 1: 2, 2: 2, 3: 4 }, paare: { 0: 1, 1: 4, 2: 4, 3: 2, 4: 2 } });
 gleich('Lizbeths Bonus gilt genau in ihrem Zug, Zugzahlen und „next turn" zählen Rounds', 'fristen', { lizbeth: [2], zuege: [1, 2, 3], naechster: [2, 0] });
+gleich('Cybug ANTS, Reflection und Creepy Clown in the Box bieten nur Ziele des Angreifers an', 'angreifer', { 'Cybug ANTS': [2], Reflection: [2], 'Creepy Clown in the Box': [2] });
+gleich('Fallen die Letzten gleichzeitig, gewinnt der Wirker der Karte', 'gleichstand', [2, 2, 2, 2, 2, 2]);
+gleich('Saint Nicolas: die Potion geht an den getroffenen Gegner, sonst wählt der Benutzer', 'nicolas', { 'Acid Vial': [0, [0, 0, 1, 0]], 'Healing Potion': [1, [0, 0, 0, 1]] });
+gleich('Looting nimmt aus jeder Ablage am Tisch', 'looting', [['Cloak of Edge/discard_opp_3', 'Cute Crown/discard'], false, true]);
+gleich('Nach einem Verbindungsabbruch übernimmt die CPU erst nach der Frist, beim Verlassen sofort', 'wegFrist', [false, false, false, true, false, true]);

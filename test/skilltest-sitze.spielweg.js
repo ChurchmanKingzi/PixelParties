@@ -1,5 +1,6 @@
 'use strict';
 // Hilfsprozess zu `skilltest-sitze.test.js` (kein eigener Test): mehr als zwei Spieler. Der Gegner sitzt bei S2, S1 und S3 sind unbeteiligt — nichts darf am „nächsten Sitz" hängen.
+process.env.PP_ST_WEG_MS = '400';   // Frist nach einem Verbindungsabbruch (battle.js)
 const { st, x3, out, errs, sleep, FERTIG } = require('./partie-skilltest.spielweg.js');
 const battle = require('../skilltest/battle.js'), rounds = require('../skilltest/rounds.js');
 const [DE, MA, DC, FI, SU, SM] = ['Destruction Magic', 'Magic Arts', 'Decay Magic', 'Fighting', 'Support Magic', 'Summoning Magic'].map(x3);
@@ -101,6 +102,47 @@ const SZENEN = {
     const g = await tisch(4, { 2: { heroes: [{ name: 'Lizbeth, the Reaper of the Light' }, {}, {}] }, 3: { heroes: [{ abil: [FI] }, {}, {}] } }), F = require('../cards/effects/_zug-fristen.js'); const atk = [];
     for (let k = 0; k < 4; k++) { atk.push(g.ps[2].heroes[0].atk); await g.pass(); }
     const r = { lizbeth: atk.map((a, i) => a > atk[0] ? i : null).filter(x => x != null), zuege: [1, 3, 5].map(t => F.echteEigeneZuegeBis(g.e, 2, t)), naechster: [F.naechsteZugNr(g.e, g.gs.activePlayer) - g.gs.turn, F.naechsteZugNr(g.e, (g.gs.activePlayer + 1) % 4) - g.gs.turn] }; g.zu(); return r;
+  },
+  // Regelfrage 4: Surprises mit „a target your opponent controls" meinen den Angreifer (S2), nicht den ganzen Tisch
+  angreifer: async () => {
+    const r = {};
+    for (const n of ['Cybug ANTS', 'Reflection', 'Creepy Clown in the Box']) {
+      const g = await tisch(4, { 0: { hand: ['Future Tech Gun', 'Cute Familiar'], heroes: [{ sur: n, abil: [MA, SM, SU] }, {}, {}] }, 2: { hand: ['Icebolt', 'Fireball'], heroes: [{ abil: [DE], sup: ['Bird'] }, {}, {}] } }); const sitze = new Set(), spell = n === 'Cybug ANTS' ? 'Fireball' : 'Icebolt';
+      await g.pass(0); await g.pass(1); await g.play(2, spell, { heroIdx: 0 }, f => {
+        if (f.pi === 0 && f.art === 'ziel') for (const t of f.pt.validTargets) sitze.add(t.owner);
+        if (f.pi === 0 && f.ep?.zones) for (const z of f.ep.zones) sitze.add(z.owner ?? z.ownerIdx);
+        return regel(2, ['hero-0-0'], null, [n])(f);
+      }); r[n] = [...sitze].filter(s => s !== 0); g.zu();   // 0: die Wahl der eigenen Support Zone
+    }
+    return r;
+  },
+  // Regelfrage 5: fallen die Letzten gleichzeitig, gewinnt der Wirker der Karte
+  gleichstand: async () => {
+    const r = [];
+    for (let k = 0; k < 6; k++) { const g = await tisch(3); for (const q of g.ps) for (const h of q.heroes) h.hp = 0; g.e._kartenWirker = () => 2; let w = null; g.e.onGameOver = (_r, s) => { w = s; }; await g.e.checkAllHeroesDead(); r.push(w); g.zu(); }
+    return r;
+  },
+  // Regelfrage 6: Saint Nicolas (S1) — S0 trifft S2: S2 bekommt die Potion; ohne getroffenen Gegner wählt S0
+  nicolas: async () => {
+    const r = {};
+    for (const [n, z] of [['Acid Vial', 'hero-2-0'], ['Healing Potion', 'hero-0-0']]) {
+      const g = await tisch(4, { 1: { heroes: [{ name: 'Saint Nicolas' }, {}, {}] }, 0: { hand: [n] } }); g.ps[0].heroes[0].hp = 100; let gefragt = 0;
+      await g.play(0, n, {}, f => { if (f.art === 'playerPicker') { gefragt++; return { playerIdx: 3 }; } return regel(0, [z])(f); }); r[n] = [gefragt, [0, 1, 2, 3].map(s => g.ps[s].hand.filter(c => c === n).length)]; g.zu();
+    }
+    return r;
+  },
+  // Regelfrage 13: Looting nimmt aus jeder Ablage am Tisch
+  looting: async () => {
+    const g = await tisch(4, { 0: { hand: ['Fireball'], heroes: [{ abil: [DE] }, {}, {}] }, 1: { hand: ['Looting'], heroes: [{ abil: [SU, DC, MA] }, {}, {}], discard: ['Cute Crown'] }, 2: { heroes: [{ hp: 50 }, {}, {}] }, 3: { discard: ['Cloak of Edge'] } }); let liste = null;
+    await g.play(0, 'Fireball', { heroIdx: 0 }, f => { if (f.ep?.type === 'cardGallery' && f.ep.title === 'Looting') { liste = f.ep.cards.map(c => `${c.name}/${c.source}`); return { cardName: 'Cloak of Edge', source: 'discard_opp_3' }; } return regel(0, ['hero-2-0'], null, ['Looting'])(f); });
+    const r = [liste, g.ps[3].discardPile.includes('Cloak of Edge'), g.ps[1].supportZones[0].flat().includes('Cloak of Edge')]; g.zu(); return r;
+  },
+  // Regelfrage 7: nach einem Verbindungsabbruch übernimmt die CPU erst nach der Frist (hier 400 ms), wer endgültig geht, sofort
+  wegFrist: async () => {
+    const g = await tisch(3), st8 = () => g.stt.botSeats.includes(1), r = [];
+    battle.seatAway(g.room, 1, g.host); r.push(st8()); await sleep(150); battle.seatBack(g.room, 1, g.host); await sleep(500); r.push(st8(), g.ps[1].disconnected);
+    battle.seatAway(g.room, 1, g.host); await sleep(700); r.push(st8()); battle.seatBack(g.room, 1, g.host); r.push(st8());
+    battle.seatAway(g.room, 1, g.host, { permanent: true }); r.push(st8()); g.zu(); return r;
   },
 };
 

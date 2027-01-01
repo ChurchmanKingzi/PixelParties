@@ -22,9 +22,15 @@ gleich('Defending the Gate gegen Bomb Arrow lässt die Attack selbst durch', 'to
 gleich('Preserving Puppet Vinny fragt nur gegen Fireball, nicht gegen die eigene Golden Wings', 'golden', [0, 1, 900]);
 gleich('Emergency Spell Armor rettet auch vor Rockfall', 'armor', [0, 1, 1]);
 gleich('Nach Lockes Effekt gilt Locke nicht weiter als wirkende Karte', 'quelle', [true, null]);
-gleich('Hulijing behält ein neu gesetztes HP-Maximum', 'hulijing', [200, 500, null]);
+gleich('Hulijing: die Änderung des HP-Maximums gilt nach dem Zurückverwandeln für sein eigenes (400 + 380)', 'hulijing', [200, 500, 200, 780]);
 gleich('Umsetzen auf derselben Seite ist keine Übernahme, Übernehmen keine Beschwörung (Sentient Bomb Golems)', 'umsetzen', [0, 1, true, false]);
 gleich('Nach Bamboo Shield bieten Johanna und Gigantisaur Brachion keine Umleitung an', 'umleiten', [0, 0, [900, 900]]);
 gleich('Ein Nein zu Preserving Puppet Vinny gilt genau der einen Karte', 'vinny', [1, 2]);
 gleich('Bamboo Shield wird gegen Petrifier (kein Schaden) nicht angeboten', 'schadenlos', [0, 'stunned']);
 gleich('Alchemic Journal: die gesuchte Potion ist auf der Hand erfasst', 'instanz', [2, 2]);
+gleich('Smug Coin und Elixir of Rage retten auch vor Schaden, der nicht gesenkt oder negiert werden kann (Surefire Shot lässt keine Reaction zu)', 'mindestens1', {
+  'Rockfall+Smug Coin': [1, 80, true], 'Rockfall+Elixir of Rage': [1, 139, true], 'Acid Vial+Smug Coin': [1, 80, true], 'Acid Vial+Elixir of Rage': [1, 139, true],
+  'Surefire Shot+Smug Coin': [1, 80, true], 'Surefire Shot+Elixir of Rage': [0, 80, false] });
+gleich('Aquatic Shield auf 0: Poison und Stun derselben Karte treffen trotzdem', 'aquatic', { 'Blow of the Venom Snake': [0, 900, 'poisoned'], 'Heavy Hit': [0, 900, 'stunned'] });
+gleich('Reverse Trap negiert auch die Kopie einer Reaction; eine Karte zum Nehmen gibt es nicht', 'umkehrKopie', [0, 0, 1, [], 750]);
+gleich('Balloons wird gegen die Kopie von Magic Mirror nicht angeboten', 'ballons', [0, 0, 780, 'frozen']);

@@ -187,6 +187,7 @@ const sz = {
   },
   // Skill Test: der Spieler am Zug geht mit offener Zielwahl (Aufgabe, LEAVE, Verbindung weg) → niemand hängt, der Nächste greift an
   skilltest: async () => {
+    const zu = g => { g.gs.result ||= { winnerIdx: 0, reason: 'test' }; g.us.forEach(u => u.ws.close()); };   // Raum beenden: sonst spielen ihn die CPUs im Hintergrund weiter und bremsen die nächste Szene (Hook-Zeitgrenze × 0,02)
     const r = {}, x3 = s => [s, s, s], Rules = require(R + 'public/skilltest-rules.js'), battle = require(R + 'skilltest/battle.js'), { CardPool } = require(R + 'skilltest/pool.js'), { getCardDB } = require(R + 'cards/effects/_card-db');
     const HD = ['Gon, the Frostbringer', 'Zamorin, the Spice Rajah', 'Lord Mithuru, the Rotten Mastermind'];
     const kampf = async (sup) => {
@@ -202,17 +203,22 @@ const sz = {
       const g = await kampf(); g.us[0].emit('play_spell', { roomId: g.id, cardName: 'Fireball', handIndex: 1, heroIdx: 0 }); const offen = !!(await until(() => g.gs.potionTargeting));
       if (art === 'weg') await g.us[0].off(); else g.us[0].emit(art, { roomId: g.id });
       const weiter = !!(await until(() => g.gs.activePlayer === 1 && !g.st.busy && !g.gs.potionTargeting, 4000)); g.us[1].emit('st_attack', { roomId: g.id, heroIdx: 0 });
-      r[art] = [offen, weiter, !!(await until(() => g.gs.potionTargeting?.ownerIdx === 1, 2000)), g.st.eliminated.length]; g.us.forEach(u => u.ws.close());
+      r[art] = [offen, weiter, !!(await until(() => g.gs.potionTargeting?.ownerIdx === 1, 2000)), g.st.eliminated.length]; zu(g);
     }
+    // Neuladen mit offener Zielwahl: binnen der Frist (15 s, hier × 0,02) antwortet die CPU nicht, der Zurückgekehrte wählt selbst [noch offen, im Bild, kein Bot, Ziel getroffen]
+    { const g = await kampf(), u = g.us[0]; u.emit('play_spell', { roomId: g.id, cardName: 'Fireball', handIndex: 1, heroIdx: 0 }); const pt = await until(() => g.gs.potionTargeting);
+      await u.off(); await u.connect(); await until(() => u.st?.potionTargeting); await sleep(600);
+      r.neuladen = [g.gs.potionTargeting === pt, !!u.st?.potionTargeting, !g.st.botSeats.includes(0)]; const h = g.gs.players[2].heroes[0], vor = h.hp;
+      u.emit('confirm_potion', { roomId: g.id, selectedIds: ['hero-2-0'] }); r.neuladen.push(!!(await until(() => h.hp < vor, 4000))); zu(g); }
     // „your opponent": der Wirker wählt, wen er meint (hier den Übernächsten) — betroffen ist nur er
     { const g = await kampf(); g.us[0].emit('use_potion', { roomId: g.id, cardName: 'Smoke Vial', handIndex: 0 }); const f = await until(() => g.gs.effectPrompt);
       g.us[0].emit('effect_prompt_response', { roomId: g.id, promptId: f?.promptId, response: { playerIdx: 2 } }); await until(() => g.gs.players[2].heroes[0].statuses?.blinded);
-      r.gegnerwahl = [f?.type, ...g.gs.players.map(p => p.heroes.filter(h => h.statuses?.blinded).length)]; g.us.forEach(u => u.ws.close()); }
+      r.gegnerwahl = [f?.type, ...g.gs.players.map(p => p.heroes.filter(h => h.statuses?.blinded).length)]; zu(g); }
     // Dauer-Auslöser („your opponent" ohne Zielwahl): der Besitzer wählt bei jedem Auslösen, hier den, der nicht der nächste Sitz ist [Auswahl, Gold aller]
     { const g = await kampf('Mimic'); g.gs.players.forEach(p => { p.gold = 20; }); let f = null;
       for (let i = 0; i < 6 && !f; i++) { const pi = g.gs.activePlayer; g.us[pi].emit('st_pass_round', { roomId: g.id }); await until(() => (f = g.gs.effectPrompt?.type === 'playerPicker' ? g.gs.effectPrompt : null) || (g.gs.activePlayer !== pi && !g.st.busy), 3000); }
       if (f) { g.us[1].emit('effect_prompt_response', { roomId: g.id, promptId: f.promptId, response: { playerIdx: 0 } }); await until(() => g.gs.players[0].gold === 10, 3000); }
-      r.dauer = [f?.ownerIdx, f?.allowedPlayers, g.gs.players.map(p => p.gold)]; g.us.forEach(u => u.ws.close()); }
+      r.dauer = [f?.ownerIdx, f?.allowedPlayers, g.gs.players.map(p => p.gold)]; zu(g); }
     // „At the end of your opponent's turn" fragt nach dem Zug jedes Gegners; getroffen wird genau dieser; „at the start of each of their turns" trifft jeden [gefragt nach dem Zug von, verlorene HP je Spieler]
     for (const [n, k] of [['Moonlight Butterfly', 'butterfly'], ['Gathering Storm', 'storm']]) {
       const g = await kampf(); g.gs.players[1].supportZones[0][0] = [n]; g.e._trackCard(n, 1, 'support', 0, 0);   // erst jetzt: der Sturm fragte sonst schon beim Start
@@ -225,12 +231,12 @@ const sz = {
         else if (g.st.round !== runde) { if (!await until(() => g.gs.effectPrompt || g.gs.potionTargeting || g.st.busy, 700)) break; }   // Rundenwechsel abwarten
         else { const pi = g.gs.activePlayer; g.us[pi].emit('st_pass_round', { roomId: g.id }); await until(() => g.gs.activePlayer !== pi || g.st.busy || g.st.round !== runde, 1000); }
       }
-      r[k] = [gefragt, g.gs.players.map((p, i) => vor[i] - p.heroes.reduce((s, h) => s + h.hp, 0))]; g.us.forEach(u => u.ws.close());
+      r[k] = [gefragt, g.gs.players.map((p, i) => vor[i] - p.heroes.reduce((s, h) => s + h.hp, 0))]; zu(g);
     }
     // LEAVE nach dem Ausscheiden: die CPU führt die Creature (Haressassin) weiter
     const g = await kampf('Haressassin'); for (const h of g.gs.players[1].heroes) h.hp = 0; await g.e.checkAllHeroesDead(); g.us[1].emit('leave_game', { roomId: g.id });
     await until(() => g.gs.players[1].left); g.us[0].emit('st_pass_round', { roomId: g.id });
-    r.ausgeschieden = [g.st.eliminated, g.st.botSeats, !!(await until(() => g.gs.activePlayer === 2, 6000))]; g.us.forEach(u => u.ws.close());
+    r.ausgeschieden = [g.st.eliminated, g.st.botSeats, !!(await until(() => g.gs.activePlayer === 2, 6000))]; zu(g);
     return r;
   },
 };

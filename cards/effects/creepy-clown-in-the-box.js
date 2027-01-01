@@ -54,9 +54,9 @@ function mitPflichtkosten(name, cd) {
  * „Any Hero your opponent controls" zählt nach KONTROLLE (`heroesControlledBy`); auch mein ihm dauerhaft überlassener Hero (die Regel „nie in die Zonen eines abgegebenen Heroes" gilt nur für „deine Heroes");
  * lebende und gefallene Helden sind Gastgeber (Platzieren, keine Beschwörung).
  */
-function freieZonen(engine, pi, name) {
+function freieZonen(engine, pi, name, angreifer) {
   const gs = engine.gs, out = [];
-  for (const gegner of engine.opponentsOf(pi)) {
+  for (const gegner of engine.ausloeserGegner(pi, angreifer)) {   // der Angreifer
     if (engine.nurEinerSchonKontrolliert(gegner, name)) continue;   // „You can only control 1": der Zonenbesitzer führt die Kreatur
     for (const { physOwner, heroIdx } of engine.heroesControlledBy(gegner, { auchGeloeschte: true })) {   // „place“: auch die Spalte eines gelöschten Heroes (Nr. 117)
       if (engine.isSupportZoneLocked(physOwner, heroIdx, { source: CARD_NAME, cardName: name, via: 'place' })) continue;
@@ -74,7 +74,7 @@ function freieZonen(engine, pi, name) {
 }
 
 /** Handplätze mit einer legalen Kreatur der aktuellen Stufe `stufe` (siehe Kopfkommentar). `ausser`: Namen, die diese Auflösung schon verworfen hat (Kosten abgebrochen). */
-function kandidaten(engine, pi, stufe, ausser = null) {
+function kandidaten(engine, pi, stufe, angreifer, ausser = null) {
   const ps = engine.gs.players[pi];
   if (!ps || ps.summonLocked || stufe == null) return [];
   const db = engine._getCardDB();
@@ -85,7 +85,7 @@ function kandidaten(engine, pi, stufe, ausser = null) {
     if (!cd || cd.cardType !== 'Creature') return;                    // eine Artifact Creature ist in der Hand ein Artifact
     if (ausser && ausser.has(name)) return;
     if (engine.aktuelleStufe(cd, pi, { handIdx: i }) !== stufe) return;
-    if (freieZonen(engine, pi, name).length === 0) return;            // Zone frei UND alle eigenen Bedingungen der Kreatur dort erfüllt (`platzierbar`: Opfer zahlbar, Limits, Helden-Ausrüstung der Spirits)
+    if (freieZonen(engine, pi, name, angreifer).length === 0) return;            // Zone frei UND alle eigenen Bedingungen der Kreatur dort erfüllt (`platzierbar`: Opfer zahlbar, Limits, Helden-Ausrüstung der Spirits)
     out.push(i);
   });
   return out;
@@ -117,7 +117,7 @@ module.exports = {
     if (!sourceInfo || sourceInfo.owner == null || sourceInfo.owner < 0) return false;
     if (!isAttackSpellOrCreatureSource(engine, sourceInfo)) return false;
     const stufe = quellStufe(engine, sourceInfo);
-    return stufe != null && kandidaten(engine, ownerIdx, stufe).length > 0;
+    return stufe != null && kandidaten(engine, ownerIdx, stufe, sourceInfo.controller ?? sourceInfo.owner).length > 0;
   },
 
   onSurpriseActivate: async (ctx, sourceInfo) => {
@@ -128,11 +128,12 @@ module.exports = {
     const ps = gs.players[pi];
     const stufe = quellStufe(engine, sourceInfo);
     const verworfen = new Set();
+    const angreifer = sourceInfo?.controller ?? sourceInfo?.owner;
 
     // ── Wahl: Kreatur und freie Zone — bei der Auflösung, nicht bei der Aktivierung ──
     let wahl = null;
     while (!wahl) {
-      const idxListe = kandidaten(engine, pi, stufe, verworfen);
+      const idxListe = kandidaten(engine, pi, stufe, angreifer, verworfen);
       if (idxListe.length === 0) {
         engine.log('creepy_clown_fizzle', { player: ps?.username, source: sourceInfo?.cardName || null, level: stufe });
         return null;   // Fizzle: nichts negiert, der ursprüngliche Effekt läuft normal durch
@@ -148,7 +149,7 @@ module.exports = {
         handIdx = (pick && idxListe.includes(pick.handIndex) && ps.hand[pick.handIndex] === pick.cardName) ? pick.handIndex : idxListe[0];
       }
       const name = ps.hand[handIdx];
-      const zonen = freieZonen(engine, pi, name);
+      const zonen = freieZonen(engine, pi, name, angreifer);
       if (zonen.length === 0) { verworfen.add(name); continue; }
       let zone = zonen[0];
       if (zonen.length > 1) {

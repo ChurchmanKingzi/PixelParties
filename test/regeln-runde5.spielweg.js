@@ -8,7 +8,7 @@ const status = h => Object.keys(h.statuses || {}).join();
 /** Antworten der Reihe nach annehmen (einzeln oder in der Galerie), alles andere ablehnen; `g.angebote` = alles, was gefragt wurde, `g.rest` = nie angeboten. `immer` = bei jeder Frage ja. */
 function folge(g, liste, immer = []) {
   g.rest = liste.slice(); g.angebote = [];
-  const dran = (p, t) => g.rest[0] && g.rest[0][0] === p && t.startsWith(g.rest[0][1]);
+  const dran = (p, t) => g.rest[0] && g.rest[0][0] === p && t.startsWith(g.rest[0][1]) && !(g.rest[0][2]-- > 0);   // dritter Wert: so viele Angebote vorher ablehnen
   g.rules.unshift({ kind: 'confirm', always: true, a: ep => { const t = ep.title || ''; g.angebote.push(`${ep.ownerIdx}:${t}`); if (immer.some(n => t.startsWith(n))) return { confirmed: true }; if (!dran(ep.ownerIdx, t)) return { cancelled: true }; g.rest.shift(); return { confirmed: true }; } });
   g.rules.unshift({ kind: 'cardGallery', t: /Chain a Reaction/, always: true, a: ep => { for (const c of ep.cards) g.angebote.push(`${ep.ownerIdx}:${c.name}`); const c = ep.cards.find(k => dran(ep.ownerIdx, k.name)); if (!c) return { cancelled: true }; g.rest.shift(); return { cardName: c.name, source: c.source }; } });
 }
@@ -55,10 +55,10 @@ const SZENEN = {
     const g = await game({ heroes: [{ name: 'Locke, the Unseen Saboteur' }, H(), H()] }, { heroes: [M(H(), { sup: ['Bird'] }), H(), H()] }, { phase: 2 }); ziel(g, /Locke/, ['equip-1-0-0']); g.rules.unshift({ kind: 'confirm', always: true, a: () => ({ confirmed: true }) });
     await g.end(0); await g.end(1); await g.settle(); await new Promise(r => setImmediate(r)); return [!!(g.inst(1, 0, 0)?.counters.negated), g.e._currentEffectSource];
   },
-  // Nr. 19: Hulijing behält das gesetzte Maximum
+  // Regelfrage 12: die ÄNDERUNG des Maximums gilt beim Zurückverwandeln für Hulijings eigenes (400 + 380)
   hulijing: async () => {
     const g = await game({ heroes: [{ name: 'Hulijing, the Foxdemon', hp: 300, maxHp: 400 }, H(), H()] }, { heroes: [H(), H(), H()] }, { phase: 2 }), h = g.ps[0].heroes[0]; h.heldKreatur = { name: 'Bird', maxHpDelta: -280, hpBeiAnlage: 300 }; h.maxHp = 120;
-    await g.e.actionSetHeroHp(h, { hp: 200, maxHp: 500 }, { sourceOwner: 0, source: 'Voodoo Curse' }); return [h.hp, h.maxHp, h.heldKreatur.maxHpDelta ?? null];
+    await g.e.actionSetHeroHp(h, { hp: 200, maxHp: 500 }, { sourceOwner: 0, source: 'Voodoo Curse' }); const r = [h.hp, h.maxHp]; require('../cards/effects/_hero-creature-shared').maxHpZurueck(g.e, h); return [...r, h.hp, h.maxHp];
   },
   // Nr. 20, 21: Umsetzen auf derselben Seite ist keine Übernahme, Übernehmen keine Beschwörung
   umsetzen: async () => {
@@ -83,6 +83,34 @@ const SZENEN = {
   instanz: async () => {
     const g = await game({ hand: ['Alchemic Journal'], gold: 50, heroes: [H(), H(), H()] }, {}, { phase: 2 }); g.ps[0].potionDeck = ['Beer', 'Juice']; g.rules.unshift({ kind: 'optionPicker', always: true, a: () => ({ optionId: 'choose' }) });
     await g.play(0, 'Alchemic Journal', {}); await g.settle(); return [g.ps[0].hand.length, g.e.cardInstances.filter(c => c.zone === 'hand' && c.owner === 0).length];
+  },
+  // Regelfrage 9: Smug Coin und Elixir of Rage retten auch vor „cannot be reduced or negated"
+  mindestens1: async () => {
+    const r = {};
+    for (const q of ['Rockfall', 'Acid Vial', 'Surefire Shot']) for (const s of ['Smug Coin', 'Elixir of Rage']) {
+      const g = await game({ hand: [q], heroes: [M(H(DE, MA, FI), {}), H(), H()] }, { hand: s === 'Elixir of Rage' ? [s] : [], heroes: [M(H(), { hp: 60, sup: s === 'Smug Coin' ? [s] : [] }), H(), H()] }, { phase: q === 'Acid Vial' ? 2 : 3 });
+      ziel(g, /./, ['hero-1-0']); folge(g, [[1, s]]); await g.play(0, q, { hero: 0 }); await g.settle(); const h = g.ps[1].heroes[0]; r[`${q}+${s}`] = [h.hp, h.atk, g.ps[1].deletedPile.includes(s)];
+    }
+    return r;
+  },
+  // Regelfrage 10: Aquatic Shield senkt auf 0 — der Status derselben Karte trifft trotzdem
+  aquatic: async () => {
+    const r = {};
+    for (const q of ['Blow of the Venom Snake', 'Heavy Hit']) {
+      const g = await game({ hand: [q], heroes: [H(FI, DC), H(), H()] }, { heroes: [M(H(SU, MA, DC), { sur: 'Aquatic Shield' }), H(), H()] }, { phase: 3 }); g.ps[0].heroes[0].atk = 20;
+      ziel(g, /./, ['hero-1-0']); folge(g, [[1, 'Aquatic Shield']]); await g.play(0, q, { hero: 0 }); await g.settle(); r[q] = [g.rest.length, g.hp(1, 0), status(g.ps[1].heroes[0])];
+    }
+    return r;
+  },
+  // Regelfrage 2: Reverse Trap auf die Kopie einer Reaction (Magic Mirror gegen Fireshield) — negiert, es gibt keine Karte zu nehmen
+  umkehrKopie: async () => {
+    const g = await game({ hand: ['Fireball'], heroes: [M(H(DE, MA), { sur: 'Magic Mirror' }), H(), H()] }, { hand: ['Fireshield'], heroes: [H(DE, MA, DC), M(H(MA, DC, SM), { sur: 'Reverse Trap' }), H()] }, { phase: 3 });
+    ziel(g, /./, ['hero-1-0']); folge(g, [[1, 'Fireshield'], [0, 'Magic Mirror'], [1, 'Reverse Trap', 1]]); await g.play(0, 'Fireball', { hero: 0 }); await g.settle(); return [g.rest.length, karten(g.ps[0], 'Fireshield'), karten(g.ps[1], 'Fireshield'), g.ps[1].hand, g.hp(1, 0)];
+  },
+  // Regelfrage 8: die Kopie von Magic Mirror ist ein eigener Spell — Balloons wird nicht angeboten
+  ballons: async () => {
+    const g = await game({ hand: ['Icebolt', 'Balloons'], gold: 50, heroes: [H(DE), H(), H()] }, { heroes: [M(H(DE, MA), { sur: 'Magic Mirror' }), H(), H()] }, { phase: 3 });
+    ziel(g, /./, ['hero-1-0']); ziel(g, /./, ['hero-0-0'], 1); folge(g, [[1, 'Magic Mirror']]); await g.play(0, 'Icebolt', { hero: 0 }); await g.settle(); return [g.rest.length, g.angebote.filter(x => /Balloons/.test(x)).length, g.hp(0, 0), status(g.ps[0].heroes[0])];
   },
 };
 

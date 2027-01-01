@@ -105,7 +105,7 @@ async function antwortKopieren(engine, ctx, sourceInfo, script, alsSurprise) {
     if (alsSurprise) {
       await engine._activateSurprise(heroOwner, heroIdx, name, { telekinesis: true, forcedByCard: 'Magic Mirror', activatorIdx: engine.opponentOf(pi) }, script, { fromDeck: true, alsKopie: true, steuerer: pi });
     } else {
-      const kette = await engine.performKettenfenster({ cardName: name, pi, heroIdx, heroOwner, ausHand: false, stufeEgal: true });
+      const kette = await engine.performKettenfenster({ cardName: name, pi, heroIdx, heroOwner, ausHand: false, stufeEgal: true, reaktionsKopie: true });
       if (!kette.negated) {
         const rx = engine._rxRahmenAuf(name, pi, { casterIdx: heroIdx, seiten: [heroOwner] });
         try { await script.spiegelKopie(engine, pi, { heroIdx, heroOwner, sourceInfo, kontext }); }

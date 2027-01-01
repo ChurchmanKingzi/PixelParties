@@ -12721,11 +12721,7 @@ class GameEngine {
     // `ctx.becomeAmount(n)` („damage becomes N", Shrink): auch Boni, die die Hook-Runde umgehen, koennen den Betrag nicht ueber N heben.
     if (hookCtx._becomesAmount != null && hookCtx.amount > hookCtx._becomesAmount) hookCtx.amount = hookCtx._becomesAmount;
     hookCtx.amount = this._zielDeckel(hookCtx, hookCtx.amount);   // auch Boni an der Hook-Runde vorbei (Darge, Niu) heben ihn nicht über den Deckel
-    // Hat eine Surprise den Treffer ganz weggenommen, ist er keiner mehr (Zusätze der Karte entfallen).
-    if (_surpriseAbzug > 0 && hookCtx.amount <= 0) {
-      if (opts?.vollOut) opts.vollOut.wert = 0;   // W50a: „Reduce that damage by X" ist eine Senkung -> Kettenbetrag 0
-      return { dealt: 0, cancelled: true, surpriseReduced: true };
-    }
+    // Senkt eine Surprise (Aquatic Shield, Banner Bearer) den Schaden auf 0, treffen die übrigen Wirkungen der Karte trotzdem (Poison, Stun …), wie bei Bamboo Shield (Spielgestalter 1.1.2027).
     // ★ R5 (Als Ruling Al 26.10.: „Immer Hydra Blood Arrow nach ALLEN anderen Schadens-Modifikatoren!"): erst jetzt steht der Endbetrag fest (Hook-Boni, Elixir, Anger, andere Pfeile,
     // Buff-Multiplikatoren am Angreifer und am Ziel, Niu/Darge). Hydra setzt ihn auf 0 und rechnet das Gift aus diesem Betrag; Kettenbetrag, Schilde, Deckel und Hand-Reaktionen
     // darunter sehen schon die 0. Nur QUELLEN-seitig unreduzierbarer Schaden bleibt (`_unreduzierbar`), ZIEL-seitiges „cannot be reduced" nicht (Tempeste, Brachion …).
@@ -12934,7 +12930,7 @@ class GameEngine {
     let _nachTrefferKarten = [];   // Elixir of Rage: Nachlauf-Karten dieses Treffers (siehe `_checkPreDamageHandReactions`)
     if (target && target.hp !== undefined && hookCtx.amount > 0) {
       const { erg: reactRes, grund: _fizzelt } = await this._fensterMitWirker(source, () => this._checkPreDamageHandReactions(target, source, hookCtx.amount, type,
-        { cannotBeNegated: !!hookCtx.cannotBeNegated, cannotBeReduced: !!hookCtx.cannotBeReduced }));
+        { cannotBeNegated: !!hookCtx.cannotBeNegated, cannotBeReduced: !!hookCtx.cannotBeReduced, trueDamage: !!hookCtx.trueDamage }));
       if (_fizzelt) return { dealt: 0, cancelled: true, surpriseNegated: true };   // Entscheidung 192
       _nachTrefferKarten.push(...(reactRes.nachTreffer || []));
       // Piercing override (Ida etc.) — `cannotBeNegated` vetoes a full
@@ -13012,7 +13008,8 @@ class GameEngine {
       }
     }
     // „That Hero's HP cannot drop below 1 through that damage" (Elixir of Rage, `nachTreffer.mindestHp`): eine Untergrenze am fertigen Betrag — wer danach noch halbiert oder heilt, rechnet mit dem vollen.
-    const _mindestHp = hookCtx.cannotBeReduced ? 0 : Math.max(0, ..._nachTrefferKarten.map(n => n.mindestHp || 0));
+    // Gilt auch gegen Schaden, der „cannot be reduced or negated" ist (Spielgestalter 1.1.2027); nur die Umleitung auf Monia Bot (`trueDamage`) schlägt durch.
+    const _mindestHp = hookCtx.trueDamage ? 0 : Math.max(0, ..._nachTrefferKarten.map(n => n.mindestHp || 0));
     if (_mindestHp && target?.hp > 0 && hookCtx.amount > target.hp - _mindestHp) {
       this.log('damage_capped', { target: this._heroLabel(target), reason: 'mindestHp', cappedTo: Math.max(0, target.hp - _mindestHp) });
       hookCtx.amount = Math.max(0, target.hp - _mindestHp);
@@ -13348,16 +13345,24 @@ class GameEngine {
       // ★ Spielgestalter-Entscheidung 16.11.2026: „Nutzlose" Aktivierungen sind erlaubt. Die Hand-Reaktionen des Vor-Schaden-Fensters (Homerun!, Escape, Strong Shield, Sculpture Guards,
       // Spectral Armor, Bamboo Shield, Cloud in a Bottle …) kamen gegen True Damage nie zum Zug; sie werden jetzt angeboten (Hinweis „cannot be reduced or negated" in der Frage, die CPU
       // waehlt das nicht). Bezahlt/verbraucht wird wie immer — Senkung und reine Schadens-Negation werden verworfen, der Treffer geht durch („cannot be reduced or negated").
+      // Smug Coin: „they drop to 1 instead" senkt den Schaden nicht, sondern ersetzt das Fallen — gilt auch hier (Spielgestalter 1.1.2027).
+      if (!_hpBoden && !target.buffs?.immortal && target.hp > 0) {
+        const _dk = this._attackDeckelFuer(source, type), lp = { amount: _dk != null ? Math.min(amount, _dk) : amount };
+        if (lp.amount >= target.hp) { await this._lethalProtectionPruefen(target, source, type, lp); amount = lp.amount; }
+      }
+      let _tdNachTreffer = [];
       if (amount > 0 && target.hp > 0) {
         const _tdFlags = { cannotBeNegated: true, cannotBeReduced: true };
         await this._checkPreDamageHandReactions(target, source, amount, type, { early: true, ..._tdFlags });
         const _tdRes = target.hp > 0 ? await this._checkPreDamageHandReactions(target, source, amount, type, _tdFlags) : null;
+        _tdNachTreffer = _tdRes?.nachTreffer || [];
         if (_tdRes?.ganz) { this._flashHeroDamageZero(target); return { dealt: 0, cancelled: true }; }   // Escape, Homerun!, Sculpture Guards: die ganze Karte ist auf diesem Hero negiert (Nr. 92)
         if (this._wahrerSchadenNegiert(target, source, type)) return { dealt: 0, cancelled: true, effectImmune: true };
       }
 
       { const _dk = this._attackDeckelFuer(source, type); if (_dk != null && amount > _dk) amount = _dk; }   // Definitely not Andras: „never deal more than 100 damage" gilt auch gegen „cannot be reduced" (Spielgestalter 25.12.2026, Nr. 96)
       if ((_hpBoden || target.buffs?.immortal) && target.hp > 0) amount = Math.min(amount, target.hp - 1);   // „HP cannot drop below 1" (Ghuanjun) hält auch Surefire Shot (Entscheidung 141, Spielgestalter 26.12.2026)
+      { const _min = Math.max(0, ..._tdNachTreffer.map(n => n.mindestHp || 0)); if (_min && target.hp > 0) amount = Math.min(amount, Math.max(0, target.hp - _min)); }   // Elixir of Rage
       if (_atkBoni && target.hp > 0 && !this._inMctsSim && !this._fastMode) {
         await require('./_arrows-shared').pfeilSalve(this, source, target, { amount: Math.min(amount, target.hp), hpVor: target.hp, maxHp: target.maxHp });   // Pfeilsalve (nur Darstellung)
       }
@@ -13377,6 +13382,11 @@ class GameEngine {
         source: source?.name, target: this._heroLabel(target),
         amount: dealt, damageType: type,
       });
+
+      for (const n of _tdNachTreffer) {   // Elixir of Rage, wie in `actionDealDamage`
+        try { await loadCardEffect(n.karte)?.nachTreffer?.(this, target, { realDealt: dealt, amount, source, type }); }
+        catch (err) { console.error(`[nachTreffer] ${n.karte} threw:`, err.message); }
+      }
 
       // Status des Treffers zuerst, wie in `actionDealDamage` (Entscheidungen 81, 82)
       await this._heldTrefferZusatz(source, target, type, opts, { dealt, realDealt: dealt });
@@ -15705,8 +15715,7 @@ class GameEngine {
       if (werte.hp != null) werte.hp = Math.min(werte.hp, hero.maxHp);
     }
     if (werte.maxHp != null) {
-      hero.maxHp = werte.maxHp;
-      if (hero.heldKreatur) delete hero.heldKreatur.maxHpDelta;   // Hulijing: das Maximum ist neu GESETZT, die Differenz der aufgelegten Creature gilt nicht mehr
+      hero.maxHp = werte.maxHp;   // Hulijing: `heldKreatur.maxHpDelta` bleibt — beim Zurückverwandeln gilt die ÄNDERUNG des Maximums für sein eigenes (Spielgestalter 1.1.2027)
     }
     if (werte.hp != null) hero.hp = werte.hp;
     this.reaktionTrifft(hero);
@@ -34610,7 +34619,7 @@ this._deathWatch = (this._deathWatchStack || []).length
    * @param {object} o  { cardName, pi (Spieler), heroIdx, heroOwner (Brettseite des Wirkers, Standard pi), ausHand (Herkunft Hand/Vorrat: kein `fromBoard`; auch „as if you played it from your hand": Friedhelm, Tushu), trotzStatus, kreaturWirkt, aktionBezahlt }
    * @returns {Promise<{ negated: boolean, negatedToDeleted: boolean, fizzled: boolean, kette: object|null }>}
    */
-  async performKettenfenster({ cardName, pi, heroIdx, heroOwner, ausHand = false, trotzStatus = false, kreaturWirkt = false, aktionBezahlt, stufeEgal = false, pfeileNachZielwahl = false }) {
+  async performKettenfenster({ cardName, pi, heroIdx, heroOwner, ausHand = false, trotzStatus = false, kreaturWirkt = false, aktionBezahlt, stufeEgal = false, pfeileNachZielwahl = false, reaktionsKopie = false }) {
     const keine = { negated: false, negatedToDeleted: false, fizzled: false, kette: null };
     if (this._inReactionCheck || this._inMctsSim) return keine;
     const cd = this._getCardDB()[cardName];
@@ -34623,7 +34632,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     const kette = await this.executeCardWithChain({
       cardName, owner: pi, cardType: cd.cardType, goldCost: 0, heroIdx,
       casterOwner: Number.isInteger(heroOwner) ? heroOwner : pi, casterCheck: !trotzStatus, kreaturWirkt,
-      fromBoard: !ausHand, resolve: null, aktionBezahlt, stufeEgal, pfeileNachZielwahl,
+      fromBoard: !ausHand, resolve: null, aktionBezahlt, stufeEgal, pfeileNachZielwahl, reaktionsKopie,
     });
     // Ein Wirker, der während der Kette handlungsunfähig wurde (`fizzled`), wirkt wie beim normalen Spielen NICHT: der Aufrufer behandelt es wie eine Negation (Rumpf läuft nie, die Karte ist gespielt).
     return { negated: !!kette.negated || !!kette.fizzled, negatedToDeleted: !!kette.negatedToDeleted && !!kette.negated, fizzled: !!kette.fizzled && !kette.negated, kette };
@@ -47299,6 +47308,8 @@ this._deathWatch = (this._deathWatchStack || []).length
 
   /** Alle Sitze, `pi` zuerst (Duell: er und sein Gegner): Karten, die ein Ziel auf dem ganzen Brett wählen. */
   alleSeiten(pi) { return [pi, ...this.opponentsOf(pi)]; }
+  /** Surprise mit „a target your opponent controls": gemeint ist der Spieler, der sie ausgelöst hat (Spielgestalter 1.1.2027); ohne erkennbaren Gegner (eigener Effekt) alle. Im Duell immer der eine. */
+  ausloeserGegner(pi, sitz) { const alle = this.opponentsOf(pi); return alle.includes(sitz) ? [sitz] : alle; }
 
   /** „cannot be chosen by your opponent's cards": gilt der Schirm dieser Creature gegen `pi`? `…_pi` nennt EINEN Gegner, `…_ausser` (Skill Test) den Spieler, der sie als Einziger wählen darf. */
   schirmGegen(c, pi) {
@@ -51151,14 +51162,14 @@ this._deathWatch = (this._deathWatchStack || []).length
           // v1278: neunter Parameter — ist der Schaden durchschlagend? Eine
           // Karte, die nur AUFHEBT (Homerun!), bietet sich dann gar nicht
           // erst an, statt bezahlt und hinterher verworfen zu werden.
-          !script.preDamageCondition(this.gs, targetOwner, this, target, targetHeroIdx, source, opts.mindestHp && !opts.cannotBeReduced ? Math.min(amount, Math.max(0, target.hp - opts.mindestHp)) : amount, type,
+          !script.preDamageCondition(this.gs, targetOwner, this, target, targetHeroIdx, source, opts.mindestHp && !opts.trueDamage ? Math.min(amount, Math.max(0, target.hp - opts.mindestHp)) : amount, type,
             { cannotBeNegated: !!opts.cannotBeNegated, cannotBeReduced: !!opts.cannotBeReduced, ...(opts.isSacrifice ? { isSacrifice: true, cause: 'sacrifice' } : {}) })) continue;
 
       // Prompt
       const srcName = source?.name || 'An effect';
       const heroName = target.name || 'Hero';
       // Nutzlos (nur fuer die CPU-Sperre): Standard = der Treffer ist weder verringer- noch negierbar; eine Karte, die nur negiert (Homerun!) bzw. nur senkt, nennt es selbst (`preDamageUseless`).
-      const _hinweisKarte = script.negiertKarteAmZiel || script.ersetztNiederlage ? '' : _hinweisSchaden;
+      const _hinweisKarte = script.negiertKarteAmZiel || script.ersetztNiederlage || script.uselessVsUnstoppableDamage === false ? '' : _hinweisSchaden;
       const _nutzlos = !!_hinweisKarte && (typeof script.preDamageUseless === 'function'
         ? !!script.preDamageUseless({ cannotBeNegated: !!opts.cannotBeNegated, cannotBeReduced: !!opts.cannotBeReduced })
         : !!(opts.cannotBeNegated && opts.cannotBeReduced));
@@ -56950,6 +56961,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     if (this._inMctsSim || this._fastMode) return null;
     let name = null, owner = null, inst = null, key = null;
     const sp = this._surpriseLauf;
+    if (sp?.inst?.name === 'Magic Mirror' && this._spiegelKopieName) return null;   // die Kopie ist ein eigener Spell, nicht die Wirkung der Surprise (Spielgestalter 1.1.2027); kopiert er eine Surprise, läuft deren eigener `_surpriseLauf`
     if (sp?.inst && sp.steuerer != null) { name = sp.inst.name; owner = sp.steuerer; inst = sp.inst; key = sp; }
     else {
       const cur = this._currentEffectSource, act = this._activationSource;
@@ -59951,6 +59963,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       ...(typeof cardInfo.aktionBezahlt === 'boolean' ? { aktionBezahlt: cardInfo.aktionBezahlt } : {}),   // „as if you played it from your hand" (Friedhelm: seine Action; Tushu: Zusatzaktion) — liest `kostetteAktion`
       // 24.10. (See through the Ruse): die AKTIVIERUNG einer Surprise als Kettenglied — Reaktionen mit `reactsToSurpriseActivation` hängen sich daran und negieren es (`surpriseHost` = Zone der Karte).
       isSurpriseActivation: !!cardInfo.isSurpriseActivation,
+      ...(cardInfo.reaktionsKopie ? { reaktionsKopie: true } : {}),   // Magic Mirror wirkt die Kopie einer Reaction: Reverse Trap darf antworten, eine Karte zum Nehmen gibt es nicht
       ...(Number.isInteger(cardInfo.sourceOwner) && cardInfo.sourceOwner >= 0 ? { sourceOwner: cardInfo.sourceOwner } : {}),   // ausgelöste Negation: Besitzer der abgewehrten Quelle
       ...(cardInfo.negiert ? { negiertArt: cardInfo.negiert } : {}),
       surpriseHost: cardInfo.surpriseHost || null,
@@ -62093,6 +62106,7 @@ this._deathWatch = (this._deathWatchStack || []).length
   async negiereUndNimm(chain, linkIndex, dieb, opts = {}) {
     const link = chain[linkIndex];
     if (!link) return;
+    if (link.reaktionsKopie) { this.negateChainLink(chain, linkIndex, {}); return; }   // eine Kopie ist keine Karte
     const ziel = await this.raubZiel(dieb, link.cardName, link.owner, opts.source);
     const { stufeNull, source, ...rest } = opts;
     this.negateChainLink(chain, linkIndex, { ...rest, ...(ziel === 'hand' ? { stealToHandOf: dieb, ...(stufeNull ? { stufeNull } : {}) } : ziel === 'geloescht' ? { deleteCard: true } : {}) });
@@ -75318,7 +75332,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       if (_eVerhindert) e._flatBonus = 0;
       if (e._surpriseAbzug) {
         delete e._surpriseAbzug;
-        if (e.amount + (e.kettenFolge ? 0 : e._flatBonus || 0) <= 0) { e.cancelled = true; if (e.vollOut) e.vollOut.wert = 0; continue; }   // ganz weggenommen (W50a: Senkung auf 0 -> Kettenbetrag 0)
+        // auf 0 gesenkt: kein Schaden, die übrigen Wirkungen der Karte treffen trotzdem, wie im Heldenpfad
       }
       // ★ R5 (Als Ruling Al 26.10.: „Immer Hydra Blood Arrow nach ALLEN anderen Schadens-Modifikatoren!"), Zwilling des Heldenpfads: erst jetzt steht der Endbetrag fest (Hook-Boni, Elixir,
       // Anger, andere Pfeile, Buff-Multiplikatoren am Angreifer und am Ziel) — dazu zählen Niu und Darge (`_flatBonus`), die unten erst NACH den Einmal-Schilden dazukämen: hier vorab

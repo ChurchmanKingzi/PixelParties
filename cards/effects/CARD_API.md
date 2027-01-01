@@ -2233,7 +2233,10 @@ Guards): `_treffer-marke.js` (Marke und Angebot je Ziel + Quelle; nie ein Merker
 * Auslöser ohne bestimmten Gegner: `engine.mitGewaehltemGegner(pi, titel, text, nur, fn)`; nach einem eigenen Spell, der seinen Gegner vielleicht schon gewählt hat: `engine.mitGegner(…)`. Bedingung dazu: `engine.gegnerMit(pi, nur)`.
 * Ziel irgendwo auf dem Brett (Attachments, Book of Doom): `engine.alleSeiten(pi)` bzw. `alleSeitenGs(gs, pi)` statt `[pi, Gegner]`. Gespielte Karten, die nur EINEN Gegner kennen: Eintrag in `skilltest/gegner-wahl.js`.
 * „during their/your next turn" und „your first turn": `naechsteZugNr`/`ersteZugNr` (`_zug-fristen.js`), nie `gs.turn + 1` (Rounds zählen 1, 3, 5 …).
+* Surprise mit „a target your opponent controls": nur der Auslöser, `engine.ausloeserGegner(pi, sitz)` (Spielgestalter 1.1.2027).
 Im Duell laufen alle diese Helfer einfach durch.
+**„Cannot be reduced or negated" und Rettungen (Spielgestalter 1.1.2027):** „drop to 1 instead" bzw. „HP cannot drop below 1" (Smug Coin `lethalProtection`, Elixir of Rage `nachTreffer.mindestHp`, Emergency Spell Armor, Paraseed Zombie) retten auch vor solchem Schaden. Senkt eine Surprise den Schaden auf 0, treffen die übrigen Wirkungen der Karte trotzdem.
+**Magic Mirror:** die Kopie ist ein eigener Spell, nicht die Wirkung der Surprise (Balloons schützt nicht vor ihr). Kopierte Reactions tragen `reaktionsKopie` am Kettenglied.
 **Zielwahl ohne Schaden:** `promptDamageTarget` immer mit `dealsDamage: false` (sonst bieten sich Bamboo Shield, Spectral Armor, Cloud in a Bottle an); macht erst das gewählte Ziel daraus Schaden: `schadetZiel: (t) => bool`.
 **Magic Mirror und Reactions (gilt für JEDE neue Reaction, die einen Hero treffen kann):** Magic Mirror negiert einen Spell und führt eine Kopie davon aus. Bei Surprises läuft sie wie durch Telekinesis
 (`canTelekinesisActivate`, `sourceInfo.telekinesis`). Eine Reaction hängt an einem Ereignis, das es für die Kopie nicht gibt — ob sie von Hand ausgelöst einen Sinn ergibt, entscheidet JE KARTE ihr Skript:
@@ -3356,7 +3359,7 @@ card scripts have to the game engine.
 | Method | Returns | Description |
 |--------|---------|-------------|
 | `ctx.dealDamage(target, amount, type)` | `Promise` | Deal damage to a hero. `type`: siehe **Schadenstypen** unten — `'creature'` ist der Normalfall für Kreatureffekte. |
-| `ctx.dealTrueDamage(target, amount, type, opts)` | `Promise<{dealt}>` | **"Cannot be reduced or negated"** damage. Works on both heroes and creatures. Bypasses buff multipliers (Cloudy, medusa_petrified), Charmed/Submerged immunity, Immortal/HP-1 caps, Smug Coin, Gate Shield, Guardian. Still respects first-turn protection and absolute creature immunities (Cardinal Beast, Baihu Petrify). Sets the `_damagedOnTurn` tracker so "took damage this turn" effects (Medusa's Curse) see it. Use this for Acid Vial / Rockfall / future true-damage cards. |
+| `ctx.dealTrueDamage(target, amount, type, opts)` | `Promise<{dealt}>` | **"Cannot be reduced or negated"** damage. Works on both heroes and creatures. Bypasses buff multipliers (Cloudy, medusa_petrified), Charmed/Submerged immunity, Immortal/HP-1 caps, Gate Shield, Guardian. Still respects first-turn protection and absolute creature immunities (Cardinal Beast, Baihu Petrify). Sets the `_damagedOnTurn` tracker so "took damage this turn" effects (Medusa's Curse) see it. Use this for Acid Vial / Rockfall / future true-damage cards. |
 | `ctx.healHero(target, amount)` | `Promise` | Heal a hero |
 | `ctx.reviveHero(playerIdx, heroIdx, hp, opts)` | `Promise` | Revive a KO'd hero |
 | `ctx.increaseMaxHp(target, amount, opts)` | — | Increase a hero's max HP. `opts.cap` to set upper limit. |

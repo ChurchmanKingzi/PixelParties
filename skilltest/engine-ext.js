@@ -48,14 +48,15 @@ function installElimination(engine) {
     eliminate(rest);
     const alive = gs.players.map((_, i) => i).filter(i => !st.eliminated.includes(i));
     if (alive.length <= 1) {
-      // Letzter Überlebender gewinnt; fallen die letzten gleichzeitig, entscheidet ein Hinweis (Bunny Bombs) oder der Zufall.
+      // Letzter Überlebender gewinnt; fallen die letzten gleichzeitig, entscheidet die Klausel der Karte (Bunny Bombs: „you lose"), sonst gewinnt ihr Wirker, sonst der Zufall (Spielgestalter 1.1.2027).
       let winner = alive[0];
       if (winner == null) {
         const pool = rest.length ? rest : firstOut;
-        const hint = gs._drawLoserIdx;
+        const hint = Number.isInteger(gs._drawLoserFest) ? gs._drawLoserFest : gs._drawLoserIdx;
         const sieger = typeof this._letzterSieger === 'function' ? this._letzterSieger(pool) : null;   // „the player who controls the most Creatures wins" (Armageddon)
         const cands = pool.filter(i => i !== hint);
-        winner = sieger != null ? sieger : (cands.length ? cands : pool)[Math.floor(Math.random() * (cands.length || pool.length))];
+        const wirker = this._kartenWirker();
+        winner = sieger != null ? sieger : cands.includes(wirker) ? wirker : (cands.length ? cands : pool)[Math.floor(Math.random() * (cands.length || pool.length))];
       }
       if (this.onGameOver) this.onGameOver(this.room, winner, 'last_standing');
       return;

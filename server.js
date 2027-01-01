@@ -14308,6 +14308,10 @@ async function doConfirmPotion(room, pi, { selectedIds }) {
       console.error('[Engine] targeting-session redirect error:', err.message);
     }
   }
+  if (gs.skillTest) {   // „your opponent" dieser Karte = der Spieler, dessen Ziel sie trifft (wie bei Spells: `merkeZiel`) — z. B. Saint Nicolas
+    const sitze = (selectedIds || []).map(id => (validTargets || []).find(t => t.id === id)).map(t => (t ? room.engine.zielSeite(t, t.owner) : null));
+    require('./skilltest/gegner-wahl').merkeZiel(room.engine, pi, sitze.find(s => Number.isInteger(s) && s !== pi));
+  }
   // ★ W66b: der Terror-Zähler zählt erst die COMMITTETE Karte (`engine.beiCommit` direkt nach der Vormerkung unten).
 
   // Herkunft aus der Zielsitzung — siehe dort.

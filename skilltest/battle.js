@@ -448,21 +448,39 @@ async function zielwahlAlsCpu(room, seat, host, { abbrechen = false } = {}) {
   engine.sync();
 }
 
-/** Mensch weg (Verbindung weg / verlassen): die CPU übernimmt den Sitz. `permanent`: kommt nicht zurück. */
+/** So lange wartet das Spiel nach einem Verbindungsabbruch oder Neuladen auf den Menschen, bevor die CPU für ihn antwortet und spielt (Spielgestalter 1.1.2027). */
+const WEG_FRIST_MS = () => parseInt(process.env.PP_ST_WEG_MS || '15000', 10);
+
+function wegFristEnde(st, seat) {
+  if (st._wegFrist?.[seat]) { clearTimeout(st._wegFrist[seat]); delete st._wegFrist[seat]; }
+}
+
+/** Die CPU übernimmt den Sitz: offene Fragen beantworten, am Zug weiterspielen. */
+function uebernehmen(room, seat, host) {
+  const gs = room.gameState, st = gs && gs.skillTest;
+  if (!st || gs.result || !gs.players[seat]?.disconnected) return;
+  if (!st.botSeats.includes(seat)) st.botSeats.push(seat);
+  answerPromptAsCpu(room, seat);
+  zielwahlAlsCpu(room, seat, host);
+  if (gs.activePlayer === seat && !(st.treiber > 0)) { if (st.busy) st._uebernahme = seat; else host.scheduleBotTurn(room, seat, { forced: true }); }   // `_uebernahme`: rounds.act führt den Zug nach der laufenden Aktion weiter; während des Zugwechsels plant ihn der Rundentreiber
+  if (room.engine) room.engine.sync();
+}
+
+/** Mensch weg: nach einem Verbindungsabbruch übernimmt die CPU erst nach `WEG_FRIST_MS`, bei `permanent` (verlassen, kommt nicht zurück) sofort. */
 function seatAway(room, seat, host, { permanent = false } = {}) {
   const gs = room.gameState, st = gs && gs.skillTest;
   if (!st || gs.result || seat < 0 || !gs.players[seat]) return;
-  if (!st.botSeats.includes(seat)) st.botSeats.push(seat);
   if (!st.eliminated.includes(seat) && !(st.surrendered || []).includes(seat) && !st.deserters.includes(seat)) st.deserters.push(seat);   // lebend gegangen (Ranked: zählt als Aufgabe)
   gs.players[seat].disconnected = true;
   if (permanent) {
     gs.players[seat].left = true;
     const uid = room.players[seat] && room.players[seat].userId;
     if (uid) host.activeGames.delete(uid);
+    wegFristEnde(st, seat);
+    return uebernehmen(room, seat, host);
   }
-  answerPromptAsCpu(room, seat);
-  zielwahlAlsCpu(room, seat, host);
-  if (gs.activePlayer === seat && !(st.treiber > 0)) { if (st.busy) st._uebernahme = seat; else host.scheduleBotTurn(room, seat, { forced: true }); }   // `_uebernahme`: rounds.act führt den Zug nach der laufenden Aktion weiter; während eines Zugwechsels plant ihn der Rundentreiber selbst ein
+  if (!st._wegFrist) hide(st, '_wegFrist', {});
+  if (!st._wegFrist[seat]) st._wegFrist[seat] = setTimeout(() => { delete st._wegFrist[seat]; uebernehmen(room, seat, host); }, WEG_FRIST_MS());
   if (room.engine) room.engine.sync();
 }
 
@@ -471,10 +489,12 @@ function seatBack(room, seat, host) {
   const gs = room.gameState, st = gs && gs.skillTest;
   if (!st || gs.result || seat < 0 || !gs.players[seat]) return;
   if (room.players[seat].isBot || gs.players[seat].left) return;
+  wegFristEnde(st, seat);
+  const warBot = st.botSeats.includes(seat);
   st.botSeats = st.botSeats.filter(s => s !== seat);
   st.deserters = st.deserters.filter(s => s !== seat);
   gs.players[seat].disconnected = false;
-  if (gs.activePlayer === seat && !(st.treiber > 0)) armTurnTimer(room, host);
+  if (warBot && gs.activePlayer === seat && !(st.treiber > 0)) armTurnTimer(room, host);   // binnen der Frist zurück: seine Zugzeit lief weiter
   if (room.engine) room.engine.sync();
 }
 
