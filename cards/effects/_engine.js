@@ -56508,6 +56508,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     // derselben Karte im selben Zug bleibt unberührt.
     if (source && source._attackNegated) return true;
     if (this._aktivLaeufe?.length && !this._rxLauf?.length && this._laufVon(source?.cardInstance?.name || source?.name)?.ausgefallen) return true;   // Entscheidung 235
+    if (this._rxLauf?.length && source && this._rxRahmenFuer(source)?.negiert) return true;   // laufende Surprise/Reaction, deren Treffer negiert wurde (`_negiereLaufendeKarte`)
     const set = this.gs._negatedEffectSources;
     if (!set || set.size === 0) return false;
     const key = this._effectNegationKey(source);
@@ -56530,6 +56531,14 @@ this._deathWatch = (this._deathWatchStack || []).length
         if (!this.gs._negatedEffectSources) this.gs._negatedEffectSources = new Set();
         this.gs._negatedEffectSources.add(key);
       }
+      return false;
+    }
+    // Ebenso eine Surprise/Reaction, die mitten in der Auflösung antwortet (Tester 1.1.2027: Tier 3 - Plague → Spider Avalanche → MOE Shield): negiert ist nur sie (ihr Rahmen), nicht die Karte,
+    // auf die sie geantwortet hat. Auch „ganz negiert" (`_negationWhole`) gilt dann nicht der äußeren.
+    const rahmen = this._rxLauf?.length ? this._rxRahmenFuer(quelle) : null;
+    if (rahmen) {
+      rahmen.negiert = true;
+      if (!this.gs._spellNegatedByEffect) delete this.gs._negationWhole;
       return false;
     }
     if (!immer && (this.gs._spellResolutionDepth || 0) === 0) return false;
