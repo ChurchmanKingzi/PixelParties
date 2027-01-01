@@ -24,7 +24,7 @@
 // ═══════════════════════════════════════════
 
 const { candidateHosts, attachmentHostsFor, attachToHero } = require('./_attachment-shared');
-const { opponentOfGs } = require('./_opp');
+const { alleSeitenGs } = require('./_opp');
 const { isAttackSpellOrCreatureSource, offeneSupportNamen } = require('./_hooks');
 
 const CARD_NAME = 'Stoneskin';
@@ -55,9 +55,9 @@ module.exports = {
   },
 
   spellPlayCondition(gs, pi, engine) {
-    return candidateHosts(gs, pi, engine, { sides: [pi, opponentOfGs(gs, pi)] }).length > 0;
+    return candidateHosts(gs, pi, engine, { sides: alleSeitenGs(gs, pi) }).length > 0;
   },
-  attachmentHosts(gs, pi, engine) { return attachmentHostsFor(gs, pi, engine, { sides: [pi, opponentOfGs(gs, pi)] }); },
+  attachmentHosts(gs, pi, engine) { return attachmentHostsFor(gs, pi, engine, { sides: alleSeitenGs(gs, pi) }); },
 
   hooks: {
     onPlay: async (ctx) => {
@@ -68,7 +68,7 @@ module.exports = {
       const ps = gs.players[pi];
 
       const res = await attachToHero(ctx, CARD_NAME, {
-        sides: [pi, engine.opponentOf(pi)],
+        sides: engine.alleSeiten(pi),
         description: 'Choose a Hero to turn to stone — Attacks hit it for 100 less, and it cannot be Poisoned, Burned or Stunned.',
         confirmLabel: '🪨 Stoneskin!', skipEnterHook: true,
       });

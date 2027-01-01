@@ -93,7 +93,7 @@ function anderesLegalesZiel(engine, info, kontrolleur) {
     if ((inst.counters?.currentHp ?? 1) <= 0) continue;
     const c = inst.counters || {};
     if (c.untargetable_all) continue;
-    if (c.untargetable_by_opponent && c.untargetable_by_opponent_pi === info.chooserIdx) continue;
+    if (engine.schirmGegen(c, info.chooserIdx)) continue;
     if (c.softUntargetable_by_opponent && c.softUntargetable_by_opponent_pi === info.chooserIdx) continue;   // gleich geschuetzt zaehlt nicht
     const cd = engine.getEffectiveCardData(inst) || engine._getCardDB()[inst.name];
     if (!engine.isChoosableAsCreature(inst, cd)) continue;   // Pollution Tokens sind keine wählbaren Ziele

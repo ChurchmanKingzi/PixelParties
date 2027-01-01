@@ -69,7 +69,7 @@ module.exports = {
     /** „haven't summoned … yet this turn": jeder Golem, der meine Zone betritt, zaehlt. */
     onCardEnterZone: (ctx) => {
       const c = ctx.enteringCard;
-      if (!c || c.name !== CARD_NAME || ctx.toZone !== 'support') return;
+      if (!c || c.name !== CARD_NAME || ctx.toZone !== 'support' || ctx._isMove) return;   // Übernehmen und Umsetzen ist keine Beschwörung
       const pi = c.controller ?? c.owner;
       const ps = ctx._engine.gs.players[pi];
       if (ps) ps._golemSummonTurn = ctx._engine.gs.turn;

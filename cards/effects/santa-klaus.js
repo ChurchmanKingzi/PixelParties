@@ -92,7 +92,7 @@ async function waehleKarten(engine, pi, { n = PREIS, abbrechbar = false } = {}) 
       type: 'handPick',
       giftToOpponent: true,   // CPU-Leitplanke Crystals: Lastkarten zuerst verschenken
       title: CARD_NAME,
-      description: `Choose ${n} card${n > 1 ? 's' : ''} to give to ${engine.gs.players[engine.opponentOf(pi)]?.username}.`,
+      description: `Choose ${n} card${n > 1 ? 's' : ''} to give to ${engine.gs.skillTest && !Number.isInteger(engine.gs.stFocus?.[pi]) ? 'your opponent' : engine.gs.players[engine.opponentOf(pi)]?.username}.`,
       eligibleIndices, minSelect: n, maxSelect: n,
       confirmLabel: '🎁 Give!',
       cancellable: abbrechbar,   // „must": abbrechbar ist nur das Ausspielen selbst
@@ -111,8 +111,11 @@ function platzVon(engine, pi, { name, inst }) {
   return engine._handIndizesOhneAufloesende(engine.gs.players[pi]).includes(i) ? i : -1;
 }
 
+/** Skill Test: an den Besitzer des gewählten Ziels; ein Spell ohne Ziel fragt, wem er sie gibt. */
+const uebergeben = (engine, pi, cardName, karten) => engine.mitGegner(pi, CARD_NAME, 'Give the cards to which opponent?', null, () => geben(engine, pi, cardName, karten));
+
 /** Die gewaehlten Karten uebergeben. Ist eine inzwischen weg (Reaction, Abwurf), waehlt er Ersatz. */
-async function uebergeben(engine, pi, cardName, karten) {
+async function geben(engine, pi, cardName, karten) {
   const ps = engine.gs.players[pi], ops = engine.gs.players[engine.opponentOf(pi)];
   if (!ps || !ops) return;
   await engine.alsEineGabe(async () => {   // beide Karten EIN Vorgang (Mary Crestmas)

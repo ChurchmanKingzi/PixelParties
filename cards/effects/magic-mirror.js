@@ -105,7 +105,7 @@ async function antwortKopieren(engine, ctx, sourceInfo, script, alsSurprise) {
     if (alsSurprise) {
       await engine._activateSurprise(heroOwner, heroIdx, name, { telekinesis: true, forcedByCard: 'Magic Mirror', activatorIdx: engine.opponentOf(pi) }, script, { fromDeck: true, alsKopie: true, steuerer: pi });
     } else {
-      const kette = await engine.performKettenfenster({ cardName: name, pi, heroIdx, heroOwner, ausHand: false, stufeEgal: true });
+      const kette = await engine.performKettenfenster({ cardName: name, pi, heroIdx, heroOwner, ausHand: false, stufeEgal: true, reaktionsKopie: true });
       if (!kette.negated) {
         const rx = engine._rxRahmenAuf(name, pi, { casterIdx: heroIdx, seiten: [heroOwner] });
         try { await script.spiegelKopie(engine, pi, { heroIdx, heroOwner, sourceInfo, kontext }); }
@@ -248,6 +248,7 @@ module.exports = {
     // eines Effekt-Gusses (`kannSofortWirken`, ohne Hand/Stufe/Wisdom; im Zug des Gegners): `spellPlayCondition`, Divine Gift of Creation, Silence, Thalia, Friendship, Frost/Betäubung,
     // Nulled/Silenced des Trägers, Duigno/Mission („as an additional Action"). Gesperrt → nur die Kopie entfällt (Negation und Tokens bleiben, wie bei der Aktionssperre).
     if (kopieMoeglich && (kopieSurprise || kopieReaction) && engine.zusatzaktionGesperrt(ownerIdx)) kopieMoeglich = false;   // Duigno, Mission ohne Ladung
+    if (kopieMoeglich && kopieReaction && (gs.players[ownerIdx]?._spellLockTurn === gs.turn || script.spiegelKopieGesperrt?.(engine, ownerIdx))) kopieMoeglich = false;   // Silence; eigenes „1 per turn" der Reaction
     if (kopieMoeglich && !kopieSurprise && !kopieReaction && !engine.kannSofortWirken(ownerIdx, hostHeroIdx, sourceCard, ctx.cardHeroOwner ?? ownerIdx, { alsZusatzaktion: true, zugUnabhaengig: true })) {
       kopieMoeglich = false;
       engine.log('magic_mirror_copy_blocked', { player: gs.players[ownerIdx]?.username, spell: sourceCard, reason: 'card_restrictions' });

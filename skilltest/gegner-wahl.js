@@ -28,17 +28,49 @@ const FRAGT = new Set([
   'Cute Conversion', 'Dark Gear', 'Deepsea Pirate', 'Deepsea Zombie', 'Divine Gift of Forgetting', 'Duel', 'Elusive Hind', 'Forbidden Zone',
   'Gather Intel', 'Golden Apple', 'Guard Duty', 'Hook-Up Haunting', 'Hot Skull Potato', 'Howling in the Night', 'I Found You!', 'Iceage',
   'Kidnapping', 'Laser Volley', 'Live Show', 'Love Shot', 'Magic Amber', 'Magic Amethyst', 'Magic Ruby',
-  'Medusa\'s Curse', 'Memory Blast', 'Mine! Mine! Mine!', 'Missing People', 'Plant Golem', 'Poisoned Meat', 'Poisoned Well', 'Powder Keg',
+  'Medusa\'s Curse', 'Memory Blast', 'Mind Control', 'Mine! Mine! Mine!', 'Missing People', 'Plant Golem', 'Poisoned Meat', 'Poisoned Well', 'Powder Keg',
   'Rain of Death', 'Rain of Spores', 'Secret Entrance', 'Slow', 'Smoke Vial', 'Snow Cannon', 'Spell Shackle',
   'Tail Slap', 'Teleportation Powder', 'The Spawn Mother', 'Transmission', 'Trial of Annoyance', 'Trial of Dominance', 'Ultimate Destroyer Punch',
   // aktive Effekte von Creatures und Heroes
   'Informant', 'Thebinxan War Counselor', 'Chatty Town Guard', 'Gangster Angel', 'Skeleton Skull Bat', 'Spirit of the Heart Bow', 'The Root of all Presents', 'Cardinal Beast Baihu', 'Bad Birthday Girl Cecilia',
   'Champion, the Stormbringer',
+  // … darunter: ein Ziel, das die Karte selbst nur beim EINEN Gegner sucht
+  'Aligning Goals', 'Alliance', 'Controlled Attack', 'Ricochet', 'Lovely Teddy', 'Censpartan War Counselor', 'Zwei, the Lucky Thief',
   // Abilities
   'Charme', 'Diplomacy', 'Singing', 'Thieving',
 ]);
 
-const lebende = (gs, pi) => gs.players.map((_, i) => i).filter(i => i !== pi && (gs.players[i].heroes || []).some(h => h && h.name && h.hp > 0));
+/** Karten, deren Zielwahl schon den ganzen Tisch zeigt und die nur ihre Spielbarkeit am EINEN Gegner prüfen: keine Frage vorab, aber dieselbe Hülle (`bedingungenHuellen`). */
+const NUR_BEDINGUNG = ['Instant Cryo Stasis', 'Memory Wipe', 'Shattering Strike', 'Skeleton Reaper'];
+
+const lebende = (gs, pi) => gs.players.map((_, i) => i).filter(i => i !== pi && require('../cards/effects/_opp').sitzLebt(gs, i));
+
+/**
+ * „Ist die Karte überhaupt spielbar?" fragt die Engine, BEVOR der Gegner gewählt ist (Ausgrauen, Server-Tore). Die Bedingungen der `FRAGT`-Karten gelten darum, wenn sie gegen irgendeinen
+ * Gegner erfüllt sind; steht der Gegner fest (Fokus, Antwort), zählt nur er. Hüllt die Skripte einmal ein; im Duell (`gs.skillTest` leer) läuft unverändert das Original.
+ */
+const BEDINGUNGEN = ['canActivate', 'spellPlayCondition', 'canSummon', 'canActivateCreatureEffect', 'canActivateHeroEffect', 'canFreeActivate', 'canActivateAction', 'hasLegalTargetForOffer'];
+function bedingungenHuellen() {
+  for (const name of [...FRAGT, ...NUR_BEDINGUNG]) {
+    const script = loadCardEffect(name);
+    if (!script || script._stGehuellt) continue;
+    Object.defineProperty(script, '_stGehuellt', { value: true });
+    for (const k of BEDINGUNGEN) {
+      const orig = script[k];
+      if (typeof orig !== 'function') continue;
+      script[k] = function (a, b, ...rest) {
+        const gs = a && a._engine ? a._engine.gs : a, pi = a && a._engine ? a.cardOwner : b;
+        if (!gs || !gs.skillTest || !Number.isInteger(pi) || gs._stAntwort || Number.isInteger(gs.stFocus?.[pi])) return orig.call(this, a, b, ...rest);
+        const fokus = gs.stFocus || (gs.stFocus = {});
+        try {
+          let r = false;
+          for (const s of lebende(gs, pi)) { fokus[pi] = s; r = orig.call(this, a, b, ...rest); if (r) return r; }
+          return r;
+        } finally { delete fokus[pi]; }
+      };
+    }
+  }
+}
 
 /** Der Fokus einer Karte endet mit ihrem Zug (spätere Auslöser meinen wieder den nächsten Sitz). */
 function fokusEnde(engine) {
@@ -62,10 +94,20 @@ function merkeZiel(engine, pi, sitz) {
   setzen(engine, pi, sitz);
 }
 
+/** Dieselbe Frage für den aktiven Effekt einer Creature oder eines Heroes: seine Bedingungen nehmen den Kontext der Instanz. */
+function brettBedingung(engine, pi, script, params) {
+  const f = script.canActivateCreatureEffect || script.canActivateHeroEffect;
+  const zone = script.canActivateCreatureEffect ? 'support' : 'hero';
+  const inst = f && engine.cardInstances.find(c => (params.instId != null ? c.id === params.instId
+    : c.zone === zone && c.heroIdx === params.heroIdx && (zone === 'hero' || c.zoneSlot === params.zoneSlot) && engine.physicalSide(c) === (params.charmedOwner ?? pi)));
+  if (!inst) return null;
+  return () => { const ctx = engine._createContext(inst, { event: 'gegnerWahl' }); return f.call(script, ctx) && (!script.hasLegalTargetForOffer || script.hasLegalTargetForOffer(ctx)); };
+}
+
 /** Gegner, gegen die die Karte überhaupt spielbar ist (ihre eigene Bedingung mit diesem Gegner als Fokus). */
-function spielbarGegen(engine, pi, name, sitze) {
+function spielbarGegen(engine, pi, name, sitze, params) {
   const gs = engine.gs, script = loadCardEffect(name);
-  const prueft = script && (script.canActivate || script.spellPlayCondition);
+  const prueft = script && (script.canActivate || script.spellPlayCondition || brettBedingung(engine, pi, script, params));
   if (typeof prueft !== 'function') return sitze;
   const vorher = gs.stFocus?.[pi];
   const passt = sitze.filter(s => {
@@ -80,14 +122,14 @@ function spielbarGegen(engine, pi, name, sitze) {
  * Vor jedem Spielweg (Handkarte, aktiver Effekt, Ability). Räumt den Fokus der vorigen Karte ab und fragt, wo nötig, nach dem Gegner.
  * @returns {Promise<boolean>} false = der Spieler hat die Wahl abgebrochen, nichts ist geschehen
  */
-async function vorKarte(engine, pi, name) {
+async function vorKarte(engine, pi, name, params = {}) {
   const gs = engine.gs;
   if (!gs?.skillTest || gs.result) return true;
   if (gs.activePlayer !== pi) return true;
   if (gs.stFocus) delete gs.stFocus[pi];
   if (!name || !FRAGT.has(name)) return true;
   let sitze = lebende(gs, pi);
-  if (sitze.length > 1) sitze = spielbarGegen(engine, pi, name, sitze);
+  if (sitze.length > 1) sitze = spielbarGegen(engine, pi, name, sitze, params);
   if (sitze.length === 0) return true;
   let sitz = sitze[0];
   if (sitze.length > 1) {
@@ -101,4 +143,4 @@ async function vorKarte(engine, pi, name) {
   return true;
 }
 
-module.exports = { FRAGT, vorKarte, merkeZiel, fokusEnde };
+module.exports = { FRAGT, bedingungenHuellen, vorKarte, merkeZiel, fokusEnde };

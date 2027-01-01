@@ -20,7 +20,7 @@
 
 const { candidateHosts, attachmentHostsFor, attachToHero, anhaengselWirker } = require('./_attachment-shared');
 const { offeneSupportNamen } = require('./_hooks');
-const { opponentOfGs } = require('./_opp');
+const { alleSeitenGs } = require('./_opp');
 
 const CARD_NAME = 'Regeneration';
 const HEAL_PER_LEVEL = 60;
@@ -51,9 +51,9 @@ module.exports = {
   },
 
   spellPlayCondition(gs, pi, engine) {
-    return candidateHosts(gs, pi, engine, { sides: [pi, opponentOfGs(gs, pi)] }).length > 0;
+    return candidateHosts(gs, pi, engine, { sides: alleSeitenGs(gs, pi) }).length > 0;
   },
-  attachmentHosts(gs, pi, engine) { return attachmentHostsFor(gs, pi, engine, { sides: [pi, opponentOfGs(gs, pi)] }); },
+  attachmentHosts(gs, pi, engine) { return attachmentHostsFor(gs, pi, engine, { sides: alleSeitenGs(gs, pi) }); },
 
   hooks: {
     onPlay: async (ctx) => {
@@ -68,7 +68,7 @@ module.exports = {
       const stufe = wirkerStufe(engine, casterSeite, casterHeroIdx);
 
       const res = await attachToHero(ctx, CARD_NAME, {
-        sides: [pi, engine.opponentOf(pi)],
+        sides: engine.alleSeiten(pi),
         description: `Choose a Hero to regenerate — it is healed for ${HEAL_PER_LEVEL * stufe} HP at the start of each of its owner's turns.`,
         confirmLabel: '🌱 Regenerate!', skipEnterHook: true,
       });

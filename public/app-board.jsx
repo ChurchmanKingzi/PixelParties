@@ -2812,6 +2812,20 @@ function DraggablePanel({ children, className, style, zielwahl }) {
         if (gleich) break;
       }
       el.style.left = pos.x + 'px'; el.style.top = pos.y + 'px';
+      // Skill Test (Desktop): das Brett ist wegen des Streifens der kleinen Bretter kleiner als das Fenster gedacht ist — das deckende Kartenbild lag auf dem dritten Hero
+      // des Gegners, der Text auf dem ersten. Liegt das Fenster auf einem der beiden äußeren (wählbaren) Heroes, entfällt das Bild (die Karte steht groß in der Vorschau
+      // rechts), und das Fenster bleibt so schmal, dass es zwischen ihnen steht. Einmal entschieden bleibt es dabei.
+      if (!phone && !kst.ohneBild && document.querySelector('.st-turn-panel')) {
+        const f = el.getBoundingClientRect();
+        const aussen = [0, 2].map(i => document.querySelector(`[data-hero-zone][data-hero-owner="opp"][data-hero-idx="${i}"]`));
+        const q = aussen.map(z => z && _ppUnskaliertesRechteck(z));
+        if (q[0] && q[1] && aussen.some((z, i) => z.classList.contains('potion-target-valid') && (i ? f.right > q[1].left + q[1].width / 4 : f.left < q[0].right - q[0].width / 4) && f.bottom > q[i].top && f.top < q[i].bottom)) {
+          kst.ohneBild = true;
+          const frei = Math.floor(q[1].left - q[0].right) - 8;
+          if (frei >= 380) el.style.setProperty('--zw-max', frei + 'px'); else el.style.removeProperty('--zw-max');
+          el.setAttribute('data-ohne-bild', ''); setze(); return;
+        }
+      }
       setAutoPos(prev => (prev && Math.abs(prev.x - pos.x) < 1 && Math.abs(prev.y - pos.y) < 1 && prev.luecke === pos.luecke) ? prev : { x: pos.x, y: pos.y, luecke: pos.luecke });
     };
     // ★ HANDY (Als Befund: „Pop-ups laggen beim Scrollen hinterher … sollen FIX auf dem Screen sein, damit man durch Scrollen offenlegen kann, was
@@ -2821,7 +2835,7 @@ function DraggablePanel({ children, className, style, zielwahl }) {
     let eingefroren = false, reserveWeg = null;
     const reserve = () => { if (!phone) return; reserveWeg?.(); reserveWeg = _ppZielwahlReserve(panelRef.current); };
     const plane = () => { if (phone && eingefroren) return; if (!raf) raf = requestAnimationFrame(setze); };
-    const planeNeu = () => { eingefroren = false; kst.fest = false; plane(); setTimeout(() => { kst.fest = true; if (fertig && !weg) reserve(); }, 400); };
+    const planeNeu = () => { eingefroren = false; kst.fest = false; kst.ohneBild = false; panelRef.current?.removeAttribute('data-ohne-bild'); plane(); setTimeout(() => { kst.fest = true; if (fertig && !weg) reserve(); }, 400); };
     setze();
     // ★ Als Befund 29.9. (Strongman-Zielwahl „blendet von links ein"): die
     // Box aendert ihre Breite noch NACH der ersten Messung (Schrift/Inhalt
@@ -41102,8 +41116,13 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
       const senkung = parseFloat(wurzel.getPropertyValue('--hand-senk-anteil')) || 0;
       const leisten1 = (90 * handMass + 12)
         + (90 * handMass * (1 - senkung) + 12);
+      // Skill Test: über dem Brett steht der Streifen der kleinen Bretter. Ohne seine Höhe schoben sich auf Laptop-Fenstern (1280 × 720, 1536 × 730) die
+      // eigenen Heroes über die des Gegners. Fest ist seine Kopfzeile samt Rand (~30 px), der Rest wächst mit dem Maßstab. Am Handy scrollt das Brett ohnehin.
+      const streifen = grobKlein ? null : container.querySelector('.st-mini-strip');
+      const streifenFest = streifen ? Math.min(30, streifen.offsetHeight) : 0;
+      const streifen1 = streifen && sJetzt > 0 ? (streifen.offsetHeight - streifenFest) / sJetzt : 0;
       const scaleH = flaeche && flaeche.clientHeight > 0
-        ? flaeche.clientHeight / (REIHEN_H + leisten1)
+        ? (flaeche.clientHeight - streifenFest) / (REIHEN_H + leisten1 + streifen1)
         : 1;
 
       const scale = Math.max(MIN_SCALE, Math.min(1, scaleW, scaleH));
@@ -44493,7 +44512,8 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
     }
   }, [gameState.turn]);
 
-  const [mulliganDecided, setMulliganDecided] = useState(false);
+  const [mulliganGeklickt, setMulliganDecided] = useState(false);
+  const mulliganDecided = mulliganGeklickt || !!gameState.mulliganEntschieden;   // der Server weiß es auch nach einem Neuladen
   // Reset mulligan state when a new game starts
   useEffect(() => {
     if (!gameState.mulliganPending) setMulliganDecided(false);
@@ -57064,9 +57084,15 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
   }, []);
 
   // Mitten in einer Kette neu geladen bzw. wieder verbunden: die Leiste kommt mit dem ersten Zustand (`kette`), nicht erst mit dem nächsten Glied.
+  // `null` heißt: keine Kette (mehr) offen — sie endete während der Verbindungslücke, die stehen gebliebene Leiste geht. Ohne Feld (gewöhnliche Zustände): nichts zu tun.
   useEffect(() => {
-    if (gameState.reconnected && gameState.kette && ketteZeigenRef.current) ketteZeigenRef.current(gameState.kette);
-  }, [gameState.kette]);
+    if (gameState.kette === undefined) return;
+    if (gameState.kette) { if (ketteZeigenRef.current) ketteZeigenRef.current(gameState.kette); return; }
+    try { window.ppFx53?.abbrechen?.(); } catch { /* ohne Kettenanzeige */ }
+    chainFxRef.current = false; setChainFx(false); setReactionChain(null);
+    clearTimeout(geisterTtlRef.current);
+    setHandGeister([]); geisterFreiRef.current = new Set(); geisterKettenRef.current = [];
+  }, [gameState]);
 
   // ── Verworfene Aktion (`action_rejected`): der Server hat eine Aktion ohne jede Wirkung abgebrochen und uns den aktuellen Zustand geschickt. Der Spieler wird damit NICHT behelligt
   // (24.10.: kein Hinweis „That action isn't possible right now", kein Fehlerton) — scheitert im Hintergrund still etwas, gleicht der neue Zustand die Anzeige ab.
@@ -60584,7 +60610,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
             ? (e) => {
                 if (heroEffectEntry) {
                   const r = e && e.currentTarget ? e.currentTarget.getBoundingClientRect() : { left: 200, bottom: 200, width: 0 };
-                  setStHeroMenu({ heroIdx: i, x: r.left + r.width / 2, y: r.bottom, effect: heroEffectEntry });
+                  setStHeroMenu({ heroIdx: i, x: r.left + r.width / 2, y: r.bottom, oben: r.top, halb: r.width / 2, effect: heroEffectEntry });
                 } else {
                   socket.emit('st_attack', { roomId: gameState.roomId, heroIdx: i });
                 }
@@ -63121,8 +63147,8 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
           {/* Tutorial (nurActionPhase): Phasenwechsel gesperrt, nur die Action Phase
               ist erlaubt — siehe `tutorialPhaseErlaubt`. */}
           <PhasenHuelle host={phaseHost}>
-          <div className="phase-column">
-            {gameState.skillTest && window.StTurnPanel ? <window.StTurnPanel gameState={gameState} myIdx={myIdx} isSpectator={isSpectator} focusSeat={stMulti ? oppIdx : null} onFocus={stMulti ? setStFocusPin : null} /> : <>
+          <div className={'phase-column' + (gameState.skillTest ? ' st-phase-column' : '')}>
+            {gameState.skillTest && window.StTurnPanel ? <window.StTurnPanel gameState={gameState} myIdx={myIdx} isSpectator={isSpectator} focusSeat={stMulti ? oppIdx : null} onFocus={stMulti ? setStFocusPin : null} leiste={!!phaseHost} areaLage={areaPositions} /> : <>
             <div className="board-phase-tracker">
               {['Start Phase', 'Resource Phase', 'Main Phase 1', 'Action Phase', 'Main Phase 2', 'End Phase'].map((phase, i) => {
                 const isActive = currentPhase === i;
@@ -66631,8 +66657,8 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
         </DraggablePanel>
       )}
 
-      {/* Spectator: waiting for first-choice decision */}
-      {isSpectator && gameState.awaitingFirstChoice && (
+      {/* Warten auf die Startspieler-Wahl: Zuschauer und der Gewinner des letzten Spiels (`choosingPlayerName` schickt der Server nur dem Wartenden) */}
+      {gameState.awaitingFirstChoice && (isSpectator || (gameState.choosingPlayerName && !showFirstChoice)) && !gameState.result && (
         <DraggablePanel className="first-choice-panel animate-in" style={{ borderColor: 'var(--accent)', minWidth: 280 }}>
           <div className="orbit-font" style={{ fontSize: 14, color: 'var(--accent)', marginBottom: 10 }}>⏳ NEXT ROUND</div>
           <div style={{ fontSize: 13, color: 'var(--text2)' }}>

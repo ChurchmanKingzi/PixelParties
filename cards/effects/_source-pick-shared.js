@@ -24,7 +24,7 @@ async function pickAusQuellen(engine, pi, o) {
   // („bis zu 3 aus der Hand" gegen „1 aus dem Deck"). Nur wenn der Gegner eine Gerrymander steuert, gibt es sie als eigene Frage — sie geht an dessen Besitzer; die Galerie zeigt
   // dann nur die gewählte Quelle. Ohne Gerrymander keine Vorfrage (ein Picker).
   const quellen = [...new Set(cards.map(c => c.source))];
-  if (o.gerrymanderEligible !== false && quellen.length > 1 && typeof engine._findActiveGerrymander === 'function' && engine._findActiveGerrymander(engine.opponentOf(pi))) {
+  if (o.gerrymanderEligible !== false && quellen.length > 1 && typeof engine._gerryGegner === 'function' && engine._gerryGegner(pi) != null) {
     const symbol = { hand: '✋', deck: '📚', discard: '♻️' };
     const opt = await engine.promptGeneric(pi, {
       type: 'optionPicker',

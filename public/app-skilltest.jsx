@@ -3,7 +3,7 @@
 //  Lobby (2–8 Sitze, CPU-Personas), später Vorbereitung (Basis,
 //  Recycler, Ready). Server-Gegenstück: skilltest/*.js
 // ═══════════════════════════════════════════
-const { useState, useEffect, useRef, useCallback, useMemo, useContext } = React;
+const { useState, useEffect, useLayoutEffect, useRef, useCallback, useMemo, useContext } = React;
 const { socket, cardImageUrl, VolumeControl, BoardCard, BoardZone, AbilityStack, CardFoil, CardTooltipContent, useCardTooltip, CARDS_BY_NAME } = window;
 
 const ST_MAX_SEATS = 8;
@@ -294,10 +294,8 @@ function RecyclerContainer({ count, lid, chew, nextAt, artRef }) {
 // ── Eigenes Ziehbild ──
 // Das native Ziehbild eines Hand-Elements nimmt bei gefächerten, einander überdeckenden Karten Teile der Nachbarn mit.
 // Deshalb (wie im Puzzle-Editor) bekommt der Browser nur ein unsichtbares 1×1-Bild; die Karte folgt dem Zeiger als gewöhnliches DOM-Element.
-function stDragGhost(e, cardName) {
-  const dt = e.dataTransfer;
-  if (!dt || !dt.setDragImage) return;
-  const q = e.currentTarget;
+// `stGeist` ist diese Karte allein (auch für das Ziehen mit dem Finger): { folge(x, y), ende() }.
+function stGeist(q, cardName, startX, startY) {
   const sicht = (q && q.querySelector && q.querySelector('.pz-hand-card-inner')) || q;
   const gb = sicht && sicht.offsetWidth > 0 ? Math.round(sicht.offsetWidth * 0.75) : 60;
   const gh = sicht && sicht.offsetHeight > 0 ? Math.round(sicht.offsetHeight * 0.75) : 84;
@@ -306,30 +304,37 @@ function stDragGhost(e, cardName) {
   const ghost = document.createElement('div');
   ghost.id = 'st-drag-ghost'; ghost.className = 'st-drag-ghost';
   ghost.style.width = gb + 'px'; ghost.style.height = gh + 'px';
-  ghost.style.transform = `translate(${Math.round(e.clientX - hx)}px,${Math.round(e.clientY - hy)}px)`;
+  ghost.style.transform = `translate(${Math.round(startX - hx)}px,${Math.round(startY - hy)}px)`;
   const url = cardImageUrl(cardName);
   if (url) { const img = document.createElement('img'); img.src = url; img.draggable = false; img.alt = ''; ghost.appendChild(img); }
   else ghost.textContent = cardName;
   document.body.appendChild(ghost);
+  let raf = 0, x = 0, y = 0;
+  const setze = () => { raf = 0; ghost.style.transform = `translate(${x}px,${y}px)`; };
+  return {
+    folge(px, py) { x = Math.round(px - hx); y = Math.round(py - hy); if (!raf) raf = requestAnimationFrame(setze); },
+    ende() { if (raf) { cancelAnimationFrame(raf); raf = 0; } ghost.remove(); },
+  };
+}
+function stDragGhost(e, cardName) {
+  const dt = e.dataTransfer;
+  if (!dt || !dt.setDragImage) return;
+  const geist = stGeist(e.currentTarget, cardName, e.clientX, e.clientY);
   const leer = document.createElement('div');
   leer.style.cssText = 'position:absolute;top:-1000px;left:-1000px;width:1px;height:1px;opacity:0;';
   document.body.appendChild(leer);
   dt.setDragImage(leer, 0, 0);
   setTimeout(() => { try { leer.remove(); } catch { /* weg */ } }, 0);
-  let raf = 0, x = 0, y = 0;
-  const setze = () => { raf = 0; ghost.style.transform = `translate(${x}px,${y}px)`; };
   const folge = (ev) => {
     if (!ev.clientX && !ev.clientY) return;                  // Firefox meldet bei `drag` 0/0
-    x = Math.round(ev.clientX - hx); y = Math.round(ev.clientY - hy);
-    if (!raf) raf = requestAnimationFrame(setze);
+    geist.folge(ev.clientX, ev.clientY);
   };
   const ende = () => {
-    if (raf) { cancelAnimationFrame(raf); raf = 0; }
     document.removeEventListener('dragover', folge, true);
     document.removeEventListener('drag', folge, true);
     document.removeEventListener('dragend', ende, true);
     document.removeEventListener('drop', ende, true);
-    ghost.remove();
+    geist.ende();
   };
   document.addEventListener('dragover', folge, true);
   document.addEventListener('drag', folge, true);
@@ -539,7 +544,7 @@ function SkillTestPrepScreen({ lobby, user, leaveRoom, notify }) {
     const apply = () => {
       const r = el.getBoundingClientRect();
       if (!r.width || !r.height) return;
-      const clampSc = (v) => Math.max(0.5, Math.min(1.35, v));
+      const clampSc = (v) => Math.max(window.ppIsPhone && window.ppIsPhone() ? 0.4 : 0.5, Math.min(1.35, v));
       let sc = clampSc(Math.min((r.width - 36) / (ST_BOARD_W + 2 * ST_SIDE_W), r.height / ST_BOARD_H));
       for (let k = 0; k < 5; k++) {
         root.style.setProperty('--board-scale', sc.toFixed(3));
@@ -591,6 +596,51 @@ function SkillTestPrepScreen({ lobby, user, leaveRoom, notify }) {
     dragRef.current = { name, src };
     if (window.setHandDragFlag) window.setHandDragFlag(true);
     setTimeout(() => setDrag({ name, src }), 0);
+  };
+  // Mit dem Finger: das HTML5-Ziehen der Karten feuert auf Touch nicht (wie in Deckbau und Puzzle-Editor) — dieselben Ziele und Regeln über Touch-Ereignisse.
+  // Erst ab 8 px Weg wird gezogen; ein Tipp bleibt ein Tipp. Die Karten tragen `touch-action: none` (style-skilltest.css).
+  const startFinger = (e, name, src) => {
+    if (!e.touches || e.touches.length !== 1 || (ps && ps.ready)) return;
+    const q = e.currentTarget, x0 = e.touches[0].clientX, y0 = e.touches[0].clientY;
+    let geist = null;
+    const weg = () => { window.removeEventListener('touchmove', zug); window.removeEventListener('touchend', los); window.removeEventListener('touchcancel', ab); if (geist) geist.ende(); };
+    const zug = (ev) => {
+      const t = ev.touches[0]; if (!t) return;
+      if (!geist) {
+        if (Math.hypot(t.clientX - x0, t.clientY - y0) < 8) return;
+        hideTooltip();
+        geist = stGeist(q, name, t.clientX, t.clientY);
+        stSfx('draw', { volume: 0.4, rate: 1.5, dedupe: 60 });
+        dragRef.current = { name, src };
+        if (window.setHandDragFlag) window.setHandDragFlag(true);
+        setDrag({ name, src });
+      }
+      if (ev.cancelable) ev.preventDefault();
+      geist.folge(t.clientX, t.clientY);
+      const hit = findTarget(t.clientX, t.clientY);
+      clearTargetMark();
+      if (hit) hit.el.setAttribute('data-st-target', '1');
+      recyclerMund(!!hit && hit.t.kind === 'recycler');
+    };
+    const los = (ev) => {
+      const t = ev.changedTouches[0], d = dragRef.current;
+      if (geist && d && t) {
+        if (ev.cancelable) ev.preventDefault();      // kein nachgereichter Klick auf die Zone
+        const hit = findTarget(t.clientX, t.clientY);
+        if (hit) { if (hit.t.kind === 'recycler') dragOverRecycler.current = false; dispatchDrop(d, hit.t, { clientX: t.clientX, clientY: t.clientY }); }
+      }
+      weg(); if (geist) endDrag();
+    };
+    const ab = () => { weg(); if (geist) endDrag(); };
+    window.addEventListener('touchmove', zug, { passive: false });
+    window.addEventListener('touchend', los, { passive: false });
+    window.addEventListener('touchcancel', ab);
+  };
+  // Mund des Recyclers: auf, sobald eine Karte darüber schwebt, zu, wenn sie weiterzieht
+  const recyclerMund = (auf) => {
+    if (auf === dragOverRecycler.current) return;
+    dragOverRecycler.current = auf; clearList(lidTimers); setLid(auf ? 3 : 0);
+    stSfx(auf ? 'shuffle' : 'placement', auf ? { rate: 0.55, volume: 0.7, dedupe: 150 } : { rate: 0.6, volume: 0.35, dedupe: 150 });
   };
   const endDrag = () => {
     dragRef.current = null; setDrag(null);
@@ -662,12 +712,12 @@ function SkillTestPrepScreen({ lobby, user, leaveRoom, notify }) {
     onDragOver: (e) => {
       if (dragRef.current && acceptsAt({ kind })) {
         e.preventDefault(); e.dataTransfer.dropEffect = 'move'; e.currentTarget.setAttribute('data-st-target', '1');
-        if (kind === 'recycler' && !dragOverRecycler.current) { dragOverRecycler.current = true; clearList(lidTimers); setLid(3); stSfx('shuffle', { rate: 0.55, volume: 0.7, dedupe: 150 }); }   // Mund auf, sobald eine Karte darüber schwebt
+        if (kind === 'recycler') recyclerMund(true);
       }
     },
     onDragLeave: (e) => {
       e.currentTarget.removeAttribute('data-st-target');
-      if (kind === 'recycler' && dragOverRecycler.current) { dragOverRecycler.current = false; clearList(lidTimers); setLid(0); stSfx('placement', { rate: 0.6, volume: 0.35, dedupe: 150 }); }
+      if (kind === 'recycler') recyclerMund(false);
     },
     onDrop: (e) => {
       const d = dragRef.current; if (!d) return;
@@ -704,6 +754,7 @@ function SkillTestPrepScreen({ lobby, user, leaveRoom, notify }) {
       draggable: canDragFrom,
       onDragStart: canDragFrom ? (e) => startDrag(e, cardName, src) : undefined,
       onDragEnd: canDragFrom ? endDrag : undefined,
+      onTouchStart: canDragFrom ? (e) => startFinger(e, cardName, src) : undefined,
       onContextMenu: (e) => { e.preventDefault(); if (!cardName || (ps && ps.ready)) return; removable ? removable() : (src && send({ type: 'unplace', from: src })); },
     };
   };
@@ -862,6 +913,7 @@ function SkillTestPrepScreen({ lobby, user, leaveRoom, notify }) {
               draggable={!ps.ready}
               onDragStart={(e) => startDrag(e, cardName, { kind: 'hand', idx: i })}
               onDragEnd={endDrag}
+              onTouchStart={(e) => startFinger(e, cardName, { kind: 'hand', idx: i })}
               onContextMenu={(e) => { e.preventDefault(); }}
               onMouseEnter={() => { const c = stCard(cardName); if (c) showTooltip(c, 'left'); }}
               onMouseLeave={hideTooltip}>
@@ -978,7 +1030,9 @@ function SkillTestBattlePending({ lobby, leaveRoom }) {
 // ═══════════════════════════════════════════
 //  KAMPF — Turn-Panel und Hero-Menü (hängen im GameBoard)
 // ═══════════════════════════════════════════
-function StTurnPanel({ gameState, myIdx, isSpectator, focusSeat, onFocus }) {
+// `leiste` (Handy quer): statt der Tafel drei schmale Stücke in der Lücke zwischen den beiden Heldenreihen, links, zwischen und rechts der Area Zones —
+// so liegt nichts auf einem Hero oder einer Zone. Sie hängen im scrollenden Brett (PhasenHuelle); die Reihenfolge öffnet ein Tipp auf das linke Stück.
+function StTurnPanel({ gameState, myIdx, isSpectator, focusSeat, onFocus, leiste, areaLage }) {
   const st = gameState.skillTest;
   const [now, setNow] = useState(Date.now());
   useEffect(() => { const t = setInterval(() => setNow(Date.now()), 500); return () => clearInterval(t); }, []);
@@ -992,17 +1046,35 @@ function StTurnPanel({ gameState, myIdx, isSpectator, focusSeat, onFocus }) {
   const serverNowEst = st.serverNow + (Math.max(now, Date.now()) - clockRef.current.at);
   const left = st.turnDeadline ? Math.max(0, st.turnDeadline - serverNowEst) : null;
   const order = st.order && st.order.length ? st.order : players.map((_, i) => i);
+  const [offen, setOffen] = useState(false);           // Handy: Liste der Reihenfolge aufgeklappt
+  const [stuecke, setStuecke] = useState(null);        // Handy: Lage der drei Stücke im Brettinhalt (px)
+  useLayoutEffect(() => {
+    if (!leiste) return undefined;
+    const messen = () => {
+      const sc = document.querySelector('.board-center');
+      const a = sc && sc.querySelector('.area-zone-me'), b = sc && sc.querySelector('.area-zone-opp');
+      if (!a || !b) return;
+      const x0 = sc.getBoundingClientRect().left - sc.scrollLeft, ar = a.getBoundingClientRect(), br = b.getBoundingClientRect();
+      if (!ar.width || !br.width) return;
+      const L = 6, al = Math.floor(ar.left - x0) - L, ae = Math.ceil(ar.right - x0) + L, bl = Math.floor(br.left - x0) - L, be = Math.ceil(br.right - x0) + L;
+      const bl1 = Math.min(168, al - 4), b3 = Math.min(168, sc.scrollWidth - be - 4);
+      const neu = { l: [al - bl1, bl1], m: [ae, bl - ae], r: [be, b3] };
+      setStuecke(alt => (alt && JSON.stringify(alt) === JSON.stringify(neu) ? alt : neu));
+    };
+    messen();
+    const r1 = requestAnimationFrame(messen), t1 = setTimeout(messen, 400);   // der Brettaufbau rückt noch zurecht
+    window.addEventListener('resize', messen);
+    return () => { cancelAnimationFrame(r1); clearTimeout(t1); window.removeEventListener('resize', messen); };
+  }, [leiste, areaLage && areaLage[0], areaLage && areaLage[1]]);
   const readyHeroes = (seat) => (players[seat].heroes || []).filter((h, hi) => h && h.name && h.hp > 0 && !(st.exhaustedHeroes || {})[seat + ':' + hi]).length;
-  return (
-    <div className={'st-turn-panel' + (myTurn ? ' is-my-turn' : '')}>
-      <div className="st-turn-round orbit-font">ROUND {st.round}</div>
+  const liste = (
       <div className="st-turn-list">
         {order.map(seat => {
           const p = players[seat];
           const out = (st.eliminated || []).includes(seat);
           return (
             <div key={seat} className={'st-turn-row' + (seat === active ? ' is-active' : '') + (out ? ' is-out' : '') + (seat === myIdx ? ' is-me' : '') + (seat === focusSeat ? ' is-focus' : '')}
-              onClick={onFocus && seat !== myIdx ? () => onFocus(seat) : undefined}
+              onClick={onFocus && seat !== myIdx ? () => { onFocus(seat); setOffen(false); } : undefined}
               title={onFocus && seat !== myIdx ? 'Show this player\'s board' : undefined}>
               <span className="st-turn-name">{seat === active ? '▶ ' : ''}{(st.botSeats || []).includes(seat) ? '🤖 ' : ''}{p.username}</span>
               <span className="st-turn-actors" title="Heroes that can still act this round">{out ? '✖' : '⚔'.repeat(Math.min(3, readyHeroes(seat))) || '–'}</span>
@@ -1011,14 +1083,47 @@ function StTurnPanel({ gameState, myIdx, isSpectator, focusSeat, onFocus }) {
           );
         })}
       </div>
-      {!isSpectator && (st.eliminated || []).includes(myIdx) && !gameState.result && (
+  );
+  const raus = !isSpectator && (st.eliminated || []).includes(myIdx) && !gameState.result;
+  const passen = () => socket.emit('st_pass_round', { roomId: gameState.roomId });
+  if (leiste) {
+    const ort = (s) => ({ left: s[0], width: s[1] });
+    return (
+      <div className="st-leiste" style={stuecke ? undefined : { visibility: 'hidden' }}>
+        {stuecke && <>
+          <button className={'st-leiste-teil st-leiste-wer' + (myTurn ? ' is-my-turn' : '')} style={ort(stuecke.l)} title="Show the turn order" onClick={() => setOffen(true)}>
+            <span className="st-leiste-name">▶ {(players[active] || {}).username}</span>
+            <span className="st-leiste-runde">ROUND {st.round} · ORDER ▾</span>
+          </button>
+          {(myTurn || raus) && <div className={'st-leiste-teil st-leiste-mitte orbit-font' + (raus ? ' is-out' : '')} style={ort(stuecke.m)}>
+            {raus ? 'ELIMINATED' : 'YOUR TURN'}{myTurn && left != null && <b>{Math.ceil(left / 1000)}s</b>}
+          </div>}
+          {myTurn && <button className="btn btn-danger st-pass-btn st-leiste-teil" style={ort(stuecke.r)} disabled={!!st.busy}
+            title="Give up your remaining actors for this round" onClick={passen}>END MY ROUND ⏹</button>}
+        </>}
+        {offen && ReactDOM.createPortal(
+          <div className="st-menu-backdrop" onClick={() => setOffen(false)}>
+            <div className="st-turn-panel st-turn-auf" onClick={e => e.stopPropagation()}>
+              <div className="st-turn-round orbit-font">ROUND {st.round}</div>
+              {liste}
+              <button className="btn" onClick={() => setOffen(false)}>CLOSE</button>
+            </div>
+          </div>, document.body)}
+      </div>
+    );
+  }
+  return (
+    <div className={'st-turn-panel' + (myTurn ? ' is-my-turn' : '')}>
+      <div className="st-turn-round orbit-font">ROUND {st.round}</div>
+      {liste}
+      {raus && (
         <div className="st-turn-out orbit-font">ELIMINATED — watching</div>
       )}
       {myTurn && <div className="st-turn-yours orbit-font">YOUR TURN{left != null ? ` · ${Math.ceil(left / 1000)}s` : ''}</div>}
       {myTurn && (
         <button className="btn btn-danger st-pass-btn" disabled={!!st.busy}
           title="Give up your remaining actors for this round"
-          onClick={() => socket.emit('st_pass_round', { roomId: gameState.roomId })}>
+          onClick={passen}>
           END MY ROUND ⏹
         </button>
       )}
@@ -1031,9 +1136,25 @@ function StHeroMenu({ menu, gameState, onClose }) {
   const hero = gameState.players[gameState.myIndex].heroes[menu.heroIdx];
   const effect = menu.effect || {};
   const label = effect.effectName || effect.label || 'Use hero effect';
+  // Unter dem Hero, solange dort bis zur Hand Platz ist; sonst darüber, sonst daneben — nie unter der Handleiste oder außerhalb des Bildes.
+  const ref = useRef(null);
+  const [ort, setOrt] = useState(null);
+  useLayoutEffect(() => {
+    const el = ref.current; if (!el) return;
+    const w = el.offsetWidth, h = el.offsetHeight, rand = 6;
+    const kante = (sel, seite, sonst) => { const e = document.querySelector(sel), q = e && e.getBoundingClientRect(); return q && q.height ? q[seite] : sonst; };
+    const oben = Math.max(0, kante('.game-hand-opp', 'bottom', 0)) + rand, unten = Math.min(window.innerHeight, kante('.game-hand-me', 'top', window.innerHeight)) - rand;
+    let x = menu.x, y = menu.y + rand;
+    if (y + h > unten) {
+      const ueber = (menu.oben ?? menu.y) - rand - h;
+      if (ueber >= oben) y = ueber;
+      else { y = Math.max(oben, unten - h); x = menu.x + (menu.halb || 0) + rand + w / 2; if (x + w / 2 > window.innerWidth - rand) x = menu.x - (menu.halb || 0) - rand - w / 2; }
+    }
+    setOrt({ left: Math.round(Math.max(w / 2 + rand, Math.min(window.innerWidth - w / 2 - rand, x))), top: Math.round(y) });
+  }, [menu]);
   return (
     <div className="st-menu-backdrop" onClick={onClose} onContextMenu={(e) => { e.preventDefault(); onClose(); }}>
-      <div className="st-menu st-hero-menu" style={{ left: menu.x, top: menu.y + 6 }} onClick={e => e.stopPropagation()}>
+      <div className="st-menu st-hero-menu" ref={ref} style={ort || { left: menu.x, top: menu.y + 6, visibility: 'hidden' }} onClick={e => e.stopPropagation()}>
         <div className="st-menu-title orbit-font">{hero && hero.name}</div>
         <button className="btn btn-accent2" onClick={() => { socket.emit('activate_hero_effect', { roomId: gameState.roomId, heroIdx: menu.heroIdx, charmedOwner: effect.charmedOwner }); onClose(); }}>
           ✨ {label}

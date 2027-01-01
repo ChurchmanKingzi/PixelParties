@@ -74,6 +74,7 @@ module.exports = {
 
       const target = await ctx.promptDamageTarget({
         side: 'enemy', types: ['hero', 'creature'],
+        dealsDamage: false,   // Bamboo Shield, Spectral Armor …: kein Schaden, kein Angebot
         title: CARD_NAME,
         description: "Take control of an enemy target until end of turn (untouchable while stolen).",
         confirmLabel: '💋 Charm!',

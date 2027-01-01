@@ -58,7 +58,7 @@ const SZENEN = {
   // Kettenfrage: wer auf eine Reaktion antwortet, liest in der Frage auch deren Namen
   kettenFrage: async () => {
     const g = await game({ hand: ['Icebolt', 'Cute Camera'], heroes: [{ abil: [DE] }] }, { hand: ["The Master's Plan"], heroes: [{ abil: [DE] }] }, { phase: 3 });
-    await g.play(0, 'Icebolt', { hero: 0 }); return g.find(/was activated/).map(p => p.msg);
+    await g.play(0, 'Icebolt', { hero: 0 }); return g.find(/was activated|in response to/).map(p => p.msg);
   },
 };
 

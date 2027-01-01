@@ -29,7 +29,7 @@
 //  in `resolve` am Punkt ohne Rueckkehr.
 // ═══════════════════════════════════════════
 
-const { opponentOfGs } = require('./_opp');
+const { opponentsOfGs } = require('./_opp');
 const CARD_NAME = 'Sword in a Bottle';
 const HOPT_KEY  = 'sword-in-a-bottle';
 
@@ -122,20 +122,15 @@ module.exports = {
   canActivate(gs, playerIdx, engine) {
     if (schonGespielt(gs, playerIdx)) return false;
     if (angreifer(gs, playerIdx, engine, true).length === 0) return false;
-    const gegner = opponentOfGs(gs, playerIdx);
-    // Runde 1: der Gegner ist gegen alles immun — dann gibt es kein
-    // legales Opfer und der Trank bleibt grau, statt ins Leere zu laufen.
-    // (Erste-Runden-Schutz: Spielgestalter-Entscheidung 16.11.2026 — spielbar, das geschuetzte Opfer ist waehlbar und verpufft.)
-    const ops = gs?.players?.[gegner];
-    if (!ops) return false;
-    const heldLebt = angreifer(gs, gegner).length > 0;   // Kontrolle statt Seite
-    const kreaturDa = !!engine?.cardInstances.some(c => c.zone === 'support' && engine.kontrolleurVon(c) === gegner && engine.istTarget(c));
+    const gegner = opponentsOfGs(gs, playerIdx);   // Erste-Runden-Schutz (16.11.2026): spielbar, das geschützte Opfer ist wählbar und verpufft
+    const heldLebt = gegner.some(g => angreifer(gs, g).length > 0);   // Kontrolle statt Seite
+    const kreaturDa = !!engine?.cardInstances.some(c => c.zone === 'support' && gegner.includes(engine.kontrolleurVon(c)) && engine.istTarget(c));
     return heldLebt || kreaturDa;
   },
 
   getValidTargets(gs, playerIdx, engine) {
     if (!engine) return [];
-    const gegner = opponentOfGs(gs, playerIdx);
+    const gegner = opponentsOfGs(gs, playerIdx);
     const ziele = [];
     // Kontrolle statt Seite (Styx 28.9.): Helden beider Spalten, sortiert
     // nach Kontrolleur. KONTROLLIERTE Helden = die moeglichen Angreifer,
@@ -144,13 +139,13 @@ module.exports = {
     for (let p = 0; p < (gs.players || []).length; p++) {
       for (const t of engine.getHeroTargets(p)) {
         const seite = engine.heroSideOf(p, gs.players[p]?.heroes?.[t.heroIdx]);
-        if (seite === gegner && schutz) continue;
+        if (gegner.includes(seite) && schutz) continue;
         if (seite === playerIdx && !engine.heroKannAngreifen(p, t.heroIdx, playerIdx, { blindedName: CARD_NAME })) continue;   // W32a: nur angriffsfaehige eigene Helden als Angreifer
         ziele.push({ ...t, seite });
       }
     }
     if (!schutz) {
-      ziele.push(...engine.getCreatureTargets(gegner).map(t => ({ ...t, seite: gegner })));
+      for (const g of gegner) ziele.push(...engine.getCreatureTargets(g).map(t => ({ ...t, seite: g })));
     }
     return ziele;
   },

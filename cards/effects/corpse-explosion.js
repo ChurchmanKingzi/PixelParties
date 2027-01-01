@@ -66,15 +66,17 @@ async function explode(engine, pi, defeatedControllerSide, loc, wirker) {
   const inst = engine._trackCard(CARD_NAME, pi, 'hand', wirker?.heroIdx ?? -1, -1);
   if (wirker && wirker.heroOwner !== pi) inst.heroOwner = wirker.heroOwner;
   try {
-    await engine.actionAoeHit(inst, {
+    const gegner = engine.opponentOf(defeatedControllerSide);   // the opponent of the defeated target (Skill Test: wer es besiegt hat)
+    const schlag = () => engine.actionAoeHit(inst, {
       damage: 50,
       damageType: 'destruction_spell',
-      side: defeatedControllerSide === pi ? 'enemy' : 'own', // the opponent of the defeated target
+      side: gegner === pi ? 'own' : 'enemy',
       types: ['hero', 'creature'],
       // No `animationType` — the single screen-wide blast above is the
       // ONLY visual; per-target explosions are intentionally omitted.
       sourceName: CARD_NAME,
     });
+    if (gegner === pi) await schlag(); else await engine.gegenGegner(pi, gegner, schlag);
   } catch (err) {
     console.error(`[${CARD_NAME}] explode error:`, err.message);
   } finally {

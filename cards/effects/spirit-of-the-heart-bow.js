@@ -151,8 +151,6 @@ module.exports = {
   async onCreatureEffect(ctx) {
     const engine = ctx._engine;
     const pi = ctx.cardOwner;
-    const spirit = ctx.card;
-
     // Plan aus Stufe 1 oder — wenn ohne Vorlauf gerufen — jetzt fragen.
     let ziel = null;
     if (ctx.plan?.instId) {
@@ -162,6 +160,8 @@ module.exports = {
       if (!plan) return false;
       ziel = engine.cardInstances.find(c => c.id === plan.instId);
     }
+    // Besiegt, aber nicht negiert (Queen of Kings [B] gegen Rolling Boulder): der Effekt wirkt am Wirt von eben, die tote Instanz kennt ihren Platz nicht mehr.
+    const spirit = ctx.card.zone === 'support' ? ctx.card : Object.assign(Object.create(ctx.card), { zone: 'support', heroIdx: ctx.cardHeroIdx, zoneSlot: -1 });
     if (!ziel || ziel.zone !== 'support') return false;
     if (!ctx._infighting && (ziel.controller ?? ziel.owner) === pi) return false;   // schon meins (Infighting: gerade die eigene Creature wird bewegt)
 

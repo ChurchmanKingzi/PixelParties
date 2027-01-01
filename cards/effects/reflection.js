@@ -65,7 +65,8 @@ function moeglichkeiten(engine, pi, statusInfo, opts = {}) {
   const sName = statusInfo.statusName;
   const anh = anhaengselQuelle(engine, statusInfo);
   const out = [];
-  for (const oi of engine.opponentsOf(pi)) {
+  const o = statusInfo.opts || {};
+  for (const oi of engine.ausloeserGegner(pi, o.sourceOwner ?? o.appliedBy ?? o.source?.controller ?? o.source?.owner)) {
     for (const t of engine.getControlledHeroTargets(oi)) {
       const hero = engine.gs.players[t.owner]?.heroes?.[t.heroIdx];
       if (!hero?.name || hero.hp <= 0) continue;

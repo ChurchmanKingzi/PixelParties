@@ -161,7 +161,7 @@ module.exports = {
     if (!area && spells.length === 0) return false;
 
     // „delete a Spell …, OR delete any Areas …": steht Gerrymander beim Gegner, bestimmt es den Weg (wie Entscheidung 172); die Karten wählt Dantes Spieler.
-    if (area && spells.length > 0 && engine._findActiveGerrymander(engine.opponentOf(pi))) {
+    if (area && spells.length > 0 && engine._gerryGegner(pi) != null) {
       const w = await waehlePfad(engine, pi, [
         { id: 'spell', label: '📜 Delete a Spell and draw' },
         { id: 'area', label: '🔥 Delete Areas and bring one back' },

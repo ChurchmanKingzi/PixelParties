@@ -79,7 +79,7 @@ module.exports = {
       const gs = engine.gs;
       const inst = ctx.card;
       if (!inst || inst.zone !== 'support' || inst.faceDown || ctx.cancelled) return;
-      if (!(ctx.amount > 0) || !ctx.target || ctx.target.hp === undefined) return;
+      if (!(ctx.amount > 0) || !ctx.target || ctx.target.hp === undefined || require('./_treffer-marke').heldTrefferNegiert(engine, ctx)) return;
       if (genutzt(gs, inst) || !kannBezahlen(engine, ctx.cardOwner, KOSTEN)) return;
       const owner = engine._findHeroOwner(ctx.target);
       if (owner < 0 || engine.heroSideOf(owner, ctx.target) !== ctx.cardOwner) return;
@@ -101,7 +101,7 @@ module.exports = {
       if (genutzt(gs, inst) || !kannBezahlen(engine, pi, KOSTEN)) return;
       // Welle 11 (Al, Q62: „Ja sollte zählen, bei allen."): Gift-/Brand-Ticks zählen wie bei Helden als „would take damage" (kein isStatusDamage-Filter).
       const treffer = ctx.entries.filter(e => e && !e.cancelled && !e._immuneCreature && e.inst   // nimmt ohnehin keinen Schaden (Wowkyrie, The Egg of God, Cardinal Beasts …)
-        && e.amount > 0 && e.inst.name !== CARD_NAME
+        && e.amount > 0 && e.inst.name !== CARD_NAME && !require('./_treffer-marke').schonNegiert(engine, { inst: e.inst }, e.source)
         && (e.inst.controller ?? e.inst.owner) === pi
         && !engine.kreaturGegnerEffektImmun(e.inst, inst, { sourceOwner: pi }));   // „unaffected by your other cards and effects" (Blackport Soldier #55)
       if (treffer.length === 0) return;

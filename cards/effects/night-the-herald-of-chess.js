@@ -101,7 +101,7 @@ module.exports = {
       const pi = ctx.cardOwner;
       const hero = nightVon(ctx);
       if (!hero) return;
-      hero._nightFirstTurn = (gs.activePlayer === pi) ? (gs.turn || 1) : (gs.turn || 1) + 1;
+      hero._nightFirstTurn = require('./_zug-fristen').ersteZugNr(ctx._engine, pi);
       hero._hpBleibtBeiAufstieg = true;   // engine-direkt-ok: „When this Hero Ascends, … its current and max HP do not change" — gilt für Nights Aufstieg immer
     },
 

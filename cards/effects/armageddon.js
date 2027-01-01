@@ -527,10 +527,17 @@ module.exports = {
       // results in a DRAW, YOU lose" → bei Gleichstand ist der Wirker
       // der Verlierer.
       gs._drawLoserIdx = (meine > seine) ? oppIdx : pi;
+      // Skill Test: unter den zuletzt Gefallenen gewinnt, wer die meisten Creatures kontrolliert; Gleichstand mit dem Wirker verliert dieser.
+      engine._letzterSieger = (sitze) => {
+        const zahl = (s) => zaehleKreaturen(engine, s), best = Math.max(...sitze.map(zahl));
+        const vorn = sitze.filter(s => zahl(s) === best), ohneMich = vorn.filter(s => s !== pi);
+        return (ohneMich.length ? ohneMich : vorn)[0];
+      };
 
       try {
         await engine.checkAllHeroesDead();
       } finally {
+        delete engine._letzterSieger;
         if (isSeat(gs, vorherDrawLoser)) gs._drawLoserIdx = vorherDrawLoser;
         else delete gs._drawLoserIdx;
       }

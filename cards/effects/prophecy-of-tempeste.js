@@ -254,7 +254,7 @@ module.exports = {
       const target = ctx.target;
       if (!target || target.hp === undefined || target.hp <= 0) return;
       if (target === host) return;
-      if (!((ctx.amount || 0) > 0)) return;   // „would take damage": schon auf 0 gesenkt → kein Angebot
+      if (!((ctx.amount || 0) > 0) || require('./_treffer-marke').heldTrefferNegiert(engine, ctx)) return;   // „would take damage": schon auf 0 gesenkt → kein Angebot
       const targetOwnerIdx = engine._findHeroOwner(target);
       // Kontrolle statt Seite (Styx 28.9.): „another target you control".
       if (targetOwnerIdx < 0 || engine.heroSideOf(targetOwnerIdx, target) !== ownerIdx) return;

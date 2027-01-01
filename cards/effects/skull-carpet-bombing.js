@@ -60,7 +60,7 @@ const hoptKey = (pi) => `skull_carpet_bombing:${pi}`;
 
 /** Liegt dieses Exemplar seit diesem Zug in der Surprise Zone? */
 function seitDiesemZug(engine, inst) {
-  return !!inst && (inst.turnPlayed ?? -1) === (engine.gs.turn || 0);
+  return !!inst && !inst._ohneZone && (inst.turnPlayed ?? -1) === (engine.gs.turn || 0);   // `_ohneZone`: aus dem Deck oder als Kopie aktiviert (Sabrina, Magic Mirror), nie gelegt
 }
 
 /**

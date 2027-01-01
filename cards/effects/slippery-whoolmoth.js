@@ -79,6 +79,90 @@ function eachAliveHeroHasCreature(engine, ownerIdx) {
   return anyAlive; // No alive Hero → no discount (defensive).
 }
 
+/** Die Wirkung auf „the opponent's Hero in the same position" (Skill Test: der gewählte Gegner). */
+async function gegenueberWirken(ctx) {
+  const engine = ctx._engine;
+  const pi = ctx.cardOwner;
+  const heroIdx = ctx.cardHeroIdx;
+  // Brettseite gegenüber; Held und Creatures zählen nach KONTROLLE (ein Held auf meiner Seite, den der Gegner führt, hat mir gegenüber keinen Gegnerhelden).
+  const seite = engine.physicalSide(ctx.card);
+  const oppIdx = engine.opponentOf(seite >= 0 ? seite : pi);
+  const gegner = engine.opponentsOf(pi);
+  const gegenueber = engine.gegenueberHeld(ctx.card, pi, { lebend: false });
+  if (!gegenueber) return;   // „the opponent's Hero in the same position … or … one of that Hero's Support Zones"
+
+  // Pre-check: any legal target on the opposite column? If neither
+  // the opposite Hero (alive) nor any Creature in their Support
+  // Zones exists, the effect fizzles silently — better than opening
+  // a forced picker with nothing in it. The picker itself will
+  // re-filter via `condition` for the live state.
+  const oppPs = engine.gs.players[oppIdx];
+  const hasAliveOppHero = gegenueber.hero.hp > 0;
+  const cardDB = engine._getCardDB();
+  let hasOppCreature = false;
+  for (let si = 0; si < (oppPs?.supportZones?.[heroIdx] || []).length; si++) {
+    const slot = (oppPs.supportZones[heroIdx] || [])[si] || [];
+    if (slot.length === 0) continue;
+    if (slotHoldsCreature(engine, cardDB, oppIdx, heroIdx, si, slot)
+        && gegner.includes(engine.kontrolleurVon(engine.kreaturAnBrett(oppIdx, heroIdx, si)))) { hasOppCreature = true; break; }
+  }
+  if (!hasAliveOppHero && !hasOppCreature) return;
+
+  const target = await ctx.promptDamageTarget({
+    side: 'enemy',
+    types: ['hero', 'creature'],
+    damageType: 'creature',   // wie der Treffer unten: Boni des Heroes gelten nicht, die für Creature-Effekte schon
+    baseDamage: HIT_DAMAGE,
+    // Same-column restriction: only the opposite Hero in
+    // Whoolmoth's column, or Creatures hosted in that Hero's
+    // Support Zones. Every other target is silently dropped.
+    condition: (t) => {
+      if (t.owner !== oppIdx) return false;
+      if (t.heroIdx !== heroIdx) return false;
+      return t.type === 'hero' || t.type === 'equip';
+    },
+    title: CARD_NAME,
+    description: `Deal ${HIT_DAMAGE} damage to the opponent's Hero in this column, or a Creature on it.`,
+    confirmLabel: `🐘 Stomp! (${HIT_DAMAGE})`,
+    confirmClass: 'btn-danger',
+    cancellable: false,   // pflichtwahl: „deal … damage" ohne „may", sie ist schon umgezogen
+  });
+  if (!target) return;
+
+  const tgtZoneSlot = target.type === 'hero' ? -1 : target.slotIdx;
+  // Mammoth-leg stomp animation — sibling of `giant_dino_stomp`,
+  // brown fur palette instead of dino scales. See app-board.jsx's
+  // `mammoth_stomp` for the renderer.
+  engine._broadcastEvent('play_zone_animation', {
+    type: 'mammoth_stomp', owner: target.owner,
+    heroIdx: target.heroIdx, zoneSlot: tgtZoneSlot,
+  });
+  await engine._delay(480);
+
+  const source = { name: CARD_NAME, owner: pi, heroIdx };
+  if (target.type === 'hero') {
+    const h = engine.gs.players[target.owner]?.heroes?.[target.heroIdx];
+    if (h && h.hp > 0) {
+      // Steht in der Spalte keine Creature, ist der Held das EINZIGE
+      // legale Ziel — dann schuetzt weder Submerged noch Dive Down.
+      await engine.actionDealDamage(source, h, HIT_DAMAGE, 'creature',
+        hasOppCreature ? undefined : { festesZiel: true });
+    }
+  } else if (target.cardInstance) {
+    await engine.actionDealCreatureDamage(
+      source, target.cardInstance, HIT_DAMAGE, 'creature',
+      { sourceOwner: pi, canBeNegated: true },
+    );
+  }
+
+  const ps = engine.gs.players[pi];
+  engine.log('slippery_whoolmoth_stomp', {
+    player: ps?.username, target: target.cardName, damage: HIT_DAMAGE,
+    column: heroIdx,
+  });
+  engine.sync();
+}
+
 module.exports = {
   // ★★ v1182 — ENTKOPPELTE BILDER (CARD_API): wird die Karte NEGIERT,
   // laeuft ihr Effekt-Rumpf nie — die Engine spielt dann diese Bilder.
@@ -112,86 +196,8 @@ module.exports = {
 
     onCardEnterZone: async (ctx) => {
       if (!slipperyOnMoveGate(ctx)) return;
-      const engine = ctx._engine;
       const pi = ctx.cardOwner;
-      const heroIdx = ctx.cardHeroIdx;
-      // Brettseite gegenüber; Held und Creatures zählen nach KONTROLLE (ein Held auf meiner Seite, den der Gegner führt, hat mir gegenüber keinen Gegnerhelden).
-      const seite = engine.physicalSide(ctx.card);
-      const oppIdx = engine.opponentOf(seite >= 0 ? seite : pi);
-      const gegner = engine.opponentsOf(pi);
-      const gegenueber = engine.gegenueberHeld(ctx.card, pi, { lebend: false });
-      if (!gegenueber) return;   // „the opponent's Hero in the same position … or … one of that Hero's Support Zones"
-
-      // Pre-check: any legal target on the opposite column? If neither
-      // the opposite Hero (alive) nor any Creature in their Support
-      // Zones exists, the effect fizzles silently — better than opening
-      // a forced picker with nothing in it. The picker itself will
-      // re-filter via `condition` for the live state.
-      const oppPs = engine.gs.players[oppIdx];
-      const hasAliveOppHero = gegenueber.hero.hp > 0;
-      const cardDB = engine._getCardDB();
-      let hasOppCreature = false;
-      for (let si = 0; si < (oppPs?.supportZones?.[heroIdx] || []).length; si++) {
-        const slot = (oppPs.supportZones[heroIdx] || [])[si] || [];
-        if (slot.length === 0) continue;
-        if (slotHoldsCreature(engine, cardDB, oppIdx, heroIdx, si, slot)
-            && gegner.includes(engine.kontrolleurVon(engine.kreaturAnBrett(oppIdx, heroIdx, si)))) { hasOppCreature = true; break; }
-      }
-      if (!hasAliveOppHero && !hasOppCreature) return;
-
-      const target = await ctx.promptDamageTarget({
-        side: 'enemy',
-        types: ['hero', 'creature'],
-        damageType: 'creature',   // wie der Treffer unten: Boni des Heroes gelten nicht, die für Creature-Effekte schon
-        baseDamage: HIT_DAMAGE,
-        // Same-column restriction: only the opposite Hero in
-        // Whoolmoth's column, or Creatures hosted in that Hero's
-        // Support Zones. Every other target is silently dropped.
-        condition: (t) => {
-          if (t.owner !== oppIdx) return false;
-          if (t.heroIdx !== heroIdx) return false;
-          return t.type === 'hero' || t.type === 'equip';
-        },
-        title: CARD_NAME,
-        description: `Deal ${HIT_DAMAGE} damage to the opponent's Hero in this column, or a Creature on it.`,
-        confirmLabel: `🐘 Stomp! (${HIT_DAMAGE})`,
-        confirmClass: 'btn-danger',
-        cancellable: false,   // pflichtwahl: „deal … damage" ohne „may", sie ist schon umgezogen
-      });
-      if (!target) return;
-
-      const tgtZoneSlot = target.type === 'hero' ? -1 : target.slotIdx;
-      // Mammoth-leg stomp animation — sibling of `giant_dino_stomp`,
-      // brown fur palette instead of dino scales. See app-board.jsx's
-      // `mammoth_stomp` for the renderer.
-      engine._broadcastEvent('play_zone_animation', {
-        type: 'mammoth_stomp', owner: target.owner,
-        heroIdx: target.heroIdx, zoneSlot: tgtZoneSlot,
-      });
-      await engine._delay(480);
-
-      const source = { name: CARD_NAME, owner: pi, heroIdx };
-      if (target.type === 'hero') {
-        const h = engine.gs.players[target.owner]?.heroes?.[target.heroIdx];
-        if (h && h.hp > 0) {
-          // Steht in der Spalte keine Creature, ist der Held das EINZIGE
-          // legale Ziel — dann schuetzt weder Submerged noch Dive Down.
-          await engine.actionDealDamage(source, h, HIT_DAMAGE, 'creature',
-            hasOppCreature ? undefined : { festesZiel: true });
-        }
-      } else if (target.cardInstance) {
-        await engine.actionDealCreatureDamage(
-          source, target.cardInstance, HIT_DAMAGE, 'creature',
-          { sourceOwner: pi, canBeNegated: true },
-        );
-      }
-
-      const ps = engine.gs.players[pi];
-      engine.log('slippery_whoolmoth_stomp', {
-        player: ps?.username, target: target.cardName, damage: HIT_DAMAGE,
-        column: heroIdx,
-      });
-      engine.sync();
+      await ctx._engine.mitGewaehltemGegner(pi, CARD_NAME, 'Stomp the same position of which opponent?', () => !!ctx._engine.gegenueberHeld(ctx.card, pi, { lebend: false }), () => gegenueberWirken(ctx));
     },
   },
 };

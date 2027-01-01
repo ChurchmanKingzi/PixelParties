@@ -141,7 +141,7 @@ function record(room, seat, key, dv) {
 /** Einen Zug spielen. Gibt zurück, ob eine Aktion verbraucht wurde. */
 async function takeTurn(room, seat, host, opts = {}) {
   const engine = room.engine, gs = room.gameState, st = gs && gs.skillTest;
-  if (!st || gs.result || gs.activePlayer !== seat || st.busy) return false;
+  if (!st || gs.result || gs.activePlayer !== seat || require('./rounds').beschaeftigt(st)) return false;
   const p = policy();
   const measure = !!st.record && !!p.stateValue && !engine._inMctsSim;
 
@@ -167,7 +167,7 @@ async function takeTurn(room, seat, host, opts = {}) {
   if (candidates.length > 1 && require('./mcts').enabled(room, seat, opts)) {
     try { candidates = await require('./mcts').rank(room, seat, host, candidates); }
     catch (e) { console.error('[skilltest] Lookahead:', e && e.stack || e); }
-    if (gs.result || gs.activePlayer !== seat || st.busy) return true;            // der Zustand hat sich währenddessen geändert
+    if (gs.result || gs.activePlayer !== seat || require('./rounds').beschaeftigt(st)) return true;            // der Zustand hat sich währenddessen geändert
   }
   const round = st.round, turnsBefore = st.turnsTaken[seat] || 0;
   for (const action of candidates) {

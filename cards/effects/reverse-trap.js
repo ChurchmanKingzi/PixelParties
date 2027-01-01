@@ -40,6 +40,7 @@ function gegnerReaktionOderSurprise(engine, pi, link) {
   if (!link || link.negated || link.owner === pi || link.fromHero || link.fromCreature) return false;
   if (link.isSurpriseActivation === true && link.isInitialCard) return true;                       // die Aktivierung einer Surprise
   if (link.cardType !== 'Attack' && link.cardType !== 'Spell' && link.cardType !== 'Creature') return false;   // keine Reaction-Artifacts
+  if (link.reaktionsKopie) return true;                                                              // Magic Mirror wirkt die Kopie einer Reaction (Spielgestalter 1.1.2027)
   if (!link.isInitialCard) return true;                                                              // jedes spätere Kettenglied IST eine Reaction (auch eine aktivierte Reaction-Surprise)
   if (link.fromBoard) return false;                                                                  // Brett-Aktivierung/Beschwörung: keine gespielte Reaction
   const cd = engine._getCardDB()[link.cardName];                                                     // als Erstes gespielt: nur eine Karte mit Untertyp Reaction …

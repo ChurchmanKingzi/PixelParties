@@ -147,8 +147,13 @@ const ENDE_STEPHEN = [
     leute(g, 'chars4', 3, 3, t, 184 - k, y - 1, geht); wesen(g, 'mutter', t, 222 - k, y - hopp(1)); { const m = dasBild('maedchen'); if (m) g.drawImage(m, Math.round(250 - k), Math.round(y - 27 - hopp(2))); } } },
 ];
 const ENDE_KRIS = [
-  ritual(['me_1', 'me_2']), { ...ANKUNFT, texte: ['me_3'] },
-  { ...OUTRO[3], texte: ['me_4'], toene: [[.1, 'fire1', .6, .7]], male(g, t) { kulisse(g, 'lava'); wesen(g, 'baaliel', t, M, 66); leute(g, 'chars4', 1, 2, t, M + 34, 68); leute(g, 'chars1', 5, 0, t, M - 18, 110); leute(g, 'chars2', 5, 0, t, M + 18, 110); [-84, -56, 84, 112].forEach((dx, i) => wesen(g, 'daemon', t + i * .4, M + dx, 78 + (i === 0 || i === 3 ? 18 : 0) - Math.abs(Math.sin(t * 3 + i)) * 3)); funken(g, t, 30); } },
+  ritual(['me_1', 'me_2']),
+  { ...INTRO[INTRO.length - 1], texte: ['me_3'], musik: 'hotb_demonic' },
+  // Asriel jubelt, Stephen langweilt sich, Rhia liegt gefesselt daneben
+  wurzelwald(['me_4'], (g, t) => { leute(g, 'chars1', 5, 0, t, M - 62, 118 - Math.abs(Math.sin(t * 5)) * 4); leute(g, 'chars2', 5, 0, t, M + 58, 120); leute(g, 'chars5', 0, 2, t, M + 92, 122); if (Math.floor(t / 2) % 2) text(g, '...', M + 56, 78, { farbe: '#e2d8cb' }); }, { toene: [[1.2, 'punch2', .3, 1.4], [3, 'cancel1', .3, .5]] }),
+  // Kris ist ein Bäumchen geworden; Asriel gießt es und hört nicht zu
+  wurzelwald(['me_5', 'me_6'], (g, t, nr) => { wesen(g, 'root', t, 262, 124); leute(g, 'chars1', 5, 1, t, 222, 120); g.fillStyle = '#66b6ff'; for (let i = 0; i < 5; i++) { const q = (t * 2 + i / 5) % 1; g.fillRect(Math.round(234 + i), Math.round(98 + q * 20), 1, 2); }
+    if (nr && Math.floor(t * 1.5) % 2) text(g, 'EXAMPLE!', 262, 52, { an: 'm', farbe: '#f4ae64', kontur: '#08060c' }); }, { musik: 'hotb_showdown', toene: [[.4, 'wind07', .5, .6], [.2, 'wind07', .6, .8, 1]] }),
 ];
 // ── Ende „gehoert“: Asriel überführt UND Stephen vertraut Kris genug, um auf seine Warnung vor dem falschen Kreis zu hören (tools/gespraech.py) ──
 const ENDE_GEHOERT = [

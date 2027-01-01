@@ -32,6 +32,8 @@
 //  Funken, der Speer bleibt zitternd stecken, ein rotes Verbotszeichen pulsiert über dem Ziel. Klänge in ZONE_ANIM_SFX; Log `spearman_negate`.
 // ═══════════════════════════════════════════
 
+const { oberstesGlied } = require('./_kette-shared');
+
 const CARD_NAME = 'Spearman';
 const DAMAGE = 50;
 const TREFFER_MS = 420;       // bis zum Einschlag der Speerspitze (deckt sich mit `spearman_thrust` im Client: TREFFER 320 ms + 100 ms Einbau-Versatz)
@@ -44,8 +46,8 @@ module.exports = {
 
   /** Die Aktivierung einer GEGNERISCHEN Creature, die noch auf dem Brett steht und dem Gegner gehört, und dieser Speerkämpfer hat noch nicht gestochen. */
   creatureReactionCondition(gs, pi, engine, chainCtx, inst) {
-    const initial = (chainCtx?.chain || []).find(l => l.isInitialCard);
-    if (!initial || initial.cardType !== 'CreatureEffect' || initial.negated) return false;
+    const initial = oberstesGlied(chainCtx?.chain);   // nur auf die oberste Karte der Kette (Regelentscheidung 1.1.2027)
+    if (!initial?.isInitialCard || initial.cardType !== 'CreatureEffect' || initial.negated) return false;
     if (initial.owner === pi) return false;
     if (inst.counters?._spearTurn === gs.turn) return false;
     // Ein Effekt wird nur EINMAL negiert: steht schon ein Spearman in dieser Kette, bietet sich keine weitere Kopie an (sie würde nur ihren Stich vergeuden).
