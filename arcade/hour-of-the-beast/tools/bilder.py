@@ -4,7 +4,7 @@
   sprites/boden.png, oben.png   die Karte 320×240, getrennt in „unter den Figuren“ und „über den Figuren“
   sprites/<charset>.png         Figuren 24×32, Farbe 0 durchsichtig
   sprites/bild_<name>.png       Licht- und Nebelbilder der Befehle „Show Picture“
-  sprites/portraet_<wer>.png    76×51 wie ein Kartenbild: die Figur in ihrer Ecke des Kellers. Klaus, Ingo und Asriel haben echte Karten und brauchen keins.
+  sprites/portraet_<wer>.png    76×51 fürs Dialogfenster: das Gesicht der Figur in dreifacher Größe, dahinter ihre Ecke des Kellers
 Aufruf: python3 arcade/hour-of-the-beast/tools/bilder.py
 """
 import importlib
@@ -87,7 +87,8 @@ def licht(im, name, deckt=.6):
 
 
 # wer: (Blatt, Nr, Feld x, y, Richtung, Lichtbild, Ereignisse (Ritualkreis) zeigen)
-PORTRAET = {'kris': ('chars3', 5, 9, 5, 2, 'LightmapRitual', True), 'stephen': ('chars2', 5, 12, 3, 2, 'LightmapRitual1', False), 'rhia': ('chars4', 1, 2, 11, 2, 'LightmapRhia', False),
+PORTRAET = {'kris': ('chars3', 5, 9, 5, 2, 'LightmapRitual', True), 'klaus': ('chars1', 2, 9, 2, 2, 'LightmapRitual1', False), 'asriel': ('chars1', 5, 18, 11, 2, 'LightmapAsriel', False),
+            'stephen': ('chars2', 5, 11, 2, 2, 'LightmapRitual1', False), 'ingo': ('chars2', 1, 7, 11, 2, 'LightmapEingang', False), 'rhia': ('chars4', 1, 2, 11, 2, 'LightmapRhia', False),
             'rachel': ('chars4', 5, 3, 6, 2, 'LightmapRachel', False), 'erwin': ('chars3', 1, 17, 6, 2, 'LightmapErwin', False)}
 
 
@@ -102,9 +103,8 @@ def portraets(boden, oben, ev):
         im.alpha_composite(oben)
         licht(im, l, .5)
         im.alpha_composite(figur(blatt, nr, d, 1), (x * 16 - 4, y * 16 - 16))
-        cx, cy = x * 16 + 8, y * 16 - 2
-        x0 = max(0, min(320 - 76, cx - 38))
-        im.crop((x0, cy - 24, x0 + 76, cy + 27)).convert('RGB').save(os.path.join(ZIEL, f'portraet_{wer}.png'))
+        x0, y0 = x * 16 + 8 - 13, y * 16 - 11                     # nur Kopf und Schultern, dreifach vergrößert
+        im.crop((x0, y0, x0 + 26, y0 + 17)).convert('RGB').resize((78, 51), Image.NEAREST).crop((1, 0, 77, 51)).save(os.path.join(ZIEL, f'portraet_{wer}.png'))
 
 
 if __name__ == '__main__':
