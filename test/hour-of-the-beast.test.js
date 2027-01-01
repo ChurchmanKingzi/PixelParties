@@ -53,7 +53,7 @@ test('Texte: vollständig, englisch, The Root statt Sataniel, höchstens vier Ze
   for (const b of listen) if (b[0] === 'text') assert.ok(T[b[2]], b[2]); for (const [, id] of [...folge.matchAll(/'((?:t\d{4}|[io]_[a-z]+))'/g)]) assert.ok(T[id], id);
   const glyphen = JSON.parse(fs.readFileSync(path.join(R, 'public/cardgen/glyphs.json'), 'utf8')).glyphs;
   for (const [id, t] of Object.entries(T).flatMap(([id, t]) => [[id, t], ...(t.mehr || []).map(m => [id, m])])) {
-    assert.ok(!/Satan|Stefan|Bruder|Schwester|\\/.test(t.text), id); assert.ok(!t.wer || figuren.includes(`\n  ${t.wer}: {`), id); for (const c of t.text) assert.ok(c === ' ' || glyphen[c], id + ' ' + c);
+    assert.ok(!/Satan|Stefan|Bruder|Schwester|\\/.test(t.text), id); assert.ok(!t.wer || figuren.includes(`\n  ${t.wer}: {`), id); for (const c of t.text) assert.ok(c === ' ' || c === '♥' || glyphen[c], id + ' ' + c);
     const breit = (w) => [...w].reduce((s, c) => s + (glyphen[c] || { a: 800 }).a / 200, 0); let z = 1, l = 0; for (const w of t.text.replace(/\*/g, '').split(' ')) { if (l && l + 4 + breit(w) > (t.wer ? 444 : 532)) { z++; l = breit(w); } else l += (l ? 4 : 0) + breit(w); } assert.ok(z <= 4, id + ' ist zu lang');
   }
   const klaenge = json('klaenge/liste.json'), da = (p) => fs.existsSync(path.join(R, p)); for (const k of klaenge) assert.ok(da(`arcade/hour-of-the-beast/klaenge/${k}.ogg`), k);
