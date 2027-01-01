@@ -78,7 +78,7 @@ module.exports = {
     const lastLink = chainCtx.chain[chainCtx.chain.length - 1];
     if (!lastLink) return false;
     if (lastLink.owner === pi) return false;   // must be the opponent's card
-    if (lastLink.fromBoard) return false;      // must be FROM HAND
+    if (lastLink.fromBoard || lastLink.fromSurprise) return false;      // must be FROM HAND (auch keine Surprise als Kettenglied)
     return ownLunaticCycleInsts(engine, pi).length > 0; // can pay the cost
   },
 

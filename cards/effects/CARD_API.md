@@ -2220,6 +2220,13 @@ und dem Bleed), beim Zauber-Abbruch (`doPlaySpell`) und beim Betreten der
 End-Phase; Zielfenster und Zugbeginn leeren weiter als Sicherung. Eine
 Reaktion, die Immunität gewährt, schützt also die laufende Auflösung,
 nie fremden Schaden desselben Zuges (Bomb Mite, Passiv-Trigger).
+**Immer an die Quelle gebunden (Testrunde 4, 1.1.2027):** Die Immunität hält nur Effekte der Karte auf, gegen die sie gewährt
+wurde (dritter Parameter; Pfeile gehören zu ihrer Attack) — auch mitten in derselben Auflösung trifft eine Bomb Mite oder ein
+Rückstoß trotzdem. Ohne Quelle (oder mit einem Namen, der keine Karte ist) gilt sie wie früher gegen alles; `nurQuelle` ist damit
+der Normalfall. Negiert/halbiert eine Karte den SCHADEN per Marke statt per Immunität (Bamboo Shield, Spectral Armor, Sculpture
+Guards): `_treffer-marke.js` (Marke und Angebot je Ziel + Quelle; nie ein Merker je Spieler).
+**Vorfenster:** `runHooks('beforeCreatureAffected')` fragt jeden Wächter für ALLE Creatures, die der laufende Effekt trifft
+(`waechterSchutzMerken`/`waechterSchuetzt`): wer mehrere Ziele auf einmal schützt (Vinny, Warrior), meldet sie dort an.
 
 **Board-seitiges Post-Target-Fenster:** `isPostTargetBoardReaction:
 true`, `postTargetBoardCondition(gs, pi, engine, targets, source, inst,

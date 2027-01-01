@@ -2629,11 +2629,13 @@ function _ppZielwahlLage(el, st, phone) {
   const sc = document.querySelector('.board-center');
   if (!sc) return null;
   let l = Infinity, t = Infinity, rr = -Infinity, b = -Infinity, mitHelden = false;
+  const kaesten = [];
   sc.querySelectorAll(ZW_ZIEL_SEL).forEach((z) => {
     if (el.contains(z)) return;
     const q = _ppUnskaliertesRechteck(z);
     if (!q.height || !q.width) return;
     if (z.hasAttribute('data-hero-zone')) mitHelden = true;
+    kaesten.push(q);
     l = Math.min(l, q.left); t = Math.min(t, q.top); rr = Math.max(rr, q.right); b = Math.max(b, q.bottom);
   });
   if (!isFinite(l)) return null;
@@ -2644,6 +2646,19 @@ function _ppZielwahlLage(el, st, phone) {
   const ph = pr.height;
   const bandT = (phone ? _ppCamVarPx('--mob-opphand-h') : 0) + ZW_RAND, bandB = window.innerHeight - (phone ? _ppCamVarPx('--mob-mehand-h') : 0) - ZW_RAND;
   const rand = 6, hoch = ph + rand * 2;
+  // Handy: Ziele ausserhalb des Bildes (Support Zones unter der Hand, Brett ganz oben) ZUERST ins freie Band holen — passt alles samt Fenster hinein, das ganze Rechteck (Ziele unten, Fenster darueber),
+  // sonst nur, wenn gerade kein einziges Ziel zu sehen ist (dann die oberste Reihe). Waehrend ein Finger aufliegt, wartet die Fahrt auf die naechste Messung.
+  // Direkt nach dem Laden setzt der Aufbau des Bretts den Scrollstand noch einmal zurueck: hat der Spieler seit dem Erscheinen des Fensters nicht selbst gescrollt, faehrt sie dann erneut (hoechstens 4-mal).
+  if (phone && st.ab == null) st.ab = Date.now();
+  const verstellt = st.ziel != null && !_ppCam.raf && Math.abs(st.ziel - sc.scrollTop) > 8 && (st.fahrten || 0) < 4 && !((window._ppTouchZeit || 0) > st.ab);
+  if (phone && (st.ziel == null || verstellt) && !window._touchActive) {
+    const passt = (b - t) + hoch <= bandB - bandT;
+    const imBand = (q) => q.top >= bandT - ZW_RAND - 2 && q.bottom <= bandB + ZW_RAND + 2;
+    if (passt ? !kaesten.every(imBand) : !kaesten.some(imBand)) {
+      const ziel = Math.max(0, Math.min(Math.max(0, sc.scrollHeight - sc.clientHeight), sc.scrollTop + (passt ? b - (bandB - rand) : t - (bandT + rand))));
+      if (Math.abs(ziel - sc.scrollTop) >= 4) { st.ziel = ziel; st.fahrten = (st.fahrten || 0) + 1; _ppCamFahre(sc, sc.scrollLeft, ziel); }
+    }
+  }
   const rest = (phone && st.ziel != null) ? st.ziel - sc.scrollTop : 0;   // noch ausstehende Kamerafahrt
   let tt = t - rest, bb = b - rest;
   const oben = tt - bandT, unten = bandB - bb;

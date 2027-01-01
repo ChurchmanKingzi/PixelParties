@@ -63,6 +63,7 @@ async function discardFaceUp(engine, inst, reason) {
   // are rare but possible (a player could in principle place 3 Spider
   // Silk Bridges), and the name-keyed diff animator would pick the
   // leftmost — pre-emit the slot-anchored flight to disambiguate.
+  inst._selbstAbgelegt = true;   // noch mitten in der eigenen Aktivierung (Bakhm besiegt ihren Hero): `_activateSurprise` legt sie nicht ein zweites Mal ab
   engine._broadcastEvent('play_pile_transfer', {
     owner: inst.owner, cardName: inst.name,
     fromOwner: inst.owner, toOwner: inst.originalOwner ?? inst.owner,

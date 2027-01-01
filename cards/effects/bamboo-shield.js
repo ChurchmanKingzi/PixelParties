@@ -34,7 +34,7 @@
 //      never re-prompts after the post-target
 //      window has fired.
 //
-//  Dedup + HOPT: per-player `_bsPromptedFor[pi]`
+//  Dedup + HOPT: `_bsPromptedFor[pi]` (Ziel + Quelle, `_treffer-marke.js`)
 //  is set in `postTargetCondition` (covers both
 //  accept AND decline paths) and in
 //  `preDamageCondition`. Per-turn HOPT (claimed
@@ -68,6 +68,7 @@ function hasRevealedCopy(ps) {
 
 const STATUS_QUELLEN = new Set(['Burn', 'Poison', 'Bleed']);
 
+const MARKE = require('./_treffer-marke');   // Schutz und Angebot gelten je Ziel UND Quelle
 function angebotVergessen(ctx) { const gs = ctx._engine.gs; if (gs._bsPromptedFor) delete gs._bsPromptedFor; }
 
 module.exports = {
@@ -99,21 +100,20 @@ module.exports = {
     // "when a Hero would take ANY DAMAGE" — never chain to non-damage
     // targeting (Disruption Ray, Icy Slime, …). See Spectral Armor.
     if (opts && (opts.dealsDamage === false || opts.nullSchaden)) return false;
-    if (_alreadyPrompted(gs, pi)) return false;
     if (_hoptUsed(gs, pi)) return false;
-    const eligible = _collectOwnedHeroTargets(_engine, pi, targetedTargets).length > 0;
+    const offen = _collectOwnedHeroTargets(_engine, pi, targetedTargets).filter(t => !MARKE.gefragt(_engine, '_bsPromptedFor', pi, _keyForHero(t.owner, t.heroIdx), sourceCard));
+    const eligible = offen.length > 0;
     if (eligible) {
       // Side effect — covers decline path. Once the prompt is offered
-      // (accept or decline), no further BS prompts for this source.
-      _markPrompted(gs, pi);
+      // (accept or decline), no further BS prompts for these Heroes and this source.
+      for (const t of offen) MARKE.merken(_engine, '_bsPromptedFor', pi, _keyForHero(t.owner, t.heroIdx), sourceCard);
     }
     return eligible;
   },
 
-  async postTargetResolve(engine, pi, targetedTargets /*, sourceCard, opts */) {
+  async postTargetResolve(engine, pi, targetedTargets, sourceCard /*, opts */) {
     const candidates = _collectOwnedHeroTargets(engine, pi, targetedTargets);
     if (candidates.length === 0) return { effectNegated: false };
-    _markPrompted(engine.gs, pi);
 
     // The once-per-turn HOPT is stamped with the ACTIVATION (`stempelBeiAktivierung`,
     // Spielgestalter-Entscheidung 16.11.2026: auch ein negierter Bamboo Shield ist verbraucht);
@@ -134,6 +134,7 @@ module.exports = {
         confirmLabel: '🎋 Shield!',
         confirmClass: 'btn-info',
         cancellable: false,
+        anwenderWahl: true,   // „which of MY Heroes": keine Surprise, keine Reaktion, keine Umleitung gegen die eigene Karte
         maxTotal: 1,
       });
       picked = (result && result.length > 0)
@@ -141,7 +142,7 @@ module.exports = {
         : candidates[0];
     }
 
-    _addMark(engine.gs, _keyForHero(picked.owner, picked.heroIdx));
+    MARKE.setzen(engine, '_bsMarks', _keyForHero(picked.owner, picked.heroIdx), sourceCard);
     engine.log('bamboo_shield_prompt_accepted', {
       player: engine.gs.players[pi]?.username, target: picked.cardName,
     });
@@ -152,18 +153,18 @@ module.exports = {
   // ── Per-hero fallback (direct hero damage paths) ─────────────────
   isPreDamageReaction: true,
 
-  preDamageCondition(gs, ownerIdx, _engine, _target, _heroIdx, source, amount) {
+  preDamageCondition(gs, ownerIdx, engine, target, heroIdx, source, amount) {
     if (!(amount > 0)) return false;
-    if (_alreadyPrompted(gs, ownerIdx)) return false;
+    const ziel = _keyForHero(engine._findHeroOwner(target), heroIdx);
+    if (MARKE.gefragt(engine, '_bsPromptedFor', ownerIdx, ziel, source)) return false;
     if (_hoptUsed(gs, ownerIdx)) return false;
     // Statusschaden: jeder Tick ist sein eigener Schaden — für den nächsten Hero wird wieder gefragt.
-    if (!STATUS_QUELLEN.has(source?.name)) _markPrompted(gs, ownerIdx);
+    if (!STATUS_QUELLEN.has(source?.name)) MARKE.merken(engine, '_bsPromptedFor', ownerIdx, ziel, source);
     return true;
   },
 
   async preDamageResolve(engine, ownerIdx /*, target, heroIdx, source, amount, type */) {
     engine.claimHOPT(HOPT_KEY_PREFIX, ownerIdx);   // schon bei der Aktivierung gestempelt (`stempelBeiAktivierung`)
-    _markPrompted(engine.gs, ownerIdx);
     const ps = engine.gs.players[ownerIdx];
     engine.log('bamboo_shield_negate', { player: ps?.username });
     return { amountOverride: 0 };
@@ -239,7 +240,7 @@ module.exports = {
       if (tgtOwner < 0) return;
       const tgtHi = (engine.gs.players[tgtOwner]?.heroes || []).indexOf(target);
       if (tgtHi < 0) return;
-      if (!_consumeMark(engine.gs, _keyForHero(tgtOwner, tgtHi))) return;
+      if (!MARKE.verbrauchen(engine, '_bsMarks', _keyForHero(tgtOwner, tgtHi), ctx.source)) return;
       engine.log('bamboo_shield_apply', {
         target: engine._heroLabel(target), original: ctx.amount,
       });
@@ -285,29 +286,6 @@ module.exports = {
   },
 };
 
-// ─── Per-player prompt dedup ───────────────────────────────────────
-
-function _alreadyPrompted(gs, pi) {
-  return !!gs._bsPromptedFor?.[pi];
-}
-function _markPrompted(gs, pi) {
-  if (!gs._bsPromptedFor) gs._bsPromptedFor = {};
-  gs._bsPromptedFor[pi] = true;
-}
-
-// ─── Per-target pin-to-0 mark set + one-shot consume ───────────────
-
-function _addMark(gs, key) {
-  if (!key) return;
-  if (!gs._bsMarks) gs._bsMarks = new Set();
-  gs._bsMarks.add(key);
-}
-function _consumeMark(gs, key) {
-  const set = gs?._bsMarks;
-  if (!set || !key || !set.has(key)) return false;
-  set.delete(key);
-  return true;
-}
 function _keyForHero(ownerIdx, heroIdx) {
   return `bs-hero-${ownerIdx}-${heroIdx}`;
 }

@@ -16,14 +16,17 @@
 
 /**
  * Find the most recent Artifact link in the chain owned by the opponent.
- * This is the artifact Tool Freezer will negate.
+ * This is the artifact Tool Freezer will negate. Beim Auflösen (`myIndex`) nur unterhalb des
+ * Freezers: genau das bezahlte Artefakt, nicht eine spätere, schon aufgelöste Antwort.
  */
-function getTargetArtifactLink(chain, pi) {
+function getTargetArtifactLink(chain, pi, myIndex = null) {
   if (!chain || chain.length === 0) return null;
   // Search from the end — the most recently played card
-  for (let i = chain.length - 1; i >= 0; i--) {
+  const aufloesen = Number.isInteger(myIndex);
+  for (let i = (aufloesen ? myIndex : chain.length) - 1; i >= 0; i--) {
     const link = chain[i];
-    if (hasCardType(link, 'Artifact') && link.owner !== pi && !link.negated) {
+    if (hasCardType(link, 'Artifact') && link.owner !== pi && (aufloesen || !link.negated)) {
+      if (link.negated) return null;   // inzwischen von einer anderen Karte negiert
       return { link, index: i };
     }
   }
@@ -99,7 +102,7 @@ module.exports = {
     if (!chain || myIndex === undefined) return;
 
     // Find the target artifact to negate
-    const target = getTargetArtifactLink(chain, pi);
+    const target = getTargetArtifactLink(chain, pi, myIndex);
     if (!target) return;
 
     engine.negateChainLink(chain, target.index, { negationStyle: 'ice' });

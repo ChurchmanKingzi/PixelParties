@@ -75,6 +75,8 @@
 const { getrageneStatus } = require('./_hooks');   // auch der stillgelegte Frost/Stun von Grand Inquisitor Karian
 const CARD_NAME = 'Sculpture Guards';
 
+const MARKE = require('./_treffer-marke');   // Schutz und Angebot gelten je Ziel UND Quelle
+const _zielKey = (t) => (t.type === 'hero' ? _keyForHero(t.owner, t.heroIdx) : _keyForInst(t.cardInstance));
 function angebotVergessen(ctx) { const gs = ctx._engine.gs; if (gs._sgPromptedFor) delete gs._sgPromptedFor; }
 
 module.exports = {
@@ -102,8 +104,8 @@ module.exports = {
     // chain to non-damage targeting. See Spectral Armor.
     if (opts && (opts.dealsDamage === false || opts.nullSchaden)) return false;
     if (opts?.tautVorherAuf) return false;   // Frost Breaker: das Ziel ist beim Schaden nicht mehr Frozen
-    if (_alreadyPrompted(gs, pi)) return false;
-    const eligible = _collectFrozenOwnedTargets(gs, pi, engine, targetedTargets).length > 0;
+    const offen = _collectFrozenOwnedTargets(gs, pi, engine, targetedTargets, sourceCard).filter(t => !MARKE.gefragt(engine, '_sgPromptedFor', pi, _zielKey(t), sourceCard));
+    const eligible = offen.length > 0;
     if (eligible) {
       // Stamp the per-player dedup flag NOW — even though the engine
       // hasn't fired the prompt yet, marking eligibility here ensures
@@ -111,15 +113,15 @@ module.exports = {
       // downstream per-target hooks (preDamage / creaturePreDamage)
       // for this same damage source also skip. Setting it in the
       // resolver would only cover the accept path.
-      _markPrompted(gs, pi);
+      for (const t of offen) MARKE.merken(engine, '_sgPromptedFor', pi, _zielKey(t), sourceCard);
     }
     return eligible;
   },
 
-  async postTargetResolve(engine, pi, targetedTargets /*, sourceCard, opts */) {
-    const candidates = _collectFrozenOwnedTargets(engine.gs, pi, engine, targetedTargets);
+  async postTargetResolve(engine, pi, targetedTargets, sourceCard /*, opts */) {
+    const candidates = _collectFrozenOwnedTargets(engine.gs, pi, engine, targetedTargets, sourceCard);
     if (candidates.length === 0) return { effectNegated: false };
-    _angebotErledigt(engine.gs, pi);
+    _angebotErledigt(engine, pi);
 
     let picked;
     if (candidates.length === 1) {
@@ -140,6 +142,7 @@ module.exports = {
         confirmLabel: '🛡️ Shield!',
         confirmClass: 'btn-info',
         cancellable: false,   // pflichtwahl: die Reaktion ist schon gespielt
+        anwenderWahl: true,   // „which of MY targets": keine Surprise, keine Reaktion, keine Umleitung gegen die eigene Karte
         maxTotal: 1,
       });
       if (!result || result.length === 0) {
@@ -150,9 +153,9 @@ module.exports = {
     }
 
     if (picked.type === 'hero') {
-      _addShield(engine.gs, _keyForHero(picked.owner, picked.heroIdx));
+      MARKE.setzen(engine, '_sgShield', _keyForHero(picked.owner, picked.heroIdx), sourceCard);
     } else if (picked.cardInstance) {
-      _addShield(engine.gs, _keyForInst(picked.cardInstance));
+      MARKE.setzen(engine, '_sgShield', _keyForInst(picked.cardInstance), sourceCard);
     }
 
     engine._broadcastEvent('play_zone_animation', {
@@ -178,16 +181,17 @@ module.exports = {
 
   preDamageCondition(gs, ownerIdx, engine, target, targetHeroIdx, source, amount /*, type */) {
     if (!(amount > 0)) return false;   // „would take any damage"
-    if (_alreadyPrompted(gs, ownerIdx)) return false;
+    const ziel = _keyForHero(engine._findHeroOwner(target), targetHeroIdx);
+    if (MARKE.gefragt(engine, '_sgPromptedFor', ownerIdx, ziel, source)) return false;
     if (!getrageneStatus(target).frozen) return false;
-    if (gs._sgShield?.has(_keyForHero(engine._findHeroOwner(target), targetHeroIdx))) return false;   // schon geschützt
+    if (MARKE.steht(engine, '_sgShield', ziel, source)) return false;   // schon geschützt
     if (!_hasCaster(gs, ownerIdx, engine)) return false;
-    _markPrompted(gs, ownerIdx);
+    MARKE.merken(engine, '_sgPromptedFor', ownerIdx, ziel, source);
     return true;
   },
 
   async preDamageResolve(engine, ownerIdx, target, targetHeroIdx, source /*, amount, type */) {
-    _angebotErledigt(engine.gs, ownerIdx);
+    _angebotErledigt(engine, ownerIdx);
     const _phys = engine._findHeroOwner(target);   // physische Adresse (Styx 28.9.)
     engine._broadcastEvent('play_zone_animation', {
       type: 'shield_block',
@@ -206,16 +210,17 @@ module.exports = {
 
   creaturePreDamageCondition(gs, ownerIdx, engine, creatureInst, source, amount /*, type */) {
     if (!(amount > 0)) return false;
-    if (_alreadyPrompted(gs, ownerIdx)) return false;
     if (!creatureInst?.counters?.frozen) return false;
-    if (gs._sgShield?.has(_keyForInst(creatureInst))) return false;   // schon geschützt
+    const ziel = _keyForInst(creatureInst);
+    if (MARKE.gefragt(engine, '_sgPromptedFor', ownerIdx, ziel, source)) return false;
+    if (MARKE.steht(engine, '_sgShield', ziel, source)) return false;   // schon geschützt
     if (!_hasCaster(gs, ownerIdx, engine)) return false;
-    _markPrompted(gs, ownerIdx);
+    MARKE.merken(engine, '_sgPromptedFor', ownerIdx, ziel, source);
     return true;
   },
 
   async creaturePreDamageResolve(engine, ownerIdx, creatureInst, source /*, amount, type */) {
-    _angebotErledigt(engine.gs, ownerIdx);
+    _angebotErledigt(engine, ownerIdx);
     const physSide = engine.physicalSide(creatureInst);
     engine._broadcastEvent('play_zone_animation', {
       type: 'shield_block',
@@ -248,7 +253,7 @@ module.exports = {
       if (tgtOwner < 0) return;
       const tgtHi = (engine.gs.players[tgtOwner]?.heroes || []).indexOf(target);
       if (tgtHi < 0) return;
-      if (!_consumeShield(engine.gs, _keyForHero(tgtOwner, tgtHi))) return;
+      if (!MARKE.verbrauchen(engine, '_sgShield', _keyForHero(tgtOwner, tgtHi), ctx.source)) return;
       engine.log('sculpture_guards_block', {
         target: engine._heroLabel(target), type: ctx.type,
       });
@@ -267,7 +272,7 @@ module.exports = {
       if (!Array.isArray(entries) || entries.length === 0) return;
       for (const e of entries) {
         if (e.cancelled || !e.inst) continue;
-        if (!_consumeShield(engine.gs, _keyForInst(e.inst))) continue;
+        if (!MARKE.verbrauchen(engine, '_sgShield', _keyForInst(e.inst), e.source)) continue;
         e.cancelled = true;
         engine.log('sculpture_guards_block', { target: e.inst.name, type: e.type });
       }
@@ -309,33 +314,9 @@ module.exports = {
   },
 };
 
-// ─── Per-player prompt dedup (one prompt per damage source) ─────────
-
-function _alreadyPrompted(gs, pi) {
-  return !!gs._sgPromptedFor?.[pi];
-}
-function _markPrompted(gs, pi) {
-  if (!gs._sgPromptedFor) gs._sgPromptedFor = {};
-  gs._sgPromptedFor[pi] = true;
-}
 /** Gespielt: nur ein NEIN gilt für die ganze Quelle. Trifft sie noch ein Frozen Ziel, darf die nächste Kopie antworten. */
-function _angebotErledigt(gs, pi) {
-  if (gs._sgPromptedFor) delete gs._sgPromptedFor[pi];
-}
+const _angebotErledigt = (engine, pi) => MARKE.vergessen(engine, '_sgPromptedFor', pi);
 
-// ─── Per-target shield set + one-shot consume ───────────────────────
-
-function _addShield(gs, key) {
-  if (!key) return;
-  if (!gs._sgShield) gs._sgShield = new Set();
-  gs._sgShield.add(key);
-}
-function _consumeShield(gs, key) {
-  const set = gs?._sgShield;
-  if (!set || !key || !set.has(key)) return false;
-  set.delete(key);
-  return true;
-}
 function _keyForHero(ownerIdx, heroIdx) {
   return `hero-${ownerIdx}-${heroIdx}`;
 }
@@ -354,7 +335,7 @@ function _keyForInst(inst) {
  * objects (with `cardInstance` included for the creature path so
  * the shield-key lookup works).
  */
-function _collectFrozenOwnedTargets(gs, pi, engine, targetedTargets) {
+function _collectFrozenOwnedTargets(gs, pi, engine, targetedTargets, quelle) {
   const out = [];
   if (!Array.isArray(targetedTargets)) return out;
 
@@ -366,7 +347,7 @@ function _collectFrozenOwnedTargets(gs, pi, engine, targetedTargets) {
       if (!getrageneStatus(hero).frozen) continue;
       // Kontrolle statt Seite (Styx 28.9.): „Frozen target you control".
       if (engine.heroSideOf(t.owner, hero) !== pi) continue;
-      if (gs._sgShield?.has(_keyForHero(t.owner, t.heroIdx))) continue;   // schon geschützt (erste Kopie)
+      if (MARKE.steht(engine, '_sgShield', _keyForHero(t.owner, t.heroIdx), quelle)) continue;   // schon geschützt (erste Kopie)
       out.push({
         id: `hero-${t.owner}-${t.heroIdx}`,
         type: 'hero',
@@ -385,7 +366,7 @@ function _collectFrozenOwnedTargets(gs, pi, engine, targetedTargets) {
       if (!inst.counters?.frozen) continue;
       const ctrl = inst.controller ?? inst.owner;
       if (ctrl !== pi) continue;
-      if (gs._sgShield?.has(_keyForInst(inst))) continue;
+      if (MARKE.steht(engine, '_sgShield', _keyForInst(inst), quelle)) continue;
       out.push({
         id: `equip-${inst.owner}-${inst.heroIdx}-${inst.zoneSlot}`,
         type: 'equip',

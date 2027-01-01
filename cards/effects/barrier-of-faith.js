@@ -43,9 +43,9 @@ function kostenVon(engine, pi, heroIdx, seite) {
 
 // W20c: „a Hero you control" = Kontrolle (eigene Spalte ohne die abgegebenen Helden, plus uebernommene der Gegenspalte); die Adresse
 // bleibt physisch (`t.owner` = Brettseite). Schon geschützte Heroes nimmt das Fenster selbst heraus.
-function ownHeroTargets(engine, pi, targetedHeroes) {
+function ownHeroTargets(engine, pi, targetedHeroes, quelle = null) {
   return (targetedHeroes || []).filter(t => t.type === 'hero' && engine.zielSeite(t) === pi
-    && !engine.hasEffectImmunity(t.owner, t.heroIdx));   // schon geschützt (erste Kopie, Escape …): er würde nicht mehr betroffen, eine zweite Karte wäre verschenkt
+    && !engine.hasEffectImmunity(t.owner, t.heroIdx, quelle));   // schon geschützt (erste Kopie, Escape …): er würde nicht mehr betroffen, eine zweite Karte wäre verschenkt
 }
 
 /** Zahl der Ability-KARTEN, die dieser Hero abgeben kann. */
@@ -65,8 +65,8 @@ module.exports = {
   // Spielgestalter-Entscheidung 17.11.2026: „would be AFFECTED" — wird auch ohne Zielwahl angeboten (`heroAffectWindow`).
   affectFenster: true,
 
-  postTargetCondition(gs, pi, engine, targetedHeroes /*, sourceCard, opts */) {
-    const eigene = ownHeroTargets(engine, pi, targetedHeroes);
+  postTargetCondition(gs, pi, engine, targetedHeroes, sourceCard /*, opts */) {
+    const eigene = ownHeroTargets(engine, pi, targetedHeroes, sourceCard);
     if (eigene.length === 0) return false;
     // Mindestens ein betroffener Held hat genug Ability-Karten fuer mindestens einen Wirker.
     const wirker = engine.reaktionsWirkerFuer(pi, CARD_NAME, module.exports, { spellInHand: true });
@@ -77,7 +77,7 @@ module.exports = {
   reactionCasterAllowed(gs, pi, heroIdx, engine, info, seite = pi) {
     if (!info?.postTarget) return true;
     const n = kostenVon(engine, pi, heroIdx, seite);
-    return ownHeroTargets(engine, pi, info.targetedHeroes).some(t => abgebbar(engine, t) >= n);
+    return ownHeroTargets(engine, pi, info.targetedHeroes, info.sourceCard).some(t => abgebbar(engine, t) >= n);
   },
   /** Zeile am Knopf der Wirkerwahl: die Stufe des Wirkers bestimmt die Kosten. */
   wirkerHinweis(engine, pi, heroIdx, seite) {
@@ -93,7 +93,7 @@ module.exports = {
     const n = kostenVon(engine, pi, opts.casterIdx, opts.casterSeite ?? pi);
 
     // WER wird geschuetzt? („that Hero" — er zahlt die Abilities.)
-    const kandidaten = ownHeroTargets(engine, pi, targetedHeroes).filter(t => abgebbar(engine, t) >= n);
+    const kandidaten = ownHeroTargets(engine, pi, targetedHeroes, sourceCard).filter(t => abgebbar(engine, t) >= n);
     if (kandidaten.length === 0) return {};
     let ziel = kandidaten[0];
     if (kandidaten.length > 1) {

@@ -127,7 +127,7 @@ async function handfalle(ctx, { gegnerKarte, gegnerName, art, schon, negiere }) 
       // Die gerade gespielte Kopie bleibt bis zur Entscheidung auf der Hand; als Zuhörerin der Gegenantwort (`onReactionPlayed`) darf sie sich nicht selbst noch einmal anbieten (`imFlug`).
       imFlug.add(inst.id);
       let negiert = false;
-      try { negiert = await engine._reaktionGespielt(pi, CARD_NAME, 'Creature', { sourceOwner: gegnerKarte, ort: 'hand' }); }
+      try { negiert = await engine._reaktionGespielt(pi, CARD_NAME, 'Creature', { sourceOwner: gegnerKarte, ort: 'hand', beschwoerer: { owner: z.owner ?? pi, heroIdx: z.heroIdx } }); }
       finally { imFlug.delete(inst.id); }
       if (negiert) return 'negiert';
       platz = z; await schildKracht(engine, z.owner ?? pi, z.heroIdx, z.slotIdx);
