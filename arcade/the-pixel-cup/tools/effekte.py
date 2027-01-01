@@ -74,6 +74,26 @@ def backe(name):
     return bilder
 
 
+def kleine_explosion(k=.72):
+    """fx-explosion-klein: die Explosion von Bartas' Passive, auf den Anteil k verkleinert und neu in die Palette gerastet. So groß, wie sie trifft (EXPLOSIVE_TOUCH in js/helden.js)."""
+    m = json.load(open(os.path.join(ZIEL, 'fx-explosion.json'), encoding='utf-8'))
+    a, w, h = np.array(Image.open(os.path.join(ZIEL, 'fx-explosion.png'))).astype(float), m['frameWidth'], m['frameHeight']
+    W, H, bilder = round(w * k / 2) * 2, round(h * k / 2) * 2, []
+    for i in range(m['frames']):
+        f = a[:, i * w:(i + 1) * w].copy()
+        f[..., :3] *= f[..., 3:] / 255                 # mit dem Alpha gewichten, sonst werden die Ränder dunkel
+        g = np.stack([np.array(Image.fromarray(f[..., c].astype(np.float32), 'F').resize((W, H), Image.BOX)) for c in range(4)], -1)
+        da = g[..., 3] >= 120
+        o = np.zeros((H, W, 4), np.uint8)
+        if da.any():
+            o[da, :3] = PAL[((lab(g[da][:, :3] / (g[da][:, 3:] / 255))[:, None] - lab(PAL)) ** 2).sum(-1).argmin(-1)]
+            o[da, 3] = 255
+        bilder.append(o)
+    Image.fromarray(np.concatenate(bilder, 1)).save(os.path.join(ZIEL, 'fx-explosion-klein.png'), optimize=True)
+    m.update(sheet='fx-explosion-klein.png', frameWidth=W, frameHeight=H, frameMs=45, reihen=['explosion-klein'], anker=[round(v * k) for v in m['anker']])
+    json.dump(m, open(os.path.join(ZIEL, 'fx-explosion-klein.json'), 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
+
+
 def nah(h):
     return tuple(int(v) for v in PAL[((lab(np.array([[int(h[i:i + 2], 16) for i in (0, 2, 4)]])) - lab(PAL)) ** 2).sum(-1).argmin()])
 
@@ -151,3 +171,4 @@ if __name__ == '__main__':
     os.makedirs(ZIEL, exist_ok=True)
     for name in FX:
         backe(name)
+    kleine_explosion()

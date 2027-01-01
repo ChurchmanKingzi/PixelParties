@@ -1,20 +1,20 @@
-// THE PIXEL CUP, Anzeige rund um den Kampf: Kampfanzeige (Lebensbalken, Runden, Fähigkeiten mit Abklingzeit), Auswahl von Kämpfer und Arena, Ansagen.
+// THE PIXEL CUP, Anzeige rund um den Kampf: Kampfanzeige (Lebensbalken, Runden, Fähigkeiten), Auswahl von Kämpfer und Arena, Ansagen.
 // Die Leinwand hat 640×360 Pixel; die Welt (bild.js) liegt doppelt so groß darunter, alles hier in einfacher Größe.
 import { text, breite, umbruch } from '../../shared/schrift.js';
 import { rahmen, raster, balken } from '../../shared/kasten.js';
 import { Bild } from './bild.js';
-import { Figur } from './figur.js';
+import { Figur, ART } from './figur.js';
 import { Kampf } from './kampf.js';
-import { HELDEN, KOEPFE, TASTEN } from './helden.js';
+import { HELDEN, KOEPFE, TASTEN, GEWICHT_TEXT } from './helden.js';
 import { ARENEN } from './arenen.js';
 export const B = 640, H = 360, SPIELER = '#1ca9fd', CPU = '#e73b41';
 const GOLD = ['#fff196', '#fad54a', '#f9ac20', '#ee6428'], HELL = '#f7e0b5', MATT = '#a89370';
 const flaeche = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
-const schoen = (n) => (n < 1 ? n.toFixed(1).replace(/^0/, '') : Math.ceil(n) + '');
+const GRUEN = ['#3ddc57', '#20ac37', '#167927'], GRUEN_TEXT = ['#75f091', '#3ddc57', '#20ac37'];      // HP sind in Pixel Parties grün
 
 export class Schirme {
   /** blaetter: Name → {bild, m}; figurblaetter: Held → Bewegung → m; bilder: Name → Bild. */
-  constructor(g, blaetter, figurblaetter, bilder) { Object.assign(this, { g, b: blaetter, fb: figurblaetter, bilder, lager: {}, spur: [1, 1], bereit: {}, knoepfe: [], probe: null }); }
+  constructor(g, blaetter, figurblaetter, bilder) { Object.assign(this, { g, b: blaetter, fb: figurblaetter, bilder, lager: {}, spur: [1, 1], knoepfe: [], probe: null }); }
 
   // ── kleine Bilder aus den Blättern ──
   /** Kopf eines Kämpfers (28×28), auf Wunsch in Ersatzfarben und gespiegelt. */
@@ -40,25 +40,27 @@ export class Schirme {
 
   // ── Kampfanzeige ──
   anzeige(duell, dt) {
-    const g = this.g, k = duell.k; for (const [y, h, n] of [[0, 44, 11], [44, 6, 8], [50, 5, 5], [55, 4, 2]]) { g.fillStyle = raster(g, '#08060c', n); g.fillRect(0, y, B, h); }
+    const g = this.g, k = duell.k; for (const [y, h, n] of [[0, 52, 11], [52, 6, 8], [58, 5, 5], [63, 4, 2]]) { g.fillStyle = raster(g, '#08060c', n); g.fillRect(0, y, B, h); }
     k.figuren.forEach((f, i) => {
       const rechts = i === 1, x = rechts ? B - 12 - 62 : 12, farbe = rechts ? CPU : SPIELER, an = f.lp / f.lpMax; this.spur[i] = this.spur[i] < an ? an : Math.max(an, this.spur[i] - dt * .5);
       rahmen(g, x, 10, 62, 62, farbe); g.drawImage(this.kopf(f.id, f.ersatz, rechts), x + 3, 13, 56, 56);
-      const w = 200, bx = rechts ? x - 8 - w : x + 70, n = HELDEN[f.id].name; if (rechts) { g.save(); g.translate(2 * bx + w, 0); g.scale(-1, 1); } balken(g, bx, 26, w, 12, an, this.spur[i], an < .25 ? ['#ff8566', '#e73b41', '#8b0d0d'] : rechts ? ['#ff8566', '#ee6428', '#8b0d0d'] : ['#b3e8f9', '#1ca9fd', '#02398c']); if (rechts) g.restore();
-      text(g, n, rechts ? bx + w : bx, 13, { an: rechts ? 'r' : 'l', farbe: '#ffffff' }); const nw = breite(n) + 8; text(g, rechts ? 'CPU' : 'You', rechts ? bx + w - nw : bx + nw, 13, { an: rechts ? 'r' : 'l', farbe: farbe }); text(g, `${f.lp}/${f.lpMax}`, rechts ? bx : bx + w, 13, { an: rechts ? 'l' : 'r', farbe: HELL });
+      const w = 200, bx = rechts ? x - 8 - w : x + 70; if (rechts) { g.save(); g.translate(2 * bx + w, 0); g.scale(-1, 1); } balken(g, bx, 26, w, 12, an, this.spur[i], GRUEN); if (rechts) g.restore();
+      text(g, HELDEN[f.id].voll, bx + w / 2, 13, { an: 'm', farbe: '#ffffff' }); this.hp(f.lp, bx + w / 2, 43, 2); text(g, rechts ? 'CPU' : 'You', rechts ? bx : bx + w, 44, { an: rechts ? 'l' : 'r', farbe });
       for (let s = 0; s < 2; s++) this.pokal(rechts ? bx + w - 11 - s * 16 : bx + 2 + s * 16, 45, duell.siege[i] > s);
     });
     text(g, 'Round', B / 2, 14, { an: 'm', farbe: MATT }); text(g, String(duell.runde), B / 2, 26, { an: 'm', gross: 3, farbe: GOLD });
-    this.leiste(duell.ich, dt);
+    this.leiste(duell.ich);
   }
-  /** Die vier Fähigkeiten des Spielers mit Abklingzeit: dunkler Vorhang, der sich nach unten zurückzieht, und die Sekunden. */
-  leiste(f, dt) {
-    const g = this.g, S = 42, y = H - S - 12, x0 = Math.round(B / 2 - (4 * S + 3 * 6) / 2);
+  /** HP wie in Pixel Parties: das Herz der Karten und die Zahl in Grün, zusammen mittig um x. */
+  hp(n, x, y, z = 1) { const g = this.g, t = String(n), b = breite(t, z) + 11 * z, l = Math.round(x - b / 2); g.drawImage(this.bilder.hp, l, y - z, 9 * z, 8 * z); text(g, t, l + 11 * z, y, { farbe: GRUEN_TEXT, kontur: '#000000', gross: z }); }
+  /** Schild über einer Figur: Name mittig, darunter die HP. (x, y) = Mitte über dem Kopf. */
+  schild(name, n, x, y, farbe = '#ffffff', z = 1) { text(this.g, name, x, y - 13 - 8 * z, { an: 'm', farbe, kontur: '#08060c' }); this.hp(n, x, y - 2 - 8 * z, z); }
+  /** Die vier Fähigkeiten des Spielers. Sie sind immer bereit; nur solange gerade eine läuft, sind die anderen abgedunkelt. */
+  leiste(f) {
+    const g = this.g, S = 42, y = H - S - 12, x0 = Math.round(B / 2 - (4 * S + 3 * 6) / 2), frei = f.bereit;
     TASTEN.forEach((t, i) => {
-      const x = x0 + i * (S + 6), cd = f.cd[t], max = HELDEN[f.id].faehig[t].cd, da = cd <= 0, bl = this.bereit[t] = this.bereit[t] || { voll: true, t: 9 }; if (da && !bl.voll) { bl.t = 0; if (max >= 2 && this.beiBereit) this.beiBereit(); } bl.voll = da; bl.t += dt;
-      const neu = bl.t < .3 && Math.floor(bl.t * 20) % 2 === 0; rahmen(g, x, y, S, S, neu ? '#ffffff' : da ? '#fad54a' : '#4e3f2e'); g.drawImage(this.symbol(f.id, t, f.ersatz), x + 4, y + 4);
-      if (!da) { const n = Math.ceil(34 * cd / max); g.fillStyle = raster(g, '#08060c', 12); g.fillRect(x + 4, y + 4 + 34 - n, 34, n); g.fillStyle = raster(g, '#08060c', 5); g.fillRect(x + 4, y + 4, 34, 34 - n); g.fillStyle = '#f9ac20'; g.fillRect(x + 4, y + 4 + 34 - n, 34, 1); text(g, schoen(cd), x + S / 2, y + 14, { an: 'm', gross: 2, farbe: '#ffffff', kontur: '#08060c' }); }
-      g.fillStyle = '#08060c'; g.fillRect(x - 3, y - 5, 15, 13); g.fillStyle = da ? '#fad54a' : '#6b4a2a'; g.fillRect(x - 2, y - 4, 13, 11); g.fillStyle = raster(g, da ? '#be680e' : '#3a2412', 8); g.fillRect(x - 2, y + 4, 13, 3); text(g, t.toUpperCase(), x + 4.5, y - 2, { an: 'm', farbe: '#270d0c', kontur: null });
+      const x = x0 + i * (S + 6), jetzt = f.aktiv && f.taste === t, hell = frei || jetzt; rahmen(g, x, y, S, S, jetzt ? '#ffffff' : hell ? '#fad54a' : '#4e3f2e'); g.drawImage(this.symbol(f.id, t, f.ersatz), x + 4, y + 4); if (!hell) { g.fillStyle = raster(g, '#08060c', 9); g.fillRect(x + 4, y + 4, 34, 34); }
+      g.fillStyle = '#08060c'; g.fillRect(x - 3, y - 5, 15, 13); g.fillStyle = hell ? '#fad54a' : '#6b4a2a'; g.fillRect(x - 2, y - 4, 13, 11); g.fillStyle = raster(g, hell ? '#be680e' : '#3a2412', 8); g.fillRect(x - 2, y + 4, 13, 3); text(g, t.toUpperCase(), x + 4.5, y - 2, { an: 'm', farbe: '#270d0c', kontur: null });
     });
   }
   /** Große Ansage in der Mitte; k = 0..1 wie weit sie schon da ist. */
@@ -77,7 +79,7 @@ export class Schirme {
     }
     const p = this.probe, { f, ziel, kampf } = p, geh = (a, x, y) => { const dx = x - a.x, dy = (y - a.y) / .8; if (Math.hypot(dx, dy) > 5 || (a.anim !== 'idle' && Math.hypot(dx, dy) > 2)) a.gehe(dx, dy); else a.gehe(0, 0); };
     if (p.wunsch && f.bereit) {
-      const t = p.wunsch; p.wunsch = null; f.cd[t] = 0; if (Math.abs(f.y - 152) < 8 && f.x < ziel.x) { f.y += (152 - f.y) * .5; } if (kampf.faehigkeit(f, t, id === 'monia' && t === 'a' ? 2 : 0)) { p.taste = t; p.fern = id === 'bartas' && t === 's' ? 74 : 0; }      // das Dreierkreuz liegt weiter draußen: der Partner läuft hinein
+      const t = p.wunsch; p.wunsch = null; if (Math.abs(f.y - 152) < 8 && f.x < ziel.x) { f.y += (152 - f.y) * .5; } if (kampf.faehigkeit(f, t, id === 'monia' && t === 'a' ? 2 : 0)) { p.taste = t; p.fern = id === 'bartas' && t === 's' ? 74 : 0; }      // das Dreierkreuz liegt weiter draußen: der Partner läuft hinein
     }
     if (f.frei) { p.taste = kampf.kreuze.length ? p.taste : null; geh(f, 176, 152); if (f.anim === 'idle' && !p.taste) f.blick = 2; } if (!kampf.kreuze.length && f.frei) p.fern = 0;
     if (ziel.frei) { geh(ziel, 176 + (p.fern || 30), 152); if (ziel.anim === 'idle') ziel.blick = 4; } ziel.schutz = f.schutz = 0;
@@ -92,21 +94,22 @@ export class Schirme {
     const g = this.g, id = KOEPFE[nr], h = HELDEN[id], ersatz = wer === 1 && id === ichId, p = this._probe(id, ersatz, dt), farbe = wer ? CPU : SPIELER;
     this.grund(wer ? 'Choose your opponent' : 'Choose your fighter', 'Arrows / Mouse: switch      W A S D: show skill      Enter / Click: choose      Esc: back');
     rahmen(g, 22, 48, 308, 224, farbe); g.drawImage(p.c, 26, 52, 300, 216);
-    text(g, h.voll, 34, 60, { farbe: '#ffffff' }); text(g, `${h.lp} HP`, 318, 60, { an: 'r', farbe: GOLD }); if (ersatz) text(g, 'Mirror match!', 34, 74, { farbe: '#fad54a' });
+    const f = p.f, [art, wie] = GEWICHT_TEXT[ART[id].gewicht]; if (f.anim !== 'schleudern') this.schild(h.voll, h.lp, Math.max(112, Math.min(244, 26 + (f.x - 125) * 2)), Math.max(90, 52 + (f.y - f.hoehe - f.z - 33 - 86) * 2), '#ffffff', 2);
+    text(g, art + ':', 34, 256, { farbe: '#fad54a' }); text(g, wie, 34 + breite(art + ':') + 5, 256, { farbe: '#ffffff' }); if (ersatz) text(g, 'Mirror match!', 318, 60, { an: 'r', farbe: '#fad54a' });
     rahmen(g, 340, 48, 278, 224, MATT);
-    this.felder = []; TASTEN.forEach((t, i) => { this.felder.push([344, 53 + i * 42, 270, 41]); const q = h.faehig[t], y = 56 + i * 42, an = p.taste === t; if (an) { g.fillStyle = raster(g, farbe, 6); g.fillRect(344, y - 3, 270, 41); } g.fillStyle = '#08060c'; g.fillRect(348, y - 1, 36, 36); g.drawImage(this.symbol(id, t, ersatz), 349, y); text(g, t.toUpperCase(), 392, y, { farbe: '#fad54a' }); text(g, q.name, 404, y, { farbe: '#ffffff' }); text(g, `${q.cd} s`, 608, y, { an: 'r', farbe: MATT }); umbruch(q.text, 212).slice(0, 2).forEach((z, j) => text(g, z, 392, y + 12 + j * 11, { farbe: HELL })); });
-    text(g, h.passiv[0] + ':', 350, 230, { farbe: '#fad54a' }); umbruch(h.passiv[1], 250).slice(0, 2).forEach((z, j) => text(g, z, 350, 242 + j * 11, { farbe: HELL }));
+    this.felder = []; TASTEN.forEach((t, i) => { this.felder.push([344, 53 + i * 42, 270, 41]); const q = h.faehig[t], y = 56 + i * 42, an = p.taste === t; if (an) { g.fillStyle = raster(g, farbe, 6); g.fillRect(344, y - 3, 270, 41); } g.fillStyle = '#08060c'; g.fillRect(348, y - 1, 36, 36); g.drawImage(this.symbol(id, t, ersatz), 349, y); text(g, t.toUpperCase(), 392, y, { farbe: '#fad54a' }); text(g, q.name, 404, y, { farbe: '#ffffff' }); umbruch(q.text, 212).slice(0, 2).forEach((z, j) => text(g, z, 392, y + 12 + j * 11, { farbe: HELL })); });
+    text(g, 'Passive:', 350, 230, { farbe: '#fad54a' }); text(g, h.passiv[0], 350 + breite('Passive: '), 230, { farbe: '#ffffff' }); umbruch(h.passiv[1], 250).slice(0, 2).forEach((z, j) => text(g, z, 350, 242 + j * 11, { farbe: HELL }));
     this.knoepfe = []; const n = 6, S = 52, x0 = B / 2 - (n * S + (n - 1) * 8) / 2;
     for (let i = 0; i < n; i++) {
-      const x = x0 + i * (S + 8), y = 283, da = KOEPFE[i], an = i === nr; rahmen(g, x, y, S, S, !da ? '#291f3d' : an ? (Math.floor(zeit * 4) % 2 ? '#ffffff' : farbe) : MATT, da ? '#14285a' : '#12101f'); if (!da) { text(g, '?', x + S / 2, y + 16, { an: 'm', gross: 2, farbe: '#3e3e51' }); continue; }
-      g.drawImage(this.kopf(da, wer === 1 && da === ichId), 2, 2, 22, 22, x + 4, y + 4, 44, 44); this.knoepfe.push([x, y, S, S]); if (wer === 1 && da === ichId) text(g, 'You', x + S / 2, y + S - 11, { an: 'm', farbe: SPIELER });
+      const x = x0 + i * (S + 8), y = 286, da = KOEPFE[i], an = i === nr; rahmen(g, x, y, S, S, !da ? '#291f3d' : an ? (Math.floor(zeit * 4) % 2 ? '#ffffff' : farbe) : MATT, da ? '#14285a' : '#12101f'); if (!da) { text(g, '?', x + S / 2, y + 16, { an: 'm', gross: 2, farbe: '#3e3e51' }); continue; }
+      g.drawImage(this.kopf(da, wer === 1 && da === ichId), 2, 2, 22, 22, x + 4, y + 4, 44, 44); this.knoepfe.push([x, y, S, S]); text(g, HELDEN[da].name, x + S / 2, y - 9, { an: 'm', farbe: an ? '#ffffff' : MATT }); if (wer === 1 && da === ichId) text(g, 'You', x + S / 2, y + S - 11, { an: 'm', farbe: SPIELER });
     }
   }
   arena(nr, ich, gegner, zeit) {
     const g = this.g, K = Object.keys(ARENEN), W = 190; this.grund('Choose your arena', 'Arrows / Mouse: switch      Enter / Click: fight!      Esc: back'); this.knoepfe = [];
     K.forEach((k, i) => { const a = ARENEN[k], x = 20 + i * 205, y = 56, an = i === nr; rahmen(g, x, y, W, 126, an ? (Math.floor(zeit * 4) % 2 ? '#ffffff' : '#fad54a') : MATT); g.drawImage(this.bilder[a.bild + '-klein'], x + 4, y + 4); if (!an) { g.fillStyle = raster(g, '#08060c', 7); g.fillRect(x + 4, y + 4, 182, 118); } text(g, a.name, x + W / 2, y + 136, { an: 'm', farbe: an ? '#ffffff' : MATT }); this.knoepfe.push([x, y, W, 126]); });
     text(g, ARENEN[K[nr]].text, B / 2, 214, { an: 'm', farbe: HELL });
-    for (const [id, x, r, f, n] of [[ich, B / 2 - 150, 0, SPIELER, 'You'], [gegner, B / 2 + 94, 1, CPU, 'CPU']]) { rahmen(g, x, 246, 56, 56, f, '#14285a'); g.drawImage(this.kopf(id, r === 1 && ich === gegner, r === 1), 2, 2, 24, 24, x + 4, 250, 48, 48); text(g, HELDEN[id].name, x + 28, 308, { an: 'm', farbe: '#ffffff' }); text(g, n, x + 28, 320, { an: 'm', farbe: f }); }
-    text(g, 'VS', B / 2, 262, { an: 'm', gross: 3, farbe: ['#ff8566', '#e73b41', '#8b0d0d'], kontur: '#270d0c' });
+    for (const [id, x, r, f, n] of [[ich, B / 2 - 150, 0, SPIELER, 'You'], [gegner, B / 2 + 94, 1, CPU, 'CPU']]) { rahmen(g, x, 256, 56, 56, f, '#14285a'); g.drawImage(this.kopf(id, r === 1 && ich === gegner, r === 1), 2, 2, 24, 24, x + 4, 260, 48, 48); text(g, HELDEN[id].name, x + 28, 244, { an: 'm', farbe: '#ffffff' }); text(g, n, x + 28, 318, { an: 'm', farbe: f }); }
+    text(g, 'VS', B / 2, 272, { an: 'm', gross: 3, farbe: ['#ff8566', '#e73b41', '#8b0d0d'], kontur: '#270d0c' });
   }
 }

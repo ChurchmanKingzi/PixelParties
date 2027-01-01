@@ -21,7 +21,7 @@ import { ton, ladeTon } from './ton.js';
 const feld = document.getElementById('feld'), g = feld.getContext('2d', { alpha: false }), adr = new URLSearchParams(location.search), ein = new Eingabe(window); g.imageSmoothingEnabled = false;
 const welt = document.createElement('canvas'); welt.width = B / 2; welt.height = H / 2; const w = welt.getContext('2d', { alpha: false });
 const BEWEGUNGEN = { monia: ['idle', 'flug', 'w', 'a', 's', 'd', 'treffer', 'schleudern', 'wackeln', 'ko', 'sieg'], bartas: ['idle', 'lauf', 'w', 'a', 'los', 's', 'd', 'treffer', 'schleudern', 'wackeln', 'ko', 'sieg'] };
-const EFFEKTE = ['aura', 'beben', 'explosion', 'explosion-gross', 'faustknall', 'kreuz', 'stern', 'sternknall', 'wirbel'], ARENA = Object.keys(ARENEN);
+const EFFEKTE = ['aura', 'beben', 'explosion', 'explosion-klein', 'explosion-gross', 'faustknall', 'kreuz', 'stern', 'sternknall', 'wirbel'], ARENA = Object.keys(ARENEN);
 const blaetter = {}, figurblaetter = { monia: {}, bartas: {} }, bilder = {};
 const klick = () => klang('ui_click', { volume: 1 });
 
@@ -31,7 +31,7 @@ const wahl = { ich: 0, gegner: 1, arena: 0 };
 // ── Ablauf ──
 const gehe = (z) => { zustand = z; nr = z === 'ich' ? wahl.ich : z === 'gegner' ? wahl.gegner : z === 'arena' ? wahl.arena : 0; if (z === 'titel' || z === 'ich' || z === 'gegner' || z === 'arena') musik('champion'); };
 function kampfBeginnt() {
-  const w = { ich: KOEPFE[wahl.ich], gegner: KOEPFE[wahl.gegner], arena: ARENA[wahl.arena] }; duell = new Duell(figurblaetter, w, [adr.has('schau') ? {} : null, {}]); ziel = null; mitMaus = false; schirme.spur = [1, 1]; schirme.bereit = {}; cam = null;
+  const w = { ich: KOEPFE[wahl.ich], gegner: KOEPFE[wahl.gegner], arena: ARENA[wahl.arena] }; duell = new Duell(figurblaetter, w, [adr.has('schau') ? {} : null, {}]); ziel = null; mitMaus = false; schirme.spur = [1, 1]; cam = null;
   musik(HELDEN[w.gegner].musik); zustand = 'kampf'; for (const f of duell.k.figuren) for (const a in figurblaetter[f.id]) if (f.ersatz) bild.ersatz(f.id + '-' + a);      // Ersatzfarben vor dem Kampf rechnen, nicht mittendrin
 }
 const MENU = {
@@ -66,19 +66,20 @@ ein.beiVerlust = () => { if (zustand === 'kampf' && !adr.has('schau')) { zustand
 let zeigerMarke = null;
 
 // ── Kampf ──
+let gehaltenTaste = null, gehaltenSeit = 0;
 /** Was der Spieler gerade will, als { x, y, taste, blick } für das Duell. */
 function eingabe() {
   const f = duell.ich; let x = (ein.an('ArrowRight') ? 1 : 0) - (ein.an('ArrowLeft') ? 1 : 0), y = (ein.an('ArrowDown') ? 1 : 0) - (ein.an('ArrowUp') ? 1 : 0), blick = null;
   if (x || y) { ziel = null; mitMaus = false; } else if (ziel) { x = ziel[0] - f.x; y = (ziel[1] - f.y) / .8; if (Math.hypot(x, y) < 3) { ziel = null; x = y = 0; } }
   if (mitMaus && maus) { const [mx, my] = inWelt(maus), dx = mx - f.x, dy = my - (f.y - 14); if (Math.hypot(dx, dy) > 4) blick = richtung(dx, dy); }
-  const taste = ein.neu('KeyW') ? 'w' : ein.neu('KeyA') ? 'a' : ein.neu('KeyS') ? 's' : ein.neu('KeyD') ? 'd' : null; if (taste && f.cd[taste] > .2 && duell.phase === 'kampf') ton('nichtBereit');
+  const code = (t) => 'Key' + t.toUpperCase(); let taste = TASTEN.find(t => ein.neu(code(t))) || null; if (taste) { gehaltenTaste = taste; gehaltenSeit = zeit; } else if (gehaltenTaste && ein.an(code(gehaltenTaste))) { if (zeit - gehaltenSeit > .25 && f.bereit) taste = gehaltenTaste; } else gehaltenTaste = null;      // gehalten: immer wieder
   return { x, y, taste, blick };
 }
 let rest = 0;
 function kampfTakt(dt) {
   if (ein.neu('Escape', 'KeyP')) { zustand = 'pause'; nr = 0; klick(); return; }
   const e = eingabe(), runde = duell.runde; for (rest += dt; rest >= DT; rest -= DT) { duell.schritt(DT, e); e.taste = null; for (const [n, x] of duell.k.klaenge.splice(0)) ton(n, x); }
-  if (duell.runde !== runde) { ziel = null; schirme.spur = [1, 1]; schirme.bereit = {}; cam = null; }
+  if (duell.runde !== runde) { ziel = null; schirme.spur = [1, 1]; cam = null; }
   if (duell.phase === 'ende') { zustand = 'ende'; nr = 0; endeUhr = 0; musik(duell.gewonnen ? 'win' : 'defeat'); ton(duell.gewonnen ? 'sieg' : 'niederlage'); }
 }
 /** Die Kamera folgt der Mitte beider Kämpfer, der Spieler bleibt immer im Bild. */
@@ -91,7 +92,7 @@ function maleKampf(dt, anzeige = true) {
   w.setTransform(1, 0, 0, 1, 0, 0); w.fillStyle = '#08060c'; w.fillRect(0, 0, B / 2, H / 2); w.setTransform(1, 0, 0, 1, -x, -y); w.drawImage(bilder[ARENEN[duell.wahl.arena].bild], 0, 0); k.ringe = [SPIELER, CPU];
   if (zeigerMarke) { zeigerMarke.t += dt; const p = zeigerMarke.t / .35; if (p >= 1) zeigerMarke = null; else { bild.ellipse(zeigerMarke.x, zeigerMarke.y, 8 - p * 6, 4 - p * 3, '#08060c', 16, .5); bild.ellipse(zeigerMarke.x, zeigerMarke.y, 7 - p * 6, 3.4 - p * 3, '#7fdfff', 16, .6); } }
   bild.kampf(k); w.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(welt, 0, 0, B, H);
-  if (!anzeige) return; schirme.anzeige(duell, dt);
+  if (!anzeige) return; k.figuren.forEach((f, i) => { if (f.anim !== 'ko') schirme.schild(HELDEN[f.id].name, f.lp, (f.x - x) * 2, Math.max(96, (f.y - y - f.hoehe - Math.max(0, f.z) - 33) * 2), i ? '#ff8566' : '#7fdfff'); }); schirme.anzeige(duell, dt);
   if (duell.phase === 'auftakt') { const los = duell.t >= LOS, p = Math.min(1, (los ? duell.t - LOS : duell.t) / .15), t = duell.siege[0] === duell.siege[1] && duell.siege[0] ? 'Final round' : 'Round ' + duell.runde; if (los) schirme.ansage('Fight!', 78, 7, ['#fff196', '#f9ac20', '#ee6428', '#b62600'], p); else schirme.ansage(t, 86, 5, undefined, p); if (duell.runde === 1 && !los) hilfe(290); }
   if (duell.phase === 'ko') { if (duell.t < 1.6) schirme.ansage(duell.sieger === -1 || k.figuren.every(f => f.anim === 'ko') ? 'Double K.O.!' : 'K.O.!', 78, 7, ['#ff8566', '#e73b41', '#c80000', '#8b0d0d'], Math.min(1, duell.t / .12)); else { const s = duell.sieger; schirme.ansage(s < 0 ? 'Nobody wins this round' : s === 0 ? 'You win the round!' : `${HELDEN[k.figuren[1].id].name} wins the round!`, 84, 3, s === 1 ? ['#ff8566', '#e73b41', '#8b0d0d'] : undefined); } }
 }
@@ -138,8 +139,8 @@ const blatt = async (n) => { const [b, m] = await Promise.all([ladeBild('sprites
 const hole = async (n) => { bilder[n] = await ladeBild('sprites/' + n + '.png'); };
 let alles = null;
 Promise.all([ladeSchrift(), hole('titel'), ...['monia-idle', 'monia-flamme', 'bartas-idle'].map(blatt)]).then(async () => {
-  alles = Promise.all([ladeTon(), hole('pokal'), ...Object.values(ARENEN).flatMap(a => [hole(a.bild), hole(a.bild + '-klein')]), ...KOEPFE.flatMap(id => BEWEGUNGEN[id].filter(a => a !== 'idle').map(a => blatt(id + '-' + a))), ...EFFEKTE.map(e => blatt('fx-' + e))]);
-  bild = new Bild(w, blaetter); schirme = new Schirme(g, blaetter, figurblaetter, bilder); schirme.beiBereit = () => ton('bereit'); schirme.beiKlang = (n, x) => ton(n, x);
+  alles = Promise.all([ladeTon(), hole('pokal'), hole('hp'), ...Object.values(ARENEN).flatMap(a => [hole(a.bild), hole(a.bild + '-klein')]), ...KOEPFE.flatMap(id => BEWEGUNGEN[id].filter(a => a !== 'idle').map(a => blatt(id + '-' + a))), ...EFFEKTE.map(e => blatt('fx-' + e))]);
+  bild = new Bild(w, blaetter); schirme = new Schirme(g, blaetter, figurblaetter, bilder); schirme.beiKlang = (n, x) => ton(n, x);
   titelfiguren = [new Figur('monia', figurblaetter.monia, 84, 156, 1), new Figur('bartas', figurblaetter.bartas, 236, 156, 3)];
   await freigabe(); gehe('titel');
   const ich = KOEPFE.findIndex(k => adr.has(k)); if (ich >= 0) { await alles; wahl.ich = ich; wahl.gegner = Math.max(0, KOEPFE.indexOf(adr.get('gegner') || KOEPFE[1 - ich])); wahl.arena = Math.max(0, ARENA.indexOf(adr.get('arena'))); kampfBeginnt(); }

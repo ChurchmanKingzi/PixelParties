@@ -6,7 +6,7 @@ const TON = {
   stern: ['schuss_boss', 1, 1.3], sternknall: ['bluete', .8, 1.3], dash: ['anlauf', 1.1, 1.1], schwung: { spiel: 'slash', volume: .45, rate: 1.5 }, faust: { spiel: 'heavy_impact', volume: .9, rate: 1.35 },
   abheben: ['ramme', .9, 1.3], einschlag: ['explosion', 1.2, .6], kreuz: ['zuender', .8, 1.2], aufladen: ['aufladen', 1.1, 1.7], explosion: ['explosion', 1.2], grosseExplosion: { spiel: 'explosion_big', volume: 1, rate: 1.15 },
   schritt: { spiel: 'footstep', volume: .5, rate: .7 }, verletzt: ['treffer', .8, .8], aufprall: ['aufprall', .9, .8], ko: { spiel: 'critical_strike', volume: 1, rate: .8 }, los: { spiel: 'war_horn', volume: .8, rate: 1.3 }, rundensieg: { spiel: 'turn_start', volume: .9 },
-  sieg: { spiel: 'victory', volume: .9 }, niederlage: { spiel: 'defeat', volume: .7 }, bereit: ['licht', .28, 1.8], nichtBereit: { spiel: 'ui_error', volume: .4 }, wahl: { spiel: 'match_found', volume: .8 },
+  sieg: { spiel: 'victory', volume: .9 }, niederlage: { spiel: 'defeat', volume: .7 }, wahl: { spiel: 'match_found', volume: .8 },
 };
 export const NAMEN = Object.keys(TON), GELIEHEN = [...new Set(Object.values(TON).filter(Array.isArray).map(t => t[0]))], AUS_DEM_SPIEL = [...new Set(Object.values(TON).filter(t => t.spiel).map(t => t.spiel))];
 const bank = new KlangBank('moe-wars');

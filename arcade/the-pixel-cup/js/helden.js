@@ -1,27 +1,31 @@
 // THE PIXEL CUP: die Kämpfer mit Werten, Texten und Ersatzfarben. Neuer Kämpfer: Eintrag hier, Bewegung in ART (figur.js), Wirkung der Fähigkeiten in
 // Kampf.schlag (kampf.js), Verhalten der CPU in cpu.js, Blätter aus tools/figuren.py.
-// faehig[taste]: cd = Abklingzeit in Sekunden, schaden = Lebenspunkte, selbst = was er dabei selbst abbekommt. musik = bgm_<name> des Hauptspiels, läuft, wenn man gegen ihn antritt.
+// Es gibt KEINE Abklingzeiten (Spielgestalter 2.1.2027: „wie in Smash Bros.“): Jede Fähigkeit ist immer da, ihr Risiko steckt in den Zeiten (Sekunden):
+//   vor = Startup bis zum Schlag, nach = End-Lag danach (volle Blöße, wenn sie verfehlt), treff = nach einem TREFFER darf man den End-Lag schon so früh abbrechen und
+//   nachsetzen. schaden = Lebenspunkte. D ist bei jedem ein einfacher Nahkampfangriff; Besonderheiten sind Passiven. musik = bgm_<name> des Hauptspiels, läuft, wenn man gegen ihn antritt.
 export const HELDEN = {
   monia: {
     name: 'Monia', voll: 'Cool Rescuer Monia', lp: 100, musik: 'monia', passiv: ['Hover', 'Flies over anything on the ground.'],
     faehig: {
-      w: { name: 'Air Star', cd: .7, schaden: 2, text: 'Punches a star of compressed air across the arena.' },
-      a: { name: 'Rocket Slam', cd: 4, schaden: 6, text: 'Jets up and crashes down. The quake stuns everybody nearby.' },
-      s: { name: 'Jet Dash', cd: 3, schaden: 6, text: 'Dashes ahead and hurls away whoever is in the way.' },
-      d: { name: 'Hook', cd: .4, schaden: 5, text: 'A quick punch with a little knockback.' },
+      w: { name: 'Air Star', vor: .05, nach: .32, schaden: 2, text: 'Punches a fast star of compressed air.' },
+      a: { name: 'Rocket Slam', vor: .4, nach: .5, treff: .2, schaden: 6, text: 'Crashes down. The quake stuns everybody nearby.' },
+      s: { name: 'Jet Dash', vor: .07, nach: .34, treff: .1, schaden: 6, text: 'Dashes ahead and hurls away whoever is in the way.' },
+      d: { name: 'Hook', vor: .07, nach: .27, treff: .12, schaden: 5, text: 'A quick punch with a little knockback.' },
     },
   },
   bartas: {
-    name: 'Bartas', voll: 'Bomb Berserker Bartas', lp: 180, musik: 'bartas', passiv: ['Heavy', 'Air Stars hurt him, but only stop him while he charges.'],
+    name: 'Bartas', voll: 'Bomb Berserker Bartas', lp: 180, musik: 'bartas', passiv: ['Explosive Touch', 'His punch makes the target explode. Too close, and Bartas blows up, too!'],
+    beruehrung: { radius: 25, schaden: 12 },      // Explosive Touch: Die Explosion sitzt auf dem getroffenen Ziel; wer näher als `radius` dran ist, auch Bartas selbst, explodiert mit
     faehig: {
-      w: { name: 'X Marks the Spot', cd: .9, schaden: 20, text: 'Blows up after one second. Hits Bartas, too!' },
-      a: { name: 'Big Bang', cd: 4.5, schaden: 30, text: 'Charges up and blasts all around him. Easy to interrupt!' },
-      s: { name: 'Triple X', cd: 3, schaden: 18, text: 'Three marks, one after another. They hit Bartas, too!' },
-      d: { name: 'Bomb Punch', cd: .7, schaden: 17, selbst: 4, text: 'Explodes on contact. Blasts and hurts both of them!' },
+      w: { name: 'X Marks the Spot', vor: .08, nach: .34, schaden: 20, text: 'Blows up after one second. Hits Bartas, too!' },
+      a: { name: 'Big Bang', vor: 1, nach: .55, schaden: 30, text: 'Charges up and blasts all around him. Easy to interrupt!' },
+      s: { name: 'Triple X', vor: .2, nach: .5, schaden: 16, text: 'Three marks, one after another. They hit Bartas, too!' },
+      d: { name: 'Punch', vor: .1, nach: .36, treff: .16, schaden: 3, text: 'A heavy straight punch.' },
     },
   },
 };
 export const KOEPFE = Object.keys(HELDEN);
+export const GEWICHT_TEXT = { leicht: ['Light', 'fast, but easy to interrupt'], mittel: ['Medium', 'balanced'], schwer: ['Heavy', 'slow, but hard to interrupt'] };
 export const TASTEN = ['w', 'a', 's', 'd'];
 
 // Ersatzfarben für Spiegelkämpfe (dunkle Fassung): Blattfarbe → Palettenfarbe; was fehlt, bleibt. Monia: rotes Haar, violetter Anzug, blaue Flammen.

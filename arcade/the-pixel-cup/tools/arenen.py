@@ -4,11 +4,13 @@
   sprites/arena-<name>.png     400×256, Anzeige doppelt so groß; die Kampffläche dazu steht in js/arenen.js
   sprites/arena-<name>-klein.png  182×118, Vorschau in der Auswahl
   sprites/pokal.png            der Pokal, hier gemalt (Titel, Siegerehrung)
+  sprites/hp.png               das HP-Symbol von Pixel Parties
   sprites/titel.png            320×180, das Stadion mit dem Pokal auf dem Sockel; sprites/titel-start.png dasselbe doppelt so groß (überbrückt das Laden)
 Quellen: quellen/arenen/*.png von PixelLab (/create-image-pixflux, 400×256, als `init_image` eine grobe Skizze der Kampffläche mit `init_image_strength` 40 bis 70:
 So liegt der Boden genau da, wo er soll). Aufruf: python3 arcade/the-pixel-cup/tools/arenen.py
 """
 import importlib.util
+import json
 import os
 
 import numpy as np
@@ -89,6 +91,21 @@ def pokal():
     return o.crop(o.getbbox())
 
 
+def herz():
+    """sprites/hp.png: das HP-Symbol von Pixel Parties, pixelgenau aus dem Rahmen der Heldenkarte (public/cardgen/sprites.png), dazu eine schwarze Kontur."""
+    w = os.path.join(HIER, '..', '..', '..', 'public', 'cardgen')
+    x, y, _, _ = json.load(open(os.path.join(w, 'sprites.json'), encoding='utf-8'))['rects']['frame.hero']
+    a = np.array(Image.open(os.path.join(w, 'sprites.png')).convert('RGBA'))[y + 98:y + 104, x + 9:x + 16]
+    o = np.zeros((8, 9, 4), np.uint8)
+    da = np.zeros((8, 9), bool)
+    da[1:7, 1:8] = (a[..., 0].astype(int) > a[..., 2].astype(int) + 30)      # Herz, nicht der lila Rahmen
+    o[1:7, 1:8] = a
+    rand = ~da & (np.pad(da, 1)[2:, 1:-1] | np.pad(da, 1)[:-2, 1:-1] | np.pad(da, 1)[1:-1, 2:] | np.pad(da, 1)[1:-1, :-2])
+    o[~da] = 0
+    o[rand] = (0, 0, 0, 255)
+    Image.fromarray(o).save(os.path.join(ZIEL, 'hp.png'), optimize=True)
+
+
 def titel():
     p = pokal()
     p.save(os.path.join(ZIEL, 'pokal.png'), optimize=True)
@@ -106,6 +123,7 @@ def titel():
 
 if __name__ == '__main__':
     arenen()
+    herz()
     t, p = titel()
     t.paste(p, (160 - p.width // 2, 138 - p.height), p)
     t.save(os.path.join(ZIEL, 'titel.png'), optimize=True)

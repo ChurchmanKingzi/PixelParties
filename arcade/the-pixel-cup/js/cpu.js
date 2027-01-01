@@ -1,16 +1,16 @@
 // THE PIXEL CUP, Kern: der Computergegner. Er spielt mit menschlicher Wahrnehmung (Spielgestalter 1.1.2027: er schlug im Nahkampf schneller zu, als ein Mensch kann):
 // Er sieht den Feind so, wie er vor `reaktion` Sekunden war (`bild`), zielt also auch dorthin, wartet im Nahkampf noch einen zufälligen Moment (`zoegern`) und braucht nach
-// einem Treffer kurz, um sich zu fangen. Er drückt dieselben Tasten und hat dieselben Abklingzeiten. Reihenfolge: ausweichen → stören, wenn Bartas auflädt → angreifen, wenn etwas treffen würde → sich in eine gute Lage bringen.
+// einem Treffer kurz, um sich zu fangen. Er drückt dieselben Tasten und hat dieselben Startup- und End-Lags. Reihenfolge: ausweichen → stören, wenn Bartas auflädt → angreifen, wenn etwas treffen würde → sich in eine gute Lage bringen.
 import { ACHT, richtung } from './figur.js';
 import { abstand } from './kampf.js';
 import { innen, mitteVon } from './arenen.js';
 
 export class Cpu {
   /** zufall: 0..1 wie Math.random (Tests nehmen einen festen). */
-  constructor(kampf, ich, { reaktion = .25, pause = .4, zufall = Math.random } = {}) { Object.assign(this, { k: kampf, ich, reaktion, pause, zufall, ruhe: .5 + zufall() * .5, denk: 0, seite: zufall() < .5 ? 1 : -1, ziel: null, mut: 1, gesehen: new WeakMap(), zeit: 0, spur: [], nah: 0, zoegern: .3 }); }
+  constructor(kampf, ich, { reaktion = .25, pause = .35, zufall = Math.random } = {}) { Object.assign(this, { k: kampf, ich, reaktion, pause, zufall, ruhe: .5 + zufall() * .5, denk: 0, seite: zufall() < .5 ? 1 : -1, ziel: null, mut: 1, gesehen: new WeakMap(), zeit: 0, spur: [], nah: 0, zoegern: .3 }); }
   /** So hat er den Feind vor Augen: Ort und Tun von eben, nicht von jetzt. */
   merke(f, dt) {
-    this.zeit += dt; this.spur.push({ zeit: this.zeit, id: f.id, x: f.x, y: f.y, vx: f.frei ? f.vx : 0, vy: f.frei ? f.vy : 0, anim: f.anim, seit: f.seit, hilflos: f.hilflos, aktiv: f.aktiv, schutz: f.schutz, lp: f.lp, cd: { ...f.cd } });
+    this.zeit += dt; this.spur.push({ zeit: this.zeit, id: f.id, x: f.x, y: f.y, vx: f.frei ? f.vx : 0, vy: f.frei ? f.vy : 0, anim: f.anim, seit: f.seit, hilflos: f.hilflos, aktiv: f.aktiv, schutz: f.schutz, lp: f.lp, vorbei: f.zugeschlagen });
     while (this.spur.length > 1 && this.spur[1].zeit <= this.zeit - this.reaktion) this.spur.shift(); return this.spur[0];
   }
   get feind() { return this.k.andere(this.ich)[0] || null; }
@@ -31,27 +31,34 @@ export class Cpu {
     if (Math.hypot(zx - ich.x, zy - ich.y) < 12) { const [mx, my] = mitteVon(k.arena); return [-y / l * this.seite + (mx - ich.x) * .01, x / l * this.seite + (my - ich.y) * .01]; }
     return [zx - ich.x, zy - ich.y];
   }
+  /** Steht der Feind gerade offen da (mitten in einer Aktion, deren Schlag vorbei ist, oder wehrlos)? Das bestraft er am liebsten. */
+  offen(f) { return f.hilflos || (f.aktiv && f.vorbei); }
   monia(f) {
-    const { ich } = this, cd = ich.cd, d = abstand(ich, f.x, f.y), [r, quer] = this.besteRichtung(f.x, f.y), laedt = f.id === 'bartas' && f.anim === 'a', offen = f.hilflos || f.aktiv;
-    if (!cd.s && d > 26 && d < 92 && quer < 10 && (laedt || this.zufall() < .6)) return ['s', r];
-    if (!cd.d && d < 28 && this.nah > this.zoegern) return ['d', r];
-    if (!cd.a && d < 54 && !laedt && (offen || this.zufall() < .3)) return ['a', r];
-    if (!cd.w && quer < 9 && d > 18) return ['w', r];
+    const { ich } = this, d = abstand(ich, f.x, f.y), [r, quer] = this.besteRichtung(f.x, f.y), laedt = f.id === 'bartas' && f.anim === 'a', offen = this.offen(f), z = this.zufall();
+    if (ich.abbruch) return d < 30 && z < .7 ? ['d', r] : d < 92 && quer < 14 && z < .5 ? ['s', r] : null;      // getroffen: nachsetzen
+    if (d < 28 && this.nah > this.zoegern) return z < .85 ? ['d', r] : ['a', r];
+    if (d > 26 && d < 92 && quer < 10 && (laedt || offen || z < .22)) return ['s', r];
+    if (d < 52 && !laedt && z < (offen ? .3 : .08)) return ['a', r];
+    if (quer < 9 && d > 34 && d < 165 && (laedt || z < .3)) return ['w', r];
     return null;
   }
   bartas(f) {
-    const { ich, k } = this, cd = ich.cd, d = abstand(ich, f.x, f.y), [r, quer] = this.besteRichtung(f.x, f.y), laedt = f.id === 'bartas' && f.anim === 'a';
-    if (!cd.d && d < 29 && this.nah > this.zoegern && (ich.lp > 20 || f.lp <= 16)) return ['d', r];
-    if (!cd.a && d < 84 && (f.anim === 'schleudern' || (f.id === 'monia' && f.cd.s > 2 && f.aktiv) || this.zufall() < .03)) return ['a', r];
+    const { ich, k } = this, d = abstand(ich, f.x, f.y), [r, quer] = this.besteRichtung(f.x, f.y), laedt = f.id === 'bartas' && f.anim === 'a', offen = this.offen(f), z = this.zufall();
+    if (ich.abbruch) return z < .5 ? ['s', r] : ['w', r];      // mit langem Arm getroffen: gleich eine Bombe hinterher
+    if (d < 37 && this.nah > this.zoegern && (d > 25 || (z < .4 && ich.lp > 20))) return ['d', r];      // am liebsten mit ausgestreckter Faust, sonst explodiert er mit
+    if (d < 84 && (f.anim === 'schleudern' ? z < .25 : z < .015)) return ['a', r];
     const [x, y] = innen(k.arena, f.x + f.vx * .55, f.y + f.vy * .55), e = abstand(ich, x, y), [q, neben] = this.besteRichtung(x, y);      // Kreuze brauchen Zeit: dorthin, wo der Feind gleich ist
-    if (!cd.w && Math.abs(e - 46) < 28 && neben < 20 && (laedt || f.hilflos || this.zufall() < .7)) return ['w', q];
-    if (!cd.s && e > 40 && e < 112 && neben < 32 && this.zufall() < .6) return ['s', q];
-    if (!cd.w && d < 30 && !k.kreuze.length && this.zufall() < .3) return ['w', (r + 4) % 8];      // Rückzug: das Kreuz hinter sich
+    if (k.kreuze.length < 4) {
+      if (Math.abs(e - 46) < 28 && neben < 20 && z < (laedt || offen ? .9 : .5)) return ['w', q];
+      if (e > 40 && e < 112 && neben < 32 && z > .65) return ['s', q];
+      if (d < 30 && !k.kreuze.length && z < .2) return ['w', (r + 4) % 8];      // Rückzug: das Kreuz hinter sich
+    }
     return null;
   }
-  /** Wohin? Monia hält Abstand und sucht eine Schusslinie, Bartas rückt vor. */
+  /** Wohin? Die Laune (`naehe`) wechselt alle ein bis zwei Sekunden: meistens rangehen, manchmal auf Abstand. */
   platz(f) {
-    const { ich, k } = this, cd = ich.cd, nah = ich.id === 'bartas' ? (cd.d > .4 ? 52 : 14) : !cd.s ? 64 : !cd.a && this.mut > .5 ? 34 : cd.d < .2 && this.mut > .75 ? 20 : 96;
+    const { ich, k } = this; if (this.zeit > (this.launeBis || 0)) { this.launeBis = this.zeit + 1 + this.zufall() * 1.4; const L = ich.id === 'bartas' ? [30, 30, 30, 50] : [18, 18, 18, 60, 95]; this.naehe = L[Math.floor(this.zufall() * L.length)]; }
+    const nah = this.offen(f) ? (ich.id === 'bartas' ? 30 : 16) : this.naehe;
     const w = Math.atan2((ich.y - f.y) / .8, ich.x - f.x), r = Math.round((w + this.seite * .25) / (Math.PI / 4)) * Math.PI / 4; let [x, y] = innen(k.arena, f.x + Math.cos(r) * nah, f.y + Math.sin(r) * nah * .8);
     if (abstand(f, x, y) < nah * .6) { const [mx, my] = mitteVon(k.arena); [x, y] = [mx, my]; }      // in die Ecke gedrängt: zurück zur Mitte
     for (const q of k.kreuze) if (abstand(q, x, y) < 40) return null;
@@ -61,11 +68,12 @@ export class Cpu {
   schritt(dt) {
     const { ich } = this, echt = this.feind, aus = { x: 0, y: 0, taste: null, blick: null }; this.ruhe -= dt; this.denk -= dt; if (!echt || ich.anim === 'ko') return aus; const f = this.merke(echt, dt);
     if (ich.hilflos) { this.ruhe = Math.max(this.ruhe, this.fang = this.fang || .08 + this.zufall() * .2); } else this.fang = 0;      // getroffen: erst einmal fangen
-    if (abstand(ich, f.x, f.y) < 30) this.nah += dt; else { this.nah = 0; this.zoegern = .06 + this.zufall() * .24; }
+    if (abstand(ich, f.x, f.y) < (ich.id === 'bartas' ? 37 : 30)) this.nah += dt; else { this.nah = 0; this.zoegern = .06 + this.zufall() * .24; }
+    if (ich.schutz > 0 && !this.steht) { this.steht = true; if (this.zufall() < .55) { this.ruhe = 0; this.nah = Math.max(this.nah, this.zoegern + .01); } } else if (!(ich.schutz > 0)) this.steht = false;      // aufgestanden und noch geschützt: gern gleich kontern
     const g = this.gefahr(), laedt = f.id === 'bartas' && f.anim === 'a';
     if (this.denk <= 0) {
       this.denk = .1 + this.zufall() * .1; if (this.zufall() < .06) this.seite = -this.seite; if (this.zufall() < .1) this.mut = this.zufall();
-      if (ich.bereit && (this.ruhe <= 0 || laedt) && (!g || laedt) && !(f.schutz > .1)) { const t = this[ich.id](f); if (t) { [aus.taste, aus.blick] = t; this.ruhe = this.pause * (.6 + this.zufall() * .8); } }
+      if (ich.bereit && (this.ruhe <= 0 || laedt || ich.abbruch) && (!g || laedt) && !(f.schutz > .1)) { const t = this[ich.id](f); if (t) { [aus.taste, aus.blick] = t; this.ruhe = this.pause * (.6 + this.zufall() * .8); } }
       this.ziel = this.platz(f);
     }
     if (g) { aus.x = g[0]; aus.y = g[1] / .8; } else if (this.ziel) { const x = this.ziel[0] - ich.x, y = (this.ziel[1] - ich.y) / .8; if (Math.hypot(x, y) > (ich.frei && ich.anim !== 'idle' ? 4 : 10)) { aus.x = x; aus.y = y; } }
