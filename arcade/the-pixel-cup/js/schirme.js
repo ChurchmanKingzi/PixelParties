@@ -75,11 +75,11 @@ export class Schirme {
     const g = this.g; if (!this.lager.grund) { const c = this.lager.grund = flaeche(B, H), q = c.getContext('2d'); q.imageSmoothingEnabled = false; q.drawImage(this.bilder.titel, 0, 0, 320, 180, 0, 0, B, H); q.fillStyle = raster(q, '#08060c', 11); q.fillRect(0, 0, B, H); q.fillStyle = raster(q, '#14285a', 5); q.fillRect(0, 0, B, H); }
     g.drawImage(this.lager.grund, 0, 0); if (t) text(g, t, B / 2, 16, { an: 'm', gross: 3, farbe: GOLD, kontur: '#270d0c' }); if (unter) text(g, unter, B / 2, 344, { an: 'm', farbe: MATT });
   }
-  /** Vorführung: der gewählte Kämpfer und ein Trainingspartner, der alles abbekommt (niemand verliert Lebenspunkte). W A S D zeigen je eine Fähigkeit (`zeige`). */
-  _probe(id, look, dt) {
-    const k = look;
+  /** Vorführung: der gewählte Kämpfer und gegnerseits der, gegen den er antritt (`Aufstellung.gegenueber`, mit dessen Aussehen); er bekommt alles ab, niemand verliert Lebenspunkte. W A S D zeigen je eine Fähigkeit (`zeige`). */
+  _probe(id, look, dt, gegner) {
+    const g2 = gegner || { id: KOEPFE.find(q => q !== id) || id }, k = look + '|' + (g2.look || g2.id);
     if (!this.probe || this.probe.k !== k) {
-      const kampf = new Kampf(this.fb, { rand: [134, 104, 274, 186] }), c = flaeche(150, 108); kampf.ewig = true; this.probe = { k, kampf, f: kampf.dazu(id, 200, 156, 2, look), ziel: kampf.dazu(KOEPFE.find(q => q !== id) || id, 232, 156, 4), wunsch: null, taste: null, fern: 0, rest: 0, c, m: new Bild(c.getContext('2d'), this.b) };
+      const kampf = new Kampf(this.fb, { rand: [134, 104, 274, 186] }), c = flaeche(150, 108); kampf.ewig = kampf.vorschau = true; this.probe = { k, kampf, f: kampf.dazu(id, 200, 156, 2, look), ziel: kampf.dazu(g2.id, 232, 156, 4, g2.look), wunsch: null, taste: null, fern: 0, rest: 0, c, m: new Bild(c.getContext('2d'), this.b) };
     }
     const p = this.probe, { f, ziel, kampf } = p, geh = (a, x, y) => { const dx = x - a.x, dy = (y - a.y) / .8; if (Math.hypot(dx, dy) > 5 || (a.anim !== 'idle' && Math.hypot(dx, dy) > 2)) a.gehe(dx, dy); else a.gehe(0, 0); };
     if (p.wunsch && f.bereit) {
@@ -88,8 +88,9 @@ export class Schirme {
     f.gedrueckt = p.halte > 0 ? 's' : null; if (p.halte > 0) { p.halte -= dt; if (f.anim === 'falter') { const w = kampf.zeit * 2.6; geh(f, 212 + Math.cos(w) * 30, 154 + Math.sin(w) * 17); } }      // S „gedrückt halten“: eine Runde als Schmetterling
     if (id === 'karian') { p.steht += dt; if (kampf.stacheln.length && p.steht > 1) p.fern = Math.floor(p.steht / .9) % 2 ? 26 : 74; if (p.steht > 3.4) kampf.dinge.forEach(d => zerbrich(kampf, d)); }      // der Partner läuft durch die Stacheln; der Fels verschwindet wieder
     if (f.frei) { p.taste = kampf.kreuze.length || kampf.falter.length || kampf.dinge.length || kampf.stacheln.length ? p.taste : null; geh(f, 200, 156); if (f.anim === 'idle' && !p.taste) f.blick = 2; } if (!kampf.kreuze.length && !kampf.falter.length && !kampf.dinge.length && !kampf.stacheln.length && f.frei) p.fern = 0;
-    if (ziel.frei) { geh(ziel, 200 + (p.fern || 30), 156); if (ziel.anim === 'idle') ziel.blick = 4; } ziel.schutz = f.schutz = 0;
-    for (p.rest += dt; p.rest >= 1 / 60; p.rest -= 1 / 60) kampf.schritt(1 / 60); for (const [n, x] of kampf.klaenge.splice(0)) if (n !== 'schritt' && this.beiKlang) this.beiKlang(n, x);
+    if (ziel.frei) { geh(ziel, 200 + (p.fern || 30), 156); if (ziel.anim === 'idle') ziel.blick = 4; }
+    for (p.rest += dt; p.rest >= 1 / 60; p.rest -= 1 / 60) { kampf.schritt(1 / 60); kampf.falter = kampf.falter.filter(q => q.von !== ziel); }      // eine getroffene Beato verwandelt den Vorführenden nicht
+    for (const [n, x] of kampf.klaenge.splice(0)) if (n !== 'schritt' && this.beiKlang) this.beiKlang(n, x);
     const g = p.c.getContext('2d'), r = kampf.ruckeln; g.setTransform(1, 0, 0, 1, -125 + (r > .5 ? Math.round(Math.sin(kampf.zeit * 90) * r * .3) : 0), -86); g.drawImage(this.bilder['arena-ring'], 0, 0); p.m.kampf(kampf); g.setTransform(1, 0, 0, 1, 0, 0);
     return p;
   }

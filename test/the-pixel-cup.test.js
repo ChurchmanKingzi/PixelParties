@@ -298,6 +298,11 @@ test('Aufstellung, Plätze und Teams: hinzufügen, entfernen, einteilen; der Spi
   A.dazu(); A.teamsUm(); assert.deepStrictEqual(team(), [0, 0, 1, 1]); assert.deepStrictEqual([0, 1, 2, 3].map(i => A.platzName(i)), ['You', 'Partner', 'CPU', 'CPU']); assert.strictEqual(new Set(A.platzFarben()).size, 4); A.naechstesTeam(3); assert.deepStrictEqual(team(), [0, 0, 1, 2]); assert.ok(A.moeglich);
   A.weg(3); A.weg(2); assert.ok(!A.moeglich); A.dazu(); assert.ok(A.moeglich, 'der Neue kommt ins andere Team'); A.plaetze[2].nr = ZUFALL; const L = A.kaempfer(() => .999); assert.deepStrictEqual(L.map(w => w.team), team()); assert.strictEqual(L[2].id, KOEPFE[KOEPFE.length - 1]); A.teamsUm(); assert.ok(A.moeglich && A.kaempfer().every(w => w.team === undefined));
 });
+test('Vorführung: gegenüber steht der wirkliche Gegner mit seinem Aussehen, und jede Explosion wirft ihn um, auch gleich nach der letzten', async () => {
+  const { Aufstellung, ZUFALL } = await modul('aufstellung'), A = new Aufstellung(); A.plaetze[1].nr = 0; assert.deepStrictEqual(A.gegenueber(0), { id: 'monia', look: 'lightning-fast-monia' }); assert.deepStrictEqual(A.gegenueber(1), { id: 'monia', look: 'monia' });
+  A.dazu(); A.dazu(); A.teamsUm(); assert.strictEqual(A.gegenueber(0).id, A.held(2), 'nicht der Partner'); A.plaetze[2].nr = ZUFALL; assert.strictEqual(A.gegenueber(0), null);
+  const { Kampf } = await lade(), { KOEPFE } = await modul('helden'); for (const ziel of KOEPFE) { const k = new Kampf(blaetter(), undefined, wuerfel(1)), b = k.dazu('bartas', 60, 110, 0), z = k.dazu(ziel, 180, 110, 4); k.ewig = k.vorschau = true; for (let n = 0; n < 8; n++) { z.x = 180; z.y = 110; z.vx = z.vy = 0; k.wer = b; k.kreuz(172, 110, .1, 20); let flog = false; for (let i = 0; i < 24; i++) { k.schritt(); flog = flog || (z.anim === 'schleudern' && z.seit < .1); } assert.ok(flog, ziel + ' widersteht beim ' + (n + 1) + '. Mal'); } }
+});
 test('Zu viert und in Teams: Jede Runde endet mit höchstens einem Team, alle bleiben auf der Kampffläche, und jeder Schaden hat einen Verursacher', async () => {
   const { KOEPFE } = await modul('helden'), { ARENEN, draussen } = await modul('arenen');
   for (const [nr, teams] of [[0, null], [1, null], [2, [0, 0, 1, 1]], [3, [0, 1, 1]], [4, null], [5, [0, 0, 1, 2]], [6, [0, 1, 1, 1]]]) {

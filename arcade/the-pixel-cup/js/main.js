@@ -199,5 +199,5 @@ Promise.all([ladeSchrift(), hole('titel'), ...['monia-idle', 'monia-flamme', 'ba
     await alles; const G = (adr.get('gegner') || KOEPFE[ich ? 0 : 1]).split(',').slice(0, 3), L = [adr.get('look'), ...(adr.get('gegnerlook') || '').split(',')]; auf.n = G.length + 1; if (adr.has('teams')) auf.teamsUm(); arena = Math.max(0, ARENA.indexOf(adr.get('arena')));
     [KOEPFE[ich], ...G].forEach((id, i) => { const j = KOEPFE.indexOf(id); auf.plaetze[i].nr = j < 0 ? ZUFALL : j; if (j >= 0 && alleLooks(id).includes(L[i])) auf.setze(i, id, L[i]); }); kampfBeginnt();
   }
-  letzte = performance.now(); male(0); laden.fertig(); requestAnimationFrame(bildtakt); window.__pokal = { get duell() { return duell; }, get zustand() { return zustand; }, alles };
+  letzte = performance.now(); male(0); laden.fertig(); requestAnimationFrame(bildtakt); window.__pokal = { get duell() { return duell; }, get zustand() { return zustand; }, get schirme() { return schirme; }, alles };
 });

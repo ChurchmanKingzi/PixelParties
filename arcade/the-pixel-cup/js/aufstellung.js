@@ -34,6 +34,8 @@ export class Aufstellung {
   look(i, id = this.held(i)) { const w = this.plaetze[i].wunsch[id], weg = this.vergeben(i); return [...(w ? [w, grund(w), ...recolors(w)] : []), ...alleLooks(id)].find(l => !weg.has(l)); }
   /** Was die Plätze vor diesem schon tragen. */
   vergeben(i) { const weg = new Set(); for (let j = 0; j < i; j++) { const id = this.held(j); if (!id) continue; const w = this.plaetze[j].wunsch[id]; weg.add([...(w ? [w, grund(w), ...recolors(w)] : []), ...alleLooks(id)].find(l => !weg.has(l))); } return weg; }
+  /** Wem steht er in der Vorführung gegenüber? Dem ersten Gegner (sonst dem ersten anderen): { id, look } oder null, wenn der erst noch gelost wird. */
+  gegenueber(i) { const L = this.plaetze.slice(0, this.n).map((_, j) => j).filter(j => j !== i), j = L.find(j => !this.teams || this.plaetze[j].team !== this.plaetze[i].team) ?? L[0]; return this.held(j) ? { id: this.held(j), look: this.look(j) } : null; }
   /** Die Farben eines Aussehens: [{ look, farbe (null = Original), frei }]. */
   farben(i, id) { const g = grund(this.look(i, id)), weg = this.vergeben(i); return [g, ...recolors(g)].map(look => ({ look, farbe: farbeVon(look), frei: !weg.has(look) })); }
   setze(i, id, look) { this.plaetze[i].wunsch[id] = look; }

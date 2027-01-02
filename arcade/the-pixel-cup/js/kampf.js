@@ -19,7 +19,7 @@ const SCHUTZ = .35, FEST = 2, NACHTRITT = .6, KETTENZEIT = .6, REICHWEITE = .36;
 // handelt aber weiter, und wer nur so trifft (`trifft` meldet 'steckt'), darf seinen End-Lag nicht abbrechen: Ein Haken öffnet eine Kombo, er ist nie selbst eine Endlosschleife.
 
 export class Kampf {
-  constructor(blaetter, arena = PROBE, zufall = Math.random) { Object.assign(this, { blaetter, arena, figuren: [], fx: [], kreuze: [], sterne: [], falter: [], boeen: [], dinge: [], stacheln: [], zufall, klaenge: [], ruckeln: 0, zeit: 0, stopp: 0, ewig: false, wer: null }); }      // ewig: niemand verliert Lebenspunkte (Vorschau)
+  constructor(blaetter, arena = PROBE, zufall = Math.random) { Object.assign(this, { blaetter, arena, figuren: [], fx: [], kreuze: [], sterne: [], falter: [], boeen: [], dinge: [], stacheln: [], zufall, klaenge: [], ruckeln: 0, zeit: 0, stopp: 0, ewig: false, vorschau: false, wer: null }); }      // ewig: niemand verliert Lebenspunkte (Vorschau)
   /** team: Wer dieselbe Nummer hat, kämpft zusammen und kann sich gegenseitig nichts tun; ohne Angabe ist jeder sein eigenes Team. */
   dazu(id, x, y, blick, look = id, team = null) { const f = new Figur(id, this.blaetter[id], x, y, blick); f.lp = f.lpMax = HELDEN[id].lp; f.look = look; f.team = team === null ? 'allein' + this.figuren.length : team; neueUhren(f); this.figuren.push(f); return f; }
   zeige(art, x, y, o = {}) { const e = Object.assign({ art, x, y, z: 0, t: 0, ebene: 1 }, o); this.fx.push(e); return e; }
@@ -112,7 +112,7 @@ export class Kampf {
   schritt(dt = DT) {
     if (this.stopp > 0) { this.stopp -= dt; return; }                    // Trefferstopp: ein Wimpernschlag Stillstand gibt dem Schlag Gewicht
     this.zeit += dt; this.ruckeln = Math.max(0, this.ruckeln - dt * 22);
-    uhrenSchritt(this, dt);
+    uhrenSchritt(this, dt); this._wehrlos();
     for (const f of this.figuren) {
       this.wer = f; f.schutz = Math.max(0, f.schutz - dt); f.fest = Math.max(0, (f.fest || 0) - dt); f.taumel = Math.max(0, (f.taumel || 0) - dt); f.panzer = Math.max(0, (f.panzer || 0) - dt); f.blitz = Math.max(0, (f.blitz || 0) - dt);
       f.schritt(dt); const [x, y] = innen(this.arena, f.x, f.y); f.prall = Math.hypot(f.x - x, f.y - y) > .01 ? [(f.x - x) / Math.hypot(f.x - x, f.y - y), (f.y - y) / Math.hypot(f.x - x, f.y - y)] : null; [f.x, f.y] = [x, y]; f.prallDing = null; stossAnDinge(this, f);      // prall: Richtung der Wand, gegen die er gerade drückt
@@ -134,7 +134,7 @@ export class Kampf {
       if (f.anim === 'lauf' && f.teil === 'schleife') { const h = f.i % Math.ceil(f.k / 2); if (h === 0 && f._tritt !== f.i) { this.zeige('staub', f.x - ACHT[f.blick][0] * 5, f.y - ACHT[f.blick][1] * 3 + 1, { ebene: 0 }); this.klang('schritt', f.x); } f._tritt = f.i; }
       if (f.anim === 'schleudern' && f.teil === 'aus' && !f.gelandet) { f.gelandet = true; f.schutz = SCHUTZ + .2; f.fest = FEST; if (f.id === 'bartas') { this.zeige('staub', f.x, f.y, { ebene: 0, gross: true }); this.klang('aufprall', f.x); } } else if (f.anim !== 'schleudern') f.gelandet = false;
     }
-    this.wer = null; this._trenne(dt); dingeSchritt(this, dt); falterSchritt(this, dt); boenSchritt(this, dt, HELDEN.beato.faehig.a.schaden);
+    this.wer = null; this._wehrlos(); this._trenne(dt); dingeSchritt(this, dt); falterSchritt(this, dt); boenSchritt(this, dt, HELDEN.beato.faehig.a.schaden);
     for (const s of this.sterne) {
       this.wer = s.von; s.t += dt; s.x += s.dx * 460 * dt; s.y += s.dy * 368 * dt;
       if (!(s.spur > s.t - .03)) { s.spur = s.t; this.zeige('ring', s.x - s.dx * 7, s.y - s.dy * 6, { z: s.z, ebene: 1, blick: ACHT.findIndex(a => a[0] === s.dx && a[1] === s.dy) }); }
@@ -146,6 +146,8 @@ export class Kampf {
     this.kreuze = this.kreuze.filter(k => k.t < k.zuender);
     for (const e of this.fx) { e.t += dt; if (e.t > 5) e.weg = true; } if (this.fx.length > 400) this.fx = this.fx.filter(e => !e.weg);
   }
+  /** Vorführung im Auswahlschirm (`vorschau`): Niemand ist je geschützt oder standfest, jeder Treffer zeigt seine volle Wirkung, auch im Augenblick der Landung (darum vor und nach den Figuren). */
+  _wehrlos() { if (this.vorschau) for (const f of this.figuren) { f.schutz = f.fest = f.taumel = f.panzer = f.katzenfrei = 0; f.nachgesetzt = false; } }
   /** Zwei Figuren stehen nie ineinander: sanft auseinanderschieben, außer jemand fliegt gerade durch die Luft oder liegt. */
   _trenne(dt) {
     const L = this.figuren.filter(f => f.frei); for (let i = 0; i < L.length; i++) for (let j = i + 1; j < L.length; j++) {
