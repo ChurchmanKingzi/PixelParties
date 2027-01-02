@@ -6,6 +6,7 @@
 // bleiben fast immer unter 7. Läuft eine zu lange, wird er für
 // alle anderen zum lohnendsten Ziel, und sie jagen ihn (`f.gejagt`: nah heran, kurze Pausen, vorhalten, den Weg abschneiden; cpu.js). Schaden dreht die ersten beiden zurück, aber nur je Punkt ein Stück: Ein Kratzer aus der Ferne reicht nicht. Gilt für Spieler wie CPU.
 // Alle Zahlen hierfür führt `verbuche`, gerufen von Kampf.zieheAb: Jeder Schaden braucht dafür einen Verursacher (`Kampf.wer`, siehe dort).
+import { glut } from './ida.js';
 const abstand = (a, b) => Math.hypot(a.x - b.x, (a.y - b.y) / .72), klemme = (x, a, b) => Math.max(a, Math.min(b, x));
 /** [ab … Sekunden, volle Aggro (1) nach … Sekunden]; danach steigt sie bis HOECHSTE weiter. JE_PUNKT: so viele Sekunden dreht ein Schadenspunkt die Uhr zurück. */
 export const AGGRO = { untaetig: [6, 12], heil: [9, 18], abseits: [4, 8] }, JE_PUNKT = 1, HOECHSTE = 1.5, JAGD = .7, RUHE = .3, ABSEITS = 60, WARNUNG = .5;      // gejagt wird ab JAGD und bis RUHE, also nicht nur bis zum ersten Kratzer
@@ -40,10 +41,12 @@ export function loseProfile(n, zufall = Math.random) { const aus = []; let topf 
 
 /** Wie gefährlich ist er? Was er zuletzt angerichtet hat, wie viel er noch aushält, wie viele Runden er schon gewonnen hat. */
 const gefaehrlich = (f) => Math.min(1, f.gewalt / 40) * .55 + f.lp / f.lpMax * .25 + Math.min(1, f.siege || 0) * .2;
+/** Wer zu dritt und zu viert sonst zu gut wegkommt, zieht von sich aus Blicke auf sich: eine glühende Ida, bevor sie alles niederbrennt, und Beato mit ihren Faltern ein wenig. Wirkt nur auf die Zielwahl, also nie im Duell. */
+const reiz = (f) => (f.id === 'ida' ? glut(f) * .65 : f.id === 'beato' ? .15 : 0);
 export function wert(cpu, f) {
   const { ich, k, P, gegner } = cpu, d = abstand(ich, f), andrang = k.figuren.filter(q => q !== ich && q.zielt === f && q.team !== f.team).length;
   return P.naehe * (1 - Math.min(1, d / 230)) + P.gefahr * gefaehrlich(f) + P.schwach * (1 - f.lp / f.lpMax + (f.lp <= 20 ? .35 : 0)) + P.offen * (d < 110 && cpu.offen(f) ? 1 : 0) + P.rache * Math.min(1.4, (ich.groll.get(f) || 0) / (ich.lpMax * .3))
-    + P.aggro * aggro(f) + (f === gegner ? P.treue : 0) - P.andrang * andrang + (P.zufall + cpu.S.wirr) * cpu.zufall();
+    + reiz(f) + P.aggro * aggro(f) + (f === gegner ? P.treue : 0) - P.andrang * andrang + (P.zufall + cpu.S.wirr) * cpu.zufall();
 }
 /** Das Ziel für die nächste knappe Sekunde. */
 export function waehleZiel(cpu) { let best = null, hoch = -1e9; for (const f of cpu.k.andere(cpu.ich)) { const w = wert(cpu, f); if (w > hoch) { hoch = w; best = f; } } return best; }
