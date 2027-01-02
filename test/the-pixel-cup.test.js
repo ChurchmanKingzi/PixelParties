@@ -379,3 +379,7 @@ test('Ida und die anderen: Windstoß bläst Flammen aus, eine kalte Flamme erlis
 test('Ida: Wildfire zu spammen schlägt nicht jeden Computergegner (das war im Entwurf 90 bis 100 %)', async () => {
   const { runde } = await import(pathToFileURL(path.join(A, 'tools', 'labor.mjs')).href), B = blaetter(); for (const g of ['monia', 'beato', 'bartas']) { let s = 0; for (let i = 0; i < 20; i++) s += runde(B, ['ida', 'nur W'], [g, 'ausgeglichen'], (i * 104729 + 17) % 9999991).s; assert.ok(s / 20 < .8, `${g}: ${Math.round(s * 5)} %`); }
 });
+test('Zielwahl zu viert: Eine glühende Ida zieht mehr Blicke auf sich als eine kalte, im Duell ändert das nichts', async () => {
+  const { wert, PROFILE } = await import(pathToFileURL(path.join(A, 'js', 'ziele.js')).href), ich = { x: 0, y: 0, groll: new Map(), lpMax: 120 }, cpu = { ich, k: { figuren: [ich] }, P: PROFILE.ausgeglichen, S: { wirr: 0 }, gegner: null, offen: () => false, zufall: () => 0 };
+  const f = (id, hitze) => ({ id, hitze, x: 50, y: 0, lp: 100, lpMax: 160, gewalt: 0, siege: 0, untaetig: 0, heil: 0, abseits: 0, team: 1 }); assert.ok(wert(cpu, f('ida', 1)) > wert(cpu, f('ida', 0)) + .4); assert.strictEqual(wert(cpu, f('ida', 0)), wert(cpu, f('karian', 0)));
+});
