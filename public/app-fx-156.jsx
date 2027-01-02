@@ -55,7 +55,7 @@
       this.alt = phase === 'auf' ? null : figur(el, this.S); this.altCv = this.alt && this.alt.cv; this.t0 = performance.now(); this.auf0 = null; this.weg0 = null; this.teile = []; this.nr = -1;
       this.phase(phase); if (this.alt) { const a = r.left / this.S, b = r.top / this.S; this.altDx = this.alt.x - a; this.altDy = this.alt.y - b; }
       const c = this.c = neu(this.W, this.H); this.g = c.getContext('2d'); this.g.imageSmoothingEnabled = false; c.setAttribute('aria-hidden', 'true'); c.setAttribute('data-pp-px', 'aus'); c.className = 'pp-fx156';
-      c.style.cssText = `position:fixed;left:0;top:0;width:${this.W * this.S}px;height:${this.H * this.S}px;pointer-events:none;z-index:10120;image-rendering:pixelated`; document.body.appendChild(c);
+      c.style.cssText = `position:fixed;left:0;top:0;width:${this.W * this.S}px;height:${this.H * this.S}px;pointer-events:none;z-index:9400;image-rendering:pixelated`; document.body.appendChild(c);   // unter Wahl- und Reaktionsfenstern (ab 9500): der Schleim kann dort länger warten
       if (phase !== 'auf') { const ab = this.alt ? T.VERZUG_MS : 0; ton(ab, 'elem_dark', 0.35, 0.7); ton(ab, 'elem_water', 0.55, 0.55); ton(ab + 260, 'elem_water', 0.4, 0.8); }
       const raf = root.ppTaktRaf || root.requestAnimationFrame, schritt = () => { if (this.tot) return; const t = performance.now(), n = Math.floor((t - this.t0) / 33.4); if (n !== this.nr) { this.nr = n; let weiter = false; try { weiter = this.male(t); } catch (e) { weiter = false; } if (!weiter) { this.ende(); return; } } raf(schritt); }; schritt();
     }
