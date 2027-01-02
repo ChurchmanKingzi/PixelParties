@@ -33,6 +33,8 @@ export class Cpu {
   geahnt(ding, p) { if (!this.gesehen.has(ding)) this.gesehen.set(ding, this.zufall() < p * this.S.acht); return this.gesehen.get(ding); }      // bemerkt er es überhaupt?
   /** Für wie groß hält er den Gefahrenbereich r? Je Bombe bzw. je Anlauf einer Figur (seit beginnt von vorn) verschätzt er sich neu. */
   weite(ding, r, seit = 0) { const R = this.S.radius; if (!R) return r; let i = this.irrtum.get(ding); if (!i || seit < i.seit) { if (this.irrtum.size > 40) this.irrtum.clear(); this.irrtum.set(ding, i = { mal: R[0] + this.zufall() * (R[1] - R[0]) }); } i.seit = seit; return r * i.mal; }
+  /** Jagt er den? Dann rechnet er mit dessen Fallen: Wer nur davonläuft und Bomben hinter sich legt, käme sonst zu gut weg (gruppe.mjs, `stichelt`). Gejagt wird nur ab drei Kämpfern, das Duell bleibt, wie es ist. */
+  jagtGerade(f) { return !!f && f === this.gegner && f.gejagt; }
   /** Wo er das Ziel vermutet: Die Vorstellung wandert langsam um den wahren Ort. */
   peile(f) { const n = this.S.daneben; if (!n) return f; if (!this.fehler || this.zeit > this.fehler.bis) { const w = this.zufall() * 6.3, d = this.zufall() * n * 1.6; this.fehler = { bis: this.zeit + .3 + this.zufall() * .5, x: Math.cos(w) * d, y: Math.sin(w) * d * .8 }; } return { ...f, x: f.x + this.fehler.x, y: f.y + this.fehler.y }; }
 
@@ -44,7 +46,7 @@ export class Cpu {
   /** Weg von allem, was gleich wehtut; null = nichts los. */
   gefahr() {
     const { k, ich } = this, feinde = k.andere(ich); let x = 0, y = 0; const flieh = (px, py, r) => { const d = abstand(ich, px, py); if (d >= r) return; const s = (r - d) / r + .4, l = Math.hypot(ich.x - px, ich.y - py) || 1; x += (ich.x - px) / l * s || this.seite; y += (ich.y - py) / l * s; };
-    for (const q of k.kreuze) if (q.t > this.reaktion && !this.harmlos(q) && this.geahnt(q, .7)) flieh(q.x, q.y, this.weite(q, KNALL + 10));
+    for (const q of k.kreuze) if (q.t > this.reaktion && !this.harmlos(q) && this.geahnt(q, this.jagtGerade(q.von) ? .97 : .7)) flieh(q.x, q.y, this.weite(q, KNALL + 10));
     for (const q of k.knaelle) if (!this.harmlos(q) && abstand(ich, q.x, q.y) >= q.r) flieh(q.x, q.y, this.weite(q, q.r + 8));      // nicht in den Feuerball laufen
     for (const f of feinde) {
       if (f.id === 'bartas' && f.anim === 'a' && f.seit > this.reaktion) flieh(f.x, f.y, this.weite(f, GROSSER_KNALL + 18, f.seit));
