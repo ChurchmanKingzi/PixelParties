@@ -127,10 +127,10 @@ function platzFuer(engine, name, wunschHi) {
     .filter(z => engine.isCreatureSummonable(name, SIDE, z.heroIdx, { _bypassBeforeSummon: true }));
   return zonen.find(z => z.heroIdx === wunschHi) || (wunschHi == null ? zonen[0] : null) || null;
 }
-/** Eine eigene Creature kommt (beschworen) aufs Brett — ein Zonen-Eintritt aus Hand, Deck, Ablage, nicht das Verschieben auf dem Brett. */
+/** Eine eigene Creature kommt aufs Brett: beschworen ODER platziert („place“ ist Beschwörung, CLAUDE.md), auch Tokens; nicht das Verschieben auf dem Brett und nichts Verdecktes. */
 const eigeneBeschwoerung = (engine, h) => {
   const c = h.enteringCard;
-  if (!c || h.toZone !== 'support' || h.fromZone === 'support' || h._verwahrungRueckkehr) return null;
+  if (!c || h.toZone !== 'support' || h.fromZone === 'support' || h._verwahrungRueckkehr || h._isMove || c.faceDown) return null;
   if (!istKreatur(engine, c.name) || seiteVon(engine, c) !== SIDE) return null;
   return c;
 };
@@ -193,15 +193,15 @@ function handCostCut(engine, pi, name) {
 
 // ── Creatures ──
 FX.anni = { nach: { [HOOKS.ON_CARD_ENTER_ZONE]: async (engine, h) => {   // Good Dog: beschworene Creatures +10 HP
-  const c = eigeneBeschwoerung(engine, h); if (!c || h._isPlacement && !h._academySkill) return;
+  const c = eigeneBeschwoerung(engine, h); if (!c) return;
   await hpPlus(engine, c, 10); logOnly(engine, c.name + ' +10 HP');
 } } };
 FX.baylee = { nach: { [HOOKS.ON_CARD_ENTER_ZONE]: async (engine, h, k) => {   // Plant Your Feet: die erste beschworene Creature +100 HP
-  const c = eigeneBeschwoerung(engine, h); if (!c || k.used.baylee || h._isPlacement && !h._academySkill) return;
+  const c = eigeneBeschwoerung(engine, h); if (!c || k.used.baylee) return;
   k.used.baylee = true; await hpPlus(engine, c, 100); ansage(engine, c.name + ' +100 HP');
 } } };
 FX.inya = { nach: { [HOOKS.ON_CARD_ENTER_ZONE]: async (engine, h, k) => {     // Hop Wide: die erste Creature der Stufe ≤ 1 bringt eine Kopie aus dem Deck mit
-  const c = eigeneBeschwoerung(engine, h); if (!c || k.used.inya || h._isPlacement && !h._academySkill) return;
+  const c = eigeneBeschwoerung(engine, h); if (!c || k.used.inya) return;
   const lv = Number((db(engine)[c.name] || {}).level) || 0; if (lv > 1) return;
   k.used.inya = true;
   if ((engine.gs.players[SIDE].mainDeck || []).indexOf(c.name) < 0) return;
@@ -305,9 +305,11 @@ FX.freya = { nach: { [HOOKS.ON_STATUS_APPLIED]: (engine, h, k) => {       // Col
   if (k.used.freya || (h.statusName || h.status) !== 'frozen' || !h.target) return;
   const o = h.opts || {}, quelle = o.sourceOwner ?? (o.source && (o.source.controller ?? o.source.owner)) ?? (engine._currentEffectSource && engine._currentEffectSource.owner);
   if (quelle !== SIDE) return;
-  const st = h.target.statuses && h.target.statuses.frozen; if (!st) return;
+  const st = h.target.statuses && h.target.statuses.frozen;
+  const z = !st && h.target.zone === 'support' && h.target.counters && h.target.counters.frozen ? h.target.counters : null;   // Creature: die Dauer steht an ihren Countern
+  if (!st && !z) return;
   k.used.freya = true;
-  st.duration = (st.duration || 1) + 1;
+  if (st) st.duration = (st.duration || 1) + 1; else z.frozenDuration = (z.frozenDuration || 1) + 1;
   ansage(engine, (h.target.name || '') + ' stays frozen a turn longer');
   engine.sync();
 } } };
@@ -468,7 +470,7 @@ FX.noor = {                                                                 // C
     },
   },
 };
-// Denied (Sammy): der erste Spell des Gegners wird annulliert — executeCardWithChain wird in install umwickelt.
+// Denied (Sammy): der erste Spell des Gegners wird annulliert, auch eine Reaction aus der Hand — drei Engine-Wege werden in install umwickelt.
 // Commentary Box (Cas): server.js zeigt Rowan die Gegnerhand (seesHand), ohne sie „aufzudecken“ (kein Arcane-Eyes-Zustand).
 function seesHand(gs, observer, owner) { const k = aktiv(gs) && gs.academySkill; return !!k && k.id === 'cas' && observer === SIDE && owner === FOE; }
 
@@ -497,6 +499,31 @@ function install(engine) {
         return { negated: true, chainFormed: true, fizzled: false, negatedToDeleted: false, resolveResult: null };
       }
       return origKette.call(this, info);
+    };
+    // … und antwortet er zuerst mit einer Reaction: als Glied einer Kette (wird beim Auflösen negiert) …
+    const faellig = (e) => { const k = aktiv(e.gs) && e.gs.academySkill; return k && !k.used.sammy && echt(e) ? k : null; };
+    const origAufloesen = engine._resolveReactionChain;
+    engine._resolveReactionChain = async function (chain) {
+      const k = faellig(this);
+      const i = k ? chain.findIndex(l => l && !l.isInitialCard && !l._zentral && l.cardType === 'Spell' && l.owner === FOE && !l.fromHero && !l.fromCreature && !l.fromSurprise) : -1;
+      if (i >= 0) {
+        k.used.sammy = true;
+        this.negateChainLink(chain, i);
+        if (chain[i].negated) { chain[i].negatedBy = SIDE; chain[i].negatedByCard = 'Denied'; ansage(this, chain[i].cardName + ' is negated'); }
+      }
+      return origAufloesen.call(this, chain);
+    };
+    // … oder aus einem Hand-Fenster ohne Kette (MOE Shield …): dasselbe Ergebnis wie eine negierende Gegenreaktion.
+    const origFenster = engine._zentralesKettenfenster;
+    engine._zentralesKettenfenster = async function (ownerIdx, cardName, cardType, extra) {
+      const k = faellig(this);
+      if (k && cardType === 'Spell' && ownerIdx === FOE) {
+        k.used.sammy = true;
+        ansage(this, cardName + ' is negated');
+        await this._meldeNegation({ negatedOwner: FOE, negatorOwner: SIDE, cardName, kind: 'reaction', negatedByCard: 'Denied' });
+        return { negated: true, negatedBy: 'Denied' };
+      }
+      return origFenster.call(this, ownerIdx, cardName, cardType, extra);
     };
   }
   // Encore: die Rückkehr läuft über das Extraleben der Engine; hier nur einmal, mit halben HP und ohne Eile; danach fallen alle Marken.
