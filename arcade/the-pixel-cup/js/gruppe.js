@@ -3,19 +3,19 @@ import { text, breite } from '../../shared/schrift.js';
 import { rahmen, raster, balken } from '../../shared/kasten.js';
 import { HELDEN } from './helden.js';
 import { aggro, WARNUNG } from './ziele.js';
-import { platzName, rufname } from './aufstellung.js';
+import { rufname } from './aufstellung.js';
 import { SIEGE } from './duell.js';
 const B = 640, MATT = '#a89370', GOLD = ['#fff196', '#fad54a', '#f9ac20', '#ee6428'], GRUEN = ['#3ddc57', '#20ac37', '#167927'];
 /** Kleine Sprites als Textraster. */
 function stempel(g, M, F, x, y, spiegel = false, z2 = 1) { M.forEach((z, j) => [...z].forEach((c, i) => { if (F[c]) { g.fillStyle = F[c]; g.fillRect(x + (spiegel ? z.length - 1 - i : i) * z2, y + j * z2, z2, z2); } })); }
 
 /** Die Anzeige oben: ein Feld je Kämpfer. */
-export function gruppenAnzeige(S, duell, dt, modus, farben) {
+export function gruppenAnzeige(S, duell, dt, A, farben) {
   const g = S.g, n = duell.k.figuren.length, W = 150, luft = (B - 16 - n * W) / (n - 1); for (const [y, h, d] of [[0, 46, 11], [46, 6, 8], [52, 5, 5], [57, 4, 2]]) { g.fillStyle = raster(g, '#08060c', d); g.fillRect(0, y, B, h); }
   duell.k.figuren.forEach((f, i) => {
     const x = Math.round(8 + i * (W + luft)), aus = f.anim === 'ko', an = f.lp / f.lpMax; nachlauf(S, i, an, dt); rahmen(g, x, 8, 36, 36, aus ? '#59606e' : farben[i], '#14285a'); g.drawImage(S.portraet(f.look), x + 4, 12); if (aus) { g.fillStyle = raster(g, '#08060c', 11); g.fillRect(x + 4, 12, 28, 28); text(g, 'K.O.', x + 18, 22, { an: 'm', farbe: '#ff8566', kontur: '#08060c' }); }
     const bx = x + 43, w = W - 45, voll = rufname(f, duell.k.figuren), name = breite(voll) <= w ? voll : HELDEN[f.id].name; text(g, name, bx, 9, { farbe: aus ? '#7f7f7f' : '#ffffff' }); balken(g, bx, 21, w, 8, an, S.spur[i], GRUEN);
-    S.hp(f.lp, bx + 16, 34); text(g, platzName(modus, i), bx + 37, 34, { farbe: farben[i] }); const sieg = duell.siege[f.team]; for (let s = 0; s < SIEGE; s++) S.pokal(bx + w - 9 - s * 12, 33, sieg > s);
+    S.hp(f.lp, bx + 16, 34); text(g, A.platzName(i), bx + 37, 34, { farbe: farben[i] }); const sieg = duell.siege[f.team]; for (let s = 0; s < SIEGE; s++) S.pokal(bx + w - 9 - s * 12, 33, sieg > s);
   });
   if (duell.ich.anim !== 'ko') S.leiste(duell.ich);
 }

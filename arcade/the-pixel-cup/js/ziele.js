@@ -43,7 +43,7 @@ const gefaehrlich = (f) => Math.min(1, f.gewalt / 40) * .55 + f.lp / f.lpMax * .
 export function wert(cpu, f) {
   const { ich, k, P, gegner } = cpu, d = abstand(ich, f), andrang = k.figuren.filter(q => q !== ich && q.zielt === f && q.team !== f.team).length;
   return P.naehe * (1 - Math.min(1, d / 230)) + P.gefahr * gefaehrlich(f) + P.schwach * (1 - f.lp / f.lpMax + (f.lp <= 20 ? .35 : 0)) + P.offen * (d < 110 && cpu.offen(f) ? 1 : 0) + P.rache * Math.min(1.4, (ich.groll.get(f) || 0) / (ich.lpMax * .3))
-    + P.aggro * aggro(f) + (f === gegner ? P.treue : 0) - P.andrang * andrang + P.zufall * cpu.zufall();
+    + P.aggro * aggro(f) + (f === gegner ? P.treue : 0) - P.andrang * andrang + (P.zufall + cpu.S.wirr) * cpu.zufall();
 }
 /** Das Ziel für die nächste knappe Sekunde. */
 export function waehleZiel(cpu) { let best = null, hoch = -1e9; for (const f of cpu.k.andere(cpu.ich)) { const w = wert(cpu, f); if (w > hoch) { hoch = w; best = f; } } return best; }
