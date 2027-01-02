@@ -195,6 +195,37 @@
       return out;
     }
 
+    // ── Draft: welches Startteam gibt der gedraftete Pool her? ─────────
+    /** Das Potion Deck, das die Starthelden `namen` verlangen (Chaos-Diamond, Pinta), aus dem Pool: die Karten mit den niedrigsten Leveln; [] ohne Klausel, null, wenn der Pool nicht reicht. */
+    function draftPotionDeck(namen, pool) {
+      const klauseln = potionClauses({ heroes: namen.map(hero => ({ hero })) }), db = karten();
+      if (klauseln.length === 0) return [];
+      const soll = PDC.requiredSize(klauseln), je = new Map();
+      for (const n of pool) if (db[n] && PDC.accepts(klauseln, db[n]) && !je.has(copyFamilyKey(n))) je.set(copyFamilyKey(n), n);
+      const wahl = [...je.values()].sort((a, b) => potionClauseLevel(a) - potionClauseLevel(b)).slice(0, Math.max(0, soll));
+      return PDC.problems(klauseln, wahl, n => db[n], copyFamilyKey).length === 0 ? wahl : null;
+    }
+    /** Kann dieses Team aus dem Pool antreten: Namen, Pflicht-Startheld (Balta braucht Asar), Zhigaos Zweierteam, ein Potion Deck fuer Chaos-Diamond/Pinta? */
+    function draftTeamOk(namen, pool) {
+      const team = namen.map(hero => ({ hero }));
+      return namen.length <= requiredHeroCount({ heroes: team }) && heroTeamProblems(team).length === 0
+        && namen.every(n => !pflichtStartheld(n) || namen.includes(pflichtStartheld(n))) && draftPotionDeck(namen, pool) !== null;
+    }
+    /** Das groesste erlaubte Startteam aus dem Pool (3, sonst weniger; [] ohne brauchbaren Hero). `mischen` ordnet die Kandidaten: gleich grosse Teams kommen in dieser Reihenfolge dran. */
+    function draftTeam(pool, mischen) {
+      let k = pool.filter((n, i) => (karten()[n] || {}).cardType === 'Hero' && !isNonStartingHero(n) && (MULTI_TEAM_HEROES.has(n) || pool.indexOf(n) === i));
+      if (mischen) k = mischen(k);
+      for (let a = 0; a < k.length; a++) for (let b = a + 1; b < k.length; b++) for (let c = b + 1; c < k.length; c++) if (draftTeamOk([k[a], k[b], k[c]], pool)) return [k[a], k[b], k[c]];
+      for (let a = 0; a < k.length; a++) for (let b = a + 1; b < k.length; b++) if (draftTeamOk([k[a], k[b]], pool)) return [k[a], k[b]];
+      const einer = k.find(n => draftTeamOk([n], pool));
+      return einer ? [einer] : [];
+    }
+    /** Wie viele Starthelden braucht dieses gedraftete Deck? 3 (mit Zhigao 2), aber nie mehr, als ein erlaubtes Team aus dem Pool fasst (`hoechstens` = `draftTeam(pool).length`). */
+    function draftHeroCount(deck, hoechstens) {
+      const soll = requiredHeroCount(deck);
+      return heldNamen(deck).length === soll ? soll : Math.min(soll, hoechstens);
+    }
+
     /** Darf man mit diesem Deck spielen? `opts` wie bei `deckProblems`. */
     function isDeckLegal(deck, opts) {
       const reasons = deckProblems(deck, opts).all;
@@ -729,7 +760,7 @@
     return {
       CUBE_SIZE, isCubeDeck, requiredHeroCount, potionClauses, potionPermissions,
       potionDeckAccepts, potionClauseTeamConflict, deckProblems, heroTeamProblems, isDeckLegal,
-      importProblems, sideDeckProblems, copyFamilyKey, sameCopyFamily, countInDeck,
+      draftPotionDeck, draftTeam, draftHeroCount, importProblems, sideDeckProblems, copyFamilyKey, sameCopyFamily, countInDeck,
       hasNicolasHero, hasSacredJewelArtifactBonus, mainDeckMax, spiceMainDeckAllowance, potionAllowedInMainDeck,
       MULTI_TEAM_HEROES, UNLIMITED_COPY_CARDS, isNonStartingHero, pflichtStartheld, mainDeckHeroRequirement,
       getCardMax, canAddCard, trimOverLimitCopies, canCardTypeEnterSection,

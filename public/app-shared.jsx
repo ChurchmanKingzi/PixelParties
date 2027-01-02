@@ -6688,7 +6688,7 @@ const {
 } = PP_DECK_RULES;
 Object.assign(window, {
   CUBE_SIZE, isCubeDeck, requiredHeroCount, potionClauses, potionPermissions, potionDeckAccepts, potionClauseTeamConflict, copyFamilyKey,
-  mainDeckMax, spiceMainDeckAllowance, deckImportProblems: PP_DECK_RULES.importProblems,
+  mainDeckMax, spiceMainDeckAllowance, deckImportProblems: PP_DECK_RULES.importProblems, draftTeam: PP_DECK_RULES.draftTeam, draftHeroCount: PP_DECK_RULES.draftHeroCount,
 });
 
 function typeColor(ct) {

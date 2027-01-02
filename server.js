@@ -4042,8 +4042,12 @@ function spielbaresDeck(deck, username, { gedraftet = false } = {}) {
     err.deckAbgelehnt = reasons;
     throw err;
   }
+  return { ...deck, heroes: mitStartAbilities(deck.heroes) };
+}
+/** Die Starthelden mit den Starting Abilities aus den Kartendaten, nie mit denen, die der Client schickt. */
+function mitStartAbilities(heroes) {
   const db = getCardDB();
-  return { ...deck, heroes: (deck.heroes || []).map(h => (h?.hero ? { ...h, ability1: db[h.hero].startingAbility1 || null, ability2: db[h.hero].startingAbility2 || null } : h)) };
+  return (heroes || []).map(h => (h?.hero ? { ...h, ability1: db[h.hero].startingAbility1 || null, ability2: db[h.hero].startingAbility2 || null } : h));
 }
 /** Ist das die Ablehnung eines Decks (unerlaubt oder im Modus Single Hero gebannte Karten)? Dann startet die Partie nicht und `err.message` nennt den Grund. */
 const deckAblehnung = (err) => !!(err && (err.singleHeroBanned || err.deckAbgelehnt));
@@ -6163,6 +6167,26 @@ function destroyRoom(roomId) {
 const activeGames = new Map(); // userId -> roomId
 const _eloPaare = new Map(); // "userA|userB" (sortiert) -> Zeitstempel gewerteter Ranked-Saetze (Elo-Schutz gegen Win-Trading)
 const disconnectTimers = new Map(); // userId -> timeout handle
+
+/**
+ * Partie zweier Menschen: Platz `pi` ist ohne Verbindung. Wer nach 60 s nicht zurück ist, verliert den ganzen SATZ — auch zwischen zwei Spielen (Ergebnisbild, Side-Deck-Phase, Startspieler-Wahl).
+ * Früher endete nur das laufende Spiel, und im nächsten wartete der Gegner für immer auf den Verschwundenen. Aufgehoben wird die Frist im `auth`-Handler.
+ */
+function trennungsFrist(room, pi) {
+  const userId = room.players[pi].userId, oi = pi === 0 ? 1 : 0;
+  room.gameState.players[pi].disconnected = true;
+  if (room.engine) { sendGameState(room, oi); sendSpectatorGameState(room); }
+  clearTimeout(disconnectTimers.get(userId));
+  disconnectTimers.set(userId, setTimeout(async () => {
+    disconnectTimers.delete(userId);
+    if (rooms.get(room.id) !== room || !room.gameState) return;
+    try {
+      if (satzOffen(room)) await endGame(room, oi, 'disconnect_timeout', { nurSatzende: true });
+      else if (!room.gameState.result) await endGame(room, oi, 'disconnect_timeout', { satzEnde: true });
+    } catch (e) { console.error('[endGame] error:', e.message); }
+    if (room.gameState.players[pi]?.disconnected) nachErgebnisGegangen(room, pi);   // (kam er während der Wertung zurück, bleibt er)
+  }, 60000));
+}
 
 // ===== SOCIAL: Who's Online, private Chats, Herausforderungen (social.js) =====
 const social = require('./social').createSocial({
@@ -8415,8 +8439,10 @@ async function endGame(room, winnerIdx, reason, opts = {}) {
   // zweite Aufruf den Riegel oben und zaehlte `setScore` doppelt — ein
   // einziger Sieg von P2 machte aus 1:1 ein 1:2 und beendete den Satz.
   // Der Riegel ist synchron (vor dem ersten await) und haengt am Spiel.
-  if (gs._endGameLaeuft && !nurSatzende) return;
-  gs._endGameLaeuft = true;
+  // Ebenso das Satzende zwischen zwei Spielen: zwei Aufgaben im selben Moment (oder Aufgeben und Gehen) buchen den Satz nur einmal.
+  const riegel = nurSatzende ? '_satzendeLaeuft' : '_endGameLaeuft';
+  if (gs[riegel]) return;
+  gs[riegel] = true;
   // Cube-Turnierspiele (Kindraeume) erben `type: 'ranked'` vom Turnier, zaehlen
   // aber NICHT einzeln fuers Elo/`ranked_games` — das Turnier bucht EINMAL nach Platzierung
   // auf die normale Ranked-Elo (`cubeFinalizeTournament`).
@@ -16135,9 +16161,10 @@ function cubeDraftFinalize(room, io) {
     const player = room.players[seatIdx];
     if (!player || player.isBot) continue;
     const pool = draft.pools[seatIdx];
-    const hasHero = pool.some(name => cardDB[name]?.cardType === 'Hero' && !isNonStartingHero(name));
-    if (!hasHero) {
-      const source = nonCubeHeroes.length > 0 ? nonCubeHeroes : cubeHeroes;
+    // „Kein Hero" heißt auch: keiner, mit dem man antreten kann (Balta ohne Asar, Pinta ohne genug Creatures). Ein solcher wird auch nicht zugewiesen.
+    if (DeckRules.draftTeam(pool).length === 0) {
+      const brauchbar = (liste) => liste.filter(n => DeckRules.draftTeam([...pool, n]).length > 0);
+      const source = brauchbar(nonCubeHeroes).length > 0 ? brauchbar(nonCubeHeroes) : brauchbar(cubeHeroes);
       if (source.length === 0) continue; // no heroes anywhere — give up
       const assigned = source[Math.floor(Math.random() * source.length)];
       pool.push(assigned);
@@ -16262,21 +16289,6 @@ function cubeBuildBroadcast(room, io) {
  *   • mainDeck size must equal 60 (standard cap). potionDeck stays
  *     0/5-15 (re-using existing rules). sideDeck up to 15.
  */
-/** Wie viele verschiedene Starthelden das Team aus diesem Pool hoechstens fassen kann: je Vorname
- *  einer („Alice, …“ und „Alice, …“ schliessen einander aus, mehrere Kopien desselben Helden
- *  gibt es im Team nicht) — ausser Peter Röll, den man beliebig oft mitnehmen darf. */
-const CUBE_MULTI_TEAM_HEROES = new Set(['Peter Röll, the Protagonist']);
-function cubeStarterCapacity(pool, cardDB) {
-  const firstNames = new Set();
-  let multi = 0;
-  for (const n of pool) {
-    if (cardDB[n]?.cardType !== 'Hero' || isNonStartingHero(n)) continue;
-    if (CUBE_MULTI_TEAM_HEROES.has(n)) multi++;
-    else firstNames.add(String(n).split(',')[0].trim());
-  }
-  return firstNames.size + multi;
-}
-
 function validateDraftedDeck(deck, pool, cardDB) {
   if (!deck || typeof deck !== 'object') return { ok: false, reason: 'No deck' };
   const heroes = Array.isArray(deck.heroes) ? deck.heroes : [];
@@ -16306,9 +16318,8 @@ function validateDraftedDeck(deck, pool, cardDB) {
   if (team.length) return { ok: false, reason: team[0] };
   const pflicht = pflichtStartheldProblem(cardDB, filledList.map(h => h.hero));
   if (pflicht) return { ok: false, reason: pflicht };
-  const startersInPool = cubeStarterCapacity(pool, cardDB);
-  // 3 Starthelden, mit Zhigao 2 — und nie mehr, als der Pool hergibt.
-  const requiredHeroes = Math.min(benoetigteHeldenzahl(filledList), startersInPool);
+  // 3 Starthelden, mit Zhigao 2 — und nie mehr, als ein erlaubtes Team aus dem Pool fasst.
+  const requiredHeroes = DeckRules.draftHeroCount({ heroes: filledList }, DeckRules.draftTeam(pool).length);
   const filledHeroes = filledList.length;
   if (filledHeroes !== requiredHeroes) {
     return { ok: false, reason: `Need ${requiredHeroes} hero${requiredHeroes === 1 ? '' : 'es'} (you have ${filledHeroes})` };
@@ -16351,11 +16362,9 @@ function validateDraftedDeck(deck, pool, cardDB) {
     }
   }
 
-  // Ability abilities under each hero must be the correct ability slots
-  // for that hero (matching its startingAbility1 / 2). Enforced loosely —
-  // if the player overrides them with valid abilities, accept; the
-  // engine's deck-builder normally fills the slots automatically.
-  // Skipped here for simplicity.
+  // Alles Weitere (Gabby nur mit Boarding Broad, Potions nur mit Nicolas/Gewuerz, Inhalt des Potion Decks …): dieselben Regeln, die der Deckbau im Client anzeigt.
+  const regeln = DeckRules.deckProblems({ heroes, mainDeck, potionDeck, sideDeck, mode: 'drafted' }, { heroCount: requiredHeroes }).all;
+  if (regeln.length) return { ok: false, reason: regeln[0] };
 
   return { ok: true };
 }
@@ -16648,20 +16657,11 @@ async function cubeStartMatch(room, match, io) {
   const p2 = room.players[match.p2Seat];
   if (!p1 || !p2) return;
 
-  // Each seat's saved drafted-deck row was created by cubeSaveDraftedDeck;
-  // we re-find it by user_id + cube_draft_meta.roomId so we don't have
-  // to thread the new deck ID through state. Match decks are read here
-  // and snapshotted onto the child room — exactly the same way the
-  // standard 1v1 deck-from-id flow works.
+  // Gespielt wird das beim Deckbau geprüfte Deck (`cd.builtDecks`), das ganze Turnier lang. Die gespeicherte Zeile in der Deckliste
+  // (cubeSaveDraftedDeck) gehört dem Spieler, er darf sie ändern oder löschen: aus ihr kommen nur die gewählten Skins (`cubeMatchDeck`).
   const findDraftedDeckId = async (userId) => {
     const rows = await db.all('SELECT id, cube_draft_meta FROM decks WHERE user_id = ? AND mode = ? ORDER BY created_at DESC', [userId, 'drafted']);
-    for (const r of rows) {
-      try {
-        const meta = JSON.parse(r.cube_draft_meta || '{}');
-        if (meta.roomId === room.id) return r.id;
-      } catch {}
-    }
-    return rows[0]?.id || null; // fallback: most recent drafted deck
+    return rows.find(r => { try { return JSON.parse(r.cube_draft_meta || '{}').roomId === room.id; } catch { return false; } })?.id || null;
   };
   match.starting = true;
   let p1DeckId, p2DeckId;
@@ -16703,6 +16703,7 @@ async function cubeStartMatch(room, match, io) {
     parentCubeRoomId: room.id,
     parentCubeMatchIdx: match.matchIdx,
     parentCubeRoundIdx: cd.bracket.currentRoundIdx,
+    cubeDecks: [match.p1Seat, match.p2Seat].map(s => ({ ...cd.builtDecks[s], rarities: cubeDeckRarities(cd.builtDecks[s] || {}, cd.draftRarities) })),
   };
   rooms.set(childRoomId, childRoom);
   match.childRoomId = childRoomId;
@@ -16733,6 +16734,8 @@ async function cubeStartMatch(room, match, io) {
   const activePlayer = Math.random() < 0.5 ? 0 : 1;
   try {
     await setupGameState(childRoom);
+    // Wer schon vor dem Match weg ist (zwischen zwei Matches, beim Deckbau), bekommt dieselbe Frist wie bei einer Trennung im Match; kommt er zurück, hebt `auth` sie auf.
+    childRoom.players.forEach((p, i) => { if (!io.sockets.sockets.has(p.socketId)) { p.socketId = null; childRoom.gameState.players[i].socketId = null; trennungsFrist(childRoom, i); } });
     // `startGameEngine` kehrt erst zurueck, wenn alle Abfragen „zu Spielbeginn" (Bill, Hel,
     // Sid, Idej, ...) beantwortet sind. Zuschauer und Tab-Leiste duerfen nicht so lange
     // warten: Vorher blieb der Ausgeschiedene waehrend einer offenen Startabfrage ohne
@@ -16755,6 +16758,15 @@ async function cubeStartMatch(room, match, io) {
 
   console.log(`[cube_tournament] room ${room.id} round ${cd.bracket.currentRoundIdx} match ${match.matchIdx} started in child ${childRoomId}: ${p1.username} vs ${p2.username} (Bo${match.bo})`);
   cubeTournamentBroadcast(room, io);
+}
+
+/** Das Deck eines Cube-Matches: das geprüfte gedraftete, mit den Skins, die der Spieler in seiner Deckliste dafür gewählt hat. */
+async function cubeMatchDeck(room, idx) {
+  const p = room.players[idx], deck = room.cubeDecks[idx];
+  const zeile = p.deckId ? await db.get('SELECT skins FROM decks WHERE id = ? AND user_id = ?', [p.deckId, p.userId]) : null;
+  let skins = {};
+  try { skins = JSON.parse(zeile?.skins || '{}'); } catch {}
+  return { id: p.deckId, name: deck.name, mode: 'drafted', mainDeck: deck.mainDeck || [], heroes: deck.heroes || [], potionDeck: deck.potionDeck || [], sideDeck: deck.sideDeck || [], rarities: deck.rarities, skins };
 }
 
 /** Nimmt alle gerade unbeschaeftigten Mitglieder des Turnierraums (Spieler ohne
@@ -17014,109 +17026,45 @@ async function cubeAwardDeckRarities(room, seat, io, placement) {
   return list;
 }
 
-/** Auto-build a legal-ish deck from a player's drafted pool. Used by
- *  the build-phase 5-minute auto-ready timer. Picks min(3, heroes-in-
- *  pool) random heroes, then fills 60 main-deck slots with random
- *  drafted cards respecting standard copy limits + the no-Potions-
- *  without-Nicolas rule. Falls back to free non-Performance abilities
- *  if the drafted pool runs out. */
+/** Zufallsdeck aus dem gedrafteten Pool, wenn die Deckbau-Zeit abläuft. Hält dieselben Regeln ein wie ein selbst gebautes (`validateDraftedDeck`): ein erlaubtes Startteam
+ *  (`DeckRules.draftTeam`), dazu das Potion Deck, das Chaos-Diamond oder Pinta verlangt, und 60 Karten im Main Deck; fehlen gedraftete Karten, füllen freie Abilities auf. */
 function cubeAutoBuildDeck(pool, cardDB, deckName) {
-  const heroes = [
-    { hero: null, ability1: null, ability2: null },
-    { hero: null, ability1: null, ability2: null },
-    { hero: null, ability1: null, ability2: null },
-  ];
-  // Nur Starthelden-Kandidaten (kein Quetzahuitl & Co.). Zhigao nimmt nur EINEN weiteren Helden mit:
-  // gibt es drei andere, bleibt er draussen; sonst bildet er mit einem weiteren das Team.
-  const starterNames = pool.filter(n => cardDB[n]?.cardType === 'Hero' && !isNonStartingHero(n));
-  const isZhigao = (n) => n === ZHIGAO_HELD || n.startsWith(ZHIGAO_HELD + ' (');
-  const ohneZhigao = starterNames.filter(n => !isZhigao(n));
-  let teamPool;
-  if (ohneZhigao.length >= 3) teamPool = cubeShuffle(ohneZhigao);
-  else {
-    const zhigao = starterNames.find(isZhigao);
-    teamPool = zhigao ? [zhigao, ...cubeShuffle(ohneZhigao)] : cubeShuffle(ohneZhigao);
-  }
-  const reqHeroes = Math.min(benoetigteHeldenzahl(teamPool.slice(0, 3)), cubeStarterCapacity(teamPool, cardDB), 3);
-  const shuffledHeroes = teamPool;
-  const usedHeroNames = new Set();   // je Vorname nur ein Held im Team
-  let placed = 0;
-  for (const name of shuffledHeroes) {
-    if (placed >= reqHeroes) break;
-    const key = name.split(',')[0].trim();
-    if (usedHeroNames.has(key)) continue;
-    usedHeroNames.add(key);
-    const cd = cardDB[name];
-    heroes[placed] = {
-      hero: name,
-      ability1: cd?.startingAbility1 || null,
-      ability2: cd?.startingAbility2 || null,
-    };
-    placed++;
-  }
+  const team = DeckRules.draftTeam(pool, cubeShuffle);
+  const heroes = [0, 1, 2].map(i => ({ hero: team[i] || null, ability1: cardDB[team[i]]?.startingAbility1 || null, ability2: cardDB[team[i]]?.startingAbility2 || null }));
+  const potionDeck = DeckRules.draftPotionDeck(team, pool) || [];
 
-  const hasNicolas = heroes.some(h => h.hero === 'Nicolas, the Hidden Alchemist');
+  const rest = pool.slice();
+  for (const n of [...team, ...potionDeck]) rest.splice(rest.indexOf(n), 1);
+  cubeShuffleInPlace(rest);
 
-  // Pool counts net of heroes-in-slots.
-  const counts = {};
-  for (const n of pool) counts[n] = (counts[n] || 0) + 1;
-  for (const h of heroes) {
-    if (h.hero) counts[h.hero] = (counts[h.hero] || 0) - 1;
-  }
-  const remaining = [];
-  for (const [name, c] of Object.entries(counts)) {
-    for (let i = 0; i < c; i++) remaining.push(name);
-  }
-  cubeShuffleInPlace(remaining);
-
-  const mainDeck = [];
-  const usedMain = {};
-  for (const name of remaining) {
+  const mainDeck = [], deck = { heroes, mainDeck, potionDeck, sideDeck: [] };
+  const imMain = {};
+  for (const name of rest) {
     if (mainDeck.length >= 60) break;
-    const cd = cardDB[name];
-    if (!cd) continue;
-    if (cd.cardType === 'Token') continue;
-    if (cd.cardType === 'Potion' && !hasNicolas) continue; // no Nicolas → no main-deck Potions
-    // Effective copy limit (mirrors getCardMax in app-shared.jsx, simplified).
-    let limit;
-    // Kartentext schlaegt jede Typregel — Gegenstueck zu
-    // UNLIMITED_COPY_CARDS in app-shared.jsx. Beide Listen muessen
-    // zusammenpassen, sonst baut der Generator andere Decks als der
-    // Deckbuilder erlaubt.
-    if (UNLIMITED_COPY_CARDS.has(name)) limit = Infinity;
-    else if (cd.maxCopies != null) limit = cd.maxCopies;
-    else if (cd.cardType === 'Hero') limit = 4;
-    else if (cd.cardType === 'Potion') limit = 2;
-    else if (cd.cardType === 'Ability') limit = Infinity;
-    else limit = 4;
-    if ((usedMain[name] || 0) >= limit) continue;
+    // Die üblichen Kopiengrenzen gelten für den Zufallsbau weiter, obwohl der Pool mehr zuließe; alles andere entscheiden die Deckbauregeln (Potions, Gabby …).
+    if ((imMain[name] || 0) >= Math.min(cardDB[name]?.cardType === 'Hero' ? 4 : Infinity, DeckRules.getCardMax(deck, name))) continue;
+    if (!DeckRules.canAddCard(deck, name, 'main', { ignoreCopyLimit: true })) continue;
     mainDeck.push(name);
-    usedMain[name] = (usedMain[name] || 0) + 1;
+    imMain[name] = (imMain[name] || 0) + 1;
   }
 
-  // Top up with free non-Performance abilities (infinite supply).
-  if (mainDeck.length < 60) {
-    const freeAbilities = Object.keys(cardDB).filter(n =>
-      cardDB[n].cardType === 'Ability' && n !== 'Performance'
-    );
-    if (freeAbilities.length > 0) {
-      while (mainDeck.length < 60) {
-        mainDeck.push(freeAbilities[Math.floor(Math.random() * freeAbilities.length)]);
-      }
-    }
-  }
+  // Auffüllen mit freien Abilities (unbegrenzt vorhanden, außer Performance).
+  const freeAbilities = Object.keys(cardDB).filter(n => cardDB[n].cardType === 'Ability' && n !== 'Performance');
+  while (mainDeck.length < 60 && freeAbilities.length > 0) mainDeck.push(freeAbilities[Math.floor(Math.random() * freeAbilities.length)]);
 
-  return { name: deckName, heroes, mainDeck, potionDeck: [], sideDeck: [] };
+  return { name: deckName, heroes, mainDeck, potionDeck, sideDeck: [] };
 }
 
 const CUBE_BUILD_TIMER_DEFAULT_SEC = 5 * 60; // Standard: 5 Minuten, sobald der erste Spieler Ready drueckt
 const CUBE_BUILD_TIMER_MAX_SEC = 60 * 60;
+/** Zeitangabe aus dem Raumformular: ganze Sekunden in den Grenzen; 0 ist eine Zahl, nur Fehlendes/Ungültiges wird der Standard. */
+function ganzeSekunden(raw, min, max, standard) {
+  const n = parseInt(raw, 10);
+  return Number.isFinite(n) ? Math.max(min, Math.min(max, n)) : standard;
+}
 /** Deckbau-Timer aus der Raumeinstellung: ganze Sekunden, 0 = AUS; ungueltig/fehlend = Standard. */
 function cubeDraftBuildTimerSec(raw) {
-  if (raw == null || raw === '') return CUBE_BUILD_TIMER_DEFAULT_SEC;
-  const n = parseInt(raw, 10);
-  if (!Number.isFinite(n)) return CUBE_BUILD_TIMER_DEFAULT_SEC;
-  return Math.max(0, Math.min(CUBE_BUILD_TIMER_MAX_SEC, n));
+  return ganzeSekunden(raw, 0, CUBE_BUILD_TIMER_MAX_SEC, CUBE_BUILD_TIMER_DEFAULT_SEC);
 }
 /** Laenge des Deckbau-Timers in ms (0 = kein Timer). */
 function cubeBuildTimerMs(cd) {
@@ -17250,8 +17198,9 @@ async function setupGameState(room) {
     if (room._currentDecks && room._currentDecks[idx]) {
       deck = room._currentDecks[idx];
     } else {
+      if (room.cubeDecks) deck = await cubeMatchDeck(room, idx);
       // Check if the selected deck is a sample deck (starter or owned structure).
-      if (p.deckId && p.deckId.startsWith('sample-')) {
+      else if (p.deckId && p.deckId.startsWith('sample-')) {
         const samples = loadSampleDecks();
         const pick = samples.find(s => s.id === p.deckId) || null;
         if (pick && pick.isStructure) {
@@ -18153,8 +18102,8 @@ io.on('connection', (socket) => {
           cubeOwnerId: currentUser.userId,
           // Cube cards aren't sent to non-host clients while the room is
           // open; they're only baked into pack lists when the draft starts.
-          packTimerSec: Math.max(15, Math.min(600, parseInt(cubeDraft.packTimerSec, 10) || 60)),
-          pickTimerSec: Math.max(0, Math.min(60, parseInt(cubeDraft.pickTimerSec, 10) || 5)),
+          packTimerSec: ganzeSekunden(cubeDraft.packTimerSec, 15, 600, 60),
+          pickTimerSec: ganzeSekunden(cubeDraft.pickTimerSec, 0, 60, 5),
           // When true, the server skips all auto-pick timeout scheduling —
           // drafters can take as long as they want. Bots still pick on
           // their normal short delay so the draft doesn't stall on them.
@@ -18592,6 +18541,7 @@ io.on('connection', (socket) => {
     const pool = room.cubeDraft.draftedPools?.[seatIdx]?.pool || [];
     const v = validateDraftedDeck(deck, pool, getCardDB());
     if (!v.ok) return socket.emit('join_error', 'Deck invalid: ' + v.reason);
+    deck = { ...deck, heroes: mitStartAbilities(deck.heroes) };
 
     // Save the deck to the user's deck list under "Drafted Decks".
     try {
@@ -23688,22 +23638,7 @@ io.on('connection', (socket) => {
           // Ignore if this socket was superseded by a newer connection (dual-tab)
           if (room.players[pi]?.socketId !== socket.id) return;
 
-          room.gameState.players[pi].disconnected = true;
-          const oi = pi===0?1:0;
-          sendGameState(room, oi);
-          sendSpectatorGameState(room);
-          // Wer nach 60 s nicht zurück ist, verliert den ganzen SATZ — auch zwischen zwei Spielen (Ergebnisbild, Side-Deck-Phase, Startspieler-Wahl).
-          // Früher endete nur das laufende Spiel, und im nächsten wartete der Gegner für immer auf den Verschwundenen.
-          const timer = setTimeout(async () => {
-            disconnectTimers.delete(currentUser.userId);
-            if (rooms.get(activeRoomId) !== room || !room.gameState) return;
-            try {
-              if (satzOffen(room)) await endGame(room, oi, 'disconnect_timeout', { nurSatzende: true });
-              else if (!room.gameState.result) await endGame(room, oi, 'disconnect_timeout', { satzEnde: true });
-            } catch (e) { console.error('[endGame] error:', e.message); }
-            if (room.gameState.players[pi]?.disconnected) nachErgebnisGegangen(room, pi);   // (kam er während der Wertung zurück, bleibt er)
-          }, 60000);
-          disconnectTimers.set(currentUser.userId, timer);
+          trennungsFrist(room, pi);
         }
         return;
       }
