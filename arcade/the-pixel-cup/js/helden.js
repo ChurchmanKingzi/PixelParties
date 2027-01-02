@@ -41,6 +41,15 @@ export const HELDEN = {
       d: { name: 'Snake Slash', vor: .38, nach: .32, treff: .14, schaden: 3, text: 'Snaps forward with a very long reach.' },
     },
   },
+  ida: {                                               // Paare [kalt, glühend]: je mehr Leben sie verloren hat, desto weiter rechts (ida.js)
+    name: 'Ida', voll: 'Ida, the Adept of Destruction', lp: 160, musik: 'lunapele', passiv: ['Burning Rage', 'Starts weak, but every wound makes her hotter and stronger!'],
+    faehig: {
+      w: { name: 'Wildfire', vor: [.6, .42], nach: [1.05, .7], treff: .5, schaden: [2, 7], dauer: [.45, .75], tempo: [270, 380], r: [0, 5], brand: [1, 1.6], brennt: [1.6, 3.5], fleck: [5, 9], text: 'Zigzags ahead as a flame and sets the ground on fire.' },
+      a: { name: 'Crossfire', vor: [.4, .2], nach: [.55, .34], schaden: [2, 4], anzahl: [1, 2], tempo: [180, 250], leben: [.3, .6], r: [4, 9], frisst: [1, 2], text: 'Flames shoot out in an X, but never straight ahead!' },
+      s: { name: 'Flame Avalanche', vor: [1.2, .9], nach: [1, .65], schaden: [12, 26], breit: [16, 50], tief: [7, 15], tempo: [52, 74], leben: [3, 7], text: 'A huge wall of fire rolls ahead. Easy to interrupt!' },
+      d: { name: 'Burning Fist', vor: [.16, .1], nach: [.52, .36], treff: .14, schaden: [2, 7], weite: [16, 21], stoss: [130, 230], text: 'A simple punch with a fist on fire.' },
+    },
+  },
 };
 export const KOEPFE = Object.keys(HELDEN);
 export const GEWICHT_TEXT = { leicht: ['Light', 'fast, but easy to interrupt'], mittel: ['Medium', 'balanced'], schwer: ['Heavy', 'slow, but hard to interrupt'] };
@@ -49,7 +58,7 @@ export const TASTEN = ['w', 'a', 's', 'd'];
 // AUSSEHEN („Look“): die Grundfigur und ihre Skins aus Pixel Parties (data/skins.json). Die Blätter eines Skins (tools/skins.py) haben dieselben Bilder, Zeiten und Düsen wie das
 // Original, nur das Aussehen ist anders; darum gibt es für sie keine eigene .json. Regeln (Spielgestalter 1.1.2027): Selbst spielen darf man einen Skin nur, wenn man ihn in Pixel
 // Parties freigeschaltet hat; der Gegner darf jeden tragen. Zwei Kämpfer sehen nie gleich aus; reichen die Skins nicht, tragen die übrigen Recolors (recolor.js, aufstellung.js).
-export const SKINS = { monia: { 'lightning-fast-monia': 'Lightning-Fast Monia', 'delusional-monia': 'Delusional Monia' }, bartas: { 'alien-invader-bartas': 'Alien Invader Bartas' }, beato: { 'beato-the-golden-witch': 'Beato the Golden Witch' }, karian: { 'mega-warrior-karian': 'Mega-Warrior Karian' } };
+export const SKINS = { monia: { 'lightning-fast-monia': 'Lightning-Fast Monia', 'delusional-monia': 'Delusional Monia' }, bartas: { 'alien-invader-bartas': 'Alien Invader Bartas' }, beato: { 'beato-the-golden-witch': 'Beato the Golden Witch' }, karian: { 'mega-warrior-karian': 'Mega-Warrior Karian' }, ida: { 'ida-the-fire-princess': 'Ida the Fire Princess' } };
 export const looks = (id) => [id, ...Object.keys(SKINS[id] || {})];
 export const lookName = (id, look) => (SKINS[id] && SKINS[id][look]) || HELDEN[id].voll;
 /** besitz: Menge der freigeschalteten Skins (Namen). */

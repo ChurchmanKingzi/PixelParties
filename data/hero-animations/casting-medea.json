@@ -1,0 +1,15 @@
+{
+  "hero": "Casting Medea",
+  "sheet": "casting-medea.png",
+  "frameWidth": 96,
+  "frameHeight": 79,
+  "frames": 48,
+  "frameMs": 80,
+  "loop": true,
+  "layout": "horizontal",
+  "skinOf": "Medea, the Swamp Witch",
+  "padTop": 6,
+  "faceX": 51,
+  "faceY": 44,
+  "footY": 64
+}

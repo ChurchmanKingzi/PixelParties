@@ -17,7 +17,7 @@ export function gruppenAnzeige(S, duell, dt, A, farben) {
     const bx = x + 43, w = W - 45, voll = rufname(f, duell.k.figuren), name = breite(voll) <= w ? voll : HELDEN[f.id].name; text(g, name, bx, 9, { farbe: aus ? '#7f7f7f' : '#ffffff' }); balken(g, bx, 21, w, 8, an, S.spur[i], GRUEN);
     S.hp(f.lp, bx + 16, 34); text(g, A.platzName(i), bx + 37, 34, { farbe: farben[i] }); const sieg = duell.siege[f.team]; for (let s = 0; s < SIEGE; s++) S.pokal(bx + w - 9 - s * 12, 33, sieg > s);
   });
-  if (duell.ich.anim !== 'ko') S.leiste(duell.ich);
+  if (duell.mensch && duell.ich.anim !== 'ko') S.leiste(duell.ich);
 }
 function nachlauf(S, i, an, dt) { S.spur[i] = S.spur[i] < an ? an : Math.max(an, S.spur[i] - dt * .5); }
 
@@ -37,7 +37,7 @@ export function randpfeil(S, f, x, y, farbe) {
   S.g.drawImage(S.portraet(f.look), 4, 0, 20, 20, links ? 13 : B - 33, y - 10, 20, 20);
 }
 /** „Bartas is out!“, solange die anderen weiterkämpfen. */
-export function ausgeschieden(S, duell) { const r = duell.raus[duell.raus.length - 1]; if (!r || duell.phase !== 'kampf' || duell.k.zeit - r.t > 1.7) return; const ich = r.f === duell.ich; text(S.g, ich ? 'You are out!' : rufname(r.f, duell.k.figuren) + ' is out!', B / 2, 60, { an: 'm', gross: 2, farbe: ich ? ['#ff8566', '#e73b41', '#8b0d0d'] : GOLD, kontur: '#270d0c' }); }
-export function zuschauerZeile(S, spult, zeit) { const t = spult ? 'Skipping ahead ...' : 'Space / Click: skip to the end of the round', b = breite(t) + 24; rahmen(S.g, Math.round(B / 2 - b / 2), 322, b, 22, Math.floor(zeit * 2) % 2 && !spult ? '#fad54a' : MATT, '#14285a'); text(S.g, t, B / 2, 330, { an: 'm', farbe: '#ffffff' }); }
+export function ausgeschieden(S, duell) { const r = duell.raus[duell.raus.length - 1]; if (!r || duell.phase !== 'kampf' || duell.k.zeit - r.t > 1.7) return; const ich = duell.mensch && r.f === duell.ich; text(S.g, ich ? 'You are out!' : rufname(r.f, duell.k.figuren) + ' is out!', B / 2, 60, { an: 'm', gross: 2, farbe: ich ? ['#ff8566', '#e73b41', '#8b0d0d'] : GOLD, kontur: '#270d0c' }); }
+export function zuschauerZeile(S, spult, zeit, mensch) { const t = spult ? 'Skipping ahead ...' : (mensch ? 'Space / Click' : 'Space') + ': skip to the end of the round', b = breite(t) + 24; rahmen(S.g, Math.round(B / 2 - b / 2), 322, b, 22, Math.floor(zeit * 2) % 2 && !spult ? '#fad54a' : MATT, '#14285a'); text(S.g, t, B / 2, 330, { an: 'm', farbe: '#ffffff' }); }
 /** Endstand: jeder mit Porträt und gewonnenen Runden. */
 export function endstand(S, duell, y, farben) { const L = duell.k.figuren, W = 116, x0 = Math.round(B / 2 - L.length * W / 2); L.forEach((f, i) => { const x = x0 + i * W; rahmen(S.g, x, y, 36, 36, farben[i], '#14285a'); S.g.drawImage(S.portraet(f.look), x + 4, y + 4); text(S.g, HELDEN[f.id].name, x + 42, y + 6, { farbe: '#ffffff' }); for (let s = 0; s < SIEGE; s++) S.pokal(x + 43 + s * 13, y + 20, duell.siege[f.team] > s); }); }

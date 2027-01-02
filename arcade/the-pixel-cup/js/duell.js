@@ -14,7 +14,7 @@ const KO_ZEIT = 3.2, ZEITLUPE = .75, PUFFER = .2;      // PUFFER: so lange wird 
 export function verschieden(L) { const weg = new Set(); return L.map(w => { const look = [w.look || w.id, ...alleLooks(w.id)].find(l => !weg.has(l)); weg.add(look); return { ...w, look }; }); }
 
 export class Duell {
-  /** wahl: { arena, kaempfer: [{ id, look?, team? }, …] } (ohne team ist jeder sein eigenes), der Spieler zuerst; fürs Duell zu zweit auch kurz { ich, gegner, arena, ichLook?, gegnerLook? }.
+  /** wahl: { arena, kaempfer: [{ id, look?, team?, stufe? }, …] } (ohne team ist jeder sein eigenes, ohne stufe spielt die CPU auf Hard), der Spieler zuerst; fürs Duell zu zweit auch kurz { ich, gegner, arena, ichLook?, gegnerLook? }.
    *  cpus: je Kämpfer Optionen der CPU oder null = Spieler; was fehlt, ist CPU. Jede CPU ohne `profil` bekommt eines gelost und behält es das ganze Match (`profile`, nirgends angezeigt). */
   constructor(blaetter, wahl, cpus = [null]) {
     const L = wahl.kaempfer || [{ id: wahl.ich, look: wahl.ichLook }, { id: wahl.gegner, look: wahl.gegnerLook }]; this.teams = [...new Set(L.map((w, i) => w.team === undefined ? i : w.team))];
@@ -24,7 +24,7 @@ export class Duell {
   neueRunde() {
     this.runde++; const arena = ARENEN[this.wahl.arena], k = this.k = new Kampf(this.blaetter, arena, this.zufall), L = this.kaempfer, P = plaetze(arena, L.length, L.map(w => w.team)), [mx, my] = mitteVon(arena);
     L.forEach(({ id, look, team }, i) => { const f = k.dazu(id, ...P[i], richtung(mx - P[i][0], my - P[i][1]), look, team); f.siege = this.siege[team]; }); [this.ich, this.gegner] = k.figuren;
-    this.koepfe = k.figuren.map((f, i) => (this.cpus[i] ? new Cpu(k, f, { ...this.cpus[i], profil: this.profile[i] }) : null)); this.raus = []; this.puffer = null; this.phase = 'auftakt'; this.t = 0; this.sieger = null; this.angesagt = false;
+    this.koepfe = k.figuren.map((f, i) => (this.cpus[i] ? new Cpu(k, f, { stufe: this.kaempfer[i].stufe, ...this.cpus[i], profil: this.profile[i] }) : null)); this.raus = []; this.puffer = null; this.phase = 'auftakt'; this.t = 0; this.sieger = null; this.angesagt = false;
   }
   /** Welche Teams stehen noch? */
   get uebrig() { return [...new Set(this.k.figuren.filter(f => f.anim !== 'ko').map(f => f.team))]; }
@@ -43,8 +43,10 @@ export class Duell {
       if (this.t > KO_ZEIT) { if (Math.max(...this.siege) >= SIEGE) { this.phase = 'ende'; this.t = 0; } else this.neueRunde(); }
     }
   }
-  /** Der Spieler ist draußen, die anderen kämpfen noch: Er darf den Rest überspringen (`spule`). */
-  get zuschauer() { return this.phase === 'kampf' && !this.koepfe[0] && this.ich.anim === 'ko'; }
+  /** Spielt ein Mensch mit, oder kämpfen nur Computer? */
+  get mensch() { return !this.koepfe[0]; }
+  /** Der Spieler ist draußen oder war nie dabei, und es wird noch gekämpft: Er darf den Rest überspringen (`spule`). */
+  get zuschauer() { return this.phase === 'kampf' && (!this.mensch || this.ich.anim === 'ko'); }
   /** Den Rest der Runde stumm zu Ende rechnen, höchstens `schritte` auf einmal. Rückgabe: fertig? */
   spule(schritte = 400) { for (let i = 0; i < schritte && this.phase === 'kampf'; i++) { this.schritt(DT); this.k.klaenge.length = this.k.fx.length = 0; } return this.phase !== 'kampf'; }
   get gewonnen() { return this.siege[0] >= SIEGE; }

@@ -10,6 +10,7 @@ const TON = {
   wand: { spiel: 'heavy_impact', volume: 1, rate: .9 }, verpuppen: ['licht', .8, 1.3], gestalt: ['verwandlung', 1.1, .9],
   griff: ['anlauf', .6, 1.6], wurf: { spiel: 'slash', volume: .4, rate: .8 }, felswaechst: ['aufprall', 1, .7], felstreffer: ['aufprall', .8, 1.5], felsbricht: ['zerschellt', 1, .7], streuen: ['bluete', .7, .8], stacheln: ['einschlag', 1, 1.3], pieks: ['treffer', .7, 1.4],
   ausholen: ['aufladen', .7, 2.2], klinge: { spiel: 'slash', volume: .7, rate: 1.8 }, wirbelklinge: { spiel: 'slash', volume: 1, rate: .75 },
+  entflammt: { spiel: 'elem_fire', volume: .8, rate: 1.1 }, zischt: ['ramme', 1, 1.5], funken: ['zisch', .8, 1.2], feuerstoss: { spiel: 'elem_fire', volume: .7, rate: 1.5 }, glimmt: ['aufladen', 1, 1.3], lawine: { spiel: 'explosion_big', volume: .9, rate: .8 }, verpufft: ['zisch', 1, .7], grollt: ['feuer', .9, .7], brennt: { spiel: 'burn', volume: .7, rate: 1.2 }, zisch: ['zisch', .6, 1.5, .1],
   sieg: { spiel: 'victory', volume: .9 }, niederlage: { spiel: 'defeat', volume: .7 }, wahl: { spiel: 'match_found', volume: .8 },
 };
 export const NAMEN = Object.keys(TON), GELIEHEN = [...new Set(Object.values(TON).filter(Array.isArray).map(t => t[0]))], AUS_DEM_SPIEL = [...new Set(Object.values(TON).filter(t => t.spiel).map(t => t.spiel))];

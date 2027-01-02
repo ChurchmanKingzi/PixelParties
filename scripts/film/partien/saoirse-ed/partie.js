@@ -5,7 +5,7 @@ const SM = 'Summoning Magic', TRUHE = 'Treasure Chest', BAN = 'Golden Bananas', 
   PR = 'Deepsea Primordium', WI = 'Deepsea Witch', MO = 'Deepsea Monstrosity', PI = 'Deepsea Pirate', MU = 'Deepsea Mummy', WW = 'Deepsea Werewolf', BAT = 'Deepsea Bats', JACK = "Deepsea Jack O' Lantern", GOTT = 'Dark Deepsea God', CHEESE = 'Cute Cheese', BLOB = 'Sandy Blob';
 const ja = { confirmed: true }, nein = { confirmed: false }, hol = (cardName, source = 'deck') => ({ cardName, source }), platz = (heroIdx, slotIdx) => ({ heroIdx, slotIdx }), H = (p, h) => [`hero-${p}-${h}`], E = (p, h, s) => `equip-${p}-${h}-${s}`, wahl = optionId => ({ optionId }), alles = rest => gs => wahl(String(gs.players[0].gold - rest));   // Logan: alles bis auf `rest` anlegen
 module.exports = {
-  spieler: 'Ed', beginnt: 0, blick: 0, offen: true, ohneSkins: true, feld: 'dueltisch', serie: 3, bausteine: ['tiefsee', 'affen'], gegnerDeck: 'campaign-academy_saoirse',
+  spieler: 'Ed', beginnt: 0, blick: 0, offen: true, ohneSkins: true, feld: 'dueltisch', serie: 3, bausteine: ['tiefsee', 'affen', 'strand'], gegnerDeck: 'campaign-academy_saoirse',
   deck: {
     helden: [{ hero: 'Güldefaber, the King of Dwarfs', ability1: 'Toughness', ability2: WEALTH }, { hero: 'Logan, the Investment Monkee', ability1: 'Trade', ability2: WEALTH }, { hero: 'Rool, the Troll Guard', ability1: 'Pillage', ability2: WEALTH }],
     main: { 'Bamboo Shield': 2, 'Cheeky Monkee': 4, [CRIM]: 4, 'Deepsea Idol': 2, 'Golden Ankh': 3, 'Golden Apple': 2, [BAN]: 4, Juice: 2, 'Magic Ruby': 2, [MIMIC]: 3, [NIM]: 4, 'Non-Fungible Monkee': 4, 'Play Money': 2, 'Pocket Catapult': 3, 'Resilient Monkee': 4, 'Smug Coin': 1, [SM]: 4, Trade: 2, [TRUHE]: 4, [WEALTH]: 4 },
