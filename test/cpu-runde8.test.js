@@ -28,6 +28,9 @@ test('Spät in der Partie und ohne Suche: was nur ihr schadet, bleibt liegen, N�
 test('Crestina: aus dem Vorrat spielt sie jede Kartenart', () => {
   for (const [k, v] of Object.entries(E.vorrat)) assert.equal(v, 'gespielt', k);
 });
+const JE_KOPIE = [[true, false, 0], [false, true, 0], [false, false, 0], [false, true, 0], [false, true, 0]];
+gleich('Crestina: jede Kopie hat ihre eigene Stufe, auch für die CPU [von der Hand, aus dem Vorrat, abgelehnt]; Wolflesia wirkt Spells aus dem Vorrat', 'vorratStufe', {
+  Explosion: JE_KOPIE, Haressassin: JE_KOPIE, wolflesia: [false, true, 0], heroes: [[1, 2], [2]] });
 gleich('„Immune" nach Freeze oder Stun: der letzte Hero wird trotzdem besiegt', 'immun', [true, true]);
 gleich('Zielwahl: Schadenskarten mit „heal" im Text treffen den Gegner, Life Serum den schwächsten eigenen Hero, Petrifying Potion den stärksten gegnerischen', 'ziele', {
   frostBreaker: true, thawBlader: true, fruitBat: true, pressure: [true, 0], lifeSerum: [[400, 400, 400], [400, 250, 400]], petrifying: [[false, true, false], [false, false, false]] });

@@ -1050,12 +1050,12 @@ async function runActionPhase(engine, helpers) {
     // Enumerate one candidate per eligible hero — MCTS evaluates hero
     // assignment as a decision dimension instead of collapsing to the
     // heuristic-picked hero. If no hero is eligible, skip the card.
-    const eligible = listEligibleHeroesForActionCard(engine, cpuIdx, cd, ausVorrat ? undefined : handIdx);   // Als Ruling (Al 26.10.): je Handkopie
+    const eligible = listEligibleHeroesForActionCard(engine, cpuIdx, cd, ortVon(engine, handIdx, ausVorrat));   // Als Ruling (Al 26.10.): je Handkopie
     if (cd.cardType !== 'Creature') for (const { physOwner, heroIdx: hi, hero } of fremdeHelden) {
       const v = engine.validateActionPlay(cpuIdx, cardName, handIdx, hi, [cd.cardType], { fromCreation: ausVorrat, charmedOwner: physOwner });
       if (!v?.isActionPhase || (v.isInherentAction && !script?.cpuMeta?.optionalInherent)) continue;
       if (Leitplanken.veto(engine, cpuIdx, { art: 'karte', cardName, cardType: cd.cardType, heroIdx: hi, zusatz: false, charmedOwner: physOwner })) continue;
-      candidates.push({ cardName, handIdx, heroIdx: hi, fromCreation: ausVorrat, charmedOwner: physOwner, cardType: cd.cardType, level: engine.aktuelleStufe(cd, cpuIdx, ausVorrat ? {} : { handIdx }), typeScore: typePriority[cd.cardType], casterAtk: hero.atk || 0 });
+      candidates.push({ cardName, handIdx, heroIdx: hi, fromCreation: ausVorrat, charmedOwner: physOwner, cardType: cd.cardType, level: engine.aktuelleStufe(cd, cpuIdx, ortVon(engine, handIdx, ausVorrat)), typeScore: typePriority[cd.cardType], casterAtk: hero.atk || 0 });
     }
     if (!eligible.length) { if (_trace) cpuLog(`[trace] ${cardName}: FILTER keine eligible Heroes`); continue; }
     if (_trace) cpuLog(`[trace] ${cardName}: KANDIDAT (heroes=${eligible.map(e=>e.hi).join(',')})`);
@@ -1068,7 +1068,7 @@ async function runActionPhase(engine, helpers) {
     // drift onto a higher-level hero by accident.
     let heroPool;
     if (cd.cardType === 'Creature') {
-      const lowHi = pickHeroForActionCard(engine, cpuIdx, cd, cardName, ausVorrat ? undefined : handIdx);
+      const lowHi = pickHeroForActionCard(engine, cpuIdx, cd, cardName, ortVon(engine, handIdx, ausVorrat));
       // Der passendste Held zuerst; die übrigen nur als Ersatz (Schleife unten bricht nach dem ersten Helden mit Kandidaten ab).
       // Spielgestalter 14.12.2026 (Deepsea Terror): „geeignet" ist bei Deepseas JEDER Held, solange ein tauschbarer Deepsea liegt (der Tausch
       // umgeht Level und freie Zone) — der so gewählte Held kann die NORMALE Beschwörung auf einen freien Platz oft gar nicht (keine Summoning
@@ -1093,7 +1093,7 @@ async function runActionPhase(engine, helpers) {
     for (const e of heroPool) {
       if (_kreaturKandidat) break;   // Creature: nur der erste Held, der sie wirklich beschwören kann
       const heroIdx = e.hi;
-      if (cd.cardType === 'Creature' && !cpuCanSummonHere(engine, cpuIdx, cardName, heroIdx)) { if (_trace) cpuLog(`[trace] ${cardName}: FILTER canSummon hero=${heroIdx}`); continue; }
+      if (cd.cardType === 'Creature' && !cpuCanSummonHere(engine, cpuIdx, cardName, heroIdx, ausVorrat ? handIdx : null)) { if (_trace) cpuLog(`[trace] ${cardName}: FILTER canSummon hero=${heroIdx}`); continue; }
       // Creatures MIT Zielplatz prüfen (Spielgestalter 14.12.2026, Deepsea Terror): ob eine Beschwörung „inhärent" ist, hängt bei Deepseas
       // (Bounce-Place) am Platz — ohne Platz meldete die Engine „Zusatzaktion", sobald irgendein tauschbarer Deepsea auf dem Brett lag, und
       // die Zeile unten warf JEDE Deepsea-Kandidatur aus der Action Phase (die CPU beschwor nichts, obwohl freie Plätze da waren). Kandidaten
@@ -1170,7 +1170,7 @@ async function runActionPhase(engine, helpers) {
           candidates.push({
             cardName, handIdx, heroIdx, zoneSlot: z, fromCreation: ausVorrat,
             cardType: cd.cardType,
-            level: engine.aktuelleStufe(cd, cpuIdx, ausVorrat ? { heroIdx } : { handIdx, heroIdx }),   // Stufen-Regel: aktuelle Stufe der Kopie (Castle/Ethan …)
+            level: engine.aktuelleStufe(cd, cpuIdx, { ...ortVon(engine, handIdx, ausVorrat), heroIdx }),   // Stufen-Regel: aktuelle Stufe der Kopie (Castle/Ethan …)
             typeScore: typePriority[cd.cardType],
             casterAtk,
           });
@@ -1179,7 +1179,7 @@ async function runActionPhase(engine, helpers) {
         candidates.push({
           cardName, handIdx, heroIdx, fromCreation: ausVorrat,
           cardType: cd.cardType,
-          level: engine.aktuelleStufe(cd, cpuIdx, ausVorrat ? { heroIdx } : { handIdx, heroIdx }),   // Stufen-Regel: aktuelle Stufe der Kopie (Castle/Ethan …)
+          level: engine.aktuelleStufe(cd, cpuIdx, { ...ortVon(engine, handIdx, ausVorrat), heroIdx }),   // Stufen-Regel: aktuelle Stufe der Kopie (Castle/Ethan …)
           typeScore: typePriority[cd.cardType],
           casterAtk,
         });
@@ -3204,7 +3204,7 @@ async function playDiscardSensitiveCreatures(engine, helpers) {
       if (!detectDiscardSensitiveSummon(script, engine, cpuIdx)) continue;
       if (!isFirstTurnSafe(engine, cpuIdx, cardName, cd)) continue;
 
-      const heroIdx = pickHeroForActionCard(engine, cpuIdx, cd, cardName, ausVorrat ? undefined : handIdx);
+      const heroIdx = pickHeroForActionCard(engine, cpuIdx, cd, cardName, ortVon(engine, handIdx, ausVorrat));
       if (heroIdx < 0) continue;
       // Platz VOR der Prüfung (wie im Gratis-Pfad): ohne Platz hält die Engine Deepseas für inhärent, sobald ein tauschbarer da ist.
       const zoneSlot = pickCreatureZoneSlot(engine, cpuIdx, heroIdx, cardName);
@@ -3220,7 +3220,7 @@ async function playDiscardSensitiveCreatures(engine, helpers) {
       // pass so the loop's progress check doesn't infinite-spin trying
       // the same unplayable card.
       if (!v.isInherentAction) {
-        const typeId = engine.findAdditionalActionForCard(cpuIdx, cardName, heroIdx);
+        const typeId = engine.findAdditionalActionForCard(cpuIdx, cardName, heroIdx, undefined, ortVon(engine, handIdx, ausVorrat));
         if (!typeId) continue;
       }
       // Leitplanken wie im Gratis-Pfad (z. B. kein Tausch, der Dark Deepsea God die Tribute nimmt).
@@ -3532,7 +3532,7 @@ function _planArtifactPlay(engine, pi, cardName, handIdx, cardData) {
   const gs = engine.gs;
   const ps = gs.players[pi];
 
-  if (ps.itemLocked && (ps.hand || []).length < 2) return null;
+  if (ps.itemLocked && (ps.hand || []).length < (ps._spielfrageNichtAusHand ? 1 : 2)) return null;   // eine ANDERE Handkarte zahlt (wie der Server)
   if (ps._creationLockedNames?.has(baseCardName(cardName))) return null;   // v876
 
   // v657: scharfgestellter Gratis-Kauf (Dajan, Conqueror) — Artefakte
@@ -4623,17 +4623,17 @@ async function fireAdditionalActions(engine, helpers) {
       // und z. B. Friendships Frei-Zauber verfiel jede Runde. Jetzt:
       // Heuristik-Held zuerst (bester Caster gewinnt bei Deckung),
       // danach alle übrigen legalen Helden auf Deckung prüfen.
-      const prefHero = pickHeroForActionCard(engine, cpuIdx, cd, cardName, ausVorrat ? undefined : handIdx);   // Als Ruling (Al 26.10.): je Handkopie
+      const prefHero = pickHeroForActionCard(engine, cpuIdx, cd, cardName, ortVon(engine, handIdx, ausVorrat));   // Als Ruling (Al 26.10.): je Handkopie
       if (prefHero < 0) { swapDiag(engine, `summon:kein-held:${cardName}`); continue; }
       const heroOrder = [prefHero];
-      for (const e of listEligibleHeroesForActionCard(engine, cpuIdx, cd, ausVorrat ? undefined : handIdx)) {
+      for (const e of listEligibleHeroesForActionCard(engine, cpuIdx, cd, ortVon(engine, handIdx, ausVorrat))) {
         if (e.hi !== prefHero) heroOrder.push(e.hi);
       }
       let heroIdx = -1;
       let _presetSlot = -1;
       let _presetInherent = false;
       for (const hi of heroOrder) {
-        if (tried.has(cardName + '|' + hi)) continue;
+        if (tried.has((ausVorrat ? 'v' : '') + cardName + '|' + hi)) continue;
         // ── Slot ZUERST, dann validieren (Messung 29.7. 14:01) ──────
         // Der Server lehnte 3702 von 3778 Normal-Beschwörungen ab
         // ("server-nein"), obwohl das Gate zugestimmt hatte. Ursache ist
@@ -4658,7 +4658,7 @@ async function fireAdditionalActions(engine, helpers) {
         if (!v) { swapDiag(engine, `summon:illegal:${cardName}`); continue; }
         if (!v.isMainPhase) { swapDiag(engine, `summon:falsche-phase:${cardName}`); continue; }
         // Dasselbe `canSummon`-Gate wie der Server (siehe cpuCanSummonHere).
-        if (ct === 'Creature' && !cpuCanSummonHere(engine, cpuIdx, cardName, hi)) {
+        if (ct === 'Creature' && !cpuCanSummonHere(engine, cpuIdx, cardName, hi, ausVorrat ? handIdx : null)) {
           swapDiag(engine, 'pick:cansummon-nein');
           swapDiag(engine, `cansummon-nein:${cardName}`);
           continue;
@@ -4673,7 +4673,7 @@ async function fireAdditionalActions(engine, helpers) {
           // wenn kein Grant vorliegt. Ohne Zähler war dieser häufigste
           // Ausgang unsichtbar. Al erreicht 0.86 Grants je RUNDE, die
           // CPU 0.09 je Zug — Faktor 10.
-          if (!engine.findAdditionalActionForCard(cpuIdx, cardName, hi)) {
+          if (!engine.findAdditionalActionForCard(cpuIdx, cardName, hi, undefined, ortVon(engine, handIdx, ausVorrat))) {
             swapDiag(engine, `grant:kein-grant-beim-check:mp${engine.gs?.currentPhase === 4 ? '2' : '1'}`);
             // Zusaetzlich unter dem `summon:`-Praefix, damit dieser Grund
             // in der Beschwoerungs-Diagnose des Trainers auftaucht — und
@@ -4724,7 +4724,7 @@ async function fireAdditionalActions(engine, helpers) {
       zoneSlot = (pick.presetSlot >= 0)
         ? pick.presetSlot
         : pickCreatureZoneSlot(engine, cpuIdx, pick.heroIdx, pick.cardName);
-      if (zoneSlot < 0) { tried.add(pick.cardName + '|' + pick.heroIdx); continue; }
+      if (zoneSlot < 0) { tried.add((pick.fromCreation ? 'v' : '') + pick.cardName + '|' + pick.heroIdx); continue; }
     }
     let _playReturn = null;
     const actionFn = async () => {
@@ -5024,7 +5024,7 @@ async function fireAdditionalActions(engine, helpers) {
         }
       } catch { /* nie stören */ }
     }
-    if (!committed || !played) tried.add(pick.cardName + '|' + pick.heroIdx);
+    if (!committed || !played) tried.add((pick.fromCreation ? 'v' : '') + pick.cardName + '|' + pick.heroIdx);
     await pauseAction(engine);
   }
 }
@@ -5061,10 +5061,10 @@ async function fireCreatureCasts(engine, helpers) {
     for (const c of casters) {
       if (!c?.eligibleHandCards?.length) continue;
       const namen = new Set(c.eligibleHandCards);
-      for (let handIdx = 0; handIdx < ps.hand.length && !pick; handIdx++) {
-        const cardName = ps.hand[handIdx];
+      for (const { liste, ausVorrat } of cpuQuellen(engine, ps, cpuIdx)) for (let handIdx = 0; handIdx < liste.length && !pick; handIdx++) {
+        const cardName = liste[handIdx];
         if (!namen.has(cardName)) continue;
-        const schluessel = `${c.creatureInstId}|${cardName}`;
+        const schluessel = `${c.creatureInstId}|${ausVorrat ? 'v' : ''}${cardName}`;
         if (tried.has(schluessel)) continue;
         const cd = cardDB[cardName];
         if (!cd || cd.cardType !== 'Spell') continue;
@@ -5076,7 +5076,7 @@ async function fireCreatureCasts(engine, helpers) {
         if (!isFirstTurnSafe(engine, cpuIdx, cardName, cd)) continue;
         if (!cardHasAnyViableEnemyTarget(engine, cpuIdx, cardName, cd)) continue;
         // Dieselbe Legalität wie der Server (doPlaySpell: `kreaturWirkerId`).
-        const v = engine.validateActionPlay(cpuIdx, cardName, handIdx, c.heroIdx, ['Spell'], { kreaturWirkerId: c.creatureInstId });
+        const v = engine.validateActionPlay(cpuIdx, cardName, handIdx, c.heroIdx, ['Spell'], { kreaturWirkerId: c.creatureInstId, ...(ausVorrat ? { fromCreation: true } : {}) });
         if (!v) { tried.add(schluessel); continue; }
         if (typeof script?.cpuPlayVeto === 'function') {
           let veto = false;
@@ -5084,7 +5084,7 @@ async function fireCreatureCasts(engine, helpers) {
           if (veto) { tried.add(schluessel); continue; }
         }
         if (Leitplanken.veto(engine, cpuIdx, { art: 'karte', cardName, cardType: 'Spell', heroIdx: c.heroIdx, zusatz: true })) { tried.add(schluessel); continue; }
-        pick = { cardName, handIdx, heroIdx: c.heroIdx, viaCreatureInstId: c.creatureInstId, wirker: c.cardName, schluessel, script };
+        pick = { cardName, handIdx, fromCreation: ausVorrat, heroIdx: c.heroIdx, viaCreatureInstId: c.creatureInstId, wirker: c.cardName, schluessel, script };
       }
       if (pick) break;
     }
@@ -5096,6 +5096,7 @@ async function fireCreatureCasts(engine, helpers) {
       await helpers.doPlaySpell(helpers.room, cpuIdx, {
         cardName: pick.cardName,
         handIndex: pick.handIdx,
+        fromCreation: pick.fromCreation || undefined,
         heroIdx: pick.heroIdx,
         viaCreatureInstId: pick.viaCreatureInstId,
       });
@@ -5207,15 +5208,20 @@ function cardCanBouncePlaceAtHero(engine, pi, heroIdx, cardName) {
 
 // Als Ruling (Al 26.10.): „Rocky Slime reduziert nur das Level einer einzelnen Kopie!“ — `handIdx` (optional) = die konkrete Handkopie — dann gilt das Heldenstufen-Tor DIESER Kopie,
 // sonst „irgendeine Kopie genügt" (Namensliste). Aufrufer, die eine Kopie spielen wollen, geben ihren Index mit (nicht für Karten aus Crestinas Vorrat).
-function listEligibleHeroesForActionCard(engine, pi, cardData, handIdx) {
+/** Stufen-Angabe der Kopie an `platz`: auf der Hand bzw. in Crestinas Vorrat (`engine.kopieOrt` — der Rabatt einer gleichnamigen Handkarte gilt dort nicht). */
+const ortVon = (engine, platz, ausVorrat) => (engine.kopieOrt ? engine.kopieOrt(platz, ausVorrat) : ausVorrat ? { handIdx: -1, vorratIdx: platz } : { handIdx: platz });
+/** `ort`: konkrete Kopie — Handindex oder Angabe aus `ortVon`; fehlt sie, zählt die günstigste Kopie des Namens. */
+const ortLesen = (ort) => (ort && typeof ort === 'object' ? ort : Number.isInteger(ort) && ort >= 0 ? { handIdx: ort } : undefined);
+
+function listEligibleHeroesForActionCard(engine, pi, cardData, ort) {
   // Im Auswertungs-Scope einmal je (Seite, Karte, Handkopie); der Aufrufer bekommt eine Kopie (er sortiert/ergänzt die Liste teils).
   if (engine._evalScope && cardData && typeof cardData === 'object') {
-    const key = pi + '|' + engine._scopeCardIdOf(cardData) + '|' + (Number.isInteger(handIdx) ? handIdx : '');
-    return engine._scoped('eligibleHeroes', key, () => listEligibleHeroesForActionCardRoh(engine, pi, cardData, handIdx)).map(e => ({ ...e }));
+    const o = ortLesen(ort), key = pi + '|' + engine._scopeCardIdOf(cardData) + '|' + (o ? o.handIdx + ',' + (o.vorratIdx ?? '') : '');
+    return engine._scoped('eligibleHeroes', key, () => listEligibleHeroesForActionCardRoh(engine, pi, cardData, ort)).map(e => ({ ...e }));
   }
-  return listEligibleHeroesForActionCardRoh(engine, pi, cardData, handIdx);
+  return listEligibleHeroesForActionCardRoh(engine, pi, cardData, ort);
 }
-function listEligibleHeroesForActionCardRoh(engine, pi, cardData, handIdx) {
+function listEligibleHeroesForActionCardRoh(engine, pi, cardData, ort) {
   const gs = engine.gs;
   const ps = gs.players[pi];
   const eligible = [];
@@ -5233,7 +5239,7 @@ function listEligibleHeroesForActionCardRoh(engine, pi, cardData, handIdx) {
       if (engine.heroSideOf && engine.heroSideOf(pi, hero) !== pi) continue;
       if (hero.statuses?.frozen || hero.statuses?.stunned) continue;
       if (hero.statuses?.negated && cardData.cardType === 'Spell') continue;
-      if (!engine.heroMeetsLevelReq(pi, hi, cardData, Number.isInteger(handIdx) && handIdx >= 0 ? { handIdx } : undefined)) continue;
+      if (!engine.heroMeetsLevelReq(pi, hi, cardData, ortLesen(ort))) continue;
     }
 
     if (cardData.cardType === 'Creature') {
@@ -5342,10 +5348,10 @@ function deckIsDangerouslySmall(engine, pi) {
   return dl <= th;
 }
 
-function pickHeroForActionCard(engine, pi, cardData, cardName, handIdx) {   // Als Ruling (Al 26.10.): `handIdx` = konkrete Handkopie (s. `listEligibleHeroesForActionCard`)
+function pickHeroForActionCard(engine, pi, cardData, cardName, ort) {   // Als Ruling (Al 26.10.): `ort` = konkrete Kopie (s. `listEligibleHeroesForActionCard`)
   const gs = engine.gs;
   const ps = gs.players[pi];
-  const eligible = listEligibleHeroesForActionCard(engine, pi, cardData, handIdx);
+  const eligible = listEligibleHeroesForActionCard(engine, pi, cardData, ort);
   if (!eligible.length) return -1;
 
   // Ascension priority: if any eligible hero declares this card progresses
@@ -5483,8 +5489,8 @@ function findSpendableSummonGrantPlay(engine, cpuIdx) {
   // Als Ruling (Al 26.10.): Heldenstufen-Tor je KOPIE — nicht mehr nur die ERSTE Kopie eines Namens prüfen — sonst bliebe eine spielbare (durch Rocky Slime gesenkte) zweite Kopie unentdeckt,
   // wenn die erste am Tor scheitert. Je Name und Held reicht die erste LEGALE Kopie (`_legalFuer`).
   const _legalFuer = new Set();
-  for (let handIndex = 0; handIndex < (ps.hand || []).length; handIndex++) {
-    const cardName = ps.hand[handIndex];
+  for (const { liste, ausVorrat } of cpuQuellen(engine, ps, cpuIdx)) for (let handIndex = 0; handIndex < liste.length; handIndex++) {
+    const cardName = liste[handIndex], ort = ortVon(engine, handIndex, ausVorrat);
     const cd = cardDB[cardName];
     if (!cd || cd.cardType !== 'Creature') continue;
     for (let heroIdx = 0; heroIdx < (ps.heroes || []).length; heroIdx++) {
@@ -5495,7 +5501,7 @@ function findSpendableSummonGrantPlay(engine, cpuIdx) {
       // Slot eines toten Helden ist legal und war hier ausgeschlossen.
       if (hero.hp <= 0 && !cardCanBouncePlaceAtHero(engine, cpuIdx, heroIdx, cardName)) continue;
       let typeId = null;
-      try { typeId = engine.findAdditionalActionForCard(cpuIdx, cardName, heroIdx); } catch { }
+      try { typeId = engine.findAdditionalActionForCard(cpuIdx, cardName, heroIdx, undefined, ort); } catch { }
       if (!typeId) continue;
       // ── SLOT ZUERST, dann Legalität (Messung 30.7.) ──────────────────
       // Hier stand ein STRIKTES `heroMeetsLevelReq` VOR der Slot-Wahl.
@@ -5515,18 +5521,18 @@ function findSpendableSummonGrantPlay(engine, cpuIdx) {
       // enthält Zufall).
       const zoneSlot = pickCreatureZoneSlot(engine, cpuIdx, heroIdx, cardName);
       if (zoneSlot == null || zoneSlot < 0) continue;
-      if (!cpuCanSummonHere(engine, cpuIdx, cardName, heroIdx)) continue;
+      if (!cpuCanSummonHere(engine, cpuIdx, cardName, heroIdx, ausVorrat ? handIndex : null)) continue;
       let legal = false;
       try {
         const v = engine.validateActionPlay(cpuIdx, cardName, handIndex, heroIdx,
-          ['Creature'], { zoneSlot });
+          ['Creature'], { zoneSlot, ...(ausVorrat ? { fromCreation: true } : {}) });
         legal = !!v;
       } catch { legal = false; }
       if (!legal) {
         // Fallback auf den strikten Pfad, falls validateActionPlay in
         // dieser Stellung gar nicht greift (Phasen-Randfälle).
         let strict = false;
-        try { strict = !!engine.heroMeetsLevelReq(cpuIdx, heroIdx, cd, { handIdx: handIndex, noPlacementBypass: true }); } catch { strict = false; }   // Als Ruling (Al 26.10.): genau diese Kopie
+        try { strict = !!engine.heroMeetsLevelReq(cpuIdx, heroIdx, cd, { ...ort, noPlacementBypass: true }); } catch { strict = false; }   // Als Ruling (Al 26.10.): genau diese Kopie
         if (!strict) continue;
       }
       _legalFuer.add(cardName + '|' + heroIdx);
@@ -5537,7 +5543,7 @@ function findSpendableSummonGrantPlay(engine, cpuIdx) {
       // Der Fallback `(cd.level||0)*10` griff ebenfalls nie.
       let val = 0;
       try {
-        val = deckProfile.learnedCardValue(engine, cpuIdx, cardName, engine.aktuelleStufe(cd, cpuIdx, { handIdx: handIndex, heroIdx }) * 10, 1) || 0;   // Stufen-Regel: aktuelle Stufe der Kopie
+        val = deckProfile.learnedCardValue(engine, cpuIdx, cardName, engine.aktuelleStufe(cd, cpuIdx, { ...ort, heroIdx }) * 10, 1) || 0;   // Stufen-Regel: aktuelle Stufe der Kopie
       } catch (err) {
         if (process.env.PP_CPU_DEBUG) console.warn('[cpu] Grant-Spender ohne Lernwert:', err.message);
       }
@@ -5546,11 +5552,11 @@ function findSpendableSummonGrantPlay(engine, cpuIdx) {
       const _platzLvl = (kreaturPlatzNeutral(cardName, cd) && !((ps.supportZones?.[heroIdx] || [])[zoneSlot] || []).length)
         ? beschwoerLevel(engine, cpuIdx, heroIdx, cd) : 0;
       if (!best || val > best.val || (val === best.val && cardName === best.cardName && _platzLvl < best.platzLvl)) {
-        best = { cardName, handIndex, heroIdx, zoneSlot, val, platzLvl: _platzLvl };
+        best = { cardName, handIndex, fromCreation: ausVorrat || undefined, heroIdx, zoneSlot, val, platzLvl: _platzLvl };
       }
     }
   }
-  return best ? { cardName: best.cardName, handIndex: best.handIndex, heroIdx: best.heroIdx, zoneSlot: best.zoneSlot } : null;
+  return best ? { cardName: best.cardName, handIndex: best.handIndex, fromCreation: best.fromCreation, heroIdx: best.heroIdx, zoneSlot: best.zoneSlot } : null;
 }
 
 /**
@@ -5585,10 +5591,10 @@ function findSpendableSummonGrantPlay(engine, cpuIdx) {
  *
  * Deckneutral: Karten ohne `canSummon` liefern true, Verhalten unverändert.
  */
-function cpuCanSummonHere(engine, pi, cardName, heroIdx) {
+function cpuCanSummonHere(engine, pi, cardName, heroIdx, vorratIdx = null) {   // `vorratIdx`: genau diese Kopie in Crestinas Vorrat
   try {
     if (typeof engine.isCreatureSummonable !== 'function') return true;
-    return !!engine.isCreatureSummonable(cardName, pi, heroIdx);
+    return !!engine.isCreatureSummonable(cardName, pi, heroIdx, ...(vorratIdx != null ? [{ fromCreation: true, vorratIdx }] : []));
   } catch { return true; }
 }
 

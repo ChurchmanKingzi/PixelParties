@@ -48,6 +48,33 @@ const SZENEN = {
     }
     return r;
   },
+  // Stufe je Kopie: der Rabatt der Handkarte gilt nicht für die gleichnamige im Vorrat und umgekehrt [von der Hand, aus dem Vorrat, abgelehnte Versuche samt Vorausdenken]; Hero 2 hat nur
+  // Stufe 1, für die ungesenkte Creature kommt nur Hero 3 mit Stufe 2 in Frage. Wolflesia wirkt auch einen Spell aus dem Vorrat.
+  async vorratStufe() {
+    const r = {}, db = Object.fromEntries(require('../data/cards.json').map(c => [c.name, c]));
+    const lauf = async (hand, vorrat, senke, o = {}) => {
+      let nein = 0; const echt = { doPlaySpell: H.doPlaySpell, doPlayCreature: H.doPlayCreature };
+      for (const k of Object.keys(echt)) H[k] = async (...a) => { const v = await echt[k](...a); if (v === false && a[2].fromCreation) nein++; return v; };
+      const schule = db[o.karte || vorrat[0]].spellSchool1;
+      const z = await zug({}, { hand, deck: Array(10).fill('Divinity'), heroes: [{ name: CRESTINA, hp: 900, sup: o.sup || [] }, { hp: 400, abil: o.ohne ? [] : [[schule]] }, { hp: 400, abil: o.stark ? [[schule, schule]] : [] }] },
+        g => { g.ps[1].creationZone = [...vorrat]; vorrat.forEach((n, i) => g.e._trackCard(n, 1, 'creationZone', -1, i)); senke(g); });
+      Object.assign(H, echt);
+      const n = o.karte || vorrat[0];
+      return [hand.includes(n) && !z.hand.includes(n), !z.ps.creationZone.includes(n), nein];
+    };
+    const handMinus = g => { (g.ps[1]._handLevelOffsets ||= {})[0] = -1; }, vorratMinus = g => { g.e._findHandInstanceAt(1, 0, true).counters._vorratStufe = -1; };
+    for (const n of ['Explosion', 'Haressassin']) r[n] = [await lauf([n], [n], handMinus), await lauf([n], [n], vorratMinus), await lauf([], [n], () => {}), await lauf([], [n], vorratMinus), await lauf([], [n], () => {}, { stark: true })];
+const WOLF = 'Wolflesia, the Canine Flower';
+    r.wolflesia = await lauf([], ['Heal'], g => {
+      const w = g.e.cardInstances.find(c => c.name === WOLF); w.counters.attachedHero = 'Rafflesia, the Poison Princess'; require('../cards/effects/wolflesia-the-canine-flower.js').onAttachHero(g.e, { card: w, _engine: g.e });
+      g.ps[1].heroes[0].hp = 100;
+    }, { sup: [WOLF], ohne: true });
+    // Kandidaten-Heroes je Kopie [Hand, Vorrat], die Handkopie ist gesenkt
+    const g = await game({}, { hand: ['Haressassin'], heroes: [{ name: CRESTINA, hp: 900 }, { hp: 400, abil: [['Summoning Magic']] }, { hp: 400, abil: [['Summoning Magic', 'Summoning Magic']] }] }, { phase: 2, active: 1 });
+    g.ps[1].creationZone = ['Haressassin']; g.e._trackCard('Haressassin', 1, 'creationZone', -1, 0); handMinus(g); cpu.installCpuBrain(g.e);
+    r.heroes = [false, true].map(v => cpu._test.listEligibleHeroesForActionCard(g.e, 1, db.Haressassin, v ? g.e.kopieOrt(0, true) : 0).map(e => e.hi));
+    return r;
+  },
   // Nr. 20: der Nachschutz „Immune" nach Freeze/Stun hält keinen Schaden ab
   async immun() {
     const r = [];
