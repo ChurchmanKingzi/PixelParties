@@ -177,6 +177,9 @@ module.exports = {
     return { confirmed: meta.heroHp > meta.amount };
   },
 
+  // Skill Test, mehrere Bubbles: der Spieler der getroffenen Creature entscheidet zuerst, dann reihum (`runHooks`).
+  hookBetroffenerZuerst: { beforeCreatureDamageBatch: true },
+
   hooks: {
     beforeCreatureDamageBatch: async (ctx) => {
       const engine = ctx._engine;

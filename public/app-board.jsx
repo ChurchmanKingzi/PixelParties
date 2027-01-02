@@ -40147,6 +40147,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
   React.useLayoutEffect(() => { try { if (window.ppFx51Anlegen) window.ppFx51Anlegen(); } catch {} return () => { try { if (window.ppFx51Abbruch) window.ppFx51Abbruch(); } catch {} }; }, []);
   const heldenDynamisch = heldenAnzeigen && (user?.dynamic_heroes == null ? true : !!user.dynamic_heroes);
   const isSpectator = gameState.isSpectator || false;
+  const turnierMatch = isSpectator ? null : (cubeMatchInfo || gameState.cubeMatch || null);   // Cube-Turnier: { parentRoomId, childRoomId }; aus dem Spielzustand, falls neu geladen wurde
   const myIdx = gameState.myIndex;
   // ★ Skill Test (>2 Sitze): der Gegner im Hauptfeld ist der „Fokus" — angeklickt
   // (angepinnt) oder, solange nichts angepinnt ist, der Sitz, der gerade am Zug
@@ -56462,10 +56463,10 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
           const flyEl = document.createElement('div');
           flyEl.className = 'card-flight'; // exempt from no-animations kill rule
           flyEl.style.cssText = `position:fixed;left:${sr.left}px;top:${sr.top}px;width:${sr.width}px;height:${sr.height}px;z-index:10200;pointer-events:none;border-radius:0;overflow:hidden;box-shadow:0 0 15px rgba(255,155,58,.8);animation:handStealFly ${dur}ms ease-in-out ${i * 100}ms forwards;--steal-dx:${dx}px;--steal-dy:${dy}px;`;
-          const imgUrl = name ? window.cardImageUrl(name) : null;
+          const imgUrl = name ? window.cardImageUrl(name) : (gameState.players?.[fromPlayer]?.cardback || '/cardback.png');   // ohne Namen (Mitspieler, Zuschauer): die Rückseite
           if (imgUrl) {
             const img = document.createElement('img');
-            img.src = imgUrl; ppFlugRarity(img, name, rarities && rarities[i], fromPlayer);
+            img.src = imgUrl; if (name) ppFlugRarity(img, name, rarities && rarities[i], fromPlayer);
             img.style.cssText = 'width:100%;height:100%;object-fit:cover;';
             img.draggable = false;
             flyEl.appendChild(img);
@@ -56552,10 +56553,10 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
         const flyEl = document.createElement('div');
         flyEl.className = 'card-flight';
         flyEl.style.cssText = `position:fixed;left:${sr.left}px;top:${sr.top}px;width:${sr.width}px;height:${sr.height}px;z-index:10200;pointer-events:none;border-radius:0;overflow:hidden;animation:handStealFly ${dur}ms ease-in-out 0ms forwards;--steal-dx:${dx}px;--steal-dy:${dy}px;`;
-        const imgUrl = f.name ? window.cardImageUrl(f.name) : null;
+        const imgUrl = f.name ? window.cardImageUrl(f.name) : (gameState.players?.[f.from]?.cardback || '/cardback.png');
         if (imgUrl) {
           const img = document.createElement('img');
-          img.src = imgUrl; ppFlugRarity(img, f.name, undefined, f.from);
+          img.src = imgUrl; if (f.name) ppFlugRarity(img, f.name, undefined, f.from);
           img.style.cssText = 'width:100%;height:100%;object-fit:cover;';
           img.draggable = false;
           flyEl.appendChild(img);
@@ -57837,10 +57838,10 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
     // handler routes through cubeMatchEnd directly so the player skips
     // the standard auto-advance-to-next-game path. They keep parent-
     // room (cube) membership and become a tournament spectator.
-    if (cubeMatchInfo) {
+    if (turnierMatch) {
       socket.emit('cube_surrender_match', {
-        parentRoomId: cubeMatchInfo.parentRoomId,
-        childRoomId: cubeMatchInfo.childRoomId,
+        parentRoomId: turnierMatch.parentRoomId,
+        childRoomId: turnierMatch.childRoomId,
       });
       return;
     }
@@ -57919,13 +57920,13 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
       // startet ein Leertasten-Druck — im Story-Modus die Taste zum
       // Weiterblaettern — aus Versehen das ganze Duell neu. Verlassen
       // geht ueber Escape und den CONTINUE-Knopf.
-      if ((e.key === 'Enter' || e.key === ' ') && !gameState.isCampaign && !isSpectator && !oppLeft && !oppDisconnected && !myRematchSent && !result?.isPuzzle) {
+      if ((e.key === 'Enter' || e.key === ' ') && !gameState.isCampaign && !gameState.skillTest && !turnierMatch && !isSpectator && !oppLeft && !oppDisconnected && !myRematchSent && !result?.isPuzzle) {
         e.preventDefault(); handleRematch();
       }
     };
     window.addEventListener('keydown', handleKey);
     return () => window.removeEventListener('keydown', handleKey);
-  }, [showGameOver, isSpectator, oppLeft, oppDisconnected, myRematchSent, gameState.isCampaign]);
+  }, [showGameOver, isSpectator, oppLeft, oppDisconnected, myRematchSent, gameState.isCampaign, !!gameState.skillTest, !!turnierMatch]);
 
   // Escape closes surrender dialog, deck viewer, cancels potion targeting, cancels effect prompts, declines mulligan — or opens surrender dialog
   useEffect(() => {
@@ -59825,7 +59826,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
         const p = playerByName(entry.player);
         return <span>{pName(p.name, p.color)} added {cName(entry.card)} from their deck to their hand via {cName(entry.by)}!</span>;
       }
-      if (t === 'charme_steal') { const p = playerByName(entry.player); return <span className="log-status">{pName(p.name, p.color)} stole {cName(entry.card)} from {entry.from}!</span>; }
+      if (t === 'charme_steal') { const p = playerByName(entry.player); return <span className="log-status">{pName(p.name, p.color)} stole {entry.card ? cName(entry.card) : 'a card'} from {entry.from}!</span>; }
       if (t === 'sid_steal') { const p = playerByName(entry.player); return <span className="log-status">{pName(p.name, p.color)} stole {cName(entry.card)} from {entry.fromOpp}'s deck via Sid, the King of Thieves!</span>; }
       if (t === 'charme_control') { const p = playerByName(entry.player); return <span className="log-status">{pName(p.name, p.color)} took control of {entry.target}!</span>; }
       if (t === 'damage_blocked') { return <span className="log-info">Damage to {entry.target} was blocked ({entry.reason}).</span>; }
@@ -60059,7 +60060,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
       if (t === 'rakah_collect') { const p = playerByName(entry.player); return <span className="log-status">{pName(p.name, p.color)}'s {cName('Rakah, the Loan Shark')} collected {cName(entry.creature)} — Attack permanently <span className="log-amount">+{entry.amount}</span> (now <span className="log-amount">{entry.newAtk}</span>).</span>; }
       if (t === 'shared_blood_tanks_placed') { const p = playerByName(entry.player); return <span className="log-info">{pName(p.name, p.color)} set up {cName('Shared Blood Tanks')}.</span>; }
       if (t === 'shared_blood_tanks_share') { const p = playerByName(entry.player); return <span className="log-damage">{cName('Shared Blood Tanks')} shared the bleeding — <span className="log-amount">{entry.targets}</span> other Bleeding target{entry.targets === 1 ? '' : 's'} of {pName(p.name, p.color)} bled too.</span>; }
-      if (t === 'hat_of_madness_gift') { const p = playerByName(entry.player); return <span className="log-status">{cName('Hat of Madness')} made {pName(p.name, p.color)} hand {cName(entry.card)} to {entry.opponent}.</span>; }
+      if (t === 'hat_of_madness_gift') { const p = playerByName(entry.player); return <span className="log-status">{cName('Hat of Madness')} made {pName(p.name, p.color)} hand {entry.card ? cName(entry.card) : 'a card'} to {entry.opponent}.</span>; }
       if (t === 'skullmael_greatsword_summon') { const p = playerByName(entry.player); return <span className="log-status">{pName(p.name, p.color)}'s {entry.hero} summoned {cName(entry.creature)} from the discard pile with {cName("Skullmael's Greatsword")}.</span>; }
       if (t === 'golden_skull_blast') { const p = playerByName(entry.player); return <span className="log-damage">{cName('Golden Exploding Skull')} burst — <span className="log-amount">{entry.damage}</span> damage to <span className="log-amount">{entry.targets}</span> of {pName(p.name, p.color)}'s own target{entry.targets === 1 ? '' : 's'}, <span className="log-amount" style={{color:'#fad54a'}}>+{entry.gold}</span> Gold.</span>; }
       if (t === 'quisto_boost') { const p = playerByName(entry.player); return <span className="log-damage">{pName(p.name, p.color)}'s {entry.hero} paid <span className="log-amount" style={{color:'#fad54a'}}>{entry.paid}</span> Gold — this Attack deals <span className="log-amount">+{entry.bonus}</span> damage.</span>; }
@@ -63017,7 +63018,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
               <button className="btn btn-danger game-hand-quit hand-action-btn" onClick={handleLeave} title="Leave" aria-label="Leave">
                 <span className="knopf-wort">👁 ✕ LEAVE</span><PixelIcon name="kreuz" className="knopf-symbol" />
               </button>
-            ) : cubeMatchInfo && !result ? (
+            ) : turnierMatch && !result ? (
               // Cube tournament match — surrender ends the WHOLE match (Bo-set
               // included), not just the current game. Player keeps parent-room
               // membership and becomes a spectator like other eliminated players.
@@ -66943,7 +66944,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
           eigenerCluster={!!meBubbleMsg}
           cpuProgress={(!isSpectator && iWon && result.cpuProgress) ? result.cpuProgress : null}>
             {stRes && <StRanking res={stRes} players={gameState.players} myIdx={myIdx} />}
-            {!stRes && !isSpectator && ((decks && decks.length > 0) || (sampleDecks || []).some(d => isDeckLegal(d).legal)) && (
+            {!stRes && !isSpectator && !turnierMatch && ((decks && decks.length > 0) || (sampleDecks || []).some(d => isDeckLegal(d).legal)) && (
               <div className="pp-cer-deck">
                 <label>🃏 Deck:</label>
                 {/* Eigenes Dropdown statt `<select>` (Android: das System-Auswahlfenster holt im Vollbild die Systemleiste; Pixel-Emoji). */}
@@ -66973,6 +66974,9 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
               {(stRes && stRes.campaign && !isSpectator) ? (
                 // Pixel Academy (Kartenclub, app-academy.jsx): die Runde gehört der Story — weiter zur Szene, wie nach einem Kampagnen-Duell
                 <button className="btn btn-success" style={{ padding: '12px 32px', fontSize: 14 }} onClick={handleLeave}>→ CONTINUE</button>
+              ) : turnierMatch ? (
+                // Cube-Turnier: keine Revanche, keine Deckwahl; es geht im Turnierbaum weiter (von selbst nach ein paar Sekunden)
+                <button className="btn btn-success" style={{ padding: '12px 32px', fontSize: 14 }} onClick={handleLeave}>→ BACK TO BRACKET</button>
               ) : (isSpectator || stRes) ? (
                 <button className="btn btn-danger" style={{ padding: '12px 32px', fontSize: 14 }} onClick={handleLeave}>LEAVE</button>
               ) : gameState.isCampaign ? (

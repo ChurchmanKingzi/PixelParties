@@ -33,3 +33,11 @@ gleich('Skill Test: Neuladen in der Vorbereitung führt in den Raum zurück [bei
 gleich('Single Hero: ein gebannter äußerer Hero kommt nicht ins Side Deck [gebannt, erlaubt]', 'singlehero', [false, true]);
 gleich('Doppelklick auf Tutorial/CPU-Duell: je eine Partie; ein zweiter Tab geht zu: der Warteraum bleibt, erst der eigentliche Tab beendet ihn', 'doppeltab', [1, 1, true, false]);
 gleich('Aufgabe im Mulligan-Tausch und schnelle Revanche: die neue Partie startet nicht ohne ihren Mulligan [offen, Phase]', 'tausch', [true, 0]);
+
+// ── Testrunde 8 (2.1.2027) ──
+gleich('Warteraum: eine kurze Trennung kostet nichts, ein Start wartet, nach der Frist ist der Platz bzw. der Raum weg, und der Zurückgekehrte erfährt es [Sitze während, danach, Gastgeber, verbunden, `wieder`]', 'warteraum',
+  { duell: [2, 2, true, true, true], skilltest: [2, 2, true, true, true], platzWeg: [true, 1, true], raumWeg: [false, true, true] });
+gleich('Spieler-Passwort gilt auch beim Wechsel vom Zuschauerplatz, aber nur einmal; ein Doppelklick ergibt einen Sitz [gefragt, sitzt, falsch gemeldet, sitzt, richtig, als Zuschauer, wieder am Tisch, neu beigetreten]', 'passwort', [true, 0, true, 0, 1, 1, 1, 1]);
+gleich('Revanche und Abbau des Raums nur durch die beiden Spieler, Revanche nur nach entschiedenem Satz', 'revancheSitz', [0, [1, 0], true]);
+gleich('Ranked Skill Test: gleiche IP und Gäste zählen nicht gegeneinander, die anderen werten nach ihrem Platz unter den Zählenden [Elo je Platz]', 'eloSkilltest', { frei: [24, 8, -8, -24], ip: [24, 24, -8, -24], gast: [24, 0, -24, null], alle: [null, null, null, null] });
+gleich('kaputte Nachrichten, Züge nach Spielende und leere oder erfundene Pflichtziele bewirken nichts [Fehler, Wahl noch offen, richtige Antwort, Phase unverändert]', 'nachrichten', [[], 'offen', true, true]);

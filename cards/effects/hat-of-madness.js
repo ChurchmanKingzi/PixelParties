@@ -101,7 +101,7 @@ async function lauf(ctx) {
 
   engine.log('hat_of_madness_gift', {
     player: ps.username, opponent: ops.username,
-    card: wahl.cardName, after: ctx.actionType,
+    card: wahl.cardName, after: ctx.actionType, _nurFuer: [seite, engine.opponentOf(seite)],
   });
   engine.sync();
 }

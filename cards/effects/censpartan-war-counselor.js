@@ -161,6 +161,7 @@ module.exports = {
 
     const picked = await ctx.promptMultiTarget({
       side: 'enemy',
+      condition: (t) => !gs.skillTest || (t.cardInstance?.controller ?? t.cardInstance?.owner ?? t.owner) === oppIdx,   // Skill Test: nur Creatures des angesagten Gegners (`FRAGT`), nach ihm richtet sich die Anzahl
       types: ['creature'],
       damageType: 'creature',
       dealsDamage: false,

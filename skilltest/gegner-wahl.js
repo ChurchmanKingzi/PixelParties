@@ -43,7 +43,8 @@ const FRAGT = new Set([
 ]);
 
 /** Karten, deren Zielwahl schon den ganzen Tisch zeigt und die nur ihre Spielbarkeit am EINEN Gegner prüfen: keine Frage vorab, aber dieselbe Hülle (`bedingungenHuellen`). */
-const NUR_BEDINGUNG = ['Instant Cryo Stasis', 'Memory Wipe', 'Shattering Strike', 'Skeleton Reaper'];
+const NUR_BEDINGUNG = ['Instant Cryo Stasis', 'Memory Wipe', 'Shattering Strike', 'Skeleton Reaper',
+  'Polymorph', 'Hole in the Sky', 'Market Crash'];   // … nur die Bedingung ihrer Zusatzaktion meint „your opponent"
 
 /** `FRAGT`-Creatures, deren „your opponent" nur im aktiven Effekt steht: beim Beschwören keine Frage … */
 const NUR_AKTIV = new Set(['Informant', 'Thebinxan War Counselor', 'Chatty Town Guard', 'Gangster Angel', 'Skeleton Skull Bat', 'Spirit of the Heart Bow', 'The Root of all Presents', 'Cardinal Beast Baihu', 'Lovely Teddy',
@@ -59,7 +60,7 @@ const lebende = (gs, pi) => gs.players.map((_, i) => i).filter(i => i !== pi && 
  * „Ist die Karte überhaupt spielbar?" fragt die Engine, BEVOR der Gegner gewählt ist (Ausgrauen, Server-Tore). Die Bedingungen der `FRAGT`-Karten gelten darum, wenn sie gegen irgendeinen
  * Gegner erfüllt sind; steht der Gegner fest (Fokus, Antwort), zählt nur er. Hüllt die Skripte einmal ein; im Duell (`gs.skillTest` leer) läuft unverändert das Original.
  */
-const BEDINGUNGEN = ['canActivate', 'spellPlayCondition', 'canSummon', 'canActivateCreatureEffect', 'canActivateHeroEffect', 'canFreeActivate', 'canActivateAction', 'hasLegalTargetForOffer', 'canPlayWithHero'];
+const BEDINGUNGEN = ['canActivate', 'spellPlayCondition', 'canSummon', 'canActivateCreatureEffect', 'canActivateHeroEffect', 'canFreeActivate', 'canActivateAction', 'hasLegalTargetForOffer', 'canPlayWithHero', 'inherentAction'];
 function bedingungenHuellen() {
   for (const name of [...FRAGT, ...NUR_BEDINGUNG]) {
     const script = loadCardEffect(name);
@@ -139,16 +140,29 @@ function brettBedingung(engine, pi, script, params) {
   return () => { const ctx = engine._createContext(inst, { event: 'gegnerWahl' }); return f.call(script, ctx) && (!script.hasLegalTargetForOffer || script.hasLegalTargetForOffer(ctx)); };
 }
 
+/**
+ * Hat der Hero seine Aktion schon verbraucht, geht „This counts as an additional Action, if your opponent …" (I Found You!, Kidnapping, Missing People, Secret Entrance) nur noch gegen Gegner, die das erfüllen.
+ * → Prüfung für den gerade im Fokus stehenden Gegner oder null (Hero noch frisch, Karte ohne solche Bedingung).
+ */
+function nurAlsZusatzaktion(engine, pi, name, script, params) {
+  const gs = engine.gs, hi = params.heroIdx, seite = params.charmedOwner ?? pi;
+  if (typeof script?.inherentAction !== 'function' || params.instId != null || !Number.isInteger(hi) || !gs.skillTest.exhaustedHeroes?.[seite + ':' + hi]) return null;
+  const cd = engine._getCardDB()[name], hero = gs.players[seite]?.heroes?.[hi];
+  return () => engine.cardHasInherentAction(pi, hi, cd, { heroOwner: seite, ...(seite !== pi ? { charmedOwner: seite } : {}) }) || !!engine.findAdditionalActionForCard(pi, name, hi)
+    || (cd?.cardType === 'Attack' && !!hero?.statuses?.berserked && hero._berserkChargeUsedTurn !== gs.turn);
+}
+
 /** Gegner, gegen die die Karte überhaupt spielbar ist (ihre eigene Bedingung mit diesem Gegner als Fokus). */
 function spielbarGegen(engine, pi, name, sitze, params) {
   const gs = engine.gs, script = loadCardEffect(name);
   const amGegner = typeof script?.ortsZonen === 'function' && typeof script.gegnerZone === 'function' ? () => script.ortsZonen(engine, pi, name).length > 0 : null;   // legt sich beim Gegner ab (Plant Golem): er braucht Platz
   const prueft = script && (script.canActivate || script.spellPlayCondition || (params.instId == null && amGegner) || brettBedingung(engine, pi, script, params));
-  if (typeof prueft !== 'function') return sitze;
+  const erschoepft = nurAlsZusatzaktion(engine, pi, name, script, params);
+  if (typeof prueft !== 'function' && !erschoepft) return sitze;
   const vorher = gs.stFocus?.[pi];
   const passt = sitze.filter(s => {
     (gs.stFocus || (gs.stFocus = {}))[pi] = s;
-    try { return !!prueft.call(script, gs, pi, engine); } catch { return true; }
+    try { return (typeof prueft !== 'function' || !!prueft.call(script, gs, pi, engine)) && (!erschoepft || erschoepft()); } catch { return true; }
   });
   if (vorher === undefined) delete gs.stFocus[pi]; else gs.stFocus[pi] = vorher;
   return passt.length ? passt : sitze;
@@ -249,6 +263,8 @@ function install(engine) {
   });
   huelle('summonCreatureWithHooks', function ([name, seite, , , o], weiter) {
     if (o?._teilaktion || o?._handGezaehlt) return weiter();   // zweite Stufe desselben Aufrufs
+    // Legt sich beim Gegner ab (Powder Keg): gespielt hat sie `_equipAnleger`, er hat den Gegner schon gewählt — nicht noch einmal den Getroffenen fragen, der sie dort führt.
+    if (Number.isInteger(o?.hookExtras?._equipAnleger) && o.hookExtras._equipAnleger !== (o?.controller ?? seite)) return alsKarte(this, o.controller ?? seite, null, weiter);
     return alsKarte(this, o?.controller ?? seite, name, weiter, { art: 'beschwoeren' });
   });
 }

@@ -339,7 +339,7 @@ module.exports = {
     }
     await engine.mitGegner(pi, CARD_NAME, 'Choose the opponent who adds your Potion to their hand.', null, () => engine.actionTransferCardToOppHand(pi, handIdx, { source: CARD_NAME }));
     engine.log('saint_nicolas_tax_paid', {
-      player: ps.username, potion: esc.cardName,
+      player: ps.username, potion: esc.cardName, _geheim: ['potion'],
     });
   },
 

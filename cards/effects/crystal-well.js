@@ -159,7 +159,7 @@ module.exports = {
 
     await engine.actionDrawCards(pi, 1);
     engine.log('crystal_well_use', {
-      player: ps.username, transferred: result.cardName,
+      player: ps.username, transferred: result.cardName, _geheim: ['transferred'],
     });
     engine.sync();
     return true;

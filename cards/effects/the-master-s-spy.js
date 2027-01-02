@@ -77,7 +77,7 @@ async function tauschen(engine, pi) {
   const b = await wahl(oi, pi);   // Karte aus der Hand des Kontrolleurs (kommt zu oi)
   if (!a?.indices?.length || !b?.indices?.length) { engine.log('spy_trade_cancelled', {}); return; }
 
-  engine.log('spy_trade', { player: ps.username, opponent: os.username, taken: os.hand[a.indices[0]], given: ps.hand[b.indices[0]] });
+  engine.log('spy_trade', { player: ps.username, opponent: os.username, taken: os.hand[a.indices[0]], given: ps.hand[b.indices[0]], _nurFuer: [pi, oi] });
   // Dunkle Partikel von der zweiten Wahl an (`highlightMs`: bis zum Abflug der Karten); der Tausch selbst: 0,1 s nach der zweiten Wahl, beide Karten für beide Spieler markiert, dann der Flug.
   engine._broadcastEvent('play_spy_trade', { players: [pi, oi], highlightMs: NACH_WAHL_MS + HALTE_MS, duration: FX_MS });
   await engine.actionTradeHandCards(pi, a.indices[0], oi, b.indices[0], { nachWahlMs: NACH_WAHL_MS, halteMs: HALTE_MS, flugMs: FLUG_MS, sourceName: CARD_NAME });
