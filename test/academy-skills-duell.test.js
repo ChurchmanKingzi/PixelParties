@@ -29,3 +29,6 @@ gleich('„Creatures you summon“: der Beschwörer zählt, nicht die Seite; Art
   anni: [[1], false, [11], [130]], baylee: [[1], false, [101], [220]], inya: [false, false, true, 2], mummy: [[1, 60]] });
 gleich('Split bietet keine Kopie an, die sich nicht platzieren lässt, und bleibt dann unverbraucht', 'split', { Bird: [2, 0, true, true], Robird: [1, 1, false, false] });
 gleich('Adjourned: der fünfte Gegnerzug fällt auch aus, wenn Rowans Zug davor übersprungen wurde', 'adjourned', { false: '0:4 0:4 1:5 0:5', true: '0:4 1:5 0:5 1:6' });
+gleich('Cold Open: alle Ziele der ersten Freeze-Karte bleiben länger eingefroren, die nächste Karte nicht [Dauer je Hero]', 'coldOpen', { freya: [2, 2, 2], sunny: [1, 1, 1], nacheinander: [2, 1] });
+gleich('Denied negiert auch einen als Surprise ausgelösten Spell [eingefroren, verbraucht, in der Ablage, Zone]', 'denied', [false, true, true, 0]);
+gleich('Hop Wide: die zweite Kopie kommt nur zu einem Hero, der sie selbst beschwören könnte', 'hopWide', { frei: ['Skeleton@0', 'Skeleton@0'], 'voll, anderer ohne Stufe': ['Skeleton@0'], 'voll, anderer mit Stufe': ['Skeleton@0', 'Skeleton@2'] });

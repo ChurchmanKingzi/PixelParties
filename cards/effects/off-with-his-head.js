@@ -13,7 +13,7 @@
 //    sofort endet (`gs._spellEndsTurn`, derselbe Weg wie Great Offensive/Premonition). Wird die Zielwahl abgebrochen, ist die Karte nicht gespielt (zurück auf die Hand,
 //    kein Zugende).
 //  • „More undefeated Heroes than you": gezählt werden lebende Helden nach KONTROLLE (`kontrolleurVonHeld` — ein geklauter/gecharmter Held zählt für seinen Kontrolleur),
-//    verglichen mit EINEM Gegner (bei mehreren: reicht ein Gegner mit mehr Helden).
+//    verglichen mit EINEM Gegner. Skill Test (Spielgestalter 2.1.2027): wählbar sind nur Heroes von Gegnern, die selbst mehr haben.
 //  • „Choose a Hero your opponent controls": nur ein lebender, vom Gegner KONTROLLIERTER Held (auch ein eigener, den er übernommen hat), kein Creature-Ziel. Die normalen Zielregeln
 //    der Attack gelten (Untargetable, Taunt …); `neverMultiTarget` — nie mehr als ein Ziel.
 //  • „Defeat it" = Insta-Kill ohne Schaden: `engine.actionDefeat` mit `wirkungsSchutz` (wie Decapitating Strike) — Schadensschutz greift nicht, Effektschutz (Resistance,
@@ -43,11 +43,12 @@ function lebendeHelden(engine, pi) {
   return n;
 }
 
-/** Ist ein Gegner mit mehr unbesiegten Helden da als ich? */
-function gegnerHatMehr(engine, pi) {
+/** Die Gegner mit mehr unbesiegten Helden als ich. */
+function gegnerMitMehr(engine, pi) {
   const meine = lebendeHelden(engine, pi);
-  return engine.opponentsOf(pi).some(o => lebendeHelden(engine, o) > meine);
+  return engine.opponentsOf(pi).filter(o => lebendeHelden(engine, o) > meine);
 }
+const gegnerHatMehr = (engine, pi) => gegnerMitMehr(engine, pi).length > 0;
 
 module.exports = {
   /** Negiert ist auch gespielt: sie bleibt die einzige Action des Zuges (wie Knife Throw, Eraser Beam, die Trials). */
@@ -75,6 +76,8 @@ module.exports = {
       const hs = ctx.cardHeroOwner ?? pi;                       // Brettseite des Angreifers (übernommener Held: beim Gegner)
       const ps = gs.players[pi];
 
+      const mehr = gs.skillTest ? gegnerMitMehr(engine, pi) : [], erlaubt = mehr.length ? mehr : engine.opponentsOf(pi);   // fiel in der Kette jemand und keiner hat mehr: wie im Duell
+
       const target = await ctx.promptDamageTarget({
         side: 'any',
         types: ['hero'], heldKreaturen: true,   // White Sacrificial Bull (Entscheidung 152)
@@ -85,7 +88,7 @@ module.exports = {
         confirmLabel: '🪓 Off with his head!',
         confirmClass: 'btn-danger',
         cancellable: true,
-        condition: (t) => t.cardInstance ? engine.kontrolleurVon(t.cardInstance) !== pi : t.type === 'hero' && engine.opponentsOf(pi).includes(engine.kontrolleurVonHeld(t.owner, t.heroIdx)),
+        condition: (t) => t.cardInstance ? erlaubt.includes(engine.kontrolleurVon(t.cardInstance)) : t.type === 'hero' && erlaubt.includes(engine.kontrolleurVonHeld(t.owner, t.heroIdx)),
       });
       if (!target) {
         // An der Erste-Runden-Immunität verpufft: die Karte IST gespielt — „Immediately end your turn afterwards" gilt trotzdem. Sonst (Abbruch) bleibt sie auf der Hand, kein Zugende.

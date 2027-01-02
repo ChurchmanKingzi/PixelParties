@@ -17119,7 +17119,7 @@ async function cubeFinalizeTournament(room, io) {
       // Gezählt wird nur gegen Mitspieler, gegen die er werten darf (Elo-Schutz, `eloTisch`); hat er keinen, bleibt seine Elo stehen.
       const gewertet = standings.filter(o => o.seat !== s.seat && gegner.get(player.userId)?.has(room.players[o.seat].userId));
       if (!gewertet.length) continue;
-      let delta = placementDelta(1 + gewertet.filter(o => o.placement < s.placement).length, 1 + gewertet.length);
+      let delta = placementDelta(1 + gewertet.filter(o => o.placement < s.placement).length + gewertet.filter(o => o.placement === s.placement).length / 2, 1 + gewertet.length);   // geteilte Plätze zählen als Durchschnitt (5–8 = 6,5; Spielgestalter 2.1.2027)
       // Vote-kicked players take a flat -K loss regardless of placement.
       if (player.cubeKickLoss) delta = -ELO_K;
       try {

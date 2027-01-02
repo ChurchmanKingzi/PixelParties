@@ -158,6 +158,24 @@ const SZENEN = {
     const O = 'Off with His Head!', g = await game({ hand: [O, 'Quick Attack'], heroes: [Z({ abil: [FI] }), { hp: 0 }, { hp: 0 }] }, { heroes: [Z({ sur: 'Flooding', abil: [FI, DE, MA] }), Z({ abil: [SU, MA] }), Z()] }, { phase: 3 });
     g.on(null, ['hero-1-0'], { kind: 'target', p: 0, always: true }); g.on(/Flooding/, 'yes'); await g.play(0, O, { hero: 0 }); await g.settle(); return [g.gs.activePlayer, g.hp(1, 0), g.e.areActionsBlocked(0)];
   },
+  // Regelfrage 5: Flame Avalanche und Last Resort sperren Schaden auch negiert [negiert?, gesperrt]
+  schadenNegiert: async () => {
+    const r = {};
+    for (const k of ['Flame Avalanche', 'Last Resort']) for (const neg of ['MOE Shield', "The Master's Plan"]) {
+      const g = await game({ hand: [k], heroes: [Z({ abil: [DE, MA, DC] }), Z(), Z()] }, { hand: [neg], heroes: [Z({ abil: [SU, MA, DC] }), Z(), Z()] }, { phase: 3 });
+      g.on(new RegExp(neg), 'yes', { kind: 'confirm' }); g.on(null, ['hero-1-0'], { kind: 'target', p: 0, always: true }); await g.play(0, k, { hero: 0 }); await g.settle(); r[`${k} ${neg}`] = [g.hp(1, 0) === 400 && g.hp(0, 0) === 400, !!g.ps[0].damageLocked];
+    }
+    return r;
+  },
+  // Regelfrage 6: Teleportal unter Kazena, Jenny; nicht unter Cats of the Pharaoh, nicht unter Siege [offen gelegt, im nächsten eigenen Zug auf der Hand]
+  teleportal: async () => {
+    const r = {}, setz = { frei: () => {}, Kazena: g => { g.ps[0].handLocked = true; }, Jenny: g => { g.ps[0].searchLocked = 'deck'; g.ps[0].drawLocked = 'deck'; }, Cats: g => { g.ps[0].searchLocked = true; } };
+    for (const s of ['frei', 'Kazena', 'Jenny', 'Cats', 'Siege']) {
+      const g = await game({ hand: ['Teleportal'], deck: ['Fireball'], heroes: [Z({ abil: [MA] }), {}, {}] }, { heroes: [Z({ sup: [s === 'Siege' ? 'Siege' : ''] }), {}, {}] }, { phase: 3 }); setz[s]?.(g);
+      g.on(/Teleportal/, 'Fireball', { kind: 'cardGallery' }); await g.play(0, 'Teleportal', { hero: 0 }); const offen = (g.ps[0].permanents || []).some(p => p.name === 'Fireball'); await g.end(); await g.end(); r[s] = [offen, offen && g.ps[0].hand.includes('Fireball')];
+    }
+    return r;
+  },
 };
 
 (async () => {

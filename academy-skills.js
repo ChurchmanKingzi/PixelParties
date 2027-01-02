@@ -134,13 +134,10 @@ const vonMirBeschworen = (engine, h) => engine.kartenSpieler(h) === SIDE;
 const schadenQuelle = (engine) => { const k = engine.gs.academySkill; return { name: (NAMES[k.id] || [k.id])[0], owner: SIDE, controller: SIDE, heroIdx: -1, academySkill: true }; };
 const ziehe = async (engine, n, was) => { logOnly(engine, was || ('draw ' + n)); return engine.actionDrawCards(SIDE, n, { source: (NAMES[engine.gs.academySkill.id] || [''])[0] }); };
 const plus = (h, d) => { if (h.amount === undefined) return; if (d > 0 && h.cannotBeIncreased) return; if (d < 0 && h.cannotBeReduced) return; h._flat = (h._flat || 0) + d; };
-/** Erste freie Support Zone für die zweite Kopie (Hop Wide): zuerst am Hero der ersten (`held` = { seite, heroIdx }), sonst an irgendeinem eigenen. */
+/** Zone für die zweite Kopie (Hop Wide): „is SUMMONED with it", also nur bei einem Hero, der sie selbst beschwören könnte (Spielgestalter 2.1.2027; „place" bräuchte das nicht), zuerst am Hero der ersten (`held` = { seite, heroIdx }). */
 function platzFuer(engine, name, held) {
-  const frei = (seite, opts) => (engine.beschwoerZonenFuer(SIDE, name, { livingHeroesOnly: true, ...opts }) || [])
-    .filter(z => engine.isCreatureSummonable(name, seite, z.heroIdx, { _bypassBeforeSummon: true })).map(z => ({ ...z, owner: seite }));
-  const eigene = frei(SIDE, {});
-  return (held.seite === SIDE ? eigene.find(z => z.heroIdx === held.heroIdx)
-    : engine.kontrolleurVonHeld(held.seite, held.heroIdx) === SIDE ? frei(held.seite, { seite: held.seite, heroIdx: held.heroIdx })[0] : null) || eigene[0] || null;
+  const zonen = require('./cards/effects/_summon-eligibility').eligibleSummonZones(engine, SIDE, name, { nachKontrolle: true, quelle: 'deck' });
+  return zonen.find(z => (z.owner ?? SIDE) === held.seite && z.heroIdx === held.heroIdx) || zonen[0] || null;
 }
 const heldVon = (engine, inst) => ({ seite: engine.physicalSide(inst), heroIdx: inst.heroIdx });
 /** Du hast eine Creature aufs Brett gebracht: beschworen ODER platziert („place“ ist Beschwörung, CLAUDE.md), auch Tokens; nicht das Verschieben auf dem Brett und nichts Verdecktes. */
@@ -229,7 +226,7 @@ FX.inya = { nach: { [HOOKS.ON_CARD_ENTER_ZONE]: async (engine, h, k) => {     //
   if ((engine.gs.players[SIDE].mainDeck || []).indexOf(c.name) < 0) return;
   const z = platzFuer(engine, c.name, heldVon(engine, c)); if (!z) return;
   ansage(engine, c.name);
-  await engine.summonFromPile(SIDE, 'deck', c.name, z.heroIdx, z.slotIdx, { source: 'Hop Wide', alsZusatzaktion: true, hookExtras: { _academySkill: true }, ...(z.owner !== SIDE ? { heldSeite: z.owner } : {}) });
+  await engine.summonFromPile(SIDE, 'deck', c.name, z.heroIdx, z.slotIdx, { source: 'Hop Wide', alsZusatzaktion: true, hookExtras: { _academySkill: true }, ...((z.owner ?? SIDE) !== SIDE ? { heldSeite: z.owner } : {}) });
 } } };
 FX.georgie = { nach: { [HOOKS.ON_CREATURE_DEATH]: async (engine, h) => {     // Hatchling: eigene Creature stirbt im eigenen Zug → 1 Karte
   const c = eigeneTote(engine, h); if (!c || engine.gs.activePlayer !== SIDE) return;
@@ -326,14 +323,15 @@ FX.dmitri = { nach: { [HOOKS.ON_STATUS_REMOVED]: async (engine, h) => {   // Wak
   if (h.heroOwner !== SIDE || !h.target || !h.target.name || !(h.target.hp > 0)) return;
   await ziehe(engine, 1, h.target.name + ' woke up: draw 1');
 } } };
-FX.freya = { nach: { [HOOKS.ON_STATUS_APPLIED]: (engine, h, k) => {       // Cold Open: der erste eigene Freeze hält einen Zug länger
-  if (k.used.freya || (h.statusName || h.status) !== 'frozen' || !h.target) return;
+FX.freya = { nach: { [HOOKS.ON_STATUS_APPLIED]: (engine, h, k) => {       // Cold Open: der erste eigene Freeze hält einen Zug länger, bei ALLEN Zielen dieser Karte (Spielgestalter 2.1.2027)
+  const wurf = engine._currentEffectSource || null;   // ein Objekt je gespielter Karte bzw. Effekt
+  if ((k.used.freya && !(wurf && wurf === engine._coldOpenWurf)) || (h.statusName || h.status) !== 'frozen' || !h.target) return;
   const o = h.opts || {}, quelle = o.sourceOwner ?? (o.source && (o.source.controller ?? o.source.owner)) ?? (engine._currentEffectSource && engine._currentEffectSource.owner);
   if (quelle !== SIDE) return;
   const st = h.target.statuses && h.target.statuses.frozen;
   const z = !st && h.target.zone === 'support' && h.target.counters && h.target.counters.frozen ? h.target.counters : null;   // Creature: die Dauer steht an ihren Countern
   if (!st && !z) return;
-  k.used.freya = true;
+  k.used.freya = true; engine._coldOpenWurf = wurf;
   if (st) st.duration = (st.duration || 1) + 1; else z.frozenDuration = (z.frozenDuration || 1) + 1;
   ansage(engine, (h.target.name || '') + ' stays frozen a turn longer');
   engine.sync();
@@ -503,7 +501,13 @@ FX.noor = {                                                                 // C
     },
   },
 };
-// Denied (Sammy): der erste Spell des Gegners wird annulliert, auch eine Reaction aus der Hand — drei Engine-Wege werden in install umwickelt.
+// Denied (Sammy): der erste Spell des Gegners wird annulliert, auch eine Reaction aus der Hand — drei Engine-Wege werden in install umwickelt — und ein als Surprise ausgelöster (hier; wie Boots of Hermes).
+FX.sammy = { vor: { [HOOKS.ON_SURPRISE_ACTIVATED]: (engine, h, k) => {
+  const name = h.surpriseCardName;
+  if (k.used.sammy || (h.surpriseController ?? h.surpriseOwner) !== FOE || typOf(engine, name) !== 'Spell' || h._surpriseNegated) return;
+  k.used.sammy = true; h._surpriseNegated = true; h._surpriseNegatedBy = 'Denied';
+  ansage(engine, name + ' is negated');
+} } };
 // Commentary Box (Cas): server.js zeigt Rowan die Gegnerhand (seesHand), ohne sie „aufzudecken“ (kein Arcane-Eyes-Zustand).
 function seesHand(gs, observer, owner) { const k = aktiv(gs) && gs.academySkill; return !!k && k.id === 'cas' && observer === SIDE && owner === FOE; }
 

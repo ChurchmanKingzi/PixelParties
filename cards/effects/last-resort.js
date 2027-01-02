@@ -71,6 +71,9 @@ const { kreaturAlsAnwender } = require('./_kreatur-wirker-shared');
 const CARD_NAME = 'Last Resort';
 
 module.exports = {
+  /** „the turn you ACTIVATE this card": auch negiert gilt das Schadensverbot (Spielgestalter 2.1.2027, wie Eraser Beam, Knife Throw, die Trials). */
+  onFizzledPlay: ({ gs, pi }) => { const ps = gs.players[pi]; if (ps) ps.damageLocked = true; },
+
   // ★★ v1182 — ENTKOPPELTE BILDER (CARD_API): wird die Karte NEGIERT,
   // laeuft ihr Effekt-Rumpf nie — die Engine spielt dann diese Bilder.
   // Im normalen Weg bleibt es bei den Broadcasts im Effekt selbst.
