@@ -14,8 +14,6 @@ const auftauen = async (g) => { await g.run(g.e.cleanseHeroStatuses(g.ps[0].hero
 const ueber = (hero, extra = {}) => ({ hero, heroOwner: 1, charmedOwner: 1, ...extra });
 
 const SZENEN = {
-  // Karian: Status, der bei ihr „ruht", zählt für Karten, die ihn brauchen
-  karianEis: async () => { const r = []; for (const name of ['Gon, the Frostbringer', KARIAN]) { const g = await game({ hand: ['Snow Cannon', 'Frost Breaker'], gold: 60, heroes: [{ abil: [DM3] }] }, { heroes: [{ name, hp: 400, maxHp: 400 }] }, { phase: 2 }); g.on(/Snow Cannon/, 'hero-1-0', { kind: 'target' }); g.on(/Frost Breaker/, 'hero-1-0', { kind: 'target' }); await g.play(0, 'Snow Cannon'); await g.phase(3); r.push([await g.play(0, 'Frost Breaker'), g.hp(1, 0) < 400]); } return r; },
   karianNetz: async () => { const g = await game({ heroes: [{ name: KARIAN }] }, {}, { phase: 2 }); await g.run(g.e.addHeroStatus(0, 0, 'webbed', { appliedBy: 1 })); await g.settle(); return st(g, 0, 0); },
   gulde: async () => { const r = []; for (const frost of [false, true]) { const g = await game({ gold: 0, heroes: [{ name: 'Güldefaber, the King of Dwarfs' }], hand: ['Attack', 'Attack'] }, {}, { phase: 3 }); await g.play(0, 'Attack'); if (frost) await g.run(g.e.addHeroStatus(0, 0, 'frozen', { duration: 3, appliedBy: 1 })); await g.end(); await g.end(); if (frost) await auftauen(g); await g.phase(3); const G = g.ps[0].gold; await g.play(0, 'Attack'); r.push(g.ps[0].gold - G); } return r; },
   champion: async () => { const g = await game({ hand: [BIRD, BIRD, BIRD], heroes: [{ name: 'Champion, the Stormbringer' }] }, { hand: [BIRD, BIRD] }, { phase: 3, turn: 1 }); g.gs.firstTurnProtectedPlayer = 1; const vor = g.ps[1].hand.length; await g.heroFx(0, 0); return g.ps[1].hand.length - vor; },

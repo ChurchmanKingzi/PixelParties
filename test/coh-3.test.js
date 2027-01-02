@@ -15,7 +15,6 @@ test('der Hilfsprozess liefert ein Ergebnis ohne Fehler', () => {
   for (const [k, v] of Object.entries(E)) assert.ok(!v?.fehler, `${k}: ${v?.fehler}`);
 });
 
-gleich("Karians Frost zählt für Frost Breaker wie bei jedem anderen Hero", 'karianEis', [[true, true], [true, true]]);
 gleich("Karian ist immun gegen Webbed", 'karianNetz', []);
 gleich("Güldefaber bekommt sein Gold auch nach einem Zugbeginn unter Frost", 'gulde', [10, 10]);
 gleich("Champion im ersten Zug: ohne Abwurf zieht der Gegner nichts", 'champion', 0);

@@ -39,12 +39,10 @@ const SZENEN = {
     const g = await game({ hand: ['Golden Ankh'], gold: 60, heroes: [{ name: 'Fern, the Liberated Fairy', hp: 0, abil: [FI] }, {}, {}] }, {}, { phase: 2 }); g.on(/Ankh/, 'hero-0-0', { kind: 'target' }); await g.play(0, 'Golden Ankh');
     const lebt = g.ps[0].heroes[0].hp; await g.heroFx(0, 0); const an = !g.ps[0].heroes[0].name; await g.end(); return [lebt > 0, an, g.ps[0].heroes[0].name, g.ps[0].heroes[0].hp];
   },
-  // Karian taut nach Icy Slime des Gegners am Ende des nächsten Gegnerzugs auf; Statusschaden heilt sie mit dem Endbetrag (Bulwark Snake: 80, kein Schaden)
+  // Statusschaden heilt Karian mit dem Endbetrag (Bulwark Snake: 80, kein Schaden)
   karian: async () => {
-    const K = 'Grand Inquisitor Karian', r = [];
-    { const g = await game({ heroes: [{ name: K, abil: [FI] }, {}, {}] }, { hand: ['Icy Slime'], heroes: [{ name: 'Lord Mithuru, the Rotten Mastermind', abil: [DM, MA, SU] }, {}, {}] }, { phase: 3, active: 1, turn: 6 }); g.on(/Icy/, 'hero-0-0', { kind: 'target', p: 1 }); await g.play(1, 'Icy Slime', { hero: 0 });
-      const H = g.ps[0].heroes[0]; for (let k = 0; k < 4; k++) { r.push(H._karianSuspendedParalysis?.frozen || H.statuses.frozen ? 1 : 0); await g.end(); } }
-    const g = await game({ heroes: [{}, { name: K, hp: 300, maxHp: 900, st: { poisoned: { stacks: 2, appliedBy: 1 } }, sup: ['Bulwark Snake'] }, {}] }, {}, { phase: 4 }); await g.end(); await g.end(); return [r.join(''), g.hp(0, 1)];
+    const K = 'Grand Inquisitor Karian';
+    const g = await game({ heroes: [{}, { name: K, hp: 300, maxHp: 900, st: { poisoned: { stacks: 2, appliedBy: 1 } }, sup: ['Bulwark Snake'] }, {}] }, {}, { phase: 4 }); await g.end(); await g.end(); return g.hp(0, 1);
   },
   // Perfect Disguise auf eine Creature unter einem dauerhaft übernommenen Hero hält im Gegnerzug und endet danach
   disguise: async () => {

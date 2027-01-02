@@ -5591,6 +5591,24 @@ function PuzzleCreator() {
             <h3 className="orbit-font" style={{ fontSize: 13, color: 'var(--accent)', marginBottom: 14 }}>
               {isBiomancyTokenEdit ? 'EDIT BIOMANCY TOKEN' : ('EDIT ' + (editTarget.zt === 'hero' ? 'HERO' : 'CREATURE') + ' STATS')}
             </h3>
+            {/* Skin des Helden: Kartenbilder zum Anklicken, zuoberst im Fenster (dieselben Kacheln wie die Skin-Galerie im Deck-Editor). Übernommen mit SAVE. */}
+            {editTarget.zt === 'hero' && (() => {
+              const heroName = players[editTarget.si]?.heroes?.[editTarget.hi]?.name;
+              const opts = (window.SKINS_DB?.[heroName] || []).filter(sk => ownedSkinIds.includes(sk));
+              if (!opts.length) return null;
+              const waehle = (sk) => { if (sk === editSkin) return; setEditSkin(sk); if (window.playSFX) window.playSFX('ui_click'); };
+              return (
+                <div className="skin-gallery-grid pz-skin-wahl" role="radiogroup" aria-label="Skin">
+                  {['', ...opts].map(sk => (
+                    <button type="button" key={sk || 'base'} role="radio" aria-checked={editSkin === sk} title={sk || undefined}
+                      className={'skin-gallery-item' + (editSkin === sk ? ' skin-selected' : '')} onClick={() => waehle(sk)}>
+                      <img src={sk ? window.skinImageUrl(sk) : cardImageUrl(heroName)} draggable={false} alt="" />
+                      <div className="skin-gallery-label">{sk || 'Base'}</div>
+                    </button>
+                  ))}
+                </div>
+              );
+            })()}
             {(!hideHp || zaehlerFelder.length > 0) && (
               <div className="pz-statzeile">
                 {!hideHp && (
@@ -5903,21 +5921,6 @@ function PuzzleCreator() {
                     Pick any combination — Hive's Crown normally grants exactly one gift per Queen, but the puzzle author can stack all three.
                   </div>
                 </div>
-              );
-            })()}
-            {editTarget.zt === 'hero' && (() => {
-              const heroName = players[editTarget.si]?.heroes?.[editTarget.hi]?.name;
-              const opts = (window.SKINS_DB?.[heroName] || []).filter(sk => ownedSkinIds.includes(sk));
-              if (!opts.length) return null;
-              return (
-                <label style={{ display: 'block', marginBottom: 14 }}>
-                  <span style={{ fontSize: 10, color: 'var(--accent)', fontWeight: 700 }}>SKIN</span>
-                  <PPSelect className="input" value={editSkin} onChange={(e) => setEditSkin(e.target.value)}
-                    style={{ width: '100%', marginTop: 4 }}>
-                    <option value="">Base</option>
-                    {opts.map(sk => <option key={sk} value={sk}>{sk}</option>)}
-                  </PPSelect>
-                </label>
               );
             })()}
             {/* Equip-Artifact edit targets restrict the buff picker to

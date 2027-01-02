@@ -132,14 +132,6 @@ const SZENEN = {
     }
     return r;
   },
-  // Ebenso an Grand Inquisitor Karian (ihr Frost liegt still, zählt aber): Icy Grave verkürzt einen längeren Frost nicht
-  frostKarian: async () => {
-    const r = [];
-    for (const vorher of [3, 1]) { const g = await game({ hand: ['Icy Grave'], heroes: [{ name: 'Zamorin, the Spice Rajah', abil: [DE] }, null, null] }, { heroes: [{ name: 'Grand Inquisitor Karian' }] }, { phase: 3 });
-      await g.run(g.e.addHeroStatus(1, 0, 'frozen', { duration: vorher, appliedBy: 0, source: 'x' })); g.on(/Icy Grave/, ['hero-1-0'], { kind: 'target' }); await g.play(0, 'Icy Grave', { hero: 0 });
-      const h = g.ps[1].heroes[0]; r.push([vorher, !!h.statuses.frozen, h._karianSuspendedParalysis?.frozen?.duration]); }
-    return r;
-  },
   // Water Golem hält sich an dieselbe Immunität: eine eben erst frei gewordene Creature negiert er erst wieder, wenn ihr nächster Zug begonnen hat
   golemImmun: async () => {
     const g = await game({ heroes: [{ sup: ['Water Golem'] }] }, { heroes: [{ sup: ['Archer'] }] }, { active: 1, phase: 4 }), i = g.inst(1, 0, 0), G = g.inst(0, 0, 0), r = [];

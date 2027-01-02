@@ -3664,7 +3664,7 @@
 },
 "Grand Inquisitor Karian": {
 "name": "Großinquisitor Karian",
-"effect": "Jeglicher Schaden, den dieser Held durch negative Statuseffekte erleiden würde, wird stattdessen als Heilung angewendet. Solange dieser Held Betäubt oder Gefroren ist, darfst du in deiner Aktionsphase eine zweite Aktion mit ihm ausführen, und er ist von diesen Effekten sonst nicht betroffen. Andere negative Statuseffekte beeinflussen diesen Helden nicht."
+"effect": "Jeglicher Schaden, den dieser Held durch negative Statuseffekte erleiden würde, wird stattdessen als Heilung angewendet. Andere negative Statuseffekte beeinflussen diesen Helden nicht."
 },
 "Grasp the Future": {
 "name": "Die Zukunft ergreifen",
@@ -4500,7 +4500,7 @@
 },
 "Overflowing Chalice": {
 "name": "Überfließender Kelch",
-"effect": "Dein Gegner wählt einen Helden, den du kontrollierst. Dieser Held darf sofort eine zusätzliche Aktion ausführen. Du kannst danach für den Rest des Zuges keine Aktionen ausführen."
+"effect": "Wenn in dieser Aktionsphase zum ersten Mal ein Held, den du kontrollierst, einen Zauber verwendet, darfst du danach sofort einen Zauber einer anderen Zauberschule mit ihm als zusätzliche Aktion verwenden."
 },
 "Overheal Shock": {
 "name": "Überheilungsschock",

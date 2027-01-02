@@ -63,13 +63,13 @@ const SZENEN = {
     }
     return r;
   },
-  // Zweite Aktion eines übernommenen Heroes (Karian): Creatures mit eigener Zusatzaktion verlangen ihren Preis dann nicht zwingend, die Wahl der Aktionsart gilt wie beim eigenen
+  // Zweite Aktion eines übernommenen Heroes: Creatures mit eigener Zusatzaktion verlangen ihren Preis dann nicht zwingend, die Wahl der Aktionsart gilt wie beim eigenen
   bonusPlatzUebernommen: async () => {
-    const r = [], K = { name: 'Grand Inquisitor Karian', abil: [SM], st: { frozen: { appliedTurn: 4, appliedBy: 1, duration: 9 } } };
+    const r = [], K = { abil: [SM] };
     for (const fremdHeld of [false, true]) for (const [n, extra] of [['Empty Armor', {}], ['Potion Juggler', { discard: ['Beer'] }], ['Knight of Kings [W]', {}], ['Mountain Boars', { area: 'Slippery Ice' }], ['Brain Spider', { sur: 'Booby Trap' }], ['Slave Trader', { mehr: 'Blue-Ice Dragon' }], ['Spirit of the Shattered Trident', { eq: 'Shattered Trident, Treasure of the Deepsea' }]]) {
       const ich = { hand: [BIRD, n, extra.mehr || 'Heal'], discard: extra.discard, area: extra.area }, H = { ...K, sup: ['', extra.eq || ''] };
       const g = await game({ ...ich, heroes: [{ abil: [SM], sur: extra.sur }, fremdHeld ? {} : H, {}] }, { heroes: [{}, fremdHeld ? H : {}, {}] }, { phase: 2 });
-      if (fremdHeld) await klau(g, 0, 1, 1); await g.phase(3); await g.play(0, BIRD, { hero: 0, slot: 0 });
+      if (fremdHeld) await klau(g, 0, 1, 1); await g.phase(3); g.ps[0].bonusActions = { heroIdx: 1, heroOwner: fremdHeld ? 1 : 0, remaining: 1, zweiteAktion: true }; await g.play(0, BIRD, { hero: 0, slot: 0 });
       g.on(/./, 'no', { kind: 'confirm', always: true }); g.on(/./, { optionId: 'normal' }, { kind: 'optionPicker', always: true });
       const ok = await g.play(0, n, { hero: 1, slot: 0, ...(fremdHeld ? { heroOwner: 1, charmedOwner: 1 } : {}) });
       r.push([n, ok, g.sup(fremdHeld ? 1 : 0)[1][0], g.gs.currentPhase, g.prompts.filter(p => p.title === n).map(p => p.kind).join(), g.ps[0].deletedPile.concat(g.ps[0].discardPile, g.gs.areaZones.flat(), g.ps[0].hand.filter(c => c === extra.mehr)).join(), g.sup(fremdHeld ? 1 : 0)[1][1]]);

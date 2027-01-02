@@ -20,7 +20,7 @@ gleich("Cactus Creature lenkt eine Negierung auf eine Creature um: sie endet wie
 gleich("Golden Wings: eine Negierung, die im selben Moment ausläuft, endet trotzdem", 'goldenWings', [true, false]);
 gleich("Teleportation Powder: Fristen, die in der Abwesenheit enden, gelten nach der Rückkehr nicht weiter (Throne Robber, Cloud Pillow)", 'powder', {"robber": ["Stormkissed Waflav", "???, the Throne Robber"], "pillow": [["cloudy"], "Gon, the Frostbringer", []]});
 gleich("Fern, the Liberated Fairy entgeht der Niederlage nach Golden Ankh nicht, indem sie sich anlegt", 'fernAnkh', [true, true, "Fern, the Liberated Fairy", 0]);
-gleich("Karian: Icy Slime des Gegners endet nach seinem nächsten Zug; Statusschaden heilt den Endbetrag (Bulwark Snake)", 'karian', ["1110", 460]);
+gleich("Karian: Statusschaden heilt den Endbetrag (Bulwark Snake)", 'karian', 460);
 gleich("Perfect Disguise schützt eine Creature unter einem übernommenen Hero genau einen Gegnerzug", 'disguise', [true, true, false]);
 gleich("Johanna: spätere Halbierer rechnen auf dem Rest, nicht auf dem vollen Schaden", 'johanna', [[100, 100], [100, 50]]);
 gleich("Teleport: keine Wirkung ohne Karte (2 Phalanx Pikes), Pythias Ziel und Pseudonias Aufnahme folgen dem Hero", 'teleport', {"pike": [100, [100, 40], false], "pythia": [true, false], "pseudonia": [["Ingo, Investor of Evil", 1]]});

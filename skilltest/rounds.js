@@ -183,7 +183,7 @@ async function endRound(engine) {
         await engine.runHooks(HOOKS.ON_PHASE_END, { phase: 'Action Phase', phaseIndex: 3 });
         st.actionPhaseOpen[seat] = false;
       }
-      // Die End Phase des Sitzes: Karten lesen die Phase aus `gs.currentPhase` (Willy, Hot Skull Potato), Karian legt Frost/Betäubung zu ihrem Beginn zum Ablaufen zurück.
+      // Die End Phase des Sitzes: Karten lesen die Phase aus `gs.currentPhase` (Willy, Hot Skull Potato).
       gs.currentPhase = PHASE_END;
       await engine.runHooks(HOOKS.ON_PHASE_START, { phase: 'End Phase', phaseIndex: PHASE_END });
       await engine.processStatusExpiry('END');

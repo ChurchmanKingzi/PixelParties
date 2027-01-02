@@ -42,7 +42,8 @@ const SZENEN = {
     g = await game({ hand: ['Teleport'], heroes: [{ hp: 100, abil: [['Cannibalism']], sup: [BIRD, BIRD] }, { abil: [MA] }] }, {}, { phase: 3 });
     const tot = (s) => g.run(g.e.actionDealCreatureDamage({ name: 'x', owner: 0 }, g.inst(0, 0, s), 300, 'other', { sourceOwner: 0, canBeNegated: true }));
     await tot(0); await tausch(g, 1); await tot(1); r.push(g.hp(0, 1));
-    const K = 'Grand Inquisitor Karian'; g = await game({ hand: ['Teleport', 'Fireball'], heroes: [{ name: K, st: { frozen: { appliedTurn: 5, appliedBy: 1, duration: 5 } }, abil: [MA, DM] }, { abil: [DM] }] }, {}, { phase: 3 });
+    const K = 'Gon, the Frostbringer'; g = await game({ hand: ['Teleport', 'Fireball'], heroes: [{ name: K, abil: [MA, DM] }, { abil: [DM] }] }, {}, { phase: 3 });
+    g.ps[0].bonusActions = { heroIdx: 0, heroOwner: 0, remaining: 1, zweiteAktion: true };   // ein Hero mit zweiter Aktion
     await tausch(g, 0); r.push([g.ps[0].heroes[1].name === K, await g.play(0, 'Fireball', { hero: 1 })]);
     return r;
   },

@@ -511,14 +511,6 @@ function getCleansableStatuses() {
   return Object.entries(STATUS_EFFECTS).filter(([, v]) => v.negative && v.cleansable !== false).map(([k]) => k);
 }
 
-/** Negative statuses whose "silences the hero" gate fires. Karian's
- *  pretend-paralysed flow filters on this rather than name-checking
- *  frozen / stunned, so a future paralysis-like status only needs
- *  `paralysisLike: true` in its STATUS_EFFECTS entry to opt in. */
-function getParalysisStatuses() {
-  return Object.entries(STATUS_EFFECTS).filter(([, v]) => v.negative && v.paralysisLike).map(([k]) => k);
-}
-
 /** Negative statuses that block targeted Attacks / Spells / effects.
  *  Currently just `blinded`, but future "blind-like" statuses can opt
  *  in with `blocksTargeting: true` and the engine's targeting gates
@@ -530,11 +522,11 @@ function getTargetingBlockingStatuses() {
 /** Engine `actionDealDamage` source-name strings for every status that
  *  ticks damage. Cards intercepting "damage from a negative status"
  *  (Karian's redirect-to-heal) consume this set so adding a new
- *  damaging status only requires `dealsTickDamage: true` +
- *  `damageSourceName: '<EngineSourceName>'` in STATUS_EFFECTS. */
+ *  damaging status only requires `damageSourceName: '<EngineSourceName>'` in STATUS_EFFECTS
+ *  (Burn, Poison, and Bleed, which has no tick but hits after each Action). */
 function getStatusDamageSourceNames() {
   return Object.entries(STATUS_EFFECTS)
-    .filter(([, v]) => v.negative && v.dealsTickDamage && v.damageSourceName)
+    .filter(([, v]) => v.negative && v.damageSourceName)
     .map(([, v]) => v.damageSourceName);
 }
 
@@ -1408,12 +1400,12 @@ function heldKoDurchSchaden(ctx, { auchTot = false } = {}) {
 }
 
 /**
- * Alle Status, die ein Held TRÄGT — auch Frost/Betäubung, die Grand Inquisitor Karian stillgelegt hat (Stash `_karianSuspendedParalysis`: sie IST Frozen/Stunned, nur
- * unbehindert), und Status, die unter einem späteren Schutz ruhen (Entscheidung 263, `_ruhendeStatus`). Für Karten, die fragen, ob ein Hero Frozen/Stunned IST (Frost Breaker, Ice Sculpture Garden, Cure …). „Kann er handeln?" fragt weiter `hero.statuses`.
+ * Alle Status, die ein Held TRÄGT — auch die, die unter einem späteren Schutz ruhen (Entscheidung 263, `_ruhendeStatus`). Für Karten, die fragen, ob ein Hero Frozen/Stunned IST
+ * (Frost Breaker, Ice Sculpture Garden, Cure …). „Kann er handeln?" fragt weiter `hero.statuses`.
  */
 function getrageneStatus(hero) {
-  const still = hero?._karianSuspendedParalysis, ruht = hero?._ruhendeStatus;   // `_status-ruhe-shared.js`
-  return still || ruht ? { ...(ruht || {}), ...(still || {}), ...(hero.statuses || {}) } : (hero?.statuses || {});
+  const ruht = hero?._ruhendeStatus;   // `_status-ruhe-shared.js`
+  return ruht ? { ...ruht, ...(hero.statuses || {}) } : (hero?.statuses || {});
 }
 
 /**
@@ -1475,7 +1467,7 @@ module.exports = {
   SPEED, HOOKS, PHASES, PHASE_NAMES, ZONES,
   heroAbilityLevel, heroFightingLevel, scaledByLevel,
   STATUS_EFFECTS, getNegativeStatuses, getCleansableStatuses,
-  getParalysisStatuses, getTargetingBlockingStatuses, getStatusDamageSourceNames, BUFF_EFFECTS,
+  getTargetingBlockingStatuses, getStatusDamageSourceNames, BUFF_EFFECTS,
   hasArchetype, offeneSupportNamen, hasCardType, hasSpellSchool, SPELL_SCHOOL_ABILITIES, spellSchoolAbilitiesOn, isArtifactCreature, istSurpriseKreatur, isPileCreature, hasNumericCreatureLevel, schadenKommt, isCreatureNegated,
   heroCanBeEquipped,
   zeitweiseUebernommen, kontrollRechteVon,

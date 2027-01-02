@@ -11,17 +11,10 @@
 //  Bartas second-cast) fully resolves.
 // ═══════════════════════════════════════════
 
-const { hasCardType } = require('./_hooks');
-
-const fs = require('fs');
-const path = require('path');
-const { loadCardEffect } = require('./_loader');
+const folgezauber = require('./_folgezauber-shared');
 
 /** Einschlag des Phönix (`PHOENIX_MS` in public/app-fx-139.jsx): so lange wartet das Skript nach dem Abschuss. */
 const TREFFER_MS = 860;
-
-/** Untertypen, die der Folgezauber haben darf (wie Demon's Gate): Reaction/Surprise nie. */
-const ERLAUBTE_UNTERTYPEN = new Set(['normal', 'attachment', 'area']);
 
 module.exports = {
   // ★★ v1182 — ENTKOPPELTE BILDER (CARD_API): wird die Karte NEGIERT,
@@ -122,100 +115,45 @@ module.exports = {
         return;
       }
 
-      // Find eligible spells in hand: Destruction Magic, level ≤ 1
-      // v323: NICHT je Auslösung von der Platte lesen — 0,83 MB Datei,
-      // mehrere MB Müll je Hook-Auslösung, dazu synchrone E/A im Event-Loop.
-      const cardDB = require('./_card-db').getCardDB();
-
-      const eligibleSpells = [];
-      const seen = new Set();
-      for (const { name: cardName, ort } of engine.handUndVorratPlaetze(pi)) {   // auch Crestinas Vorrat; ohne die gerade auflösende(n) Kanone(n) und Karten unter der Hand-Spielsperre
-        if (seen.has(cardName)) continue;
-        const cd = cardDB[cardName];
-        if (!cd || !hasCardType(cd, 'Spell')) continue;
-        // „a level 1 or lower Destruction Spell": der Text schränkt den Untertyp nicht ein — Normal, Attachment, Area (Rioting Village, Doom Clock); Reactions/Surprises haben ihr eigenes Fenster.
-        const sub = (cd.subtype || '').toLowerCase();
-        if (!ERLAUBTE_UNTERTYPEN.has(sub)) continue;
-        if (sub !== 'normal' && typeof loadCardEffect(cardName)?.hooks?.onPlay !== 'function') continue;
-        if (sub === 'area' && engine.areaKarteGesperrt(cd, pi, { kapazitaet: true })) continue;
-        if (cd.spellSchool1 !== 'Destruction Magic' && cd.spellSchool2 !== 'Destruction Magic') continue;
-        // Effective level (Mana Absorbing Crystal's +1 / future
-        // hand-active reducers / per-slot offsets).
-        const lvl = engine.effectiveCardLevel(cd, pi, ort);
-        if (lvl > 1) continue;
-        // ★ v1446 (Befund: VPC bot den Folgezauber nur bei echter
-        // Destruction Magic an). Die Spielbarkeit ist dieselbe wie beim
-        // Spielen von der Hand: `heroMeetsLevelReq` — Divinity, Wisdom,
-        // brettweite Senkungen, Helden-Bypaesse. Zusaetzlich bleibt der
-        // Caster-Weg: wird VPC selbst ueber einen „as if school N"-Geber
-        // gewirkt (Demon's Gate setzt `gs._castSchoolOverride` fuer die
-        // Dauer von VPCs onPlay), gilt dieselbe erhoehte Stufe.
-        const perOverride = (!cd.spellSchool1
-            || engine.effectiveSchoolLevelForCaster(cd.spellSchool1, pi, heroIdx) >= lvl)
-          && (!cd.spellSchool2
-            || engine.effectiveSchoolLevelForCaster(cd.spellSchool2, pi, heroIdx) >= lvl);
-        // Als Befund 29.9.: Stufen/Wisdom aus der Spalte des (geliehenen) Wirkers.
-        const _hs = ctx.cardHeroOwner ?? pi;
-        if (!perOverride && !engine.heroMeetsLevelReq(_hs, heroIdx, cd, _hs !== pi ? { ...ort, levelSourcePi: pi } : ort)) continue;
-        // Wisdom-Bezahlbarkeit wie in den anderen Zusatzaktions-Prompts:
-        // reicht die Hand (ohne den Zauber selbst) nicht, faellt er weg.
-        if (!perOverride) {
-          const wisdomCost = engine.getWisdomDiscardCost(_hs, heroIdx, cd);
-          if (wisdomCost > 0 && engine.handFodderFor(pi, cardName) < wisdomCost
-              && !engine.discardCostWaived(pi)) continue;
-        }
-        // ★ Z7 (S03-P1): „Einmal pro Spiel" (Divine Gift …) gilt auch für den Folgezauber — Wirkung
-        // und Stempel liegen in `_castSpellImmediately`, hier fällt die verbrauchte Karte nur aus dem Angebot.
-        const _opg = loadCardEffect(cardName);
-        if ((_opg?.oncePerGame || _opg?.oncePerGameKey) && ps._oncePerGameUsed?.has(_opg.oncePerGameKey || cardName)) continue;
-        // ★ 14.12.2026 („Prüf einmal alle separaten Spellcasting-Wege!"): auch die übrigen Tore des Folgezaubers wie bei jedem Effekt-Guss (ohne Hand/Stufe/Wisdom, die prüft die Schleife oben):
-        // `spellPlayCondition` (Flame Avalanche …), Divine Gift of Creation, Silence/Eraser Beam, Kogarasu „1 Spell per turn", Nasty Prank, Duigno („as an additional Action") …
-        // Wirkt eine KREATUR die Kanone (Demon's Gate), ist sie „the user": ohne die Tore am Helden der Spalte (`kreatur`).
-        const _erlaubt = gs._spellCasterCreature
-          ? engine.effektGussErlaubt(pi, heroIdx, cardName, { heroOwner: _hs, kreatur: true, alsZusatzaktion: true })
-          : engine.kannSofortWirken(pi, heroIdx, cardName, _hs, { alsZusatzaktion: true });
-        if (!_erlaubt) continue;
-        seen.add(cardName);
-        eligibleSpells.push({ name: cardName, source: 'hand' });
-      }
+      // Folgezauber aus der Hand: Destruction Magic, Stufe ≤ 1 (gemeinsame Tore: `_folgezauber-shared.js`).
+      const feld = ctx.cardHeroOwner ?? pi;   // Als Befund 29.9.: Brettseite des Wirkers
+      const eligibleSpells = folgezauber.liste(engine, { pi, heroIdx, feld, passt: (cd, stufe) => stufe <= 1 && folgezauber.schulen(cd).includes('Destruction Magic') });
 
       if (eligibleSpells.length === 0) return;
 
+      // ★ Spielgestalter 2.1.2027: Overflowing Chalice und dieser Folgezauber schließen sich aus. Wäre beides möglich, wählt der Spieler; der Chalice löst dann nach der Kanone aus.
+      const kelch = require('./overflowing-chalice');
+      let gewaehlt = false;
+      if (kelch.angebot(engine, { pi, heroIdx, feld, spellName: 'Victory Phoenix Cannon' }).length > 0) {
+        const wahl = await engine.promptSpellAuswahl(pi, {
+          type: 'optionPicker', title: 'Victory Phoenix Cannon', menuSource: 'Victory Phoenix Cannon',
+          description: `Which Spell do you want to use with ${hero.name} afterwards? Cancel to use neither.`,
+          options: [
+            { id: 'cannon', label: 'Victory Phoenix Cannon: a level 1 or lower Destruction Magic Spell (200 recoil)' },
+            { id: 'chalice', label: 'Overflowing Chalice: a Spell of a different Spell School' },
+          ],
+          cancellable: true,
+        });
+        if (wahl?.optionId === 'chalice') { kelch.vorgewaehlt(engine, pi); return; }
+        if (wahl?.optionId !== 'cannon') { kelch.verbrauchen(engine, pi); return; }
+        gewaehlt = true;
+      }
+
       // Prompt: "Cast another Spell with [Hero Name] (200 recoil)?"
-      const confirmed = await engine._mitSpellAuswahl(() => ctx.promptConfirmEffect({   // W48a: Zeitfenster der Spell-Auswahl (keine Surprise aktivierbar)
+      const confirmed = gewaehlt || await engine._mitSpellAuswahl(() => ctx.promptConfirmEffect({   // W48a: Zeitfenster der Spell-Auswahl (keine Surprise aktivierbar)
         title: 'Victory Phoenix Cannon',
         message: `Cast another Spell with ${hero.name} (200 recoil)?`,
       }));
       if (!confirmed) return;
 
       // Player picks a spell from hand
-      const selected = await engine.promptSpellAuswahl(pi, {   // W48a: Zeitfenster der Spell-Auswahl
-        type: 'cardGallery',
-        cards: eligibleSpells,
-        title: 'Victory Phoenix Cannon',
-        description: 'Choose a Lv1 or lower Destruction Magic Spell to cast.',
-        cancellable: true,
-      });
-      if (!selected || !selected.cardName) return;
-
-      const bonusSpellName = selected.cardName;
-      const bonusScript = loadCardEffect(bonusSpellName);
-      if (!bonusScript?.hooks?.onPlay) return;
-
-      // ★★ v1364 (Als Befund: VPC + Phoenix Tackle loeste Madame Guillotine
-      // nur EINMAL aus). Der Folgezauber lief bisher ueber einen eigenen
-      // Nachbau (Hand-Splice, eigenes onPlay, eigenes Ablegen) — ohne
-      // Aktionsmeldung, ohne Flug, ohne gemeinsame Guss-Bruecke. Jetzt ueber
-      // `_castSpellImmediately` mit `alsZusatzaktion`: Auftritt, Flug in die
-      // Ablage, afterSpellResolved und die Meldung als ausgefuehrte Aktion
-      // (Madame, Bleeding …) kommen von dort.
-      const quelle = engine.handOderVorratKopie(pi, bonusSpellName, { maxStufe: 1 });   // die Kopie, die „level 1 or lower" ist (Divine Gift of Magic senkt genau eine)
-      if (!quelle) return;
-      const bonusRes = await engine._castSpellImmediately(pi, heroIdx, bonusSpellName, {
-        fromZone: 'hand', pool: quelle.liste, poolIndex: quelle.idx,
-        by: 'Victory Phoenix Cannon', alsZusatzaktion: true, heroOwner: ctx.cardHeroOwner ?? pi,   // Als Befund 29.9.: Brettseite des Wirkers
+      const bonusRes = await folgezauber.waehlenUndWirken(engine, {
+        pi, heroIdx, feld, karten: eligibleSpells, titel: 'Victory Phoenix Cannon',
+        beschreibung: 'Choose a Lv1 or lower Destruction Magic Spell to cast.',
+        kopie: { maxStufe: 1 },   // die Kopie, die „level 1 or lower" ist (Divine Gift of Magic senkt genau eine)
       });
       if (!bonusRes || bonusRes.cancelled) return;   // abgebrochen → kein Rueckstoss
+      kelch.verbrauchen(engine, pi);   // genutzt: der Chalice geht für diesen Spell leer aus
 
       engine.sync();
       await engine._delay(300);
