@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""THE PIXEL CUP: Figuren backen (Monia, Bartas): je Bewegung ein Blatt sprites/<figur>-<bewegung>.png + .json in acht Richtungen.
+"""THE PIXEL CUP: Figuren backen (Monia, Bartas, Beato): je Bewegung ein Blatt sprites/<figur>-<bewegung>.png + .json in acht Richtungen.
 
     python3 arcade/the-pixel-cup/tools/figuren.py            (braucht PIL, numpy; kein PixelLab, keine weiteren Zutaten)
 
@@ -12,6 +12,10 @@ WICHTIGSTE REGEL (Spielgestalter 1.1.2027): Der Stil passt perfekt zur Idle aus 
 * Das JETPACK ist das der Idle: Ausleger und Streben 3 Pixel stark, nie wie an Drähten und nie geknickt. PixelLab behält es bei, solange der Auftrag mit dem Original
   beginnt; wird es doch dünn oder bricht es, die Bewegung mit neuer Saat erzeugen, nicht im Code nachziehen.
 PixelLab liefert nur Rumpf, Arme und Beine.
+
+BEATO: quellen/beato/. Von vorn ihre Hero-Idle (idle.png, gerendert mit scripts/hero-animations/beato.py ohne die Falter, die sind im Spiel echt); Seite, Idle von der Seite,
+Flügelschlag von vorn und Siegerpose aus dem alten Sheet des Spielgestalters (altes-sheet.png → alte-frames.png: Flügel ab, Hut in den Farben der Butterfly Witch); nur die
+Schrägen und der Rücken sind dazu gedreht (grund.png). In AUSWAHL heißt 'alt:<zeile>:<bild>' ein Bild aus alte-frames.png. `ruecken` [Reihe][Bild] = [x, y, Drehung]: dort sitzen ihre Flügel.
 
 Rohstoff: quellen/pixellab/<m|b>_<bewegung>_<richtung>_<saat>.png, von pixellab.py erzeugte Streifen (Bilder 64×64, Bild 0 = Grundhaltung).
 AUSWAHL nennt je Bewegung und Richtung die Saat und die Bilder ('nw:5' = Bild 5 aus dem Streifen einer anderen Richtung). Erzeugt sind s, sw, w, nw, n; die drei rechten Ansichten sind gespiegelt (wie Monias Ansichten in
@@ -87,6 +91,20 @@ AUSWAHL = {
         'ko': dict(b=alle(1, STURZ, n=(1, [2, 3, 4, 'nw:5', 'nw:6', 'nw:7', 'nw:8', 'nw:9', 'nw:10', 'nw:12'])), dauer=[80, 80, 80, 80, 90, 90, 120, 120, 200, 400], teile={'an': [0, 9], 'schleife': [9, 1]}),
         'sieg': dict(b={'s': (1, list(range(1, 13)))}, dauer=[80, 90] + [110] * 5 + [90] * 4 + [400], teile={'an': [0, 11], 'schleife': [11, 1]}),
     },
+    'beato': {
+        'idle': None,                                      # ihr Tanz (`idle_beato`)
+        'lauf': dict(b={'s': (1, [1] + list(range(4, 13))), 'sw': (1, [1] + list(range(3, 13))), 'w': (1, [1] + list(range(3, 13))), 'nw': (1, [1] + list(range(7, 15))), 'n': (1, [1] + list(range(3, 12)))}, dauer=[60] + [0] * 10, zyklus=760, teile={'an': [0, 1], 'schleife': [1, 10]}),
+        'w': dict(b=alle(1, [1, 2, 3, 4, 6, 7], nw=(1, [1, 2, 4, 5, 6, 7])), dauer=[70, 70, 90, 90, 70, 60], teile={'an': [0, 2], 'aktiv': [2, 2], 'aus': [4, 2]}, marken={'schlag': 2}),
+        'a': dict(b=alle(1, [2, 3, 4, 6, 7, 8, 10, 11], s=(1, ['alt:1:18', 'alt:1:19', 'alt:1:19', 'alt:1:16', 'alt:1:16', 'alt:1:16', 'alt:1:17', 'alt:1:1']), n=(1, [1, 2, 3, 5, 6, 7, 8, 10])), dauer=[80, 80, 90, 60, 90, 100, 80, 70],
+                  teile={'an': [0, 3], 'aktiv': [3, 3], 'aus': [6, 2]}, marken={'schlag': 3}),
+        's': dict(b=alle(1, [1, 2, 3, 4, 6, 8], s=(1, [1, 'alt:1:14', 'alt:1:14', 'alt:1:15', 'alt:1:15', 'alt:1:15'])), dauer=[70] * 6, teile={'an': [0, 6]}, marken={'schlag': 6}),
+        'd': dict(b=alle(1, [1, 2, 4, 5, 6, 7], n=(1, [1, 2, 4, 5, 6, 7]), nw=(1, [1, 2, 4, 5, 6, 7])), dauer=[50, 50, 60, 70, 60, 60], teile={'an': [0, 2], 'aktiv': [2, 2], 'aus': [4, 2]}, marken={'schlag': 2}),
+        'treffer': dict(b=alle(1, [2, 3, 4, 6, 7], nw=(3, [1, 2, 3, 6, 7]), n=(2, [5, 4, 4, 5, 6])), dauer=[40, 90, 90, 70, 60], teile={'an': [0, 1], 'schleife': [1, 2], 'aus': [3, 2]}),
+        'schleudern': dict(b=alle(1, [1, 2, 3, 4, 5, 6, 8, 9, 10, 11]), dauer=[40, 45, 75, 75, 75, 75, 70, 80, 80, 70], teile={'an': [0, 2], 'schleife': [2, 4], 'aus': [6, 4]}),
+        'wackeln': dict(b=alle(1, list(range(8))), dauer=[75] * 8, teile={'schleife': [0, 8]}),
+        'ko': dict(b=alle(1, [1, 2, 3, 4, 5, 6, 7, 8, 9, 12], n=(1, [1, 2, 3, 'nw:4', 'nw:5', 'nw:6', 'nw:7', 'nw:8', 'nw:9', 'nw:12'])), dauer=[60, 60, 70, 70, 70, 80, 80, 90, 200, 400], teile={'an': [0, 9], 'schleife': [9, 1]}),
+        'sieg': dict(b={'s': (1, [f'alt:1:{i}' for i in (1, 3, 5, 6, 8, 9, 10, 11, 12, 13, 13, 12, 11, 10, 10, 10, 10, 11)])}, dauer=[90] * 9 + [160, 200, 110, 110, 90] + [500, 500, 500, 120], teile={'an': [0, 14], 'schleife': [14, 4]}),
+    },
 }
 # Gesichtsausdruck je Bewegung (sonst neutral) und Liegende: {Richtung: (Kopfansicht, Drehung, ab Bild, bis Bild)}; Drehung 1 = Scheitel nach links, -1 = nach rechts
 AUSDRUCK = {'treffer': 'zu', 'schleudern': 'zu', 'wackeln': 'zu', 'ko': 'zu', ('bartas', 'a'): 'schrei', ('bartas', 'los'): 'schrei'}
@@ -96,6 +114,8 @@ LIEGT = {
     ('monia', 'schleudern'): {'s': ('s', -1, 2, 9), 'w': ('s', -1, 2, 9), 'n': ('s', -1, 1, 9), 'nw': ('nw', -1, 2, 7)},
     ('bartas', 'ko'): {'s': ('s', 1, 5, 12), 'sw': ('s', 1, 5, 12), 'w': ('w', 1, 5, 12), 'nw': ('s', 1, 4, 12)},
     ('bartas', 'schleudern'): {'s': ('s', -1, 1, 9), 'w': ('w', -1, 1, 9), 'nw': ('w', -1, 2, 8), 'n': ('w', -1, 1, 9)},
+    ('beato', 'ko'): {'s': ('s', 1, 6, 12), 'sw': ('s', 1, 4, 12), 'w': ('s', 1, 5, 12), 'nw': ('s', 1, 5, 12)},
+    ('beato', 'schleudern'): {'s': ('s', -1, 2, 8), 'sw': ('s', -1, 1, 5), 'w': ('s', -1, 2, 8), 'nw': ('s', -1, 2, 8), 'n': ('s', -1, 1, 8)},
 }
 # Strahl des Jetpacks: je Bild die Stärke (0 aus, 1 klein, 2 normal, 3 groß); `strahl` legt den Winkel fest (je Richtung, sonst für alle): im Flug zeigt er
 # genau gegen die Flugrichtung, beim Rammstoß erst nach unten (Auftrieb), im Sturz nach oben. `eng` begrenzt, wie weit er der Neigung des Jetpacks folgt (siehe `strahl`).
@@ -106,13 +126,18 @@ SCHUB = {
     'd': dict(schub=[2] * 6, eng=1), 'treffer': dict(schub=[1, 1, 1, 1, 2], eng=2), 'schleudern': dict(schub=[1, 1, 1, 1, 1, 1, 1, 2, 2], eng=8), 'wackeln': dict(schub=[1, 2, 1, 1, 2, 1, 1, 2], eng=1),
     'ko': dict(schub=[1, 1, 1, 0, 0, 0, 0, 0, 0, 0], eng=2), 'sieg': dict(schub=[2] * 12, eng=1),
 }
-ORIGINAL = {'monia': 'cool-rescuer-monia', 'bartas': 'bomb-berserker-bartas'}
+ORIGINAL = {'monia': 'cool-rescuer-monia', 'bartas': 'bomb-berserker-bartas', 'beato': 'beato-the-butterfly-witch'}
+KUERZEL = {'monia': 'm', 'bartas': 'b', 'beato': 'be'}
 FLAMME = ['ca2c29', 'f47b22', 'f6e70e', 'f7f5b8', 'ffa5a5']
 NARBE = (0x70, 0, 0)
 
 
 def rgb(h):
     return tuple(int(h[i:i + 2], 16) for i in (0, 2, 4))
+
+
+def beato(n):
+    return np.array(Image.open(os.path.join(HIER, 'quellen', 'beato', n + '.png')).convert('RGBA'))
 
 
 def lab(c):
@@ -125,6 +150,9 @@ def lab(c):
 
 def palette(figur):
     """Die Farben der Original-Idle; ohne Flammen und Funkenregen, die gehören nicht zum Körper."""
+    if figur == 'beato':
+        a = np.concatenate([beato(n)[:Z, :5 * Z].reshape(-1, 4) for n in ('idle', 'grund', 'koepfe')])
+        return np.array([c for c in np.unique(a[a[:, 3] > 200][:, :3], axis=0)])
     a = np.array(Image.open(os.path.join(ROOT, 'data', 'hero-animations', ORIGINAL[figur] + '.png')).convert('RGBA'))
     u, n = np.unique(a[a[..., 3] > 200][:, :3], axis=0, return_counts=True)
     l = [tuple(int(v) for v in c) for c in u[n >= 12]]
@@ -333,6 +361,7 @@ def monia_koepfe(seite):
 
 BARTAS = np.array(Image.open(os.path.join(HIER, 'quellen', 'bartas-grund.png')).convert('RGBA'))
 BKOPF = np.array(Image.open(os.path.join(HIER, 'quellen', 'bartas-koepfe.png')).convert('RGBA'))
+WKOPF, WALT = beato('koepfe'), beato('alte-frames')
 MKOPF = {s: monia_koepfe(s) for s in SEITEN}
 
 
@@ -340,7 +369,7 @@ def kopf(figur, seite, ausdruck, k):
     if figur == 'monia':
         return MKOPF[seite][1] if ausdruck == 'zu' else MKOPF[seite][0][k * 3 % 20]
     r, c = ['', 'schrei', 'zu'].index(ausdruck), SEITEN.index(seite)
-    return BKOPF[r * Z:(r + 1) * Z, c * Z:(c + 1) * Z]
+    return (WKOPF if figur == 'beato' else BKOPF)[r * Z:(r + 1) * Z, c * Z:(c + 1) * Z]
 
 
 def drehkopf(k, d):
@@ -387,6 +416,12 @@ def setze(a, k, d, figur):
     if figur == 'monia':
         p = a[..., :3].astype(int)
         o[(a[..., 3] > 0) & (p[..., 2] > p[..., 0] + 18) & (p[..., 2] > p[..., 1] + 8) & (p[..., 0] < 150)] = 0
+    if figur == 'beato':                               # Haar und Hut des gemalten Kopfes: über dem Kinn nichts davon neben dem Originalkopf
+        ys, xs = np.nonzero(s)
+        y, x = np.mgrid[:Z, :Z]
+        ueber = (y <= ys.max() - 1 if d == 0 else x <= xs.max() - 1 if d == 1 else x >= xs.min() + 1) & dicker(s, 6)
+        o[ueber & ~s & ist(a, [rgb(h) for h in ('ffcc80', 'd19745', '965f0c', 'ecb25e', '782a31', 'ab3c46', 'b05961', '44181c', '6b3b00')])] = 0
+        o[(y < ys.min() + 9 if d == 0 else x < xs.min() + 9 if d == 1 else x > xs.max() - 9) & ~s & ~dicker(ist(o, [rgb(h) for h in ('f7bc97', 'ffd6a3', 'fce7d6', 'ffd290')]) & ~s, 2)] = 0
     ring = dicker(s, 3)
     ys, xs = np.nonzero(s)
     y, x = np.mgrid[:Z, :Z]
@@ -407,12 +442,14 @@ def setze(a, k, d, figur):
     return o
 
 
-def hals(a, o, k, seite, d):
+def hals(a, o, k, seite, d, figur='monia'):
     """Der Originalkopf ist oft kleiner als der gemalte: Was dadurch zwischen Kopf und Rumpf leer wurde, schließen (a = vorher, o = mit Originalkopf k). Wo Haar war,
     fällt es bis auf die Schultern, sonst Jacke. Von hinten sieht man keinen nackten Nacken."""
     p = a[..., :3].astype(int)
     haar = (a[..., 3] > 0) & (p[..., 2] > p[..., 0] + 18) & (p[..., 2] > p[..., 1] + 8) & (p[..., 0] < 150)
     dunkel = (a[..., 3] > 0) & (p.max(-1) < 110) & ~haar
+    if figur == 'beato':
+        haar[:] = False
     kopf_nah = dicker(k[..., 3] > 0, 5)
     for _ in range(3):
         voll = o[..., 3] > 0
@@ -424,7 +461,7 @@ def hals(a, o, k, seite, d):
         o[luecke & haar] = (*rgb('001a33'), 255)
         o[luecke & ~haar] = (*rgb('191b18'), 255)
         o[luecke & dunkel] = a[luecke & dunkel]
-    if seite in ('nw', 'n') and d == 0:
+    if figur == 'monia' and seite in ('nw', 'n') and d == 0:
         ys, xs = np.nonzero(k[..., 3])
         haut = (o[..., 3] > 0) & (k[..., 3] == 0) & (o[..., 0] > 190) & (o[..., 2] < 215)
         for i in inseln(haut):
@@ -443,7 +480,7 @@ def streifen(figur, bew, seite, saat):
     sch = (figur, bew, seite, saat)
     if sch in _roh:
         return _roh[sch]
-    im = np.array(Image.open(os.path.join(QUELLEN, f'{figur[0]}_{bew}_{seite}_{saat}.png')).convert('RGBA'))
+    im = np.array(Image.open(os.path.join(QUELLEN, f'{KUERZEL[figur]}_{bew}_{seite}_{saat}.png')).convert('RGBA'))
     bilder, D, pal = [], [], PAL[figur]
     for i in range(im.shape[1] // Z):
         a = im[:, i * Z:(i + 1) * Z].copy()
@@ -466,7 +503,7 @@ def streifen(figur, bew, seite, saat):
     liegt, aus = LIEGT.get((figur, bew), {}).get(seite), AUSDRUCK.get((figur, bew), AUSDRUCK.get(bew, ''))
     _kopf[sch] = []
     for i, a in enumerate(bilder):
-        ruhe = i == 0 and bew != 'los' or i == len(bilder) - 1 and bew not in ('ko', 'lauf', 'flug', 'a')
+        ruhe = i == 0 and bew != 'los' or i == len(bilder) - 1 and bew not in ('ko', 'lauf', 'flug') + (('s',) if figur == 'beato' else ('a',))
         v, d = (liegt[0], liegt[1]) if liegt and liegt[2] <= i <= liegt[3] else (seite, 0)
         such = drehkopf(kopf(figur, v, '', 0), d)
         _, dy, dx = suche(a, such)
@@ -475,8 +512,8 @@ def streifen(figur, bew, seite, saat):
         k = np.roll(drehkopf(kopf(figur, v, '' if ruhe else aus, i), d), (dy, dx), (0, 1))
         vorher = a
         a = setze(a, k, d, figur)
-        if figur == 'monia':
-            a = hals(vorher, a, k, v, d)
+        if figur != 'bartas':
+            a = hals(vorher, a, k, v, d, figur)
         if aus == 'schrei':                            # vom größeren gemalten Mund bleibt unter dem Kinn nichts stehen
             ys, xs = np.nonzero(k[..., 3])
             for y in range(ys.max() + 1, ys.max() + 4):
@@ -484,9 +521,9 @@ def streifen(figur, bew, seite, saat):
                     p = a[y, x].astype(int)
                     if p[3] and (p[:3].min() > 200 and p[2] > 205 or tuple(p[:3]) in ((150, 40, 40), (90, 10, 16)) or p[0] > 190 and p[1] < 110):
                         a[y, x] = (*rgb('f6bd7b'), 255)
-        if figur == 'bartas' and d == 0 and bew not in ('ko', 'schleudern'):      # nie größer als in der Idle (25 Pixel, beim Gehen 26): überzählige Beinzeilen heraus
+        if figur != 'monia' and d == 0 and bew not in ('ko', 'schleudern'):      # nie größer als in der Idle (25 Pixel, beim Gehen 26): überzählige Beinzeilen heraus
             oben, unten = np.nonzero(k[..., 3].any(1))[0].min(), np.nonzero(a[..., 3].any(1))[0].max()
-            zuviel = unten - oben + 1 - (26 if bew == 'lauf' else 25)
+            zuviel = unten - oben + 1 - (26 if bew == 'lauf' else 25) - (figur == 'beato')
             if zuviel > 0:
                 schnitt = unten - 2                    # über den Stiefeln
                 a[zuviel:schnitt] = a[:schnitt - zuviel].copy()
@@ -536,6 +573,45 @@ def idle_bartas():
     return blatt, dict(dauer=[90] * n, teile={'schleife': [0, n]}), {}
 
 
+def idle_beato():
+    """Ihr Tanz ohne die Falter. Von der Seite die Tanzbilder aus dem alten Sheet im selben Takt; Schrägen und Rücken wippen mit."""
+    vorn, n, blatt = beato('idle'), 48, np.zeros((Z * 8, Z * 48, 4), np.uint8)
+    bild = lambda k: vorn[k // 24 * Z:k // 24 * Z + Z, k % 24 * Z:k % 24 * Z + Z]
+    grund, ruecken = {s: beato('grund')[:, i * Z:(i + 1) * Z] for i, s in enumerate(SEITEN)}, []
+    hoch = [int(np.nonzero(bild(k)[..., 3].any(1))[0].min()) for k in range(n)]
+    for r, (s, sp) in enumerate(REIHEN):
+        zeile = []
+        for k in range(n):
+            h, kick = max(-1, min(1, hoch[k] - int(np.median(hoch)))), 6 <= k % 12 < 11
+            if s == 's':
+                a = bild(k)
+            elif s == 'w':
+                a = WALT[:Z, (18 if kick else 16) * Z:(19 if kick else 17) * Z]
+            else:
+                g, a = grund[s], np.zeros((Z, Z, 4), np.uint8)
+                a[38:] = g[38:]
+                if h < 0:
+                    a[:37], a[37] = g[1:38], g[37]
+                elif h > 0:
+                    a[1:38] = g[:37]
+                else:
+                    a[:38] = g[:38]
+            blatt[r * Z:(r + 1) * Z, k * Z:(k + 1) * Z] = a[:, ::-1] if sp else a
+            zeile.append([31 if sp else 32, 35 + (h if s != 'w' else 0), 0])
+        ruecken.append(zeile)
+    return blatt, dict(dauer=[90] * n, teile={'schleife': [0, n]}), {'ruecken': ruecken}
+
+
+def rueckenpunkt(eintrag):
+    """Wo die Flügel sitzen: im Nacken des Kopfes, wie er im Bild liegt (v, d, dy, dx aus `_kopf`)."""
+    v, d, dy, dx, _ = eintrag
+    ys, xs = np.nonzero(kopf('beato', v, '', 0)[..., 3])
+    if not d:
+        return [int(32 + dx), int(35 + dy), 0]
+    cy, cx = (ys.min() + ys.max() + 1) // 2 + dy, (xs.min() + xs.max() + 1) // 2 + dx
+    return [int(cx + 8 * d), int(cy), d]
+
+
 def strahl(bew, k, seite, w, n):
     """Strahlrichtung: fest vorgegeben (`strahl`), sonst senkrecht zur Düse, also gerade nach unten wie in der Idle, solange das Jetpack waagerecht steht.
     Wer durch die Luft geschleudert wird (`eng` ab 4), behält die gemessene Richtung."""
@@ -577,19 +653,30 @@ def schreibe(figur, bew, blatt, reihen, A, mehr):
 def backe(figur, bew):
     A = AUSWAHL[figur][bew]
     if not A:
-        blatt, A, mehr = {'monia': idle_monia, 'bartas': idle_bartas}[figur]()
+        blatt, A, mehr = {'monia': idle_monia, 'bartas': idle_bartas, 'beato': idle_beato}[figur]()
         return schreibe(figur, bew, blatt, [f'r{i}' for i in range(8)], A, mehr)
     n = max(len(b) for _, b in A['b'].values())
     reihen = [(s, sp, f'r{i}') for i, (s, sp) in enumerate(REIHEN) if s in A['b']]
-    blatt, duesen, zahl, mehr = np.zeros((Z * len(reihen), Z * n, 4), np.uint8), [], [], {}
+    blatt, duesen, zahl, mehr, ruecken = np.zeros((Z * len(reihen), Z * n, 4), np.uint8), [], [], {}, []
     for r, (s, sp, _) in enumerate(reihen):
         saat, l = A['b'][s]
         dz = []
+        ruecken.append([])
         for k in range(n):
             i = l[min(k, len(l) - 1)]
+            if isinstance(i, str) and i.startswith('alt:'):
+                y, x = (int(q) * Z for q in i.split(':')[1:])
+                a = WALT[y:y + Z, x:x + Z]
+                blatt[r * Z:(r + 1) * Z, k * Z:(k + 1) * Z] = a[:, ::-1] if sp else a
+                ruecken[-1].append([31 if sp else 32, 35, 0])
+                continue
+            quelle = i.split(':')[0] if isinstance(i, str) else s
             bilder, D = streifen(figur, bew, i.split(':')[0] if isinstance(i, str) else s, saat)
             i = int(i.split(':')[1]) if isinstance(i, str) else i
             blatt[r * Z:(r + 1) * Z, k * Z:(k + 1) * Z] = spiegeln(bilder[i], figur) if sp else bilder[i]
+            if figur == 'beato':
+                x, y, d = rueckenpunkt(_kopf[figur, bew, quelle, saat][i])
+                ruecken[-1].append([Z - 1 - x, y, -d] if sp else [x, y, d])
             if D:
                 l2 = [(x, y, strahl(bew, k, s, w, n), n) for x, y, w, n in D[i]]
                 dz.append([[Z - 1 - x, y, (8 - w) % 16, -n] if sp else [x, y, w, n] for x, y, w, n in l2])
@@ -600,6 +687,8 @@ def backe(figur, bew):
         A = dict(A, teile=dict(A['teile'], schleife=[1, n - 1]))
     if figur == 'monia':
         mehr = {'duesen': duesen, 'schub': SCHUB[bew]['schub']}
+    if figur == 'beato':
+        mehr['ruecken'] = ruecken
     if bew == 'ko':                                    # unterste Zeile des Liegenden je Richtung: So weit muss er bis zum Boden fallen
         mehr['liegt'] = [int(np.nonzero(blatt[r * Z:(r + 1) * Z, -Z:, 3])[0].max()) + 1 for r in range(len(reihen))]
     schreibe(figur, bew, blatt, [x[2] for x in reihen], A, mehr)

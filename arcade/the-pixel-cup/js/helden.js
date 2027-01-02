@@ -23,6 +23,15 @@ export const HELDEN = {
       d: { name: 'Punch', vor: .14, nach: .5, treff: .16, schaden: 3, text: 'A heavy straight punch.' },
     },
   },
+  beato: {
+    name: 'Beato', voll: 'Beato, the Butterfly Witch', lp: 132, musik: 'beato', passiv: ['Golden Butterflies', 'Any damage releases slow butterflies that turn enemies into kittens.'],
+    faehig: {
+      w: { name: 'Butterfly Swarm', vor: .2, nach: .52, schaden: 1, anzahl: 7, text: 'They chase enemies. Five quick hits turn one into a kitten!' },
+      a: { name: 'Golden Gust', vor: .26, nach: .52, treff: .28, schaden: 8, text: 'Her wings blow enemies away. Hitting a wall hurts!' },
+      s: { name: 'Butterfly Cloud', vor: .38, nach: 0, schaden: 1, anzahl: 22, text: 'Hold to fly as a golden butterfly inside a biting swarm.' },
+      d: { name: 'Slap', vor: .09, nach: .3, treff: .14, schaden: 5, text: 'A slap that makes a kitten for a moment.' },
+    },
+  },
 };
 export const KOEPFE = Object.keys(HELDEN);
 export const GEWICHT_TEXT = { leicht: ['Light', 'fast, but easy to interrupt'], mittel: ['Medium', 'balanced'], schwer: ['Heavy', 'slow, but hard to interrupt'] };
@@ -31,7 +40,7 @@ export const TASTEN = ['w', 'a', 's', 'd'];
 // AUSSEHEN („Look“): die Grundfigur und ihre Skins aus Pixel Parties (data/skins.json). Die Blätter eines Skins (tools/skins.py) haben dieselben Bilder, Zeiten und Düsen wie das
 // Original, nur das Aussehen ist anders; darum gibt es für sie keine eigene .json. Regeln (Spielgestalter 1.1.2027): Selbst spielen darf man einen Skin nur, wenn man ihn in Pixel
 // Parties freigeschaltet hat; der Gegner darf jeden tragen. Im Spiegelkampf trägt der Gegner immer ein anderes Aussehen als man selbst; hat der Kämpfer mehrere, wählt man es (vorgegeben ist das erste).
-export const SKINS = { monia: { 'lightning-fast-monia': 'Lightning-Fast Monia', 'delusional-monia': 'Delusional Monia' }, bartas: { 'alien-invader-bartas': 'Alien Invader Bartas' } };
+export const SKINS = { monia: { 'lightning-fast-monia': 'Lightning-Fast Monia', 'delusional-monia': 'Delusional Monia' }, bartas: { 'alien-invader-bartas': 'Alien Invader Bartas' }, beato: { 'beato-the-golden-witch': 'Beato the Golden Witch' } };
 export const looks = (id) => [id, ...Object.keys(SKINS[id] || {})];
 export const lookName = (id, look) => (SKINS[id] && SKINS[id][look]) || HELDEN[id].voll;
 /** besitz: Menge der freigeschalteten Skins (Namen). */

@@ -71,6 +71,23 @@ BARTAS = {
     'ko': (12, 0, 'He is knocked out: his knees give in, he collapses like a heavy tree and ends lying flat on the ground on his back, arms spread, eyes closed, not moving.'),
     'sieg': (12, 1, 'He unfolds his arms, raises one clenched fist in triumph, holds it, then folds both arms in front of his chest again.'),
 }
+# Beato (rund 190 Generierungen): Drehung mit Vorn, West und Ost, Saat 4; Bewegungen mit Saat 1 (treffer nw 3, n 2). (Bilder, endet in der Grundhaltung, Text); Siegerpose und Windstoß von vorn
+# stammen aus dem alten Sheet des Spielgestalters (beato_vorlagen.py), ebenso Falterform, Flügel und Kätzchen (beato.py).
+BEATO_DREHUNG = 'chibi elegant witch girl with a big head, shoulder-length blonde hair, crooked witch beret hat with a round black top and a dark red brim, long-sleeved black dress with a wide bell-shaped skirt, dark red collar, small hands, white stockings, black shoes, short legs'
+BEATO_FIGUR = 'chibi elegant witch girl with a big head, shoulder-length blonde hair, crooked witch beret hat with a black top and a dark red brim, long-sleeved black dress with a wide skirt, dark red collar, short legs with white stockings and black shoes'
+BEATO_POSE = {'s':'standing, facing the viewer, both arms raised at her sides with small open hands','sw':'standing, facing the viewer and a little to the left, both arms raised at her sides','w':'standing, side view facing left, arms hanging down','nw':'standing, seen diagonally from behind, facing away to the upper left, arms spread a little at her sides','n':'standing, seen exactly from behind, no face visible, arms spread a little at her sides'}
+BEATO_REIN = ' Only the character moves: no butterflies, no wings, no magic, no sparkles, no flashes, no smears, no particles. Her hat stays on her head. Hands keep their small normal size.'
+BEATO = {
+  'lauf':(16,0,'She walks {v} with light, elegant, dancing steps, both arms lowered to her sides and swinging a little, her wide skirt swaying. A full walking cycle that keeps going, walking on the spot.'),
+  'w':(8,1,'She pulls both hands to her chest, then sweeps both arms out {s} with open hands as if releasing something from them, holds this for a moment, then returns to the starting pose.'),
+  'a':(12,1,'She leans back a little and pulls both arms far back, then throws her chest forward and sweeps both arms wide and powerfully {s}, skirt and hair blown forward, holds this for a moment, then returns to the starting pose.'),
+  's':(8,0,'She crosses both arms in front of her chest, lowers her head and curls up small, rising on her toes. She ends curled up like a small cocoon and holds it.'),
+  'd':(8,1,'She swings one arm back, then gives one quick slap {s} with an open hand, arm extended, body turning with it, then returns to the starting pose.'),
+  'treffer':(8,1,'She is hit: her body jerks back {k}, her eyes are squeezed shut, her arms fly up. She stays like this for a moment, then returns to the starting pose.'),
+  'schleudern':(12,1,'She is thrown backwards through the air {f}. She flies like this helplessly with eyes squeezed shut, lands, then quickly gets back up into the starting pose.'),
+  'wackeln':(8,1,'She is stunned and dizzy: eyes squeezed shut, arms hanging, her whole body wobbles and sways helplessly from side to side, feet staying in place.'),
+  'ko':(12,0,'She is knocked out: her knees give in, she faints elegantly and ends lying flat on the ground on her back, arms spread, eyes closed, not moving.'),
+}
 EFFEKTE = {
     'beben': 'One-shot ground effect seen from a low top-down camera, 10 frames, canvas about 144x96: a heavy slam cracks the stone ground. A flat elliptical shockwave ring of dust expands over the ground, dark jagged cracks spread from the center, small gray rock chunks hop up and fall, brown dust fades out at the end.',
     'aura': 'Looping energy aura around a standing man like an anime power-up, 8 frames, canvas about 64x80: tall pointed flame tongues of yellow, orange and red energy rise around an empty human-sized space in the middle and flicker upward, small pebbles and sparks float up, jagged energy arcs near the ground.',
