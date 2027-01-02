@@ -205,7 +205,7 @@ module.exports = {
         geopfert = !!(await engine.opfereKreatur(v, quelle, { animation: false }));
         }
       }
-      if (!geopfert || inst.zone !== 'support' || !engine.cardInstances.includes(inst)) {
+      if (!geopfert || !engine.liegtNoch(inst)) {
         engine.log('pythia_save_failed', { player: engine.gs.players[pi]?.username, sacrificed: opfer.cardName });
         return false;                              // das Opfer wurde gerettet bzw. Pythia ist unterdessen weg
       }

@@ -100,6 +100,17 @@ function heldeninstanz(engine, pi, heroIdx) {
     c.owner === pi && c.zone === 'hero' && c.heroIdx === heroIdx) || null;
 }
 
+/** Lunas und Tempestes Effekt geben; gemerkt wird, was wirklich von Tempeluna kommt (`_tempelunaGab`) und darum mit ihr wieder geht. */
+function grundfeenGewinnen(engine, seite, heroIdx) {
+  for (const fee of GRUNDFEEN) {
+    const hero = engine.gs.players[seite]?.heroes?.[heroIdx];
+    if (engine.grantHeroEffect(seite, heroIdx, fee)) hero._tempelunaGab = [...new Set([...(hero._tempelunaGab || []), fee])];   // engine-direkt-ok: Merkliste der Karte am eigenen Hero
+  }
+}
+
+/** Die Feen, die Tempelunas Effekt an diesen Hero gehängt hat. */
+const angehaengteFeen = (engine, seite, heroIdx) => engine.kartenInSupportZones(seite, heroIdx).filter(c => c.counters?._tempelunaAttached);
+
 module.exports = {
   // ── AUFSTIEG ────────────────────────────────────────────────────
   // „on top of a 'Luna' or 'Tempeste' you control by deleting the
@@ -197,7 +208,7 @@ module.exports = {
    * Genau das ist der Witz der Karte.
    */
   onAscendSetup(gs, pi, heroIdx, engine) {
-    for (const fee of GRUNDFEEN) engine.grantHeroEffect(pi, heroIdx, fee);
+    grundfeenGewinnen(engine, pi, heroIdx);
   },
 
   /**
@@ -206,7 +217,8 @@ module.exports = {
    */
   async onDescendFrom(engine, seite, heroIdx, hero) {
     const bleibt = new Set(hero._nightGewonnen || []);
-    const feen = engine.cardInstances.filter(c => c.counters?._tempelunaAttached && c.zone === 'support' && engine.physicalSide(c) === seite && c.heroIdx === heroIdx);
+    const feen = angehaengteFeen(engine, seite, heroIdx);
+    delete hero._tempelunaGab;
     for (const name of new Set([...GRUNDFEEN, ...feen.map(f => f.name)])) if (!bleibt.has(name)) await engine.revokeHeroEffect(seite, heroIdx, name, 'descended');
     for (const f of feen) await engine.actionMoveCard(f, 'discard', -1, -1, { sourceName: CARD_NAME, _ignoreCharmSchutz: true });
   },
@@ -406,7 +418,25 @@ module.exports = {
       const pi = ctx.cardHeroOwner ?? ctx.cardOwner;   // Styx 28.9.: Brettseite
       const heroIdx = ctx.cardHeroIdx;
       if (pi == null || heroIdx == null || heroIdx < 0) return;
-      for (const fee of GRUNDFEEN) engine.grantHeroEffect(pi, heroIdx, fee);
+      grundfeenGewinnen(engine, pi, heroIdx);
+    },
+
+    /**
+     * Ein Hero, der Tempelunas Effekt nur GEWONNEN hatte (Initiation Ritual, Pseudonia …), verliert ihn: Luna, Tempeste und die angehängten Feen gehen mit. Anderswoher Gewonnenes bleibt.
+     * Die echte Tempeluna räumt beim Abstieg `onDescendFrom`. Ruht der Effekt nur unter einer aufgelegten Form, bleiben die angehängten Feen liegen (`engine._gewonneneRuhen`).
+     */
+    onIdentityLost: async (ctx) => {
+      const engine = ctx._engine;
+      const seite = ctx.cardHeroOwner ?? ctx.cardOwner, heroIdx = ctx.cardHeroIdx;
+      const hero = engine.gs.players[seite]?.heroes?.[heroIdx];
+      if (!hero || hero.name === CARD_NAME) return;
+      const ruht = ctx.grund === 'formAufgelegt';
+      const bleibt = new Set(hero._nightGewonnen || []);
+      const feen = ruht ? [] : angehaengteFeen(engine, seite, heroIdx);
+      const namen = new Set([...(hero._tempelunaGab || []), ...feen.map(f => f.name)]);
+      if (!ruht) delete hero._tempelunaGab;
+      for (const name of namen) if (!bleibt.has(name)) await engine.revokeHeroEffect(seite, heroIdx, name, 'tempelunaVerloren');
+      for (const f of feen) await engine.actionMoveCard(f, 'discard', -1, -1, { sourceName: CARD_NAME, _ignoreCharmSchutz: true });
     },
 
     // ★ Ruling ①: verlaesst eine angelegte Fee ihre Zone, ist ihr

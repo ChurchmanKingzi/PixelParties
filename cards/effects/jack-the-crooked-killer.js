@@ -89,7 +89,7 @@ async function schuetzen(ctx, opferName, alle) {
   }
   const vorher = aktiverEintrag(gs, held);
   const warAlle = !!(vorher && vorher.alle);
-  const eintrag = engine.addHeroTargetBlocker(seite, hi, CARD_NAME, { untilTurn: bisZug, appliedBy: kontrolleur, alle: !!alle });
+  const eintrag = engine.addHeroTargetBlocker(seite, hi, CARD_NAME, { untilTurn: bisZug, fristBeginn: true, appliedBy: kontrolleur, alle: !!alle });   // `fristBeginn`: gezählt wird der eigene Zug danach (`_zug-fristen.js`)
   if (!eintrag) return;
   if (alle) eintrag.alle = true;   // „instead": ein spaeterer Heldenkill hebt die Betriebsart an
 

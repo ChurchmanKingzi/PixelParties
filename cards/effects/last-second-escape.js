@@ -37,8 +37,7 @@ module.exports = {
   firesOnDefeat: true,        // „would be defeated": auch Insta-Kills (Hand of Death & Co.)
   casterIsTarget: true,       // der gefährdete Held wirkt
   /** No Retreat!: mischt Karten der eigenen Brettseite ins Deck, solange in den Support Zones des Wirkers etwas liegt, das ins Deck kann (Tokens und Unbewegliches nicht). */
-  shufflesIntoDeckIf: (gs, seite, engine, glied) => engine.cardInstances.some(c => c.zone === 'support' && c.heroIdx === glied.casterHeroIdx && engine.physicalSide(c) === seite
-    && !c.counters?.immovable && !engine.isTokenCard(c) && !engine.isOmniImmune?.(c, glied.owner)),
+  shufflesIntoDeckIf: (gs, seite, engine, glied) => engine.kartenInSupportZones(seite, glied.casterHeroIdx).some(c => !c.counters?.immovable && !engine.isTokenCard(c) && !engine.isOmniImmune?.(c, glied.owner)),
 
   preDamageCondition(gs, ownerIdx, engine, target, heroIdx, source, amount, type) {
     if (!(amount > 0)) return false;
@@ -66,8 +65,7 @@ module.exports = {
       const namen = ps?.supportZones?.[heroIdx]?.[slot] || [];
       if (namen.length) slots.push(slot);
     }
-    for (const c of engine.cardInstances) {
-      if (c.zone !== 'support' || c.heroIdx !== heroIdx || engine.physicalSide(c) !== seite) continue;
+    for (const c of engine.kartenInSupportZones(seite, heroIdx)) {
       if (c.counters?.immovable || engine.isOmniImmune?.(c, ownerIdx)) continue;
       insts.push(c);
     }

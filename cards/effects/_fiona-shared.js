@@ -52,10 +52,7 @@ function findBaseFiona(engine, pi, heroIdx) {
 
 /** Alle Karten in den Support Zones dieses Helden (ohne `excludeInstId`). */
 function supportCards(engine, owner, heroIdx, excludeInstId) {
-  return engine.cardInstances.filter(c =>
-    c.id !== excludeInstId &&
-    c.zone === 'support' && engine.physicalSide(c) === owner && c.heroIdx === heroIdx,
-  );
+  return engine.kartenInSupportZones(owner, heroIdx).filter(c => c.id !== excludeInstId);   // ein bloß gewonnener Hero-Effekt ist kein angelegter Hero
 }
 
 /**

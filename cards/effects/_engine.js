@@ -660,8 +660,7 @@ class CardInstance {
     const script = override ? loadCardEffect(override) : this.loadScript();
     if (!script) return false;
     // ★ TELEPORTAL: die offen WARTENDE Karte („place it openly in front of you", Stempel `counters._teleportalUntil`) ist inert — keine Permanent-Hooks (Divine Gift of The Light …), bis sie auf die Hand kommt.
-    // Ausnahme: Skripte mit `listensWhileWaiting` (Teleportal selbst, wenn sie sich suchte: die wartende Kopie holt die wartenden Karten ab).
-    if ((zone || this.zone) === ZONES.PERMANENT && this.counters?._teleportalUntil != null && !script.listensWhileWaiting) return false;
+    if ((zone || this.zone) === ZONES.PERMANENT && this.counters?._teleportalUntil != null) return false;
     if (!script.activeIn) return true; // No restriction = always active
     // ★ HELD ALS KREATUR (Hulijing, 24.10.): die Überlagerung eines Helden (`heroOverlay`) feuert die Hooks ihrer Kreatur wie in einer Support Zone.
     const z = ((zone || this.zone) === ZONES.HERO_OVERLAY) ? ZONES.SUPPORT : (zone || this.zone);
@@ -18505,7 +18504,26 @@ class GameEngine {
     for (const e of faellig) await e.fn();
   }
 
+  /**
+   * Die Karten in den Support Zones des Heroes `heroIdx` auf Brettseite `seite` — ohne die unsichtbaren Träger gewonnener Hero-Effekte (`_gainedEffectOnly`: Dangerous Knowledge, Pseudonia,
+   * Night, Tempeluna): die sind keine Karten auf dem Brett und werden weder gezählt noch bewegt oder geopfert.
+   */
+  kartenInSupportZones(seite, heroIdx) {
+    return this.cardInstances.filter(c => c.zone === ZONES.SUPPORT && c.heroIdx === heroIdx && !c.counters?._gainedEffectOnly && this.physicalSide(c) === seite);
+  }
+
+  /** Held als Kreatur (Hulijing): `ctx.card` ist dort nur die SICHT des Skripts (`skriptSicht`, `zone === 'support'`) und steht nie in `cardInstances` — hier die geführte Instanz. */
+  echteInstanz(inst) { return inst?._echteInstanz ?? inst; }
+
+  /** Liegt diese Creature noch auf dem Brett? Statt `cardInstances.includes(inst) && inst.zone === 'support'`, wo `inst` auch `ctx.card` sein kann: eine aufliegende Creature gilt als weg, sobald ihr Hero besiegt ist. */
+  liegtNoch(inst) {
+    const echt = this.echteInstanz(inst);
+    if (!echt || !this.cardInstances.includes(echt)) return false;
+    return echt.counters?._heldKreatur ? !require('./_hero-creature-shared').kreaturBesiegt(this, echt) : echt.zone === ZONES.SUPPORT;
+  }
+
   async actionDestroyCard(source, targetCard, opts = {}) {
+    targetCard = this.echteInstanz(targetCard);
     // ★ v1375: Reparatur einer v1365-Panne — der Umbau hatte die bestehende
     // Huelle `_mitNiederlagenSammler` versehentlich in einen zweiten
     // `_actionDestroyCardKern` umbenannt; der spaetere gleichnamige Kern
@@ -20117,6 +20135,7 @@ class GameEngine {
   }
 
   async actionMoveCard(cardInstance, toZone, toHeroIdx, toSlot, opts = {}) {
+    cardInstance = this.echteInstanz(cardInstance);
     // ★ Zwei, the Lucky Thief: ein TRÄGER (geborgte Ability, `counters.zweiLeihe`), der das Brett vor der Rückgabe verlässt — die ECHTE Karte geht an ihren Besitzer (`_zwei-shared.js`).
     const zweiE = cardInstance?.counters?.zweiLeihe, zweiVon = cardInstance?.zone;
     const r = await this._actionMoveCardKern(cardInstance, toZone, toHeroIdx, toSlot, opts);
@@ -27439,9 +27458,10 @@ this._deathWatch = (this._deathWatchStack || []).length
    * and expiresForPlayer matches the active player.
    *
    * Supports two-pass operation via opts.beforeStatusDamage:
-   *   true  → only expire buffs with expiresBeforeStatusDamage flag (Immortal, etc.)
-   *   false → only expire buffs WITHOUT that flag (Cloudy, etc.)
+   *   true  → vor Burn/Poison: Fristen der Art ENDE („until the end of …", „rest of the turn"): der Zug, zu dessen Beginn sie fällig sind, gehört nicht mehr dazu
+   *   false → nach Burn/Poison: Fristen der Art BEGINN (`fristBeginn`, „until the beginning of your next turn": Cloud Pillow)
    *   undefined → expire all matching buffs (legacy behavior)
+   * `expiresBeforeStatusDamage` am Eintrag legt den Durchgang ausdrücklich fest.
    * `opts.nurHeld`: nur die Fristen DIESES Heroes nachholen, der eben auf seinen Platz zurückkam (Fern, the Liberated Fairy).
    */
   async _processBuffExpiry(opts = {}) {
@@ -27449,6 +27469,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     const currentTurn = this.gs.turn;
     const activePlayer = this.gs.activePlayer;
     const filterEarly = opts.beforeStatusDamage;
+    const falscherDurchgang = (d) => typeof filterEarly === 'boolean' && filterEarly !== !!(d.expiresBeforeStatusDamage ?? !d.fristBeginn);
     let expired = false;
 
     // Status einer Creature mit festem Endzug (`<status>EndetZug`, Smoke Vial am White Sacrificial Bull).
@@ -27473,8 +27494,7 @@ this._deathWatch = (this._deathWatchStack || []).length
         if (!hero?.buffs || auslassen(hero)) continue;
         for (const [buffName, buffData] of Object.entries(hero.buffs)) {
           if (!this._ablaufFaellig(buffData.expiresAtTurn, buffData.expiresForPlayer, currentTurn, activePlayer)) continue;
-          if (filterEarly === true && !buffData.expiresBeforeStatusDamage) continue;
-          if (filterEarly === false && buffData.expiresBeforeStatusDamage) continue;
+          if (falscherDurchgang(buffData)) continue;
           await this.actionRemoveBuff(hero, pi, hi, buffName, { ablauf: true });
           expired = true;
         }
@@ -27530,8 +27550,7 @@ this._deathWatch = (this._deathWatchStack || []).length
           continue;
         }
         if (!this._ablaufFaellig(buffData.expiresAtTurn, buffData.expiresForPlayer, currentTurn, activePlayer)) continue;
-        if (filterEarly === true && !buffData.expiresBeforeStatusDamage) continue;
-        if (filterEarly === false && buffData.expiresBeforeStatusDamage) continue;
+        if (falscherDurchgang(buffData)) continue;
         // Snapshot the post-cleanse-immunity flag BEFORE the buff is
         // removed (the data goes away with the splice).
         const grantsCcImmune = !!buffData.grantsCcImmuneOnExpire;
@@ -27587,11 +27606,18 @@ this._deathWatch = (this._deathWatchStack || []).length
         }
         for (const [statusName, statusData] of Object.entries(Ruhe.mitRuhenden(hero))) {
           if (!statusData || typeof statusData !== 'object') continue;
+          const unten = statusData._fremd;   // unter einem Anhängsel (Decisive Defeat, Stowaway) liegende befristete Negierung
+          if (unten && this._ablaufFaellig(unten.expiresAtTurn, unten.expiresForPlayer, currentTurn, activePlayer) && !falscherDurchgang(unten)) {
+            if (unten._danach) statusData._fremd = unten._danach; else delete statusData._fremd;
+            expired = true;
+          }
           if (!this._ablaufFaellig(statusData.expiresAtTurn, statusData.expiresForPlayer, currentTurn, activePlayer)) continue;
-          if (filterEarly === true && !statusData.expiresBeforeStatusDamage) continue;
-          if (filterEarly === false && statusData.expiresBeforeStatusDamage) continue;
+          if (falscherDurchgang(statusData)) continue;
           await this.removeHeroStatus(pi, hi, statusName, { natuerlichesEnde: true });
+          // „until the beginning of your next turn" (Locke, Sparky Slime): eben erst frei geworden → immun, wie eine Creature (`cc_immune`) und wie beim Ablauf am Zugende.
+          const freiGeworden = statusName === 'negated' && statusData.fristBeginn && !Ruhe.mitRuhenden(hero).negated;
           if (statusName === 'negated') this._refreshWeakeningCrystalNegation({ reapply: true, onlyFor: pi, onlyHero: hi });   // Z2 (A08-20), s. processStatusExpiry
+          if (freiGeworden) await this.addHeroStatus(pi, hi, 'immune', {});
           expired = true;
         }
       }
@@ -35887,6 +35913,8 @@ this._deathWatch = (this._deathWatchStack || []).length
   async _spielerAuftraegeZugbeginn() {
     try { await loadCardEffect('Ladder to the Sky')?.nachholen?.(this); }
     catch (err) { console.error('[Engine] Zugbeginn-Aufträge (Ladder to the Sky):', err.message); }
+    try { await loadCardEffect('Teleportal')?.nachholen?.(this); }
+    catch (err) { console.error('[Engine] Zugbeginn-Aufträge (Teleportal):', err.message); }
     try { await require('./_nachlauf-shared').zugbeginn(this); }   // Rha'Bi, Rick: Zusage einer inzwischen abgelegten Gestalt
     catch (err) { console.error('[Engine] Zugbeginn-Aufträge (Nachlauf):', err.message); }
   }
@@ -36899,6 +36927,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       this._expireTurnEndAdditionalActions();
       await this._zugendeLoeschungenAusfuehren();   // v1307 (Crum)
       this._zugendeLevelZurueck();                  // „until the end of the turn": befristete Level-Erhoehungen fallen ab (Unwarranted Burst of Courage)
+      await this._schadensschutzZugende();          // Cheat Chair, Storm Piano
     }
 
     // Geliehene Identitaeten fallen ab (Future Tech Copy Device).
@@ -42387,7 +42416,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     });
     await this.actionDestroyCard(_quelle(), inst, { isSacrifice: true });
     const gerettet = this.nimmOpferFizzle();
-    const weg = !this.cardInstances.includes(inst) || inst.zone !== ZONES.SUPPORT;
+    const weg = !this.liegtNoch(inst);
     if (_ereignis && weg && !gerettet) { _ereignis.kreaturen++; if (_auchHeld) _ereignis.helden++; }
     return weg && !gerettet;
   }
@@ -67371,14 +67400,14 @@ this._deathWatch = (this._deathWatchStack || []).length
         // Frozen for the activator's side.
         if ((hero.statuses?.stunned || hero.statuses?.webbed || hero.statuses?.negated || (hero.statuses?.frozen && !chillyDogOwnSideHE)) && !this.heldenEffektUnnegierbar(hero)) continue;
 
-        const script = this.heroScript(hero);
+        const quelle = eigenesHeldenSkript(hero), script = quelle?.script;   // nur der eigene Effekt (v1286); gewonnene stehen oben über ihren Träger
         if (!script?.heroEffect) continue;
         if (!_fremdPhaseOk(hero, hi, script)) continue;
-        if (this.blindedEffektGesperrt(playerIdx, oi, hi, hero.name, { script })) continue;   // Blinded (Spielgestalter-Entscheidung 16.11.2026)
+        if (this.blindedEffektGesperrt(playerIdx, oi, hi, quelle.name, { script })) continue;   // Blinded (Spielgestalter-Entscheidung 16.11.2026)
         if (this.isBorisBlocked(script, playerIdx)) continue;   // Boris beim Gegner (wie im Eigenzweig)
         if (this.isHeroEffectBlockedByGraceShield(script, playerIdx)) continue;
 
-        const hoptKey = this.heroHoptKey(hero.name, playerIdx);
+        const hoptKey = this.heroHoptKey(quelle.name, playerIdx);
         if (this.gs.hoptUsed?.[hoptKey] === this.gs.turn) continue;
 
         if (script.canActivateHeroEffect) {
@@ -67409,14 +67438,14 @@ this._deathWatch = (this._deathWatchStack || []).length
         // Frozen for the activator's side.
         if ((hero.statuses?.stunned || hero.statuses?.webbed || hero.statuses?.negated || (hero.statuses?.frozen && !chillyDogOwnSideHE)) && !this.heldenEffektUnnegierbar(hero)) continue;
 
-        const script = this.heroScript(hero);
+        const quelle = eigenesHeldenSkript(hero), script = quelle?.script;   // nur der eigene Effekt (v1286); gewonnene stehen oben über ihren Träger
         if (!script?.heroEffect) continue;
         if (!_fremdPhaseOk(hero, hi, script)) continue;
-        if (this.blindedEffektGesperrt(playerIdx, oi, hi, hero.name, { script })) continue;   // Blinded (Spielgestalter-Entscheidung 16.11.2026)
+        if (this.blindedEffektGesperrt(playerIdx, oi, hi, quelle.name, { script })) continue;   // Blinded (Spielgestalter-Entscheidung 16.11.2026)
         if (this.isBorisBlocked(script, playerIdx)) continue;   // Boris beim Gegner (wie im Eigenzweig)
         if (this.isHeroEffectBlockedByGraceShield(script, playerIdx)) continue;
 
-        const hoptKey = this.heroHoptKey(hero.name, playerIdx);
+        const hoptKey = this.heroHoptKey(quelle.name, playerIdx);
         if (this.gs.hoptUsed?.[hoptKey] === this.gs.turn) continue;
 
         if (script.canActivateHeroEffect) {
@@ -67443,7 +67472,8 @@ this._deathWatch = (this._deathWatchStack || []).length
    * mit Skript-Flag `equipEffektNachKartenkontrolle` (Fern) wer die KARTE kontrolliert, egal bei wem der Wirt gerade ist.
    */
   angelegterEffektGehoert(pi, inst, script) {
-    if (script?.equipEffektNachKartenkontrolle) return this.kontrolleurVon(inst) === pi;
+    const c = inst.counters || {}, nurGewonnen = !!c._gainedEffectOnly || (!!c._ritualErbe && !c._fernAusgeruestet);   // Ferns Effekt nur GEWONNEN: er gehört dem Hero, nicht einer angelegten Karte
+    if (script?.equipEffektNachKartenkontrolle && !nurGewonnen) return this.kontrolleurVon(inst) === pi;
     const seite = this.physicalSide(inst);
     const hero = this.gs.players[seite]?.heroes?.[inst.heroIdx];
     return this.steuertHero(pi, seite, hero);
@@ -72674,7 +72704,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     // und faellt die Karte vorher, tritt sie an ihre Stelle (`anhaengselStatusHooks.onCardLeaveZone`).
     if (statusName === 'negated' && hero.statuses.negated?._fromAttachment && !statusOpts._fromAttachment) {
       const _stumm = this._isHeroEffectSilenced(playerIdx, heroIdx);
-      hero.statuses.negated._fremd = statusOpts;
+      hero.statuses.negated._fremd = this._statusVereinen({ statuses: { negated: hero.statuses.negated._fremd } }, playerIdx, 'negated', statusOpts);   // liegt dort schon eine: die längere Frist gilt
       this.log('status_add', { target: hero.name, status: statusName, owner: playerIdx, overlay: true });
       this.statusMelden(playerIdx, heroIdx, statusName, { source: opts.source, appliedBy: statusOpts.appliedBy, warStumm: _stumm, warAktiv: true });
       await this.statusMeldungenAbgeben();
@@ -72689,7 +72719,8 @@ this._deathWatch = (this._deathWatchStack || []).length
     // Einmal unheilbar bzw. „for the rest of the game", immer unheilbar: eine neue Anwendung hebt das nicht auf (Poison-Stapel: oben).
     if (statusName === 'burned') this._burnIstDauerhaft(statusOpts);
     if (hero.statuses[statusName]?.unhealable) statusOpts.unhealable = true;
-    if (hero.statuses[statusName]?.permanent && hero.statuses[statusName].expiresAtTurn == null) { statusOpts.permanent = true; delete statusOpts.duration; }   // `permanent` MIT Frist (Sparky Slime auf eigener Seite) endet trotzdem
+    // `permanent` MIT Frist endet trotzdem; eine quellgebundene Negierung (Bishop of Kings [B]) vererbt nichts: sie endet mit ihrer Quelle und legt sich selbst wieder auf.
+    if (hero.statuses[statusName]?.permanent && hero.statuses[statusName].expiresAtTurn == null && !hero.statuses[statusName].sourceBound) { statusOpts.permanent = true; delete statusOpts.duration; }
     let laengereFristLag = false;   // erneuert, aber die alte Frist reicht weiter: Verlängerer (Gon) legen nichts auf den fremden Rest drauf
     statusOpts = this._statusVereinen(hero, playerIdx, statusName, statusOpts);
     if ((statusName === 'stunned' || statusName === 'frozen') && hero.statuses[statusName] && typeof hero.statuses[statusName] === 'object' && !statusOpts.permanent) {   // `renew` bzw. Stun: der längere Timer gilt
@@ -72737,6 +72768,17 @@ this._deathWatch = (this._deathWatchStack || []).length
       return zug + n * ((duration || 1) - 1);
     };
     return ende(alt) > ende(neu) ? alt : neu;
+  }
+
+  /** Zugende des Trägers: eine überdeckte Negierung (`_fremd`, `_danach`) zählt wie eine offene herunter. Liefert, was danach noch gilt (`null`: nichts mehr). */
+  _ueberdeckteNegierungZaehlen(st) {
+    if (!st || st.sourceBound) return null;   // quellgebundene legen sich selbst wieder auf
+    const danach = this._ueberdeckteNegierungZaehlen(st._danach);
+    if (danach) st._danach = danach; else delete st._danach;
+    if (st.permanent || st.expiresAtTurn != null) return st;
+    if (!(st.duration > 1)) return danach;
+    st.duration--;
+    return st;
   }
 
   /** Wann endet dieser befristete Heldenstatus? Vergleichszahl (Zug × 2, +1 = am ENDE dieses Zuges); `Infinity` ohne eigene Frist. Ohne Angaben endet er mit dem nächsten Zug der Brettseite. */
@@ -72935,28 +72977,26 @@ this._deathWatch = (this._deathWatchStack || []).length
     }
   }
 
+  /**
+   * Schadensschutz „for the rest of the turn" (Cheat Chair, `endsAtTurnEnd`: endet mit GENAU dem Zug, in dem er entstand, `armedTurn`, egal wessen Zug) und „until the end of your next turn"
+   * (Storm Piano, `damage_proof`: Zugende des Kontrolleurs, außer im Zug der Entstehung). Läuft in `switchTurn` NACH den Zugende-Effekten: auch deren Schaden fällt noch in diesen Zug.
+   */
+  async _schadensschutzZugende() {
+    for (let pi = 0; pi < this.playerCount(); pi++) for (const [hi, hero] of (this.gs.players[pi]?.heroes || []).entries()) {
+      for (const [key, st] of Object.entries(hero?.statuses || {})) {
+        if (st && STATUS_EFFECTS[key]?.endsAtTurnEnd && (st.armedTurn == null || st.armedTurn <= this.gs.turn)) await this.removeHeroStatus(pi, hi, key, { natuerlichesEnde: true });
+      }
+    }
+    for (const { physOwner, heroIdx, hero } of this.heroesControlledBy(this.gs.activePlayer, { permanentOnly: true })) {
+      const dp = hero.statuses?.damage_proof;
+      if (dp && dp.armedTurn !== this.gs.turn) await this.removeHeroStatus(physOwner, heroIdx, 'damage_proof', { natuerlichesEnde: true });
+    }
+  }
+
   async processStatusExpiry(phaseName) {
     const ap = this.gs.activePlayer;
     const ps = this.gs.players[ap];
     if (!ps) return;
-
-    // ★ v1341: Status mit `endsAtTurnEnd` („for the rest of the turn",
-    // Cheat Chair) enden am Ende GENAU des Zuges, in dem sie entstanden
-    // (`armedTurn`) — egal, wessen Zug es ist; darum fuer BEIDE Seiten.
-    if (phaseName === 'END') {
-      for (let spi = 0; spi < this.playerCount(); spi++) {
-        const sps = this.gs.players[spi];
-        for (let hi = 0; hi < (sps?.heroes || []).length; hi++) {
-          const st = sps.heroes[hi]?.statuses;
-          if (!st) continue;
-          for (const key of Object.keys(st)) {
-            if (!STATUS_EFFECTS[key]?.endsAtTurnEnd || !st[key]) continue;
-            const seit = st[key].armedTurn;
-            if (seit == null || seit <= this.gs.turn) await this.removeHeroStatus(spi, hi, key, { natuerlichesEnde: true });
-          }
-        }
-      }
-    }
 
     if (phaseName === 'END') {
       this.gs._statusAblaufZug = this.gs.turn;   // `statusAblaufVorbei`
@@ -72965,13 +73005,6 @@ this._deathWatch = (this._deathWatchStack || []).length
       // dem, der sie führt. Zeitweise Übernahmen enden mit dem Zug (`_temporaereKontrolleZurueck`) und zählen darum nicht.
       for (const { physOwner: seite, heroIdx: hi, hero } of this.heroesControlledBy(ap, { permanentOnly: true })) {
         if (!hero.statuses) continue;
-        // damage_proof (Storm Piano, v628): „until the end of your next
-        // turn" — laeuft am Zugende des BESITZERS ab, sofern das nicht
-        // noch der Zug ist, in dem der Schutz entstand.
-        const dp = hero.statuses.damage_proof;
-        if (dp && dp.armedTurn !== this.gs.turn) {
-          await this.removeHeroStatus(seite, hi, 'damage_proof', { natuerlichesEnde: true });
-        }
         const st = () => Ruhe.mitRuhenden(hero);   // auch ruhende Status zählen ihre Restdauer herunter (Entscheidung 263)
         let clearedCC = false;
         if (st().frozen && st().frozen.endetMitZugVon == null) {   // `endetMitZugVon`: eigener Ablauf (`_taueMitZugende`)
@@ -73010,17 +73043,20 @@ this._deathWatch = (this._deathWatchStack || []).length
         // ★ Z2 (C05-02/-03): ebenso ANHAENGSEL-Negierung (Decisive Defeat, Stowaway: `_fromAttachment` /
         //   `permanent`) — sie lebt genau so lange wie die Karte (CARD_API: „Lasts as long as … remains
         //   attached"); die Karte nimmt sie selbst zurueck (Austritt, Heilen).
-        // ★ W24a (N1-09): eine fremde Negierung, die ueber der Anhaengsel-Negierung lag (`_fremd`), endet wie eine gewoehnliche.
-        if (st().negated?._fromAttachment && st().negated._fremd) {
-          delete st().negated._fremd;
-          this.log('status_remove', { target: hero.name, status: 'negated', owner: seite, overlay: true });
-        }
+        // ★ W24a (N1-09): eine fremde Negierung, die ueber der Anhaengsel-Negierung lag (`_fremd`), zaehlt und endet wie eine gewoehnliche.
         const neg = st().negated;
-        if (neg?._danach && neg._danach.expiresAtTurn == null && !neg._danach.permanent) {   // `_statusVereinen`: die überdeckte Negierung läuft mit
-          neg._danach.duration = (neg._danach.duration || 1) - 1;
-          if (neg._danach.duration <= 0) delete neg._danach;
+        for (const k of ['_fremd', '_danach']) {   // `_danach` (`_statusVereinen`): die überdeckte Negierung läuft mit
+          if (!neg?.[k]) continue;
+          const rest = this._ueberdeckteNegierungZaehlen(neg[k]);
+          if (rest) neg[k] = rest;
+          else {
+            delete neg[k];
+            if (k === '_fremd') this.log('status_remove', { target: hero.name, status: 'negated', owner: seite, overlay: true });
+          }
         }
-        if (neg && !neg.sourceBound && !neg._fromAttachment && !neg.permanent && neg.duration > 1) {
+        if (neg?.expiresAtTurn != null) {
+          // Feste Frist („until the beginning of your next turn": Locke, Sparky Slime): endet in `_processBuffExpiry`, wie Bound und Blinded.
+        } else if (neg && !neg.sourceBound && !neg._fromAttachment && !neg.permanent && neg.duration > 1) {
           // Mehrrundige Negierung (Null: „for 2 turns", Spielgestalter 23.12.2026) zaehlt wie Frost/Betaeubung je Zugende des Betroffenen herunter.
           neg.duration--;
           this.log('status_tick', { target: hero.name, status: 'negated', remaining: neg.duration });
@@ -73949,7 +73985,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     // bisher aoeHit); ein Quell-OBJEKT (Fireball & Co.) wird so
     // weitergereicht; `attrappenQuelle` baut die kurzlebige Instanz, die
     // Book of Doom bisher von Hand anlegte.
-    const hatInstanz = !!(quelle && quelle.id != null && this.cardInstances.includes(quelle));
+    const hatInstanz = !!(quelle && quelle.id != null && this.cardInstances.includes(this.echteInstanz(quelle)));
     const kreaturQuelle = hatInstanz ? quellObjekt : (quelle || quellObjekt);
     const trefferOpts = opts.trefferOpts || {};
     const heldTrefferOpts = opts.nachTreffer ? { ...trefferOpts, nachTreffer: opts.nachTreffer } : trefferOpts;   // Status an Heroes, vor ihren Schadens-Auslösern (`_heldTrefferZusatz`)
@@ -74544,7 +74580,7 @@ this._deathWatch = (this._deathWatchStack || []).length
   nachSchadenAnmelden(entries, inst, fn) {
     fn = this._mayMitnehmen(fn);
     (entries._nachSchaden || (entries._nachSchaden = [])).push((alle) => {
-      const steht = inst.zone === ZONES.SUPPORT && this.cardInstances.includes(inst) && (inst.counters?.currentHp ?? 1) > 0;
+      const steht = this.liegtNoch(inst) && (inst.counters?.currentHp ?? 1) > 0;
       return steht && this.isCreatureEffectSuppressed(inst) ? undefined : this.mitEigenemTorFenster(() => fn(alle));
     });
   }

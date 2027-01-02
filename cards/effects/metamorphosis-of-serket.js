@@ -63,7 +63,7 @@ function istAnwender(engine, gs, pi, heroIdx) {
 
 /** Die Creatures in den Support Zones des Anwenders (sie werden mit ihm geopfert). */
 function insassenVon(engine, pi, heroIdx) {
-  return engine.cardInstances.filter(c => c.zone === 'support' && c.heroIdx === heroIdx && engine.physicalSide(c) === pi && !engine.kreaturImAbgang(c));
+  return engine.kartenInSupportZones(pi, heroIdx).filter(c => !engine.kreaturImAbgang(c));
 }
 
 /**

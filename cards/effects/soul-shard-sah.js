@@ -82,7 +82,8 @@ function _hasOnSummonEffect(cd) {
  * ihrer Support Zone geschrieben; darum steht Sahs Instanz für die Dauer des Laufs wieder auf ihrem alten Platz (nur die Buchhaltung, der Spielstand der Zone bleibt; kein Ziel, nicht erneut zerstörbar).
  */
 async function _aufPlatz(engine, inst, platz, lauf) {
-  if (inst.zone === 'support' && engine.cardInstances.includes(inst)) return lauf(false);
+  if (engine.liegtNoch(inst)) return lauf(false);
+  if (inst.counters?._heldKreatur) return lauf(true);   // auf Hulijing bleibt die Karte bis zum Zugende liegen, auch wenn ihr Hero fällt
   const alt = { zone: inst.zone, heroIdx: inst.heroIdx, zoneSlot: inst.zoneSlot, owner: inst.owner, controller: inst.controller, resolved: inst._deathResolved };
   const war = engine.cardInstances.includes(inst);
   Object.assign(inst, platz, { zone: 'support', _deathResolved: true, _schonZerstoert: true });

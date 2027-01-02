@@ -60,15 +60,11 @@ module.exports = {
       await engine._delay(BLITZ_MS);
 
       if (target.type === 'hero') {
-        // W24d (N4-15): „until your next turn". Der Heldenstatus 'negated' faellt sonst am Zugende des Spielers,
-        // in dessen Spalte der Held steht – ein EIGENER Held waere also schon am Ende des laufenden Zuges frei.
-        // Dann: befristet bis zum Beginn des naechsten eigenen Zuges (`expiresAtTurn`, wie Locke) und vom
-        // Zugende-Abbau ausgenommen (`permanent`). Gegnerische Helden enden wie bisher an SEINEM Zugende.
-        const eigeneSpalte = engine.dauerKontrolleurVonHeld(target.owner, target.heroIdx) === ctx.cardOwner;   // Status ticken in den Zügen des dauerhaften Kontrolleurs, nicht der Spalte
+        // „until your next turn": feste Frist bis zum Beginn des nächsten eigenen Zuges, auf beiden Seiten (übersprungene Züge zählen nicht, `_zug-fristen.js`).
         await engine.addHeroStatus(target.owner, target.heroIdx, 'negated', {
           appliedBy: ctx.cardOwner, sourceName: ctx.cardName,
           animationType: 'electric_strike',
-          ...(eigeneSpalte ? { permanent: true, expiresAtTurn: engine.gs.turn + (engine.gs.activePlayer === ctx.cardOwner ? 2 : 1), expiresForPlayer: ctx.cardOwner, fristBeginn: true } : {}),
+          expiresAtTurn: engine.gs.turn + (engine.gs.activePlayer === ctx.cardOwner ? 2 : 1), expiresForPlayer: ctx.cardOwner, fristBeginn: true,
         });
       } else if (target.type === 'equip') {
         const inst = target.cardInstance || engine.zielKreatur(target);
