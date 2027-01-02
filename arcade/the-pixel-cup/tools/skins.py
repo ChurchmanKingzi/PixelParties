@@ -7,7 +7,7 @@ REGEL (Spielgestalter 1.1.2027): Die Blätter sind dieselben wie beim Original, 
 vor allem der UMRISS des Körpers immer aus figuren.py (`streifen`); hier wird nur neu eingefärbt und der Kopf getauscht (an genau die Stelle, an der figuren.py den
 Originalkopf einsetzt: `_kopf`). Kein Pixel des Körpers liegt außerhalb des Umrisses der Vorlage.
 
-* Köpfe: quellen/skins/<skin>-koepfe.png, Zeilen neutral, Schrei, Augen zu; Spalten s sw w nw n ne e se. Von vorn der Kopf der Hero-Idle des Skins. Die Monias werden wie das
+* Köpfe: quellen/skins/<skin>-koepfe.png, von Hand gepixelt als Textraster in skinkoepfe.py (dort ändern, dann neu schreiben lassen), Zeilen neutral, Schrei, Augen zu; Spalten s sw w nw n ne e se. Von vorn der Kopf der Hero-Idle des Skins. Die Monias werden wie das
   Original nach rechts gespiegelt; Alien Bartas hat eigene rechte Ansichten, damit der Scouter auf seinem linken Auge bleibt.
 * Kleider der Monias: quellen/skins/<skin>-<bewegung>.png (Zeilen s sw w nw n, Spalten = Bilder des Blatts): von PixelLab auf die fertigen Bilder der Originale übertragen
   (`uebertragen` in pixellab.py, ein Durchgang), hier auf den Umriss zurückgeschnitten. Der Jetpack bleibt Pixel für Pixel der des Originals.
@@ -85,26 +85,37 @@ def abstand(start, feld):
     return weit
 
 
-def alien_koerper(a, kopf_da):
+def alien_koerper(a, kopf_da, seite='s'):
     """Bartas' Hose → kurze schwarze Hose und nackte Beine, der Umriss bleibt. Gemessen wird der Abstand zum Gürtel in der Hose selbst, das stimmt in jeder Lage."""
     o, da = a.copy(), a[..., 3] > 0
     setze = lambda m, h: o.__setitem__(m, (*rgb(h), 255))
     dunkel, hose = da & (a[..., :3].max(-1) < 36), np.zeros_like(da)
+    gurt = ist(a, GURT) & da
+    p = np.pad(gurt, 1)                                # Bartas' Gürtel ist von der Seite und von hinten schwarz-braun gestreift: Die schwarzen Streifen gehören zum Gürtel, nicht zur Hose
+    streif = dunkel & ~gurt & ((p[1:-1, :-2] & p[1:-1, 2:]) | (p[:-2, 1:-1] & p[2:, 1:-1]))
+    gurt, dunkel = gurt | streif, dunkel & ~streif
     for i in inseln(dunkel):
         if i.sum() > 9 and (i[1:, 1:] & i[:-1, 1:] & i[1:, :-1] & i[:-1, :-1]).any():
             hose |= i
     innen = nachbar(da) == 4
     # Gürtel: nur die Zeile an der Hose bleibt braun, was darüber liegt (Bartas' breiter Gürtel, Schnalle) ist beim Alien Bauch
-    gurt = ist(a, GURT) & da
     hoch = abstand(gurt & F.dicker(hose, 1), gurt)
     schnalle = ist(a, [rgb('ffff00'), rgb('f6e70e'), rgb('848400')])
     setze(gurt & (hoch == 0), '532900')
     setze(schnalle & (hoch > 0), 'f6bd7b')
-    setze(gurt & ~schnalle & (hoch > 0) & (hoch < 4) & innen & (nachbar(gurt) > 1), 'f6bd7b')
-    # Hose: drei Reihen schwarz, der Rest Bein mit dunkelbraunem Rand, Glanz links, Schatten rechts
+    setze(gurt & ~schnalle & (hoch > 0) & (hoch < 4) & innen & ((nachbar(gurt) > 1) | streif | F.dicker(streif, 1)), 'f6bd7b')
+    setze(gurt & (hoch > 0) & (hoch < 4) & ~innen, '292114')
+    # Hose: drei Reihen schwarz wie in der Idle, der Rest Bein mit dunkelbraunem Rand, Glanz links, Schatten rechts
     start = hose & F.dicker(gurt & (hoch == 0), 1)
     weit = abstand(start if start.sum() > 1 else hose & F.dicker(da & ~hose, 1), hose)
-    bein = hose & (weit > 2)
+    if start.sum() > 1 and kopf_da.any():              # gemessen wird längs des Körpers (vom Kopf zur Hose): Der Saum bleibt gerade, auch wenn ein Arm den halben Gürtel verdeckt
+        c0, c1 = np.argwhere(kopf_da).mean(0), np.argwhere(hose).mean(0)
+        u = (c1 - c0) / max(np.hypot(*(c1 - c0)), 1e-6)
+        yy, xx = np.mgrid[:Z, :Z]
+        t = yy * u[0] + xx * u[1]
+        kern = hose & (nachbar(hose) >= 3)             # ab der obersten Zeile der Hose selbst; Gürtelreste am Arm zählen nicht, sonst wäre die Hose weg
+        weit = np.where(hose, np.clip(np.round(t - t[kern if kern.any() else start].min()) - 1, 0, 98), 99).astype(int)
+    bein = hose & ((weit > 1) | (weit >= weit[hose].max() - 1 if hose.any() else False))      # die Füße sind immer nackt, auch wenn im Ausfallschritt wenig Bein zu sehen ist
     setze(hose & ~bein, '000000')
     setze(hose & ~bein & innen & (weit > 0), '202020')
     haut = bein & innen
@@ -112,8 +123,23 @@ def alien_koerper(a, kopf_da):
     setze(haut, 'f6bd7b')
     links, rechts = np.zeros_like(haut), np.zeros_like(haut)
     links[:, 1:], rechts[:, :-1] = haut[:, :-1], haut[:, 1:]
-    setze(haut & ~rechts & links, 'd5a462')
-    setze(haut & ~links & rechts & (weit == 3), 'ffd5a4')
+    # wie in der Idle: oben am Bein ein Licht, darunter die Schattenseite, der Fuß dunkler; von der Seite Knie vorn hell, Wade hinten im Schatten, Ferse dunkel
+    fuss = np.zeros_like(haut)
+    for i in inseln(haut):
+        fuss |= i & (weit >= weit[i].max()) & (weit[i].max() > 3)
+    if seite in ('w', 'sw', 'nw'):                     # Blick nach links (rechte Ansichten werden erst am Ende gespiegelt)
+        setze(haut & ~rechts & links, 'd5a464')
+        setze(haut & ~links & rechts & (weit < 4), 'ffd5a4')
+        setze(fuss, 'd5a462')
+        setze(fuss & ~links & rechts, 'f6bd7b')
+        setze(fuss & ~rechts & links, 'b57a2d')
+    else:
+        setze(haut & ~rechts & links & (weit == 2), 'ffe6d5')
+        setze(haut & ~links & rechts & (weit > 3), 'd5a464')
+        setze(fuss, 'd5a462')
+        if seite == 'n':                               # von hinten: Kniekehle und Ferse
+            setze(haut & links & rechts & (weit == 4), 'd5a464')
+            setze(fuss & links & rechts, 'b57a2d')
     # Hals: Bartas' Bartschatten wird Haut
     nah = F.dicker(kopf_da, 3)
     braun = ist(a, [rgb('311800'), rgb('261300')]) & ~(gurt & (hoch < 4))
@@ -125,30 +151,10 @@ def alien_koerper(a, kopf_da):
     return o
 
 
-def armreifen(o, kopf_da):
-    """Petrolfarbene Reifen wie in der Idle: an jedem Arm, der vom Körper weg zeigt, drei Pixel vor der Fingerspitze."""
-    haut = (o[..., 3] > 0) & ~kopf_da & (o[..., 0] > 190)
-    koerper = haut & (o[..., 3] > 0)
-    kern = koerper.copy()
-    for _ in range(2):
-        kern &= nachbar(kern) == 4
-    if not kern.any():
-        return o
-    weit = abstand(F.dicker(kern, 2), koerper)
-    weit[weit == 99] = -1
-    mitte = np.argwhere(kern).mean(0)
-    for i in inseln(weit > 0):
-        n = weit[i].max()
-        ring = i & (weit == max(1, n - 3))
-        if n >= 4 and i.sum() > 7 and ring.sum() < 5 and np.hypot(*(np.argwhere(ring).mean(0) - mitte)) > 9:
-            o[ring] = (*rgb('236273'), 255)
-    return o
-
-
 def stauche(a, n=2):
     """Der Alien ist zwei Pixel kleiner als Bartas (wie in seiner Idle): Zeilen aus den Beinen nehmen, der Rest rückt nach."""
     unten = np.nonzero(a[..., 3].any(1))[0].max()
-    for s in (unten - 7, unten - 4)[:n]:
+    for s in (unten - 9, unten - 5)[:n]:              # eine Zeile Bauch (dort saß Bartas' breiter Gürtel) und eine der Hose: Gürtel, Glanzkante und Beine bleiben ganz
         a = a.copy()
         a[1:s + 1] = a[:s].copy()
         a[0] = 0
@@ -156,7 +162,7 @@ def stauche(a, n=2):
 
 
 # ---- Monias -----------------------------------------------------------------------------------------------------------------------------------------------
-def kleider(skin, a, roh, duesen):
+def kleider(skin, a, roh, duesen, kopf_da, seite):
     """Das übertragene Bild auf den Umriss der Vorlage a zurückschneiden; was PixelLab ausließ, kommt von den Nachbarn, das Jetpack von der Vorlage."""
     q = F.rasten(roh, PAL[skin])
     o, da = np.zeros_like(a), a[..., 3] > 0
@@ -173,23 +179,155 @@ def kleider(skin, a, roh, duesen):
     if skin == 'delusional-monia':                     # rosa nur der Fleck auf den Stiefeln, der Rock ist dunkelrot
         rosa, schwarz = ist(o, [rgb('c05e7d')]), (o[..., 3] > 0) & (o[..., :3].max(-1) < 60) & ~ist(o, [rgb('3c1416')])
         o[rosa & (nachbar(schwarz | (o[..., 3] == 0)) < 2)] = (*rgb('3c1416'), 255)
+        # Rocksaum wie in der Idle: eine Reihe Spitze (grau und hell im Wechsel) direkt am Rock, darunter Haut; im Rock selbst keine Hautpixel
+        rock = ist(o, [rgb('3c1416')])
+        links, rechts = np.zeros_like(rock), np.zeros_like(rock)
+        links[:, 1:], rechts[:, :-1] = rock[:, :-1], rock[:, 1:]
+        o[(o[..., 0] > 200) & (o[..., 3] > 0) & links & rechts] = (*rgb('3c1416'), 255)
+        rock = ist(o, [rgb('3c1416')])
+        am = np.pad(rock, 1)
+        am = am[:-2, :-2] | am[:-2, 1:-1] | am[:-2, 2:] | am[1:-1, :-2] | am[1:-1, 2:] | am[2:, :-2] | am[2:, 1:-1] | am[2:, 2:]
+        weiss = ist(o, [rgb('ffffff'), rgb('ddd3d4')])
+        saum = weiss & am
+        yy, xx = np.mgrid[:Z, :Z]
+        o[saum & ((xx + yy) % 2 == 1)] = (*rgb('7d6a6c'), 255)
+        o[saum & ((xx + yy) % 2 == 0)] = (*rgb('ddd3d4'), 255)
+        o[weiss & ~saum & F.dicker(saum, 1) & ~F.dicker(rock, 1)] = (*rgb('f7cdb2'), 255)
     yy, xx = np.mgrid[:Z, :Z]
+    jet = np.zeros_like(da)
     for x, y, *_ in duesen or []:
-        m = da & (np.hypot(xx - x, yy - y) < 7) & (a[..., :3].max(-1) < 70) & (a[..., :3].max(-1).astype(int) - a[..., :3].min(-1) < 6)
-        o[m] = a[m]
+        jet |= da & (np.hypot(xx - x, yy - y) < 7) & (a[..., :3].max(-1) < 70) & (a[..., :3].max(-1).astype(int) - a[..., :3].min(-1) < 6)
+    o = anzug(skin, o, a, kopf_da, seite, jet)
+    o[jet] = a[jet]
     return o
 
 
-def wehe(k, seite, n):
+# Monias Anzug hat in jedem Bild schon Licht und Schatten. `stufe` liest sie ab (0 = Kontur … 10 = Glanzkante), die Kleider der Skins bekommen damit dieselben
+# Falten an derselben Stelle, Bild für Bild, ohne zu flackern.
+def stufe(a):
+    return np.searchsorted([9, 18, 24, 29, 34, 43, 53, 61, 72, 87], a[..., :3].max(-1))
+
+
+def grau(a, bis=100):
+    m = a[..., :3].max(-1).astype(int)
+    return (a[..., 3] > 0) & (m < bis) & (m - a[..., :3].min(-1) < 12)
+
+
+def male(o, m, h):
+    o[m] = (*rgb(h), 255)
+
+
+def abwaerts(rock, feld, dh):
+    """Schritte vom Rocksaum weg durch das Feld, aber nur vom Kopf fort (dh = Abstand zum Kopf wächst oder bleibt): Das sind die Beine, in jeder Lage. 99 = nicht erreicht."""
+    d, rand = np.full(rock.shape, 99), []
+    for y, x in zip(*np.nonzero(rock)):
+        for v, u in ((y + 1, x), (y - 1, x), (y, x + 1), (y, x - 1)):
+            if 0 <= v < Z and 0 <= u < Z and feld[v, u] and dh[v, u] > dh[y, x] and d[v, u]:
+                d[v, u] = 0
+                rand.append((v, u))
+    while rand:
+        y, x = rand.pop(0)
+        for v, u in ((y + 1, x), (y - 1, x), (y, x + 1), (y, x - 1)):
+            if 0 <= v < Z and 0 <= u < Z and feld[v, u] and d[v, u] == 99 and dh[v, u] >= dh[y, x]:
+                d[v, u] = d[y, x] + 1
+                rand.append((v, u))
+    return d
+
+
+def anzug(skin, o, a, kopf_da, seite, jet):
+    """Kleider wie in der Hero-Idle des Skins, überall: Wo was sitzt (Rock, Jacke, Hemd), sagt das übertragene Bild o; wie hell es dort ist, sagt das Original a.
+    Die Beine zählen vom Rocksaum weg (Abstand d): erst Strumpf bzw. Hautstreifen, dann Stiefel mit dem Glanzpunkt, den Monias Stiefel an der Stelle hat.
+    Jetpack (jet und alles, was in beiden Bildern neutral dunkel ist) bleibt Pixel für Pixel das des Originals."""
+    o, da, lv = o.copy(), a[..., 3] > 0, stufe(a)
+    hell = da & (a[..., :3].max(-1) > 150)             # im Original Haut, Hemd, Gürtel
+    rand = da & (nachbar(da) < 4)
+    licht = skin == 'lightning-fast-monia'
+    if licht:
+        stoff = ist(o, [rgb(h) for h in ('9a99ae', 'd0cfd8', 'ffffff', 'faffff', '6c6d76', '5f5e66', '595c62', '9fb2bc', '667376', '6c6d76')]) & ~kopf_da
+    else:
+        stoff = ist(o, [rgb(h) for h in ('3c1416', '7d6a6c', 'ddd3d4')]) & ~kopf_da & F.dicker(ist(o, [rgb('3c1416')]), 1)
+    bein = np.zeros_like(da)
+    if stoff.sum() > 2 and kopf_da.any():
+        dh = abstand(F.dicker(kopf_da, 2) & da, da)
+        haut = da & ((a[..., 0] > 200) & (a[..., 2] < 235) | ist(a, [rgb('311800')]))
+        feld = da & ~stoff & ~kopf_da & ~haut & ~jet & (dh < 99)
+        # der Rock ist das Stück Stoff, das am weitesten vom Kopf liegt und hinter dem noch Beine kommen (näher am Kopf: Hemd, Kragen; ganz außen: Glanz der Stiefel)
+        teile = sorted(((dh[i].mean(), i) for i in inseln(stoff & (dh < 99)) if i.sum() > 2), key=lambda t: -t[0])
+        rock = None
+        for m, i in teile:
+            if rock is None and (abwaerts(i, feld, dh) < 8).sum() > 7:
+                rock, fern = i.copy(), m
+            elif rock is not None and m >= fern - 1.5:
+                rock |= i
+        if rock is not None:
+            rest_stoff = stoff & ~rock & (dh > fern)  # Stoffreste jenseits des Rocks gehören zu den Beinen
+            stoff = stoff & ~rest_stoff
+            d = abwaerts(rock, feld | rest_stoff, dh)
+            bein = d < 8
+            dunkel = bein & (lv == 0)
+            if licht:
+                male(o, bein & (d == 0), '5f433a')
+                male(o, bein & (d == 0) & (lv >= 4), '8e7c70')
+                male(o, bein & (d > 0), '202128')
+                male(o, bein & (d > 0) & (lv >= 4), '262e34')
+                glanz = bein & (d > 1) & (lv >= 6)
+                male(o, bein & (d > 0) & (lv >= 4) & F.dicker(glanz, 1), '667376')
+                male(o, glanz, '9fb2bc')
+                male(o, dunkel, '000200')
+                # Kleid: hell lila-grau, Falten aus dem Original, heller Saum zu den Beinen hin
+                k = rock & ~haut
+                male(o, k, '9a99ae')
+                male(o, k & (lv <= 2), '6c6d76')
+                male(o, k & ((lv >= 6) | hell), 'd0cfd8')
+                male(o, k & (lv == 0), '595c62')
+                male(o, k & (lv > 0) & F.dicker(bein, 1), 'd0cfd8')
+                male(o, k & (lv == 0) & rand, '0a050b')
+            else:
+                male(o, bein & (d == 0), 'f7bc97')
+                male(o, bein & (d == 0) & (lv >= 5), 'f7cdb2')
+                male(o, bein & (d == 1), '161622')
+                male(o, bein & (d == 1) & (lv >= 4), '322830')
+                male(o, bein & (d > 1), '1c1620')
+                male(o, bein & (d > 2) & (lv >= 6), 'c05e7d')
+                male(o, dunkel, '000200')
+                male(o, ist(o, [rgb('c05e7d')]) & ~bein & ~kopf_da, '1c1620')
+    rest = da & ~bein & ~kopf_da & ~stoff
+    beide = rest & grau(o) & grau(a)
+    if licht:                                          # Jacke = Monias Jacke samt Glanzkante
+        o[beide] = a[beide]
+        male(o, beide & (lv >= 9), '5b5a5f')
+    else:                                              # Jacke violett wie von vorn, Falten aus dem Original
+        p = o[..., :3].astype(int)
+        viol = rest & (p.max(-1) < 130) & (p[..., 2] - p[..., :2].min(-1) >= 8) & ~hell
+        viol |= rest & ist(o, [rgb('ffffff'), rgb('ddd3d4')]) & ~F.dicker(kopf_da, 2) & grau(a)      # weiße Sprenkel auf der Jacke; der Kragen am Hals bleibt
+        if seite in ('s', 'sw', 'w'):                  # von hinten liegt dort das Jetpack
+            n8 = np.pad(viol, 1).astype(int)
+            n8 = sum(n8[1 + y:65 + y, 1 + x:65 + x] for y in (-1, 0, 1) for x in (-1, 0, 1) if y or x)
+            viol |= beide & (n8 >= 3)
+        o[beide & ~viol] = a[beide & ~viol]
+        male(o, beide & ~viol & (lv >= 9), '40413f')    # die hellsten Kanten des Jetpacks gibt es in ihrer Palette nicht
+        for bis, h in ((0, '0e100c'), (2, '170e23'), (4, '242338'), (6, '362d42'), (8, '443b50'), (10, '473b5f')):
+            male(o, viol & (lv <= bis) & (lv >= (bis - 1 if bis else 0)), h)
+    return o
+
+
+# Was am Kopf im Wind schwankt: je Ansicht (Zeilen darüber schwanken seitlich, Spalten des Zopfs heben und senken sich). Lightning-Fast hat keinen Zopf, bei ihr
+# schwankt nur die Locke; bei Delusional die Schlaufe, und der Zopf sitzt von hinten links.
+WIND = {
+    'delusional-monia': {'s': (18, (39, 45)), 'sw': (18, (39, 45)), 'w': (20, (39, 45)), 'nw': (19, (20, 27)), 'n': (19, (20, 27))},
+    'lightning-fast-monia': {'s': (18, None), 'sw': (18, None), 'w': (19, None), 'nw': (18, None), 'n': (18, None)},
+}
+
+
+def wehe(skin, k, seite, n):
     """Haar im Wind: was über dem Scheitel steht, schwankt seitlich, der Zopf hebt und senkt sich (je ein Pixel)."""
     w = n * 2 * np.pi / 10.67
     dx, dy = int(round(.9 * np.sin(w))), int(round(.9 * np.sin(w - 1)))
-    o, oben = k.copy(), {'s': 19, 'sw': 19, 'w': 20, 'nw': 19, 'n': 19}[seite]
+    o, (oben, sp) = k.copy(), WIND[skin][seite]
     if dx:
-        o[:oben - 1] = np.roll(k[:oben - 1], dx, 1)
-    if dy:
-        sp = slice(39, 45) if seite != 'n' else slice(20, 27)
-        o[:, sp] = np.roll(k[:, sp], dy, 0)
+        o[:oben] = np.roll(k[:oben], dx, 1)
+    if dy and sp:
+        o[:, sp[0]:sp[1]] = np.roll(o[:, sp[0]:sp[1]], dy, 0)
     return o
 
 
@@ -219,12 +357,12 @@ def einzelbild(skin, bew, seite, k, rechts):
             o = np.roll(alien_front(0), -2, 0)
             o[:31] = 0
         else:
-            o = armreifen(alien_koerper(o, alt), alt)
+            o = alien_koerper(o, alt, seite)            # Armreifen trägt er nur in seiner Idle von vorn: in Bewegung blitzten sie auf und verschwanden wieder
     else:
-        k2 = wehe(kopf(skin, v, aus), v, k)
+        k2 = wehe(skin, kopf(skin, v, aus), v, k)
         roh = np.array(Image.open(os.path.join(QS, f'{skin}-{bew}.png')).convert('RGBA'))
         r = SEITEN.index(seite)
-        voll = kleider(skin, a, roh[r * Z:(r + 1) * Z, k * Z:(k + 1) * Z], (F.streifen(figur, *sch)[1] or [None] * 99)[i])
+        voll = kleider(skin, a, roh[r * Z:(r + 1) * Z, k * Z:(k + 1) * Z], (F.streifen(figur, *sch)[1] or [None] * 99)[i], alt, seite)
         o = voll.copy()
         alt |= ist(a, F.HAAR)
         o[alt] = 0
@@ -283,7 +421,7 @@ def idle_alien():
         g = F.BARTAS[:, SEITEN.index(s) * Z:SEITEN.index(s) * Z + Z].copy()
         alt = F.kopf('bartas', s, '', 0)[..., 3] > 0
         g[alt] = 0
-        g = alien_koerper(g, alt)
+        g = alien_koerper(g, alt, s)
         k2 = kopf('alien-invader-bartas', RECHTS.get(s, s) if sp else s, '')
         k2 = k2[:, ::-1] if sp else k2
         g[k2[..., 3] > 0] = k2[k2[..., 3] > 0]
@@ -317,7 +455,7 @@ def idle_monia(skin):
             continue
         j = SEITEN.index(s)
         b0 = F.flugbild(s, 0)
-        ruhe = kleider(skin, b0, grund[:, j * Z:(j + 1) * Z], [])
+        ruhe = kleider(skin, b0, grund[:, j * Z:(j + 1) * Z], [], F.MKOPF[s][0][0][..., 3] > 0, s)
         hell = (b0[..., :3].max(-1) < 70) & (b0[..., :3].max(-1).astype(int) - b0[..., :3].min(-1) < 6) & (b0[..., 3] > 0)
         xs = np.arange(Z)[None, :]
         aussen = hell & ((xs < 25) | (xs > 41))        # Ausleger: unverändert
@@ -339,7 +477,7 @@ def idle_monia(skin):
                 zeile = np.roll(ruhe[y - dy], q, 0)
                 for x in z:
                     o[y, x] = zeile[x] if zeile[x, 3] else notfalls[y, x]
-            k2 = np.roll(wehe(kopf(skin, s, 'zu' if 20 <= k < 25 and s != 'nw' and s != 'n' else ''), s, k), (dy, dx), (0, 1))
+            k2 = np.roll(wehe(skin, kopf(skin, s, 'zu' if 20 <= k < 25 and s != 'nw' and s != 'n' else ''), s, k), (dy, dx), (0, 1))
             m = k2[..., 3] > 0
             o[m] = k2[m]
             blatt[r * Z:(r + 1) * Z, k * Z:(k + 1) * Z] = o
