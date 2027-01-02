@@ -707,6 +707,7 @@ function PuzzleCreator() {
   const [editAtk, setEditAtk] = useState('');
   // Skins: Held-Skin für das Puzzle (nur freigeschaltete; wird beim Export/Test serverseitig geprüft).
   const [editSkin, setEditSkin] = useState('');
+  const [skinWahl, setSkinWahl] = useState(false);   // Skin-Galerie über dem Bearbeiten-Fenster offen?
   const [ownedSkinIds, setOwnedSkinIds] = useState([]);
   useEffect(() => { api('/shop/owned').then(d => setOwnedSkinIds(d.owned?.skin || [])).catch(() => {}); }, []);
   const [dragCardName, setDragCardName] = useState(null);
@@ -3825,6 +3826,7 @@ function PuzzleCreator() {
       if (debuffMenuOpen)     { e.preventDefault(); e.stopImmediatePropagation(); if (window.playSFX) window.playSFX('ui_cancel', { volume: 1.0 }); setDebuffMenuOpen(null);      return; }
       if (removePopupPos)     { e.preventDefault(); e.stopImmediatePropagation(); if (window.playSFX) window.playSFX('ui_cancel', { volume: 1.0 }); setRemovePopupPos(null);      return; }
       if (mobileSelected)     { e.preventDefault(); e.stopImmediatePropagation(); if (window.playSFX) window.playSFX('ui_cancel', { volume: 1.0 }); setMobileSelected(null);      return; }
+      if (editTarget && skinWahl) { e.preventDefault(); e.stopImmediatePropagation(); if (window.playSFX) window.playSFX('ui_cancel', { volume: 1.0 }); setSkinWahl(false);    return; }
       if (editTarget)         { e.preventDefault(); e.stopImmediatePropagation(); if (window.playSFX) window.playSFX('ui_cancel', { volume: 1.0 }); setEditTarget(null);          return; }
       if (pyramidEdit)        { e.preventDefault(); e.stopImmediatePropagation(); if (window.playSFX) window.playSFX('ui_cancel', { volume: 1.0 }); setPyramidEdit(null);         return; }
       if (doomEdit)           { e.preventDefault(); e.stopImmediatePropagation(); if (window.playSFX) window.playSFX('ui_cancel', { volume: 1.0 }); setDoomEdit(null);            return; }
@@ -3834,7 +3836,9 @@ function PuzzleCreator() {
       setScreen('menu');
     };
     window.addEventListener('keydown', h, true); return () => window.removeEventListener('keydown', h, true);
-  }, [editTarget, doomEdit, pyramidEdit, puzzleGameState, viewPile, debuffMenuOpen, removePopupPos, mobileSelected, allianceLink]);
+  }, [editTarget, skinWahl, doomEdit, pyramidEdit, puzzleGameState, viewPile, debuffMenuOpen, removePopupPos, mobileSelected, allianceLink]);
+
+  useEffect(() => { if (!editTarget) setSkinWahl(false); }, [editTarget]);
 
   // ── Surprise eligibility: can the host Hero actually cast this
   //    Surprise (a Spell)? Mirrors the main board's canHeroPlayCard
@@ -5585,30 +5589,17 @@ function PuzzleCreator() {
           }
         }
         feld('diamond', '💎', 'Self Dmg', editDiamondLoss, setEditDiamondLoss, '#6be9fa', 'Diamond, the Keeper of Peace: Self Damage inflicted so far — HP lost due to her own effect (150+ is the Ascension condition). The buttons change it by 30.', 30);
-        return (
-        <div className="modal-overlay" onMouseDown={(e) => { if (e.target === e.currentTarget) setEditTarget(null); }}>
+        // Karte des Helden rechts neben dem Fenster; ein Klick darauf öffnet die Skin-Wahl (nur freigeschaltete Skins). Übernommen mit SAVE.
+        const skinHeld = editTarget.zt === 'hero' ? players[editTarget.si]?.heroes?.[editTarget.hi]?.name : null;
+        const skinOpts = skinHeld ? (window.SKINS_DB?.[skinHeld] || []).filter(sk => ownedSkinIds.includes(sk)) : [];
+        const skinBild = (sk) => sk ? window.skinImageUrl(sk) : cardImageUrl(skinHeld);
+        const klick = () => { if (window.playSFX) window.playSFX('ui_click'); };
+        return (<>
+        <div className="modal-overlay pz-edit-overlay" onMouseDown={(e) => { if (e.target === e.currentTarget) setEditTarget(null); }}>
           <div className="modal" style={{ maxWidth: 400, padding: 20, maxHeight: '80vh', overflowY: 'auto' }}>
             <h3 className="orbit-font" style={{ fontSize: 13, color: 'var(--accent)', marginBottom: 14 }}>
               {isBiomancyTokenEdit ? 'EDIT BIOMANCY TOKEN' : ('EDIT ' + (editTarget.zt === 'hero' ? 'HERO' : 'CREATURE') + ' STATS')}
             </h3>
-            {/* Skin des Helden: Kartenbilder zum Anklicken, zuoberst im Fenster (dieselben Kacheln wie die Skin-Galerie im Deck-Editor). Übernommen mit SAVE. */}
-            {editTarget.zt === 'hero' && (() => {
-              const heroName = players[editTarget.si]?.heroes?.[editTarget.hi]?.name;
-              const opts = (window.SKINS_DB?.[heroName] || []).filter(sk => ownedSkinIds.includes(sk));
-              if (!opts.length) return null;
-              const waehle = (sk) => { if (sk === editSkin) return; setEditSkin(sk); if (window.playSFX) window.playSFX('ui_click'); };
-              return (
-                <div className="skin-gallery-grid pz-skin-wahl" role="radiogroup" aria-label="Skin">
-                  {['', ...opts].map(sk => (
-                    <button type="button" key={sk || 'base'} role="radio" aria-checked={editSkin === sk} title={sk || undefined}
-                      className={'skin-gallery-item' + (editSkin === sk ? ' skin-selected' : '')} onClick={() => waehle(sk)}>
-                      <img src={sk ? window.skinImageUrl(sk) : cardImageUrl(heroName)} draggable={false} alt="" />
-                      <div className="skin-gallery-label">{sk || 'Base'}</div>
-                    </button>
-                  ))}
-                </div>
-              );
-            })()}
             {(!hideHp || zaehlerFelder.length > 0) && (
               <div className="pz-statzeile">
                 {!hideHp && (
@@ -6076,8 +6067,33 @@ function PuzzleCreator() {
               <button className="btn" style={{ flex: 1, padding: '8px 0' }} onClick={() => setEditTarget(null)}>CANCEL</button>
             </div>
           </div>
+          {skinHeld && (
+            <button type="button" className="pz-edit-karte" disabled={!skinOpts.length} onClick={() => { klick(); setSkinWahl(true); }}>
+              <img src={skinBild(editSkin)} draggable={false} alt={editSkin || skinHeld} />
+              {skinOpts.length > 0 && <span className="pz-edit-karte-hinweis">Select skin</span>}
+            </button>
+          )}
         </div>
-        );
+        {skinWahl && skinOpts.length > 0 && (
+          <div className="modal-overlay" style={{ zIndex: 10087 }} onClick={() => setSkinWahl(false)}>{/* über dem Bearbeiten-Fenster (10085, style.css `.pz-layout`) */}
+            <div className="skin-gallery-panel animate-in" onClick={e => e.stopPropagation()}>
+              <div className="orbit-font" style={{ fontSize: 14, color: 'var(--accent)', marginBottom: 12 }}>
+                🎨 Select Skin — {skinHeld}
+              </div>
+              <div className="skin-gallery-grid">
+                {['', ...skinOpts].map(sk => (
+                  <div key={sk || 'original'} className={'skin-gallery-item' + (editSkin === sk ? ' skin-selected' : '')}
+                    onClick={() => { klick(); setEditSkin(sk); setSkinWahl(false); }}>
+                    <img src={skinBild(sk)} draggable={false} />
+                    <div className="skin-gallery-label">{sk || 'Original'}</div>
+                  </div>
+                ))}
+              </div>
+              <button className="btn" style={{ marginTop: 12, padding: '6px 20px', fontSize: 11 }} onClick={() => setSkinWahl(false)}>Close</button>
+            </div>
+          </div>
+        )}
+        </>);
       })()}
       {pyramidEdit && (
         <div className="modal-overlay" onMouseDown={(e) => { if (e.target === e.currentTarget) setPyramidEdit(null); }}>
