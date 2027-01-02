@@ -1,6 +1,6 @@
 // THE PIXEL CUP: Takt, Zustände (Titel, Auswahl, Kampf, Pause, Ergebnis), Steuerung und Ton. Ein Arena-Kampf eins gegen eins gegen den Computer (Spielgestalter 1.1.2027).
 // Aufbau: helden.js Kämpfer, Werte, Skins · arenen.js Arenen und Kampfflächen · figur.js Bewegungen und Übergänge · kampf.js Fähigkeiten, Schaden, Effekte ·
-// falter.js Beatos Falter, Kätzchen, Windstoß · cpu.js Computergegner · duell.js Runden · bild.js Figuren und Effekte · schirme.js Kampfanzeige und Auswahl · ton.js Klänge. Der Kern (alles bis duell.js)
+// objekte.js Felsen und Stacheln · karian.js Schlangenschwert · falter.js Beatos Falter, Kätzchen, Windstoß · cpu.js Computergegner · duell.js Runden · bild.js Figuren und Effekte · schirme.js Kampfanzeige und Auswahl · ton.js Klänge. Der Kern (alles bis duell.js)
 // zeichnet nicht und läuft in Node (test/the-pixel-cup.test.js).
 // Steuerung: Pfeiltasten oder rechte Maustaste (auch gehalten) laufen, W A S D Fähigkeiten, Esc Pause. Mit den Pfeiltasten zielt man, wohin man läuft bzw. schaut;
 // wer mit der Maus läuft, zielt mit dem Zeiger. Testhilfe: ?monia&gegner=bartas&arena=hoehle startet sofort (dazu &look=delusional-monia&gegnerlook=…), ?schau lässt den Computer beide spielen.
@@ -20,8 +20,8 @@ import { ton, ladeTon } from './ton.js';
 
 const feld = document.getElementById('feld'), g = feld.getContext('2d', { alpha: false }), adr = new URLSearchParams(location.search), ein = new Eingabe(window); g.imageSmoothingEnabled = false;
 const welt = document.createElement('canvas'); welt.width = B / 2; welt.height = H / 2; const w = welt.getContext('2d', { alpha: false });
-const BEWEGUNGEN = { monia: ['idle', 'flug', 'w', 'a', 's', 'd', 'treffer', 'schleudern', 'wackeln', 'ko', 'sieg'], bartas: ['idle', 'lauf', 'w', 'a', 'los', 's', 'd', 'treffer', 'schleudern', 'wackeln', 'ko', 'sieg'], beato: ['idle', 'lauf', 'w', 'a', 's', 'falter', 'd', 'treffer', 'schleudern', 'wackeln', 'ko', 'sieg'] };
-const EFFEKTE = ['aura', 'beben', 'boe', 'explosion', 'explosion-klein', 'explosion-gross', 'falter', 'faustknall', 'glitzer', 'kaetzchen', 'kreuz', 'platzen', 'stern', 'sternknall', 'verwandlung', 'verwandlung-gross', 'wirbel'], ARENA = Object.keys(ARENEN);
+const BEWEGUNGEN = { monia: ['idle', 'flug', 'w', 'a', 's', 'd', 'treffer', 'schleudern', 'wackeln', 'ko', 'sieg'], bartas: ['idle', 'lauf', 'w', 'a', 'los', 's', 'd', 'treffer', 'schleudern', 'wackeln', 'ko', 'sieg'], beato: ['idle', 'lauf', 'w', 'a', 's', 'falter', 'd', 'treffer', 'schleudern', 'wackeln', 'ko', 'sieg'], karian: ['idle', 'lauf', 'w', 'a', 's', 'd', 'treffer', 'schleudern', 'wackeln', 'ko', 'sieg'] };
+const EFFEKTE = ['aura', 'beben', 'boe', 'explosion', 'explosion-klein', 'explosion-gross', 'falter', 'faustknall', 'fels', 'glitzer', 'kaetzchen', 'kreuz', 'platzen', 'stachel', 'stern', 'sternknall', 'verwandlung', 'verwandlung-gross', 'wirbel'], ARENA = Object.keys(ARENEN);
 const blaetter = {}, figurblaetter = Object.fromEntries(KOEPFE.map(k => [k, {}])), bilder = {};
 const klick = () => klang('ui_click', { volume: 1 });
 
@@ -102,7 +102,7 @@ function maleKampf(dt, anzeige = true) {
   w.setTransform(1, 0, 0, 1, 0, 0); w.fillStyle = '#08060c'; w.fillRect(0, 0, B / 2, H / 2); w.setTransform(1, 0, 0, 1, -x, -y); w.drawImage(bilder[ARENEN[duell.wahl.arena].bild], 0, 0); k.ringe = [SPIELER, CPU];
   if (zeigerMarke) { zeigerMarke.t += dt; const p = zeigerMarke.t / .35; if (p >= 1) zeigerMarke = null; else { bild.ellipse(zeigerMarke.x, zeigerMarke.y, 8 - p * 6, 4 - p * 3, '#08060c', 16, .5); bild.ellipse(zeigerMarke.x, zeigerMarke.y, 7 - p * 6, 3.4 - p * 3, '#7fdfff', 16, .6); } }
   bild.kampf(k); w.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(welt, 0, 0, B, H);
-  if (!anzeige) return; k.figuren.forEach((f, i) => { if (f.anim !== 'ko') schirme.schild(HELDEN[f.id].name, f.lp, (f.x - x) * 2, Math.max(96, (f.y - y - f.hoehe - Math.max(0, f.z) - 33) * 2), i ? '#ff8566' : '#7fdfff'); }); schirme.anzeige(duell, dt);
+  if (!anzeige) return; k.figuren.forEach((f, i) => { if (f.anim !== 'ko') schirme.schild(HELDEN[f.id].name, f.lp, (f.x - x) * 2, Math.max(96, (f.y - y - f.hoehe - Math.max(0, f.z) - 33) * 2), i ? '#ff8566' : '#7fdfff'); }); for (const d of k.dinge) if (d.hp < d.hpMax && d.hp > 0) schirme.hp(d.hp, (d.x - x) * 2, (d.y - y - 44) * 2); schirme.anzeige(duell, dt);
   if (duell.phase === 'auftakt') { const los = duell.t >= LOS, p = Math.min(1, (los ? duell.t - LOS : duell.t) / .15), t = duell.siege[0] === duell.siege[1] && duell.siege[0] ? 'Final round' : 'Round ' + duell.runde; if (los) schirme.ansage('Fight!', 78, 7, ['#fff196', '#f9ac20', '#ee6428', '#b62600'], p); else schirme.ansage(t, 86, 5, undefined, p); if (duell.runde === 1 && !los) hilfe(290); }
   if (duell.phase === 'ko') { if (duell.t < 1.6) schirme.ansage(duell.sieger === -1 || k.figuren.every(f => f.anim === 'ko') ? 'Double K.O.!' : 'K.O.!', 78, 7, ['#ff8566', '#e73b41', '#c80000', '#8b0d0d'], Math.min(1, duell.t / .12)); else { const s = duell.sieger; schirme.ansage(s < 0 ? 'Nobody wins this round' : s === 0 ? 'You win the round!' : `${HELDEN[k.figuren[1].id].name} wins the round!`, 84, 3, s === 1 ? ['#ff8566', '#e73b41', '#8b0d0d'] : undefined); } }
 }

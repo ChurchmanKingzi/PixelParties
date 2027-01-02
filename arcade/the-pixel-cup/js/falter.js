@@ -6,6 +6,7 @@
 // Jeder Falter platzt wie eine Seifenblase, wenn er getroffen hat oder von einem gegnerischen Geschoss getroffen wird (Explosionen, Luftsterne, Windstöße, fremde Falter).
 import { ACHT } from './figur.js';
 import { innen } from './arenen.js';
+import { dingBei, beschaedige } from './objekte.js';
 const TAUMEL = 2.5;      // wie TAUMELPAUSE in kampf.js: auch eine Verwandlung zählt als Taumeln
 const abstand = (a, x, y) => Math.hypot(a.x - x, (a.y - y) / .72);
 // KATZE: Sekunden als Kätzchen je nach Ursache. KATZENFREI: So lange danach lässt sich niemand erneut verwandeln (sonst bliebe man ewig Katze); nach einer kurzen Verwandlung entsprechend kürzer.
@@ -51,6 +52,7 @@ export function falterSchritt(k, dt) {
       const l = Math.hypot(zx, zy) || 1, c = Math.cos(w), s = Math.sin(w), ux = (zx * c - zy * s) / l, uy = (zx * s + zy * c) / l; f.vx += (ux * tempo - f.vx) * Math.min(1, lenk * dt); f.vy += (uy * tempo * .8 - f.vy) * Math.min(1, lenk * dt); f.z = 11 + Math.sin(f.t * 6 + f.phase) * 4;
     }
     f.x += f.vx * dt; f.y += f.vy * dt; if (f.art !== 'schwarm') [f.x, f.y] = innen(k.arena, f.x, f.y);
+    const ding = dingBei(k, f.x, f.y, 2); if (ding) { if (f.art === 'passiv') { f.x -= f.vx * dt * 1.5; f.y -= f.vy * dt * 1.5; f.vx += f.dreh * 60 * dt; f.vy += 60 * dt; } else if (f.t > .1) { platze(k, f); beschaedige(k, ding, 1); continue; } }      // die Falter der Passive beißen nicht, sie flattern außen herum
     for (let j = 0; j < i; j++) { const g = L[j]; if (!g.weg && g.von !== f.von && Math.abs(g.x - f.x) < 7 && abstand(f, g.x, g.y) < 7) { platze(k, f); platze(k, g); break; } }      // fremde Falter löschen sich gegenseitig aus
     if (f.weg || !ziel || nah > (f.art === 'schwarm' ? 11 : 9)) continue;
     if (f.t < SCHLUEPFEN && f.art === 'passiv') continue;
@@ -68,9 +70,9 @@ const BOE = { tempo: 430, brems: 2.8, leben: .4, breit: 16, kraft: 450 }, WUCHT 
 export function windstoss(k, von) { const [dx, dy] = ACHT[von.blick]; k.boeen.push({ von, dx, dy, x: von.x + dx * 12, y: von.y + dy * 9, t: 0, blick: von.blick, erwischt: new Set() }); k.klang('windstoss', von.x); }
 export function boenSchritt(k, dt, schaden) {
   for (const b of k.boeen) {
-    b.t += dt; const v = BOE.tempo * Math.exp(-BOE.brems * b.t); b.x += b.dx * v * dt; b.y += b.dy * v * .8 * dt; zerstoere(k, b.x, b.y, BOE.breit + 4, b.von);
+    b.t += dt; const v = BOE.tempo * Math.exp(-BOE.brems * b.t); b.x += b.dx * v * dt; b.y += b.dy * v * .8 * dt; zerstoere(k, b.x, b.y, BOE.breit + 4, b.von); const ding = dingBei(k, b.x, b.y, 7); if (ding) { beschaedige(k, ding, schaden); b.t = BOE.leben; }      // am Fels ist Schluss
     for (const a of k.andere(b.von)) {
-      if (b.erwischt.has(a) || a.schutz > 0 || abstand(a, b.x, b.y) > BOE.breit) continue; b.erwischt.add(a); if (a.anim === 'falter') zerstreuen(k, a);
+      if (ding || b.erwischt.has(a) || a.schutz > 0 || abstand(a, b.x, b.y) > BOE.breit) continue; b.erwischt.add(a); if (a.anim === 'falter') zerstreuen(k, a);
       const s = BOE.kraft * (.45 + .55 * v / BOE.tempo), fest = a.fest > 0; if (fest && !(a.aktiv && a.anim === 'a')) a.drift = [b.dx * s * .5, b.dy * s * .4]; else { a.treffe([b.dx * s, b.dy * s * .8], 'schleudern', .3); a.geweht = { von: b.von }; }      // wer gerade fest steht, wird nur ein Stück geschoben und prallt nirgends auf
       a.nachgesetzt = false; if (b.von.anim === 'a') b.von.traf = b.von.seit; k.klang('verweht', a.x);
     }
@@ -79,7 +81,7 @@ export function boenSchritt(k, dt, schaden) {
   for (const a of k.figuren) {
     if (!a.geweht) continue; const v = Math.hypot(a.vx, a.vy / .8); if (a.anim !== 'schleudern' && a.anim !== 'treffer' || v < 60) { a.geweht = null; continue; } if (v < WUCHT) continue;
     const wand = a.prall && (a.prall[0] * a.vx + a.prall[1] * a.vy) / (Math.hypot(a.vx, a.vy) || 1) > .45, anderer = k.andere(a).find(q => q !== a.geweht.von && !(q.schutz > 0) && abstand(q, a.x, a.y) < 13); if (!wand && !anderer) continue;
-    a.geweht = null; const n = Math.round(schaden * Math.min(1.25, v / 340 + .35)); k.zeige('faustknall', a.x, a.y, { z: 14, ebene: 2 }); k.zeige('staub', a.x, a.y, { ebene: 0, gross: true }); k.ruckeln = Math.max(k.ruckeln, 5); k.stopp = .05; k.klang('wand', a.x);
+    if (a.prallDing) beschaedige(k, a.prallDing, schaden); a.geweht = null; const n = Math.round(schaden * Math.min(1.25, v / 340 + .35)); k.zeige('faustknall', a.x, a.y, { z: 14, ebene: 2 }); k.zeige('staub', a.x, a.y, { ebene: 0, gross: true }); k.ruckeln = Math.max(k.ruckeln, 5); k.stopp = .05; k.klang('wand', a.x);
     if (anderer) k.trifft(anderer, n, [a.vx * .4, a.vy * .4], 'treffer', .1); a.vx *= -.25; a.vy *= -.25; k.zieheAb(a, n); a.blitz = .09;
   }
 }

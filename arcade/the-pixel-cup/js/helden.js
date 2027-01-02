@@ -9,7 +9,7 @@ export const HELDEN = {
     faehig: {
       w: { name: 'Air Star', vor: .05, nach: .38, schaden: 2, text: 'Punches a fast star of compressed air.' },
       a: { name: 'Rocket Slam', vor: .4, nach: .5, treff: .2, schaden: 6, text: 'Crashes down. The quake stuns everybody nearby.' },
-      s: { name: 'Jet Dash', vor: .13, nach: .82, treff: .42, schaden: 5, text: 'Dashes ahead and hurls away whoever is in the way.' },
+      s: { name: 'Jet Dash', vor: .14, nach: .88, treff: .42, schaden: 5, text: 'Dashes ahead and hurls away whoever is in the way.' },
       d: { name: 'Hook', vor: .07, nach: .38, treff: .12, schaden: 5, text: 'A quick punch with a little knockback.' },
     },
   },
@@ -32,6 +32,15 @@ export const HELDEN = {
       d: { name: 'Slap', vor: .09, nach: .38, treff: .14, schaden: 5, text: 'A slap that makes a kitten for a moment.' },
     },
   },
+  karian: {
+    name: 'Karian', voll: 'Grand Inquisitor Karian', lp: 150, musik: 'theme_trials', passiv: ['Snake Sword', 'His slash snaps far ahead and even pierces his own boulders.'],
+    faehig: {
+      w: { name: 'Boulder', vor: .18, nach: .34, schaden: 0, text: 'A pebble grows into a solid boulder with 10 HP. Great cover!' },
+      a: { name: 'Bed of Spikes', vor: .3, nach: .4, schaden: 2, text: 'Spikes that hurt with every step, Karian included.' },
+      s: { name: 'Serpent Spin', vor: .72, nach: .5, treff: .3, schaden: 14, crash: 14, text: 'Hurls everybody away. Into a boulder hurts a lot more!' },
+      d: { name: 'Snake Slash', vor: .15, nach: .42, treff: .16, schaden: 3, text: 'Snaps forward with a very long reach.' },
+    },
+  },
 };
 export const KOEPFE = Object.keys(HELDEN);
 export const GEWICHT_TEXT = { leicht: ['Light', 'fast, but easy to interrupt'], mittel: ['Medium', 'balanced'], schwer: ['Heavy', 'slow, but hard to interrupt'] };
@@ -40,7 +49,7 @@ export const TASTEN = ['w', 'a', 's', 'd'];
 // AUSSEHEN („Look“): die Grundfigur und ihre Skins aus Pixel Parties (data/skins.json). Die Blätter eines Skins (tools/skins.py) haben dieselben Bilder, Zeiten und Düsen wie das
 // Original, nur das Aussehen ist anders; darum gibt es für sie keine eigene .json. Regeln (Spielgestalter 1.1.2027): Selbst spielen darf man einen Skin nur, wenn man ihn in Pixel
 // Parties freigeschaltet hat; der Gegner darf jeden tragen. Im Spiegelkampf trägt der Gegner immer ein anderes Aussehen als man selbst; hat der Kämpfer mehrere, wählt man es (vorgegeben ist das erste).
-export const SKINS = { monia: { 'lightning-fast-monia': 'Lightning-Fast Monia', 'delusional-monia': 'Delusional Monia' }, bartas: { 'alien-invader-bartas': 'Alien Invader Bartas' }, beato: { 'beato-the-golden-witch': 'Beato the Golden Witch' } };
+export const SKINS = { monia: { 'lightning-fast-monia': 'Lightning-Fast Monia', 'delusional-monia': 'Delusional Monia' }, bartas: { 'alien-invader-bartas': 'Alien Invader Bartas' }, beato: { 'beato-the-golden-witch': 'Beato the Golden Witch' }, karian: { 'mega-warrior-karian': 'Mega-Warrior Karian' } };
 export const looks = (id) => [id, ...Object.keys(SKINS[id] || {})];
 export const lookName = (id, look) => (SKINS[id] && SKINS[id][look]) || HELDEN[id].voll;
 /** besitz: Menge der freigeschalteten Skins (Namen). */

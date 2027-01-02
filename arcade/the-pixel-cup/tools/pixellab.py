@@ -88,6 +88,24 @@ BEATO = {
   'wackeln':(8,1,'She is stunned and dizzy: eyes squeezed shut, arms hanging, her whole body wobbles and sways helplessly from side to side, feet staying in place.'),
   'ko':(12,0,'She is knocked out: her knees give in, she faints elegantly and ends lying flat on the ground on her back, arms spread, eyes closed, not moving.'),
 }
+# Karian (2.1.2027): Drehung aus der Hero-Idle (Saat 3, Seitenansichten aus dem Original als Vorgabe), alles ohne Schwert und ohne Steine: Klinge, Fels und Stacheln zeichnet das Spiel (js/bild.js, tools/objekte.py)
+KARIAN_WER = 'chibi bald monk inquisitor man with a big head, thin black outline over his shaved head, red war paint stripes on his face, short purple robe with a wide dark red sash wrapped diagonally over his shoulder, bare arms, short bare legs with sandals'
+KARIAN_POSE = {'s':'standing, facing the viewer, one fist raised at his side','sw':'standing, facing the viewer and a little to the left, arms bent at his sides','w':'standing, side view facing left, both hands folded in front of his chest','nw':'standing, seen diagonally from behind, facing away to the upper left, arms bent at his sides','n':'standing, seen exactly from behind, no face visible, arms bent at his sides'}
+KARIAN_REIN = ' Only the character moves: his hands are empty, no sword, no stick, no weapon, no stones, no magic, no flashes, no smears, no particles. Hands keep their small normal size.'
+KARIAN = {
+ 'lauf':(16,0,'He walks {v} with calm, firm, dignified steps, arms hanging at his sides and swinging a little, his short robe swaying. A full walking cycle that keeps going, walking on the spot.'),
+ 'w':(8,1,'He swings one arm back, then throws a small pebble underhand {s}, arm stretched out forward at the end, holds this for a moment, then returns to the starting pose.'),
+ 'a':(12,1,'He gathers both fists at his chest, then sweeps both arms wide {s} with open hands as if scattering seeds over the ground in front of him, holds this for a moment, then returns to the starting pose.'),
+ 's':(8,0,'He turns his upper body and pulls one fist far back behind his hip, bending his knees a little, gathering strength for a huge swing. He ends in this wound-up pose and holds it.'),
+ 'd':(8,1,'He jerks one fist back, then whips it out {s} with the arm fully stretched, body leaning into it, holds this for a moment, then returns to the starting pose.'),
+ 'treffer':(8,1,'He is hit: his body jerks back {k}, his eyes are squeezed shut, his arms fly up. He stays like this for a moment, then returns to the starting pose.'),
+ 'schleudern':(12,1,'He is thrown backwards through the air {f}. He flies like this helplessly with eyes squeezed shut, lands, then quickly gets back up into the starting pose.'),
+ 'wackeln':(8,1,'He is stunned and dizzy: eyes squeezed shut, arms hanging, his whole body wobbles and sways helplessly from side to side, feet staying in place.'),
+ 'ko':(12,0,'He is knocked out: his knees give in, he falls over and ends lying flat on the ground on his back, arms spread, eyes closed, not moving.'),
+ 'sieg':(12,1,'He slowly raises one fist to the sky in triumph, holds it high and proudly for a while, then lowers it and returns to the starting pose.'),
+}
+# Mega-Warrior Karian: nur eine Drehung (Saat 3) aus dem Kartenbild der Hero-Idle; die Bewegungen baut tools/skins.py aus Karians Blättern
+MEGA_WER = 'chibi armored holy warrior with a big head, red horned helmet with a white top, face with red war paint, huge red shoulder plates with golden edges, white armor, long dark red cape, white boots'
 EFFEKTE = {
     'beben': 'One-shot ground effect seen from a low top-down camera, 10 frames, canvas about 144x96: a heavy slam cracks the stone ground. A flat elliptical shockwave ring of dust expands over the ground, dark jagged cracks spread from the center, small gray rock chunks hop up and fall, brown dust fades out at the end.',
     'aura': 'Looping energy aura around a standing man like an anime power-up, 8 frames, canvas about 64x80: tall pointed flame tongues of yellow, orange and red energy rise around an empty human-sized space in the middle and flicker upward, small pebbles and sparks float up, jagged energy arcs near the ground.',

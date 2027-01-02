@@ -1,6 +1,9 @@
 // THE PIXEL CUP, Anzeige: Figuren samt Jetpack-Flammen und Schatten, Effekte. Alles in ganzen Pixeln und Palettenfarben, Durchscheinendes nur als Bayer-Raster.
 import { text } from '../../shared/schrift.js';
+import { DING, STACHEL, wuchs } from './objekte.js';
+import { DREHUNG } from './karian.js';
 const B4 = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
+const ZIEL = [[1, 0], [.7, .7], [.12, 1], [-.7, .7], [-1, 0], [-.7, -.7], [0, -1], [.7, -.7]];      // Schlagrichtung je Ansicht (von vorn leicht schräg, damit man die Klinge neben ihm sieht)
 const dicht = (x, y, n) => B4[(y & 3) * 4 + (x & 3)] < n;
 /** blaetter: Name → {bild, m} (monia-w, fx-stern …). */
 export class Bild {
@@ -52,6 +55,56 @@ export class Bild {
     const k = f.anim === 'a' ? [3, 4, 4, 0, 2, 0, 2, 3][f.bild] : f.hilflos ? 3 : Math.floor(f.uhr * (f.anim === 'lauf' ? 14 : 9)) % 8;
     this.zelle(q, d ? (d > 0 ? 8 : 9) : f.blick, k, x + px - 16 - d * 5 + (d ? 0 : [-5, -3, 0, 3, 5, 2, 0, -2][f.blick]), y + py - 16 - (d ? 0 : 5));
   }
+  /** Karians Schlangenschwert, Glied für Glied: hängt in Ruhe herab, schnappt beim Schlag schlängelnd vor und zieht sich zusammen, biegt sich im Wirbel nach hinten durch. Durch seinen eigenen Fels
+   *  geht es hindurch: Dort sieht man es nur im Loch. `hand` im Blatt sagt, wo er es hält (von vorn in der Idle ist es schon im Bild). */
+  klinge(f, x, y, reihe, vorn, kampf) {
+    const h = (f.blatt.hand && f.blatt.hand[reihe] && f.blatt.hand[reihe][f.bild]) || (f.look === 'mega-warrior-karian' && f.anim === 'idle' ? [39, 38] : null);      // in der Hero-Idle des Mega-Warriors ist keine Klinge
+    if (!h || (reihe >= 5) === vorn) return; const g = this.g, px = x + h[0], py = y + h[1], hieb = f.anim === 'd' || f.anim === 's', t = f.imTeil;
+    let lang = [0, 9, 8, 11, 9, 11, 8, 9][reihe] || 9, w = Math.PI / 2, ausschlag = .5, bogen = 0, tempo = 5;
+    if (f.anim === 'sieg') { lang = 16; w = -Math.PI / 2; ausschlag = .6; }
+    if (f.anim === 'd' || (f.anim === 's' && f.teil === 'aus') || (f.anim === 's' && f.teil === 'an' && f.i === 3)) {
+      w = Math.atan2(ZIEL[reihe][1], ZIEL[reihe][0]); tempo = 26; const voll = f.anim === 'd' ? Math.max(10, (f.klinge || 60) - 8) : 42;
+      if (f.teil === 'aktiv' || (f.anim === 's' && f.teil === 'an')) { const p = f.teil === 'an' ? f.t / f.bildDauer * 2 : (f.seit - this.seitSchlag(f)) / .05; lang = voll * Math.min(1, .35 + p * .65); ausschlag = Math.max(0, 3.4 * (1 - p * .45)); }
+      else if (f.teil === 'aus') { const p = Math.min(1, (f.i + f.t / f.bildDauer) / 1.2); lang = Math.max(8, voll * (1 - p)); ausschlag = 1 + p * 3; } else if (f.teil === 'schleife') { lang = 24; ausschlag = 1.6; } else { lang = 7; w += Math.PI; ausschlag = 0; }      // schleife: nur im Symbol
+    }
+    if (f.anim === 's' && f.teil === 'schleife' && kampf) { lang = 44; w = f.winkel || 0; bogen = .85; ausschlag = .8; tempo = 30; this.schweif(f, kampf); }
+    const dx = Math.cos(w), dy = Math.sin(w) * .8, felsen = hieb && kampf ? kampf.dinge.filter(d => d.von === f && d.t > DING[d.art].flug) : [];
+    for (let i = 0; i <= 2; i++) { g.fillStyle = i ? '#27180c' : '#702db3'; g.fillRect(Math.round(px - dx * i), Math.round(py - dy * i), 1, 1); }
+    let vor = null; for (let s = 1; s <= lang; s += .5) {
+      const v = w - bogen * (s / lang) ** 1.5, q = Math.sin(s * .55 - f.uhr * tempo) * ausschlag * Math.min(1, s / 7), cx = Math.round(px + (bogen ? Math.cos(v) : dx) * s - dy * q), cy = Math.round(py + (bogen ? Math.sin(v) * .8 : dy) * s + dx * q); if (vor && vor[0] === cx && vor[1] === cy) continue; vor = [cx, cy];
+      if (felsen.some(d => ((cx - d.x) / 15) ** 2 + ((cy - d.y + 15) / 16) ** 2 < 1 && !d.loecher.some(l => Math.abs(cx - Math.round(d.x) - l.x) <= 3 && Math.abs(cy - Math.round(d.y) - l.y) <= 3))) continue;
+      const steil = Math.abs(dy) > Math.abs(dx), glied = Math.floor(s) % 6 === 5; g.fillStyle = glied ? '#702db3' : '#9544d5'; g.fillRect(cx + (steil ? 1 : 0), cy + (steil ? 0 : 1), 1, 1); g.fillStyle = glied ? '#ac87de' : '#ffffff'; g.fillRect(cx, cy, 1, 1);
+    }
+    if (lang > 6 && vor) { g.fillStyle = '#9544d5'; g.fillRect(vor[0] + Math.round(dx), vor[1] + Math.round(dy), 1, 1); }
+  }
+  seitSchlag(f) { return f.seit - f.imTeil; }
+  /** Die Spur der Klinge im Wirbel: ein gerasterter Halbmond hinter ihr. */
+  schweif(f) {
+    const g = this.g, w = f.winkel || 0, m = f.klein ? 3 : 1, cx = Math.round(f.x), cy = Math.round(f.y - 9); for (let j = -38; j <= 38; j++) for (let i = -47; i <= 47; i++) {      // klein: fürs Symbol in der Leiste
+      const r = Math.hypot(i, j / .8) * m; if (r > 47 || r < (f.klein ? 26 : 20)) continue; const d = ((w - Math.atan2(j / .8, i)) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2); if (d > 2.2 || d > f.imTeil / DREHUNG * 6.3) continue; const n = (1 - d / 2.2) * (r - 18) / 29 * 15; if (!dicht(cx + i, cy + j, n)) continue;
+      g.fillStyle = r > 43 ? '#ffffff' : r > 34 ? '#ac87de' : '#9544d5'; g.fillRect(cx + i, cy + j, 1, 1);
+    }
+  }
+  /** Ein festes Ding: erst der Kiesel im Flug, dann wächst der Fels; Risse nach HP, Löcher, wo Karians Klinge hindurchging. */
+  ding(d) {
+    const D = DING[d.art], q = this.b['fx-fels'], g = this.g;
+    if (d.t < D.flug) { const p = d.t / D.flug, x = Math.round(d.x0 + (d.x - d.x0) * p), y = Math.round(d.y0 + (d.y - d.y0) * p - 12 - Math.sin(p * Math.PI) * 9 + p * 11); this.steinchen(x, y); return; }
+    const w = wuchs(d), i = w >= 1 ? 5 : Math.min(4, Math.floor(w * 5)), z = d.hp > d.hpMax * .7 ? 0 : d.hp > d.hpMax * .35 ? 1 : 2, [ax, ay] = q.m.anker, x = Math.round(d.x) - ax, y = Math.round(d.y) - ay; if (!d.loecher.length) this.zelle(q, z, i, x, y); else g.drawImage(this.gelocht(d, q, z, i), x, y);
+    if (d.blitz > 0) this.zelle(q, z, i, x, y, this.ton('fx-fels', '#ffffff', 12));
+  }
+  /** Der Fels mit echten Löchern: Man sieht hindurch. Oben im Loch die dunkle Innenwand, unten eine helle Kante. */
+  gelocht(d, q, z, i) {
+    const k = z + '|' + i + '|' + d.loecher.map(l => l.x + ',' + l.y).join(); if (d.bild && d.bild.k === k) return d.bild.c; const { frameWidth: w, frameHeight: h, anker: [ax, ay] } = q.m, c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d', { willReadFrequently: true }), alt = this.g;
+    g.drawImage(q.bild, i * w, z * h, w, h, 0, 0, w, h); this.g = g; for (const l of d.loecher) { this.ellipse(ax + l.x, ay + l.y, 5, 4.2, '#08060c'); this.ellipse(ax + l.x, ay + l.y + 1, 4.4, 3.8, '#c5b7a0'); this.ellipse(ax + l.x, ay + l.y - 1, 4.2, 3.2, '#323232'); } this.g = alt;
+    for (const l of d.loecher) for (let y = -2; y <= 3; y++) for (let x = -3; x <= 3; x++) if ((x / 3.6) ** 2 + ((y - .5) / 2.7) ** 2 <= 1) g.clearRect(ax + l.x + x, ay + l.y + y, 1, 1);
+    d.bild = { k, c }; return c;
+  }
+  steinchen(x, y) { const g = this.g; g.fillStyle = '#08060c'; g.fillRect(x - 2, y - 1, 5, 3); g.fillRect(x - 1, y - 2, 3, 5); g.fillStyle = '#7f7f7f'; g.fillRect(x - 1, y - 1, 3, 3); g.fillStyle = '#fff8e8'; g.fillRect(x - 1, y - 1, 2, 1); g.fillStyle = '#535353'; g.fillRect(x + 1, y, 1, 2); }
+  stachel(s, p) {
+    const q = this.b['fx-stachel'], auf = STACHEL.flug + STACHEL.ruhe, t = s.t - p.spaet; let i = 0;
+    if (t < STACHEL.flug) { const v = Math.max(0, t / STACHEL.flug); this.zelle(q, p.v, 0, p.x0 + (p.x - p.x0) * v - q.m.anker[0], p.y0 + (p.y - p.y0) * v - 10 * (1 - v) - Math.sin(v * Math.PI) * 10 - q.m.anker[1]); return; }
+    if (s.t >= auf + STACHEL.leben) i = s.t - auf - STACHEL.leben < STACHEL.zerfall * .5 ? 4 : 5; else if (t >= auf) i = Math.min(3, 1 + Math.floor((t - auf) / .05)); this.zelle(q, p.v, i, p.x - q.m.anker[0], p.y - q.m.anker[1]);
+  }
   figur(f, kampf) {
     if (f.katze > 0 && f.anim !== 'ko') { this.katze(f); if (f.anim === 'wackeln') this.sternchen(f, Math.round(f.x), Math.round(f.y) - 20); return; }
     const blatt = f.look + '-' + f.anim, q = this.b[blatt], [fx, fy] = q.m.fuss, hinten = f.blick >= 5; let x = Math.round(f.x) - fx, y = Math.round(f.y - f.hoehe - f.z) - fy;
@@ -59,9 +112,10 @@ export class Bild {
     if (f.anim === 'a' && f.id === 'bartas' && f.teil === 'schleife') x += Math.floor(f.uhr * 30) % 2;
     const aura = f.id === 'bartas' && f.anim === 'a' && f.teil === 'schleife';
     if (aura) { const a = this.b['fx-aura'], k = Math.floor(f.uhr * 14) % a.m.frames; this.zelle(a, 0, k, f.x - a.m.anker[0], f.y - a.m.anker[1] + 4); }
-    this.flammen(f, x, y, f.bild); this.fluegel(f, x, y, false); this.zelle(q, f.reihe, f.bild, x, y); if (hinten) this.flammen(f, x, y, f.bild, true); this.fluegel(f, x, y, true);
+    const dreht = f.id === 'karian' && f.anim === 's' && f.teil === 'schleife', reihe = dreht ? (f.blick + Math.floor(f.imTeil / DREHUNG * 8)) % 8 : f.reihe;      // Wirbelattacke: seine Schlagpose durch alle acht Richtungen
+    if (f.id === 'karian') this.klinge(f, x, y, reihe, false, kampf); this.flammen(f, x, y, f.bild); this.fluegel(f, x, y, false); this.zelle(q, reihe, f.bild, x, y); if (hinten) this.flammen(f, x, y, f.bild, true); this.fluegel(f, x, y, true); if (f.id === 'karian') this.klinge(f, x, y, reihe, true, kampf);
     if (f.id === 'beato' && f.anim === 's') this.zelle(q, f.reihe, f.bild, x, y, this.ton(blatt, f.bild % 2 ? '#ffe874' : '#ffff87', Math.min(16, 3 * f.bild + 1)));      // sie wird immer goldener, bis sie ein Falter ist
-    if (f.blitz > 0) this.zelle(q, f.reihe, f.bild, x, y, this.ton(blatt, '#ffffff', 16)); else if (f.schutz > 0 && Math.floor(f.uhr * 15) % 2) this.zelle(q, f.reihe, f.bild, x, y, this.ton(blatt, '#ffffff', 7));      // Treffer; kurz geschützt nach dem Aufstehen
+    if (f.blitz > 0) this.zelle(q, reihe, f.bild, x, y, this.ton(blatt, '#ffffff', 16)); else if (f.schutz > 0 && Math.floor(f.uhr * 15) % 2) this.zelle(q, f.reihe, f.bild, x, y, this.ton(blatt, '#ffffff', 7));      // Treffer; kurz geschützt nach dem Aufstehen
     if (f.anim === 'wackeln') this.sternchen(f, x + 32, y + 14);
   }
   sternchen(f, x, y) {                                 // drei schattierte Sternchen kreisen flach um den Kopf
@@ -69,7 +123,7 @@ export class Bild {
     for (let i = 0; i < 3; i++) { const w = f.uhr * 5 + i * Math.PI * 2 / 3, px = Math.round(x + Math.cos(w) * 12) - 2, py = Math.round(y + Math.sin(w) * 4) - 2; M.forEach((z, j) => [...z].forEach((c, k) => { if (F[c]) { g.fillStyle = F[c]; g.fillRect(px + k, py + j, 1, 1); } })); }
   }
   effekt(e) {
-    if (e.art === 'zahl') { if (e.t > .8) { e.weg = true; return; } const h = Math.round(e.t < .12 ? e.t * 70 : 8 + e.t * 6); if (e.t < .6 || Math.floor(e.t * 30) % 2) text(this.g, String(e.n), e.x, e.y - e.z - h, { an: 'm', gross: e.gross ? 2 : 1, farbe: e.gross ? ['#fff196', '#f9ac20', '#ee6428'] : ['#ffffff', '#f7e0b5'], kontur: '#270d0c' }); return; }
+    if (e.art === 'zahl') { if (e.t > .8) { e.weg = true; return; } const h = Math.round(e.t < .12 ? e.t * 70 : 8 + e.t * 6); if (e.t < .6 || Math.floor(e.t * 30) % 2) text(this.g, String(e.n), e.x, e.y - e.z - h, { an: 'm', gross: e.gross ? 2 : 1, farbe: e.ding ? ['#c5b7a0', '#7f7f7f'] : e.gross ? ['#fff196', '#f9ac20', '#ee6428'] : ['#ffffff', '#f7e0b5'], kontur: '#270d0c' }); return; }
     const g = this.g, q = this.b['fx-' + e.art];
     if (q) { const k = Math.floor(e.t * 1000 / q.m.frameMs); if (k >= q.m.frames) { e.weg = true; return; } this.zelle(q, 0, k, e.x - q.m.anker[0], e.y - e.z - q.m.anker[1]); return; }
     if (e.art === 'geist') { if (e.t > .2) { e.weg = true; return; } const n = e.f.look + '-s', b = this.b[n], [fx, fy] = b.m.fuss; this.zelle(b, e.reihe, e.bild, e.x - fx, e.y - e.hoehe - fy, this.ton(n, e.t < .09 ? '#7fd4ff' : '#3b6fd6', e.t < .09 ? 8 : 4)); }
@@ -77,6 +131,9 @@ export class Bild {
     if (e.art === 'staub') { const d = e.gross ? .4 : .26; if (e.t > d) { e.weg = true; return; } const p = e.t / d, n = Math.round((1 - p) * 14); for (const s of e.gross ? [-1, 0, 1] : [0]) { const r = (e.gross ? 4 : 2) + p * 2; this.ellipse(e.x + s * (5 + p * 9), e.y - p * 3, r, r * .7, '#8a7f74', n); this.ellipse(e.x + s * (5 + p * 9) - 1, e.y - p * 3 - 1, r * .6, r * .4, '#c9bda9', n); } }
     if (e.art === 'ring') {                            // Luftringe in der Spur des Sterns, quer zur Flugrichtung
       if (e.t > .22) { e.weg = true; return; } const p = e.t / .22, a = [0, 1, 2, 3, 0, 1, 2, 3][e.blick], r = 2 + p * 4; this.ellipse(e.x, e.y - e.z, a === 0 ? r * .45 : a === 2 ? r : r * .8, a === 2 ? r * .45 : a === 0 ? r : r * .8, p < .4 ? '#ffffff' : '#a9d9f2', Math.round((1 - p) * 15) + 1, .62);
+    }
+    if (e.art === 'truemmer') {                        // ein Fels zerspringt: Brocken in seinen Farben, oben hell, unten dunkel
+      if (e.t > .8) { e.weg = true; return; } const n = Math.round(6 + 12 * (e.gr || 0)); for (let i = 0; i < n; i++) { const w = i * 2.4, v = 14 + i * 23 % 26, h = Math.max(0, 16 - i % 5 * 3 + Math.sin(i) * 4 + (46 + i * 13 % 40) * e.t - 230 * e.t * e.t), weg = h > 0 ? e.t : e.t, x = Math.round(e.x + Math.cos(w) * (5 + v * weg)), y = Math.round(e.y + Math.sin(w) * (3 + v * .55 * weg) - h), s = 2 + i % 3; if (e.t > .55 && Math.floor(e.t * 30 + i) % 2) continue; g.fillStyle = '#08060c'; g.fillRect(x - 1, y - 1, s + 2, s + 2); g.fillStyle = i % 2 ? '#c5b7a0' : '#7f7f7f'; g.fillRect(x, y, s, s); g.fillStyle = '#fff8e8'; g.fillRect(x, y, s - 1, 1); g.fillStyle = '#535353'; g.fillRect(x + s - 1, y + 1, 1, s - 1); }
     }
     if (e.art === 'brocken') {                         // Steinbrocken hüpfen aus dem Beben
       if (e.t > .7) { e.weg = true; return; } for (let i = 0; i < 9; i++) { const w = i * 2.4, r = 10 + (i * 17 % 31), h = Math.max(0, Math.sin(Math.min(1, e.t / (.45 + (i % 3) * .1)) * Math.PI) * (9 + i * 7 % 13)), x = Math.round(e.x + Math.cos(w) * r * (1 + e.t * .6)), y = Math.round(e.y + Math.sin(w) * r * .5 - h), s = 2 + i % 2; g.fillStyle = '#08060c'; g.fillRect(x - 1, y - 1, s + 2, s + 2); g.fillStyle = '#5b5562'; g.fillRect(x, y, s, s); g.fillStyle = '#a79f96'; g.fillRect(x, y, s - 1, 1); g.fillRect(x, y, 1, s - 1); }
@@ -90,9 +147,10 @@ export class Bild {
     const boden = k.fx.filter(e => e.ebene === 0), mitte = k.fx.filter(e => e.ebene === 1), oben = k.fx.filter(e => e.ebene === 2);
     boden.forEach(e => this.effekt(e));
     for (const x of k.kreuze) { const q = this.b['fx-kreuz'], rest = x.zuender - x.t, tempo = rest < .35 ? 30 : 11; if (x.t < .1) { this.ellipse(x.x, x.y, 12 - x.t * 60, 6 - x.t * 30, '#ffffff', 12); continue; } this.zelle(q, 0, Math.floor(x.t * tempo) % q.m.frames, x.x - 16, x.y - 12); }
+    for (const d of k.dinge) if (d.t > DING[d.art].flug) this.ellipse(d.x + 1, d.y + 1, 17 * (.35 + .65 * wuchs(d)), 7 * (.35 + .65 * wuchs(d)), '#08060c', 11);
     k.figuren.forEach((f, i) => { this.schatten(f); if (k.ringe && f.anim !== 'ko') this.ring(f, k.ringe[i]); }); for (const s of k.sterne) this.ellipse(s.x, s.y, 5, 2, '#08060c', 8); for (const s of k.falter) this.ellipse(s.x, s.y, 2.4, 1.2, '#08060c', 9);
     const L = [...mitte.map(e => [e.art === 'geist' || e.art === 'ring' ? e.y - 2 : e.y, () => this.effekt(e)]), ...k.figuren.map(f => [f.y, () => this.figur(f, k)]), ...k.sterne.map(s => [s.y, () => { const q = this.b['fx-stern']; this.zelle(q, 0, Math.floor(s.t * 22) % q.m.frames, s.x - 10, s.y - s.z - 10); }]),
-      ...k.falter.map(s => [s.y, () => this.falter(s)]), ...k.boeen.map(s => [s.y, () => { const q = this.b['fx-boe']; if (s.t > .3 && Math.floor(s.t * 30) % 2) return; this.zelle(q, s.blick, Math.floor(s.t * 20) % q.m.frames, s.x - q.m.anker[0], s.y - 12 - q.m.anker[1]); }])];
+      ...k.dinge.map(d => [d.y, () => this.ding(d)]), ...k.stacheln.flatMap(s => s.punkte.map(p => [p.y, () => this.stachel(s, p)])), ...k.falter.map(s => [s.y, () => this.falter(s)]), ...k.boeen.map(s => [s.y, () => { const q = this.b['fx-boe']; if (s.t > .3 && Math.floor(s.t * 30) % 2) return; this.zelle(q, s.blick, Math.floor(s.t * 20) % q.m.frames, s.x - q.m.anker[0], s.y - 12 - q.m.anker[1]); }])];
     L.sort((a, b) => a[0] - b[0]).forEach(l => l[1]()); oben.forEach(e => this.effekt(e)); k.fx = k.fx.filter(e => !e.weg);
   }
 }

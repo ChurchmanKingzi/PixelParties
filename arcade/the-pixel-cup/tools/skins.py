@@ -28,7 +28,7 @@ import figuren as F
 from figuren import Z, SEITEN, REIHEN, ROOT, ZIEL, AUSWAHL, rgb, lab, ist, inseln
 
 QS = os.path.join(F.HIER, 'quellen', 'skins')
-SKINS = {'delusional-monia': 'monia', 'lightning-fast-monia': 'monia', 'alien-invader-bartas': 'bartas', 'beato-the-golden-witch': 'beato'}
+SKINS = {'delusional-monia': 'monia', 'lightning-fast-monia': 'monia', 'alien-invader-bartas': 'bartas', 'beato-the-golden-witch': 'beato', 'mega-warrior-karian': 'karian'}
 ANSICHTEN = ['s', 'sw', 'w', 'nw', 'n', 'ne', 'e', 'se']
 RECHTS = {'sw': 'se', 'w': 'e', 'nw': 'ne'}
 # Kleiderfarben, die im übertragenen Bild schwanken, auf die der Idle festgelegt (nur am Körper, nie am Kopf)
@@ -420,17 +420,111 @@ def idle_gold():
 hero_idle = np.array(Image.open(os.path.join(QS, GOLD + '-idle.png')).convert('RGBA'))
 
 
+# ---- Mega-Warrior Karian ----------------------------------------------------------------------------------------------------------------------------------
+# Helm, Schulterplatten und Umhang kommen aus seinem Original (Motiv L1435, von vorn) und dessen Drehung (quellen/skins/mega-warrior-karian-ansichten.png, PixelLab, eine Drehung, Saat 3);
+# darunter steckt Karians Körper in weißer Rüstung. Der Umhang ist breiter als Karian: Er hängt von vorn hinter ihm und deckt ihn von hinten.
+MEGA, MSPALTE = 'mega-warrior-karian', {'s': 0, 'sw': 7, 'w': 6, 'nw': 5, 'n': 4}
+MVERSATZ = {'s': (0, -1), 'sw': (0, -1), 'w': (1, 0), 'nw': (0, 0), 'n': (0, -1)}
+MKLEID = {'2f007b': 'a5adc6', '33109c': 'a5adc6', '5010ad': 'a5adc6', '6821ef': 'e1e1f4', '7029f7': 'e1e1f4', '864aff': 'fbfbff', '9e6bff': 'fbfbff', 'b08cff': 'fbfbff',
+          '4a0008': '7b7c8a', '7b0818': 'e1e1f4', 'a51821': 'fbfbff', 'c62129': 'fbfbff', 'f6bd7b': 'fbfbff', 'd5a462': 'e1e1f4', 'b47b31': 'a5adc6', '8b5210': '7b7c8a', 'ffd5a4': 'fbfbff', 'f6cd8b': 'fbfbff',
+          '311800': '404141', '310800': 'a5adc6', '201800': '404141', '292100': '404141', '000000': '404141'}
+
+
+def megateil(seite, was):
+    """Büste (Helm und Schultern) oder Umhang aus der Ansicht, an Karians Kopf ausgerichtet."""
+    k = ('mega', seite, was)
+    if k not in _lager:
+        i = MSPALTE[seite]
+        a = np.array(Image.open(os.path.join(QS, MEGA + '-ansichten.png')).convert('RGBA'))[:, i * Z:i * Z + Z]
+        y, x = np.mgrid[:Z, :Z]
+        rot = (a[..., 0] > a[..., 2].astype(int) + 14) & (a[..., 1] < 90)
+        if was == 'bueste':
+            m = y <= 34
+            if seite == 'w':
+                m &= x >= 26
+        else:
+            m = {'s': (y >= 34) & ((x <= 27) | (x >= 36)) & rot, 'sw': (y >= 35) & ((x >= 35) | (x <= 27)) & rot, 'w': (y >= 34) & (x >= 33) & ((a[..., :3].max(-1) < 130) | rot),
+                 'nw': (y >= 30) & (x >= 29), 'n': (y >= 30)}[seite]
+        t = np.where((m & (a[..., 3] > 0))[..., None], a, 0)
+        if was == 'umhang' and seite in ('s', 'sw'):   # zwischen den beiden Hälften hängt Stoff, den man sieht, sobald er in die Knie geht
+            t[(y >= 34) & (y <= 43) & (x >= 25) & (x <= 38) & (t[..., 3] == 0)] = (*rgb('4b1616'), 255)
+        _lager[k] = np.roll(t, MVERSATZ[seite], (0, 1))
+    return _lager[k]
+
+
+def wende(a, d, um):
+    """Ein ganzes Bild um die Mitte des Originalkopfes `um` drehen (dieselbe Mitte wie `drehkopf`)."""
+    if not d:
+        return a
+    ys, xs = np.nonzero(um[..., 3])
+    cy, cx = (ys.min() + ys.max() + 1) // 2, (xs.min() + xs.max() + 1) // 2
+    return np.roll(np.rot90(np.roll(a, (32 - cy, 32 - cx), (0, 1)), d), (cy - 32, cx - 32), (0, 1))
+
+
+def megabild(a, seite, v, d, dy, dx, kopf_da, k):
+    """a = Karians fertiges Bild; kopf_da = sein Kopf darin; k = Bildnummer (der Saum des Umhangs schwingt)."""
+    um = F.kopf('karian', v, '', 0)
+    kleid = tausche(a, MKLEID)
+    kleid[kopf_da] = 0
+    gurt = (np.mgrid[:Z, :Z][0] == 38 + dy) & (a[..., 3] > 0) & ~kopf_da & (d == 0) & (np.abs(np.mgrid[:Z, :Z][1] - 32 - dx) < 6) & ist(kleid, [rgb('fbfbff'), rgb('e1e1f4'), rgb('7b7c8a')])
+    kleid[gurt] = (*rgb('712823'), 255)
+    umhang = megateil(v, 'umhang').copy()
+    s = [0, 1, 1, 0, 0, -1, -1, 0][k % 8]
+    if s:
+        umhang[41:] = np.roll(umhang[41:], s, 1)
+    setze = lambda o, t: np.where(t[..., 3:] > 0, t, o)
+    teil = lambda t: np.roll(wende(t, d, um), (dy, dx), (0, 1))
+    o, tuch = np.zeros_like(a), teil(umhang)
+    if d == 0:                                         # der Umhang staucht sich am Boden, er reicht nie tiefer als die Füße
+        tuch[np.nonzero(a[..., 3])[0].max() + 1:] = 0
+    for t in ((kleid, tuch) if v in ('nw', 'n') else (tuch, kleid)):
+        o = setze(o, t)
+    return F.rasten(setze(o, teil(megateil(v, 'bueste'))), PAL[MEGA])
+
+
+def mega(bew, seite, k):
+    sch, i = bildnr('karian', bew, seite, k)
+    a = F.streifen('karian', *sch)[0][i]
+    v, d, dy, dx, aus = F._kopf[('karian', *sch)][i]
+    return megabild(a, seite, v, d, dy, dx, np.roll(F.drehkopf(F.kopf('karian', v, aus, i), d), (dy, dx), (0, 1))[..., 3] > 0, k)
+
+
+def idle_mega():
+    """Von vorn seine Hero-Idle; die übrigen Ansichten atmen wie Karian."""
+    h, blatt = hero(MEGA), np.array(Image.open(os.path.join(ZIEL, 'karian-idle.png')).convert('RGBA'))
+    b, hoch = h.shape[1] // 48, h.shape[0]
+    unten = max(np.nonzero(h[:, :b * 48, 3])[0])
+    for r, (s, sp) in enumerate(REIHEN):
+        g = F.vorlage('karian', 'grund')[:, SEITEN.index(s) * Z:SEITEN.index(s) * Z + Z]
+        for k in range(48):
+            z = np.s_[r * Z:(r + 1) * Z, k * Z:(k + 1) * Z]
+            if s == 's':
+                o = np.zeros((Z, Z, 4), np.uint8)
+                o[45 - unten:45 - unten + hoch, 32 - b // 2:32 - b // 2 + b] = h[:, k * b:k * b + b]
+                blatt[z] = o
+                continue
+            dy = int(np.nonzero(blatt[z][..., 3].any(1))[0].min() - np.nonzero(g[..., 3].any(1))[0].min())
+            a = blatt[z][:, ::-1] if sp else blatt[z]
+            o = megabild(a, s, s, 0, dy, 0, np.roll(F.kopf('karian', s, '', 0), dy, 0)[..., 3] > 0, k // 2)
+            blatt[z] = o[:, ::-1] if sp else o
+    return blatt
+
+
 def bildnr(figur, bew, seite, k):
     """(Bewegung, Seite, Saat, Bild) hinter Spalte k des Blatts."""
     saat, l = AUSWAHL[figur][bew]['b'][seite]
     i = l[min(k, len(l) - 1)]
-    s, i = i.split(':') if isinstance(i, str) else (seite, i)
+    if isinstance(i, str) and '.' in i:                # 'd.4' = Bild 4 aus der Bewegung d
+        bew, i = i.split('.')
+    s, i = i.split(':') if isinstance(i, str) and ':' in i else (seite, i)
     return (bew, s, saat), int(i)
 
 
 def einzelbild(skin, bew, seite, k, rechts):
     if skin == GOLD:
         return goldbild(bew, seite, k)
+    if skin == MEGA:
+        return mega(bew, seite, k)
     figur = SKINS[skin]
     sch, i = bildnr(figur, bew, seite, k)
     a = F.streifen(figur, *sch)[0][i]
@@ -610,7 +704,7 @@ def ohne_funkeln(o, skin, k):
 def backe(skin, bew):
     figur = SKINS[skin]
     if bew == 'idle':
-        Image.fromarray(idle_alien() if figur == 'bartas' else idle_gold() if figur == 'beato' else idle_monia(skin)).save(os.path.join(ZIEL, f'{skin}-idle.png'), optimize=True)
+        Image.fromarray(idle_alien() if figur == 'bartas' else idle_gold() if figur == 'beato' else idle_mega() if figur == 'karian' else idle_monia(skin)).save(os.path.join(ZIEL, f'{skin}-idle.png'), optimize=True)
         return
     m = json.load(open(os.path.join(ZIEL, f'{figur}-{bew}.json'), encoding='utf-8'))
     A = AUSWAHL[figur][bew]
