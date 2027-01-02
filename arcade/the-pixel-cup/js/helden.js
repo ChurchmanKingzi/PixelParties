@@ -5,7 +5,7 @@
 //   nachsetzen. schaden = Lebenspunkte. D ist bei jedem ein einfacher Nahkampfangriff; Besonderheiten sind Passiven. musik = bgm_<name> des Hauptspiels, läuft, wenn man gegen ihn antritt.
 export const HELDEN = {
   monia: {
-    name: 'Monia', voll: 'Cool Rescuer Monia', lp: 114, musik: 'monia', passiv: ['Hover', 'Flies over anything on the ground.'],
+    name: 'Monia', voll: 'Cool Rescuer Monia', lp: 110, musik: 'monia', passiv: ['Hover', 'Flies over anything on the ground.'],
     faehig: {
       w: { name: 'Air Star', vor: .05, nach: .38, schaden: 2, text: 'Punches a fast star of compressed air.' },
       a: { name: 'Rocket Slam', vor: .4, nach: .5, treff: .2, schaden: 6, text: 'Crashes down. The quake stuns everybody nearby.' },
@@ -14,7 +14,7 @@ export const HELDEN = {
     },
   },
   bartas: {
-    name: 'Bartas', voll: 'Bomb Berserker Bartas', lp: 156, musik: 'bartas', passiv: ['Explosive Touch', 'His punch makes the target explode. Too close, and Bartas blows up, too!'],
+    name: 'Bartas', voll: 'Bomb Berserker Bartas', lp: 150, musik: 'bartas', passiv: ['Explosive Touch', 'His punch makes the target explode. Too close, and Bartas blows up, too!'],
     beruehrung: { radius: 25, schaden: 9 },      // Explosive Touch: Die Explosion sitzt auf dem getroffenen Ziel; wer näher als `radius` dran ist, auch Bartas selbst, explodiert mit
     faehig: {
       w: { name: 'X Marks the Spot', vor: .08, nach: .34, schaden: 20, text: 'Blows up after one second. Hits Bartas, too!' },
