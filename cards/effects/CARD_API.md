@@ -290,6 +290,11 @@ damit Flächenschaden abprallen, obwohl ihr Text nur „chosen" sagt
 (v634 hatte das bewusst ausgenommen). Stand: Stealth und Stealthy
 Pursuit = nur Wahl; Future Tech Jetpack und Dive Down = Wahl und Treffer.
 
+**„While you control other Heroes that can be chosen“:** ob ein anderer Hero als
+Ausweichziel zählt, beantwortet `engine.heroWaehlbarFuer(seite, heroIdx, info)` (alle
+Schutzregeln für DIESE Quelle). Der Vertrag bekommt dabei `info._weich` und antwortet dann
+nur, ob er am gefragten Hero gilt, ohne selbst weiterzusuchen.
+
 **★ Einzelziel-Quellen und Rückstoß — „solange es andere Ziele gibt" gilt
 nicht gegen sie (Als Ruling 9.10.):** „while you control other targets
 that can be chosen / hit / affected **by them**" meint die Ziele DIESER
