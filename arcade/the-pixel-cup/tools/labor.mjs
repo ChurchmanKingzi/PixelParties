@@ -14,11 +14,11 @@ import { ARENEN, plaetze, innen, mitteVon } from '../js/arenen.js';
 
 const SPRITES = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'sprites'), GRENZE = 90;      // GRENZE: nach so vielen Sekunden zählt, wer mehr Anteil an Lebenspunkten hat
 export const wuerfel = (a) => () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
-export function blaetter() { const B = {}; for (const d of fs.readdirSync(SPRITES)) { const m = /^(monia|bartas|beato)-(\w+)\.json$/.exec(d); if (m) (B[m[1]] = B[m[1]] || {})[m[2]] = JSON.parse(fs.readFileSync(path.join(SPRITES, d), 'utf8')); } return B; }
+export function blaetter() { const B = {}; for (const d of fs.readdirSync(SPRITES)) { const m = /^(monia|bartas|beato|karian)-(\w+)\.json$/.exec(d); if (m) (B[m[1]] = B[m[1]] || {})[m[2]] = JSON.parse(fs.readFileSync(path.join(SPRITES, d), 'utf8')); } return B; }
 
 // Reichweite, in der eine Fähigkeit treffen kann: [von, bis, erlaubter Abstand quer zur Schlagrichtung]
-const WEITE = { monia: { w: [0, 160, 9], a: [0, 54, 99], s: [0, 92, 14], d: [0, 30, 99] }, bartas: { w: [18, 74, 24], a: [0, 80, 99], s: [40, 110, 34], d: [0, 36, 99] }, beato: { w: [0, 165, 99], a: [0, 80, 14], s: [0, 120, 99], d: [0, 30, 99] } };
-const PLATZ = { monia: { w: 90, a: 26, s: 60, d: 18 }, bartas: { w: 46, a: 30, s: 78, d: 30 }, beato: { w: 100, a: 45, s: 60, d: 18 } };
+const WEITE = { monia: { w: [0, 160, 9], a: [0, 54, 99], s: [0, 92, 14], d: [0, 30, 99] }, bartas: { w: [18, 74, 24], a: [0, 80, 99], s: [40, 110, 34], d: [0, 36, 99] }, beato: { w: [0, 165, 99], a: [0, 80, 14], s: [0, 120, 99], d: [0, 30, 99] }, karian: { w: [30, 130, 30], a: [20, 76, 24], s: [0, 53, 99], d: [0, 72, 9] } };
+const PLATZ = { monia: { w: 90, a: 26, s: 60, d: 18 }, bartas: { w: 46, a: 30, s: 78, d: 30 }, beato: { w: 100, a: 45, s: 60, d: 18 }, karian: { w: 60, a: 55, s: 30, d: 56 } };
 /** Eine Spielweise. was(bot, f, d) → Taste oder null; nah(bot, f) → Wunschabstand; stur: ohne Ausweichen und ohne auf Unverwundbare zu achten. */
 export const MOS = {
   ausgeglichen: null,                                  // die CPU des Spiels
@@ -31,11 +31,11 @@ export const MOS = {
   'S dann D': { was: (b) => (b.ich.abbruch || b.ich.taste === 's' ? b.treffbar('d') || b.treffbar('s') : b.treffbar('s') || b.treffbar('d')), nah: (b) => b.platzFuer('d') },
   'A dann D': { was: (b, f) => (f.hilflos ? b.treffbar('d') : b.treffbar('a')), nah: () => 24 },
   'Rein und raus': { was: (b) => (b.zeit > (b.flucht || 0) ? b.treffbar('s') || b.treffbar('d') || b.treffbar('w') : null), nah: (b) => (b.zeit > (b.flucht || 0) ? b.platzFuer('d') : 130), danach: (b) => { b.flucht = b.zeit + 1.3; } },
-  'Abstand halten': { was: (b, f, d) => (d < 32 ? b.treffbar('d') : b.treffbar('w') || (b.ich.id === 'bartas' ? b.treffbar('s') : null)), nah: () => 110 },
-  'Wegstoßen': { was: (b, f, d) => (d < 60 ? b.treffbar(b.ich.id === 'bartas' ? 'd' : 'a') : b.treffbar('w')), nah: () => 90 },
+  'Abstand halten': { was: (b, f, d) => (b.ich.id === 'karian' ? (d < 72 ? b.treffbar('d') : b.treffbar('a') || (b.k.dinge.length < 2 ? b.treffbar('w') : null)) : d < 32 ? b.treffbar('d') : b.treffbar('w') || (b.ich.id === 'bartas' ? b.treffbar('s') : null)), nah: (b) => (b.ich.id === 'karian' ? 67 : 110) },
+  'Wegstoßen': { was: (b, f, d) => (b.ich.id === 'karian' ? (d < 50 ? b.treffbar('s') : b.treffbar('d') || b.treffbar('a')) : d < 60 ? b.treffbar(b.ich.id === 'bartas' ? 'd' : 'a') : b.treffbar('w')), nah: (b) => (b.ich.id === 'karian' ? 52 : 90) },
   'Lauern': { was: (b, f, d) => (d < 38 && (b.offen(f) || b.nah > .35) ? b.treffbar('d') : b.offen(f) ? b.treffbar('s') : null), nah: (b, f) => (b.offen(f) ? 24 : 62) },
 };
-class Bot extends Cpu {
+export class Bot extends Cpu {
   constructor(k, ich, name, zufall) { super(k, ich, { zufall }); this.mo = MOS[name]; if (this.mo) { this[ich.id] = (f) => this.waehle(f); this.platz = (f) => this.ort(f); } }
   treffbar(t) { const { ich, f } = this, [von, bis, quer] = WEITE[ich.id][t], d = abstand(ich, f.x, f.y), [, q] = this.besteRichtung(f.x, f.y); return d >= von && d <= bis && q <= quer ? t : null; }
   platzFuer(t) { return PLATZ[this.ich.id][t]; }
@@ -55,7 +55,7 @@ export function runde(B, [h1, mo1], [h2, mo2], saat) {
   for (; t < GRENZE && a.anim !== 'ko' && b.anim !== 'ko'; t += DT) { const E = L.map(c => c.schritt(DT)); [a, b].forEach((f, i) => { const e = E[i]; f.gedrueckt = e.halt; if (e.taste) k.faehigkeit(f, e.taste, e.blick); f.gehe(e.x, e.y); }); k.schritt(DT); k.klaenge.length = 0; k.fx.length = 0; }
   const x = a.anim === 'ko' ? 0 : a.lp / a.lpMax, y = b.anim === 'ko' ? 0 : b.lp / b.lpMax; return { s: Math.abs(x - y) < .01 ? .5 : x > y ? 1 : 0, t };
 }
-if (!isMainThread) {
+if (!isMainThread && Array.isArray(workerData)) {
   const B = blaetter(); for (const [nr, a, b, n] of workerData) { let s = 0, t = 0; for (let i = 0; i < n; i++) { const tausch = i % 2, r = tausch ? runde(B, b, a, nr * 1000 + i) : runde(B, a, b, nr * 1000 + i); s += tausch ? 1 - r.s : r.s; t += r.t; } parentPort.postMessage([nr, s / n, t / n]); }
 } else if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.argv[1])) {
   const n = +process.argv[2] || 40, N = Object.keys(MOS), K = Object.keys(WEITE), arbeit = []; K.forEach((p, a) => K.forEach((q, b) => { if (b >= a) N.forEach((x, i) => N.forEach((y, j) => { if (p !== q || j > i) arbeit.push([arbeit.length, [p, x], [q, y], n]); })); }));

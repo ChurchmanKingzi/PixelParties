@@ -2,6 +2,7 @@
 // Hilfsprozess zu `regeln-runde7.test.js` (kein eigener Test): Funde aus Testrunde 7 (2.1.2027) im Duell.
 const { game, out, errs } = require('./partie.spielweg.js');
 const x3 = n => Array(3).fill(n), [DE, MA, SU, DC, SM, FI] = ['Destruction Magic', 'Magic Arts', 'Support Magic', 'Decay Magic', 'Summoning Magic', 'Fighting'].map(x3);
+const DB = Object.fromEntries(require('../data/cards.json').map(c => [c.name, c]));
 const Z = (o = {}) => ({ hp: 400, maxHp: 400, ...o }), CORE = 'Ancient Tech Infinite Energy Core';
 const fragen = g => g.prompts.map(p => p.title || '');
 /** Antworten der Reihe nach annehmen (einzeln oder in der Galerie), alles andere ablehnen; `g.rest` = nie angeboten, `g.angebote` = alles Gefragte. */
@@ -51,7 +52,7 @@ const SZENEN = {
       Dive: [{}, (g, h) => g.e.addHeroTargetBlocker(1, h, 'Dive Down', { untilTurn: g.gs.turn + 1, appliedBy: 1 })],
       Cloud: [{}, (g, h) => { g.ps[1].heroes[h].statuses.untargetable = { appliedTurn: 4, appliedBy: 1 }; }],
     };
-    for (const [a, b] of [['Jetpack', 'Stealth'], ['Jetpack', 'Cloud'], ['Jetpack', 'Dive'], ['Jack', 'Stealth'], ['Jack', 'Cloud'], ['Cloud', 'Stealth'], ['Cloud', 'Cloud'], ['normal', 'Stealth'], ['normal', 'Cloud']]) {
+    for (const [a, b] of [['Jetpack', 'Stealth'], ['Jetpack', 'Cloud'], ['Jetpack', 'Dive'], ['Jack', 'Stealth'], ['Jack', 'Cloud'], ['Jack', 'Dive'], ['Cloud', 'Stealth'], ['Cloud', 'Cloud'], ['normal', 'Stealth'], ['normal', 'Cloud']]) {
       const w = [];
       for (const n of ['Quick Attack', 'Burning Finger']) {
         const g = await game({ hand: [n], heroes: [Z({ abil: [DE, FI] }), {}, {}] }, { discard: ['Future Tech Jetpack', 'Future Tech Jetpack'], heroes: [Z(B[a][0]), Z(B[b][0]), { hp: 0 }] }, { phase: 3 }); B[a][1](g, 0); B[b][1](g, 1); await g.settle();
@@ -135,6 +136,61 @@ const SZENEN = {
       const g = await game({ hand: ['Anti Magic', 'Jump in the River'], heroes: [Z({ abil: [FI] }), Z({ abil: [SU] }), { hp: 0 }] }, { hand: [n], heroes: [Z({ abil: [FI, DE] }), {}, {}] }, { phase: 3 });
       if (am) { g.on(null, ['hero-0-1'], { kind: 'target', p: 0 }); await g.play(0, 'Anti Magic', { hero: 1, slot: 0 }); } await g.end(); await g.phase(3);
       g.on(null, ['hero-0-0'], { kind: 'target', p: 1 }); await g.play(1, n, { hero: 0 }); r.push([!!g.ps[0].heroes[0].buffs?.submerged, g.hp(0, 0)]);
+    }
+    return r;
+  },
+  // ── Regelentscheidungen vom 2.1.2027 ──
+  // Night links von Locke bzw. Little Lyta holt deren Zugbeginn-Effekt im ersten Zug nach, genau einmal [gefragt, mit neuem Namen]
+  nachtZugbeginn: async () => {
+    const N = 'Night, the Herald of Chess', r = {};
+    for (const [K, heroes, name] of [['Locke, the Unseen Saboteur', 0, 1], ['Locke, the Unseen Saboteur', 0, 0], ['Locke, the Unseen Saboteur', 1, 1], ['Little Lyta, the Amazon Princess', 0, 1], ['Little Lyta, the Amazon Princess', 0, 0], ['Little Lyta, the Amazon Princess', 1, 0]]) {
+      const g = await game({ deck: Array(6).fill('Bird'), heroes: heroes ? [K, N, {}] : [N, K, {}] }, {}, { phase: 2, start: false, turn: 1, active: 0 }); await g.run(g.e.runHooks('onGameStart', { _skipReactionCheck: true })); g.prompts.length = 0;
+      g.on(/Night/, () => name ? { cardName: K } : { cancelled: true }, { kind: 'cardGallery', always: true }); g.on(/Locke|Lyta/, ['hero-1-0'], { kind: 'target', always: true }); await g.run(g.e.startTurn());
+      r[`${K.split(',')[0]} ${heroes ? 'links' : 'rechts'} ${name}`] = g.prompts.filter(p => p.title?.startsWith(K)).length;
+    }
+    return r;
+  },
+  // You are the Chosen One!!! sperrt danach jede Karte, egal woher [Friedhelm, Necromancy, Potion Launcher gehen, Hunting-Effekt ohne Karte (Haressassin) bleibt, Token frei]
+  auserwaehlt: async () => {
+    const r = {}, AB = [MA, DE, DC];
+    for (const gewirkt of [0, 1]) {
+      const g = await game({ hand: ['You are the Chosen One!!!', 'Fireball'], gold: 60, deck: ['Icebolt'], discard: ['Bird', 'Future Tech Potion Launcher'], potions: ['Elixir of Strength'],
+        heroes: [Z({ hp: 900, maxHp: 900, abil: AB }), Z({ abil: [x3('Necromancy'), SM], sup: ['Future Tech Potion Launcher', 'Haressassin'] }), Z({ name: 'Friedhelm, the Misled Avenger', abil: AB })] }, { heroes: [Z({ hp: 900, maxHp: 900 }), {}, {}] }, { phase: 2 });
+      for (const i of g.e.cardInstances) i.turnPlayed = -5;
+      g.on(null, ['hero-1-0'], { kind: 'target', p: 0, always: true }); const co = gewirkt ? await g.play(0, 'You are the Chosen One!!!', { hero: 0 }) : null;
+      r[gewirkt] = [co, await g.freeAbility(0, 1, 0), await g.equip(0, 1, 0), await g.creature(0, 1, 1), g.e.namenGesperrt(0, 'Pollution Token')]; await g.phase(3); r[gewirkt].push(await g.heroFx(0, 2));
+    }
+    return r;
+  },
+  // Friedhelm, „as if you played it from your hand": sein Spell zählt für die Ancestral-Karten [Karten von der Hand gespielt]
+  friedhelm: async () => {
+    const g = await game({ deck: ['Burning Finger', 'Bird'], heroes: [Z({ name: 'Friedhelm, the Misled Avenger', abil: [DE] }), {}, {}] }, { heroes: [Z(), {}, {}] }, { phase: 3 }); const zahl = () => g.ps[0]._ausHandZug?.n || 0, vor = zahl();
+    g.on(null, ['hero-1-0'], { kind: 'target', p: 0, always: true }); await g.heroFx(0, 0); return [g.hp(1, 0) < 400, zahl() - vor];
+  },
+  // Loot the Princess unter Schadenssperre: 0 Schaden, die Beute gibt es trotzdem; ohne Beute grau [spielbar, HP des Ziels, Beute beim Nutzer]
+  beuteGesperrt: async () => {
+    const r = [];
+    for (const beute of [1, 0]) {
+      const g = await game({ hand: ['Loot the Princess'], heroes: [Z({ atk: 80, abil: [x3(DB['Loot the Princess'].spellSchool1), x3(DB['Loot the Princess'].spellSchool2 || 'Fighting')] }), {}, {}] }, { heroes: [Z({ sup: beute ? ['Warhorse'] : [] }), {}, {}] }, { phase: 3 }); g.ps[0].damageLocked = true; await g.settle();
+      g.on(/Place/, ['equip-0-0-0'], { kind: 'target', p: 0 }); g.on(/— Loot/, ['equip-1-0-0'], { kind: 'target', p: 0 }); g.on(/Princess$|Deal/, ['hero-1-0'], { kind: 'target', p: 0 }); r.push([await g.play(0, 'Loot the Princess', { hero: 0 }), g.hp(1, 0), g.sup(0)[0].includes('Warhorse')]);
+    }
+    return r;
+  },
+  // Winged Haressassin: ein Ziel des Gegners daneben zählt nicht; umgeleitet wird nur der Treffer auf das eigene Ziel [angeboten, HP gegnerisch/eigen]
+  haressassin: async () => {
+    const r = {};
+    for (const z of [['hero-1-0', 'hero-0-1'], ['hero-1-0'], ['hero-1-0', 'hero-1-1']]) {
+      const g = await game({ hand: ['Magic Arrows'], heroes: [Z({ abil: [MA, DE, DC] }), Z(), {}] }, { hand: ['Beer'], heroes: [Z(), Z({ sup: ['Winged Haressassin'] }), {}] }, { phase: 3 });
+      g.on(null, z, { kind: 'target', p: 0 }); g.on(/Haressassin/, 'yes', { p: 1 }); await g.play(0, 'Magic Arrows', { hero: 0 }); r[z.join()] = [fragen(g).some(t => /Haressassin/.test(t)), g.hp(1, 0), g.hp(0, 1)];
+    }
+    return r;
+  },
+  // Broghan: die Deckgröße zählt beim Treffer, Rainbow's Arrow zieht vorher zwei [Rest, Schaden]
+  broghan: async () => {
+    const r = [];
+    for (const pfeil of [0, 1]) {
+      const g = await game({ hand: ["Rainbow's Arrow"], gold: 60, rawDeck: Array(40).fill('Bird'), heroes: [Z({ name: 'Broghan, the Frozen Guardian of the North', abil: [FI, SU, DC] }), {}, {}] }, { heroes: [Z({ hp: 900, maxHp: 900 }), {}, {}] }, { phase: 2 });
+      const n = g.ps[0].mainDeck.length; g.on(null, ['hero-1-0'], { kind: 'target', always: true }); folge(g, pfeil ? [[0, "Rainbow's Arrow"]] : []); await g.heroFx(0, 0); r.push([g.rest.length, 900 - g.hp(1, 0) - (500 - 10 * n)]);
     }
     return r;
   },

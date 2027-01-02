@@ -199,7 +199,7 @@ async function game(p0 = {}, p1 = {}, o = {}) {
   /** Area-Effekt aktivieren (pi = wer aktiviert, owner = auf wessen Seite die Area liegt), wie activate_area_effect */
   g.area = (pi, owner, name) => act(pi !== gs.activePlayer || gs.potionTargeting ? Promise.resolve(false) : e.activateAreaEffect(pi, owner, name));
   /** Effekt einer Handkarte aktivieren, wie activate_hand_card */
-  g.handFx = (pi, name, x = {}) => act(e.doHandActivate(pi, name, x.handIndex ?? gs.players[pi].hand.indexOf(name), false));
+  g.handFx = (pi, name, x = {}) => act(e.doHandActivate(pi, name, x.handIndex ?? gs.players[pi].hand.indexOf(name), !!x.fromCreation));
   g.phase = (to, pi = gs.activePlayer) => act(e.advanceToPhase(pi, to, { manual: true }));   // 2 Main1, 3 Action, 4 Main2, 5 End
   g.end = () => g.phase(5);
   g.on = (t, a, x = {}) => { g.rules.push({ t, a, ...x }); return g; };

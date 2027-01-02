@@ -115,7 +115,7 @@ module.exports = {
 
     let gallery = buildCreatureGallery(ps, cardDB, engine, pi);
     // G1 (A09-11): Goldsperre - nur Auswahlen mit Gesamtkosten 0 (Stufe 0) sind waehlbar
-    const platz = require('./_hand-resolve').getResolvingHandIndex(ps);
+    const platz = require('./_hand-resolve').preisPlatz(ps);
     const { dynamicCostPerTarget: je, dynamicCostRabatt: rabatt } = engine.mengenKosten(pi, CARD_NAME, platz);   // samt Legendary Explorer Dajan
     gallery = gallery.filter(e => engine.canAffordGold(pi, preisFuer(engine, pi, e.level, platz), CARD_NAME)); // stufe-ok: Kreatur, kein Spell (Kreaturen aus Deck/Hand)
     if (gallery.length === 0) return { cancelled: true };

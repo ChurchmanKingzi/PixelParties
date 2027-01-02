@@ -1862,6 +1862,13 @@ function targetPickDecision(engine, pi, cardName, validTargets, config = {}) {
     // Regel bewusst ignorieren und zufaellig ziehen.
     const ruleEps = parseFloat(process.env.PP_RULE_EXPLORE || '0.15');
     const epsRoll = isCollecting() && !engine._inMctsSim && Math.random() < ruleEps;
+    // ── Schaden nie aus Versehen auf die eigene Seite (Spielgestalter 2.1.2027, Hellfire Battery) ──
+    // Die Tags beschreiben Ziele ohne Ansehen der Seite („Hero mit zwei Creatures"). Hatte das Profil für die Karte kein `side:*`-Gewicht gelernt, gewann damit
+    // oft der EIGENE Hero: Horned Demon schlug in jedem vierten Fall Baaliel. Eigene Ziele zählen bei Schaden nur, wenn das Profil sie ausdrücklich gelernt hat.
+    if (Number(config.baseDamage) > 0 && !config.isHealing && !epsRoll && !isCollecting() && !((priors?.['side:own'] || 0) > 0)) {
+      const fremde = validTargets.filter(t => t && t.owner !== pi);
+      if (fremde.length > 0) validTargets = fremde;
+    }
     // FORM 2: der Absichts-Kanal traegt auch OHNE kartenspezifische
     // Prioren — 》Heilung geht auf niedrige HP《 gilt kartenuebergreifend.
     // Deshalb reicht EINE der beiden Quellen, damit gewaehlt wird.

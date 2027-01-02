@@ -69,6 +69,7 @@ module.exports = {
     if (!ps || (ps.potionDeck || []).length === 0) return false;
     // Potion-Sperre: nur wenn der Stapel überhaupt andere Karten enthält (Chaos-Diamond, Kerthwack, Pinta) — die sind keine Potions.
     if (engine.arePotionsLockedFor?.(pi) && !ps.potionDeck.some(n => istAnderePotionDeckKarte(engine, n))) return false;
+    if (ps.potionDeck.every(n => engine.namenGesperrt(pi, n))) return false;   // You are the Chosen One!!! sperrt jede Karte
     return zaehleInAblage(gs, pi, CARD_NAME) > 0;
   },
 

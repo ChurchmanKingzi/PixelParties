@@ -70,7 +70,7 @@ function _hasHeroWithFreeZone(ps, engine, pi) {
 function _halberPreis(engine, pi, cd, seite, heroIdx) {
   const halb = Math.ceil(preisAmTraeger(engine, pi, cd, cd.cost || 0, seite, heroIdx, { heldRabatte: true }) / 2);
   const preis = require('./_crystals-shared').applyRustingCrystalCostMultiplier(engine.gs, pi, 'Cool Repair', halb, engine);
-  return Math.max(0, preis - engine.artefaktRabatt(pi, 'Cool Repair', require('./_hand-resolve').getResolvingHandIndex(engine.gs.players[pi])));   // Play Money, Shu'Chaku …
+  return Math.max(0, preis - engine.artefaktRabatt(pi, 'Cool Repair', require('./_hand-resolve').preisPlatz(engine.gs.players[pi])));   // Play Money, Shu'Chaku …
 }
 
 /**

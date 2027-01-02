@@ -76,7 +76,7 @@ module.exports = {
     if (!selectedIds || selectedIds.length === 0) return { cancelled: true };
 
     // Preis wie im Zielwaehler angezeigt: Rabatte einmal auf die Summe (Muster Beer).
-    const totalCost = engine.stufenArtefaktPreis(pi, CARD_NAME, selectedIds.length, require('./_hand-resolve').getResolvingHandIndex(engine.gs.players[pi]));
+    const totalCost = engine.stufenArtefaktPreis(pi, CARD_NAME, selectedIds.length, require('./_hand-resolve').preisPlatz(engine.gs.players[pi]));
     const ps = engine.gs.players[pi];
 
     // Bezahlbarkeit inkl. Kreditrahmen — sonst blockiert diese Zeile

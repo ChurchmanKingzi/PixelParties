@@ -184,8 +184,11 @@ async function nimmBeute(engine, pi, hs, heroIdx, nutzer, vorgewaehlt) {
 }
 
 module.exports = {
-  // Wie Thieving Strike: unter der Schadenssperre (`ps.damageLocked`) unspielbar — die Karte richtet Schaden an Zielen an.
-  blockedByDamageLock: true,
+  /** Unter der Schadenssperre (`ps.damageLocked`) bleibt „You may then choose …": spielbar mit 0 Schaden (Spielgestalter 2.1.2027), solange der Nutzer etwas nehmen könnte. */
+  canPlayWithHero(gs, pi, heroIdx, _cd, engine) {
+    if (!engine || !gs.players[pi]?.damageLocked) return true;
+    return zielInstanzen(engine, pi, engine.heldSeiteFuer(pi, heroIdx), heroIdx).length > 0;
+  },
   // Entkoppeltes Zauberbild (CARD_API): wird die Attack NEGIERT, laeuft der Effekt-Rumpf nie — die Engine spielt dann dieses Bild.
   spellVisual: { impact: { type: 'quick_slash' }, impactMs: 260 },
 

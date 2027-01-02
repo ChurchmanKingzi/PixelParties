@@ -17,6 +17,8 @@ AUSSCHNITT = {
     'lightning-fast-monia': ('skin_Lightning_Fast_Monia', 24, 9),
     'bartas': ('Bomb_Berserker_Bartas', 24, 13),
     'alien-invader-bartas': ('skin_Alien_Invader_Bartas', 24, 9),
+    'karian': ('Grand_Inquisitor_Karian', 25, 10),
+    'mega-warrior-karian': ('skin_Mega_Warrior_Karian', 25, 0),
     'beato': ('Beato_the_Butterfly_Witch', 34, 34),
     'beato-the-golden-witch': ('skin_Beato_the_Golden_Witch', 24, 15),
 }

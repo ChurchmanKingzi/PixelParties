@@ -51,6 +51,7 @@
 // ═══════════════════════════════════════════
 
 const { usesLeft, spendUse } = require('./_charges');
+const { gewaehlteEigeneZiele } = require('./_targeting-shared');
 
 const CARD_NAME = 'Winged Haressassin';
 const DAMAGE = 150;
@@ -94,13 +95,13 @@ function passendesZiel(engine, ownerIdx, inst, selected) {
 /**
  * „chooses EXACTLY ONE other target": hat der Effekt insgesamt genau ein Ziel gewählt? Es zählt die tatsächliche Wahl: Fireball auf nur ein Ziel gilt (Spielgestalter 1.1.2027, wie bei Alleria,
  * Anti-Magnet und Invisibility Cloak). Nein, wenn
- *  • das Fenster mehrere gewählte Ziele sieht (`_redirectPickCount` > 1: Fireball mit zwei Zielen, Mehrfachwahlen),
+ *  • mehrere gewählte Ziele dem Besitzer gehören („target YOU control": Ziele des Gegners daneben zählen nicht, Spielgestalter 2.1.2027),
  *  • der Treffer ein Einzelglied einer Mehrfachkette ist (`_mehrTreffer`, `engine.trefferAlsWahl`: Chain Lightning & Co.).
  * Effekte, die nacheinander mehrere EINZELwahlen machen (jede eine eigene Zielwahl), gelten je Wahl als eigener Fall.
  */
-function genauEinZiel(config) {
+function genauEinZiel(engine, ownerIdx, selected, validTargets, config) {
   const c = config || {};
-  if ((c._redirectPickCount ?? 1) !== 1) return false;
+  if (gewaehlteEigeneZiele(engine, ownerIdx, selected, validTargets, c) !== 1) return false;
   if (c._mehrTreffer) return false;
   return true;
 }
@@ -206,8 +207,8 @@ module.exports = {
     // „another target you control" (Held oder Kreatur, nicht diese Kreatur).
     if (!passendesZiel(engine, ownerIdx, inst, selected)) return false;
     if (usesLeft(inst, gs, ZAEHLER) <= 0) return false;
-    // „chooses exactly one other target": die GESAMTWAHL des Effekts ist genau ein Ziel.
-    if (!genauEinZiel(config)) return false;
+    // „chooses exactly one other target you control": genau eines MEINER Ziele ist gewählt.
+    if (!genauEinZiel(engine, ownerIdx, selected, validTargets, config)) return false;
     // „redirect it to this Creature": muss ein wählbares Ziel DIESES Effekts sein.
     const ziel = eigenerEintrag(inst, validTargets);
     if (!ziel) return false;

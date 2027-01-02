@@ -16,5 +16,9 @@ export function innen(a, x, y) {
 /** Liegt der Punkt mehr als `luft` Pixel außerhalb? */
 export function draussen(a, x, y, luft = 0) { const [ix, iy] = innen(a, x, y); return Math.hypot(ix - x, iy - y) > luft; }
 export const mitteVon = (a) => a.mitte || [(a.rand[0] + a.rand[2]) / 2, (a.rand[1] + a.rand[3]) / 2];
-/** Startplätze der beiden Kämpfer. */
-export const plaetze = (a) => { const [x, y] = mitteVon(a); return [[x - 88, y], [x + 88, y]]; };
+const PLAETZE = { 2: [[-88, 0], [88, 0]], 3: [[-88, 0], [52, -46], [52, 46]], 4: [[-82, -44], [82, -44], [-82, 44], [82, 44]] };
+/** Startplätze für n Kämpfer, alle ungefähr gleich weit auseinander; der erste (der Spieler) steht links. teams = Teamnummer je Kämpfer: Kämpfen zwei Teams, steht jedes auf seiner Seite. */
+export const plaetze = (a, n = 2, teams = null) => {
+  const [x, y] = mitteVon(a); let P = PLAETZE[n]; if (n > 2 && teams && new Set(teams).size === 2) P = teams.map((t, i) => { const T = teams.map((q, j) => j).filter(j => teams[j] === t); return [t === teams[0] ? -88 : 88, (T.indexOf(i) - (T.length - 1) / 2) * 56]; });
+  return P.map(([p, q]) => innen(a, x + p, y + q));
+};

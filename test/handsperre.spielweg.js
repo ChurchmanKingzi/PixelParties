@@ -6,7 +6,7 @@ const IFRIT = ['Ifrit'];
 const x3 = (s) => [s, s, s], BIRD = 'Bird', KW = 'Knight of Kings [W]', KB = 'Knight of Kings [B]', QB = 'Queen of Kings [B]', BOARD = 'Board of Kings';
 const SM = { abil: [x3('Summoning Magic')] }, MA = { abil: [x3('Magic Arts')] };
 const sup = (g, p = 0) => g.sup(p).flat().filter(Boolean);
-const zu = (g, allow = 'all') => { g.ps[0]._handPlayLock = { turn: g.gs.turn, allow }; };
+const zu = (g, allow = 'of-kings') => { g.ps[0]._handPlayLock = { turn: g.gs.turn, allow }; };
 /** Dieselbe Partie ohne und mit Sperre: [Hand, eigene Support Zones]; `extra(g)` hängt einen Wert an. */
 const beide = async (cfg, akt, { opp = {}, phase = 2, extra } = {}) => {
   const r = [];

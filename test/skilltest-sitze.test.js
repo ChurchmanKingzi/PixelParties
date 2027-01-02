@@ -30,6 +30,7 @@ gleich('Lizbeths Bonus gilt genau in ihrem Zug, Zugzahlen und „next turn" zäh
 gleich('Cybug ANTS, Reflection und Creepy Clown in the Box bieten nur Ziele des Angreifers an', 'angreifer', { 'Cybug ANTS': [2], Reflection: [2], 'Creepy Clown in the Box': [2] });
 gleich('Fallen die Letzten gleichzeitig, gewinnt der Wirker der Karte', 'gleichstand', [2, 2, 2, 2, 2, 2]);
 gleich('Saint Nicolas: die Potion geht an den getroffenen Gegner, sonst wählt der Benutzer', 'nicolas', { 'Acid Vial': [0, [0, 0, 1, 0]], 'Healing Potion': [1, [0, 0, 0, 1]] });
+gleich('Mehrere Halter: der Betroffene wird zuerst gefragt, dann reihum', 'reihenfolge', { Looting: [2, 3, 1], 'Cool Rescuer Monia': [2, 3, 1] });
 gleich('Looting nimmt aus jeder Ablage am Tisch', 'looting', [['Cloak of Edge/discard_opp_3', 'Cute Crown/discard'], false, true]);
 gleich('Nach einem Verbindungsabbruch übernimmt die CPU erst nach der Frist, beim Verlassen sofort', 'wegFrist', [false, false, false, true, false, true]);
 test('Oberfläche: freie Handkarten hängen im Skill Test nicht an der Main Phase (app-board.jsx, `hauptphase`)', () => {

@@ -338,7 +338,11 @@ function spielfrageNichtAusHand(ps, fn) {
   finally { if (vorher) ps._spielfrageNichtAusHand = vorher; else delete ps._spielfrageNichtAusHand; }
 }
 
+/** Handplatz der auflösenden Karte für ihren PREIS (`artifactPlayCost`, `stufenArtefaktPreis`, `artefaktRabatt`, `mengenKosten`): -1, wenn sie aus Crestinas Vorrat kommt — Rabatte hängen an Handplätzen. */
+function preisPlatz(ps) { return ps?._resolvingCard?.fromCreation ? -1 : getResolvingHandIndex(ps); }
+
 module.exports = {
+  preisPlatz,
   nichtHandIndizes,
   andereHandIndizes,
   aufloesendeIndizes,

@@ -26,7 +26,7 @@
 
 const { hasNumericCreatureLevel } = require('./_hooks');
 const { stealBoardCardToHand } = require('./_sparkfly-shared');
-const { getResolvingHandIndex } = require('./_hand-resolve');
+const { preisPlatz } = require('./_hand-resolve');
 
 const CARD_NAME = 'Capture Net';
 const HOPT_KEY = 'capture_net';
@@ -154,7 +154,7 @@ module.exports = {
     const cardDB = engine._getCardDB();
     const cd = engine.getEffectiveCardData(inst) || cardDB[inst.name];
     const level = (cd && cd.level != null) ? engine.kreaturLevelJetzt(inst) : 1;   // stufe-ok: Kreatur auf dem Brett
-    const totalCost = engine.stufenArtefaktPreis(pi, CARD_NAME, level, getResolvingHandIndex(ps));
+    const totalCost = engine.stufenArtefaktPreis(pi, CARD_NAME, level, preisPlatz(ps));
 
     // Final gold check (state may have shifted since targeting).
     // Bezahlbarkeit inkl. Kreditrahmen (16.8.): ohne den blockiert

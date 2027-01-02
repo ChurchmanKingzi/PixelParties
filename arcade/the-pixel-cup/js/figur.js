@@ -12,6 +12,7 @@ export const ART = {
   monia: { gewicht: 'leicht', schwebt: 8, gang: 'flug' },     // schwebt: Höhe über dem Boden; Fallen am Boden treffen sie nicht
   bartas: { gewicht: 'schwer', schwebt: 0, gang: 'lauf' },
   beato: { gewicht: 'mittel', schwebt: 0, gang: 'lauf' },
+  karian: { gewicht: 'mittel', schwebt: 0, gang: 'lauf' },
 };
 /** Kätzchen laufen alle gleich schnell, egal wer darin steckt. Als großer Falter fliegt Beato schneller als zu Fuß. */
 export const KATZENTEMPO = 88, FALTERTEMPO = 122, FALTERHOEHE = 12;

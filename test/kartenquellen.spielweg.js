@@ -4,6 +4,7 @@ const { game, out, errs, H: SRV } = require('./partie.spielweg.js');
 const x3 = n => Array(3).fill(n), [DE, MA, SU, DC, SM, FI] = ['Destruction Magic', 'Magic Arts', 'Support Magic', 'Decay Magic', 'Summoning Magic', 'Fighting'].map(x3);
 const H = (o = {}) => ({ hp: 900, maxHp: 900, ...o }), CREST = H({ name: 'True Fairy Crestina, the Primordial Goddess' }), CHOSEN = 'You are the Chosen One!!!', TAIO = "Taio, Absorber of the Mountain's Heart", GRIM = 'Forbidden Grimoire of a Forgotten Sorceress';
 /** Die Karte `n` auf P0s Hand gehört P1 (letzte Kopie). */
+const M = (h, o) => ({ ...h, ...o });
 const gestohlen = (g, n) => g.e._tagHandCardOrigin(0, n, 1, g.ps[0].hand.lastIndexOf(n));
 const vorrat = (g, ...n) => { g.ps[0].creationZone = n; n.forEach((x, i) => g.e._trackCard(x, 0, 'creationZone', -1, i)); };
 /** Wo liegen die Kopien von `n`? 'A0' = Ablage von P0, 'L1' = Löschstapel von P1, 'H' Hand, 'V' Vorrat, 'B' Brett */
@@ -171,6 +172,42 @@ const SZENEN = {
       nimm(g, X); await g.creature(0, 0, 0); await g.settle(); r[k] = [g.ps[0].hand.includes(X), g.ps[0]._ausHandZug?.n ?? 0];
     }
     return r;
+  },
+  // Nebenfunde: auch die Listen für Plätze, Ziele und Beschwörungssperren nennen Vorratskarten wie Handkarten
+  listen: async () => {
+    const K = ['Anti-Magnetic Armor', "Crusader's Cutlass", 'Frog Race Boat', 'Future Tech Control Device', 'Pollution Spewer', 'Elusive Hind', 'Gigantisaur King Trex', 'Castling', 'Warrior of Teocuilatl', 'Aggressive Town Guard', CHOSEN], r = [];
+    const F = ['freeSideEquipArtifacts', 'equipEligibleHeroes', 'equipEligibleOppHeroes', 'crossSidePlayableArtifacts', 'ownSideSummonArtifacts', 'crossSidePlayableCards', 'summonBlocked', 'attachmentHostTargets', 'bouncePlacementTargets', 'inherentFreiPlaetze', 'heroStrictLevelCards'];
+    for (const v of [0, 1]) {
+      const g = await game({ hand: v ? ['Juice'] : ['Juice', ...K], gold: 60, heroes: [M(CREST, { abil: [MA, SM], sup: ['Haressassin'] }), H({ abil: [DE, DC] }), H({ abil: [SU, FI] })] }, { heroes: [H({ sup: ['Cute Hydra'] }), H(), H()] }, { phase: 2, after: g => { if (v) vorrat(g, ...K); } });
+      SRV.sendGameState(g.room, 0); const s = g.state[0]; r.push(F.map(f => JSON.stringify(s[f]))); r.stufen = s.heroPlayableCards.stufen; if (v) r.leer = F.filter(f => /^(\[\]|\{\})$/.test(JSON.stringify(s[f])));
+    }
+    return [F.filter((_, i) => r[0][i] !== r[1][i]), r.leer, !!r.stufen?.[CHOSEN]];
+  },
+  // Die Beschwörungssperren von Greatmaw Remora und Grinning Cat gelten auch für Creatures aus dem Vorrat
+  vorratSperre: async () => {
+    const r = [];
+    for (const [hand, sperre] of [[[], 0], [[], 1], [['Grinning Cat'], 0]]) {
+      const g = await game({ hand: ['Juice', ...hand], heroes: [M(CREST, { abil: [SM] }), H(), H()] }, {}, { phase: 3, after: g => { vorrat(g, 'Bird'); if (sperre) g.ps[0].summonLockExceptGreatmaw = true; } });
+      r.push(await g.play(0, 'Bird', { hero: 0, slot: 0, handIndex: 0, fromCreation: true }));
+    }
+    return r;
+  },
+  // Rabatte hängen am Handplatz: eine Vorratskarte mit derselben Platznummer bekommt sie nicht [bezahlt aus der Hand, aus dem Vorrat; Cool Presents darf Handkarte 0 verschenken]
+  vorratPreis: async () => {
+    const r = {};
+    for (const n of ['Warhorse', 'Wheels', 'Cool Presents']) {
+      r[n] = [];
+      for (const v of [0, 1]) {
+        const g = await game({ hand: v ? ['Bird', 'Cute Dog'] : [n, 'Cute Dog'], gold: 60, heroes: [CREST, H(), H()] }, {}, { phase: 2, after: g => { g.ps[0].creationZone = []; if (v) vorrat(g, n); g.ps[0]._handCostReductions = { 0: 3 }; } }); const vor = g.ps[0].gold; let z = null;
+        g.on(null, pt => { z = pt.validTargets.map(t => t.id).join(); return [pt.validTargets[0].id]; }, { kind: 'target', p: 0 }); await g.play(0, n, { hero: 1, slot: 0, handIndex: 0, fromCreation: !!v }); r[n].push(vor - g.ps[0].gold, ...(z ? [z] : []));
+      }
+    }
+    return r;
+  },
+  // Possessed Blade: gratis an einen gegnerischen Hero ohne Abilities, auch aus dem Vorrat [Nachlass je Hero, angelegt bei 0 Gold]
+  klinge: async () => {
+    const n = 'Possessed Blade of Sinister Vengeance', g = await game({ hand: ['Juice'], gold: 0, heroes: [M(CREST, { abil: [FI] }), H({ abil: [FI] }), H({ abil: [FI] })] }, { heroes: [H({ abil: [FI] }), H(), H({ abil: [FI] })] }, { phase: 2, after: g => { vorrat(g, n); g.ps[0].gold = 0; } });
+    SRV.sendGameState(g.room, 0); const m = g.state[0].players[0].creationEquipHeroReductions[0]; return [m, await g.play(0, n, { hero: 1, slot: 0, targetOwner: 1, handIndex: 0, fromCreation: true }), g.sup(1)[1][0] === n];
   },
 };
 
