@@ -93,4 +93,4 @@ function unbekanntesAuswuerfeln(engine, pi, wurf, behalten) {
   }
 }
 
-module.exports = { unbekanntesAuswuerfeln };
+module.exports = { unbekanntesAuswuerfeln, folge, umbenennen, unbekannteHandplaetze };   // die Helfer nutzt auch skilltest/unbekannt.js

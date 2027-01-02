@@ -108,6 +108,15 @@ test('Hop Wide: die erste Creature der Stufe ≤ 1 holt eine Kopie aus dem Deck'
   assert.equal(auf.length, 2); assert.ok(!t.me.mainDeck.includes(KREATUR)); assert.ok(t.k.used.inya);
 });
 
+test('Platzierte Creatures zählen als beschworen: Good Dog, Plant Your Feet, Hop Wide; Umsetzen und Verdecktes nicht', async () => {
+  const platziere = (t, extra = {}) => t.e.summonCreatureWithHooks(KREATUR, 0, 0, 0, { isPlacement: true, hookExtras: { _isPlacement: true, ...extra } });
+  const a = neu('anni'); assert.equal((await platziere(a)).inst.counters.currentHp, 130);
+  const b = neu('baylee'); assert.equal((await platziere(b)).inst.counters.currentHp, 220); assert.ok(b.k.used.baylee);
+  const i = neu('inya', { deck: [KREATUR, 'D1'] }); await platziere(i);
+  assert.equal(i.e.cardInstances.filter(c => c.zone === 'support' && c.name === KREATUR).length, 2);
+  const u = neu('anni'); assert.equal((await platziere(u, { _isMove: true })).inst.counters.currentHp ?? 120, 120);
+});
+
 test('Hatchling (nur im eigenen Zug), Chain Reaction, Well Swum', async () => {
   const g = neu('georgie');
   await g.e.runHooks(HOOKS.ON_CREATURE_DEATH, { creature: { name: KREATUR, owner: 0, controller: 0 } }); assert.equal(g.me.hand.length, 1);
@@ -148,6 +157,9 @@ test('Waking Hour: Stun endet an eigenem Hero → 1 Karte; Cold Open: erster eig
   assert.equal(f.op.heroes[0].statuses.frozen.duration, 2);
   await f.e.addHeroStatus(1, 1, 'frozen', { duration: 1, sourceOwner: 0 });
   assert.equal(f.op.heroes[1].statuses.frozen.duration, 1, 'nur der erste');
+  const c = neu('freya'), inst = (await c.e.summonCreatureWithHooks(KREATUR, 1, 0, 0)).inst;
+  await c.e.applyCreatureStatus(inst, 'frozen', { duration: 1, sourceOwner: 0 });
+  assert.equal(inst.counters.frozenDuration, 2, 'auch an einer Creature'); assert.ok(c.k.used.freya);
 });
 
 test('The Wheel Turns einmal je Zug; Hotfix einmal je Partie; Straight In', async () => {
@@ -214,6 +226,18 @@ test('Denied annulliert nur den ersten Gegner-Spell aus der Hand', async () => {
   assert.equal(r.negated, true); assert.ok(t.k.used.sammy);
   const r2 = await t.e.executeCardWithChain({ cardName: 'Fireball', owner: 1, cardType: 'Spell', heroIdx: 0, resolve: async () => null });
   assert.notEqual(r2.negated, true);
+});
+
+test('Denied: ist der erste Gegner-Spell eine Reaction, trifft es sie — als Kettenglied und im Hand-Fenster ohne Kette', async () => {
+  const t = neu('sammy'); let lief = 0;
+  const glied = (x) => ({ id: x.cardName, cardType: 'Spell', heroIdx: -1, casterHeroIdx: -1, negated: false, resolve: async () => { lief++; }, ...x });
+  const kette = [glied({ cardName: 'Fireball', owner: 0, isInitialCard: true }), glied({ cardName: 'Silence', owner: 1 })];
+  await t.e._resolveReactionChain(kette);
+  assert.deepEqual([kette[0].negated, kette[1].negated, lief, t.k.used.sammy], [false, true, 1, true]);
+  const h = neu('sammy');
+  assert.equal(await h.e._zentralesKettenfenster(0, 'MOE Shield', 'Spell', {}), null, 'eigene Reaction nicht'); assert.ok(!h.k.used.sammy);
+  assert.equal((await h.e._zentralesKettenfenster(1, 'MOE Shield', 'Spell', {})).negated, true); assert.ok(h.k.used.sammy);
+  assert.notEqual((await h.e._zentralesKettenfenster(1, 'MOE Shield', 'Spell', {}))?.negated, true, 'nur die erste');
 });
 
 test('All the Pretty Things: vier Kartentypen in einem Zug → 2 Karten am Zugende', async () => {

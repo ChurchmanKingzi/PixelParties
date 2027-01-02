@@ -93,7 +93,7 @@ function autoBuild(env, psIn, rng = Math.random, opts = {}) {
     if (c.cardType === 'Creature' && c.subtype !== 'Surprise') return 0;
     if (c.subtype === 'Equipment') return 1;
     if (c.cardType === 'Artifact' && (c.subtype || '').includes('Creature')) return 0;
-    if (c.subtype === 'Attachment') return 2;
+    if (c.subtype === 'Attachment') return require('./policy').isCurse(c) ? 9 : 2;   // Flüche bleiben auf der Hand: im Kampf gehen sie an einen Gegner
     return 9;
   };
   for (let pass = 0; pass < 40; pass++) {

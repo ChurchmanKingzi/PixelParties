@@ -80,6 +80,42 @@ function seeded(seed) {
 }
 
 /**
+ * `fn` in einer Simulation ausführen und den Zustand danach zurücksetzen. `seed`: fester Zufallsstrom; er bestimmt auch, welche verdeckten Karten der
+ * anderen angenommen werden (`unbekannt.js`: der Bot kennt die echten nicht). Wirft nur bei Überlast (_mctsOverload), sonst gibt ein Fehler `null`.
+ */
+async function simuliere(room, seat, seed, zufallFest, fn) {
+  const engine = room.engine, gs = room.gameState;
+  const snap = engine.snapshot();                        // wirft bei Überlast (_mctsOverload) — der Aufrufer fängt es
+  const prev = { inSim: engine._inMctsSim, cpu: engine._cpuPlayerIdx, meter: engine._stMeter, counts: engine._stPromptCounts, rx: engine._stRx,
+    focus: engine._stFocus, acting: engine._stActing, tp: engine._stTargetPrompts, zusage: engine._stZusage };
+  engine._inMctsSim = true;
+  gs._stSimulating = true;                               // emitToOpponentsGs & Co. senden nichts
+  engine.enterFastMode();
+  const realRandom = Math.random;
+  if (zufallFest) Math.random = seeded(seed);            // nur während des Rollouts (nur Microtasks → kein Fremdcode dazwischen)
+  try {
+    require('./unbekannt').verdecktesAuswuerfeln(engine, seat, seed);
+    return await fn();
+  } catch (e) {
+    if (e && e._mctsOverload) throw e;
+    return null;                                         // Hänger/Fehler im Rollout (z. B. Schrittbudget): nicht auswerten
+  } finally {
+    Math.random = realRandom;
+    try { engine.restore(snap); } finally {
+      delete gs._stSimulating;
+      engine._inMctsSim = prev.inSim;
+      engine._cpuPlayerIdx = prev.cpu;
+      engine._stMeter = prev.meter;
+      engine._stPromptCounts = prev.counts;
+      engine._stRx = prev.rx;
+      engine._stZusage = prev.zusage;
+      engine._stFocus = prev.focus; engine._stActing = prev.acting; engine._stTargetPrompts = prev.tp;
+      engine.exitFastMode();
+    }
+  }
+}
+
+/**
  * Einen Kandidaten probeweise spielen und die Stellung danach bewerten. Rückgabe { value, targeted } — `value` ist `null`, wenn der
  * Rollout nicht auswertbar war; `targeted`: der Kandidat hat unter Gegnern ein Ziel gewählt (dann lohnen Zielvarianten).
  * `seed`: gleiche Zufallszahlen für den k-ten Rollout JEDES Kandidaten (Zielwahl-Rauschen, Würfe der Engine) — die Unterschiede
@@ -88,16 +124,8 @@ function seeded(seed) {
  */
 async function rollout(room, seat, host, cand, cfg, seed, focus) {
   const engine = room.engine, gs = room.gameState, st = gs.skillTest;
-  const snap = engine.snapshot();                        // wirft bei Überlast (_mctsOverload) — der Aufrufer fängt es
-  const prev = { inSim: engine._inMctsSim, cpu: engine._cpuPlayerIdx, meter: engine._stMeter, counts: engine._stPromptCounts, rx: engine._stRx,
-    focus: engine._stFocus, acting: engine._stActing, tp: engine._stTargetPrompts };
-  engine._inMctsSim = true;
-  gs._stSimulating = true;                               // emitToOpponentsGs & Co. senden nichts
-  engine.enterFastMode();
-  const realRandom = Math.random;
-  if (seed != null && cfg.COMMON_RANDOM) Math.random = seeded(seed);       // nur während des Rollouts (nur Microtasks → kein Fremdcode dazwischen)
-  let value = null, targeted = false;
-  try {
+  let targeted = false;
+  const value = await simuliere(room, seat, seed || 1, seed != null && cfg.COMMON_RANDOM, async () => {
     const before = { eliminated: st.eliminated.slice(), turns: st.turnsTaken[seat] || 0 };
     engine._stActing = seat; engine._stTargetPrompts = 0;
     engine._stFocus = focus != null ? { by: seat, seat: focus } : null;
@@ -114,24 +142,82 @@ async function rollout(room, seat, host, cand, cfg, seed, focus) {
       if (st.eliminated.includes(who)) break;
       await bots.takeTurn(room, who, host, { sim: true });
     }
-    value = evaluate(engine, seat, cfg, before) - (consumed ? 0 : cfg.FAIL_PENALTY);
-  } catch (e) {
-    if (e && e._mctsOverload) throw e;
-    value = null;                                        // Hänger/Fehler im Rollout (z. B. Schrittbudget): nicht auswerten
-  } finally {
-    Math.random = realRandom;
-    try { engine.restore(snap); } finally {
-      delete gs._stSimulating;
-      engine._inMctsSim = prev.inSim;
-      engine._cpuPlayerIdx = prev.cpu;
-      engine._stMeter = prev.meter;
-      engine._stPromptCounts = prev.counts;
-      engine._stRx = prev.rx;
-      engine._stFocus = prev.focus; engine._stActing = prev.acting; engine._stTargetPrompts = prev.tp;
-      engine.exitFastMode();
-    }
-  }
+    return evaluate(engine, seat, cfg, before) - (consumed ? 0 : cfg.FAIL_PENALTY);
+  });
   return { value, targeted };
+}
+
+// ── Probe einer einzelnen Aktion (Schutz vor Selbstschaden) ────────
+// Läuft auch, wo nicht vorausgedacht wird (Kartenclub der Academy, übernommener Sitz eines Menschen, Überlast, nur ein Kandidat).
+
+const AM_ABGRUND_HP = 300;       // erst wenn kein eigener Hero mehr HP hat, lohnt der Blick ans Rundenende (keine Karte nimmt allen eigenen Heroes mehr)
+const ABILITY_WERT = 15, KARTE_WERT = 12, KREATUR_WERT = 20;
+
+/** Wie `sideValue`, dazu das, was sich nur beim Verlieren zeigt: Abilities, Handkarten, Creatures an sich, negierte Creatures. */
+function bestand(engine, seat) {
+  const ps = engine.gs.players[seat], dv = policy().drawValueOf(engine, seat);
+  let v = policy().sideValue(engine, seat, 0) + KARTE_WERT * (ps.hand || []).length + (dv - KARTE_WERT) * (ps._stDrawn || 0);
+  (ps.heroes || []).forEach((h, hi) => {
+    if (h && h.name && h.hp > 0) for (const zone of (ps.abilityZones || [])[hi] || []) v += ABILITY_WERT * (zone || []).length;
+  });
+  for (const inst of engine.cardInstances) {
+    if (inst.zone !== 'support' || inst.faceDown || (inst.controller ?? inst.owner) !== seat) continue;
+    const cd = engine._getCardDB()[inst.name];
+    if (!cd || cd.cardType !== 'Creature') continue;
+    const c = inst.counters || {};
+    v += c.negated || c.nulled ? -0.3 * (c.currentHp ?? cd.hp ?? 0) : KREATUR_WERT;
+  }
+  return v;
+}
+function bestandRelativ(engine, seat) {
+  const gs = engine.gs, andere = gs.players.map((_, i) => i).filter(i => i !== seat && !gs.skillTest.eliminated.includes(i));
+  return bestand(engine, seat) - (andere.length ? andere.reduce((a, i) => a + bestand(engine, i), 0) / andere.length : 0);
+}
+
+function amAbgrund(engine, seat) {
+  return !(engine.gs.players[seat].heroes || []).some(h => h && h.name && h.hp > AM_ABGRUND_HP);
+}
+
+/** Kann eine Aktion den Sitz überhaupt ausscheiden lassen? Sonst spart sich der Bot die Probe verbrauchender Aktionen. */
+function inGefahr(engine, seat) {
+  return amAbgrund(engine, seat) || (engine.gs.players[seat].heroes || []).filter(h => h && h.name && h.hp > 0).length <= 1;
+}
+
+/** NUR in der Simulation: alle passen, bis die Round vorbei ist (Schaden am Zugende: Blood Rock, The Seventh Circle of Hell …). */
+async function rundeZuEnde(room, host) {
+  const gs = room.gameState, st = gs.skillTest, runde = st.round;
+  for (let k = 0; k < gs.players.length * 3 && !gs.result && st.round === runde; k++) if (!(await require('./rounds').passRound(room, gs.activePlayer, host))) return;
+}
+
+/**
+ * Eine Aktion des Bots probeweise ausführen: { verliert, gewinn }. `verliert`: er scheidet dadurch aus, sofort oder am Ende der Round (und ohne sie nicht);
+ * `gewinn`: Änderung des eigenen Bestands gegenüber den anderen (null: nicht auswertbar).
+ */
+async function probe(room, seat, host, aktion) {
+  const engine = room.engine, gs = room.gameState, st = gs.skillTest;
+  const seed = (st.round || 0) * 104729 + (st.turnsTaken[seat] || 0) * 7919 + seat + 1;
+  const raus = () => st.eliminated.includes(seat) || (!!gs.result && gs.result.winnerIdx !== seat);
+  if (raus()) return { verliert: false, gewinn: null };
+  const lauf = (tu) => simuliere(room, seat, seed, true, async () => {
+    const vorher = bestandRelativ(engine, seat);
+    if (tu) await tu();
+    if (raus()) return { stufe: 1, gewinn: null };
+    const gewinn = gs.result ? 0 : bestandRelativ(engine, seat) - vorher;
+    if (gs.result || !amAbgrund(engine, seat)) return { stufe: 0, gewinn };
+    await rundeZuEnde(room, host);
+    return { stufe: raus() ? 2 : 0, gewinn };
+  });
+  engine._snapshotsThisTurn = 0; engine._mctsKilledThisTurn = false;   // wie in `search`: eigene Obergrenze je Entscheidung
+  try {
+    const r = await lauf(aktion);
+    if (!r) return { verliert: false, gewinn: null };
+    let verliert = r.stufe === 1;
+    if (r.stufe === 2) { const ohne = await lauf(null); verliert = !!ohne && ohne.stufe === 0; }
+    return { verliert, gewinn: r.gewinn };
+  } catch (e) {
+    if (e && e._mctsOverload) return { verliert: false, gewinn: null };
+    throw e;
+  }
 }
 
 // ── Suche ──────────────────────────────────────────────────────────
@@ -235,4 +321,4 @@ async function search(room, seat, host, candidates, cfg) {
   return out;
 }
 
-module.exports = { enabled, rank, rollout, evaluate, relativeValue, configOf };
+module.exports = { enabled, rank, rollout, probe, inGefahr, yieldLoop, evaluate, relativeValue, configOf };

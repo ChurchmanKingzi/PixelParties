@@ -263,6 +263,28 @@ function actionBonus(engine, seat, w, dmg, beneficial) {
   return b;
 }
 
+// ── Verträge der Kartenskripte (dieselben wie im Duell) ─────────────
+/** `cpuPlayVeto` der Karte gegen EINEN Gegner (`gegner`) bzw. gegen alle: wahr, wenn sie sich gegen keinen lohnt. */
+function cardVeto(engine, seat, name, hi, gegner = null) {
+  const script = name && scriptOf(name);
+  if (!script || typeof script.cpuPlayVeto !== 'function') return false;
+  const lohnt = () => !attempt(() => script.cpuPlayVeto(engine, seat, hi == null ? -1 : hi, { additional: hi == null }));
+  return !engine.gegnerMit(seat, (s) => (gegner == null || s === gegner) && lohnt());
+}
+/** `cpuShouldUseHeroEffect` des Heroes: lohnt sich sein Effekt gegen irgendeinen Gegner? */
+function heroEffectWanted(engine, seat, name, hi) {
+  const script = scriptOf(name);
+  if (!script || typeof script.cpuShouldUseHeroEffect !== 'function') return true;
+  return engine.gegnerMit(seat, () => attempt(() => script.cpuShouldUseHeroEffect(engine, seat, hi), true));
+}
+
+/** Attachment, das seinem Hero schadet: gehört an einen Gegner, nie an den eigenen. */
+function isCurse(c) {
+  const t = (c && c.effect) || '';
+  return !!c && c.subtype === 'Attachment' && (/\b(?:treated|counts) as a negative status effect/i.test(t)
+    || /attach this card to (?:a Hero your opponent controls|1 of your opponent's Heroes)/i.test(t) || /that Hero takes \d+ damage/i.test(t));
+}
+
 /** Zielwahl: Gegner (Seiten ≥ 0 außer dem eigenen Sitz), niedrige HP, tödliche Treffer; Heil-/Buff-Karten wählen eigene Ziele. */
 function chooseTargets(engine, seat, validTargets, config, base) {
   if (!validTargets || !validTargets.length) return [];
@@ -291,7 +313,12 @@ function chooseTargets(engine, seat, validTargets, config, base) {
     const tribute = chooseTribute(validTargets.filter(t => !t.ineligible), config, seat);
     if (tribute) return tribute;
   }
-  const bene = cardName ? isBeneficial(cardName) : false;
+  // Schaden, den der Bot unter EIGENEN Zielen verteilen muss (Pflichtschaden, Rückstoß): dieselbe Regel wie im Duell.
+  const eigen = require('../cards/effects/_cpu-eigenschaden').wahl(engine, seat, validTargets, config);
+  if (eigen) return eigen;
+  // Eine reine Auswahl unter eigenen Zielen zu einer Heil-Karte ist eine Heilung, auch wenn ihr Text noch Kosten nennt (Magic Cobalt: „discard a card").
+  const nurEigene = validTargets.every(t => (t.owner != null ? t.owner : seat) === seat);
+  const bene = !!(config.isHealing || config.isHeal) || (!!cardName && (isBeneficial(cardName) || (nurEigene && /\bheal\b/i.test((getCardDB()[cardName] || {}).effect || ''))));
   const st = engine.gs.skillTest;
   const focus = engine._stFocus && engine._stFocus.by === seat ? engine._stFocus : null;
   if (engine._stActing === seat && validTargets.some(t => (t.owner != null ? t.owner : seat) !== seat)) engine._stTargetPrompts = (engine._stTargetPrompts || 0) + 1;   // Zielwahl unter Gegnern kam vor
@@ -302,7 +329,8 @@ function chooseTargets(engine, seat, validTargets, config, base) {
     let score;
     if (bene) {
       score = enemy ? -10 * (w.friendlyFire > 0 ? 1 : 0.2) : 10;
-      const hp = t.hp ?? t.currentHp ?? null, mx = t.maxHp ?? null;
+      const inf = enemy ? null : targetInfo(engine, seat, t);                    // die Zielobjekte tragen keine HP
+      const hp = inf ? inf.hp : null, mx = inf ? inf.maxHp : null;
       if (!enemy && hp != null && mx) score += w.healBias * 6 * (1 - hp / Math.max(1, mx));
     } else {
       score = enemy ? 10 : -10 * (w.friendlyFire > 0 ? w.friendlyFire : 0.1);
@@ -333,12 +361,20 @@ function chooseTargets(engine, seat, validTargets, config, base) {
     if (t.type === 'hero') score += 2;
     // Lookahead (mcts.js): „Fokus" auf die Ziele EINES Gegners — als Planvariante der Suche, nicht als Dauerregel
     if (focus && ownerSeat === focus.seat && enemy && !bene) score += FOCUS_BONUS;
-    return { id: t.id, score: score + Math.random() * 0.5 };
+    return { id: t.id, t, richtig: enemy !== bene, score: score + Math.random() * 0.5 };
   }).sort((a, b) => b.score - a.score);
   const minNeeded = Math.max(config.cancellable ? 0 : 1, config.minRequired || 0);
-  const maxAllowed = config.maxTotal ?? scored.length;
+  const obergrenze = config.maxTotal ?? config.selectCount;
+  const maxAllowed = obergrenze ?? scored.length;
   const count = Math.min(Math.max(minNeeded, 1), maxAllowed, scored.length);
-  const chosen = scored.slice(0, count).map(s => s.id);
+  let chosen = scored.slice(0, count).map(s => s.id);
+  // „Up to N targets": so viele wie möglich, aber nur auf der richtigen Seite (Schaden beim Gegner, Hilfe bei sich). Die Engine baut die regelkonforme Auswahl.
+  const richtig = scored.filter(s => s.richtig);
+  const voll = Math.min(obergrenze ?? 1, richtig.length);
+  if (voll > count) {
+    const mehr = attempt(() => engine.baueZielAuswahl(richtig.map(s => s.t), config, voll), null);
+    if (Array.isArray(mehr) && mehr.length > count) chosen = mehr.map(x => (x && x.id != null ? x.id : x));
+  }
   if (w.tgtModel > 0 && !bene && st && chosen.length) {
     const first = validTargets.find(t => t.id === chosen[0]);
     const o = first && first.owner != null ? first.owner : null;
@@ -384,6 +420,19 @@ function bonusHeroesFor(engine, seat, category, cardName) {
   return out;
 }
 
+/** Jede Aktion merkt für ihre Dauer, welche Karte (oder welchen Effekt) der Bot einsetzt: Folgefragen dazu bricht er nicht ab (bot.js `zugesagt`). */
+function mitZusage(engine, seat, aktionen) {
+  for (const a of aktionen) {
+    const key = a.learnKey || a.key, name = a.card || key.slice(key.indexOf(':') + 1), lauf = a.run;
+    a.run = async () => {
+      const vorher = engine._stZusage;
+      engine._stZusage = { seat, name };
+      try { return await lauf(); } finally { engine._stZusage = vorher; }
+    };
+  }
+  return aktionen;
+}
+
 /** Verbrauchende Aktionen: Basisangriff, Effekte, Handzauber, Beschwörungen — beste zuerst. */
 function rankActions(room, seat, host) {
   const engine = room.engine, gs = room.gameState, ps = gs.players[seat];
@@ -408,6 +457,7 @@ function rankActions(room, seat, host) {
   try { heroEffects = rounds.withActive(engine, seat, () => engine.getActiveHeroEffects(seat)) || []; } catch { heroEffects = []; }
   for (const e of heroEffects) {
     if (e.equippedCard) continue;                              // Ausrüstungs-Effekte: vorerst nicht
+    if (!heroEffectWanted(engine, seat, e.heroName, e.heroIdx)) continue;
     const params = { heroIdx: e.heroIdx };
     if (e.charmedOwner != null) params.charmedOwner = e.charmedOwner;      // geliehener Hero (Charme, Controlled Attack): sonst würde der eigene Hero gleichen Platzes angesprochen
     const key = cardKey('heroEffect', e.heroName);
@@ -443,8 +493,9 @@ function rankActions(room, seat, host) {
       const casters = castersFor(engine, seat, c);
       for (const hi of bonusHeroesFor(engine, seat, null, name)) if (!casters.includes(hi) && engine.heroMeetsLevelReq(seat, hi, c)) casters.push(hi);   // Zusatzaktion
       for (const hi of casters) {
+        if (cardVeto(engine, seat, name, hi)) continue;
         const params = { cardName: name, handIndex, heroIdx: hi };
-        if (sub === 'attachment') params.attachHeroIdx = hi;                 // Anhänger-Zauber: an den Wirker (die Karte fragt sonst selbst nach dem Ziel)
+        if (sub === 'attachment' && !isCurse(c)) params.attachHeroIdx = hi;                 // Anhänger-Zauber: an den Wirker (die Karte fragt sonst selbst nach dem Ziel)
         const sBonus = actionBonus(engine, seat, w, estimateDamage(engine, name, ps.heroes[hi] && ps.heroes[hi].atk), isBeneficial(name));
         out.push({ score: base + learnedBonus(prof, w, key, drawPrior(name, w.drawValue)) + Math.random() * 1.5 + sBonus, kind: 'spell', key, card: name, hero: hi,
           run: () => rounds.act(room, seat, 'play_spell', params, () => host.doPlaySpell(room, seat, params), host) });
@@ -467,7 +518,7 @@ function rankActions(room, seat, host) {
     out.push({ score: w.aggression * 6 + Math.random() * 2 - (heroes.includes(hi) ? 0 : 0.5) + actionBonus(engine, seat, w, hAtk, false), kind: 'attack', key: cardKey('attack', 'Attack'),
       run: () => rounds.playBaseAttack(room, seat, hi, host) });
   }
-  return out.sort((a, b) => b.score - a.score);
+  return mitZusage(engine, seat, out.sort((a, b) => b.score - a.score));
 }
 
 const scriptOf = (name) => { try { return require('../cards/effects/_loader').loadCardEffect(name); } catch { return null; } };
@@ -556,6 +607,7 @@ function freeActions(room, seat, host) {
         if (script.blockedByHandLock && ps.handLocked) return;
         if (!(script.getValidTargets && script.targetingConfig) && !script.resolve) return;
         if (typeof script.cpuShouldPlay === 'function' && !attempt(() => script.cpuShouldPlay(engine, seat), true)) return;
+        if (cardVeto(engine, seat, name)) return;
         const params = { cardName: name, handIndex };
         out.push({ score: base - 1 + Math.random(), key: 'free:' + name, learnKey: key,
           run: () => useArtifactEffect(room, seat, host, params) });
@@ -583,6 +635,8 @@ function freeActions(room, seat, host) {
       if (attempt(() => engine.arePotionsLockedFor(seat))) return;
       if (script.canActivate && !attempt(() => script.canActivate(gs, seat, engine))) return;
       if (isBeneficial(name) && !anyHeroHurt(ps)) return;
+      if (typeof script.cpuShouldPlay === 'function' && !attempt(() => script.cpuShouldPlay(engine, seat), true)) return;
+      if (cardVeto(engine, seat, name)) return;
       const key = cardKey('potion', name);
       const params = { cardName: name, handIndex };
       out.push({ score: w.potion * 4 + learnedBonus(prof, w, key, drawPrior(name, w.drawValue)) + Math.random(), key: 'free:' + name, learnKey: key,
@@ -614,7 +668,7 @@ function freeActions(room, seat, host) {
     }
   });
   for (const a of freeAbilityActions(room, seat, host, w, prof)) out.push(a);
-  return out.sort((a, b) => b.score - a.score);
+  return mitZusage(engine, seat, out.sort((a, b) => b.score - a.score));
 }
 
 /**
@@ -761,6 +815,7 @@ function prepareBase({ env, ps, room, idx, pool, noProfile, weights, record }) {
 
 module.exports = {
   prepareBase, castableInHand, useArtifactEffect,
+  cardVeto, isCurse,
   DEFAULT_WEIGHTS, SHIPPED_TARGETING, shipped, weightsOf, chooseTargets, chooseTribute, choosePlayer, rankActions, freeActions,
   stateValue, sideValue, drawValue, drawValueOf, drawPrior, isBeneficial, cardKey, reactionVerdict, reactionHeuristic, saysYes, targetInfo, estimateDamage,
 };

@@ -1398,8 +1398,8 @@ async function runActionPhase(engine, helpers) {
       cpuLog(`  Action Phase: turn deadline hit — bailing (nach ${attemptedAny ? 'mind. einem' : 'keinem'} Versuch)`);
       return false;
     }
-    // Ausnahme (Spielgestalter 1.1.2027): eine Aktion, mit der die CPU auf der Stelle verliert, lässt sie liegen; ist jede so, verfällt die Aktion.
-    if (await verliertDamitSofort(engine, helpers, pick)) { cpuLog(`    ✗ "${pick.cardName}" ausgelassen: die CPU verlöre damit sofort`); continue; }
+    // Ausnahme (Spielgestalter 1.1.2027): eine Aktion, mit der die CPU sofort oder am Ende dieses Zuges verliert, lässt sie liegen; ist jede so, verfällt die Aktion.
+    if (await verliertMitKandidat(engine, helpers, pick)) { cpuLog(`    ✗ "${pick.cardName}" ausgelassen: die CPU verlöre damit`); continue; }
     attemptedAny = true;
     if (engine.gs.currentPhase !== 3) {
       cpuLog(`  Action Phase: currentPhase=${engine.gs.currentPhase}, early-exit`);
@@ -1532,18 +1532,53 @@ function istVerloren(engine, pi) {
   return typeof w === 'number' && w >= 0 && w !== pi;
 }
 
-/** Verlöre die CPU, wenn sie den Kandidaten (samt Zielplan) jetzt spielt? Ein Probelauf bis zum Ende der Auflösung; in Simulationen nie (dort sortiert `rankCandidatesEvalGreedy` aus). */
-async function verliertDamitSofort(engine, helpers, pick) {
+/** Lohnt der Blick bis ans Zugende? Nur, wenn jeder lebende eigene Hero so schwach ist, dass ein Effekt dort den letzten besiegen könnte. */
+const AM_ABGRUND_HP = 300;
+function amAbgrund(engine, pi) {
+  return !(engine.gs.players[pi]?.heroes || []).some(h => h?.name && h.hp > AM_ABGRUND_HP);
+}
+
+/** NUR in der Simulation: den eigenen Zug ohne weitere Spielzüge beenden (Schaden am Zugende: Blood Rock, The Seventh Circle of Hell …). */
+async function zugZuEnde(engine, pi) {
+  for (let k = 0; k < 4 && !engine.gs.result && engine.gs.activePlayer === pi; k++) {
+    const phase = engine.gs.currentPhase;
+    try { await engine.advancePhase(pi); } catch { return; }
+    if (engine.gs.currentPhase === phase) return;
+  }
+}
+
+/** Im laufenden Probelauf, nach der Aktion: 0 = überlebt, 1 = auf der Stelle verloren, 2 = am Ende dieses Zuges verloren. */
+async function verlustStufe(engine, pi) {
+  if (istVerloren(engine, pi)) return 1;
+  if (engine.gs.result || !amAbgrund(engine, pi)) return 0;
+  await zugZuEnde(engine, pi);
+  return istVerloren(engine, pi) ? 2 : 0;
+}
+
+/**
+ * Verlöre die CPU durch `aktion`, sofort oder am Ende dieses Zuges? Ein Probelauf; verliert sie erst am Zugende, ein zweiter ohne die Aktion
+ * (verliert sie auch dann, ist die Aktion nicht schuld). In Simulationen nie (dort sortiert `rankCandidatesEvalGreedy` aus).
+ */
+async function verliertDamit(engine, aktion) {
   if (engine._inMctsSim) return false;
-  const pi = engine._cpuPlayerIdx;
+  const pi = engine._cpuPlayerIdx, wurf = neuerWurf();
+  const probe = (tu) => cpuDryRun(engine, async () => {
+    unbekanntesAuswuerfeln(engine, pi, wurf);
+    if (tu) await tu();
+    return verlustStufe(engine, pi);
+  });
   try {
-    return !!await cpuDryRun(engine, async () => {
-      unbekanntesAuswuerfeln(engine, pi, neuerWurf());
-      if (pick.scriptedTargetPlan?.length) engine._mctsTargetPlan = [...pick.scriptedTargetPlan];
-      try { await applyActionCandidate(engine, helpers, pick); } finally { delete engine._mctsTargetPlan; }
-      return istVerloren(engine, pi);
-    });
+    const stufe = await probe(aktion);
+    return stufe === 1 || (stufe === 2 && (await probe(null)) === 0);
   } catch { return false; }   // Schnappschuss-Deckel: ohne Probe spielen wie bisher
+}
+
+/** Dasselbe für einen Kandidaten der Action Phase samt Zielplan. */
+function verliertMitKandidat(engine, helpers, pick) {
+  return verliertDamit(engine, async () => {
+    if (pick.scriptedTargetPlan?.length) engine._mctsTargetPlan = [...pick.scriptedTargetPlan];
+    try { await applyActionCandidate(engine, helpers, pick); } finally { delete engine._mctsTargetPlan; }
+  });
 }
 
 /**
@@ -1605,8 +1640,10 @@ async function tryActionCostingAbility(engine, helpers) {
       if (gs.hoptUsed?.[hoptKey] === gs.turn) continue;
       if (script.canActivateAction && !script.canActivateAction(gs, cpuIdx, hi, slot.length, engine)) continue;
       if (Leitplanken.veto(engine, cpuIdx, { art: 'karte', cardName: abilityName, cardType: 'AbilityAction', heroIdx: hi, zusatz: false })) continue;
+      const nutze = () => helpers.doActivateAbility(helpers.room, cpuIdx, { heroIdx: hi, zoneIdx: zi, ...(_e.zoneKind === 'support' ? { zoneKind: 'support' } : {}) });
+      if (await verliertDamit(engine, nutze)) continue;
       cpuLog(`    → action-costing ability "${abilityName}" hero=${hi}`);
-      await helpers.doActivateAbility(helpers.room, cpuIdx, { heroIdx: hi, zoneIdx: zi, ...(_e.zoneKind === 'support' ? { zoneKind: 'support' } : {}) });
+      await nutze();
       return true;
     }
   }
@@ -14973,6 +15010,7 @@ async function mctsGatedActivation(engine, helpers, desc, actionFn, options = {}
       try { await actionFn(); return true; }
       catch { return false; }
     }
+    if (await verliertDamit(engine, actionFn)) { cpuLog(`      [gate] ${desc}: die CPU verlöre damit → SKIP`); return false; }
     try { await _runWithCardHardcap(engine, desc, actionFn); return true; }
     catch { return false; }
   }
@@ -15011,7 +15049,7 @@ async function mctsGatedActivation(engine, helpers, desc, actionFn, options = {}
   // gold + hand-card cost).
   // Nicht spielen, spielen und jede Zielvariante auf DERSELBEN gewürfelten Verteilung des Unbekannten (`unbekanntesAuswuerfeln`): auch der Vergleichswert ist darum ein Probelauf.
   const wurf = neuerWurf();
-  let skipScore;
+  let skipScore, ohnehinVerloren = false;   // verliert die CPU diesen Zug auch ohne die Aktivierung? Dann sperrt der Blick ans Zugende nichts
   {
     const snapSkip = engine.snapshot();
     const prevInSimSkip = engine._inMctsSim;
@@ -15025,6 +15063,7 @@ async function mctsGatedActivation(engine, helpers, desc, actionFn, options = {}
       unbekanntesAuswuerfeln(engine, cpuIdx, wurf);
       if (evaluateThroughTurnEnd) { try { await rolloutRestOfTurn(engine, helpers); } catch {} }
       skipScore = leafScore(engine, cpuIdx, 'gate');
+      ohnehinVerloren = (await verlustStufe(engine, cpuIdx)) > 0;
     } finally {
       _cpuLogSilent = prevSilentSkip;
       engine.exitFastMode();
@@ -15051,7 +15090,7 @@ async function mctsGatedActivation(engine, helpers, desc, actionFn, options = {}
   const prevSilent = _cpuLogSilent;
   _cpuLogSilent = true;
   let reconScore = -Infinity;
-  let reconCompleted = false;
+  let reconCompleted = false, reconVerlust = 0;
   let record = [];
   try {
     unbekanntesAuswuerfeln(engine, cpuIdx, wurf);
@@ -15065,6 +15104,7 @@ async function mctsGatedActivation(engine, helpers, desc, actionFn, options = {}
     }
     reconScore = leafScore(engine, cpuIdx, 'gate');
     reconCompleted = true;
+    reconVerlust = await verlustStufe(engine, cpuIdx);
   } catch (err) {
     // Action threw during recon — treat as unable-to-activate.
   }
@@ -15078,7 +15118,7 @@ async function mctsGatedActivation(engine, helpers, desc, actionFn, options = {}
 
   if (!reconCompleted) return false;
 
-  const variations = [{ plan: null, label: '(heuristic)', score: reconScore }];
+  const variations = [{ plan: null, label: '(heuristic)', score: reconScore, verlust: reconVerlust }];
 
   // Enumerate variations across multiple branchable prompts (first
   // MCTS_MAX_BRANCHES_PER_RECON non-scripted prompts with ≥2 alternatives).
@@ -15112,6 +15152,7 @@ async function mctsGatedActivation(engine, helpers, desc, actionFn, options = {}
           try { await rolloutRestOfTurn(engine, helpers); } catch {}
         }
         variation.score = leafScore(engine, cpuIdx, 'gate');
+        variation.verlust = await verlustStufe(engine, cpuIdx);
       } catch {}
       delete engine._mctsTargetPlan;
       _cpuLogSilent = prevSilent2;
@@ -15123,8 +15164,11 @@ async function mctsGatedActivation(engine, helpers, desc, actionFn, options = {}
     }
   }
 
-  variations.sort((a, b) => b.score - a.score);
+  // Schutz vor der Selbstniederlage (gilt auch für `alwaysCommit`): Pläne, mit denen die CPU sofort oder am Ende dieses Zuges verliert, scheiden aus.
+  const verliert = (v) => v.verlust === 1 || (v.verlust === 2 && !ohnehinVerloren);
+  variations.sort((a, b) => (verliert(a) - verliert(b)) || (b.score - a.score));
   const best = variations[0];
+  if (verliert(best)) { cpuLog(`      [gate] ${desc}: die CPU verlöre damit → SKIP`); return false; }
   // Threshold for COMMIT: usually MCTS_ACTIVATION_GATE_THRESHOLD = 3.
   // For `evaluateThroughTurnEnd` activations the bar is HIGHER —
   // these activations cost real resources (gold + hand card) for a
@@ -15352,7 +15396,7 @@ async function rankCandidatesEvalGreedy(engine, helpers, candidates) {
       score += bonus;
       if (pr) probe.push({ ev: score, logit: pr.logit + bonus, head: pr.ev + bonus });
     }
-    if (!verloren) scored.push({ cand, score });   // wie im echten Zug (`verliertDamitSofort`): damit verlöre die Seite auf der Stelle
+    if (!verloren) scored.push({ cand, score });   // wie im echten Zug (`verliertDamit`): damit verlöre die Seite auf der Stelle
   }
   if (probe) VALUE_LEAF.probeDone(engine, probe);
   // Noise-tolerant Attack tiebreak — same rationale as the main MCTS

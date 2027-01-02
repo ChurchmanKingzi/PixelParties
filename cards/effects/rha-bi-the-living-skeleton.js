@@ -218,7 +218,7 @@ module.exports = {
   cpuShouldUseHeroEffect(engine, pi) {
     const ps = engine?.gs?.players?.[pi];
     if (!ps) return false;
-    if ((ps.mainDeck || []).length <= 3) return false;   // nicht ins Deckout legen
+    if (!engine.gs.skillTest && (ps.mainDeck || []).length <= 3) return false;   // nicht ins Deckout legen (Skill Test: keine Decks)
     const hi = (ps.heroes || []).findIndex(h => hatEffekt(h, CARD_NAME));
     if (hi < 0 || !bezahlbar(ps.heroes[hi])) return false;
     return moeglicheZiele(engine, pi).length > 0;

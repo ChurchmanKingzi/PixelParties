@@ -42,7 +42,7 @@ module.exports = {
    */
   cpuShouldUseHeroEffect(engine, pi) {
     const ps = engine.gs?.players?.[pi];
-    if (!ps) return true;
+    if (!ps || engine.gs.skillTest) return true;   // Skill Test: keine Decks, gezogen wird aus dem Pool
     const deckLen = ps.mainDeck?.length;
     if (typeof deckLen !== 'number') return true;
     const wouldDraw = Math.max(0, 7 - (ps.hand?.length || 0));

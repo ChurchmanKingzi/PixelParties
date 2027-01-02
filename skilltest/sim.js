@@ -154,6 +154,7 @@ async function _runGame(opts = {}) {
   if (opts.record) st.record = true;
   // Lookahead (skilltest/mcts.js): in der Simulation standardmäßig AUS (Training soll schnell sein); true | [Sitze] schaltet ihn an.
   room.skillTest.mcts = opts.mcts === undefined ? false : opts.mcts;
+  room.skillTest.schutz = opts.schutz === undefined ? !!opts.mcts : opts.schutz;   // Probe jeder Aktion (bot.takeTurn): wie das Lookahead im Training aus
   if (opts.mctsCfg) room.skillTest.mctsCfg = opts.mctsCfg;
   if (opts.noProfileSeats) st.noProfile = [...opts.noProfileSeats];
   if (opts.mullMode) st.mullMode = Object.assign({}, opts.mullMode);       // Messung: Mulligan-Arm je Sitz erzwingen (skip | weak | more), siehe mulligan.js
