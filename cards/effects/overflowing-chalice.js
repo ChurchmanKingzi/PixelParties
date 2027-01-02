@@ -120,7 +120,9 @@ module.exports = {
     if (!ps) return { cancelled: true };
     // Der Trank selbst wird vom Server wie jede Normal Potion gelöscht; der Marker trägt nur die Nachwirkung.
     const m = engine._trackCard(CARD_NAME, pi, 'deleted', -1, -1);
-    Object.assign(m.counters, { _nachwirkung: true, kelchSpieler: pi, kelchZug: gs.turn });
+    m.counters._nachwirkung = true;   // gilt weiter, auch wenn der Trank selbst den Gelöscht-Stapel verlässt
+    m.counters.kelchSpieler = pi;
+    m.counters.kelchZug = gs.turn;
     ps._kelchZug = gs.turn;
     for (const { physOwner, heroIdx, hero } of engine.heroesControlledBy(pi)) {
       if (hero?.name && hero.hp > 0) engine._broadcastEvent('play_zone_animation', { type: 'gold_sparkle', owner: physOwner, heroIdx, zoneSlot: -1 });
