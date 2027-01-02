@@ -1,9 +1,9 @@
 'use strict';
 // Wächter (Spielgestalter 14.12.2026) für die zweite Aktion und alle Zusatzaktionen:
-//  1. „second Action": gezählt wird die Aktionsfolge der Action Phase — der Bonus (Zhigao, Duigno, Torchure, Clausss, Karian, Reiza …) gilt nur, wenn bisher
+//  1. „second Action": gezählt wird die Aktionsfolge der Action Phase — der Bonus (Zhigao, Duigno, Torchure, Clausss, Reiza …) gilt nur, wenn bisher
 //     genau die bezahlte Hauptaktion lief (`engine.zweiteAktionOffen`). Eine freie erste oder zweite Aktion verschwendet ihn.
 //  2. Duigno sperrt jede andere Zusatzaktion — „gründlich global abgesichert, damit keine additionals durchs Netz kommen!" (auch Coffee in seiner zweiten Aktion).
-//  3. Torchure/Clausss/Karian/Reiza: ihre zweiten Plätze prüfen Duigno und Mission of the Light Brigade („wie bei Punkt 2 mit einem Test zukunftssicher machen!").
+//  3. Torchure/Clausss/Reiza: ihre zweiten Plätze prüfen Duigno und Mission of the Light Brigade („wie bei Punkt 2 mit einem Test zukunftssicher machen!").
 //  4. Triumphant Return / Trample Sounds in the Forest unter Sperre: „Besser gar nicht spielbar."
 //  5. „place" ist keine Aktion — löst keine Aktions-Zuhörer aus (Bleed, Flashbang, Zugzähler …); Fire Bolts' freiwillige Zusatzaktion bleibt als erste Aktion angeboten.
 // Teil A prüft die echte Engine, Teil B scannt die Kartenskripte: jeder Weg zu einer Zusatz-/Zweitaktion muss durch die zentralen Tore oder steht mit Begründung
@@ -107,7 +107,7 @@ test('Torchure/Clausss (`_bonusMainActions`): nur als zweite Aktion, nie unter D
   assert.equal(t.ps._bonusMainActions, 0, 'verschwendet — auch in der Anzeige weg');
 });
 
-test('Karian (`bonusActions` mit `zweiteAktion`): nur als zweite Aktion, nie unter Duigno', async () => {
+test('Heldengebundener Bonus (`bonusActions` mit `zweiteAktion`): nur als zweite Aktion, nie unter Duigno', async () => {
   const t = neu();
   t.ps.bonusActions = { heroIdx: 1, heroOwner: 0, remaining: 1, zweiteAktion: true };
   assert.equal(t.e.bonusAktionFuer(0, 1, 0), false, 'vor der Hauptaktion');
@@ -525,7 +525,6 @@ function pruefe(stellen, erlaubt, was) {
 test('Scan: kein Zweitaktions-Bonus wird von Hand über Phasen-/Zugzähler bestimmt', () => {
   const erlaubt = {
     'learning.js': 'Buchhaltung des Nachgusses wie im Spielweg (`=== 2` verbraucht `_bonusMainActions`), keine Verfügbarkeitsprüfung',
-    'grand-inquisitor-karian.js': 'Skill Test hat keine Aktionsfolge — dort bleibt die alte Zählung',
   };
   pruefe(fundstellen(/_actionsPlayedThis(Phase|Turn)\s*(\|\|\s*0\)\s*)?(===|>=|>|<=|<)\s*[12]\b/), erlaubt,
     'Zweite Aktion über `_actionsPlayedThisPhase/-Turn` statt `engine.zweiteAktionOffen`');
@@ -534,7 +533,6 @@ test('Scan: kein Zweitaktions-Bonus wird von Hand über Phasen-/Zugzähler besti
 test('Scan: Bonus-Plätze (`_bonusMainActions`, `bonusActions`) nur über `bonusPlatzFuer`/`bonusHauptaktionFrei`/`bonusAktionFuer`', () => {
   const erlaubt = {
     'ghuanjun-the-undead-martial-artist.js': 'eigene Kombo (Attack-Filter `allowedTypes`, Zählung); ob der Platz nutzbar ist, entscheidet der Spielweg über `bonusAktionFuer`',
-    'grand-inquisitor-karian.js': 'eigenes Leben des Bonus (halten/verfallen), Nutzbarkeit über `bonusAktionFuer` (`zweiteAktion: true`)',
     'learning.js': 'Verbrauch von `_bonusMainActions` beim Nachguss (Buchhaltung)',
     '_cpu.js': 'Bewertungs-Heuristik (MCTS aus/an), keine Spielbarkeit',
   };
@@ -543,7 +541,6 @@ test('Scan: Bonus-Plätze (`_bonusMainActions`, `bonusActions`) nur über `bonus
   const schreiber = {
     'clausss-the-no-nonsense-cultist.js': '`_bonusMainActions = 1` (zweite Aktion dieser Action Phase)',
     'ghuanjun-the-undead-martial-artist.js': 'Kombo: zwei Attacks als Zusatzaktionen',
-    'grand-inquisitor-karian.js': 'zweite Aktion mit `zweiteAktion: true`',
   };
   pruefe(fundstellen(/(_bonusMainActions|\bbonusActions)\s*=\s*(\{|[1-9])/), schreiber, 'Neuer Schreiber eines Bonus-Platzes');
 });

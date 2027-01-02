@@ -15,7 +15,7 @@ test('der Hilfsprozess liefert ein Ergebnis ohne Fehler', () => {
   for (const [k, v] of Object.entries(E)) assert.ok(!v?.fehler, `${k}: ${v?.fehler}`);
 });
 
-gleich("Gon verlängert auch den Frost einer eigenen Karian, egal wer links steht", 'gon', [2, 2]);
+gleich("Gon verlängert auch den Frost eines eigenen Heroes, egal wer links steht", 'gon', [2, 2]);
 gleich("Inya bietet ihren Buddy auch in einer zusätzlichen Support Zone an", 'inya', [0, "", 1, "Burning Finger"]);
 gleich("Inya fragt nicht, solange keine Creature beschworen werden darf", 'inyaSperre', [0, 1]);
 gleich("Andras darf Animal Training und Tail Slap auf ein zweites Ziel ausdehnen", 'andras', {"Animal Training": [100, 100, 0, 0], "Tail Slap": [150, 150, 0, 2]});
