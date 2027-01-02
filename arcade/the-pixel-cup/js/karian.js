@@ -1,5 +1,6 @@
 // THE PIXEL CUP, Kern: Karians Schlangenschwert (Spielgestalter 2.1.2027). Fels und Stacheln selbst stehen in objekte.js. Zeichnet nicht und läuft in Node.
 import { ACHT } from './figur.js';
+import { biege, schlagrichtung } from './zielhilfe.js';
 import { HELDEN } from './helden.js';
 import { zerstoere } from './falter.js';
 import { DING, neuesDing, neueStacheln, beschaedige, deckung } from './objekte.js';
@@ -10,13 +11,13 @@ export const HIEB = 72, BREIT = 9, WIRBEL = 48, DREHUNG = .34;      // Reichweit
 export function werfeFels(k, f) { const [dx, dy] = ACHT[f.blick], w = DING.fels.weit; neuesDing(k, 'fels', f, f.x + dx * 8, f.y + dy * 6, f.x + dx * w, f.y + dy * w * .8); k.klang('wurf', f.x); }
 /** A: Steinchen fächerförmig vor sich ausstreuen. */
 export function streue(k, f) {
-  const w0 = Math.atan2(ACHT[f.blick][1], ACHT[f.blick][0]), P = [];
+  const v = biege(k, f, 80), w0 = Math.atan2(v[1], v[0]), P = [];
   for (let reihe = 0; reihe < 5; reihe++) { const r = 20 + reihe * 9, n = 3 + reihe; for (let i = 0; i < n; i++) { const w = w0 + ((i + .5) / n - .5) * 1.15 + (k.zufall() - .5) * .09, q = r + (k.zufall() - .5) * 5, x = f.x + Math.cos(w) * q, y = f.y + Math.sin(w) * q * .8; if (!k.ausserhalb(x, y)) P.push({ x, y, v: Math.floor(k.zufall() * 3), spaet: k.zufall() * .1 }); } }
   if (P.length) neueStacheln(k, f, P); for (const p of P) Object.assign(p, { x0: f.x, y0: f.y });
 }
-/** D und der Anfang von S: die Klinge schnappt in einer Linie vor. Sie geht durch seine eigenen Felsen hindurch (ein Loch bleibt), fremde Dinge halten sie auf. */
+/** (Zielhilfe des Spielers: Steht ein Fels in Reichweite, bleibt es bei den acht Richtungen, sonst passten Klinge und Gang nicht zusammen.) D und der Anfang von S: die Klinge schnappt in einer Linie vor. Sie geht durch seine eigenen Felsen hindurch (ein Loch bleibt), fremde Dinge halten sie auf. */
 export function hieb(k, f) {
-  const [dx, dy] = ACHT[f.blick], u = [dx, dy * .8 / F], m = Math.hypot(...u), lage = (o) => { const a = o.x - f.x, b = (o.y - f.y) / F; return [(a * u[0] + b * u[1]) / m, (a * u[1] - b * u[0]) / m]; }; let weit = HIEB;
+  const [dx, dy] = f.richt = k.dinge.some(d => Math.hypot(d.x - f.x, (d.y - f.y) / F) < HIEB + d.r) ? ACHT[f.blick] : schlagrichtung(k, f), u = [dx, dy * .8 / F], m = Math.hypot(...u), lage = (o) => { const a = o.x - f.x, b = (o.y - f.y) / F; return [(a * u[0] + b * u[1]) / m, (a * u[1] - b * u[0]) / m]; }; let weit = HIEB;
   for (const d of [...k.dinge].sort((a, b) => lage(a)[0] - lage(b)[0])) { const [l, q] = lage(d); if (l < 0 || l - d.r > weit || Math.abs(q) > d.r) continue; if (d.von === f) loch(d, f); else { weit = Math.max(8, l - d.r * .6); beschaedige(k, d, W().d.schaden); } }
   f.klinge = weit; k.klang('klinge', f.x); for (let l = 10; l < weit + 8; l += 9) zerstoere(k, f.x + dx * l, f.y + dy * l * .8, 20, f);      // unterwegs zerschneidet sie fremde Falter
   for (const a of k.andere(f).map(a => [a, ...lage(a)]).filter(([, l, q]) => l > -2 && l < weit + 6 && Math.abs(q) < BREIT + 3).sort((a, b) => a[1] - b[1])) k.haken(f, a[0], k.trifft(a[0], W().d.schaden, [dx * 180, dy * 144], 'treffer', .12));

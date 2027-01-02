@@ -92,7 +92,7 @@ export function dienerSchritt(k, dt) {
   for (const h of k.hagel) {
     k.wer = h.von; h.t += dt; if (h.t < h.vorlauf) continue; if (h.t > h.vorlauf + h.dauer) { if (h.t > h.vorlauf + h.dauer + .5) h.weg = true; continue; }      // die letzten Pfeile stecken noch kurz im Boden
     h.takt -= dt; if (h.takt > 0) continue; h.takt = h.dauer / 5; k.klang('einschlaege', h.x); treffDinge(k, h.x, h.y, h.r * .8, h.schaden); zerstoere(k, h.x, h.y, h.r, h.von);
-    for (const a of k.andere(h.von)) if (!(a.schutz > 0) && abstand(a, h.x, h.y) < h.r + 3) { k.zieheAb(a, h.schaden, h.von); a.blitz = Math.max(a.blitz || 0, .05); if (a.wehrlosBeimLaden) { a.treffe([0, 0], 'treffer', .5); k.klang('verpufft', a.x); } k.klang('pieks', a.x); }      // er prasselt auf einen nieder, wirft aber niemanden um
+    for (const a of k.andere(h.von)) if (!(a.schutz > 0) && abstand(a, h.x, h.y) < h.r + 5) { k.zieheAb(a, h.schaden, h.von); a.blitz = Math.max(a.blitz || 0, .05); if (a.wehrlosBeimLaden) { a.treffe([0, 0], 'treffer', .5); k.klang('verpufft', a.x); } k.klang('pieks', a.x); }      // er prasselt auf einen nieder, wirft aber niemanden um
   }
   for (const s of k.risse) {
     k.wer = s.von; s.t += dt; s.x += s.dx * s.tempo * dt; s.y += s.dy * s.tempo * .8 * dt; if (s.t > s.leben || draussen(k.arena, s.x, s.y, 24)) { s.weg = true; continue; }

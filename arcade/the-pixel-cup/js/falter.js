@@ -5,6 +5,7 @@
 //   schwarm  S: umkreist Beato als großen Falter und vergeht nicht; je Berührung 1 Schaden und Kätzchen.
 // Jeder Falter platzt wie eine Seifenblase, wenn er getroffen hat oder von einem gegnerischen Geschoss getroffen wird (Explosionen, Luftsterne, Windstöße, fremde Falter).
 import { ACHT } from './figur.js';
+import { biege } from './zielhilfe.js';
 import { innen } from './arenen.js';
 import { dingBei, beschaedige } from './objekte.js';
 const TAUMEL = 2.5;      // wie TAUMELPAUSE in kampf.js: auch eine Verwandlung zählt als Taumeln
@@ -67,7 +68,7 @@ export function falterSchritt(k, dt) {
 // ── A: Windstoß ──
 // Kein Schaden, aber schneller Rückstoß, der mit der Strecke nachlässt. Wer mit genug Tempo gegen die Wand oder einen anderen Gegner fliegt, nimmt Schaden (`schaden` der Fähigkeit).
 const BOE = { tempo: 430, brems: 2.8, leben: .4, breit: 16, kraft: 450 }, WUCHT = 200;      // WUCHT: ab diesem Tempo tut der Aufprall weh
-export function windstoss(k, von) { const [dx, dy] = ACHT[von.blick]; k.boeen.push({ von, dx, dy, x: von.x + dx * 12, y: von.y + dy * 9, t: 0, blick: von.blick, erwischt: new Set() }); k.klang('windstoss', von.x); }
+export function windstoss(k, von) { const [dx, dy] = biege(k, von, 110); k.boeen.push({ von, dx, dy, x: von.x + dx * 12, y: von.y + dy * 9, t: 0, blick: von.blick, erwischt: new Set() }); k.klang('windstoss', von.x); }
 export function boenSchritt(k, dt, schaden) {
   for (const b of k.boeen) {
     b.t += dt; const v = BOE.tempo * Math.exp(-BOE.brems * b.t); b.x += b.dx * v * dt; b.y += b.dy * v * .8 * dt; zerstoere(k, b.x, b.y, BOE.breit + 4, b.von); const ding = dingBei(k, b.x, b.y, 7); if (ding) { beschaedige(k, ding, schaden); b.t = BOE.leben; }      // am Fels ist Schluss

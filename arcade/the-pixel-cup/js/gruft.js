@@ -4,7 +4,7 @@ import { ACHT } from './figur.js';
 import { AUFTRITT } from './skelette.js';
 import { STAUB, GRIFF } from './sett.js';
 const B4 = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5], dicht = (x, y, n) => B4[(y & 3) * 4 + (x & 3)] < n;
-const KNOCHEN = ['#fff8e8', '#f7e0b5', '#c5b7a0', '#a89370', '#4e3f2e'], flaeche = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
+const KNOCHEN = ['#fff8e8', '#f7e0b5', '#c5b7a0', '#a89370', '#5a341a'], flaeche = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
 const hash = (n) => { const s = Math.sin(n * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); };
 /** Kleine Zeichen als Textraster. */
 const SCHAEDEL = ['.kkkk.', 'khhhsk', 'khhssk', 'kkhkkk', 'khhssk', '.khsk.', '..kk..'], KNOECHEL = ['kk....kk', 'khk..khk', '.khkkhk.', '.khhhsk.', 'khskksk.', 'kkk..kk.'];
@@ -30,8 +30,8 @@ export class Gruft {
   getoent(name, r, k, gr, farbe, n) { const id = ['t', name, r, k, Math.round(gr * 16), farbe, n].join(); let e = this.lager.get(id); if (e) return e; const o = this.gross(name, r, k, gr), c = flaeche(o.c.width, o.c.height), g = c.getContext('2d'); g.drawImage(o.c, 0, 0); const d = g.getImageData(0, 0, c.width, c.height), f = [1, 3, 5].map(i => parseInt(farbe.slice(i, i + 2), 16)); for (let i = 0, p = 0; i < d.data.length; i += 4, p++) if (d.data[i + 3] && dicht(p % c.width, Math.floor(p / c.width), n)) { d.data[i] = f[0]; d.data[i + 1] = f[1]; d.data[i + 2] = f[2]; } else d.data[i + 3] = 0; g.putImageData(d, 0, 0); this.lager.set(id, e = { c, x: o.x, y: o.y }); return e; }
   skelett(d) {
     if (d.katze > 0) { this.bild.katze(d); return; } const name = d.id + '-' + d.anim, r = d.reihe, g = this.g, e = this.gross(name, r, d.bild, d.gr), x = Math.round(d.x) + (d.anim === 'wackeln' ? (Math.floor(d.uhr * 30) % 2 ? 1 : -1) : 0), y = Math.round(d.y - d.hoehe - d.z);
-    if (d.auftritt > 0) { const p = 1 - d.auftritt / AUFTRITT, tief = Math.round((1 - p * (2 - p)) * 36 * d.gr), ruck = Math.floor(d.uhr * 24) % 2; g.save(); g.beginPath(); g.rect(x - 60 * d.gr, y - 90 * d.gr, 120 * d.gr, 90 * d.gr + 1); g.clip(); g.drawImage(e.c, x - e.x + ruck, y - e.y + tief); g.restore(); for (let i = 0; i < 9; i++) { const w = hash(i + Math.floor(d.x)) * 6.3, s = (d.uhr * 2.4 + hash(i * 7)) % 1, px = x + Math.cos(w) * (5 + 9 * s) * d.gr, py = y + Math.sin(w) * 3 - Math.sin(s * Math.PI) * 9; g.fillStyle = i % 3 ? '#4e3f2e' : '#a89370'; g.fillRect(Math.round(px), Math.round(py), i % 2 + 1, 1); } return; }
-    g.drawImage(e.c, x - e.x, y - e.y); if (d.blitz > 0) { const t = this.getoent(name, r, d.bild, d.gr, '#ffffff', 16); g.drawImage(t.c, x - t.x, y - t.y); } else if (d.segen > 0) { const t = this.getoent(name, r, d.bild, d.gr, '#ffe874', Math.floor(d.uhr * 8) % 2 ? 6 : 3); g.drawImage(t.c, x - t.x, y - t.y); }
+    if (d.auftritt > 0) { const p = 1 - d.auftritt / AUFTRITT, tief = Math.round((1 - p * (2 - p)) * 36 * d.gr), ruck = Math.floor(d.uhr * 24) % 2; g.save(); g.beginPath(); g.rect(x - 60 * d.gr, y - 90 * d.gr, 120 * d.gr, 90 * d.gr + 1); g.clip(); g.drawImage(e.c, x - e.x + ruck, y - e.y + tief); g.restore(); for (let i = 0; i < 9; i++) { const w = hash(i + Math.floor(d.x)) * 6.3, s = (d.uhr * 2.4 + hash(i * 7)) % 1, px = x + Math.cos(w) * (5 + 9 * s) * d.gr, py = y + Math.sin(w) * 3 - Math.sin(s * Math.PI) * 9; g.fillStyle = i % 3 ? '#5a341a' : '#a89370'; g.fillRect(Math.round(px), Math.round(py), i % 2 + 1, 1); } return; }
+    g.drawImage(e.c, x - e.x, y - e.y); if (d.blitz > 0) { const t = this.getoent(name, r, d.bild, d.gr, '#ffffff', 16); g.drawImage(t.c, x - t.x, y - t.y); } else if (d.segen > 0) { const t = this.getoent(name, r, d.bild, d.gr, '#ffe469', Math.floor(d.uhr * 8) % 2 ? 6 : 3); g.drawImage(t.c, x - t.x, y - t.y); }
     if (d.anim === 'wackeln') this.bild.sternchen(d, x, y - 26 * d.gr);
   }
   /** Zwei schmale Balken über dem Kopf: Lebenspunkte und darunter die Anzeige, die sich für das große Kunststück füllt. */
@@ -41,7 +41,7 @@ export class Gruft {
     const n = Math.round(b * d.ladung), an = voll && Math.floor(d.uhr * 10) % 2; g.fillStyle = '#3e3e51'; g.fillRect(x, y + 3, b, 1); if (n) { g.fillStyle = an ? '#ffffff' : L[0]; g.fillRect(x, y + 3, n, 1); } if (d.stumm > 0) this.stumm(d, y - 12);
   }
   // ── Zustände ──
-  stumm(f, y) { this.raster(STUMM, { k: '#08060c', w: '#ffffff', s: '#c5c5d5', r: '#e73b41' }, f.x - 5, y + (Math.floor(f.uhr * 3) % 2)); }
+  stumm(f, y) { this.raster(STUMM, { k: '#08060c', w: '#ffffff', s: '#d2d2db', r: '#e73b41' }, f.x - 5, y + (Math.floor(f.uhr * 3) % 2)); }
   /** Was ein Kämpfer gerade an sich hat: Segen, Staub in den Augen, aufgenommenes Pulver. vorn: was vor ihm liegt. */
   zustand(f, vorn) {
     const g = this.g, x = f.x, y = f.y - f.hoehe - Math.max(0, f.z);
@@ -55,7 +55,7 @@ export class Gruft {
     const hoch = (x) => { const u = (x - 17) / 14, v = 1 - u * u; return v <= 0 ? 0 : v ** .8 * (5.5 + Math.sin(x * .9 + form * 2) * 1.1 + Math.sin(x * .37 + form) * 1.3); }, P = [];
     for (let x = 0; x < 34; x++) { const h = hoch(x); if (h <= 0) continue; for (let y = Math.round(15 - h); y <= 15 + Math.round(h * .35); y++) P.push([x, y, h]); } const da = new Set(P.map(p => p[0] + ',' + p[1]));
     for (const [x, y, h] of P) { const rand = [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([a, b]) => !da.has((x + a) + ',' + (y + b))), licht = (17 - x) / 24 + (15 - y) / 7 - .1, n = Math.max(0, Math.min(3.99, 2.3 - licht * 1.9 + (B4[(y & 3) * 4 + (x & 3)] / 15 - .5) * 1.2)); g.fillStyle = rand ? KNOCHEN[4] : KNOCHEN[Math.floor(n)]; g.fillRect(x, y, 1, 1); }
-    const alt = this.bild.g; this.bild.g = g; const F = { k: '#4e3f2e', h: '#fff8e8', s: '#c5b7a0' }; if (form === 0) this.raster(SCHAEDEL, F, 18, 6); if (form === 1) this.raster(KNOECHEL, F, 8, 8); if (form === 2) { this.raster(KNOECHEL, F, 17, 9); this.raster(['.kk', 'khk', 'khk', 'khk', 'kk.'], F, 11, 6); } this.bild.g = alt; this.lager.set(id, c); return c;
+    const alt = this.bild.g; this.bild.g = g; const F = { k: '#5a341a', h: '#fff8e8', s: '#c5b7a0' }; if (form === 0) this.raster(SCHAEDEL, F, 18, 6); if (form === 1) this.raster(KNOECHEL, F, 8, 8); if (form === 2) { this.raster(KNOECHEL, F, 17, 9); this.raster(['.kk', 'khk', 'khk', 'khk', 'kk.'], F, 11, 6); } this.bild.g = alt; this.lager.set(id, c); return c;
   }
   staub(s) {
     const g = this.g, rest = STAUB.leben - s.t; if (s.t < STAUB.still || (rest < 2.5 && Math.floor(s.t * (rest < 1 ? 16 : 8)) % 2)) return; g.drawImage(this.haufen(s.form), Math.round(s.x) - 17, Math.round(s.y) - 14);
@@ -88,7 +88,7 @@ export class Gruft {
   }
   // ── Der Knochenarm ──
   arm(f, vorn) {
-    if (f.anim !== 'd' || (f.blick >= 5) === vorn || (f.teil !== 'aktiv' && f.teil !== 'aus')) return; const g = this.g, A = f.arm || { weit: GRIFF }, t = f.seit - (f.teil === 'aktiv' ? f.seit - f.imTeil : 0), [ax, ay] = ACHT[f.blick], dx = ax, dy = ay * .8, l0 = Math.hypot(dx, dy), ux = dx / l0, uy = dy / l0;
+    if (f.anim !== 'd' || (f.blick >= 5) === vorn || (f.teil !== 'aktiv' && f.teil !== 'aus')) return; const g = this.g, A = f.arm || { weit: GRIFF }, t = f.seit - (f.teil === 'aktiv' ? f.seit - f.imTeil : 0), [ax, ay] = f.richt || ACHT[f.blick], dx = ax, dy = ay * .8, l0 = Math.hypot(dx, dy), ux = dx / l0, uy = dy / l0;
     const p = f.teil === 'aktiv' ? Math.min(1, .35 + f.imTeil / .05 * .65) : Math.max(0, 1 - (f.i + f.t / f.bildDauer) / 1.4), lang = Math.max(6, A.weit * l0 * p), x0 = f.x + ux * 2, y0 = f.y - f.hoehe - f.z - 9 + uy, P = [], nx = -uy, ny = ux; void t;
     const punkt = (s, q, farbe) => P.push([Math.round(x0 + ux * s + nx * q), Math.round(y0 + uy * s + ny * q), farbe]), welle = (s) => Math.sin(s / 11 + f.uhr * 9) * 1.2 * (1 - p);
     for (let s = 3; s <= lang; s += .5) { const im = (lang - s) % 11, gelenk = im < 2.2 || im > 9.2, w = gelenk ? 2.3 : 1.15, v = welle(s); for (let q = -w - 1; q <= w + 1; q += .5) punkt(s, q + v, KNOCHEN[4]); }
@@ -116,7 +116,7 @@ export class Gruft {
   }
   /** Der Blick eines Geblendeten: nur ein kleiner Kreis um ihn ist noch zu sehen, rundum wirbelt Staub. (x, y) = seine Mitte im Bild, r = wie weit er sieht. */
   schleier(g, x, y, r, W, H) {
-    r = Math.round(r / 6) * 6; const id = 'schleier' + r; let c = this.lager.get(id); if (!c) { c = flaeche(W * 2, H * 2); const q = c.getContext('2d'), F = ['#08060c', '#1b1b1b', '#222222']; for (let j = 0; j < H * 2; j++) for (let i = 0; i < W * 2; i++) { const d = Math.hypot(i - W, (j - H) / .86), n = (d - r + 9) / 18 * 16; if (!dicht(i, j, n)) continue; const t = Math.sin(i * .05 + Math.sin(j * .07) * 2) + Math.sin(j * .09 - i * .02) + (B4[(j & 3) * 4 + (i & 3)] / 15 - .5) * 1.2; q.fillStyle = hash(i * 1.37 + j * 91.7) > .9965 ? KNOCHEN[2 + Math.floor(hash(i + j) * 2)] : d < r + 12 ? (dicht(i, j, 8) ? '#4e3f2e' : '#323232') : F[t > .9 ? 2 : t > -.3 ? 1 : 0]; q.fillRect(i, j, 1, 1); } this.lager.set(id, c); }
+    r = Math.round(r / 6) * 6; const id = 'schleier' + r; let c = this.lager.get(id); if (!c) { c = flaeche(W * 2, H * 2); const q = c.getContext('2d'), F = ['#08060c', '#222222', '#222222']; for (let j = 0; j < H * 2; j++) for (let i = 0; i < W * 2; i++) { const d = Math.hypot(i - W, (j - H) / .86), n = (d - r + 9) / 18 * 16; if (!dicht(i, j, n)) continue; const t = Math.sin(i * .05 + Math.sin(j * .07) * 2) + Math.sin(j * .09 - i * .02) + (B4[(j & 3) * 4 + (i & 3)] / 15 - .5) * 1.2; q.fillStyle = hash(i * 1.37 + j * 91.7) > .9965 ? KNOCHEN[2 + Math.floor(hash(i + j) * 2)] : d < r + 12 ? (dicht(i, j, 8) ? '#5a341a' : '#323232') : F[t > .9 ? 2 : t > -.3 ? 1 : 0]; q.fillRect(i, j, 1, 1); } this.lager.set(id, c); }
     g.drawImage(c, Math.round(x) - W, Math.round(y) - H);
   }
 }

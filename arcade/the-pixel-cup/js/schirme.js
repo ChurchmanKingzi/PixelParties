@@ -77,7 +77,7 @@ export class Schirme {
   leiste(f) {
     const g = this.g, S = 42, y = H - S - 12, x0 = Math.round(B / 2 - (4 * S + 3 * 6) / 2), frei = f.bereit;
     TASTEN.forEach((t, i) => {
-      const x = x0 + i * (S + 6), art = HELDEN[f.id].faehig[t].art, gesperrt = f.stumm > 0 && art === 'magisch', jetzt = f.aktiv && f.taste === t, hell = (frei || jetzt) && !gesperrt; rahmen(g, x, y, S, S, jetzt ? '#ffffff' : hell ? '#fad54a' : '#4e3f2e'); g.drawImage(this.symbol(f.id, t, f.look), x + 4, y + 4); if (!hell) { g.fillStyle = raster(g, '#08060c', 9); g.fillRect(x + 4, y + 4, 34, 34); }
+      const x = x0 + i * (S + 6), art = HELDEN[f.id].faehig[t].art, gesperrt = f.stumm > 0 && art === 'magisch', jetzt = f.aktiv && f.taste === t, hell = (frei || jetzt) && !gesperrt; rahmen(g, x, y, S, S, jetzt ? '#ffffff' : hell ? '#fad54a' : '#393123'); g.drawImage(this.symbol(f.id, t, f.look), x + 4, y + 4); if (!hell) { g.fillStyle = raster(g, '#08060c', 9); g.fillRect(x + 4, y + 4, 34, 34); }
       g.fillStyle = '#08060c'; g.fillRect(x - 3, y - 5, 15, 13); g.fillStyle = hell ? '#fad54a' : '#6b4a2a'; g.fillRect(x - 2, y - 4, 13, 11); g.fillStyle = raster(g, hell ? '#be680e' : '#3a2412', 8); g.fillRect(x - 2, y + 4, 13, 3); text(g, t.toUpperCase(), x + 4.5, y - 2, { an: 'm', farbe: '#270d0c', kontur: null });
       this.artzeichen(art, x + S - 9, y + S - 9); if (gesperrt) for (const [farbe, b] of [['#08060c', 2], ['#e73b41', 1]]) { g.fillStyle = farbe; for (let j = 0; j < 22; j++) for (const s of [j, 21 - j]) g.fillRect(x + 10 + s - b + 1, y + 10 + j, b * 2, 1); }      // stumm: durchgestrichen
     });

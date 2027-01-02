@@ -23,7 +23,7 @@ export class Duell {
   }
   neueRunde() {
     this.runde++; const arena = ARENEN[this.wahl.arena], k = this.k = new Kampf(this.blaetter, arena, this.zufall), L = this.kaempfer, P = plaetze(arena, L.length, L.map(w => w.team)), [mx, my] = mitteVon(arena);
-    L.forEach(({ id, look, team }, i) => { const f = k.dazu(id, ...P[i], richtung(mx - P[i][0], my - P[i][1]), look, team); f.siege = this.siege[team]; }); [this.ich, this.gegner] = k.figuren;
+    L.forEach(({ id, look, team }, i) => { const f = k.dazu(id, ...P[i], richtung(mx - P[i][0], my - P[i][1]), look, team); f.siege = this.siege[team]; f.hilfe = !this.cpus[i]; }); [this.ich, this.gegner] = k.figuren;      // hilfe: leichte Zielhilfe, nur für den Menschen (zielhilfe.js)
     this.koepfe = k.figuren.map((f, i) => (this.cpus[i] ? new Cpu(k, f, { stufe: this.kaempfer[i].stufe, ...this.cpus[i], profil: this.profile[i] }) : null)); this.raus = []; this.puffer = null; this.phase = 'auftakt'; this.t = 0; this.sieger = null; this.angesagt = false;
   }
   /** Welche Teams stehen noch? */

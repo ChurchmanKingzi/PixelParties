@@ -67,6 +67,7 @@ export class Bild {
     const px = x + h[0], py = y + h[1], P = [], tief = SCHLAGHOEHE; let lang = 7, w = Math.atan2(ZIEL[reihe][1], ZIEL[reihe][0]), ausschlag = 0, bogen = 0, tempo = 5;
     if (f.anim === 'idle') { const [l, welle] = m.klinge[f.bild]; if (!l) return []; lang = l / .8 * Math.min(1, f.seit / .12); if (reihe === 2) w = Math.PI / 2; ausschlag = welle ? 2 : 0; tempo = 12; }
     if (f.anim === 'sieg') { lang = 16; w = -Math.PI / 2; ausschlag = .6; }
+    if (f.anim === 'd' && f.richt && f.hilfe && kampf) w = Math.atan2(f.richt[1], f.richt[0]);      // die Zielhilfe des Spielers führt die Klinge genau aufs Ziel
     if (f.anim === 'd' || f.anim === 's') {
       tempo = 26; const voll = f.anim === 'd' ? Math.max(10, (f.klinge || 72) - 8) : WIRBEL - 5;
       if (f.teil === 'aktiv' || (f.anim === 's' && f.teil === 'an' && f.i === 3)) { const p = f.teil === 'an' ? f.t / f.bildDauer * 2 : (f.seit - this.seitSchlag(f)) / .05; lang = voll * Math.min(1, .35 + p * .65); ausschlag = Math.max(0, 3.4 * (1 - p * .45)); }
@@ -117,7 +118,7 @@ export class Bild {
     const G = d.loecher.map(l => { const [hx, hy] = S.hand[l.blick][S.teile.aktiv[0]] || [32, 36], [zx, zy] = ZIEL[l.blick], u = [zx, zy * .8 / K], n = Math.hypot(...u); const X = l.x + hx - S.fuss[0], Y = l.y + SCHLAGHOEHE - S.fuss[1] + hy, tiefer = Math.max(0, Y - zy * .8 * (X - mx) / (zx || 1) - 7) * (Math.abs(zx) > .5); return { l, x: X, Y: Y - tiefer, h: SCHLAGHOEHE - tiefer,      // zöge er quer über die Vorderseite, liegt der Gang tiefer im Stein: sonst risse jeder Hieb eine Rinne
       u: [u[0] / n, u[1] / n] }; });
     const gang = (x, Y, H) => { const rand = Math.sqrt(((x - mx) / A) ** 2 + (Y / B) ** 2 + ((H - mh) / C) ** 2); for (const t of G) { const a = x - t.x, e = (Y - t.Y) / K, v = (H - t.h) / K, s = a * t.u[0] + e * t.u[1], qx = a - s * t.u[0], qy = e - s * t.u[1]; const r = R + Math.max(0, rand - .62) / .38 * 2.1 + Math.sin(Math.atan2(v, qx * t.u[1] - qy * t.u[0]) * 5 + t.x + t.Y) * .45 * rand; if (qx * qx + qy * qy + v * v < r * r) return [qx, qy, v]; } return null; };
-    const ton = ['#08060c', '#1b1b1b', '#323232', '#535353', '#7f7f7f', '#c5b7a0'].map(f => [1, 3, 5].map(j => parseInt(f.slice(j, j + 2), 16))), offen = new Uint8Array(w * h);
+    const ton = ['#08060c', '#141414', '#323232', '#535353', '#7f7f7f', '#c5b7a0'].map(f => [1, 3, 5].map(j => parseInt(f.slice(j, j + 2), 16))), offen = new Uint8Array(w * h);
     for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
       const o = y * w + x; if (!p[o * 4 + 3]) continue; const X = x - ax, sy = y - ay, e = (X - mx) / A, a = 1 / (B * B) + 1 / (C * C), m = -(sy + mh) / (C * C), r = (sy + mh) ** 2 / (C * C) + e * e - 1, D = m * m - a * r, mitte = -m / a, halb = D > 0 ? Math.sqrt(D) / a : 0;      // Strahl: h = Y − sy
       const vorn = mitte + halb, hinten = mitte - halb; tiefe[o] = vorn; if (!G.length || !gang(X, vorn, vorn - sy)) continue; let Y = vorn, letzt = null, t; while (Y >= hinten && (t = gang(X, Y, Y - sy))) { letzt = t; Y -= .25; }
@@ -144,12 +145,12 @@ export class Bild {
     const dreht = f.id === 'karian' && f.anim === 's' && f.teil === 'schleife', reihe = dreht ? (f.blick + Math.floor(f.imTeil / DREHUNG * 8)) % 8 : f.reihe;      // Wirbelattacke: seine Schlagpose durch alle acht Richtungen
     this.gruft.zustand(f, false); if (f.id === 'sett') this.gruft.arm(f, false); if (f.id === 'ida') this.lohe.aura(this.g, f, x, y, reihe); if (f.id === 'karian') this.klinge(f, x, y, reihe, false, kampf); this.flammen(f, x, y, f.bild); this.fluegel(f, x, y, false); this.zelle(q, reihe, f.bild, x, y); if (hinten) this.flammen(f, x, y, f.bild, true); this.fluegel(f, x, y, true); if (f.id === 'karian') this.klinge(f, x, y, reihe, true, kampf);
     if (f.id === 'ida') this.lohe.haende(this.g, f, x, y, reihe); if (f.id === 'sett') this.gruft.arm(f, true);
-    if (f.id === 'beato' && f.anim === 's') this.zelle(q, f.reihe, f.bild, x, y, this.ton(blatt, f.bild % 2 ? '#ffe874' : '#ffff87', Math.min(16, 3 * f.bild + 1)));      // sie wird immer goldener, bis sie ein Falter ist
-    if (f.blitz > 0) this.zelle(q, reihe, f.bild, x, y, this.ton(blatt, '#ffffff', 16)); else if (f.segen > 0) this.zelle(q, reihe, f.bild, x, y, this.ton(blatt, '#ffe874', Math.floor(f.uhr * 8) % 2 ? 6 : 3)); else if (f.schutz > 0 && Math.floor(f.uhr * 15) % 2) this.zelle(q, f.reihe, f.bild, x, y, this.ton(blatt, '#ffffff', 7));      // Treffer; kurz geschützt nach dem Aufstehen
+    if (f.id === 'beato' && f.anim === 's') this.zelle(q, f.reihe, f.bild, x, y, this.ton(blatt, f.bild % 2 ? '#ffe469' : '#f0f075', Math.min(16, 3 * f.bild + 1)));      // sie wird immer goldener, bis sie ein Falter ist
+    if (f.blitz > 0) this.zelle(q, reihe, f.bild, x, y, this.ton(blatt, '#ffffff', 16)); else if (f.segen > 0) this.zelle(q, reihe, f.bild, x, y, this.ton(blatt, '#ffe469', Math.floor(f.uhr * 8) % 2 ? 6 : 3)); else if (f.schutz > 0 && Math.floor(f.uhr * 15) % 2) this.zelle(q, f.reihe, f.bild, x, y, this.ton(blatt, '#ffffff', 7));      // Treffer; kurz geschützt nach dem Aufstehen
     if (f.anim === 'wackeln') this.sternchen(f, x + 32, y + 14); this.gruft.zustand(f, true);
   }
   sternchen(f, x, y) {                                 // drei schattierte Sternchen kreisen flach um den Kopf
-    const M = ['..h..', '.hgo.', 'hgggo', '.ggo.', '.o.o.'], F = { h: '#ffffff', g: '#fff196', o: '#e0a33e' }, g = this.g;
+    const M = ['..h..', '.hgo.', 'hgggo', '.ggo.', '.o.o.'], F = { h: '#ffffff', g: '#fff196', o: '#d1a148' }, g = this.g;
     for (let i = 0; i < 3; i++) { const w = f.uhr * 5 + i * Math.PI * 2 / 3, px = Math.round(x + Math.cos(w) * 12) - 2, py = Math.round(y + Math.sin(w) * 4) - 2; M.forEach((z, j) => [...z].forEach((c, k) => { if (F[c]) { g.fillStyle = F[c]; g.fillRect(px + k, py + j, 1, 1); } })); }
   }
   effekt(e) {
@@ -157,18 +158,18 @@ export class Bild {
     if (e.art === 'zahl') { if (e.t > .8) { e.weg = true; return; } const h = Math.round(e.t < .12 ? e.t * 70 : 8 + e.t * 6); if (e.t < .6 || Math.floor(e.t * 30) % 2) text(this.g, String(e.n), e.x, e.y - e.z - h, { an: 'm', gross: e.gross ? 2 : 1, farbe: e.ding ? ['#c5b7a0', '#7f7f7f'] : e.gross ? ['#fff196', '#f9ac20', '#ee6428'] : ['#ffffff', '#f7e0b5'], kontur: '#270d0c' }); return; }
     const g = this.g, q = this.b['fx-' + e.art];
     if (q) { const k = Math.floor(e.t * 1000 / q.m.frameMs); if (k >= q.m.frames) { e.weg = true; return; } this.zelle(q, 0, k, e.x - q.m.anker[0], e.y - e.z - q.m.anker[1]); return; }
-    if (e.art === 'geist') { if (e.t > .2) { e.weg = true; return; } const n = e.f.look + '-s', b = this.b[n], [fx, fy] = b.m.fuss; this.zelle(b, e.reihe, e.bild, e.x - fx, e.y - e.hoehe - fy, this.ton(n, e.t < .09 ? '#7fd4ff' : '#3b6fd6', e.t < .09 ? 8 : 4)); }
+    if (e.art === 'geist') { if (e.t > .2) { e.weg = true; return; } const n = e.f.look + '-s', b = this.b[n], [fx, fy] = b.m.fuss; this.zelle(b, e.reihe, e.bild, e.x - fx, e.y - e.hoehe - fy, this.ton(n, e.t < .09 ? '#77c8ee' : '#4580f6', e.t < .09 ? 8 : 4)); }
     if (e.art === 'lohe') { const d = .2 + e.r * .012, p = e.t / d; if (p > 1) { e.weg = true; return; } this.lohe.ball(g, e.x, e.y - e.z - 6 - p * 5, Math.max(1, e.r * (p < .3 ? .5 + p * 1.7 : 1.3 - p)), e.t, Math.floor(e.x) % 48, .5 + e.r * .06); return; }      // Stichflamme
     if (e.art === 'brand') { if (e.t > 4) { e.weg = true; return; } const n = Math.round((1 - e.t / 4) * 9); this.ellipse(e.x, e.y, e.r, e.r * .5, '#1a1a2e', n); this.ellipse(e.x, e.y, e.r * .62, e.r * .3, '#08060c', n + 2); }
-    if (e.art === 'staub') { const d = e.gross ? .4 : .26; if (e.t > d) { e.weg = true; return; } const p = e.t / d, n = Math.round((1 - p) * 14); for (const s of e.gross ? [-1, 0, 1] : [0]) { const r = (e.gross ? 4 : 2) + p * 2; this.ellipse(e.x + s * (5 + p * 9), e.y - p * 3, r, r * .7, '#8a7f74', n); this.ellipse(e.x + s * (5 + p * 9) - 1, e.y - p * 3 - 1, r * .6, r * .4, '#c9bda9', n); } }
+    if (e.art === 'staub') { const d = e.gross ? .4 : .26; if (e.t > d) { e.weg = true; return; } const p = e.t / d, n = Math.round((1 - p) * 14); for (const s of e.gross ? [-1, 0, 1] : [0]) { const r = (e.gross ? 4 : 2) + p * 2; this.ellipse(e.x + s * (5 + p * 9), e.y - p * 3, r, r * .7, '#7f7f7f', n); this.ellipse(e.x + s * (5 + p * 9) - 1, e.y - p * 3 - 1, r * .6, r * .4, '#c5b7a0', n); } }
     if (e.art === 'ring') {                            // Luftringe in der Spur des Sterns, quer zur Flugrichtung
-      if (e.t > .22) { e.weg = true; return; } const p = e.t / .22, a = [0, 1, 2, 3, 0, 1, 2, 3][e.blick], r = 2 + p * 4; this.ellipse(e.x, e.y - e.z, a === 0 ? r * .45 : a === 2 ? r : r * .8, a === 2 ? r * .45 : a === 0 ? r : r * .8, p < .4 ? '#ffffff' : '#a9d9f2', Math.round((1 - p) * 15) + 1, .62);
+      if (e.t > .22) { e.weg = true; return; } const p = e.t / .22, a = [0, 1, 2, 3, 0, 1, 2, 3][e.blick], r = 2 + p * 4; this.ellipse(e.x, e.y - e.z, a === 0 ? r * .45 : a === 2 ? r : r * .8, a === 2 ? r * .45 : a === 0 ? r : r * .8, p < .4 ? '#ffffff' : '#b4dff8', Math.round((1 - p) * 15) + 1, .62);
     }
     if (e.art === 'truemmer') {                        // ein Fels zerspringt: Brocken in seinen Farben, oben hell, unten dunkel
       if (e.t > .8) { e.weg = true; return; } const n = Math.round(6 + 12 * (e.gr || 0)); for (let i = 0; i < n; i++) { const w = i * 2.4, v = 14 + i * 23 % 26, h = Math.max(0, 16 - i % 5 * 3 + Math.sin(i) * 4 + (46 + i * 13 % 40) * e.t - 230 * e.t * e.t), weg = h > 0 ? e.t : e.t, x = Math.round(e.x + Math.cos(w) * (5 + v * weg)), y = Math.round(e.y + Math.sin(w) * (3 + v * .55 * weg) - h), s = 2 + i % 3; if (e.t > .55 && Math.floor(e.t * 30 + i) % 2) continue; g.fillStyle = '#08060c'; g.fillRect(x - 1, y - 1, s + 2, s + 2); g.fillStyle = i % 2 ? '#c5b7a0' : '#7f7f7f'; g.fillRect(x, y, s, s); g.fillStyle = '#fff8e8'; g.fillRect(x, y, s - 1, 1); g.fillStyle = '#535353'; g.fillRect(x + s - 1, y + 1, 1, s - 1); }
     }
     if (e.art === 'brocken') {                         // Steinbrocken hüpfen aus dem Beben
-      if (e.t > .7) { e.weg = true; return; } for (let i = 0; i < 9; i++) { const w = i * 2.4, r = 10 + (i * 17 % 31), h = Math.max(0, Math.sin(Math.min(1, e.t / (.45 + (i % 3) * .1)) * Math.PI) * (9 + i * 7 % 13)), x = Math.round(e.x + Math.cos(w) * r * (1 + e.t * .6)), y = Math.round(e.y + Math.sin(w) * r * .5 - h), s = 2 + i % 2; g.fillStyle = '#08060c'; g.fillRect(x - 1, y - 1, s + 2, s + 2); g.fillStyle = '#5b5562'; g.fillRect(x, y, s, s); g.fillStyle = '#a79f96'; g.fillRect(x, y, s - 1, 1); g.fillRect(x, y, 1, s - 1); }
+      if (e.t > .7) { e.weg = true; return; } for (let i = 0; i < 9; i++) { const w = i * 2.4, r = 10 + (i * 17 % 31), h = Math.max(0, Math.sin(Math.min(1, e.t / (.45 + (i % 3) * .1)) * Math.PI) * (9 + i * 7 % 13)), x = Math.round(e.x + Math.cos(w) * r * (1 + e.t * .6)), y = Math.round(e.y + Math.sin(w) * r * .5 - h), s = 2 + i % 2; g.fillStyle = '#08060c'; g.fillRect(x - 1, y - 1, s + 2, s + 2); g.fillStyle = '#59606e'; g.fillRect(x, y, s, s); g.fillStyle = '#a8a8a8'; g.fillRect(x, y, s - 1, 1); g.fillRect(x, y, 1, s - 1); }
     }
   }
   falter(s) {
