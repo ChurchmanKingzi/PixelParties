@@ -17,6 +17,8 @@ AUSSCHNITT = {
     'lightning-fast-monia': ('skin_Lightning_Fast_Monia', 24, 9),
     'bartas': ('Bomb_Berserker_Bartas', 24, 13),
     'alien-invader-bartas': ('skin_Alien_Invader_Bartas', 24, 9),
+    'beato': ('Beato_the_Butterfly_Witch', 34, 34),
+    'beato-the-golden-witch': ('skin_Beato_the_Golden_Witch', 24, 15),
 }
 
 if __name__ == '__main__':

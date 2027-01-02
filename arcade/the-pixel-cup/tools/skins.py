@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""THE PIXEL CUP: Skins backen (Delusional Monia, Lightning-Fast Monia, Alien Invader Bartas): sprites/<skin>-<bewegung>.png + .json.
+"""THE PIXEL CUP: Skins backen (Delusional Monia, Lightning-Fast Monia, Alien Invader Bartas, Beato the Golden Witch): sprites/<skin>-<bewegung>.png + .json.
 
     python3 arcade/the-pixel-cup/tools/skins.py [skin …]     (braucht PIL, numpy; kein PixelLab; nach figuren.py, das die Blätter der Originale backt)
 
@@ -12,6 +12,8 @@ Originalkopf einsetzt: `_kopf`). Kein Pixel des Körpers liegt außerhalb des Um
 * Kleider der Monias: quellen/skins/<skin>-<bewegung>.png (Zeilen s sw w nw n, Spalten = Bilder des Blatts): von PixelLab auf die fertigen Bilder der Originale übertragen
   (`uebertragen` in pixellab.py, ein Durchgang), hier auf den Umriss zurückgeschnitten. Der Jetpack bleibt Pixel für Pixel der des Originals.
 * Alien Bartas braucht kein PixelLab: Sein Oberkörper ist der des Originals; `alien_koerper` macht aus der Hose die kurze schwarze Hose und nackte Beine.
+* Beato the Golden Witch braucht auch keins: Hut und Gesicht sind die aus dem alten Sheet des Spielgestalters (`goldkopf`), das Kleid bekommt `goldkleid` in den Farben ihrer Hero-Idle.
+  Ihre Flügel malt die Anzeige (beato-fluegel, `Bild.fluegel`); nur in der Idle von vorn sind sie wie im Original schon im Bild. Die Falterform ist dieselbe (kein eigenes Blatt).
 * Farben: ausschließlich die der Hero-Idle des Skins aus Pixel Parties (`PAL`, `hero`). Nachbessern immer hier im Code, nicht mit PixelLab.
 """
 import json
@@ -26,7 +28,7 @@ import figuren as F
 from figuren import Z, SEITEN, REIHEN, ROOT, ZIEL, AUSWAHL, rgb, lab, ist, inseln
 
 QS = os.path.join(F.HIER, 'quellen', 'skins')
-SKINS = {'delusional-monia': 'monia', 'lightning-fast-monia': 'monia', 'alien-invader-bartas': 'bartas'}
+SKINS = {'delusional-monia': 'monia', 'lightning-fast-monia': 'monia', 'alien-invader-bartas': 'bartas', 'beato-the-golden-witch': 'beato'}
 ANSICHTEN = ['s', 'sw', 'w', 'nw', 'n', 'ne', 'e', 'se']
 RECHTS = {'sw': 'se', 'w': 'e', 'nw': 'ne'}
 # Kleiderfarben, die im übertragenen Bild schwanken, auf die der Idle festgelegt (nur am Körper, nie am Kopf)
@@ -193,6 +195,93 @@ def wehe(k, seite, n):
     return o
 
 
+# ---- Beato the Golden Witch -------------------------------------------------------------------------------------------------------------------------------
+GOLD = 'beato-the-golden-witch'
+GHUT = {'782a31': 'a1623f', 'ab3c46': 'cd9c56', 'b05961': 'f8bc77', '44181c': '5a2001', '28181a': 'af2441', '3d2c2e': 'c73b56', '1a080a': '940825', '1a0607': '000200', '000000': '000200'}
+GKLEID = {'1a0607': '15080a', '1a080a': '15080a', '28181a': '2b1b1c', '3d2c2e': '503e3f', '290a0c': '301c25', 'ab3c46': 'd8dfe7', '782a31': 'd8dfe7', 'b05961': 'ffffff', '44181c': '471a1e', '000000': '000200', 'f4f7f3': '763940', 'f2ffff': '763940', '474946': '3f1517'}
+
+
+def goldidle(k):
+    return hero_idle[k // 24 * Z:k // 24 * Z + Z, k % 24 * Z:k % 24 * Z + Z]
+
+
+def tausche(a, farben):
+    o = a.copy()
+    for alt, neu in farben.items():
+        o[ist(a, [rgb(alt)])] = (*rgb(neu), 255)
+    return o
+
+
+def goldkopf(k, m):
+    """Ein Kopf der Butterfly Witch mit dem Hut der Golden Witch: braune Krempe, rote Kuppe (die Zuordnung ist die, mit der die alten Frames umgefärbt wurden, nur rückwärts)."""
+    o = tausche(k, GHUT)
+    kuppe, dunkel = inseln(ist(k, [rgb('28181a'), rgb('3d2c2e')]) & m), ist(k, [rgb('1a080a')]) & m
+    gross = max(kuppe, key=lambda i: i.sum(), default=np.zeros((Z, Z), bool))
+    for i in kuppe:                                    # nur die Kuppe selbst ist rot, der dunkle Rand der Krempe nicht
+        if i is not gross:
+            o[i] = (*rgb('5a2001'), 255)
+    o[dunkel & (nachbar(gross) < 2)] = (*rgb('000200'), 255)
+    return o
+
+
+def goldkleid(a, kopf_da, nacken):
+    """Kragen weiß, Kleid braunschwarz mit dem gekreuzten Muster (links braun, rechts orange), der lange Saum dunkelrot statt Strümpfe. nacken = (x, y): Das Muster hängt am Körper."""
+    o = tausche(a, GKLEID)
+    o[kopf_da] = a[kopf_da]
+    yy, xx = np.mgrid[:Z, :Z]
+    u, v = xx - nacken[0], yy - nacken[1]
+    stoff = ist(o, [rgb('2b1b1c'), rgb('503e3f')]) & ~kopf_da & (nachbar(o[..., 3] > 0) == 4)
+    o[stoff & (u >= 1) & ((u - v) % 5 == 0)] = (*rgb('e77a2f'), 255)
+    o[stoff & (u < 1) & ((u + v) % 4 == 0)] = (*rgb('73390b'), 255)
+    return o
+
+
+def goldbild(bew, seite, k):
+    i = AUSWAHL['beato'][bew]['b'][seite][1]
+    i = i[min(k, len(i) - 1)]
+    if isinstance(i, str) and i.startswith('alt:'):
+        y, x = (int(q) for q in i.split(':')[1:])
+        a = F.WALT[y * Z:y * Z + Z, x * Z:x * Z + Z]
+        if 9 <= x <= 13:                               # Hut in der Hand oder vor der Brust
+            hut = tausche(a, GHUT)
+            o = goldkleid(a, np.zeros((Z, Z), bool), (32, 35))
+            nur = F.dicker(ist(a, [rgb('782a31'), rgb('b05961'), rgb('44181c')]), 4) & (np.mgrid[:Z, :Z][1] > 38 if x == 9 else np.mgrid[:Z, :Z][0] > 34)
+            o[nur] = hut[nur]
+            return F.rasten(o, PAL[GOLD])
+        kopf_da = (np.mgrid[:Z, :Z][0] < 34) & (F.dicker(F.WKOPF[:Z, :Z, 3] > 0, 1))
+        o = goldkleid(a, kopf_da, (32, 35))
+        o[kopf_da] = goldkopf(a, kopf_da)[kopf_da]
+        return F.rasten(o, PAL[GOLD])
+    sch, i = bildnr('beato', bew, seite, k)
+    a = F.streifen('beato', *sch)[0][i]
+    v, d, dy, dx, aus = F._kopf[('beato', *sch)][i]
+    m = np.roll(F.drehkopf(F.kopf('beato', v, aus, i), d), (dy, dx), (0, 1))[..., 3] > 0
+    o = goldkleid(a, m, F.rueckenpunkt((v, d, dy, dx, aus))[:2])
+    o[m] = goldkopf(a, m)[m]
+    return F.rasten(o, PAL[GOLD])
+
+
+def idle_gold():
+    blatt = np.array(Image.open(os.path.join(ZIEL, 'beato-idle.png')).convert('RGBA'))
+    for r, (s, sp) in enumerate(REIHEN):
+        for k in range(48):
+            z = np.s_[r * Z:(r + 1) * Z, k * Z:(k + 1) * Z]
+            if s == 's':
+                blatt[z] = goldidle(k)
+                continue
+            a = blatt[z][:, ::-1] if sp else blatt[z]
+            kopf_da = np.zeros((Z, Z), bool)
+            kopf_da[:34] = F.dicker(F.WKOPF[:Z, SEITEN.index(s) * Z:SEITEN.index(s) * Z + Z, 3] > 0, 1)[:34]
+            o = goldkleid(a, kopf_da, (32, 35))
+            o[kopf_da] = goldkopf(a, kopf_da)[kopf_da]
+            o = F.rasten(o, PAL[GOLD])
+            blatt[z] = o[:, ::-1] if sp else o
+    return blatt
+
+
+hero_idle = np.array(Image.open(os.path.join(QS, GOLD + '-idle.png')).convert('RGBA'))
+
+
 def bildnr(figur, bew, seite, k):
     """(Bewegung, Seite, Saat, Bild) hinter Spalte k des Blatts."""
     saat, l = AUSWAHL[figur][bew]['b'][seite]
@@ -202,6 +291,8 @@ def bildnr(figur, bew, seite, k):
 
 
 def einzelbild(skin, bew, seite, k, rechts):
+    if skin == GOLD:
+        return goldbild(bew, seite, k)
     figur = SKINS[skin]
     sch, i = bildnr(figur, bew, seite, k)
     a = F.streifen(figur, *sch)[0][i]
@@ -374,7 +465,7 @@ def ohne_funkeln(o, skin, k):
 def backe(skin, bew):
     figur = SKINS[skin]
     if bew == 'idle':
-        Image.fromarray(idle_alien() if figur == 'bartas' else idle_monia(skin)).save(os.path.join(ZIEL, f'{skin}-idle.png'), optimize=True)
+        Image.fromarray(idle_alien() if figur == 'bartas' else idle_gold() if figur == 'beato' else idle_monia(skin)).save(os.path.join(ZIEL, f'{skin}-idle.png'), optimize=True)
         return
     m = json.load(open(os.path.join(ZIEL, f'{figur}-{bew}.json'), encoding='utf-8'))
     A = AUSWAHL[figur][bew]

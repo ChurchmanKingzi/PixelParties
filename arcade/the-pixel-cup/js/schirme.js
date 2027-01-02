@@ -26,6 +26,9 @@ export class Schirme {
     g.fillStyle = '#14285a'; g.fillRect(0, 0, 34, 34); g.fillStyle = raster(g, '#2b457e', 8); g.fillRect(0, 0, 34, 14); g.fillStyle = raster(g, '#08060c', 7); g.fillRect(0, 22, 34, 12);
     const fig = (anim, teil, blick, x, y) => { const f = new Figur(id, this.fb[id], x, y, blick); f.look = look; f.uhr = .3; f.starte(anim, 9); f.ereignisse = []; const [a] = f.blatt.teile[teil] || [f.blatt.marken.schlag]; f.bild = a; f.teil = 'schleife'; f.hoehe = 0; f.z = 0; M.figur(f); };
     if (id === 'monia') ({ w: () => { const q = this.b['fx-stern']; M.zelle(q, 0, 2, 7, 7); }, a: () => fig('a', 'sturz', 2, 17, 32), s: () => fig('s', 'schleife', 0, 21, 31), d: () => fig('d', 'schlag', 0, 13, 32) })[t]();
+    else if (id === 'beato') ({
+      w: () => { const q = this.b['fx-falter']; for (const [r, i, x, y] of [[2, 0, 5, 4], [0, 0, 17, 3], [2, 1, 24, 11], [1, 0, 11, 13], [3, 0, 20, 20], [0, 1, 4, 22], [2, 0, 13, 24]]) M.zelle(q, r, i, x, y); },
+      a: () => { const q = this.b['fx-boe']; g.drawImage(q.bild, 30, 8, 22, 40, 13, -3, 22, 40); fig('a', 'aktiv', 0, 11, 33); }, s: () => { const q = this.b['beato-falter']; M.zelle(q, 2, 0, -15, -16); }, d: () => { fx('faustknall', 1, 27, 18); fig('d', 'aktiv', 0, 13, 32); } })[t]();
     else ({ w: () => fx('kreuz', 2, 17, 17), a: () => { g.drawImage(this.b['fx-explosion-gross'].bild, 3 * this.b['fx-explosion-gross'].m.frameWidth + this.b['fx-explosion-gross'].m.anker[0] - 17, this.b['fx-explosion-gross'].m.anker[1] - 30, 34, 34, 0, 0, 34, 34); fig('los', 'schlag', 2, 17, 33); }, s: () => { fx('kreuz', 2, 8, 23); fx('kreuz', 2, 27, 23); fx('kreuz', 2, 17, 10); }, d: () => { fx('faustknall', 1, 27, 18); fig('d', 'schlag', 0, 11, 32); } })[t]();
     return this.lager[k] = c;
   }
@@ -75,9 +78,10 @@ export class Schirme {
     }
     const p = this.probe, { f, ziel, kampf } = p, geh = (a, x, y) => { const dx = x - a.x, dy = (y - a.y) / .8; if (Math.hypot(dx, dy) > 5 || (a.anim !== 'idle' && Math.hypot(dx, dy) > 2)) a.gehe(dx, dy); else a.gehe(0, 0); };
     if (p.wunsch && f.bereit) {
-      const t = p.wunsch; p.wunsch = null; if (Math.abs(f.y - 156) < 8 && f.x < ziel.x) { f.y += (156 - f.y) * .5; } if (kampf.faehigkeit(f, t, id === 'monia' && t === 'a' ? 2 : 0)) { p.taste = t; p.fern = id === 'bartas' && t === 's' ? 70 : 0; }      // das Dreierkreuz liegt weiter draußen: der Partner läuft hinein
+      const t = p.wunsch; p.wunsch = null; if (Math.abs(f.y - 156) < 8 && f.x < ziel.x) { f.y += (156 - f.y) * .5; } if (kampf.faehigkeit(f, t, id === 'monia' && t === 'a' ? 2 : 0)) { p.taste = t; p.fern = id === 'bartas' && t === 's' ? 70 : id === 'beato' && t === 'w' ? 46 : 0; p.halte = id === 'beato' && t === 's' ? 2.6 : 0; }      // das Dreierkreuz liegt weiter draußen: der Partner läuft hinein
     }
-    if (f.frei) { p.taste = kampf.kreuze.length ? p.taste : null; geh(f, 200, 156); if (f.anim === 'idle' && !p.taste) f.blick = 2; } if (!kampf.kreuze.length && f.frei) p.fern = 0;
+    f.gedrueckt = p.halte > 0 ? 's' : null; if (p.halte > 0) { p.halte -= dt; if (f.anim === 'falter') { const w = kampf.zeit * 2.6; geh(f, 212 + Math.cos(w) * 30, 154 + Math.sin(w) * 17); } }      // S „gedrückt halten“: eine Runde als Schmetterling
+    if (f.frei) { p.taste = kampf.kreuze.length || kampf.falter.length ? p.taste : null; geh(f, 200, 156); if (f.anim === 'idle' && !p.taste) f.blick = 2; } if (!kampf.kreuze.length && !kampf.falter.length && f.frei) p.fern = 0;
     if (ziel.frei) { geh(ziel, 200 + (p.fern || 30), 156); if (ziel.anim === 'idle') ziel.blick = 4; } ziel.schutz = f.schutz = 0;
     for (p.rest += dt; p.rest >= 1 / 60; p.rest -= 1 / 60) kampf.schritt(1 / 60); for (const [n, x] of kampf.klaenge.splice(0)) if (n !== 'schritt' && this.beiKlang) this.beiKlang(n, x);
     const g = p.c.getContext('2d'), r = kampf.ruckeln; g.setTransform(1, 0, 0, 1, -125 + (r > .5 ? Math.round(Math.sin(kampf.zeit * 90) * r * .3) : 0), -86); g.drawImage(this.bilder['arena-ring'], 0, 0); p.m.kampf(kampf); g.setTransform(1, 0, 0, 1, 0, 0);
@@ -93,7 +97,7 @@ export class Schirme {
     const g = this.g, id = KOEPFE[nr], h = HELDEN[id], look = aussehen[id], spiegel = wer === 1 && id === ichId, frei = auswahl.find(a => a.look === look).frei, p = this._probe(id, look, dt), farbe = wer ? CPU : SPIELER;
     this.grund(wer ? 'Choose your opponent' : 'Choose your fighter', 'Left / Right: fighter     Up / Down: skin     W A S D: show skill     Enter: choose     Esc: back');
     rahmen(g, 22, 48, 308, 224, farbe); g.drawImage(p.c, 26, 52, 300, 216);
-    const [art, wie] = GEWICHT_TEXT[ART[id].gewicht]; text(g, lookName(id, look), 176, 60, { an: 'm', gross: 2, farbe: '#ffffff', kontur: '#08060c' }); this.hp(h.lp, 176, 81, 2);      // feste Höhe für alle: frei über dem höchsten Kopf (Monia schwebt)
+    const [art, wie] = GEWICHT_TEXT[ART[id].gewicht]; const namen = umbruch(lookName(id, look), 148); namen.forEach((z, i) => text(g, z, 176, namen.length > 1 ? 54 + i * 17 : 62, { an: 'm', gross: 2, farbe: '#ffffff', kontur: '#08060c' })); this.hp(h.lp, 176, 90, 2);      // feste Höhe für alle: frei über dem höchsten Kopf (Monia schwebt); lange Namen brauchen zwei Zeilen
     text(g, art + ':', 34, 256, { farbe: '#fad54a' }); text(g, wie, 34 + breite(art + ':') + 5, 256, { farbe: '#ffffff' }); if (!frei) text(g, 'Locked! Unlock it in Pixel Parties first.', 34, 243, { farbe: gewarnt < 1 && Math.floor(gewarnt * 10) % 2 ? '#ffffff' : '#ff8566' }); else if (spiegel) text(g, 'Mirror match!', 34, 243, { farbe: '#fad54a' });
     this.lookfelder = []; if (auswahl.length > 1) auswahl.forEach((a, i) => { const x = 32, y = 96 + i * 42, an = a.look === look; rahmen(g, x, y, 34, 34, an ? (Math.floor(zeit * 4) % 2 ? '#ffffff' : farbe) : MATT, '#14285a'); g.drawImage(this.portraet(a.look), x + 3, y + 3); if (!a.frei) { g.fillStyle = raster(g, '#08060c', 5); g.fillRect(x + 3, y + 3, 28, 28); this.schloss(x + 21, y + 20); } this.lookfelder.push([x, y, 34, 34]); });
     rahmen(g, 340, 48, 278, 224, MATT);

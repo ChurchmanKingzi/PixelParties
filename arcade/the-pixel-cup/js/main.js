@@ -1,6 +1,6 @@
 // THE PIXEL CUP: Takt, Zustände (Titel, Auswahl, Kampf, Pause, Ergebnis), Steuerung und Ton. Ein Arena-Kampf eins gegen eins gegen den Computer (Spielgestalter 1.1.2027).
 // Aufbau: helden.js Kämpfer, Werte, Skins · arenen.js Arenen und Kampfflächen · figur.js Bewegungen und Übergänge · kampf.js Fähigkeiten, Schaden, Effekte ·
-// cpu.js Computergegner · duell.js Runden · bild.js Figuren und Effekte · schirme.js Kampfanzeige und Auswahl · ton.js Klänge. Der Kern (alles bis duell.js)
+// falter.js Beatos Falter, Kätzchen, Windstoß · cpu.js Computergegner · duell.js Runden · bild.js Figuren und Effekte · schirme.js Kampfanzeige und Auswahl · ton.js Klänge. Der Kern (alles bis duell.js)
 // zeichnet nicht und läuft in Node (test/the-pixel-cup.test.js).
 // Steuerung: Pfeiltasten oder rechte Maustaste (auch gehalten) laufen, W A S D Fähigkeiten, Esc Pause. Mit den Pfeiltasten zielt man, wohin man läuft bzw. schaut;
 // wer mit der Maus läuft, zielt mit dem Zeiger. Testhilfe: ?monia&gegner=bartas&arena=hoehle startet sofort (dazu &look=delusional-monia&gegnerlook=…), ?schau lässt den Computer beide spielen.
@@ -20,9 +20,9 @@ import { ton, ladeTon } from './ton.js';
 
 const feld = document.getElementById('feld'), g = feld.getContext('2d', { alpha: false }), adr = new URLSearchParams(location.search), ein = new Eingabe(window); g.imageSmoothingEnabled = false;
 const welt = document.createElement('canvas'); welt.width = B / 2; welt.height = H / 2; const w = welt.getContext('2d', { alpha: false });
-const BEWEGUNGEN = { monia: ['idle', 'flug', 'w', 'a', 's', 'd', 'treffer', 'schleudern', 'wackeln', 'ko', 'sieg'], bartas: ['idle', 'lauf', 'w', 'a', 'los', 's', 'd', 'treffer', 'schleudern', 'wackeln', 'ko', 'sieg'] };
-const EFFEKTE = ['aura', 'beben', 'explosion', 'explosion-klein', 'explosion-gross', 'faustknall', 'kreuz', 'stern', 'sternknall', 'wirbel'], ARENA = Object.keys(ARENEN);
-const blaetter = {}, figurblaetter = { monia: {}, bartas: {} }, bilder = {};
+const BEWEGUNGEN = { monia: ['idle', 'flug', 'w', 'a', 's', 'd', 'treffer', 'schleudern', 'wackeln', 'ko', 'sieg'], bartas: ['idle', 'lauf', 'w', 'a', 'los', 's', 'd', 'treffer', 'schleudern', 'wackeln', 'ko', 'sieg'], beato: ['idle', 'lauf', 'w', 'a', 's', 'falter', 'd', 'treffer', 'schleudern', 'wackeln', 'ko', 'sieg'] };
+const EFFEKTE = ['aura', 'beben', 'boe', 'explosion', 'explosion-klein', 'explosion-gross', 'falter', 'faustknall', 'glitzer', 'kaetzchen', 'kreuz', 'platzen', 'stern', 'sternknall', 'verwandlung', 'verwandlung-gross', 'wirbel'], ARENA = Object.keys(ARENEN);
+const blaetter = {}, figurblaetter = Object.fromEntries(KOEPFE.map(k => [k, {}])), bilder = {};
 const klick = () => klang('ui_click', { volume: 1 });
 
 let zustand = 'titel', nr = 0, zeit = 0, knoepfe = [], duell = null, bild = null, schirme = null, wartet = false, cam = [40, 38], ziel = null, maus = null, mitMaus = false, endeUhr = 0, titelfiguren = [];
@@ -82,8 +82,8 @@ function eingabe() {
   const f = duell.ich; let x = (ein.an('ArrowRight') ? 1 : 0) - (ein.an('ArrowLeft') ? 1 : 0), y = (ein.an('ArrowDown') ? 1 : 0) - (ein.an('ArrowUp') ? 1 : 0), blick = null;
   if (x || y) { ziel = null; mitMaus = false; } else if (ziel) { x = ziel[0] - f.x; y = (ziel[1] - f.y) / .8; if (Math.hypot(x, y) < 3) { ziel = null; x = y = 0; } }
   if (mitMaus && maus) { const [mx, my] = inWelt(maus), dx = mx - f.x, dy = my - (f.y - 14); if (Math.hypot(dx, dy) > 4) blick = richtung(dx, dy); }
-  const code = (t) => 'Key' + t.toUpperCase(); let taste = TASTEN.find(t => ein.neu(code(t))) || null; if (taste) { gehaltenTaste = taste; gehaltenSeit = zeit; } else if (gehaltenTaste && ein.an(code(gehaltenTaste))) { if (zeit - gehaltenSeit > .25 && f.bereit) taste = gehaltenTaste; } else gehaltenTaste = null;      // gehalten: immer wieder
-  return { x, y, taste, blick };
+  const code = (t) => 'Key' + t.toUpperCase(); let taste = TASTEN.find(t => ein.neu(code(t))) || null; if (taste) { gehaltenTaste = taste; gehaltenSeit = zeit; } else if (gehaltenTaste && ein.an(code(gehaltenTaste))) { if (zeit - gehaltenSeit > .25 && f.bereit && !(f.katze > 0)) taste = gehaltenTaste; } else gehaltenTaste = null;      // gehalten: immer wieder
+  return { x, y, taste, blick, halt: gehaltenTaste };      // halt: Beatos Schmetterlingsgestalt dauert, solange S gedrückt ist
 }
 let rest = 0;
 function kampfTakt(dt) {
@@ -146,14 +146,15 @@ function bildtakt(jetzt) {
 // ── Laden: erst, was der Titel zeigt, dann der Rest ──
 const laden = ladebild(document.getElementById('start'), document.getElementById('laden'), feld);
 const blatt = async (n) => { const [b, m] = await Promise.all([ladeBild('sprites/' + n + '.png'), fetch('sprites/' + n + '.json').then(r => { if (!r.ok) throw new Error('Fehlt: ' + n); return r.json(); })]); blaetter[n] = { bild: b, m }; const [id, ...a] = n.split('-'); if (figurblaetter[id]) figurblaetter[id][a.join('-')] = m; };
-const skinblatt = async (id, look, a) => { const q = await ladeBild('sprites/' + look + '-' + a + '.png'); blaetter[look + '-' + a] = { bild: q, get m() { return figurblaetter[id][a]; } }; };      // Zeiten, Düsen … sind die des Originals
+const skinblatt = async (id, look, a) => { if (a === 'falter') { blaetter[look + '-falter'] = { get bild() { return blaetter['beato-falter'].bild; }, get m() { return figurblaetter[id][a]; } }; return; }      // als Schmetterling sieht Beato immer gleich aus
+  const q = await ladeBild('sprites/' + look + '-' + a + '.png'); blaetter[look + '-' + a] = { bild: q, get m() { return figurblaetter[id][a]; } }; };      // Zeiten, Düsen … sind die des Originals
 const hole = async (n) => { bilder[n] = await ladeBild('sprites/' + n + '.png'); };
 let alles = null;
 Promise.all([ladeSchrift(), hole('titel'), ...['monia-idle', 'monia-flamme', 'bartas-idle'].map(blatt)]).then(async () => {
-  alles = Promise.all([ladeTon(), hole('pokal'), hole('hp'), ...KOEPFE.flatMap(looks).map(l => hole('portraet-' + l)), ...Object.values(ARENEN).flatMap(a => [hole(a.bild), hole(a.bild + '-klein')]), ...KOEPFE.flatMap(id => BEWEGUNGEN[id].filter(a => a !== 'idle').map(a => blatt(id + '-' + a))), ...KOEPFE.flatMap(id => looks(id).slice(1).flatMap(look => BEWEGUNGEN[id].map(a => skinblatt(id, look, a)))), ...EFFEKTE.map(e => blatt('fx-' + e))]);
+  alles = Promise.all([ladeTon(), hole('pokal'), hole('hp'), ...KOEPFE.flatMap(looks).map(l => hole('portraet-' + l)), blatt('beato-fluegel'), ...Object.values(ARENEN).flatMap(a => [hole(a.bild), hole(a.bild + '-klein')]), ...KOEPFE.flatMap(id => BEWEGUNGEN[id].filter(a => !blaetter[id + '-' + a]).map(a => blatt(id + '-' + a))), ...KOEPFE.flatMap(id => looks(id).slice(1).flatMap(look => BEWEGUNGEN[id].map(a => skinblatt(id, look, a)))), ...EFFEKTE.map(e => blatt('fx-' + e))]);
   bild = new Bild(w, blaetter); schirme = new Schirme(g, blaetter, figurblaetter, bilder); schirme.beiKlang = (n, x) => ton(n, x);
   titelfiguren = [new Figur('monia', figurblaetter.monia, 84, 156, 1), new Figur('bartas', figurblaetter.bartas, 236, 156, 3)];
   await freigabe(); gehe('titel');
-  const ich = KOEPFE.findIndex(k => adr.has(k)); if (ich >= 0) { await alles; wahl.ich = ich; wahl.gegner = Math.max(0, KOEPFE.indexOf(adr.get('gegner') || KOEPFE[1 - ich])); wahl.arena = Math.max(0, ARENA.indexOf(adr.get('arena'))); for (const [n, W, i] of [['look', wahl.ichLook, wahl.ich], ['gegnerlook', wahl.gegnerLook, wahl.gegner]]) if (looks(KOEPFE[i]).includes(adr.get(n))) W[KOEPFE[i]] = adr.get(n); gegnerAnders(); kampfBeginnt(); }
+  const ich = KOEPFE.findIndex(k => adr.has(k)); if (ich >= 0) { await alles; wahl.ich = ich; wahl.gegner = Math.max(0, KOEPFE.indexOf(adr.get('gegner') || KOEPFE[ich ? 0 : 1])); wahl.arena = Math.max(0, ARENA.indexOf(adr.get('arena'))); for (const [n, W, i] of [['look', wahl.ichLook, wahl.ich], ['gegnerlook', wahl.gegnerLook, wahl.gegner]]) if (looks(KOEPFE[i]).includes(adr.get(n))) W[KOEPFE[i]] = adr.get(n); gegnerAnders(); kampfBeginnt(); }
   letzte = performance.now(); male(0); laden.fertig(); requestAnimationFrame(bildtakt); window.__pokal = { get duell() { return duell; }, get zustand() { return zustand; }, alles };
 });
