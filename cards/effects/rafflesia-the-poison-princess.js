@@ -142,7 +142,7 @@ module.exports = {
       // unconsumed and consume the HOPT for nothing.
       const cardDB = engine._getCardDB();
       let hasMatch = false;
-      for (const cn of (ps.hand || [])) {
+      for (const { name: cn } of engine.handUndVorratPlaetze(pi)) {   // auch Crestinas Vorrat: die geschenkte Action nimmt sie genauso
         const cd = cardDB[cn];
         if (!cd || cd.cardType !== 'Spell' || engine.isHandPlayLocked(pi, cn)) continue;
         if (cd.spellSchool1 !== otherSchool && cd.spellSchool2 !== otherSchool) continue;

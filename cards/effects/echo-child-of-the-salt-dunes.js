@@ -56,7 +56,7 @@ const seite = (engine, inst) => (typeof engine.physicalSide === 'function' ? eng
 
 /** Zonen, in die Echo (Spalte `heroIdx` auf Brettseite `feld`) die Kopie beschwören darf. */
 function zonenFuer(engine, pi, feld, heroIdx, name) {
-  return eligibleSummonZones(engine, pi, name, { nachKontrolle: true, alsAktion: true })
+  return eligibleSummonZones(engine, pi, name, { nachKontrolle: true, alsAktion: true, quelle: 'kopie' })
     .filter(z => z.owner === feld && z.heroIdx === heroIdx);
 }
 

@@ -179,7 +179,7 @@ module.exports = {
     if (!inst || inst.zone !== 'discard') return false;
     if (ablageAusgangGesperrt(engine, pi)) return false;   // sie käme nicht aus der Ablage heraus — das Löschen der Area wäre umsonst
     if (areaZiele(engine).length === 0) return false;
-    return eligibleSummonZones(engine, pi, CARD_NAME, { nachKontrolle: true }).length > 0;
+    return eligibleSummonZones(engine, pi, CARD_NAME, { nachKontrolle: true, quelle: 'discard' }).length > 0;
   },
 
   async onDiscardEffect(engine, pi, inst) {
@@ -188,7 +188,7 @@ module.exports = {
     if (!ps || !inst || inst.zone !== 'discard') return false;
     if (!(ps.discardPile || []).includes(CARD_NAME)) return false;
 
-    const zonen = eligibleSummonZones(engine, pi, CARD_NAME, { nachKontrolle: true });
+    const zonen = eligibleSummonZones(engine, pi, CARD_NAME, { nachKontrolle: true, quelle: 'discard' });
     if (zonen.length === 0 || areaZiele(engine).length === 0) return false;
 
     // Erst alles wählen (abbrechbar), dann bezahlen, dann beschwören.
@@ -212,7 +212,7 @@ module.exports = {
     if (!(ps.discardPile || []).includes(CARD_NAME)) return false;   // zwischenzeitlich weg
     // Zone könnte sich durch die Löschung geändert haben — neu prüfen.
     const seite = ziel.owner ?? pi;
-    const frei = eligibleSummonZones(engine, pi, CARD_NAME, { nachKontrolle: true })
+    const frei = eligibleSummonZones(engine, pi, CARD_NAME, { nachKontrolle: true, quelle: 'discard' })
       .some(z => z.heroIdx === ziel.heroIdx && z.slotIdx === ziel.slotIdx && (z.owner ?? pi) === seite);
     if (!frei) return true;   // Preis ist bezahlt, die Zone ist weg — verfällt
 

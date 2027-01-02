@@ -431,12 +431,14 @@ module.exports = {
         // onPlay + afterSpellResolved with _skipReactionCheck (we
         // are inside Love Shot's resolution — its own reaction
         // window already fired).
+        const _besitzer = ausVorrat ? pi : engine._handOriginAt(ps, handIndex) ?? pi;   // gestohlene Karte: Area und Anhängsel bleiben Karten ihres Besitzers
         const loveQuelle = ausVorrat ? { liste: ps.creationZone, ausVorrat: true, idx: handIndex } : null;
         if (loveQuelle) engine.rxNimm(ps, loveQuelle); else engine.takeFromPileSync(ps, 'hand', handIndex);
         const inst = engine._trackCard(chosenName, pi, 'hand', sel.heroIdx, -1);
+        inst.originalOwner = _besitzer;
         if (heroSeite !== pi) inst.heroOwner = heroSeite;   // W17d: eigene Spalte = ganz normaler eigener Guss (wie in doPlaySpell)
 
-        const rahmen = engine.innererGuss(pi, chosenName, { heroIdx: sel.heroIdx, heroOwner: heroSeite });   // Nachbereitung wie bei jedem Guss (Calm Diatribe, „end your turn", Negation …)
+        const rahmen = engine.innererGuss(pi, chosenName, { heroIdx: sel.heroIdx, heroOwner: heroSeite, stufe: {} });   // Nachbereitung wie bei jedem Guss (Calm Diatribe, „end your turn", Negation …)
         gs._immediateActionContext = true;
         gs._spellCancelled = false;
         // Der Verbleib („aufs Brett", „zurück auf die Hand") gehört dem NACHGUSS, nicht Love Shot; ihn wirkt der geliehene Hero (`engine.innererGuss`).
@@ -569,6 +571,7 @@ module.exports = {
             }
             rahmen.austragen(inst);
           }
+          else if (!ausVorrat) engine._consumeHandCardOrigin(pi, chosenName);   // liegt als Area auf dem Brett: Herkunftsbuch der Handkarte abschließen
           engine.log('love_shot_action', {
             player: ps.username, target: targetHero.name,
             card: chosenName, cardType: chosenCd.cardType,

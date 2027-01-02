@@ -290,7 +290,7 @@ async function castLearningSpell(engine, pi, heroIdx, hero, cardName, abilityZon
   // Die ANGEKLICKTE Kopie (`wunschIdx`), solange sie dort noch liegt: zwei gleiche Spells können verschieden stark gesenkt sein.
   const findChosenInHand = () => {
     const kopien = handIndicesWithoutResolving(ps).filter(i => ps.hand[i] === cardName);
-    return !ausVorrat && kopien.includes(wunschIdx) ? wunschIdx : kopien[0] ?? -1;
+    return ausVorrat ? kopien.at(-1) ?? -1 : kopien.includes(wunschIdx) ? wunschIdx : kopien[0] ?? -1;   // aus dem Vorrat: liegt still am Ende der Hand
   };
   if (findChosenInHand() < 0) { zurueckInDenVorrat(); return false; }
 
@@ -359,7 +359,7 @@ async function castLearningSpell(engine, pi, heroIdx, hero, cardName, abilityZon
   // ── Step 2: reaction window (spell still in hand — Anti Magic
   // Shield / The Master's Plan can negate). ──
   // Aktivierungskosten VOR der Kette wie in `doPlaySpell`/`_castSpellImmediately` (Pyramid of Schemers: „Pay any amount of Gold when you play this card"); `false` = abgebrochen.
-  const rahmen = engine.innererGuss(pi, cardName, { heroIdx, heroOwner: hs, aufHand: true });   // Marken, Verbleib, Handplatz und Wirker dieses Nachgusses — nicht die des auslösenden Spells
+  const rahmen = engine.innererGuss(pi, cardName, { heroIdx, heroOwner: hs, aufHand: true, platz: findChosenInHand(), stufe: ausVorrat ? {} : { handIdx: findChosenInHand() } });   // Marken, Verbleib, Handplatz und Wirker dieses Nachgusses — nicht die des auslösenden Spells
   const abbrechen = () => {
     rahmen.ende({ abgebrochen: true });
     if (gs.hoptUsed) delete gs.hoptUsed[learningHopt(pi, hs, heroIdx, abilityZoneSlot)];
@@ -407,9 +407,9 @@ async function castLearningSpell(engine, pi, heroIdx, hero, cardName, abilityZon
   // derselbe Ausgang wie eine Negation: gespielt, Ablage, keine Wisdom.
   // Die Logzeile schreibt dann die Engine (`chain_link_fizzled`).
   if (chainResult.negated || chainResult.fizzled) {
-    rahmen.ende();
-    const i = findChosenInHand();
-    if (i >= 0) engine.takeFromPileSync(ps, 'hand', i);
+    const { platz } = rahmen.ende();
+    const i = platz >= 0 ? platz : findChosenInHand();
+    if (i >= 0) { engine.takeFromPileSync(ps, 'hand', i); engine.notePlayedFromHand(pi); }
     engine.legeInStapel(engine.handKartenBesitzerPs(ps, cardName), chainResult.negatedToDeleted ? 'deleted' : 'discard', cardName);   // W3/W5a: Stapel des permanenten Besitzers
     if (handInst) rahmen.austragen(handInst);
     if (!chainResult.negatedLimitBleibt) engine.effektGussVerbuchen(pi, cardName);   // 14.12.2026: negiert = Aktivierung begonnen → Einmal-Limits verbraucht (wie `_castSpellImmediately`)
@@ -489,7 +489,7 @@ async function castLearningSpell(engine, pi, heroIdx, hero, cardName, abilityZon
   // bleibt auf der Hand, der Einmal-pro-Zug-Stempel dieses Slots wird frei, keine Wisdom-Kosten (bisher: „gilt als verpufft", Karte in die Ablage).
   if (cancelled && !placed) return abbrechen();
 
-  const ix = verbleib.weg ? -1 : findChosenInHand();
+  const ix = verbleib.weg ? -1 : verbleib.platz >= 0 ? verbleib.platz : findChosenInHand();
   if (ix >= 0) engine.takeFromPileSync(ps, 'hand', ix);
 
   if (verbleib.weg) { /* hat sich schon selbst abgelegt (Mass Multiplication, Live Show …) */ }

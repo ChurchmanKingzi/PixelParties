@@ -213,6 +213,14 @@ function wirkendeHandkopie(ps, cardName) {
   return { idx: rc?.name === cardName && !rc.fromCreation ? getResolvingHandIndex(ps) : -1, eintrag: null };
 }
 
+/** Wie `wirkendeHandkopie().idx`, aber nur der gemerkte Platz (keine Ersatzsuche nach dem Namen): -1, sobald die Kopie die Hand verlassen hat. */
+function aufloesenderPlatzGenau(ps, cardName) {
+  const eintrag = (ps?._zusatzAufloesend || []).findLast(e => !e.vorrat && !e.weg && e.name === cardName);
+  if (eintrag) return zusatzPlatz(ps, eintrag);
+  const k = Object.keys(ps?._handResolving || {}).find(x => ps._handResolving[x]?.n === cardName && ps.hand?.[+x] === cardName);
+  return k === undefined ? -1 : +k;
+}
+
 function eligibleIndicesWithoutResolving(ps) {
   return () => handIndicesWithoutResolving(ps);
 }
@@ -335,6 +343,8 @@ module.exports = {
   andereHandIndizes,
   aufloesendeIndizes,
   wirkendeHandkopie,
+  aufloesenderPlatzGenau,
+  zusatzPlatz,
   zusatzBeginnen,
   zusatzEnden,
   spielfrageNichtAusHand,

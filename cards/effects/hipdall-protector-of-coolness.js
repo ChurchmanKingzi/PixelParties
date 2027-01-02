@@ -167,7 +167,7 @@ module.exports = {
 //   (oder mit Alice geteilte) Zone; übernommene Heroes zählen, abgegebene nicht.
 async function summonFromStack(engine, pi, cardName) {
   // Der Helden-Klick nimmt die erste Zone der Liste, also mit Alice die geteilte (W63a).
-  const targets = require('./_coolness-shared').platzZiele(engine, require('./_summon-eligibility').eligibleSummonZones(engine, pi, cardName, { nachKontrolle: true })
+  const targets = require('./_coolness-shared').platzZiele(engine, require('./_summon-eligibility').eligibleSummonZones(engine, pi, cardName, { nachKontrolle: true, quelle: 'coolnessStack' })
     .map(({ owner, heroIdx, slotIdx, shared }) => ({ seite: owner, heroIdx, slotIdx, ...(shared ? { shared: true } : {}) })));
   if (targets.length === 0) return { aborted: true, reason: 'no_legal_target' };
 

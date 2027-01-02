@@ -129,10 +129,8 @@ module.exports = {
 
       const eligibleSpells = [];
       const seen = new Set();
-      for (const i of engine._handIndizesOhneAufloesende(ps)) {   // nicht die gerade auflösende(n) Kanone(n)
-        const cardName = ps.hand[i];
+      for (const { name: cardName, ort } of engine.handUndVorratPlaetze(pi)) {   // auch Crestinas Vorrat; ohne die gerade auflösende(n) Kanone(n) und Karten unter der Hand-Spielsperre
         if (seen.has(cardName)) continue;
-        if (engine.handEinsatzGesperrt(pi, cardName)) continue;   // Hand-Spielsperre (Knight of Kings [W], You are the Chosen One!!!)
         const cd = cardDB[cardName];
         if (!cd || !hasCardType(cd, 'Spell')) continue;
         // „a level 1 or lower Destruction Spell": der Text schränkt den Untertyp nicht ein — Normal, Attachment, Area (Rioting Village, Doom Clock); Reactions/Surprises haben ihr eigenes Fenster.
@@ -143,7 +141,7 @@ module.exports = {
         if (cd.spellSchool1 !== 'Destruction Magic' && cd.spellSchool2 !== 'Destruction Magic') continue;
         // Effective level (Mana Absorbing Crystal's +1 / future
         // hand-active reducers / per-slot offsets).
-        const lvl = engine.effectiveCardLevel(cd, pi, { handIdx: i });
+        const lvl = engine.effectiveCardLevel(cd, pi, ort);
         if (lvl > 1) continue;
         // ★ v1446 (Befund: VPC bot den Folgezauber nur bei echter
         // Destruction Magic an). Die Spielbarkeit ist dieselbe wie beim
@@ -158,7 +156,7 @@ module.exports = {
             || engine.effectiveSchoolLevelForCaster(cd.spellSchool2, pi, heroIdx) >= lvl);
         // Als Befund 29.9.: Stufen/Wisdom aus der Spalte des (geliehenen) Wirkers.
         const _hs = ctx.cardHeroOwner ?? pi;
-        if (!perOverride && !engine.heroMeetsLevelReq(_hs, heroIdx, cd, _hs !== pi ? { handIdx: i, levelSourcePi: pi } : { handIdx: i })) continue;
+        if (!perOverride && !engine.heroMeetsLevelReq(_hs, heroIdx, cd, _hs !== pi ? { ...ort, levelSourcePi: pi } : ort)) continue;
         // Wisdom-Bezahlbarkeit wie in den anderen Zusatzaktions-Prompts:
         // reicht die Hand (ohne den Zauber selbst) nicht, faellt er weg.
         if (!perOverride) {
@@ -211,10 +209,10 @@ module.exports = {
       // `_castSpellImmediately` mit `alsZusatzaktion`: Auftritt, Flug in die
       // Ablage, afterSpellResolved und die Meldung als ausgefuehrte Aktion
       // (Madame, Bleeding …) kommen von dort.
-      const handIdx = engine.handkopieMitStufe(pi, bonusSpellName, { maxStufe: 1 });   // die Kopie, die „level 1 or lower" ist (Divine Gift of Magic senkt genau eine)
-      if (handIdx < 0) return;
+      const quelle = engine.handOderVorratKopie(pi, bonusSpellName, { maxStufe: 1 });   // die Kopie, die „level 1 or lower" ist (Divine Gift of Magic senkt genau eine)
+      if (!quelle) return;
       const bonusRes = await engine._castSpellImmediately(pi, heroIdx, bonusSpellName, {
-        fromZone: 'hand', pool: ps.hand, poolIndex: handIdx,
+        fromZone: 'hand', pool: quelle.liste, poolIndex: quelle.idx,
         by: 'Victory Phoenix Cannon', alsZusatzaktion: true, heroOwner: ctx.cardHeroOwner ?? pi,   // Als Befund 29.9.: Brettseite des Wirkers
       });
       if (!bonusRes || bonusRes.cancelled) return;   // abgebrochen → kein Rueckstoss

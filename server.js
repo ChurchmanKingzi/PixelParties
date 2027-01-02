@@ -6462,6 +6462,9 @@ function attachRarityToState(gs, state) {
   } catch (err) { console.error('[rarity] Zustand nicht beschriftbar:', err.message); }
 }
 
+/** Namen der Karten, die `ps` „von der Hand" spielt: Hand und Crestinas Vorrat (True Fairy Crestina: „as if they were part of your hand") — Grundlage der Namenslisten für den Client. */
+const eigeneKarten = (ps) => [...new Set([...(ps?.hand || []), ...(ps?.creationZone || [])])];
+
 function sendGameState(room, playerIdx, extra) {
   if (room.engine?._fastMode) return; // Silent during MCTS simulations.
   // ── STILLGELEGTE ENGINE SENDET NICHTS MEHR ────────────────────────
@@ -6911,13 +6914,13 @@ function sendGameState(room, playerIdx, extra) {
       // G1 (A09-11): Handartefakte mit Stufen-Preis (`manualGoldCost` ohne `goldPerTarget`: Capture Net, Dark Gear, Staff of Illusions …)
       // pruefen Gold-Kosten selbst (Kosten 0 moeglich) - der Client darf sie unter der Sperre nicht pauschal ausgrauen (Grau-Liste: `unactivatableArtifacts`).
       goldLockSelfChecked: (ps.goldLocked && pi === playerIdx)
-        ? [...new Set((ps.hand || []).filter(n => { const sc = loadCardEffect(n); return !!sc?.manualGoldCost && !sc.goldPerTarget; }))] : [],
+        ? eigeneKarten(ps).filter(n => { const sc = loadCardEffect(n); return !!sc?.manualGoldCost && !sc.goldPerTarget; }) : [],
       // X-Kosten-Artefakte (`manualGoldCost`: Dark Gear, Staff of Illusions, Capture Net, Beer, Cool Presents, Book of Doom, Cool Repair):
       // der Preis in cards.json ist nur der Preis JE EINHEIT (Stufe, Ziel, Karte) - die Gesamtkosten koennen 0 sein (Stufe-0-Kreatur,
       // kein Ziel). Der Client darf sie deshalb nicht am Grundpreis ausgrauen; ob die Karte spielbar ist, sagen `unactivatableArtifacts`
       // (`canActivate`/Ziele nach echten Kosten, bei `goldPerTarget` auch die Goldsperre) und der Zielwaehler (`maxTotal`).
       selfPricedArtifacts: pi === playerIdx
-        ? [...new Set((ps.hand || []).filter(n => !!loadCardEffect(n)?.manualGoldCost))] : [],
+        ? eigeneKarten(ps).filter(n => !!loadCardEffect(n)?.manualGoldCost) : [],
       drawLocked: ps.drawLocked || false,
       // v1068: reiner Such-Lock (Cats of the Pharaoh) — Draws bleiben frei.
       // ★ v1123 („The Thing in the Ship", Als Vorgabe 15.9.): der
@@ -6967,7 +6970,7 @@ function sendGameState(room, playerIdx, extra) {
       drawLockBlockedCards: (ps.drawLocked && pi === playerIdx) ? (() => {
         const blocked = new Set();
         const dlDB = getCardDB();
-        for (const cn of ps.hand) {
+        for (const cn of eigeneKarten(ps)) {
           const scr = loadCardEffect(cn);
           if (!scr?.blockedByDrawLock) continue;
           const cd = dlDB[cn];
@@ -6979,19 +6982,16 @@ function sendGameState(room, playerIdx, extra) {
       // v1069: graut Karten aus, die gerade nichts bewirken können (Such-, Schadens-, Erste-Runden-Sperre, leeres Deck, Knight of Kings …).
       // Ob gesperrt ist, entscheidet allein `_cardBlockedBySearchLock` — dieselbe Prüfung wie beim Spielen (keine zweite Liste der Sperren hier).
       searchLockBlockedCards: (pi === playerIdx) ? (() => {
-        const blocked = new Set();
         const slDB = getCardDB();
-        for (const cn of ps.hand) {
+        return room.engine?.gesperrteKartennamen?.(pi, (cn) => {
           const scr = loadCardEffect(cn);
-          if (!scr) continue;
-          if (room.engine?._cardBlockedBySearchLock?.(scr, slDB[cn], ps, pi)) blocked.add(cn);
-        }
-        return [...blocked];
+          return !!scr && !!room.engine._cardBlockedBySearchLock?.(scr, slDB[cn], ps, pi);
+        }) ?? [];
       })() : [],
       handLockBlockedCards: (ps.handLocked && pi === playerIdx) ? (() => {
         const blocked = new Set();
         const handCardDB = getCardDB();
-        for (const cn of ps.hand) {
+        for (const cn of eigeneKarten(ps)) {
           const scr = loadCardEffect(cn);
           if (!scr?.blockedByHandLock) continue;
           const cd = handCardDB[cn];
@@ -7009,7 +7009,7 @@ function sendGameState(room, playerIdx, extra) {
         }
         return [...blocked];
       })() : [],
-      neverPlayableCards: pi === playerIdx ? ps.hand.filter(cn => loadCardEffect(cn)?.neverPlayable) : [],
+      neverPlayableCards: pi === playerIdx ? eigeneKarten(ps).filter(cn => loadCardEffect(cn)?.neverPlayable) : [],
       // Karten, deren EIGENES Gate (`canPlayWithHero`) sie gerade
       // sperrt — Debt-O-Tron: „only while you have less than 0 Gold",
       // „only summon 1 per turn", und die Handkarte, die als Kosten
@@ -7019,11 +7019,11 @@ function sendGameState(room, playerIdx, extra) {
       // Report). Geprueft gegen ALLE eigenen Helden: gesperrt ist eine
       // Karte nur, wenn sie bei KEINEM spielbar waere.
       // ★ W78 (Backstab): Handkarten, die KEINEN Wirker-Helden fragen (`playsWithoutHero`) — der Client spielt sie per Klick/Ziehen ohne Heldenwahl (der Server bucht die Aktion selbst).
-      herolessHandCards: pi === playerIdx ? [...new Set((ps.hand || []).filter(cn => { try { return !!loadCardEffect(cn)?.playsWithoutHero; } catch { return false; } }))] : [],
+      herolessHandCards: pi === playerIdx ? eigeneKarten(ps).filter(cn => { try { return !!loadCardEffect(cn)?.playsWithoutHero; } catch { return false; } }) : [],
       // ★ W78 (Backstab): Gegnerhelden, auf die man eine solche Karte ZIEHEN kann (sie führen die Attack aus): `{ Kartenname: [{ owner, heroIdx }] }`.
       herolessAngreifer: (pi === playerIdx && room.engine && gs.activePlayer === pi) ? (() => {
         const out = {};
-        for (const cn of new Set((ps.hand || []))) {
+        for (const cn of eigeneKarten(ps)) {
           try {
             const sc = loadCardEffect(cn);
             if (!sc?.playsWithoutHero || typeof sc.herolosAusfuehrer !== 'function') continue;
@@ -7034,19 +7034,16 @@ function sendGameState(room, playerIdx, extra) {
         return out;
       })() : {},
       cardGateBlockedCards: pi === playerIdx ? (() => {
-        const raus = new Set();
+        const gesperrt = (cn) => {
         // ★ v1308 (Als Vorgabe 23.9.): „You can only control 1 X" — liegt
         // schon eine eigene Kopie offen auf dem Brett, sind die Kopien in
         // der Hand ausgegraut. Aus dem Kartentext, gilt fuer ALLE solchen
         // Creatures (die Sperre selbst sitzt weiter in `beforeSummon`).
-        for (const cn of new Set(ps.hand || [])) {
-          if (room.engine?.nurEinerSchonKontrolliert?.(pi, cn)) raus.add(cn);
-        }
-        for (const cn of new Set(ps.hand || [])) {
-          let sc = null;
-          try { sc = loadCardEffect(cn); } catch { continue; }
-          if (typeof sc?.canPlayWithHero !== 'function') continue;
-          const cd = getCardDB()[cn];
+        if (room.engine?.nurEinerSchonKontrolliert?.(pi, cn)) return true;
+        let sc = null;
+        try { sc = loadCardEffect(cn); } catch { return false; }
+        const cd = getCardDB()[cn];
+        if (typeof sc?.canPlayWithHero === 'function') {
           let irgendwoSpielbar = false;
           for (let hi = 0; hi < (ps.heroes || []).length; hi++) {
             if (!ps.heroes[hi]?.name) continue;
@@ -7061,28 +7058,16 @@ function sendGameState(room, playerIdx, extra) {
               try { return !!room.engine._mitWirker(pi, heroIdx, physOwner, () => sc.canPlayWithHero(gs, pi, heroIdx, cd, room.engine)); } catch { return true; }
             });
           }
-          if (!irgendwoSpielbar) raus.add(cn);
+          if (!irgendwoSpielbar) return true;
         }
         // v826: Karten, die NUR Stapel-Bewegung sind, unter der Stapel-
         // Ausgangssperre (Knight of Kings [B]) — gleicher Kanal, damit
         // der Client sie ausgraut.
-        if (room.engine?.isPileLockedFor?.(pi)) {
-          for (const cn of new Set(ps.hand || [])) {
-            let sc = null;
-            try { sc = loadCardEffect(cn); } catch { continue; }
-            const cd = getCardDB()[cn];
-            if (sc?.blockedByPileLock && cd?.cardType !== 'Creature') raus.add(cn);
-          }
-        }
-        if (ps.summonLocked) {   // v834: Summon-only-Karten unter Summon-Lock ausgrauen
-          for (const cn of new Set(ps.hand || [])) {
-            let sc = null;
-            try { sc = loadCardEffect(cn); } catch { continue; }
-            const cd = getCardDB()[cn];
-            if (sc?.blockedBySummonLock && cd?.cardType !== 'Creature') raus.add(cn);
-          }
-        }
-        return [...raus];
+        if (cd?.cardType === 'Creature') return false;
+        if (sc?.blockedByPileLock && room.engine?.isPileLockedFor?.(pi)) return true;
+        return !!sc?.blockedBySummonLock && !!ps.summonLocked;   // v834: Summon-only-Karten unter Summon-Lock ausgrauen
+        };
+        return room.engine?.gesperrteKartennamen?.(pi, gesperrt) ?? eigeneKarten(ps).filter(gesperrt);
       })() : [],
       // Per-instance hand-card level offsets (Rocky Slime, persistent
       // — carries onto the summoned support instance). Owner-only:
@@ -7275,9 +7260,9 @@ function sendGameState(room, playerIdx, extra) {
       // der Client behandelt Namen aus dieser Liste als immer bezahlbar.
       // Nur die eigene Hand, und nur Namen — kein Kartenskript im Client.
       goldSelfOverdraftCards: pi === playerIdx
-        ? [...new Set((ps.hand || []).filter(n => {
+        ? eigeneKarten(ps).filter(n => {
             try { return !!loadCardEffect(n)?.selfGoldOverdraft; } catch { return false; }
-          }))]
+          })
         : [],
       permanents: ps.permanents || [],
       coolnessStack: ps.coolnessStack || [],
@@ -7373,7 +7358,7 @@ function sendGameState(room, playerIdx, extra) {
     customPlacementCards: (() => {
       const ps2 = gs.players[playerIdx];
       const names = new Set();
-      for (const cn of (ps2?.hand || [])) {
+      for (const cn of eigeneKarten(ps2)) {
         if (names.has(cn)) continue;
         const s = loadCardEffect(cn);
         if (s?.customPlacement) names.add(cn);
@@ -7406,11 +7391,11 @@ function sendGameState(room, playerIdx, extra) {
     // explicit drop slot is the player's host pick (signalled via
     // `viaDragDrop` on the play_creature payload).
     // Karten, die sich selbst anderswo platzieren (`platziertSelbst`): spielbar auch, wenn alle eigenen Support Zones belegt sind.
-    selbstPlatzierendCards: [...new Set(gs.players[playerIdx]?.hand || [])].filter(cn => loadCardEffect(cn)?.platziertSelbst),
+    selbstPlatzierendCards: eigeneKarten(gs.players[playerIdx]).filter(cn => loadCardEffect(cn)?.platziertSelbst),
     customHostPickCards: (() => {
       const ps2 = gs.players[playerIdx];
       const names = new Set();
-      for (const cn of (ps2?.hand || [])) {
+      for (const cn of eigeneKarten(ps2)) {
         if (names.has(cn)) continue;
         const s = loadCardEffect(cn);
         if (s?.usesCustomHostPick) names.add(cn);
@@ -7420,7 +7405,7 @@ function sendGameState(room, playerIdx, extra) {
     ascendedOnlyAbilities: (() => {
       const ps2 = gs.players[playerIdx];
       const names = new Set();
-      for (const cn of (ps2?.hand || [])) {
+      for (const cn of eigeneKarten(ps2)) {
         const s = loadCardEffect(cn);
         if (s?.ascendedHeroOnly) names.add(cn);
       }
@@ -7437,7 +7422,7 @@ function sendGameState(room, playerIdx, extra) {
       const ps2 = gs.players[playerIdx];
       const names = new Set();
       const cardDB = getCardDB();
-      for (const cn of (ps2?.hand || [])) {
+      for (const cn of eigeneKarten(ps2)) {
         if (names.has(cn)) continue;
         const cd = cardDB[cn];
         if (cd?.cardType !== 'Artifact') continue;
@@ -7455,7 +7440,7 @@ function sendGameState(room, playerIdx, extra) {
     restrictedAttachmentAbilities: (() => {
       const ps2 = gs.players[playerIdx];
       const names = new Set();
-      for (const cn of (ps2?.hand || [])) {
+      for (const cn of eigeneKarten(ps2)) {
         const s = loadCardEffect(cn);
         if (s?.restrictedAttachment) names.add(cn);
       }
@@ -7595,7 +7580,7 @@ function sendGameState(room, playerIdx, extra) {
       const ps2 = gs.players[playerIdx];
       const cardDB = getCardDB();
       const seen = new Set();
-      for (const cn of (ps2?.hand || [])) {
+      for (const cn of eigeneKarten(ps2)) {
         if (seen.has(cn)) continue;
         seen.add(cn);
         const cd = cardDB[cn];
@@ -7613,7 +7598,7 @@ function sendGameState(room, playerIdx, extra) {
       const { loadCardEffect } = require('./cards/effects/_loader');
       const ps2 = gs.players[playerIdx];
       const names = new Set();
-      for (const cn of (ps2?.hand || [])) {
+      for (const cn of eigeneKarten(ps2)) {
         if (names.has(cn)) continue;
         const s = loadCardEffect(cn);
         if (!s) continue;
@@ -7637,7 +7622,7 @@ function sendGameState(room, playerIdx, extra) {
       const ps2 = gs.players[playerIdx];
       const result = {};
       const seen = new Set();
-      for (const cn of (ps2?.hand || [])) {
+      for (const cn of eigeneKarten(ps2)) {
         if (seen.has(cn)) continue;
         seen.add(cn);
         const s = loadCardEffect(cn);
@@ -9690,7 +9675,7 @@ async function doPlayArtifact(room, pi, { cardName, handIndex, heroIdx, zoneSlot
 
   const ps = gs.players[pi];
   if (!ps) return false;
-  if (ps.itemLocked && (ps.hand || []).length < 2) return false;
+  if (ps.itemLocked && (ps.hand || []).length < (fromCreation ? 1 : 2)) return false;   // eine ANDERE Handkarte zahlt (aus Crestinas Vorrat gespielt: jede)
   // Boomerang's "no Artifacts for the rest of this turn" lockout —
   // self-expiring (the stored turn number invalidates on the next
   // turn-rollover). Blocks all proactive Artifact plays via this path.
@@ -15264,7 +15249,7 @@ async function doUseArtifactEffect(room, pi, { cardName, handIndex, fromCreation
 
   const ps = gs.players[pi];
   if (!ps) return false;
-  if (ps.itemLocked && (ps.hand || []).length < 2) return false;
+  if (ps.itemLocked && (ps.hand || []).length < (fromCreation ? 1 : 2)) return false;   // eine ANDERE Handkarte zahlt (aus Crestinas Vorrat gespielt: jede)
   // Boomerang's "no Artifacts for the rest of this turn" lockout —
   // covers Normal / Reaction-with-proactivePlay Artifacts that route
   // through this handler.

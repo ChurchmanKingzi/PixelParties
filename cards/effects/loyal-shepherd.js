@@ -129,7 +129,7 @@ module.exports = {
       const _db = engine._getCardDB();
       const deckLoyals = engine.supportSlotBelegt(feld, death.heroIdx, death.zoneSlot) ? []
         : getLoyalsInDeck(ps, engine, { exclude: death.name })
-          .filter(l => canHeroSummon(engine, pi, death.heroIdx, _db[l.name], { alsAktion: true, physOwner: feld })
+          .filter(l => canHeroSummon(engine, pi, death.heroIdx, _db[l.name], { alsAktion: true, physOwner: feld, quelle: 'deck' })
             && engine.isCreatureSummonable(l.name, feld, death.heroIdx, { beschwoerer: pi }));
       if (deckLoyals.length === 0) {
         if (gs.hoptUsed) delete gs.hoptUsed[`${hoptKey}:${pi}`];

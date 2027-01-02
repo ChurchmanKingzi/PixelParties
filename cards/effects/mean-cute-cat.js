@@ -257,7 +257,7 @@ module.exports = {
   cpuMeta: {
     /** Der Abwurf beschwört sie gratis (je Kopie ein Platz; eine Kopie in der Ablage kann schon auf ihr Angebot warten). */
     abwurfGewollt: (engine, pi) => !(engine.gs.players[pi].discardPile || []).includes(CARD_NAME) && !ablageAusgangGesperrt(engine, pi)
-      && engine.darfAusAblageAufsFeld(CARD_NAME) && eligibleSummonZones(engine, pi, CARD_NAME, { nachKontrolle: true }).length > 0,
+      && engine.darfAusAblageAufsFeld(CARD_NAME) && eligibleSummonZones(engine, pi, CARD_NAME, { nachKontrolle: true, quelle: 'discard' }).length > 0,
   },
   cpuResponse(engine, kind, payload) {
     if (kind === 'generic' && payload?.type === 'confirm') {
@@ -311,7 +311,7 @@ module.exports = {
       if (!(gs.players[pileOwner]?.discardPile || []).includes(CARD_NAME)) return;   // z. B. von Wildur umgeleitet
       if (!engine.darfAusAblageAufsFeld(CARD_NAME) || ablageAusgangGesperrt(engine, pileOwner)) return;   // auch unter einer Ablage-Sperre (Staff of the Teleporter, The Eye of Ren, Knight of Kings [B])
 
-      const zonen = eligibleSummonZones(engine, pi, CARD_NAME, { nachKontrolle: true });
+      const zonen = eligibleSummonZones(engine, pi, CARD_NAME, { nachKontrolle: true, quelle: 'discard' });
       if (zonen.length === 0) return;                        // kein tauglicher Beschwoerer/Platz: entfaellt
 
       const bestaetigt = await engine.promptGeneric(pi, {
@@ -328,7 +328,7 @@ module.exports = {
       if (!bestaetigt || bestaetigt.cancelled || bestaetigt.confirmed === false) return;
 
       // Zwischen Frage und Antwort kann sich das Brett geaendert haben.
-      const jetzt = eligibleSummonZones(engine, pi, CARD_NAME, { nachKontrolle: true });
+      const jetzt = eligibleSummonZones(engine, pi, CARD_NAME, { nachKontrolle: true, quelle: 'discard' });
       if (jetzt.length === 0) return;
       let ziel = jetzt[0];
       if (jetzt.length > 1) {

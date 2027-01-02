@@ -65,16 +65,15 @@ function eligibleAttacks(engine, pi, heroIdx, feld = pi, { ohneTore = false, zie
   const cardDB = engine._getCardDB();
   const out = [];
   const seen = new Set();
-  for (const i of engine._handIndizesOhneAufloesende(ps)) {   // die erste Attack löst noch auf und liegt bis dahin in der Hand: nur eine ZWEITE Kopie zählt
-    const cardName = ps.hand[i];
+  // Die erste Attack löst noch auf und liegt bis dahin in der Hand: nur eine ZWEITE Kopie zählt. Auch Crestinas Vorrat; ohne Karten unter der Hand-Spielsperre (Knight of Kings [W] …).
+  for (const { name: cardName, ort } of engine.handUndVorratPlaetze(pi)) {
     if (seen.has(cardName)) continue;
-    if (engine.handEinsatzGesperrt(pi, cardName)) continue;   // Hand-Spielsperre (Knight of Kings [W], You are the Chosen One!!!)
     const cd = cardDB[cardName];
     if (!cd || !hasCardType(cd, 'Attack')) continue;
     if (!gegenZiel(engine, pi, heroIdx, feld, cardName, cd, ziel)) continue;
     // Effective level (Mana Absorbing Crystal's +1 / future hand-active
     // adjusters / per-slot offsets).
-    const lvl = engine._mitWirker(pi, heroIdx, feld, () => engine.effectiveCardLevel(cd, pi, { handIdx: i, heroIdx }));   // Stufe für DIESEN Nutzer (Thieving Strike)
+    const lvl = engine._mitWirker(pi, heroIdx, feld, () => engine.effectiveCardLevel(cd, pi, { ...ort, heroIdx }));   // Stufe für DIESEN Nutzer (Thieving Strike)
     if (lvl > 1) continue;
     // Spell-school gating per the Attack's printed schools — caster-
     // aware so a Demon's-Gate-style override on the original Attack
@@ -204,8 +203,8 @@ module.exports = {
       // Re-resolve the hand index right before the splice — the
       // confirm + gallery prompts above are async and the hand may
       // have shifted (drawn cards, opp interactions during a chain).
-      const handIdx = engine._handIndizesOhneAufloesende(ps).find(i => ps.hand[i] === bonusName) ?? -1;
-      if (handIdx < 0) return;
+      const quelle = engine.handOderVorratKopie(pi, bonusName, { maxStufe: 1, heroIdx });
+      if (!quelle) return;
 
       // Claim HOPT now — committing to the play, even if the bonus
       // Attack later self-cancels (target lost mid-resolve, etc.),
@@ -213,7 +212,7 @@ module.exports = {
       if (!gs.hoptUsed) gs.hoptUsed = {};
       gs.hoptUsed[`${HOPT_KEY}:${pi}`] = gs.turn;
 
-      engine.takeFromPileSync(ps, 'hand', handIdx);
+      engine.rxNimm(ps, quelle);
 
       // W40a (Al, 22.10.2026: „Arrows boosten nur EINE Attack"): die Bonus-Attack ist eine EIGENE Attack — der Pfeil-Bonus der ersten ist verbraucht (sonst bliebe er bis zum Ende der
       // äußeren Karte scharf und träfe auch die Bonus-Attack).
@@ -283,6 +282,7 @@ module.exports = {
         if (!kettenNegiert && !gs._spellNegatedByEffect && !gs._spellCancelled) await engine._meldeAusfuehrung(bonusName, bonusCardData, pi, feld, heroIdx);   // Nasty Prank: „performs an Attack"
         if (!gs._spellCancelled) {
           await rahmen.negiertMelden({ kette: _pk, ausHand: true });
+          engine.notePlayedFromHand(pi);   // „card you play from your hand" (Ancestral)
           if (!_pk.kette?.negatedLimitBleibt) engine.effektGussVerbuchen(pi, bonusName);
           await engine.zaehleAlsArt('attack', { pi, heroIdx, heroOwner: feld, name: bonusName, karte: true });   // W35a (Al, Frage 4): die Bonus-Attack zaehlt als gespielte Attack
           await engine.meldeGussAlsAktion(pi, heroIdx, bonusName, { heroOwner: feld, ohneMissionLadung: true });   // 14.12.2026: gratis, Niehts eigene Quelle zuerst — keine Mission-Ladung
@@ -306,12 +306,13 @@ module.exports = {
 
       if (!(aufsBrett && bonusInst.zone !== 'hand')) rahmen.austragen(bonusInst);
       if (abgebrochen && !aufsBrett) {   // Zielwahl abgebrochen: die Karte war nie gespielt (Q129) — zurück an ihren Platz, das Einmal-Limit bleibt frei
-        engine.returnToPile(pi, 'hand', bonusName, handIdx);   // Rücknahme der eben entnommenen Karte (Abbruch), kein Zugang
+        if (quelle.ausVorrat) engine.handkarteZurueck(pi, bonusName, quelle);
+        else engine.returnToPile(pi, 'hand', bonusName, quelle.idx);   // Rücknahme der eben entnommenen Karte (Abbruch), kein Zugang
         delete gs.hoptUsed[`${HOPT_KEY}:${pi}`];
         engine.sync();
         return;
       }
-      const _bonusPs = engine.handKartenBesitzerPs(ps, bonusName);   // W63c: Ablage des permanenten Besitzers
+      const _bonusPs = quelle.ausVorrat ? ps : engine.handKartenBesitzerPs(ps, bonusName);   // W63c: Ablage des permanenten Besitzers
       const _rueck = zurueck && !kettenNegiert && !aufsBrett ? await engine.spielkarteKehrtZurueck(pi, bonusName, { ohneMeldung: true }) : null;
       if (aufsBrett) { /* liegt schon auf dem Brett */ }
       else if (_rueck === 'hand') await engine.handZugang(pi, bonusName, { source: bonusName, ohneZugangsFenster: true });

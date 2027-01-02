@@ -41,7 +41,7 @@ function gilt(engine, pi) {
 /** Kann der Held `hi` die Creature normal beschwören (Stufe, Sperren, freie Zone)? */
 function kannBeschwoeren(engine, pi, hi, name) {
   const cd = engine._getCardDB()[name];
-  try { return !!cd && freieZonen(engine, pi, hi) > 0 && !!require('./_summon-eligibility').canHeroSummon(engine, pi, hi, cd, { physOwner: pi }); } catch { return false; }
+  try { return !!cd && freieZonen(engine, pi, hi) > 0 && !!require('./_summon-eligibility').canHeroSummon(engine, pi, hi, cd, { physOwner: pi, quelle: 'deck' }); } catch { return false; }
 }
 const wirte = (engine, pi, name) => (spieler(engine, pi).heroes || []).map((_, i) => i).filter(i => kannBeschwoeren(engine, pi, i, name));
 

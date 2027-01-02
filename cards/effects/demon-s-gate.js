@@ -293,6 +293,7 @@ module.exports = {
     // Re-find the actual index (downstream listeners might have
     // shifted the hand — paranoid lookup mirrors Skeleton Priest).
     const finalIdx = platzDanach;   // -1: sie hat die Hand schon selbst verlassen
+    if (finalIdx >= 0) engine.notePlayedFromHand(pi);   // „the second card you play from your hand" (Ancestral); wer sich selbst ablegt, hat sich schon gezählt
     const gateQuelle = ausVorrat && finalIdx >= 0 ? { liste: ps.creationZone, ausVorrat: true, idx: finalIdx } : null;
     if (finalIdx >= 0 && aufsBrett) {
       // Area/Attachment hat sich selbst aufs Brett gelegt: die Karte verlässt nur die Hand (Flug/Landung zeigt das Brett), KEIN Ablagestapel.

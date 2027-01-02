@@ -99,7 +99,7 @@ function getHostHeroes(engine, pi) {
   for (const { physOwner, heroIdx: hi, hero: h } of engine.heroesControlledBy(pi)) {
     if (!h?.name || h.hp <= 0) continue;
     // „as an additional Action“: dieselbe Prüfung wie jede solche Beschwörung (Status, Berserk, Aktionssperren, Duigno/Mission, Stufe).
-    if (!canHeroSummon(engine, pi, hi, cd, { alsAktion: true, physOwner })) continue;
+    if (!canHeroSummon(engine, pi, hi, cd, { alsAktion: true, physOwner, quelle: 'deleted' })) continue;
     // W63a (Al, 22.10.2026: Alices Effekt gilt fuer ALLE Beschwoerungs-Effekte): freie Zone ODER — mit Alice-Teilung — die Zone einer gleichnamigen Cute Hydra.
     if (!engine.hatBeschwoerZone(pi, CARD_NAME, { seite: physOwner, heroIdx: hi, nurBasis: true, namedHeroesOnly: true })) continue;
     out.push({ physOwner, heroIdx: hi });

@@ -42,7 +42,7 @@ const istCreatureSurprise = (engine, link) => !!link.isSurpriseActivation && eng
 function projectionSources(ps, engine, pi) {
   const out = [];
   if (engine?.namenGesperrt?.(pi, PROJECTION_NAME)) return out;
-  if ((ps.hand || []).includes(PROJECTION_NAME) && !engine?.handEinsatzGesperrt?.(pi, PROJECTION_NAME)) out.push('hand');
+  if (engine.handUndVorratPlaetze(pi).some(k => k.name === PROJECTION_NAME)) out.push('hand');   // auch Crestinas Vorrat
   // Spielgestalter-Entscheidung 18.11.2026 (ein gesperrter Weg ist nicht wählbar, `_pfad-shared.js`): „from your hand, deck or discard pile" — Deck unter Knight of Kings [B], Ablage unter der
   // Stab-Sperre (Staff of the Teleporter) / Knight of Kings [B] sind als Quelle zu. (Der Projector entnahm die Karte per `splice` direkt und umging die Sperre.)
   if ((ps.mainDeck || []).includes(PROJECTION_NAME) && !(engine && deckAusgangGesperrt(engine, pi))) out.push('deck');
@@ -162,7 +162,8 @@ module.exports = {
     // ── Step 3: pull the Projection from its pile and attach it ──
     const pileArr = ps[PILE_KEY[source]] || [];
     const idx = pileArr.indexOf(PROJECTION_NAME);
-    if (idx < 0) return { aborted: true };
+    const ausHand = source === 'hand' ? engine._rxQuelleFuer(ps, PROJECTION_NAME) : null;
+    if (source === 'hand' ? !ausHand : idx < 0) return { aborted: true };
     // ★ W16a (Al, Frage 2: „Attachments ja"): das Anlegen der Idej Projection per Effekt ist ein Nicht-Schaden-Effekt auf den Idej-Helden — Resistance fängt ihn ab (vor jeder
     // Kartenbewegung; die Projection bleibt in Hand/Deck/Ablage, der Projector ist verbraucht).
     if (await engine.heroNonDamageEffectBlocked(dest.seite, dest.heroIdx, 'attach_spell', { sourceOwner: pi, source: CARD_NAME, anhaengsel: PROJECTION_NAME })) {
@@ -170,7 +171,7 @@ module.exports = {
       engine.sync();
       return true;
     }
-    pileArr.splice(idx, 1);
+    if (ausHand) engine.rxNimm(ps, ausHand); else pileArr.splice(idx, 1);
 
     const inst = await attachIdejCardToHero(engine, pi, dest.heroIdx, PROJECTION_NAME, { fromPile: source, seite: dest.seite, ...(wunschSlot != null ? { slot: wunschSlot } : {}) });
     if (!inst) {

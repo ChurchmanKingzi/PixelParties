@@ -42,16 +42,17 @@ function areaKandidaten(engine, pi, seite, heroIdx, vorher) {
   const platz = (n) => (vorher ? engine.areaPlatzNachAbraeumen(pi, n) : engine.canPlaceAnotherArea(pi, n));
   const magicArts = engine.heroSchoolLevel('Magic Arts', seite, heroIdx);   // W4a: harte Negierung -> Stufe 0
   const ausHand = {}, ausDeck = {};
-  (ps.hand || []).forEach((n, handIdx) => {
-    if (n === CARD_NAME || engine.handEinsatzGesperrt(pi, n)) return;   // Hand-Spielsperre (Knight of Kings [W], You are the Chosen One!!!)
-    if (isTutorableArea(cardDB[n], engine, pi, { pileSide: 'hand', handIdx }) && platz(n)) ausHand[n] = (ausHand[n] || 0) + 1;   // Stufen-Regel: aktuelle HAND-Stufe dieser Kopie
+  engine.handUndVorratPlaetze(pi).forEach(({ name: n, ort }) => {   // ohne Karten unter der Hand-Spielsperre (Knight of Kings [W], You are the Chosen One!!!)
+    if (n === CARD_NAME) return;
+    if (isTutorableArea(cardDB[n], engine, pi, { pileSide: 'hand', ...ort }) && platz(n)) ausHand[n] = (ausHand[n] || 0) + 1;   // Stufen-Regel: aktuelle HAND-Stufe dieser Kopie
   });
   for (const n of (require('./_pfad-shared').deckAusgangGesperrt(engine, pi) ? [] : ps.mainDeck || [])) {   // Knight of Kings [B]
     if (isTutorableArea(cardDB[n], engine, pi) && platz(n)) ausDeck[n] = (ausDeck[n] || 0) + 1;
   }
   return ['hand', 'deck'].flatMap(source => Object.entries(source === 'hand' ? ausHand : ausDeck).map(([name, count]) => {
-    const opts = source === 'hand' ? { handIdx: engine.handkopieMitStufe(pi, name, { maxStufe: 3 }) } : { pileSide: 'deck' };   // die Kopie mit der niedrigsten Stufe
-    return { name, source, count, level: engine.aktuelleStufe(cardDB[name], pi, opts), tokens: Math.max(0, engine.aktuelleStufe(cardDB[name], pi, { ...opts, heroIdx }) - magicArts) };   // Stufen-Regel 16.12.: aktuelle Stufe (Castle of the Light Brigade & Co.)
+    const k = source === 'hand' ? engine.handOderVorratKopie(pi, name, { maxStufe: 3 }) : null;
+    const opts = source === 'deck' ? { pileSide: 'deck' } : k && !k.ausVorrat ? { handIdx: k.idx } : {};   // die Kopie mit der niedrigsten Stufe
+    return { name, source, count, level: engine.effectiveCardLevel(cardDB[name], pi, opts), tokens: Math.max(0, engine.effectiveCardLevel(cardDB[name], pi, { ...opts, heroIdx }) - magicArts) };   // Stufen-Regel 16.12.: aktuelle Stufe (Castle of the Light Brigade & Co.)
   })).sort((a, b) => (a.level - b.level) || a.name.localeCompare(b.name));   // stufe-ok: Galerie-Eintrag trägt schon die aktuelle Stufe
 }
 
@@ -146,13 +147,13 @@ module.exports = {
       const chosenName = picked.cardName;
       const chosenSource = picked.source || 'hand';
       // Stufen-Regel 16.12.: „für jede Stufe, die die Area über dem Magic-Arts-Level liegt" = AKTUELLE Stufe der Area, gelesen BEVOR sie ihren Platz verlässt.
-      const handPlatz = chosenSource === 'hand' ? engine.handkopieMitStufe(pi, chosenName, { maxStufe: 3 }) : -1;
+      const quelle = chosenSource === 'hand' ? engine.handOderVorratKopie(pi, chosenName, { maxStufe: 3 }) : null;
       const excess = gallery.find(k => k.name === chosenName && k.source === chosenSource)?.tokens || 0;
 
       // ── Step 4: remove the chosen Area from its source pile ──
       let found = false;
       if (chosenSource === 'hand') {
-        if (handPlatz >= 0) { engine.takeFromPileSync(ps, 'hand', handPlatz); found = true; }
+        if (quelle) { engine.rxNimm(ps, quelle); found = true; }
       }
       if (!found) {
         const _taken_idx = await engine.takeFromPile(ps, 'deck', chosenName, { source: 'reality-crack' });   // v820: Stapel-Schicht
@@ -174,7 +175,7 @@ module.exports = {
       }
 
       // ── Step 5: create an instance, route it through placeArea ──
-      const newInst = engine._trackCard(chosenName, pi, 'hand', userHeroIdx, -1);
+      const newInst = engine.wirkInstanzNachEntnahme(pi, chosenName, quelle, userHeroIdx);
       await engine.areaInsSpielBringen(pi, newInst, userHeroIdx);
 
       // ── Step 6: Pollution Tokens (1 je Stufe über dem Magic-Arts-Level des Nutzers) ──

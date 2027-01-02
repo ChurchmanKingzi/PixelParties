@@ -541,14 +541,14 @@ async function _stackSpitzeAufHand(engine, pi, targetInst, sourceName) {
   if (!ps || stack.length === 0 || stack[stack.length - 1] !== targetInst.name) return false;
   const popped = await engine.actionPopCoolnessStackTo(owner, 'board');
   if (!popped) return false;
-  const cardName = popped.cardName;
+  const cardName = popped.cardName, besitzer = engine.kartenBesitzerVon(targetInst);   // nicht der Stapelinhaber: seine oberste Karte kann gestohlen sein
   await engine.runHooks('onCardLeaveZone', {
     card: popped.inst, cardName, leavingCardName: cardName,
     fromZone: 'coolnessStack', fromOwner: owner, toZone: 'hand', toOwner: pi,
     _skipReactionCheck: true,
   });
-  const newInst = await engine.handZugangFenster(ps, cardName, { von: 'brett', originalOwner: owner });
-  if (newInst) newInst.originalOwner = owner;
+  const newInst = await engine.handZugangFenster(ps, cardName, { von: 'brett', originalOwner: besitzer });
+  if (newInst) newInst.originalOwner = besitzer;
   engine.log('sparkfly_steal', {
     by: sourceName, player: ps.username, card: cardName,
     fromZone: 'coolnessStack', fromOwner: gs.players[owner]?.username,

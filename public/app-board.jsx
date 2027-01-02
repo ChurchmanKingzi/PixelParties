@@ -43293,7 +43293,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
         // the opt-in list as `proactiveReactionArtifacts`.
         if ((card.subtype || '').toLowerCase() === 'reaction'
             && !(gameState.proactiveReactionArtifacts || []).includes(cardName)) return true;
-        if (me.itemLocked && (me.hand || []).length < 2) return true;
+        if (me.itemLocked && (me.hand || []).length < (fromCreation ? 1 : 2)) return true;   // eine ANDERE Handkarte zahlt
         // Boomerang's "no Artifacts for the rest of this turn" lockout —
         // every Artifact in hand greys out for the duration. Server
         // enforces the same gate; this is purely visual.
