@@ -126,7 +126,7 @@ function registerLobbyHandlers(socket, deps) {
   socket.on('st_add_cpu', ({ roomId }) => {
     const room = hostRoom(roomId);
     if (!room) return;
-    if (room.players.length >= (room.maxPlayers || CONFIG.MAX_PLAYERS)) return socket.emit('join_error', 'Alle Sitze sind belegt.');
+    if (room.players.length >= (room.maxPlayers || CONFIG.MAX_PLAYERS)) return socket.emit('join_error', 'All seats are taken.');
     const seat = makeCpuSeat(room);
     if (!seat) return;
     room.players.push(seat);
@@ -149,7 +149,7 @@ function registerLobbyHandlers(socket, deps) {
     if (!room) return;
     const weg = deps.lobbyWartet?.(room);   // ein Mitspieler ist gerade getrennt (kurze Frist)
     if (weg) return socket.emit('join_error', weg);
-    if (room.players.length < CONFIG.MIN_PLAYERS) return socket.emit('join_error', 'Mindestens 2 Spieler nötig.');
+    if (room.players.length < CONFIG.MIN_PLAYERS) return socket.emit('join_error', 'At least 2 players are needed.');
     room.skillTest.phase = 'prep';
     room.status = 'playing';
     broadcast(room);
@@ -157,7 +157,7 @@ function registerLobbyHandlers(socket, deps) {
       await deps.startPrep(room);
     } catch (err) {
       console.error('[skilltest] startPrep failed:', err);
-      io.to('room:' + room.id).emit('join_error', 'Skill Test konnte nicht gestartet werden.');
+      io.to('room:' + room.id).emit('join_error', 'The Skill Test could not be started.');
     }
   });
 
