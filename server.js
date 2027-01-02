@@ -6037,6 +6037,36 @@ app.post('/api/cheat/unlock-all', authMiddleware, async (req, res) => {
   }
 });
 
+// POST /api/cheat/unlock-skins — Cheatcode (Hauptmenü: viermal die 4): schaltet ALLE Skins frei, auch die, die es nicht im Shop gibt
+// (Tutorial, 31.10.). Nur Skins mit Bild; Gäste wie oben ausgeschlossen. Idempotent: vorhandene Skins und ihre Kopien bleiben, wie sie sind.
+app.post('/api/cheat/unlock-skins', authMiddleware, async (req, res) => {
+  try {
+    const userId = req.user.userId;
+    const u = await db.get('SELECT is_guest FROM users WHERE id = ?', [userId]);
+    if (!u) return res.status(404).json({ error: 'User not found' });
+    if (u.is_guest) return res.status(403).json({ error: 'Guests cannot unlock content — please register first!' });
+
+    const shop = shopSkinNames(), lock = unlockableSkinNames();
+    const alle = [...new Set(Object.values(SKINS_DATA).flat())].filter(n => lock.has(n) || skinHasImage(n, shop));
+    let newSkins = 0;
+    await db.transaction(async (tx) => {
+      const rows = await tx.all("SELECT item_id FROM user_shop_items WHERE user_id = ? AND item_type = 'skin'", [userId]);
+      const owned = new Set(rows.map(r => r.item_id));
+      for (const name of alle) {
+        if (owned.has(name)) continue;
+        await tx.run('INSERT INTO user_shop_items (id, user_id, item_type, item_id) VALUES (?, ?, ?, ?)', [uuidv4(), userId, 'skin', name]);
+        newSkins++;
+      }
+    });
+
+    console.log(`[cheat] unlock-skins: user ${userId} → +${newSkins} Skins`);
+    res.json({ ok: true, newSkins, total: alle.length });
+  } catch (err) {
+    console.error('[cheat] unlock-skins failed:', err);
+    res.status(500).json({ error: 'Unlock failed' });
+  }
+});
+
 // POST /api/decks/set-default-sample — pin an unlocked sample/structure deck as default.
 app.post('/api/decks/set-default-sample', authMiddleware, async (req, res) => {
   const { sampleDeckId } = req.body;
