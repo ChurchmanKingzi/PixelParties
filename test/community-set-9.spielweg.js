@@ -63,10 +63,10 @@ const SZENEN = {
     for (const k of ['handLocked', 'searchLocked']) { const g = await game({ hand: ['Liquid Luck'] }, {}, { phase: 2 }); g.ps[0][k] = true; g.e.sync(); g.on(/Liquid/, { cardName: 'Bird' }, { kind: 'cardNamePicker' }); await g.play(0, 'Liquid Luck'); e[k] = g.ps[0].hand.length; }
     return e;
   },
-  // Monster in a Bottle: Zusatzaktion — gesperrt nach Overflowing Chalice und ohne handlungsfähigen Hero, unter Flashbang endet danach der Zug.
+  // Monster in a Bottle: Zusatzaktion — gesperrt unter der spielerweiten Aktionssperre und ohne handlungsfähigen Hero, unter Flashbang endet danach der Zug.
   monster: async () => {
     const M = 'Monster in a Bottle', H = 'Gon, the Frostbringer', st = { webbed: { appliedTurn: 4, appliedBy: 1, duration: 2 } };
-    const a = await game({ hand: ['Overflowing Chalice', M, 'Bird'] }, {}, { phase: 2 }); a.on(/Chalice/, null, { p: 0 }); await a.play(0, 'Overflowing Chalice'); const nachKelch = !!(await a.play(0, M));
+    const a = await game({ hand: [M, 'Bird'] }, {}, { phase: 2 }); a.ps[0].actionLocked = true; const nachKelch = !!(await a.play(0, M));
     const b = await game({ hand: [M, 'Bird'], heroes: [{ name: H, st }, null, null] }, {}, { phase: 2 }); const netz = !!(await b.play(0, M));
     const c = await game({ hand: ['Flashbang'] }, { hand: [M, 'Bird'] }, { phase: 2 }); await c.play(0, 'Flashbang'); await c.end(); c.on(/Monster/, p => ({ cardName: 'Bird', source: 'hand' }), { kind: 'cardGallery' }); c.on(/Monster/, { heroIdx: 0, slotIdx: 0, owner: 1 }, { kind: 'zonePick' }); await c.play(1, M);
     return { nachKelch, netz, blitz: [sup(c, 1, 0)[0], c.gs.activePlayer] };

@@ -43,11 +43,11 @@ const SZENEN = {
       await g.play(0, a, { hero: 0 }); r.push([g.ps[0].hand.includes(a), g.ps[0].discardPile.includes(a), g.ps[0].hand.includes(k)]); }
     return r;
   },
-  // Attack als Zusatzaktion (Overflowing Chalice) und über Love Shot: erst das Ziel, dann die Pfeile — ein Abbruch der Zielwahl kostet keinen Pfeil
+  // Attack als Zusatzaktion (Coffee) und über Love Shot: erst das Ziel, dann die Pfeile — ein Abbruch der Zielwahl kostet keinen Pfeil
   sofortPfeile: async () => {
     const r = [], A = 'Angelfeather Arrow';
-    for (const ab of [0, 1]) for (const w of ['Overflowing Chalice', 'Love Shot']) { const g = await game({ hand: [w, 'Attack', A], gold: 30, heroes: [{ atk: 60, abil: [KF, ['Charme', 'Charme', 'Charme'], SU] }] }, { heroes: [{ hp: 900, maxHp: 900, atk: 60, abil: [KF] }] }, { phase: w === 'Love Shot' ? 3 : 2 });
-      let n = 0; g.on(/./, (ep, g) => n++ ? { cancelled: true } : { cardName: 'Attack', handIndex: g.ps[0].hand.indexOf('Attack'), heroIdx: 0 }, { kind: 'heroAction', always: true }); g.on(/Chalice/, { optionId: '0:0' }, { p: 1 }); g.on(/^Love/, 'hero-1-0', { kind: 'target' });
+    for (const ab of [0, 1]) for (const w of ['Coffee', 'Love Shot']) { const g = await game({ hand: [w, 'Attack', A], gold: 30, heroes: [{ atk: 60, abil: [KF, ['Charme', 'Charme', 'Charme'], SU], ...(w === 'Coffee' ? { st: { burned: { appliedTurn: 3, appliedBy: 1 } } } : {}) }] }, { heroes: [{ hp: 900, maxHp: 900, atk: 60, abil: [KF] }] }, { phase: w === 'Love Shot' ? 3 : 2 });
+      let n = 0; g.on(/./, (ep, g) => n++ ? { cancelled: true } : { cardName: 'Attack', handIndex: g.ps[0].hand.indexOf('Attack'), heroIdx: 0 }, { kind: 'heroAction', always: true }); g.on(/Coffee/, ['hero-0-0'], { kind: 'target' }); g.on(/^Love/, 'hero-1-0', { kind: 'target' });
       g.on(/^Attack/, ab ? null : 'hero-1-1', { kind: 'target', always: true }); await g.play(0, w, { hero: 0 });
       const i = g.prompts.findIndex(p => /^Attack/.test(p.title) && p.kind === 'target'), j = g.prompts.findIndex(p => /Angelf/.test(p.title)); r.push([w, ab, j < 0 ? 'nie' : j > i, g.ps[0].hand.includes(A), g.ps[0].hand.includes('Attack'), 400 - g.hp(1, 1)]); }
     return r;

@@ -287,9 +287,9 @@ test('„place" ist nie eine Helden-Aktion: jedes Helden-Tor lässt den Place du
   assert.equal(require('../cards/effects/saint-nicolas').canPlayCard({ players: [{ hand: [], heroes: [{ name: 'Saint Nicolas' }] }] }, 0, 0, {}, null, { platzieren: true }), true, 'Saint Nicolas: kein Potion-Tor für einen Place');
 });
 
-test('Kent/Overflowing Chalice sperren Aktionen, aber KEIN „place" (Spielgestalter 14.12.2026)', () => {
+test('Kent und die spielerweite Aktionssperre sperren Aktionen, aber KEIN „place" (Spielgestalter 14.12.2026)', () => {
   // „Action-Sperre soll NICHT Place-Effekte verhindern, global, auch für Karten wie Gather Intel!"
-  const sperren = { Kent: (t) => { t.ps._playerActionLockedTurn = t.gs.turn; }, 'Overflowing Chalice': (t) => { t.ps.actionLocked = true; } };
+  const sperren = { Kent: (t) => { t.ps._playerActionLockedTurn = t.gs.turn; }, actionLocked: (t) => { t.ps.actionLocked = true; } };
   for (const [name, setzen] of Object.entries(sperren)) {
     const t = neu();
     t.ps.hand = ['500 Piranhas in a Monster Suit', 'Nimble Monkee'];
