@@ -1,9 +1,9 @@
 // THE PIXEL CUP: Takt, Zustände (Titel, Auswahl, Kampf, Pause, Ergebnis), Steuerung und Ton. Ein Arena-Kampf gegen den Computer, zu zweit bis zu viert, jeder gegen jeden oder in Teams (Spielgestalter 1. und 2.1.2027).
 // Aufbau: helden.js Kämpfer, Werte, Skins · arenen.js Arenen und Kampfflächen · figur.js Bewegungen und Übergänge · kampf.js Fähigkeiten, Schaden, Effekte ·
-// objekte.js Felsen und Stacheln · karian.js Schlangenschwert · falter.js Beatos Falter, Kätzchen, Windstoß · cpu.js Computergegner · ziele.js Zielwahl, Profile, Aggro · duell.js Runden · recolor.js Farbvarianten · aufstellung.js Plätze und Teams · auswahl.js Wahl der Kämpfer · gruppe.js Anzeige ab drei Kämpfern · bild.js Figuren und Effekte · schirme.js Kampfanzeige und Auswahl · ton.js Klänge. Der Kern (alles bis aufstellung.js)
+// objekte.js Felsen und Stacheln · karian.js Schlangenschwert · falter.js Beatos Falter, Kätzchen, Windstoß · cpu.js Computergegner · ziele.js Zielwahl, Profile, Aggro · stufen.js Schwierigkeit · duell.js Runden · recolor.js Farbvarianten · aufstellung.js Plätze und Teams · auswahl.js Wahl der Kämpfer · gruppe.js Anzeige ab drei Kämpfern · bild.js Figuren und Effekte · schirme.js Kampfanzeige und Auswahl · ton.js Klänge. Der Kern (alles bis aufstellung.js)
 // zeichnet nicht und läuft in Node (test/the-pixel-cup.test.js).
 // Steuerung: Pfeiltasten oder rechte Maustaste (auch gehalten) laufen, W A S D Fähigkeiten, Esc Pause. Mit den Pfeiltasten zielt man, wohin man läuft bzw. schaut;
-// wer mit der Maus läuft, zielt mit dem Zeiger. Testhilfe: ?monia&gegner=bartas&arena=hoehle startet sofort (dazu &look=delusional-monia&gegnerlook=…, auch Recolors: monia~gold), ?monia&gegner=bartas,beato,karian zu viert, mit &teams 2 gegen 2; ?schau lässt den Computer alle spielen.
+// wer mit der Maus läuft, zielt mit dem Zeiger. Testhilfe: ?monia&gegner=bartas&arena=hoehle startet sofort (dazu &look=delusional-monia&gegnerlook=…, auch Recolors: monia~gold), ?monia&gegner=bartas,beato,karian zu viert, mit &teams 2 gegen 2, &stufe=easy|medium|hard (sonst hard); ?schau lässt den Computer alle spielen.
 import { Eingabe } from '../../shared/eingabe.js';
 import { ladeSchrift, text, breite } from '../../shared/schrift.js';
 import { rahmen, raster } from '../../shared/kasten.js';
@@ -17,6 +17,7 @@ import { HELDEN, KOEPFE, TASTEN, looks } from './helden.js';
 import { RecolorBlaetter, alleLooks, farbeVon, grund } from './recolor.js';
 import { Aufstellung, ZUFALL, PLAETZE, TEAMS, rufname } from './aufstellung.js';
 import { auswahlSchirm } from './auswahl.js';
+import { STUFEN } from './stufen.js';
 import { gruppenAnzeige, entzerre, aggroZeichen, randpfeil, ausgeschieden, zuschauerZeile, endstand } from './gruppe.js';
 import { aggro, WARNUNG } from './ziele.js';
 import { ARENEN, WELT } from './arenen.js';
@@ -42,6 +43,7 @@ const TUN = {
   weg: (i) => { if (!auf.weg(i)) return false; if (platz >= auf.n || platz > i) platz--; },
   teams: () => auf.teamsUm(),
   team: (i) => { if (!auf.teams) auf.teamsUm(); else auf.naechstesTeam(i); },
+  stufe: (i) => auf.naechsteStufe(i),
   kachel: (j) => { if (auf.plaetze[platz].nr === j) return; auf.plaetze[platz].nr = j; },
   skin: (look) => auf.setzeSkin(platz, auf.held(platz), look),
   farbe: (look) => auf.setze(platz, auf.held(platz), look),
@@ -60,7 +62,7 @@ function auswahlTakt() {
   const dreh = ein.neu('ArrowUp') ? -1 : ein.neu('ArrowDown') ? 1 : 0, L = id ? looks(id) : []; if (dreh && L.length > 1) tue('skin', L[(L.indexOf(grund(auf.look(platz))) + dreh + L.length) % L.length]);
   const farbe = ein.neu('KeyQ') ? -1 : ein.neu('KeyE') ? 1 : 0; if (farbe && id && auf.naechsteFarbe(platz, id, farbe)) klick();
   for (let i = 0; i < PLAETZE; i++) if (ein.neu('Digit' + (i + 1), 'Numpad' + (i + 1))) tue('platz', i); if (ein.neu('Tab')) tue('platz', (platz + 1) % auf.n);
-  if (ein.neu('Delete', 'Backspace')) tue('weg', platz); if (ein.neu('NumpadAdd')) tue('dazu'); if (ein.neu('KeyT')) tue('teams'); if (ein.neu('KeyR')) tue('team', platz); if (ein.neu('Enter', 'Space')) tue('weiter');
+  if (ein.neu('Delete', 'Backspace')) tue('weg', platz); if (ein.neu('NumpadAdd')) tue('dazu'); if (ein.neu('KeyT')) tue('teams'); if (ein.neu('KeyR')) tue('team', platz); if (ein.neu('KeyL')) tue('stufe', platz || (auf.n === 2 ? 1 : 0)); if (ein.neu('Enter', 'Space')) tue('weiter');
 }
 
 // ── Ablauf ──
@@ -196,7 +198,7 @@ Promise.all([ladeSchrift(), hole('titel'), ...['monia-idle', 'monia-flamme', 'ba
   titelfiguren = [new Figur('monia', figurblaetter.monia, 84, 156, 1), new Figur('bartas', figurblaetter.bartas, 236, 156, 3)];
   await freigabe(); gehe('titel');
   const ich = KOEPFE.findIndex(k => adr.has(k)); if (ich >= 0) {
-    await alles; const G = (adr.get('gegner') || KOEPFE[ich ? 0 : 1]).split(',').slice(0, 3), L = [adr.get('look'), ...(adr.get('gegnerlook') || '').split(',')]; auf.n = G.length + 1; if (adr.has('teams')) auf.teamsUm(); arena = Math.max(0, ARENA.indexOf(adr.get('arena')));
+    await alles; const G = (adr.get('gegner') || KOEPFE[ich ? 0 : 1]).split(',').slice(0, 3), L = [adr.get('look'), ...(adr.get('gegnerlook') || '').split(',')]; auf.n = G.length + 1; if (adr.has('teams')) auf.teamsUm(); for (const p of auf.plaetze) p.stufe = STUFEN[adr.get('stufe')] ? adr.get('stufe') : 'hard'; arena = Math.max(0, ARENA.indexOf(adr.get('arena')));
     [KOEPFE[ich], ...G].forEach((id, i) => { const j = KOEPFE.indexOf(id); auf.plaetze[i].nr = j < 0 ? ZUFALL : j; if (j >= 0 && alleLooks(id).includes(L[i])) auf.setze(i, id, L[i]); }); kampfBeginnt();
   }
   letzte = performance.now(); male(0); laden.fertig(); requestAnimationFrame(bildtakt); window.__pokal = { get duell() { return duell; }, get zustand() { return zustand; }, get schirme() { return schirme; }, alles };
