@@ -43,9 +43,10 @@ const zahl = (l) => { const o = {}; for (const x of l || []) o[x] = (o[x] || 0) 
 const deck = (figur, mehr = {}) => { const d = P.loadCampaignDeck('academy_' + figur); return { name: d.name, heroes: d.heroes.map(h => h.hero).filter(Boolean), main: zahl(d.mainDeck), potions: zahl(d.potionDeck), ...mehr }; };
 /** Duell starten; liefert die Ablehnung oder null. */
 async function start(u, x = {}) {
-  const von = u.ev.length; u.st = null;
+  const von = u.ev.length, alt = u.raum; u.st = null;   // ein nachzüglicher Zustand des vorigen Duells ist keine Antwort
   u.emit('start_campaign_duel', { duelId: 'd1', opponent: 'nathan', opponentName: 'Nathan', academy: true, deck: deck('rowan'), playerName: 'Rowan Vance', playerFirst: 'Rowan', playerLast: 'Vance', ...x });
-  await until(() => u.st || u.get('cpu_battle_error', von).length); return u.get('cpu_battle_error', von)[0] || null;
+  await until(() => (u.st && u.st.roomId !== alt) || u.get('cpu_battle_error', von).length); if (u.st && u.st.roomId !== alt) u.raum = u.st.roomId; else u.st = null;
+  return u.get('cpu_battle_error', von)[0] || null;
 }
 const geh = async (u) => { const id = u.st?.roomId; for (let i = 0; i < 2 && P.rooms.has(id); i++) { u.emit('leave_game', { roomId: id }); await sleep(60); } };
 /** Rowans Deck mit `k` Kopien von `rein` statt so vieler Leadership. */
