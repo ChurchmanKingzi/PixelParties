@@ -137,7 +137,9 @@
     for (const x of ranked) { if (out.length >= k) break; const i = inf(x.n); if (i[0] === 'R' && art >= 6) continue; if (i[5] && draw >= 3) continue; out.push(x); if (i[0] === 'R') art++; if (i[5]) draw++; }
     return out;
   }
-  function heroChoices(cur) { const seen = new Set(); return cur.pool.concat(cur.box || []).filter(n => isHero(n) && !seen.has(n) && seen.add(n)); }
+  // Chaos-Diamond und Pinta verlangen ein ganz eigenes Potion Deck (public/potion-deck-clauses.js): kein Vorschlag baut auf sie, und für Dex' Kiste zählen sie nicht als brauchbarer Hero
+  const teamHero = (n) => isHero(n) && !(window.PotionDeckClauses && window.PotionDeckClauses.clauseOfHero && window.PotionDeckClauses.clauseOfHero(n));
+  function heroChoices(cur) { const seen = new Set(); return cur.pool.concat(cur.box || []).filter(n => teamHero(n) && !seen.has(n) && seen.add(n)); }
   function suggest(cur) {
     const heroes = heroChoices(cur), cards = cur.pool.filter(n => !isHero(n)), mainC = cards.filter(n => inf(n)[0] !== 'P'), pots = cards.filter(n => inf(n)[0] === 'P');
     let best = null;
@@ -183,7 +185,7 @@
       if (k > (avail[n] || 0)) out.push(n + ': you drafted ' + (avail[n] || 0) + '.');
     }
     for (const [n, k] of Object.entries(d.potions || {})) if (k > (avail[n] || 0)) out.push(n + ': you drafted ' + (avail[n] || 0) + '.');
-    return out;
+    return out.length ? out : (window.PPCards && window.PPCards.rules && window.PPCards.rules(d, { drafted: true })) || [];   // dieselben Regeln prüft der Server
   }
 
   // ── Spielstand ──
@@ -278,7 +280,7 @@
   function finishDraft(cur) {
     cur.stage = 'build'; delete cur.packs;
     // Hausregel „Hero box“: unter 3 Starthelden mit verschiedenen Namen füllt Dex aus seiner Kiste auf
-    const names = new Set(cur.pool.filter(isHero).map(firstName));
+    const names = new Set(cur.pool.filter(teamHero).map(firstName));
     const r = rng(cur.day + ':box'); cur.box = [];
     for (const h of shuffle(FD().box || [], r)) { if (names.size >= 3) break; if (!names.has(firstName(h))) { names.add(firstName(h)); cur.box.push(h); } }
     // Keep what you pick: alles Gedraftete gehört ab jetzt Rowan
@@ -290,11 +292,11 @@
     cur.rec = cur.seats.map(() => 0); cur.met = []; cur.results = [];
   }
 
-  async function editDeck() {
+  async function editDeck() { await changeDeck(); draw(); }
+  async function changeDeck() {
     const cur = st().cur; if (!cur || !io.editCustomDeck) return;
     const d = await io.editCustomDeck(cur.deck, ownedFor(cur));
     if (d) mutate(() => { cur.deck = { id: cur.deck.id, name: d.name || cur.deck.name, heroes: (d.heroes || []).slice(0, 3), main: d.main || {}, potions: d.potions || {}, rar: d.rar || null }; });
-    draw();
   }
   function register() {
     const cur = st().cur; if (!cur || problems(cur, cur.deck).length) return draw();
@@ -337,7 +339,8 @@
     else {
       const ov = $('overlay'); ov.hidden = true; ov.innerHTML = '';
       const d = FD().pool.find(x => x.id === cur.decks[id]);
-      won = await io.duel({ duel: 'fnd_' + cur.day + '_r' + (cur.r + 1), opponent: id, deckId: cur.decks[id], lines: duelLines(id), up: d ? d.up : null, opponentName: label(id), deckOverride: cur.deck, arena: 'schreibtisch' });
+      won = await io.duel({ duel: 'fnd_' + cur.day + '_r' + (cur.r + 1), opponent: id, deckId: cur.decks[id], lines: duelLines(id), up: d ? d.up : null, opponentName: label(id), get deckOverride() { return cur.deck; }, drafted: true, arena: 'schreibtisch', checkDeck: () => problems(cur, cur.deck), fixDeck: changeDeck });
+      if (io.duelError) return draw();   // nicht zustande gekommen: die Runde steht noch aus
     }
     const P = plan(cur.day), len = Math.floor((P.end - P.rounds) / 3);
     mutate(s => {
@@ -599,6 +602,6 @@
 
   // core: Bausteine für andere Drafts mit demselben Cube, denselben Pick-Profilen und demselben Deckbau (Town Rally, Station „draft“,
   // 97a-rally-shop.js). cur-Objekte dort: { day, pool, box, rar } wie hier; rarOf(Schlüssel, Karte) würfelt wie die Packs hier.
-  const core = { data: FD, inf, isHero, firstName, rng, shuffle, POL, TIER, pickValue, rarOf, cubeOf, suggest, problems, ownedFor, addRar, abilities: ABIL };
+  const core = { data: FD, inf, isHero, teamHero, firstName, rng, shuffle, POL, TIER, pickValue, rarOf, cubeOf, suggest, problems, ownedFor, addRar, abilities: ABIL };
   window.PPFnd = { open: () => open(), state: st, isFnd, plan, core, suggest: (c) => suggest(c || st().cur), problems: (d) => problems(st().cur, d || st().cur.deck) };
 })();

@@ -243,8 +243,23 @@
     const deck = { heroes: d.heroes.map(hero => ({ hero })), mainDeck: list(d.main), potionDeck: list(d.potions) };
     return { open: P.uncoveredMainPotions(deck, SPICE_DB), counted: P.countedPotions(deck, SPICE_DB) };
   }
+  // Deckbau-Regeln des Spiels für ein Deck der Kampagne ({ heroes, main, potions }): dieselbe Rechnung wie Deck-Builder und Server (public/deck-rules.js, die Instanz des Spielfensters).
+  // o.drafted: gedraftet (Friday Night Draft, Rallye-Draft) — die Kopien begrenzt der Pool. null = keine Regeln da (Playtest ohne Spiel).
+  function rules(d, o) {
+    let D = null; try { const P = window.parent; if (P && P !== window && P.DeckRules && P.CARDS_BY_NAME && Object.keys(P.CARDS_BY_NAME).length) D = P.DeckRules.create(() => P.CARDS_BY_NAME); } catch (e) {}
+    if (!D || !d) return null;
+    const list = (z) => Object.entries(z || {}).flatMap(([n, k]) => Array(Math.max(0, Math.min(100, Math.floor(Number(k) || 0)))).fill(n));
+    const deck = { heroes: (d.heroes || []).map(hero => ({ hero })), mainDeck: list(d.main), potionDeck: list(d.potions), sideDeck: [], mode: o && o.drafted ? 'drafted' : 'standard' };
+    return D.deckProblems(deck, o && o.drafted ? { heroCount: 3 } : undefined).all.map(t => t + '.');
+  }
   function problems() {
-    const d = S.deck, out = [], main = sum(d.main), pot = sum(d.potions);
+    const d = S.deck, out = rules(d);
+    if (!out) return oldProblems(d);
+    for (const n of new Set([...d.heroes, ...Object.keys(d.main), ...Object.keys(d.potions)])) if (used(n) > ownedTotal(n)) out.push(n + ': you own ' + ownedTotal(n) + ', the deck uses ' + used(n) + '.');
+    return out;
+  }
+  function oldProblems(d) {   // Playtest ohne Spiel: die wichtigsten Regeln von Hand
+    const out = [], main = sum(d.main), pot = sum(d.potions);
     if (d.heroes.length !== 3) out.push('Needs exactly 3 Heroes (' + d.heroes.length + '/3).');
     const mm = mainMax(d);
     if (main < 60 || main > mm) out.push(mm === 60 ? 'Main deck needs exactly 60 cards (' + main + '/60).' : 'Main deck needs 60 to ' + mm + ' cards (' + main + ').');
@@ -574,7 +589,7 @@
   for (const id of Object.keys(SHOPS)) if (W.locations[id]) Object.assign(W.locations[id], { shop: id });
   const t0 = setInterval(() => { if (S) { ensure(); save(); clearInterval(t0); } }, 200);
   load();
-  window.PPCards = { ensure, problems, open, shop, openBooster, load, SHOPS, decks, setDecks, syncDecks: () => syncDecks(S), artCss, artInto,
+  window.PPCards = { ensure, problems, rules, open, shop, openBooster, load, SHOPS, decks, setDecks, syncDecks: () => syncDecks(S), artCss, artInto,
     PACKS, packItem, packLabel, label, packFor, isPack, packKeys, packCount, poolOf, unlocked, openPacks, nextRelease, RELEASE, weighted,
     card, artDiv, rtag, showDetail, cardTile, LABEL, maskFn,
     poolNow: () => POOL || null, banned, shopOpen };   // poolNow: alle Kartennamen mit Motiv, sobald load() fertig ist (sonst null)   // Kartenanzeige für andere Fenster (Friday Night Draft, fnd.js)

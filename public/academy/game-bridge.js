@@ -10,8 +10,10 @@
 //            derselben Prüfung wie das Spielerdeck). Town Rally (97a-rally-shop.js): Station „draft“ – Mika spielt ihr Draft-Deck,
 //            Station „swap“ – Josie spielt Rowans RALLYE-Deck. Dazu checkDeck() (Liste der Probleme; ersetzt PPCards.problems,
 //            z. B. RL.problems gegen die Rallye-Box) und fixDeck() (async, öffnet den passenden Deck-Builder statt des normalen).
-//            Ohne checkDeck wird ein opponentDeckOverride nur grob geprüft (3 Heroes, 60 Karten im Hauptdeck). Nach dem Duell
-//            steht ein Startfehler in io.duelError (sonst null), damit eine Szene ihn von einer echten Niederlage unterscheiden kann.
+//            Ohne checkDeck prüft PPCards.rules ein opponentDeckOverride. Gedraftete Decks (beide Seiten) tragen `drafted: true`.
+//            Kommt ein Duell nicht zustande (Deck abgelehnt, Server voll) oder ist sein Raum weg (über 3 Minuten ohne Verbindung,
+//            Neustart des Servers), ist das KEINE Niederlage: io.duel bietet an, es noch einmal zu spielen. Nur wer ausdrücklich aufgibt,
+//            verliert; Szenen mit eigenem Zweig dafür (checkDeck) bekommen dann io.duelError (sonst null) und werten nichts.
 //            Sprüche im Duell (step.lines oder die der Figur aus academy-lines.json) sind mit „Rowan“/„Vance“ geschrieben; playerFirst/
 //            playerLast gehen mit, server.js (academyNameSwap) setzt den gewählten Namen ein wie sub() in den Szenen.
 //            Ergebnis im Detail: io.lastDuel = { duel, won, turns, goal, goalMet } (turns = Rowans begonnene eigene Züge).
@@ -212,12 +214,13 @@
   }, true);
   const deckBtn = $('bDeck'); if (deckBtn) deckBtn.onclick = () => { gameEditor(); };
   window.deckPanel = () => { gameEditor(); };
-  const deckForServer = (over) => {
+  const deckForServer = (over, drafted) => {
     const d = over || S.deck || {};
-    return { name: d.name || 'Dexter', heroes: (d.heroes || []).slice(0, 3), main: Object.assign({}, d.main || {}), potions: Object.assign({}, d.potions || {}), rar: d.rar && typeof d.rar === 'object' ? JSON.parse(JSON.stringify(d.rar)) : null };
+    return { name: d.name || 'Dexter', heroes: (d.heroes || []).slice(0, 3), main: Object.assign({}, d.main || {}), potions: Object.assign({}, d.potions || {}), rar: d.rar && typeof d.rar === 'object' ? JSON.parse(JSON.stringify(d.rar)) : null, drafted: drafted === true };
   };
-  // Grobe Prüfung eines ausdrücklich übergebenen Gegnerdecks (step.opponentDeckOverride ohne checkDeck); genauer prüft server.js
-  const basicProblems = (d) => {
+  // Prüfung eines ausdrücklich übergebenen Gegnerdecks (step.opponentDeckOverride ohne checkDeck)
+  const basicProblems = (d, drafted) => {
+    const pr = window.PPCards && window.PPCards.rules && window.PPCards.rules(d, { drafted: drafted === true }); if (pr) return pr;
     const sum = (o) => Object.values(o || {}).reduce((a, k) => a + (Number(k) || 0), 0), out = [];
     if (!d || (d.heroes || []).length !== 3) out.push('The opposing deck needs exactly 3 Heroes.');
     if (!d || sum(d.main) !== 60) out.push('The opposing deck needs exactly 60 cards (' + (d ? sum(d.main) : 0) + '/60).');
@@ -269,36 +272,62 @@
     const hasOpp = () => { try { return !!step.opponentDeckOverride; } catch (e) { return false; } };
     let check = null, fix = null;
     if (typeof step.checkDeck === 'function') { check = () => { try { return step.checkDeck() || []; } catch (e) { return ['The deck could not be checked.']; } }; fix = typeof step.fixDeck === 'function' ? step.fixDeck : null; }
-    else if (hasOpp()) check = () => basicProblems(step.opponentDeckOverride);
+    else if (hasOpp()) check = () => basicProblems(step.opponentDeckOverride, step.drafted);
     else if (window.PPCards && (!step.deckOverride || step.swap)) { check = () => window.PPCards.problems(); fix = gameEditor; }
-    let probs = check ? check() : [];
-    if (probs.length) {
-      await say({ text: 'Your deck is not legal yet: ' + probs.slice(0, 2).join(' ') + ' Fix it before the duel.' });
-      if (fix) { try { await fix(); } catch (e) {} }
-      probs = check();
-      if (probs.length) { await say({ text: 'You forfeit the duel.' }); return false; }
-    }
+    // Von der Karte aus gestartet (Friday Night Draft läuft im Overlay): dort ist die Textbox unsichtbar, zum Fragen kurz in die Gesprächsansicht
+    let fromMap = false;
+    const front = () => { if (typeof view !== 'undefined' && view === 'map') { fromMap = true; setView('conv'); } };
+    const back = () => { if (fromMap) { fromMap = false; setView('map'); } };
+    const ask = async (list) => list[await choose({ options: list.map(([, text]) => ({ text })) })][0];
+    const QUIT = ['quit', step.checkDeck ? 'Leave it for now.' : 'Forfeit the duel.'];   // nur wer das wählt, hat verloren (checkDeck: die Szene wertet es gar nicht)
+    const ready = async () => {
+      for (let n = 0; ; n++) {
+        const probs = check ? check() : [];
+        if (!probs.length) return true;
+        front();
+        await say({ text: 'Your deck is not legal yet: ' + probs.slice(0, 2).join(' ') + ' Fix it before the duel.' });
+        if (n && await ask([['fix', fix ? 'Back to the deck builder.' : 'Check again.'], QUIT]) === 'quit') { io.duelError = step.checkDeck ? 'deck' : null; return false; }
+        if (fix) { try { await fix(); } catch (e) {} }
+      }
+    };
+    if (!await ready()) { back(); return false; }
     // Skill: einmal vor dem Duell festgelegt; Scouting Report (Magnus) fragt hier nach der Karte, deren Kopien zur Hälfte gemillt werden
     const skillFx = skillFor(step, hasOpp());
     if (skillFx && skillFx.id === 'magnus' && STORY.skills.scout) { try { const c = await STORY.skills.scout(step.deckId || id, shownName(id, step)); if (c) skillFx.card = c; } catch (e) {} }
-    $('spk').hidden = false; $('spk').textContent = 'DUEL'; $('txt').className = '';
-    $('txt').innerHTML = 'Duel vs. <strong>' + esc(shownName(id, step)) + '</strong>…';
-    $('choices').innerHTML = ''; $('more').hidden = true;
-    window.ppDuelOn = true;   // weather.js: kein Regenrauschen unter dem Duell
-    const result = await new Promise(res => {
-      waiter = res;
-      flush();
-      let me = null; try { me = window.playerSprite ? window.playerSprite(1).toDataURL('image/png') : null; } catch (e) {}
-      const pv = (S.vars && S.vars.pn) || 'Dexter', pl = (S.vars && S.vars.pl) || 'Firstdraw';
-      // opponentUp: Karten, die Rowan der Figur in höherer Seltenheit geschenkt hat (S.npcDeckUp, 49-card-gifts.js); der Server ersetzt
-      // damit im Gegnerdeck je eine niedrigere Kopie (server.js, academyOpponentRarities).
-      const up = step.up || (S.npcDeckUp && S.npcDeckUp[id]) || null;
-      send({ type: 'duel', duelId: step.duel, opponent: step.deckId || id, lines: step.lines || null, goal: goalOf(step), opponentName: shownName(id, step), avatar: avatarOf(id), deck: deckForServer(step.deckOverride), opponentDeck: hasOpp() ? deckForServer(step.opponentDeckOverride) : step.swap ? deckForServer() : null, playerName: pv + ' ' + pl, playerFirst: pv, playerLast: pl, playerAvatar: me, opponentUp: up ? JSON.parse(JSON.stringify(up)) : null, arena: arenaFuer(step), sleeve: (window.PPSleeveBox && window.PPSleeveBox.current()) || null, drinkFx: (window.PPDrinks && window.PPDrinks.duelFx()) || null, skillFx, singleHero: step.singleHero === true, tutorial: typeof step.tutorial === 'string' ? step.tutorial : null });
-    });
-    duelEndedAt = Date.now(); window.ppDuelOn = false;
-    resendMusic();
-    io.duelError = result.error || null;
-    if (result.error) await say({ text: 'The duel could not start: ' + result.error });
+    const playOnce = async () => {
+      back();
+      $('spk').hidden = false; $('spk').textContent = 'DUEL'; $('txt').className = '';
+      $('txt').innerHTML = 'Duel vs. <strong>' + esc(shownName(id, step)) + '</strong>…';
+      $('choices').innerHTML = ''; $('more').hidden = true;
+      window.ppDuelOn = true;   // weather.js: kein Regenrauschen unter dem Duell
+      const r = await new Promise(res => {
+        waiter = res;
+        flush();
+        let me = null; try { me = window.playerSprite ? window.playerSprite(1).toDataURL('image/png') : null; } catch (e) {}
+        const pv = (S.vars && S.vars.pn) || 'Dexter', pl = (S.vars && S.vars.pl) || 'Firstdraw';
+        // opponentUp: Karten, die Rowan der Figur in höherer Seltenheit geschenkt hat (S.npcDeckUp, 49-card-gifts.js); der Server ersetzt
+        // damit im Gegnerdeck je eine niedrigere Kopie (server.js, academyOpponentRarities).
+        const up = step.up || (S.npcDeckUp && S.npcDeckUp[id]) || null;
+        send({ type: 'duel', duelId: step.duel, opponent: step.deckId || id, lines: step.lines || null, goal: goalOf(step), opponentName: shownName(id, step), avatar: avatarOf(id), deck: deckForServer(step.deckOverride, step.drafted), opponentDeck: hasOpp() ? deckForServer(step.opponentDeckOverride, step.drafted) : step.swap ? deckForServer() : null, playerName: pv + ' ' + pl, playerFirst: pv, playerLast: pl, playerAvatar: me, opponentUp: up ? JSON.parse(JSON.stringify(up)) : null, arena: arenaFuer(step), sleeve: (window.PPSleeveBox && window.PPSleeveBox.current()) || null, drinkFx: (window.PPDrinks && window.PPDrinks.duelFx()) || null, skillFx, singleHero: step.singleHero === true, tutorial: typeof step.tutorial === 'string' ? step.tutorial : null });
+      });
+      duelEndedAt = Date.now(); window.ppDuelOn = false;
+      resendMusic();
+      return r;
+    };
+    let result;
+    for (;;) {
+      result = await playOnce();
+      io.duelError = result.error || null;
+      if (!result.error) break;
+      front();
+      await say({ text: result.lost ? 'The connection was lost, and the duel with it. It does not count.' : 'The duel could not start: ' + result.error });
+      const was = await ask([['again', result.lost ? 'Play it again.' : 'Try again.'], ...(fix ? [['fix', 'Change the deck first.']] : []), QUIT]);
+      if (was === 'fix') { try { await fix(); } catch (e) {} }
+      if (was !== 'quit' && await ready()) continue;
+      if (!step.checkDeck) { io.duelError = null; result = { won: false, reason: 'forfeit' }; }
+      break;
+    }
+    back();
     // Ziel (step.goal): ältere Spielfassung ohne goalMet → aus Sieg und Zugzahl ableiten (Durchhalten dann nur bei Sieg)
     const goal = goalOf(step), turns = Number.isFinite(result.turns) ? result.turns : null;
     const goalMet = !goal ? null : result.goalMet != null ? !!result.goalMet : (!!result.won && (!goal.winBy || turns == null || turns <= goal.winBy));
@@ -355,7 +384,8 @@
     });
     duelEndedAt = Date.now(); window.ppDuelOn = false;
     resendMusic();
-    if (result.error && result.error !== 'closed') await say({ text: 'The round could not start: ' + result.error });
+    if (result.lost) await say({ text: 'The connection was lost, and the round with it. It does not count.' });
+    else if (result.error && result.error !== 'closed') await say({ text: 'The round could not start: ' + result.error });
     const n = Number(result.placement);
     return n >= 1 ? { placement: n, winner: result.winner || null, places: result.places || null, rounds: result.rounds || 0 } : null;
   };

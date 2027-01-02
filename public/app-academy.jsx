@@ -37,6 +37,9 @@
 //      { type:'draft_pick', name }, { type:'draft_ready', deck } (Form des Cube-Deckbaus) und { type:'draft_closed' } (LEAVE);
 //      { type:'draft_end' } schließt den Screen. Musik: der Draft-Track, solange er offen ist.
 
+//    • VERLORENER RAUM: Nach jeder Wiederverbindung fragt dieser Bildschirm, ob es den Raum des laufenden Duells, Puzzles oder Skill Tests
+//      noch gibt (academy_room_check). Ist er weg (über 3 Minuten ohne Verbindung, Neustart des Servers), geht das Ergebnis mit
+//      error und lost:true zurück: die Szene wertet nichts und bietet an, noch einmal zu spielen (game-bridge.js).
 //  Der iframe bleibt während des Duells eingehängt (nur verborgen), damit
 //  die laufende Szene auf das Ergebnis warten kann.
 //  Testtasten im Duell wie im Story-Modus: 1 gewinnt sofort, 0 verliert.
@@ -258,7 +261,7 @@ function AcademyScreen() {
     if (w) w.postMessage(Object.assign({ pp: 'academy' }, msg), window.location.origin);
   }, []);
 
-  const finishDuel = useCallback((won, error, st) => {
+  const finishDuel = useCallback((won, error, st, lost) => {
     const p = pendingRef.current;
     pendingRef.current = null;
     window.__ppAcademyDuel = false;
@@ -268,9 +271,9 @@ function AcademyScreen() {
     setStExplain(null);
     setDuelState(null);
     setBgmMode(musicRef.current ? 'campaign:' + musicRef.current : 'menu');
-    if (p && p.stId) post({ type: 'skilltest_result', stId: p.stId, placement: (st && st.placement) || null, winner: (st && st.winner) || null, places: (st && st.places) || null, rounds: (st && st.rounds) || 0, error: error || null });
-    else if (p && p.puzzleId) post({ type: 'puzzle_result', puzzleId: p.puzzleId, solved: !!won, error: error || null });
-    else if (p) { const d = detailRef.current || {}; post({ type: 'duel_result', duelId: p.duelId, won: !!won, error: error || null, turns: d.turns == null ? null : d.turns, goal: d.goal || null, goalMet: d.goalMet == null ? null : !!d.goalMet, reason: d.reason || null }); }
+    if (p && p.stId) post({ type: 'skilltest_result', stId: p.stId, placement: (st && st.placement) || null, winner: (st && st.winner) || null, places: (st && st.places) || null, rounds: (st && st.rounds) || 0, error: error || null, lost: !!lost });
+    else if (p && p.puzzleId) post({ type: 'puzzle_result', puzzleId: p.puzzleId, solved: !!won, error: error || null, lost: !!lost });
+    else if (p) { const d = detailRef.current || {}; post({ type: 'duel_result', duelId: p.duelId, won: !!won, error: error || null, lost: !!lost, turns: d.turns == null ? null : d.turns, goal: d.goal || null, goalMet: d.goalMet == null ? null : !!d.goalMet, reason: d.reason || null }); }
     detailRef.current = null;
   }, [post, setBgmMode]);
 
@@ -484,6 +487,28 @@ function AcademyScreen() {
       socket.off('campaign_duel_result', onResult);
       socket.off('cpu_battle_error', onError);
     };
+  }, [notify, finishDuel]);
+
+  // ── Verlorener Raum: nach jeder Wiederverbindung nachfragen ──
+  // `auth_ok` kommt nach jedem (Wieder-)Anmelden des Sockets; vorher kennt der Server den Spieler nicht. Steht das Ergebnis schon auf dem Brett, reicht es der Academy auch ohne Raum.
+  const duelRef = useRef(null);
+  duelRef.current = duelState;
+  useEffect(() => {
+    let nochmal = 0;
+    const wartet = () => !!pendingRef.current && !pendingStartRef.current && !(duelRef.current && duelRef.current.result);
+    const raum = () => (duelRef.current && duelRef.current.roomId) || (stRoomRef.current && stRoomRef.current.id) || null;
+    const frage = () => { clearTimeout(nochmal); if (wartet()) socket.emit('academy_room_check', { roomId: raum() }); };
+    const antwort = (r) => {
+      if (!r || !wartet() || (r.roomId || null) !== raum()) return;
+      if (r.starting) { nochmal = setTimeout(frage, 1500); return; }   // der Start läuft auf dem Server noch
+      if (r.alive) return;
+      notify('Connection lost: this match is gone.', 'error');
+      setIntro(null);
+      finishDuel(false, 'the connection was lost', null, true);
+    };
+    socket.on('auth_ok', frage);
+    socket.on('academy_room_state', antwort);
+    return () => { clearTimeout(nochmal); socket.off('auth_ok', frage); socket.off('academy_room_state', antwort); };
   }, [notify, finishDuel]);
 
   // Kampfmusik wie im Story-Modus; nach dem Ergebnis Sieg/Niederlage.
