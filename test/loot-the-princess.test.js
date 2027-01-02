@@ -30,7 +30,7 @@ const waehleBeute = async (pi, ziele, cfg) => [(/Place/.test(cfg?.title || '') ?
 
 test('Skript-Vertrag und Kartentext', () => {
   assert.equal(S.requiresTarget, true);
-  assert.equal(S.blockedByDamageLock, true);
+  assert.ok(!S.blockedByDamageLock);   // unter der Schadenssperre bleibt die Beute (Spielgestalter 2.1.2027)
   assert.equal(typeof S.hooks.onPlay, 'function');
   const cd = require('../data/cards.json');
   const k = (cd.cards || cd).find(c => c.name === CARD);

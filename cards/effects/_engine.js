@@ -4306,12 +4306,12 @@ class GameEngine {
         return Number(sc?.hookPriority?.[hookName]) || 0;
       } catch { return 0; }
     };
+    const _sitze = this.gs.players?.length || 2;
+    const platzAb = (pi, ab) => (Number.isInteger(pi) && pi >= 0 ? (pi - ab + _sitze) % _sitze : 1);   // reihum ab `ab` (Skill Test: nie nach Sitznummer)
     listeners.sort((a, b) => {
       const d = prioVon(b) - prioVon(a);
       if (d) return d;
-      if (a.controller === activePlayer && b.controller !== activePlayer) return -1;
-      if (a.controller !== activePlayer && b.controller === activePlayer) return 1;
-      return 0;
+      return platzAb(a.controller, activePlayer) - platzAb(b.controller, activePlayer);
     });
     // ★ W83a (Al 27.10.2026 — Cool Rescuer Monia): Haben BEIDE Spieler eine solche Reaktion, wird IMMER ZUERST der Gegner des Zugspielers (= wer NICHT am Zug ist) gefragt, dann erst der
     // Zugspieler; nimmt der Zuerst-Gefragte an, entfaellt die zweite Frage (die Buchfuehrung des Skripts kennt das Ergebnis). Kartenvertrag `hookGegnerZuerst: { [hookName]: true }`:
@@ -4326,7 +4326,10 @@ class GameEngine {
       if (plaetze.length > 1) {
         const ktrl = (c) => { try { return this.effektiveSeiten(c).controller; } catch { return c.controller ?? c.owner; } };
         const gruppe = plaetze.map(i => listeners[i]);
-        gruppe.sort((a, b) => (ktrl(a) === activePlayer ? 1 : 0) - (ktrl(b) === activePlayer ? 1 : 0));
+        // Mehr als zwei Spieler: der Betroffene zuerst, dann reihum (Spielgestalter 2.1.2027); ist es der Zugspieler (oder niemand Bestimmtes), ab dem nächsten.
+        const betroffen = [hookCtx.creature, hookCtx.target, hookCtx.entries?.[0]?.inst].find(x => x && Number.isInteger(x.controller ?? x.owner));
+        const wer = betroffen ? ktrl(betroffen) : activePlayer, ab = wer === activePlayer ? (activePlayer + 1) % _sitze : wer;
+        gruppe.sort((a, b) => platzAb(ktrl(a), ab) - platzAb(ktrl(b), ab));
         plaetze.forEach((i, k) => { listeners[i] = gruppe[k]; });
       }
     }
@@ -4344,6 +4347,7 @@ class GameEngine {
       const _ausHand = (card.zone === ZONES.HAND || card.zone === 'creationZone') ? `${card.owner}:${card.name}` : null;
       if (_ausHand && _handNein.has(_ausHand)) continue;
       if (_ausHand) this._handFrage = null;
+      if (hookName === 'onTurnStart') card._zugbeginnLief = `${this.gs.turn}:${activePlayer}`;   // Night holt den Zugbeginn eines Heroes nach, der hier noch nicht dran war
 
       const hookFn = kopie ? kopie.fn : (_formFn?.get(card) || card.getHook(hookName));
       // Die Identität einer Instanz kann sich ZWISCHEN dem Sammeln der
@@ -7810,12 +7814,7 @@ class GameEngine {
     if (this.pendingTriggers.length === 0) return;
 
     // Sort: active player's triggers first
-    const activePlayer = this.gs.activePlayer || 0;
-    const sorted = [...this.pendingTriggers].sort((a, b) => {
-      if (a.controller === activePlayer && b.controller !== activePlayer) return -1;
-      if (a.controller !== activePlayer && b.controller === activePlayer) return 1;
-      return 0;
-    });
+    const sorted = this.nachSeiten(this.pendingTriggers, t => t.controller);
 
     this.pendingTriggers = [];
 
@@ -19719,8 +19718,7 @@ class GameEngine {
     const roh = source?.controller ?? source?.owner;
     const sourceOwner = (isSeat(this, roh)) ? roh : this._deriveEffectOwner({ source }, heroOwner);
     const allCards = this._getCardDB();
-    const order = [heroOwner];
-    for (let i = 0; i < this.playerCount(); i++) if (i !== heroOwner) order.push(i);
+    const order = this.reihumAb([heroOwner]);
 
     this[V.guard] = true;
     try {
@@ -29454,7 +29452,13 @@ this._deathWatch = (this._deathWatchStack || []).length
    * `canPlaceAnotherArea`, `canAttachAbilityToHero`). Nur eine Sperre, die ausdrücklich die Hand nennt, bleibt auf die Hand beschränkt (`_handPlayLock`).
    */
   namenGesperrt(pi, cardName) {
-    return !!this.gs.players?.[pi]?._creationLockedNames?.has(baseCardName(cardName));
+    return !!this.gs.players?.[pi]?._creationLockedNames?.has(baseCardName(cardName)) || this.alleKartenGesperrt(pi, cardName);
+  }
+
+  /** You are the Chosen One!!!, „You cannot play other cards for the rest of the turn" (Spielgestalter 2.1.2027): ALLE Karten, egal woher, auf denselben Wegen wie die Namenssperre. Tokens sind keine Karten. */
+  alleKartenGesperrt(pi, cardName) {
+    const lock = this.gs.players?.[pi]?._handPlayLock;
+    return !!lock && lock.allow === 'all' && lock.turn === (this.gs.turn || 0) && this._getCardDB()[cardName]?.cardType !== 'Token';
   }
 
   /**
@@ -30623,7 +30627,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     const sourceOwner = sourceCard?.controller ?? sourceCard?.owner ?? -1;
     const info = { ...opts, sourceOwner };
     const targetOwners = [...new Set(targetedHeroes.map(t => t.owner))];
-    const order = [...targetOwners, ...this.gs.players.map((_, i) => i).filter(i => !targetOwners.includes(i))];
+    const order = this.reihumAb(targetOwners);
     for (const pi of order) {
       if (this._reaktionGesperrt(pi)) continue;   // v1293 Reaktionssperre
       if (opts.affect && this.isCpuPlayer(pi)) continue;   // „Affected"-Fenster: kein neuer Prompt für die CPU
@@ -31363,7 +31367,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     if (script?.neverPlayable && this._stackSpiel !== cardName) return true;   // `_stackSpiel`: vom Coolness Stack gespielt
     if (this.isBorisBlocked(cardName, playerIdx)) return true;
     // Divine Gift of Creation: „you cannot use those cards … for the rest of the turn"
-    if (ps._creationLockedNames?.has(baseCardName(cardName))) return true;
+    if (this.namenGesperrt(playerIdx, cardName)) return true;
     const istZauber = cd.cardType === 'Spell';
     const istAngriff = cd.cardType === 'Attack';
     if (!istZauber && !istAngriff) return false;
@@ -34912,7 +34916,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     this.gussAuftrittBeenden(_auftritt);
     // W36a (Al): `player` gehoert in den Eintrag — Fire Bolts („first Destruction Magic Spell"), Kitsune Transformation (erster Magic-Arts-Spell) und Tengu Windstorm (erste Aktion) filtern das Log nach
     // `entry.player`; ohne das Feld sahen sie jeden Sofort-Guss (Hu, Coffee …) nie.
-    if (fromZone === 'hand' && (pool === ps.hand || pool === ps.creationZone)) this.notePlayedFromHand(playerIdx);   // „card you play from your hand" (Ancestral), wie jeder direkte Spielweg
+    if ((fromZone === 'hand' && (pool === ps.hand || pool === ps.creationZone)) || opts.wieAusHand) this.notePlayedFromHand(playerIdx);   // „card you play from your hand" (Ancestral), wie jeder direkte Spielweg
     this.log('immediate_action', { player: ps.username, hero: hero.name, card: cardName, cardType: cardData.cardType, by: opts.by || null, from: fromZone });
     // v1316: Wisdom jetzt — der Zauber liegt schon in der Ablage und kann
     // nicht versehentlich mit abgeworfen werden.
@@ -57149,7 +57153,7 @@ this._deathWatch = (this._deathWatchStack || []).length
 
     // Check both players, defender (targeted player) first
     const targetOwners = [...new Set(targetedHeroes.map(t => t.owner))];
-    const checkOrder = [...targetOwners, ...(this.gs.players.map((_, i) => i).filter(i => !targetOwners.includes(i)))];
+    const checkOrder = this.reihumAb(targetOwners);
 
     for (const pi of checkOrder) {
       const ps = this.gs.players[pi];
@@ -57644,7 +57648,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     const sourceOwner = sourceCard?.controller ?? sourceCard?.owner ?? -1;
     const info = { ...opts, sourceOwner };
     const owners = [...new Set(getroffen.map(t => t.owner))];
-    const order = [...owners, ...this.gs.players.map((_, i) => i).filter(i => !owners.includes(i))];
+    const order = this.reihumAb(owners);
     for (const pi of order) {
       if (this._reaktionGesperrt(pi)) continue;
       for (const inst of [...this.cardInstances]) {
@@ -73574,6 +73578,11 @@ this._deathWatch = (this._deathWatchStack || []).length
   seitenFolge() {
     const n = this.gs.players.length, am = this.gs.activePlayer ?? 0;
     return this.gs.players.map((_, i) => (am + i) % n);
+  }
+  /** Wer wird zuerst gefragt (Spielgestalter 2.1.2027)? Die Betroffenen `zuerst`, danach reihum ab dem ersten von ihnen; ohne Betroffene reihum ab dem Zugspieler. Nie nach Sitznummer. */
+  reihumAb(zuerst = []) {
+    const n = this.gs.players.length, vorn = zuerst.filter(i => isSeat(this, i)), ab = vorn[0] ?? this.gs.activePlayer ?? 0;
+    return [...new Set([...vorn, ...this.gs.players.map((_, i) => (ab + i) % n)])];
   }
   nachSeiten(liste, seiteVon) {
     const folge = this.seitenFolge();

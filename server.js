@@ -6972,7 +6972,7 @@ function sendGameState(room, playerIdx, extra) {
       // v828: Hand-SPIELsperre (Knight of Kings [W]) — 'all' oder 'of-kings'
       // (Board liegt → „of Kings"-Karten bleiben spielbar).
       handPlayLock: (ps._handPlayLock && ps._handPlayLock.turn === gs.turn)
-        ? (ps._handPlayLock.allow === 'of-kings' && (gs.areaZones || []).some(z => (z || []).includes('Board of Kings')) ? 'of-kings' : 'all')
+        ? (ps._handPlayLock.allow === 'of-kings' && (gs.areaZones || []).some(z => (z || []).includes('Board of Kings')) ? 'of-kings' : ps._handPlayLock.allow === 'all' ? 'alles' : 'all')
         : null,
       flashbanged: ps._flashbangedDebuff || false,
       forsaken: ps._discardToDeleteActive || false,
@@ -8142,7 +8142,7 @@ function sendSpectatorGameState(room) {
       // v828: Hand-SPIELsperre (Knight of Kings [W]) — 'all' oder 'of-kings'
       // (Board liegt → „of Kings"-Karten bleiben spielbar).
       handPlayLock: (ps._handPlayLock && ps._handPlayLock.turn === gs.turn)
-        ? (ps._handPlayLock.allow === 'of-kings' && (gs.areaZones || []).some(z => (z || []).includes('Board of Kings')) ? 'of-kings' : 'all')
+        ? (ps._handPlayLock.allow === 'of-kings' && (gs.areaZones || []).some(z => (z || []).includes('Board of Kings')) ? 'of-kings' : ps._handPlayLock.allow === 'all' ? 'alles' : 'all')
         : null,
       flashbanged: ps._flashbangedDebuff || false,
       forsaken: ps._discardToDeleteActive || false,

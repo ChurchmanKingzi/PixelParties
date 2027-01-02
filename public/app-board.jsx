@@ -63076,8 +63076,10 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
             else if (opp.searchLocked && !opp.handLocked) debuffs.push({ key: 'search-opp', icon: '🔒', text: `${anzeigeName(opp)} cannot search or add cards to their hand this turn${opp.searchLockedIncludesDiscard ? ', not even from their discard pile' : ''} (they can still draw)!`, color: '#c68206' });
             // v828: Hand-Spielsperre (Knight of Kings [W]) — zwei Modi.
             if (me.handPlayLock === 'all') debuffs.push({ key: 'handplay-me', icon: '♞', text: 'You cannot play any more cards from your hand this turn!', color: '#e92f38' });
+            if (me.handPlayLock === 'alles') debuffs.push({ key: 'handplay-me', icon: '♞', text: 'You cannot play any more cards this turn!', color: '#e92f38' });
             if (me.handPlayLock === 'of-kings') debuffs.push({ key: 'handplay-me', icon: '♞', text: 'You cannot play any more cards from your hand this turn — except "of Kings" cards (Board of Kings)!', color: '#ff9b3a' });
             if (opp.handPlayLock === 'all') debuffs.push({ key: 'handplay-opp', icon: '♞', text: `${anzeigeName(opp)} cannot play any more cards from their hand this turn!`, color: '#c68206' });
+            if (opp.handPlayLock === 'alles') debuffs.push({ key: 'handplay-opp', icon: '♞', text: `${anzeigeName(opp)} cannot play any more cards this turn!`, color: '#c68206' });
             if (opp.handPlayLock === 'of-kings') debuffs.push({ key: 'handplay-opp', icon: '♞', text: `${anzeigeName(opp)} cannot play any more cards from their hand this turn — except "of Kings" cards!`, color: '#c68206' });
             if (me.flashbanged) debuffs.push({ key: 'flashbanged-me', icon: '⚪', text: 'Flashbanged — your turn will end after your first Action!', color: '#ffffff' });
             if (opp.flashbanged) debuffs.push({ key: 'flashbanged-opp', icon: '⚪', text: `Flashbanged — ${anzeigeName(opp)}'s turn will end after their first Action!`, color: '#e6e6e6' });
