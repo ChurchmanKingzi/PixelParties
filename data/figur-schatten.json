@@ -44,6 +44,7 @@
 "hero:captain-commander-damus": {"teile":[[15.0,41.5,16.0,4.0]],"stand":"df5320e172"},
 "hero:card-game-player-inya": {"teile":[[11.0,31.5,12.0,4.0]],"stand":"1a3483cc3e"},
 "hero:carris-the-time-keeper": {"teile":[[21.5,34.0,19.0,5.0]],"schwebt":1,"stand":"6f5e41522b"},
+"hero:caster-medea": {"teile":[[32.0,53.5,12.0,4.0]],"schwebt":1,"stand":"ed1c86c408"},
 "hero:cecilia-the-clown": {"teile":[[18.0,30.5,14.0,4.0]],"stand":"c8194eaf07"},
 "hero:cecilia-the-harrowing-crusader": {"teile":[[9.0,27.5,14.0,4.0]],"stand":"e2ce2b296f"},
 "hero:champion-the-eye-of-the-storm": {"teile":[[25.0,49.5,16.0,4.0]],"hub":"001111111111111111111110000000000000000000000000","stand":"908de1bb66"},
