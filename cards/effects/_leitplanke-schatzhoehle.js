@@ -84,7 +84,7 @@ function rainWert(engine, pi, dazu = 0) {
   const d = 30 * (creatures(engine, pi, true).length + dazu);
   if (!d) return 0;
   let w = 0;
-  const H = gegnerHelden(engine, pi).filter(h => !h.statuses?.shielded && !h.statuses?.immune);
+  const H = gegnerHelden(engine, pi).filter(h => !h.statuses?.shielded);
   for (const h of H) w += h.hp <= d ? 220 + h.hp * 0.2 : d * 0.16;
   if (H.length && H.every(h => h.hp <= d) && H.length === gegnerHelden(engine, pi).length) return 5000;
   for (const c of creatures(engine, pi, false)) {

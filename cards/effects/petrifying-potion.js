@@ -43,10 +43,27 @@ const CARD_NAME = 'Petrifying Potion';
 const { bullen, bullVon, ort } = require('./_held-kreatur-shared');   // White Sacrificial Bull (Entscheidung 152)
 const DAUER = 3;
 
+/** CPU: der stärkste gegnerische Hero, der noch handeln kann. Nicht der letzte und kein schwacher — versteinert nimmt er keinen Schaden, das nähme ihr den Sieg. */
+function cpuZiel(engine, pi, ziele) {
+  const heroVon = (t) => engine.gs.players[t.owner]?.heroes?.[t.heroIdx];
+  const gegner = ziele.filter(t => t.type === 'hero' && !t.ineligible && !t.wirkungslos && engine.heroSideOf(t.owner, heroVon(t)) !== pi && heroVon(t)?.hp > 0);
+  if (new Set(gegner.map(t => t.heroIdx + '|' + t.owner)).size < 2) return null;
+  return gegner.filter(t => { const h = heroVon(t), s = h.statuses || {}; return h.hp > 200 && !(s.frozen || s.stunned || s.bound || s.immune); })
+    .sort((a, b) => (heroVon(b).atk || 0) - (heroVon(a).atk || 0) || heroVon(b).hp - heroVon(a).hp)[0] || null;
+}
+
 module.exports = {
   // Spielgestalter-Entscheidung 16.11.2026: trifft nur die Gegnerseite. Der Erste-Runden-Schutz des Gegners sperrt die Karte NICHT mehr (aktivierbar, die Wirkung verpufft) — die Markierung dient nur noch der CPU (`engine.nutzlosErsteRunde`: sie aktiviert sie nicht gegen den Geschuetzten).
   blockedByFirstTurnProtection: true,
   isPotion: true,
+
+  // CPU: drei Züge Lähmung sieht die Sofortbewertung nicht.
+  cpuMeta: { activationScoreBonus: (engine, pi) => (cpuZiel(engine, pi, module.exports.getValidTargets(engine.gs, pi, engine)) ? 45 : 0) },
+  cpuResponse(engine, kind, data) {
+    if ((kind !== 'target' && kind !== 'effectTarget') || data?.config?.title !== CARD_NAME) return undefined;
+    const ziel = cpuZiel(engine, data.playerIdx ?? engine._cpuPlayerIdx, data.validTargets || []);
+    return ziel ? [ziel.id] : undefined;
+  },
 
   canActivate(gs) {
     for (let pi = 0; pi < gs.players.length; pi++) {
@@ -73,6 +90,7 @@ module.exports = {
     title: CARD_NAME,
     description: `Stun any Hero for ${DAUER} turns. While Stunned this way, all damage it would take becomes 0 — and you may break the petrification at any time during your turn by clicking the Hero.`,
     confirmLabel: '🗿 Petrify!',
+    appliesStatus: 'stunned',
     cancellable: true,
     maxPerType: { hero: 1 }, maxTotal: 1,
   },

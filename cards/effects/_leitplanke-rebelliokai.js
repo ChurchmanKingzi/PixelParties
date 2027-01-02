@@ -96,7 +96,7 @@ function bakuStoert(engine, pi) {
 }
 
 function trefferWert(engine, pi, schaden, faktor) {
-  const H = gegnerHelden(engine, pi).filter(h => !h.statuses?.immune && !h.statuses?.shielded), tot = H.filter(h => h.hp <= schaden);
+  const H = gegnerHelden(engine, pi).filter(h => !h.statuses?.shielded), tot = H.filter(h => h.hp <= schaden);
   if (engine.gs.firstTurnProtectedPlayer === engine.opponentOf(pi)) return 0;
   if (tot.length && gegnerHelden(engine, pi).length === 1) return 5000;
   return schaden * faktor + (tot.length ? 100 : 0);

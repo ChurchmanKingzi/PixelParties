@@ -66,6 +66,7 @@ function simHost(roomBox) {
     get doActivateCreatureEffect() { return roomBox.doActivateCreatureEffect; },
     get doActivateHeroEffect() { return roomBox.doActivateHeroEffect; },
     get doActivateEquipEffect() { return roomBox.doActivateEquipEffect; },
+    get doActivateAreaEffect() { return roomBox.doActivateAreaEffect; },
   get doUsePotion() { return roomBox.doUsePotion; },
   get doConfirmPotion() { return roomBox.doConfirmPotion; },
   get doPlayAbility() { return roomBox.doPlayAbility; },

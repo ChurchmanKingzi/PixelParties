@@ -244,7 +244,7 @@ function suchWert(engine, pi, n) {
 }
 function feuerLohnt(engine, pi) {
   const l = (spieler(engine, engine.opponentOf(pi)).heroes || []).filter(lebt);
-  return !erstrunde(engine, pi) && l.filter(h => !h.statuses?.burned && !h.statuses?.immune).length >= Math.min(2, l.length);
+  return !erstrunde(engine, pi) && l.filter(h => !h.statuses?.burned).length >= Math.min(2, l.length);
 }
 
 // ── Steam-Dwarf-Effekte ──────────────────────────────────────────────────────

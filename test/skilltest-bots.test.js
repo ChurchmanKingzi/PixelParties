@@ -28,3 +28,6 @@ gleich('Flüche hängt die Vorbereitung nie an eigene Heroes, im Kampf gehen sie
 gleich('das Vorausdenken kennt verdeckte Karten nicht und hinterlässt nichts', 'verdeckt', [0, 0, 4]);
 gleich('Rick opfert keinen gesunden Hero, Kazena zieht auch ohne Deck', 'rick', [false, true]);
 gleich('Folgefragen zur eigenen Karte bricht der Bot nicht ab', 'folge', []);
+gleich('Tea und Beer bei zwei Status: der Bot heilt beide und behält seine Round [Züge, Karte noch da, Zielwahl offen, Status übrig]', 'statuswahl', { Tea: [3, false, false, 0], Beer: [3, false, false, 0] });
+gleich('Versteinerte und abgetauchte Heroes greift er nicht an [Fehlgriffe]', 'immun', { versteinert: [], abgetaucht: [] });
+gleich('Aktive Effekte von Ausrüstung, Areas und Handkarten nutzt er [nie benutzt]', 'brett', []);

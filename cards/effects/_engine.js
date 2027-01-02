@@ -3382,6 +3382,7 @@ class GameEngine {
   }
 
   async runHooks(hookName, hookCtx = {}) {
+    if (this._evalScope?.anzeige) this._evalScope = null;   // mitten in einer Sendung fängt Spielgeschehen an (Terror beendet den Zug): ab hier nichts mehr merken
     if (this._gewirktLaeuft) await gewirktPreis.laufende(this);   // Santa Klaus übergibt gerade: die Karte wartet
     if (hookName === 'onPlay' && this._innereGuesse?.length) {     // Learning, Chaos Magic, Magic Mirror …: Preis des inneren Spells
       const g = this._innereGuesse.at(-1);
@@ -16009,11 +16010,10 @@ class GameEngine {
     let deck = stapelBesitzer === playerIdx ? !!ps.searchLocked : ps.searchLocked === true;   // 'deck' (Jenny) = nur das eigene Deck; Cats of the Pharaoh sperrt jedes Hinzufügen
     let discard = !!(ps.searchLocked && ps.searchLockedIncludesDiscard);
     if (deck && discard) return { deck, discard };
-    for (const inst of this.cardInstances) {
-      if (inst.faceDown) continue;
-      if (!inst.isActiveIn()) continue;
-      const sperre = loadCardEffect(inst.name)?.blocksSearchFor;
-      if (typeof sperre !== 'function') continue;
+    const sperrer = this._scoped('suchSperrer', '', () => this.cardInstances.filter(inst => !inst.faceDown && inst.isActiveIn()
+      && typeof loadCardEffect(inst.name)?.blocksSearchFor === 'function'), l => l.map(i => i.id), true);
+    for (const inst of sperrer) {
+      const sperre = loadCardEffect(inst.name).blocksSearchFor;
       try {
         if (!deck && sperre(this.gs, playerIdx, 'deck', this, inst, stapelBesitzer, opts)) deck = true;
         if (!discard && sperre(this.gs, playerIdx, 'discard', this, inst, stapelBesitzer, opts)) discard = true;
@@ -28088,10 +28088,10 @@ this._deathWatch = (this._deathWatchStack || []).length
    * Differenz in `hero._atkAuraGrant`. Zwei Doerfer = ×4, drei = ×8,
    * und jede spaetere Aenderung des Grundwerts zieht automatisch nach.
    */
-  _atkAuraFaktor(ownerIdx, heroIdx) {
+  _atkAuraFaktor(ownerIdx, heroIdx, quellen = this.cardInstances) {
     let faktor = 1;
     let ausgenommen = null;   // ★ W59a: Diver Helmet — pro Held hoechstens einmal gefragt, und nur wenn eine AREA ueberhaupt eine Aura fuehrt
-    for (const inst of this.cardInstances) {
+    for (const inst of quellen) {
       if (inst.faceDown) continue;
       if (typeof inst.isActiveIn === 'function' && !inst.isActiveIn(inst.zone)) continue;
       const script = loadCardEffect(inst.name);
@@ -28113,7 +28113,7 @@ this._deathWatch = (this._deathWatchStack || []).length
   }
 
   /** Einen Helden auf „Grundwert × Faktor" bringen. */
-  _syncHeroAtkAura(hero, ownerIdx, heroIdx) {
+  _syncHeroAtkAura(hero, ownerIdx, heroIdx, quellen) {
     // ★ W57a: auch ein BESIEGTER Held (hp 0, Name noch da) wird abgeglichen. Vorher uebersprang der Abgleich ihn: legte der Tod die Ausruestung ab (Abzug nur zum
     // einfachen Betrag, die verdoppelte Haelfte blieb), stand der Besiegte — und nach der Wiederbelebung der lebende Held — mit einem Ueberhang da, bis zufaellig die naechste ATK-
     // Aenderung abglich; ebenso blieb die Aura-Buchung stehen, wenn die Area waehrend seines Todes kam oder ging. Verwaiste Plaetze (Name leer) bleiben ausgenommen.
@@ -28121,7 +28121,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     if (this._isHeroAtkSuppressed(hero)) return;      // Fluch: ATK ist 0
     const gewaehrt = hero._atkAuraGrant || 0;
     const basis = Math.max(0, (hero.atk || 0) - gewaehrt);
-    const faktor = this._atkAuraFaktor(ownerIdx, heroIdx);
+    const faktor = this._atkAuraFaktor(ownerIdx, heroIdx, quellen);
     const ziel = Math.max(0, Math.round(basis * faktor));
     const delta = ziel - (hero.atk || 0);
     hero._atkAuraGrant = Math.max(0, ziel - basis);
@@ -28155,13 +28155,12 @@ this._deathWatch = (this._deathWatchStack || []).length
    * einer Restbuchung (`_atkAuraGrant`) angefasst.
    */
   _atkAurenAbgleichen() {
-    let quelle = false;
-    for (const c of this.cardInstances) { if (hatAtkMultiplikator(c.name)) { quelle = true; break; } }
+    const quellen = this.cardInstances.filter(c => hatAtkMultiplikator(c.name)), quelle = quellen.length > 0;
     for (let pi = 0; pi < this.playerCount(); pi++) {
       const heroes = this.gs.players?.[pi]?.heroes || [];
       for (let hi = 0; hi < heroes.length; hi++) {
         const h = heroes[hi];
-        if (h && h.name && (quelle || h._atkAuraGrant)) this._syncHeroAtkAura(h, pi, hi);
+        if (h && h.name && (quelle || h._atkAuraGrant)) this._syncHeroAtkAura(h, pi, hi, quellen);
       }
     }
   }
@@ -29190,6 +29189,10 @@ this._deathWatch = (this._deathWatchStack || []).length
     // nach der Aura (Endlosschleife, „Maximum call stack size exceeded" in `play_spell`). Die innere Frage gilt dem Zustand OHNE die Aura, die gerade geprüft wird.
     const laeuft = this._auraInfoLaeuft || (this._auraInfoLaeuft = {});
     if (laeuft[inst.id]) return null;
+    if (this._evalScope && Object.keys(laeuft).length === 0) return this._scoped('auraInfo', inst.id, () => this._creatureAuraInfoMitRiegel(inst, laeuft), null, true);   // innere Fragen hängen am Riegel: nicht merken
+    return this._creatureAuraInfoMitRiegel(inst, laeuft);
+  }
+  _creatureAuraInfoMitRiegel(inst, laeuft) {
     laeuft[inst.id] = true;
     try { return this._creatureAuraInfoPruefen(inst); }
     finally { delete laeuft[inst.id]; }
@@ -30979,6 +30982,10 @@ this._deathWatch = (this._deathWatchStack || []).length
 
   /** Instanz in der Support Zone (`heroIdx`, `zoneSlot`) auf der BRETTSEITE `seite` — unabhaengig von Besitzer/Kontrolleur. */
   kreaturAnBrett(seite, heroIdx, zoneSlot, name = null) {
+    if (this._evalScope && name == null) return this._scoped('anBrett', seite + '|' + heroIdx + '|' + zoneSlot, () => this._kreaturAnBrettRoh(seite, heroIdx, zoneSlot, null), i => i?.id, true);
+    return this._kreaturAnBrettRoh(seite, heroIdx, zoneSlot, name);
+  }
+  _kreaturAnBrettRoh(seite, heroIdx, zoneSlot, name) {
     const passt = c => c.zone === ZONES.SUPPORT && c.heroIdx === heroIdx && c.zoneSlot === zoneSlot
       && this.physicalSide(c) === seite && (name == null || c.name === name);
     const erste = this.cardInstances.find(passt);
@@ -31487,8 +31494,8 @@ this._deathWatch = (this._deathWatchStack || []).length
     const gs = this.gs;
     const ps = gs.players[playerIdx];
     if (!ps || !cardData) return false;
-    const sperrende = this.cardInstances.filter(inst => ZONES_AUF_DEM_BRETT.has(inst.zone) && !inst.faceDown && inst.isActiveIn()
-      && typeof loadCardEffect(inst.name)?.blocksCardPlay === 'function');
+    const sperrende = this._scoped('kartenSperrer', '', () => this.cardInstances.filter(inst => ZONES_AUF_DEM_BRETT.has(inst.zone) && !inst.faceDown && inst.isActiveIn()
+      && typeof loadCardEffect(inst.name)?.blocksCardPlay === 'function'), l => l.map(i => i.id), true);
     if (!sperrende.length) return false;
     const vorher = ps.attacksPlayedThisTurn;
     if (weitereAttacks > 0) ps.attacksPlayedThisTurn = (vorher || 0) + weitereAttacks;
@@ -41535,6 +41542,12 @@ this._deathWatch = (this._deathWatchStack || []).length
    * Sets u.ae.) sind nicht abgedeckt.
    */
   isSupportZoneLocked(playerIdx, heroIdx, opts = {}) {
+    if (this._evalScope && opts.via === 'pick' && opts.source == null && opts.instId == null && opts.cardName == null) {
+      return this._scoped('zonenSperre', playerIdx + '|' + heroIdx, () => this._isSupportZoneLockedRoh(playerIdx, heroIdx, opts), null, true);
+    }
+    return this._isSupportZoneLockedRoh(playerIdx, heroIdx, opts);
+  }
+  _isSupportZoneLockedRoh(playerIdx, heroIdx, opts) {
     const hero = this.gs.players[playerIdx]?.heroes?.[heroIdx];
     if (!hero?.name) return false;
     const script = this.heroScript(hero);
@@ -62949,7 +62962,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     if (b?.zweiteAktion && (heroIdx == null || (b.heroIdx === heroIdx && (b.heroOwner ?? playerIdx) === heroOwner))
         && this.bonusAktionFuer(playerIdx, b.heroIdx, b.heroOwner ?? playerIdx)) return true;
     for (const inst of this.cardInstances) {
-      if (!this._zusatzAnbieterVon(inst, playerIdx)) continue;
+      if (!this._traegtZusatzaktion(inst) || !this._zusatzAnbieterVon(inst, playerIdx)) continue;
       for (const [typeId, n] of this._instAAEntries(inst)) {
         if (!(n > 0)) continue;
         const config = this._additionalActionTypes?.[typeId];
@@ -64413,6 +64426,9 @@ this._deathWatch = (this._deathWatchStack || []).length
     return (t && a > 0) ? [[t, a]] : [];
   }
 
+  /** Trägt die Karte überhaupt eine Zusatzaktion? Billige Vorfrage der Schleifen über alle Karten (die Besitzfrage danach ist teuer). */
+  _traegtZusatzaktion(inst) { const c = inst.counters; return !!(c && (c.aaGrants || c.additionalActionType)); }
+
   /** Re-derive the legacy scalar mirrors from the canonical map. */
   _syncAAMirror(inst) {
     if (!inst?.counters) return;
@@ -64485,7 +64501,7 @@ this._deathWatch = (this._deathWatchStack || []).length
    */
   expireAllAdditionalActions(playerIdx, typeId) {
     for (const inst of this.cardInstances) {
-      if (!this._zusatzAnbieterVon(inst, playerIdx)) continue;   // Styx 28.9.: nach Kontrolle
+      if (!this._traegtZusatzaktion(inst) || !this._zusatzAnbieterVon(inst, playerIdx)) continue;   // Styx 28.9.: nach Kontrolle
       const g = inst.counters?.aaGrants;
       if (g && g[typeId] > 0) { g[typeId] = 0; this._syncAAMirror(inst); }
     }
@@ -64538,7 +64554,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     // grant typeIds (multi-grant model).
     const byType = {};
     for (const inst of this.cardInstances) {
-      if (!this._zusatzAnbieterVon(inst, playerIdx)) continue;   // Styx 28.9.: nach Kontrolle
+      if (!this._traegtZusatzaktion(inst) || !this._zusatzAnbieterVon(inst, playerIdx)) continue;   // Styx 28.9.: nach Kontrolle
       for (const [typeId] of this._instAAEntries(inst)) {
         const config = this._additionalActionTypes[typeId];
         if (!config) continue;
@@ -64608,7 +64624,7 @@ this._deathWatch = (this._deathWatchStack || []).length
    */
   consumeAdditionalAction(playerIdx, typeId, providerCardId) {
     for (const inst of this.cardInstances) {
-      if (!this._zusatzAnbieterVon(inst, playerIdx)) continue;   // Styx 28.9.: nach Kontrolle
+      if (!this._traegtZusatzaktion(inst) || !this._zusatzAnbieterVon(inst, playerIdx)) continue;   // Styx 28.9.: nach Kontrolle
       if (providerCardId && inst.id !== providerCardId) continue;
       const g = inst.counters?.aaGrants;
       const avail = g ? g[typeId] : (inst.counters?.additionalActionType === typeId ? inst.counters.additionalActionAvail : 0);
@@ -64838,7 +64854,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     const cardDB = this._getCardDB();
     const result = [];
     for (const inst of this.cardInstances) {
-      if (!this._zusatzAnbieterVon(inst, playerIdx)) continue;   // Styx 28.9.: nach Kontrolle
+      if (!this._traegtZusatzaktion(inst) || !this._zusatzAnbieterVon(inst, playerIdx)) continue;   // Styx 28.9.: nach Kontrolle
       if (inst.zone !== 'support') continue;
       if (inst.faceDown) continue;
       let config = null;
@@ -65005,7 +65021,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     const out = [];
     for (const inst of this.cardInstances) {
       if (opts.anbieterId != null && inst.id !== opts.anbieterId) continue;
-      if (!this._zusatzAnbieterVon(inst, playerIdx)) continue;   // Styx 28.9.: nach Kontrolle
+      if (!this._traegtZusatzaktion(inst) || !this._zusatzAnbieterVon(inst, playerIdx)) continue;   // Styx 28.9.: nach Kontrolle
       for (const [typeId] of this._instAAEntries(inst)) {
         const config = this._additionalActionTypes[typeId];
         if (!config || typeId === this._gewaehrungAus) continue;   // `ohneGewaehrung`
@@ -66037,7 +66053,7 @@ this._deathWatch = (this._deathWatchStack || []).length
   hasAdditionalActionForCategory(playerIdx, category) {
     if (this.additionalActionsLocked(playerIdx)) return false;   // ★ 14.12.2026: Duigno — wie `findAdditionalActionForCategory`
     for (const inst of this.cardInstances) {
-      if (!this._zusatzAnbieterVon(inst, playerIdx)) continue;   // Styx 28.9.: nach Kontrolle
+      if (!this._traegtZusatzaktion(inst) || !this._zusatzAnbieterVon(inst, playerIdx)) continue;   // Styx 28.9.: nach Kontrolle
       for (const [typeId] of this._instAAEntries(inst)) {
         const config = this._additionalActionTypes[typeId];
         if (!config) continue;
@@ -66091,7 +66107,7 @@ this._deathWatch = (this._deathWatchStack || []).length
   findAdditionalActionForCategory(playerIdx, category, heroIdx, heroOwner = playerIdx) {
     if (this.additionalActionsLocked(playerIdx)) return null;   // v965
     for (const inst of this.cardInstances) {
-      if (!this._zusatzAnbieterVon(inst, playerIdx)) continue;   // Styx 28.9.: nach Kontrolle
+      if (!this._traegtZusatzaktion(inst) || !this._zusatzAnbieterVon(inst, playerIdx)) continue;   // Styx 28.9.: nach Kontrolle
       for (const [typeId] of this._instAAEntries(inst)) {
         const config = this._additionalActionTypes[typeId];
         if (!config) continue;
@@ -70623,9 +70639,28 @@ this._deathWatch = (this._deathWatchStack || []).length
     this._evalScope = new Map();
     try { return fn(); } finally { this._evalScope = prev; }
   }
-  _scoped(name, key, compute, sig) {
+  /**
+   * Dasselbe Fenster für die ANZEIGE: eine Zustandssendung rechnet je Spieler dieselben Fragen, und der Zustand steht so lange still. Die Spielbarkeitsfragen stellen dabei einen KONTEXT
+   * um (Wirker, leerer Platz, „your opponent" im Skill Test, Phase …): er gehört zum Schlüssel, außer bei Abfragen, die nur das Brett lesen (`brett`).
+   */
+  leseFenster(fn) {
+    if (this._evalScope) return fn();
+    this._evalScope = new Map();
+    this._evalScope.anzeige = true;
+    try { return fn(); } finally { this._evalScope = null; }
+  }
+  _leseKontext() {
+    const gs = this.gs, w = gs._wirkerSeite, f = gs.stFocus;
+    let k = (w ? w.pi + ',' + w.heroIdx + ',' + w.heroOwner : '') + '/' + (this._leererPlatz ? 'L' : '') + (this._effektGuss ? 'E' : '') + (gs._stAntwort ? 'A' : '') + (this._divinityStumm ? 'D' : '')
+      + (this._stackSpiel || '') + '/' + gs.activePlayer + '.' + gs.currentPhase + '/';
+    if (f) for (const i in f) k += i + ':' + f[i] + ',';
+    for (const ps of gs.players) k += ps && ps._spielfrageNichtAusHand ? '1' : '0';
+    return k + '/';
+  }
+  _scoped(name, key, compute, sig, brett = false) {
     const sc = this._evalScope;
     if (!sc) return compute();
+    if (sc.anzeige && !brett) key = this._leseKontext() + key;
     let m = sc.get(name);
     if (!m) sc.set(name, m = new Map());
     if (m.has(key)) {
@@ -78803,14 +78838,16 @@ this._deathWatch = (this._deathWatchStack || []).length
     // and sendSpectatorGameState both deref `room.players` /
     // `room.spectators` and would crash post-teardown.
     if (!this.room) return;
-    if (this.sendGameState) {
-      for (let i = 0; i < this.playerCount(); i++) {
-        this.sendGameState(this.room, i);
+    this.leseFenster(() => {
+      if (this.sendGameState) {
+        for (let i = 0; i < this.playerCount(); i++) {
+          this.sendGameState(this.room, i);
+        }
       }
-    }
-    if (this.sendSpectatorGameState) {
-      this.sendSpectatorGameState(this.room);
-    }
+      if (this.sendSpectatorGameState) {
+        this.sendSpectatorGameState(this.room);
+      }
+    });
   }
 
   // ═══════════════════════════════════════════════════════════════════════════

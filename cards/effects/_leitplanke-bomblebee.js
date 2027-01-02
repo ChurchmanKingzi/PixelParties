@@ -114,7 +114,7 @@ function lage(engine, pi) {
   const helden = [];
   for (const { physOwner, heroIdx, hero } of engine.heroesControlledBy(oi)) {
     if (!hero?.name || !(hero.hp > 0)) continue;
-    helden.push({ id: `hero-${physOwner}-${heroIdx}`, hp: hero.hp, immun: !!hero.statuses?.shielded || !!hero.statuses?.immune || !!engine.ersterZugGeschuetzt?.(oi, pi) });
+    helden.push({ id: `hero-${physOwner}-${heroIdx}`, hp: hero.hp, immun: !!hero.statuses?.shielded || !!engine.ersterZugGeschuetzt?.(oi, pi) });
   }
   const bienen = findOwnBomblebees(engine, pi).map(inst => ({ id: inst.id, name: inst.name, bereit: !bomblebeeHoptUsed(gs, inst), neu: inst.turnPlayed === gs.turn }));
   const rettbar = hindRettbar(engine, pi);

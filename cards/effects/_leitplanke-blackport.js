@@ -83,10 +83,10 @@ function mutterZurueck(engine, pi) {
 
 // ── Schlagziele ──────────────────────────────────────────────────────────────
 
-const geschuetzt = (h) => !!(h.statuses?.shielded || h.statuses?.immune);
+const geschuetzt = (h) => !!h.statuses?.shielded;   // `immune` (Nachschutz nach Freeze/Stun) hält keinen Schaden ab
 function gegnerHelden(engine, pi) {
   const out = [];
-  engine.gs.players.forEach((ps, s) => (ps.heroes || []).forEach((h, hi) => { if (lebt(h) && engine.heroSideOf(s, h) !== pi) out.push({ s, hi, rest: h.hp, schild: !!h.statuses?.shielded, tabu: !!h.statuses?.immune }); }));
+  engine.gs.players.forEach((ps, s) => (ps.heroes || []).forEach((h, hi) => { if (lebt(h) && engine.heroSideOf(s, h) !== pi) out.push({ s, hi, rest: h.hp, schild: !!h.statuses?.shielded }); }));
   return out;
 }
 /** Wert eines 300er-Schlags auf ein Ziel mit `hp`, wenn danach noch `folge` Schaden auf alle gegnerischen Heroes fällt. */
@@ -100,11 +100,11 @@ function runde(helden, schlaege, folge) {
   const L = helden.map(x => ({ ...x }));
   let wert = 0, kills = 0;
   for (let k = 0; k < schlaege; k++) {
-    const z = L.filter(x => x.rest > 0 && !x.tabu).map(x => ({ x, w: x.schild ? 30 : heldWert(x.rest, folge) })).sort((a, b) => b.w - a.w)[0];
+    const z = L.filter(x => x.rest > 0).map(x => ({ x, w: x.schild ? 30 : heldWert(x.rest, folge) })).sort((a, b) => b.w - a.w)[0];
     if (!z) break;
     if (z.x.schild) z.x.schild = false; else { wert += Math.min(SCHLAG, z.x.rest); z.x.rest -= SCHLAG; }
   }
-  for (const x of L) if (x.rest > 0 && !x.tabu && !x.schild) { wert += Math.min(folge, x.rest); x.rest -= folge; }
+  for (const x of L) if (x.rest > 0 && !x.schild) { wert += Math.min(folge, x.rest); x.rest -= folge; }
   for (const x of L) if (x.rest <= 0) kills++;
   return { kills, wert };
 }
@@ -129,7 +129,6 @@ function schlagZiel(engine, pi, ziele) {
     if (t.type === 'hero') {
       const h = engine.gs.players[t.owner]?.heroes?.[t.heroIdx];
       if (!lebt(h) || engine.heroSideOf(t.owner, h) === pi) return -1;
-      if (h.statuses?.immune) return 0;
       return h.statuses?.shielded ? 25 : heldWert(h.hp, folge);
     }
     const c = t.cardInstance || engine.cardInstances.find(x => x.zone === 'support' && x.owner === t.owner && x.heroIdx === t.heroIdx && x.zoneSlot === t.slotIdx);
@@ -142,7 +141,7 @@ function schlagZiel(engine, pi, ziele) {
   return best ? [best.t.id] : undefined;
 }
 /** Beendet ein sofortiger Schlag die Partie? */
-const schlagGewinnt = (engine, pi) => { const H = gegnerHelden(engine, pi); return H.length === 1 && !H[0].tabu && !H[0].schild && H[0].rest <= SCHLAG; };
+const schlagGewinnt = (engine, pi) => { const H = gegnerHelden(engine, pi); return H.length === 1 && !H[0].schild && H[0].rest <= SCHLAG; };
 
 // ── Jenny ────────────────────────────────────────────────────────────────────
 
