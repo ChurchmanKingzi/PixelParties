@@ -28,6 +28,8 @@ const MORPH_SYNC_MS = 900;    // wie ASCENSION_MORPH_SYNC_MS: der Kartenwechsel 
 const MORPH_MS = 2000;
 
 const alleSeiten = (engine) => Array.from({ length: engine.playerCount() }, (_, i) => i);
+/** Das Schwein auf der Hand oder in Crestinas Vorrat: `{ idx, ausVorrat }` oder undefined. */
+const pigKopie = (engine, pi) => engine.handUndVorratPlaetze(pi).find(k => k.name === PIG);
 const freiePlaetze = (engine, seite, hi) => {
   const out = [];
   for (let si = 0; si < kreaturZonenZahl(engine.gs.players[seite]?.supportZones?.[hi]); si++) if (!engine.supportSlotBelegt(seite, hi, si)) out.push(si);   // auch Zusatzzonen: dort liegt die Creature
@@ -77,7 +79,7 @@ module.exports = {
   spellPlayCondition(gs, pi, engine) {
     const eng = engine || gs._engineRef;
     if (!eng) return true;
-    if (!(gs.players[pi]?.hand || []).includes(PIG)) return false;
+    if (!pigKopie(eng, pi)) return false;
     return candidateHosts(gs, pi, eng, { sides: alleSeiten(eng), heroFilter: wirtOk(eng) }).length > 0;
   },
 
@@ -89,7 +91,7 @@ module.exports = {
       const gs = engine.gs;
       const pi = ctx.cardOwner;
       const ps = gs.players[pi];
-      if (!(ps.hand || []).includes(PIG)) { gs._spellCancelled = true; return; }
+      if (!pigKopie(engine, pi)) { gs._spellCancelled = true; return; }
       const res = await attachToHero(ctx, CARD_NAME, {
         sides: alleSeiten(engine), heroFilter: wirtOk(engine), ignoreDropHints: true,
         description: `Attach Piggyfication to a Hero with 2 or more free Support Zones. The Hero turns into the "Piggyfied Hero" placed into another free Support Zone.`,
@@ -99,7 +101,7 @@ module.exports = {
       const { host, inst } = res;
       const hero = gs.players[host.owner]?.heroes?.[host.heroIdx];
       const frei = freiePlaetze(engine, host.owner, host.heroIdx);
-      if (!hero?.name || frei.length === 0 || !(ps.hand || []).includes(PIG)) {
+      if (!hero?.name || frei.length === 0 || !pigKopie(engine, pi)) {
         // Nichts mehr zu verwandeln (Zone belegt/Held weg/Pig weg): das Anhängsel liegt, ohne Wirkung — es geht gleich wieder (Gegenstück fehlt)
         engine.log('piggyfication_fizzled', { player: ps.username, hero: hero?.name || null });
         await engine.sendBoardCardToDiscard(inst, { source: CARD_NAME, ohneNiederlage: true, ignoreGateShield: true });
@@ -108,9 +110,9 @@ module.exports = {
       // Verwandlung: Morph Held → Schwein, am Höhepunkt kommt die Kreatur auf den Platz
       const pigPlatz = await engine.platzAmHeldWaehlen(pi, host.owner, host.heroIdx, frei, PIG, CARD_NAME);
       await morph(engine, host.owner, host.heroIdx, 'pig');
-      const handIdx = ps.hand.indexOf(PIG);
+      const kopie = pigKopie(engine, pi);
       const platziert = await engine.actionPlaceCreature(PIG, pi, host.heroIdx, pigPlatz, {
-        source: 'hand', sourceIdx: handIdx, sourceName: CARD_NAME, heldSeite: host.owner, ohneBedingung: true,   // nur diese Karte bringt das Schwein
+        source: 'hand', ...(kopie?.ausVorrat ? { ausVorrat: true } : { sourceIdx: kopie?.idx ?? -1 }), sourceName: CARD_NAME, heldSeite: host.owner, ohneBedingung: true,   // nur diese Karte bringt das Schwein
         wirtFuehrt: true,   // wer den Hero beherrscht (nicht: seine Brettseite), führt das Schwein
       });
       const pig = platziert?.inst || null;

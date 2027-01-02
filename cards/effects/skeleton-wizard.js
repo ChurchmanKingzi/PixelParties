@@ -95,7 +95,7 @@ function eligibleHandIndices(engine, ps, pi, vorrat = false, wirker = null) {
     if (!hasCardType(cd, 'Spell')) continue;
     if (engine.areaKarteGesperrt(cd, pi, { kapazitaet: true })) continue;   // Reality Crack, Shipwrecked, kein Platz für eine (weitere) Area
     if (!hasSpellSchool(cd, SCHOOL)) continue;
-    if (engine.effectiveCardLevel(cd, pi, vorrat ? {} : { handIdx: i }) > MAX_SPELL_LEVEL) continue;
+    if (engine.effectiveCardLevel(cd, pi, engine.kopieOrt(i, vorrat)) > MAX_SPELL_LEVEL) continue;
     // Die Schulhuerde faellt (der Wizard castet), die EIGENE
     // Spielbedingung des Spells nicht. Defensiv gekapselt — eine
     // fehlerhafte Bedingung darf den Waehler nicht zerreissen.
@@ -194,7 +194,7 @@ module.exports = {
     if (!cd || !hasCardType(cd, 'Spell')) return false;
     if (!untertypErlaubt(cd, loadCardEffect(spellName))) return false;
     if (!hasSpellSchool(cd, SCHOOL)) return false;
-    if (engine.effectiveCardLevel(cd, pi, ausVorrat ? {} : { handIdx: handIndex }) > MAX_SPELL_LEVEL) return false;
+    if (engine.effectiveCardLevel(cd, pi, engine.kopieOrt(handIndex, ausVorrat)) > MAX_SPELL_LEVEL) return false;
 
     // ── Schritt 2: Zaubernden-Identitaet setzen ──
     // Animationen an den Support-Platz des Wizards verankern.

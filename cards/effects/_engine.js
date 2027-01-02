@@ -13327,6 +13327,8 @@ class GameEngine {
       // Die Tode EINES Schlags fallen gleichzeitig: erst alle abwickeln (samt Extra Life / Rettung, Trial of Coolness, Rescued Damsel Cecilia), dann EINMAL
       // fragen, ob eine Seite ausgeloescht ist. Sonst entschied der erste Held das Spiel, bevor die Wiederbelebung des naechsten an der Reihe war.
       this.gs._deferGameOverCheck = (this.gs._deferGameOverCheck || 0) + 1;
+      const _schlagVorher = this._schlagTote;
+      this._schlagTote = new Set([...(_schlagVorher || []), ...a.liste.filter(t => t.art === 'held').map(t => t.target)]);
       // Seiten in `seitenFolge()` (auch wenn die Karte ihre Ziele einzeln trifft); Heroes und Creatures behalten untereinander ihre Plätze.
       const jeArt = {};
       for (const art of ['held', 'kreatur']) jeArt[art] = this.nachSeiten(a.liste.filter(t => t.art === art), t => art === 'kreatur' ? this.kontrolleurVon(t.e.inst) : this.heroSideOf(this._findHeroOwner(t.target), t.target));
@@ -13343,6 +13345,7 @@ class GameEngine {
           await this._heldKoAbwickeln(t.target, t.source, t.opts);
         }
       } finally {
+        this._schlagTote = _schlagVorher;
         this.gs._deferGameOverCheck = Math.max(0, (this.gs._deferGameOverCheck || 0) - 1);
       }
       // Haelt eine aeussere Karte die Pruefung noch zurueck (Bunny Bombs), bleibt sie vorgemerkt.
@@ -19920,6 +19923,11 @@ class GameEngine {
   async _checkHeroDefeatedHandReactions(target, source, ownerIdx, extra = {}) {
     if ((this._inHeroDefeatedReaction || 0) >= FENSTER_TIEFE) return false;
     if (this.gs.result) return false;
+    if (this._heldImKO !== target) {   // fällt Crestina selbst, ist ihr Vorrat in diesem Fenster noch nutzbar (wie bei `onHeroKO`)
+      const vorher = this._heldImKO;
+      this._heldImKO = target;
+      try { return await this._checkHeroDefeatedHandReactions(target, source, ownerIdx, extra); } finally { this._heldImKO = vorher; }
+    }
     const phys = Number.isInteger(ownerIdx) ? ownerIdx : this._findHeroOwner(target);
     // W25a (Corpse-Explosion-Nachtrag c): `extra.reaktor` = KONTROLLEUR des gefallenen Helden (Kontrolle zum Todeszeitpunkt), wenn er nicht die Brettseite ist
     // (dauerhaft uebernommener Held) — dieser Durchgang bietet nur Karten mit `heroDefeatedFuerKontrolleur` an, aus der Hand des Kontrolleurs.
@@ -22343,7 +22351,8 @@ this._deathWatch = (this._deathWatchStack || []).length
     // `summonWindow`. Genau an dieser Stelle gilt die Reaction als gespielt — ein Hand-Zuhörer des Gegners (Front Soldier) darf sie
     // negieren: die Karte, die der Aufrufer schon aus der Hand genommen hat, geht in die Ablage statt aufs Brett, und der Aufrufer sieht
     // `{ negated: true, inst: null }` (derselbe Vertrag wie bei Off Duty — alle fünf Karten beenden ihren Effekt dann ohne Wirkung).
-    if (summonWindow && rest.fromHandIdx != null && rest.fromHandIdx >= 0 && !this._inMctsSim) {
+    const _ausVorrat = !(rest.fromHandIdx != null && rest.fromHandIdx >= 0);   // dann `fromHand`: dieselbe Reaction aus Crestinas Vorrat
+    if (summonWindow && (!_ausVorrat || rest.fromHand) && !this._inMctsSim) {
       const _rcd = this._getCardDB()[cardName];
       if (_rcd && (_rcd.subtype || '') === 'Reaction' && hasCardType(_rcd, 'Creature')) {
         const _rBesitzer = rest.controller ?? playerIdx;
@@ -22353,9 +22362,9 @@ this._deathWatch = (this._deathWatchStack || []).length
           const _weg = this._offeneLoeschung?.cardName === cardName && this._offeneLoeschung.ownerIdx === _rBesitzer;   // Vampire on Fire gegen Reverse Trap: gelöscht
           this._offeneLoeschung = null;
           this._broadcastEvent('play_pile_transfer', {
-            owner: _rBesitzer, cardName, from: 'hand', ...(_weg ? { to: 'deleted' } : { to: 'discard' }), asPlay: true, fromHandIdx: rest.fromHandIdx,
+            owner: _rBesitzer, cardName, from: _ausVorrat ? 'creation' : 'hand', ...(_weg ? { to: 'deleted' } : { to: 'discard' }), asPlay: true, ...(_ausVorrat ? {} : { fromHandIdx: rest.fromHandIdx }),
           });
-          this.handKartenBesitzerPs(_rBesitzer, cardName)?.[_weg ? 'deletedPile' : 'discardPile']?.push(cardName);   // W63c: Ablage des permanenten Besitzers
+          (_ausVorrat ? this.gs.players[_rBesitzer] : this.handKartenBesitzerPs(_rBesitzer, cardName))?.[_weg ? 'deletedPile' : 'discardPile']?.push(cardName);   // W63c: Ablage des permanenten Besitzers
           this.sync();
           if (_heroBeschwoert) await this.beschwoerpreisSofort(playerIdx, heroIdx, cardName);   // negiert ist trotzdem beschworen
           await this.meldeAktionVerhindert({ actionType: 'creature', playerIdx: _rBesitzer, heroIdx, heroOwner: playerIdx, cardName, isReaction: true });
@@ -31579,8 +31588,8 @@ this._deathWatch = (this._deathWatchStack || []).length
       if (!hatEffekt(hero, CRESTINA_ASCENDED)) continue;   // auch als gewonnener Effekt
       // tot — ausser `opts.schadensberechnung` und der Tod ist im laufenden
       // Flaechenschlag nur vorgemerkt (Todes-Aufschub 28.9.)
-      // … und ausser dieser Crestina fällt gerade (`_heldImKO`, Todes-Reaktionen ihrer Vorratskarten — Quetzahuitl).
-      if (hero.hp <= 0 && hero !== this._heldImKO && !(opts.schadensberechnung && this.heldTodAufgeschoben(hero))) continue;
+      // … und ausser dieser Crestina fällt gerade, selbst oder im selben Schlag (`_heldImKO`, `_schlagTote`: Todes-Reaktionen ihrer Vorratskarten — Quetzahuitl, Cheat Chair).
+      if (hero.hp <= 0 && hero !== this._heldImKO && !(this._heldImKO && this._schlagTote?.has(hero)) && !(opts.schadensberechnung && this.heldTodAufgeschoben(hero))) continue;
       const st = hero.statuses || {};
       if (frostStumm(this, hero) || st.stunned || st.webbed || st.negated || st.bound) continue;
       if (hero.hp > 0 && this._isHeroEffectSilenced(physOwner, heroIdx)) continue;   // Mummy Token, Piggyfied Hero: negiert ohne Status
@@ -31634,19 +31643,20 @@ this._deathWatch = (this._deathWatchStack || []).length
 
   /**
    * Dasselbe mit Plätzen, für Effekte, die je Kopie prüfen: `[{ name, ausVorrat, idx, ort }]` ohne gerade auflösende und gesperrte Karten. `ort` = Angabe für die Stufe (`aktuelleStufe`,
-   * `heroMeetsLevelReq` …): diese Handkopie bzw. bei einer Vorratskarte die namensweite Handrechnung.
+   * `heroMeetsLevelReq` …): genau diese Hand- bzw. Vorratskopie.
    */
   handUndVorratPlaetze(playerIdx) {
     const ps = this.gs.players[playerIdx], hand = new Set(this._handIndizesOhneAufloesende(ps)), vorrat = new Set(require('./_hand-resolve').eligibleCreationIndices(ps));
     return this._rxKandidaten(ps).filter(k => (k.ausVorrat ? vorrat : hand).has(k.idx) && !this.handEinsatzGesperrt(playerIdx, k.cardName))
-      .map(k => ({ name: k.cardName, ausVorrat: k.ausVorrat, idx: k.idx, ort: k.ausVorrat ? {} : { handIdx: k.idx } }));
+      .map(k => ({ name: k.cardName, ausVorrat: k.ausVorrat, idx: k.idx, ort: this.kopieOrt(k.idx, k.ausVorrat) }));
   }
 
   /** Die Kopie, die ein Effekt nach der Wahl von `cardName` nimmt: die Handkopie aus `handkopieMitStufe`, sonst die aus dem Vorrat. @returns {{liste,ausVorrat,idx}|null} (für `rxNimm`, `handkarteZurueck`) */
   handOderVorratKopie(playerIdx, cardName, opts = {}) {
     const ps = this.gs.players[playerIdx], idx = this.handkopieMitStufe(playerIdx, cardName, opts);
     if (idx >= 0) return { liste: ps.hand, ausVorrat: false, idx };
-    const v = this.handUndVorratPlaetze(playerIdx).find(k => k.ausVorrat && k.name === cardName);
+    const passt = (k) => opts.maxStufe == null || opts.maxStufe === Infinity || this.aktuelleStufe(this._getCardDB()[cardName], playerIdx, { ...k.ort, ...(opts.heroIdx != null ? { heroIdx: opts.heroIdx } : {}) }) <= opts.maxStufe;
+    const v = this.handUndVorratPlaetze(playerIdx).find(k => k.ausVorrat && k.name === cardName && passt(k));
     return v ? { liste: ps.creationZone, ausVorrat: true, idx: v.idx } : null;
   }
 
@@ -31685,6 +31695,8 @@ this._deathWatch = (this._deathWatchStack || []).length
     ps.creationZone.splice(vi, 1);
     ps.hand.push(cardName);
     if (inst) inst.zone = ZONES.HAND;
+    const abzug = Number(inst?.counters?._vorratStufe) || 0;   // ihre eigene Senkung gilt auch am Handplatz
+    if (abzug < 0) (ps._handLevelOffsetsTransient = ps._handLevelOffsetsTransient || {})[ps.hand.length - 1] = abzug;
     let offen = true;
     return {
       zurueck: () => {
@@ -31759,9 +31771,10 @@ this._deathWatch = (this._deathWatchStack || []).length
    * Eine Vorratskarte traegt ihre Senkung als `inst.counters._vorratStufe` (negativ; Great Vanguard Demon: „reduce this card's level in your hand by 1"). Namensweit gilt wie in der Hand
    * die am staerksten gesenkte Kopie; nur bei benutzbarem Vorrat. Der Eintrag faellt mit der Instanz weg, sobald die Karte den Vorrat verlaesst (Ausspielen, Abwurf …).
    */
-  _vorratStufenAbzug(playerIdx, cardName) {
+  _vorratStufenAbzug(playerIdx, cardName, vorratIdx) {
     const ps = this.gs.players[playerIdx];
     if (!ps || !cardName || !(ps.creationZone || []).includes(cardName) || !this.isCreationZoneUsable(playerIdx)) return 0;
+    if (Number.isInteger(vorratIdx)) return ps.creationZone[vorratIdx] === cardName ? Math.min(0, Number(this._findHandInstanceAt(playerIdx, vorratIdx, true)?.counters?._vorratStufe) || 0) : 0;   // genau diese Kopie
     let best = 0;
     for (const inst of this.cardInstances) {
       if (inst.owner !== playerIdx || inst.zone !== ZONES.CREATION || inst.name !== cardName) continue;
@@ -31770,6 +31783,12 @@ this._deathWatch = (this._deathWatchStack || []).length
     }
     return best;
   }
+
+  /**
+   * Stufen-Angabe (`heroMeetsLevelReq`, `effectiveCardLevel`, `getWisdomDiscardCost` …) für GENAU die Kopie an diesem Platz. Eine Karte aus Crestinas Vorrat ist keine der Handkopien
+   * (`handIdx: -1`): der Rabatt einer gleichnamigen Handkarte gilt nicht für sie, nur ihre eigene Senkung (`vorratIdx`).
+   */
+  kopieOrt(platz, fromCreation) { return fromCreation ? { handIdx: -1, vorratIdx: platz } : { handIdx: platz }; }
 
   /** Die Reaktionskarte verlaesst ihre Quelle: Hand ueber die Stapel-Schicht (wie bisher), Vorrat per Splice + Instanz weg. Fuer Karten, die sich per Hook selbst einsetzen. */
   rxNimm(ps, q) {
@@ -31830,10 +31849,11 @@ this._deathWatch = (this._deathWatchStack || []).length
     const ps = gs.players[playerIdx];
     if (!ps) return { own: {}, charmed: {} };
     const charmedFrei = !!opts.charmedIgnoresActionCost;
-    // ★ W16a (Al, Frage 5: „Hervorheben für den Rabatt-Effekt? Dann nur die rabattierte Karte!"): `opts.nurKopie` = Handindex EINER Kopie — dann wertet die Liste nur diese Karte
+    // ★ W16a (Al, Frage 5: „Hervorheben für den Rabatt-Effekt? Dann nur die rabattierte Karte!"): `opts.nurKopie` = Handindex EINER Kopie (`opts.ausVorrat`: Platz in Crestinas Vorrat) — dann wertet die Liste nur diese Karte
     // (Stufenprüfung und Wisdom-Kosten der konkreten Kopie, `_kopieNurIndex`). Damit baut der Aufruf ohne `nurKopie` unten den Block `kopien` (Liste je Handindex).
     const nurKopie = Number.isInteger(opts.nurKopie) ? opts.nurKopie : null;
-    const kopieLv = nurKopie != null ? { handIdx: nurKopie } : {};
+    const kopieLv = nurKopie != null ? this.kopieOrt(nurKopie, opts.ausVorrat) : {};
+    const kopieZusatz = nurKopie == null ? undefined : opts.ausVorrat ? { fromCreation: true, vorratIdx: nurKopie } : { handIndex: nurKopie };
 
     const cardDB = this._getCardDB();
     const ACTION_TYPES = ['Attack', 'Spell', 'Creature'];
@@ -31854,7 +31874,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     const vorrat = this.isCreationZoneUsable(playerIdx) ? (ps.creationZone || []) : [];
     const handCards = [];
     const seen = new Set();
-    for (const cardName of (nurKopie != null ? [(ps.hand || [])[nurKopie]] : [...(ps.hand || []), ...vorrat])) {
+    for (const cardName of (nurKopie != null ? [((opts.ausVorrat ? vorrat : ps.hand) || [])[nurKopie]] : [...(ps.hand || []), ...vorrat])) {
       if (seen.has(cardName)) continue;
       const cd = cardDB[cardName];
       if (!cd || !ACTION_TYPES.includes(cd.cardType)) continue;
@@ -32054,7 +32074,7 @@ this._deathWatch = (this._deathWatchStack || []).length
         if (!this.heroMeetsLevelReq(playerIdx, hi, cd, kopieLv)) continue;
         // Wisdom hand-size check: player must have enough cards to pay the discard cost
         if (cd.cardType === 'Spell') {
-          const wisdomCost = this.getWisdomDiscardCost(playerIdx, hi, cd, nurKopie ?? undefined);
+          const wisdomCost = this.getWisdomDiscardCost(playerIdx, hi, cd, kopieLv.handIdx, undefined, kopieLv);
           if (wisdomCost > 0 && this.handFodderFor(playerIdx, cd.name) < wisdomCost && !this.discardCostWaived(playerIdx)) continue;   // v1279/v1288
         }
         // Hero script card restriction (e.g. Ghuanjun duplicate attack ban)
@@ -32142,7 +32162,7 @@ this._deathWatch = (this._deathWatchStack || []).length
             // Phase after the hero has acted), so the UI must honour it in both.
             // v601: Karten- UND Heldenvertrag an einer Stelle (Baaliel).
             // Als Ruling (Al 26.10.): in der Liste JE KOPIE (`nurKopie`) zählt die Zusatzaktion dieser einen Handkopie (Bear Rider: Stufe 0 nur an der gesenkten Kopie).
-            let isInherent = this.cardHasInherentAction(playerIdx, hi, cd, nurKopie != null ? { handIndex: nurKopie } : undefined);
+            let isInherent = this.cardHasInherentAction(playerIdx, hi, cd, kopieZusatz);
             // Berserk's free-Attack grant — mirror of the override in
             // `getValidationContext`. While the charge is unspent, the
             // Berserked Hero's Attacks count as inherent (no action
@@ -32161,7 +32181,7 @@ this._deathWatch = (this._deathWatchStack || []).length
         // Main Phase: action cards need inherent action or additional action coverage
         if (isMainPhase && !charmedFrei) {
           // v601: Karten- UND Heldenvertrag an einer Stelle (Baaliel).
-          let isInherent = this.cardHasInherentAction(playerIdx, hi, cd, nurKopie != null ? { handIndex: nurKopie } : undefined);   // Als Ruling (Al 26.10.): je Kopie (s. o.)
+          let isInherent = this.cardHasInherentAction(playerIdx, hi, cd, kopieZusatz);   // Als Ruling (Al 26.10.): je Kopie (s. o.)
           // Berserk's free-Attack grant — see the post-acted Action
           // Phase branch above for rationale. Mirror here so the
           // Berserked Hero can play Attacks in the Main Phase
@@ -32249,7 +32269,7 @@ this._deathWatch = (this._deathWatchStack || []).length
           if (!this.heroMeetsLevelReq(oppIdx, hi, cd, { levelSourcePi: playerIdx, ...kopieLv })) continue;
           // Wisdom hand-size check: acting player (ps) must have enough cards to pay
           if (cd.cardType === 'Spell') {
-            const wisdomCost = this.getWisdomDiscardCost(oppIdx, hi, cd, nurKopie ?? undefined, playerIdx);   // W16a (Frage 6): Rabatt/Hand des Kontrolleurs
+            const wisdomCost = this.getWisdomDiscardCost(oppIdx, hi, cd, kopieLv.handIdx, playerIdx, kopieLv);   // W16a (Frage 6): Rabatt/Hand des Kontrolleurs
             // v1288: Abwurf und Boris-Verzicht gehoeren dem HANDELNDEN Spieler
             // (die Karte liegt in seiner Hand, der Server laesst ihn zahlen) —
             // v1279 fragte hier faelschlich den Gegner.
@@ -32311,14 +32331,14 @@ this._deathWatch = (this._deathWatchStack || []).length
               const allowed = ps.bonusActions.allowedTypes || [];
               if (allowed.length > 0 && !allowed.includes(cd.cardType)) continue;
             } else if (!charmedFrei) {
-              let isInherent = this.cardHasInherentAction(playerIdx, hi, cd, { heroOwner: oppIdx, charmedOwner: oppIdx, ...(nurKopie != null ? { handIndex: nurKopie } : {}) });   // Als Ruling (Al 26.10.): je Kopie
+              let isInherent = this.cardHasInherentAction(playerIdx, hi, cd, { heroOwner: oppIdx, charmedOwner: oppIdx, ...kopieZusatz });   // Als Ruling (Al 26.10.): je Kopie
               if (!isInherent && cd.cardType === 'Attack' && hero.statuses?.berserked
                   && hero._berserkChargeUsedTurn !== gs.turn) isInherent = true;
               if (!isInherent && !this.findAdditionalActionForCard(playerIdx, cd.name, hi, oppIdx)) continue;
             }
           }
           if (isMainPhase && !charmedFrei) {
-            let isInherent = this.cardHasInherentAction(playerIdx, hi, cd, { heroOwner: oppIdx, charmedOwner: oppIdx, ...(nurKopie != null ? { handIndex: nurKopie } : {}) });   // Als Ruling (Al 26.10.): je Kopie
+            let isInherent = this.cardHasInherentAction(playerIdx, hi, cd, { heroOwner: oppIdx, charmedOwner: oppIdx, ...kopieZusatz });   // Als Ruling (Al 26.10.): je Kopie
             if (!isInherent && cd.cardType === 'Attack' && hero.statuses?.berserked
                 && hero._berserkChargeUsedTurn !== gs.turn) isInherent = true;
             if (!isInherent && !this.findAdditionalActionForCard(playerIdx, cd.name, hi, oppIdx)) continue;
@@ -32337,10 +32357,12 @@ this._deathWatch = (this._deathWatchStack || []).length
       const sonder = this._kopienMitSonderstufe(playerIdx);
       if (sonder.length > 0) {
         const kopien = { own: {}, charmed: {} };
-        for (const { name, idx } of sonder) {
-          const r = this.getHeroPlayableCards(playerIdx, { ...opts, nurKopie: idx });
-          kopien.own[idx] = Object.keys(r.own).filter(h => (r.own[h] || []).includes(name)).map(Number);
-          kopien.charmed[idx] = Object.keys(r.charmed).filter(h => (r.charmed[h] || []).includes(name)).map(Number);
+        kopien.vorrat = { own: {}, charmed: {} };   // dasselbe je Platz in Crestinas Vorrat
+        for (const { name, idx, ausVorrat } of sonder) {
+          const r = this.getHeroPlayableCards(playerIdx, { ...opts, nurKopie: idx, ausVorrat });
+          const ziel = ausVorrat ? kopien.vorrat : kopien;
+          ziel.own[idx] = Object.keys(r.own).filter(h => (r.own[h] || []).includes(name)).map(Number);
+          ziel.charmed[idx] = Object.keys(r.charmed).filter(h => (r.charmed[h] || []).includes(name)).map(Number);
         }
         return { own, charmed, kopien, ...(stufen ? { stufen } : {}) };
       }
@@ -32350,25 +32372,25 @@ this._deathWatch = (this._deathWatchStack || []).length
 
   /**
    * ★ W16a (Frage 5): Handkopien (Spell/Attack; seit 26.10. auch Creature), deren Stufe NUR für diese Kopie gilt und von den Schwesterkopien gleichen Namens abweicht: Rabatt je Handindex
-   * (`_handLevelOffsets`, `_handLevelOffsetsTransient`) oder Stufen-Setzung der Instanz (`levelSet`). Nur Namen mit ≥ 2 Kopien in der Hand zählen — bei einer einzigen Kopie
-   * ist die Namensliste schon exakt. Liefert [{ name, idx }] für ALLE Kopien dieser Namen.
+   * (`_handLevelOffsets`, `_handLevelOffsetsTransient`) oder Stufen-Setzung der Instanz (`levelSet`), in Crestinas Vorrat (`_vorratStufe`). Nur Namen mit ≥ 2 Kopien in Hand und Vorrat zählen — bei einer
+   * einzigen Kopie ist die Namensliste schon exakt. Liefert [{ name, idx, ausVorrat }] für ALLE Kopien dieser Namen.
    * Als Ruling (Al 26.10.): „Rocky Slime reduziert nur das Level einer einzelnen Kopie!" — auch Kreaturen leuchten/spielen je Kopie (`kopien`-Block des Clients).
    */
   _kopienMitSonderstufe(playerIdx) {
     const ps = this.gs.players[playerIdx];
-    const hand = ps?.hand;
-    if (!Array.isArray(hand) || hand.length < 2) return [];
+    const karten = ps ? this._rxKandidaten(ps) : [];
+    if (karten.length < 2) return [];
     const off = ps._handLevelOffsets, trans = ps._handLevelOffsetsTransient;
-    if (!off && !trans && !hand.some((_, i) => this._handLevelSetFor(playerIdx, hand[i], i) != null)) return [];
+    const eigen = (k) => (k.ausVorrat ? this._vorratStufenAbzug(playerIdx, k.cardName, k.idx) !== 0
+      : !!((off && off[k.idx]) || (trans && trans[k.idx]) || (ps._waageLeihe && ps._waageLeihe[k.idx]) || (ps._girlandeSenk && ps._girlandeSenk[k.idx]) || this.handKopieZusatzaktion(playerIdx, k.idx) || this._handLevelSetFor(playerIdx, k.cardName, k.idx) != null));
     const db = this._getCardDB();
     const proName = {};
-    hand.forEach((n, i) => { (proName[n] || (proName[n] = [])).push(i); });
+    for (const k of karten) (proName[k.cardName] || (proName[k.cardName] = [])).push(k);
     const out = [];
-    for (const [name, idxs] of Object.entries(proName)) {
+    for (const [name, kopien] of Object.entries(proName)) {
       const cd = db[name];
-      if (idxs.length < 2 || (cd?.cardType !== 'Spell' && cd?.cardType !== 'Attack' && cd?.cardType !== 'Creature')) continue;
-      const sonder = idxs.some(i => (off && off[i]) || (trans && trans[i]) || this._handLevelSetFor(playerIdx, name, i) != null);
-      if (sonder) for (const idx of idxs) out.push({ name, idx });
+      if (kopien.length < 2 || (cd?.cardType !== 'Spell' && cd?.cardType !== 'Attack' && cd?.cardType !== 'Creature')) continue;
+      if (kopien.some(eigen)) for (const k of kopien) out.push({ name, idx: k.idx, ausVorrat: k.ausVorrat });
     }
     return out;
   }
@@ -33049,11 +33071,11 @@ this._deathWatch = (this._deathWatchStack || []).length
     // ★ Spielgestalter 14.12.2026 (Wolflesia „with this Creature"): ihre Gewährung ist kreaturgebunden (`kreaturGebunden`) — sie hebt die Anforderung nur, wenn SIE wirkt
     // (`_kreaturWirkt`), nie für den normalen Guss des Helden ihrer Spalte. Heart-Shaped Bow (Held wirkt) bleibt über den Geber-Bypass.
     const _bypassesCasterReq = _kreaturWirkt || this.canBypassCasterRequirementForSpell(pi, heroIdx, cardData, cardName, heroOwner);
-    // ★ W15b (C2): die konkrete Handkarte prüfen (Rabatt „nur die eine Kopie"); beim vorrat bleibt es namensweit.
+    // ★ W15b (C2): die konkrete Karte prüfen (Rabatt „nur die eine Kopie"), auch im Vorrat: dort zählt nur ihre eigene Senkung (`kopieOrt`).
     // ★ W16a (Al, Frage 6: „Lies die Hand des aktuellen Kontrolleurs"): auch bei geliehenem/gecharmtem Helden (`heroOwner !== pi`) zählt die konkrete Handkopie des Kontrolleurs `pi`
     // (Rabatt, Wisdom-Kosten) — `levelSourcePi` liest Hand und Ermäßigungen von SEINER Seite, nicht von der des Helden-Besitzers.
-    const _kopieIdx = (!opts.fromCreation && !opts.sofortGuss) ? handIndex : undefined;
-    const _lvOpts = { ...(_kopieIdx !== undefined ? { handIdx: _kopieIdx } : {}), ...(heroOwner !== pi ? { levelSourcePi: pi } : {}) };
+    const _ort = opts.sofortGuss || handIndex == null ? {} : this.kopieOrt(handIndex, opts.fromCreation);
+    const _lvOpts = { ..._ort, ...(heroOwner !== pi ? { levelSourcePi: pi } : {}) };
     // ★ 1.12.2026 (Trixie): Grund merken — der Socket-Weg meldet „Held hat das Level nicht" dem Spieler (`action_rejected {grund:'level'}`), statt still zu verwerfen.
     if (!opts.sofortGuss && !_bypassesCasterReq && !_tauschplatz && !this.heroMeetsLevelReq(heroOwner, heroIdx, cardData, _lvOpts)) { this._validateGrund = 'level'; return null; }
     // ★ W7b (M02-25, Al 14.10.: der Server prueft nach): Wisdom-Abwurf braucht Material. Dieselbe Pruefung wie die
@@ -33061,7 +33083,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     // der eigenen Stufe nicht gratis wirkt, wenn ein veraenderter Client/die CPU an der UI-Liste vorbeispielt.
     // Boris & Co. (`discardCostWaived`) erlassen die Kosten; Sofort-Guss und Kreatur-Wirker zahlen hier nichts.
     if (!opts.sofortGuss && !_bypassesCasterReq && cardData.cardType === 'Spell') {
-      const _wisdomCost = this.getWisdomDiscardCost(heroOwner, heroIdx, cardData, _kopieIdx, heroOwner !== pi ? pi : undefined);
+      const _wisdomCost = this.getWisdomDiscardCost(heroOwner, heroIdx, cardData, _ort.handIdx, heroOwner !== pi ? pi : undefined, _ort);
       if (_wisdomCost > 0 && this.handFodderFor(pi, cardName) < _wisdomCost && !this.discardCostWaived(pi)) return null;
     }
 
@@ -33099,7 +33121,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     if (!this.spielbedingungErfuellt(script, pi, !!opts.sofortGuss)) return null;
     // Pro-KOPIE-Gate (End of the Future: nur die selbst aufgedeckte Kopie).
     if (typeof script?.canPlayFromHandIdx === 'function' && handIndex != null && handIndex >= 0
-        && !script.canPlayFromHandIdx(gs, pi, handIndex, this)) return null;
+        && (opts.fromCreation || !script.canPlayFromHandIdx(gs, pi, handIndex, this))) return null;
 
     // v856: Pflichtziel (siehe `hasRequiredTargetKind`). Derselbe
     // Vertrag, den `getBlockedSpells` fuer den Grauton liest — hier als
@@ -33190,7 +33212,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     let isInherentAction = usingSilenceBonus
       || this.cardHasInherentAction(pi, heroIdx, cardData, { zoneSlot: opts.zoneSlot,
            // Als Ruling (Al 26.10.): die konkrete Handkopie (Stufe „in der Hand" je Kopie, Bear Rider: „level 0 ⇒ Zusatzaktion").
-           ...(!opts.fromCreation && Number.isInteger(handIndex) && handIndex >= 0 ? { handIndex } : {}),
+           ...(opts.fromCreation ? { fromCreation: true, vorratIdx: handIndex } : Number.isInteger(handIndex) && handIndex >= 0 ? { handIndex } : {}),
            // Styx 28.9.: Drop auf einen geliehenen Helden — Seite des Platzes.
            ...(opts.charmedOwner != null && opts.charmedOwner !== pi ? { charmedOwner: opts.charmedOwner, heroOwner: opts.charmedOwner } : {}) });
 
@@ -33854,7 +33876,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     if (_leihSeite != null && hasCardType(cardData, 'Creature') && !angebot.chainAnyHero) return { retry: true };   // Als Vorgabe 29.9.; W34a: die AnyHero-Aktion (Guardian Beast Hu) beschwoert auch ueber einen uebernommenen Helden
     let guss = null;   // Ergebnis eines Attack-/Spell-Gusses („counts as an additional Action" der gewählten Karte)
     // ★ W15b (C2): „exakt die ausgewählte Karte" — der Rabatt einer ANDEREN Kopie macht diese nicht spielbar.
-    if (!fromCreation && !this._kopieStufeOk(playerIdx, heroIdx, cardData, handIndex, _leihSeite ?? playerIdx)) return { retry: true };   // W16a (Frage 6): auch für den geliehenen Helden
+    if (!this._kopieStufeOk(playerIdx, heroIdx, cardData, handIndex, _leihSeite ?? playerIdx, fromCreation)) return { retry: true };   // W16a (Frage 6): auch für den geliehenen Helden
 
     if (hasCardType(cardData, 'Creature')) {
       if (zoneSlot === undefined || zoneSlot < 0) return { retry: true };
@@ -34614,12 +34636,9 @@ this._deathWatch = (this._deathWatchStack || []).length
     // Hand (damit man sie nicht selbst abwirft) und tauchte danach wieder
     // auf — und wer anschliessend in der Zielwahl abbrach, hatte die
     // Abwuerfe umsonst bezahlt. Die Hoehe steht beim Wirken fest.
-    const _stufeWie = pool === ps.hand ? { handIdx: poolIndex } : pool === ps.creationZone ? {} : opts.wieAusHand ? { ohneHandkopie: true } : { pileSide: 'flug' };   // keine Handkarte: kein Rabatt einer gleichnamigen Handkopie
+    const _stufeWie = pool === ps.hand ? { handIdx: poolIndex } : pool === ps.creationZone ? this.kopieOrt(poolIndex, true) : opts.wieAusHand ? { ohneHandkopie: true } : { pileSide: 'flug' };   // keine Handkarte: kein Rabatt einer gleichnamigen Handkopie
     let _wisdomKosten = (cardData.cardType === 'Spell' && !opts.ohneWisdom)   // `ohneWisdom`: regardless of its level (Ghostly Warning, Atta) - keine Wisdom-Abwuerfe
-      ? this.getWisdomDiscardCost(wirkerSeite, heroIdx, cardData,
-          (fromZone === 'hand' && pool === ps.hand) ? poolIndex : undefined,
-          wirkerSeite !== playerIdx ? playerIdx : undefined,
-          'handIdx' in _stufeWie ? undefined : _stufeWie) : 0;   // wie doPlaySpell: Seite des Wirkers; W15b (C2): konkrete Handkopie; W16a (Frage 6): auch beim geliehenen Helden (Hand des Kontrolleurs)
+      ? this.getWisdomDiscardCost(wirkerSeite, heroIdx, cardData, _stufeWie.handIdx, wirkerSeite !== playerIdx ? playerIdx : undefined, _stufeWie) : 0;   // wie doPlaySpell: Seite des Wirkers; W15b (C2): konkrete Handkopie; W16a (Frage 6): auch beim geliehenen Helden (Hand des Kontrolleurs)
     const _verbleibRahmen = this._verbleibRahmen(cardName, { ps: fromZone === 'hand' && (pool === ps.hand || pool === ps.creationZone) ? ps : null, vorrat: pool === ps.creationZone, platz: poolIndex, heroIdx, held: !!opts.heldWirkt });
     const _stufeGemeldet = !opts.ohneWisdom && !this.gs._spellCasterCreature && this._gussStufeMelden(playerIdx, wirkerSeite, heroIdx, cardName, _stufeWie);   // Forbidden Grimoire
     this.gs._immediateActionContext = true;
@@ -34688,8 +34707,8 @@ this._deathWatch = (this._deathWatchStack || []).length
     const _gewirkteVorher = this.gs._gewirkteStufe;
     if (cardData.cardType === 'Spell' || cardData.cardType === 'Attack') {
       try {
-        this.gs._gewirkteStufe = { cardName, turn: this.gs.turn, pi: playerIdx, fighting: require('./_hooks').heroFightingLevel(this, wirkerSeite, heroIdx), level: this._mitWirker(playerIdx, heroIdx, wirkerSeite, () => this.effectiveCardLevel(cardData, playerIdx, fromZone === 'hand' && pool === ps.hand ? { heroIdx, handIdx: poolIndex } : { heroIdx, pileSide: 'flug' })),
-          divinityNoetig: !opts.ohneWisdom && this.divinityNoetig(playerIdx, wirkerSeite, heroIdx, cardData, fromZone === 'hand' && pool === ps.hand ? { handIdx: poolIndex } : {}) };   // Pharaoh; `ohneWisdom` = regardless of its level
+        this.gs._gewirkteStufe = { cardName, turn: this.gs.turn, pi: playerIdx, fighting: require('./_hooks').heroFightingLevel(this, wirkerSeite, heroIdx), level: this._mitWirker(playerIdx, heroIdx, wirkerSeite, () => this.effectiveCardLevel(cardData, playerIdx, 'handIdx' in _stufeWie ? { heroIdx, ..._stufeWie } : { heroIdx, pileSide: 'flug' })),
+          divinityNoetig: !opts.ohneWisdom && this.divinityNoetig(playerIdx, wirkerSeite, heroIdx, cardData, 'handIdx' in _stufeWie ? _stufeWie : {}) };   // Pharaoh; `ohneWisdom` = regardless of its level
       } catch { /* ohne Merkzettel: Fallback über effectiveCardLevel */ }
     }
     let _preis = null;   // `_gewirkt-preis-shared.js`
@@ -38220,7 +38239,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     const ps = gs.players[playerIdx] || {};
     const cardData = this._getCardDB()[cardName] || {};
     const { applyRustingCrystalCostMultiplier } = require('./_crystals-shared');
-    const rawCost = applyRustingCrystalCostMultiplier(gs, playerIdx, cardName, cardData.cost || 0, this, { nichtAusHand: !!opts.ausDeck });
+    const rawCost = applyRustingCrystalCostMultiplier(gs, playerIdx, cardName, cardData.cost || 0, this, { nichtAusHand: !!opts.ausDeck, fremdeKarte: handIdx < 0 });
     // Scales of Justice: „its Cost is doubled for that activation" — verdoppelt wird der AKTUELLE Preis, nach allen Rabatten (Spielgestalter 31.12.2026)
     const faktor = handIdx >= 0 && !opts.ausDeck && ps._waageLeihe?.[handIdx]?.name === cardName ? 2 : 1;
     // Shu'Chaku: Rabatt aufs naechste Artefakt, egal welches.
@@ -51136,6 +51155,7 @@ this._deathWatch = (this._deathWatchStack || []).length
           cardName, cardType: cardData?.cardType, goldCost: cost,
         });
         if (konter?.negated) {
+          await this._meldeNegiertGespielt(targetOwner, cardName);   // negiert ist gespielt (Luck, Liquid Luck)
           this._rxAbgang(ps, _q, true);
           if (Number.isInteger(konter.stolenBy) && this.gs.players[konter.stolenBy]) {
             const diebPs = this.gs.players[konter.stolenBy];
@@ -54916,6 +54936,7 @@ this._deathWatch = (this._deathWatchStack || []).length
             fromHandIdx: actualIdx,
             ...this._rxPileOwnerFlug(pi, cardName, _q),   // W63c: gestohlene Handkarte fliegt in den Stapel des Besitzers
           });
+          this._meldeHandPlay(cardName, pi);   // ohne `asPlay` (Recorder) ausdrücklich: gespielt (Luck, Liquid Luck)
         }
         this._rxAbgang(ps, _q);
         // Ablage-Routing SOFORT neben dem Splice (Muster der uebrigen
@@ -61909,6 +61930,8 @@ this._deathWatch = (this._deathWatchStack || []).length
         // destination there.
         if (!link.isInitialCard && !link.fromHero && !link.fromCreature && !link._zentral) {   // v691: Helden-Links (und Board-Creature-Links) haben keine Karte; 16.11.2026: `_zentral` liegt schon im Stapel
           const linkScript = loadCardEffect(link.cardName);
+          // Gespielt (Luck, Liquid Luck): Pfeile, Tool Freezer, Cute Camera … melden es nur hier. Spells und Attacks: `afterSpellResolved`, Creatures: Zonen-Eintritt, Surprises: ihre Aktivierung.
+          if (!link.fromSurprise && (link.cardType === 'Artifact' || link.cardType === 'Potion')) this._meldeHandPlay(link.cardName, link.owner);
           // `gs._spellPlacedOnBoard` lets a hook fired during this
           // link's resolve (e.g. Card Game Player Inya turning the
           // reaction into a Fantasy Buddy Token in her support zone)
@@ -64518,12 +64541,11 @@ this._deathWatch = (this._deathWatchStack || []).length
       const config = this._additionalActionTypes[typeId];
       if (!config?.filter) continue;
       const seen = new Set();
-      for (let kopie = 0; kopie < (ps.hand || []).length; kopie++) {
-        const cardName = ps.hand[kopie];
+      for (const { cardName, idx, ausVorrat } of this._rxKandidaten(ps)) {   // Hand und Crestinas Vorrat
         if (seen.has(cardName)) continue;
         const cardData = allCards[cardName];
-        // Kontext je Anbieter (siehe `findAdditionalActionForCard`): taugt DIESE Handkopie fuer IRGENDEINEN Anbieter dieses Typs? (Stufe je Kopie: Ethan, Divine Gift …)
-        if (cardData && entry.providers.some(pr => config.filter(cardData, { engine: this, playerIdx, heroIdx: pr.heroIdx, handIdx: kopie }))) {
+        // Kontext je Anbieter (siehe `findAdditionalActionForCard`): taugt DIESE Kopie fuer IRGENDEINEN Anbieter dieses Typs? (Stufe je Kopie: Ethan, Divine Gift …)
+        if (cardData && entry.providers.some(pr => config.filter(cardData, { engine: this, playerIdx, heroIdx: pr.heroIdx, ...this.kopieOrt(idx, ausVorrat) }))) {
           seen.add(cardName);
           entry.eligibleHandCards.push(cardName);
         }
@@ -64806,13 +64828,12 @@ this._deathWatch = (this._deathWatchStack || []).length
       const seite = this.physicalSide(inst);
       const eligibleNames = [];
       const seen = new Set();
-      for (let kopie = 0; kopie < (ps.hand || []).length; kopie++) {
-        const cn = ps.hand[kopie];
+      for (const { cardName: cn, idx, ausVorrat } of this._rxKandidaten(ps)) {   // Hand und Crestinas Vorrat
         if (seen.has(cn)) continue;
         const cd = cardDB[cn];
         // Angeboten wird, was der Server annimmt: dieselbe Prüfung (keine Reactions/Surprises, Wirts-Hero nicht besiegt, Sperren).
-        if (cd && (!config.filter || config.filter(cd, { engine: this, playerIdx, heroIdx: inst.heroIdx, provider: inst, handIdx: kopie }))
-            && this.validateActionPlay(playerIdx, cn, kopie, inst.heroIdx, ['Spell', 'Attack'], { kreaturWirkerId: inst.id, ...(seite !== playerIdx ? { charmedOwner: seite } : {}) })) {
+        if (cd && (!config.filter || config.filter(cd, { engine: this, playerIdx, heroIdx: inst.heroIdx, provider: inst, ...this.kopieOrt(idx, ausVorrat) }))
+            && this.validateActionPlay(playerIdx, cn, idx, inst.heroIdx, ['Spell', 'Attack'], { kreaturWirkerId: inst.id, ...(ausVorrat ? { fromCreation: true } : {}), ...(seite !== playerIdx ? { charmedOwner: seite } : {}) })) {
           seen.add(cn);
           eligibleNames.push(cn);
         }
@@ -64982,7 +65003,7 @@ this._deathWatch = (this._deathWatchStack || []).length
         if (config.allowedCategories && !config.allowedCategories.includes(category)) continue;
         // Check specific filter — der 2. Parameter (Kontext) ist rein additiv: Filter, die ihn nicht lesen, merken nichts
         // (Cute Crown: „Cute" gilt mit Cute Wings auch fuer jede andere Kreatur des Trägers).
-        if (config.filter && !config.filter(cardData, { engine: this, playerIdx, heroIdx: inst.heroIdx, provider: inst, handIdx: opts.handIdx })) continue;
+        if (config.filter && !config.filter(cardData, { engine: this, playerIdx, heroIdx: inst.heroIdx, provider: inst, handIdx: opts.handIdx, vorratIdx: opts.vorratIdx })) continue;
         // ★ Spielgestalter 14.12.2026 (Wolflesia: „with this Creature"): eine kreaturgebundene Gewährung zahlt nur, wenn ihr Träger selbst wirkt.
         if (config.kreaturGebunden && opts.kreaturWirkerId !== inst.id) continue;
         const enge = this.zusatzaktionEnge(config);
@@ -70256,13 +70277,13 @@ this._deathWatch = (this._deathWatchStack || []).length
    * den Wirker-Bypass hat (Wolflesia/Heart-Shaped Bows) oder ein geliehener Held spielt — verweigert nur die Kopie, die allein
    * wegen des Rabatts einer ANDEREN Kopie durchkäme.
    */
-  _kopieStufeOk(pi, heroIdx, cardData, handIndex, hs = pi) {
+  _kopieStufeOk(pi, heroIdx, cardData, handIndex, hs = pi, fromCreation = false) {
     if (!cardData) return true;
-    if (this._kopieNurIndex(this.gs.players[pi]?.hand, cardData, handIndex) == null) return true;
+    if (this._kopieNurIndex(fromCreation ? this.gs.players[pi]?.creationZone : this.gs.players[pi]?.hand, cardData, handIndex) == null) return true;
     if (this.canBypassCasterRequirementForSpell(pi, heroIdx, cardData, cardData.name, hs)) return true;
     // ★ W16a (Al, Frage 6): auch für einen geliehenen/gecharmten Helden (`hs` = Brettseite) zählt die konkrete Kopie in der Hand des Kontrolleurs `pi` (`levelSourcePi`).
     const lv = hs !== pi ? { levelSourcePi: pi } : {};
-    return this.heroMeetsLevelReq(hs, heroIdx, cardData, { handIdx: handIndex, ...lv }) || !this.heroMeetsLevelReq(hs, heroIdx, cardData, lv);
+    return this.heroMeetsLevelReq(hs, heroIdx, cardData, { ...this.kopieOrt(handIndex, fromCreation), ...lv }) || !this.heroMeetsLevelReq(hs, heroIdx, cardData, lv);
   }
 
   /** `fn()` mit `gs._wirkerSeite` fuer einen geliehenen Helden (synchron). */
@@ -70468,7 +70489,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     // „wenn IRGENDEINE Kopie spielbar ist"-Lesart wie bei den Offsets;
     // der Spielweg loest die konkrete Kopie beim Splice auf).
     // `ohneHandkopie` („as if you played it from your hand", Friedhelm): gerechnet wie eine Handkarte, aber sie ist keine der Kopien auf der Hand.
-    const _ausHand = Number.isInteger(opts.handIdx) || (!opts.pileSide && !opts.surpriseAufBrett && !opts.ohneHandkopie);   // Setzungen und Abzüge EINER Handkopie gelten nicht für gleichnamige Karten in Ablage, Deck oder Surprise Zone
+    const _ausHand = Number.isInteger(opts.handIdx) ? opts.handIdx >= 0 : (!opts.pileSide && !opts.surpriseAufBrett && !opts.ohneHandkopie);   // Setzungen und Abzüge EINER Handkopie gelten nicht für gleichnamige Karten in Ablage, Deck oder Surprise Zone
     const _setLvl = _ausHand ? this._handLevelSetFor(lvlPi, cardData.name, opts.handIdx) : null;
     if (_setLvl != null) rawLevel = _setLvl;
     if (!opts.pileSide && !opts.surpriseAufBrett) rawLevel += require('./_talisman-shared').zuschlag(this, cardData);   // Garland of Strength: vor allen Senkungen
@@ -70519,8 +70540,8 @@ this._deathWatch = (this._deathWatchStack || []).length
     }
     // ★ Karte in Crestinas Vorrat (Extra-Hand): namensweit zaehlt auch die am staerksten gesenkte VORRATSkopie (`_vorratStufenAbzug`). Eine bestimmte Handkopie (`opts.handIdx`) ist
     // davon nicht beruehrt; ein Stapel (`pileSide`) auch nicht.
-    if (cardData.name && !Number.isInteger(opts.handIdx) && !opts.pileSide && !opts.ohneHandkopie) {
-      const _vo = this._vorratStufenAbzug(lvlPi, cardData.name);
+    if (cardData.name && !(opts.handIdx >= 0) && !opts.pileSide && !opts.ohneHandkopie) {
+      const _vo = this._vorratStufenAbzug(lvlPi, cardData.name, opts.vorratIdx);
       if (_vo < _handBest_lvr) rawLevel = Math.max(0, rawLevel + (_vo - _handBest_lvr));
     }
     if (opts.surpriseAufBrett && cardData.name) rawLevel = Math.max(0, rawLevel - this.surpriseHandAbzug(playerIdx, heroIdx, cardData.name));   // Sparkfly Queen: genommene Surprise am begünstigten Hero
@@ -71176,20 +71197,19 @@ this._deathWatch = (this._deathWatchStack || []).length
 
   /**
    * Stufe für Zusatzaktions-Filter (`registerAdditionalActionType({ filter(cardData, ctx) })`, ctx = `{ engine, playerIdx, heroIdx, handIdx? }`): die aktuelle Stufe der
-   * gespielten Handkopie (`ctx.handIdx`); ohne Angabe (Vorschau, Namenssuche) die NIEDRIGSTE aktuelle Stufe aller Handkopien dieser Karte, sonst die Stapel-Stufe.
+   * gespielten Handkopie (`ctx.handIdx`); ohne Angabe (Vorschau, Namenssuche) die NIEDRIGSTE aktuelle Stufe aller Hand- und Vorratskopien dieser Karte, sonst die Stapel-Stufe.
    */
   aktuelleStufeFuerFilter(cd, ctx = {}) {
     const pi = ctx.playerIdx;
     if (!cd || !Number.isInteger(pi)) return this.originalStufe(cd);
     const opts = { heroIdx: ctx.heroIdx };
-    if (ctx.handIdx != null) return this.aktuelleStufe(cd, pi, { ...opts, handIdx: ctx.handIdx });
-    const hand = this.gs.players[pi]?.hand || [];
+    if (ctx.handIdx != null) return this.aktuelleStufe(cd, pi, { ...opts, handIdx: ctx.handIdx, vorratIdx: ctx.vorratIdx });
     let best = null;
-    hand.forEach((n, i) => {
-      if (n !== cd.name) return;
-      const v = this.aktuelleStufe(cd, pi, { ...opts, handIdx: i });
+    for (const k of this._rxKandidaten(this.gs.players[pi])) {   // Hand und Crestinas Vorrat
+      if (k.cardName !== cd.name) continue;
+      const v = this.aktuelleStufe(cd, pi, { ...opts, ...this.kopieOrt(k.idx, k.ausVorrat) });
       if (best == null || v < best) best = v;
-    });
+    }
     return best != null ? best : this.aktuelleStufe(cd, pi, opts);
   }
 
@@ -71324,8 +71344,8 @@ this._deathWatch = (this._deathWatchStack || []).length
       if (best < 0) raw = Math.max(0, raw + best);
     }
     // (2a) ★ 12.11.: Vorratskopie (Crestinas Extra-Hand) — ohne bestimmte Handkopie und ohne Stapel zaehlt der Abzug der am staerksten gesenkten Vorratskopie.
-    if (handIdx == null && !pileSide && cardData.name) {
-      const _vo2 = this._vorratStufenAbzug(playerIdx, cardData.name);
+    if (!(handIdx >= 0) && !pileSide && cardData.name) {
+      const _vo2 = this._vorratStufenAbzug(playerIdx, cardData.name, opts.vorratIdx);
       if (_vo2 < 0) raw = Math.max(0, raw + _vo2);
     }
 
@@ -71664,17 +71684,17 @@ this._deathWatch = (this._deathWatchStack || []).length
    * um `cardData` zu benutzen? Es ruht nur die Deckung selbst (`_divinityStumm`), die Karten bleiben liegen — Senkungen „je Ability" zählen sie weiter. Ohne Divinity muss auch der
    * andere Weg bezahlbar sein (Wisdom: genug Handkarten außer der gespielten). VOR dem Spielen fragen: Rabatte, Hand und Brett ändern sich beim Auflösen.
    */
-  divinityNoetig(pi, seite, heroIdx, cardData, { handIdx } = {}) {
+  divinityNoetig(pi, seite, heroIdx, cardData, { handIdx, vorratIdx } = {}) {   // Ort der Kopie: `kopieOrt`
     if (!cardData) return false;
-    const opts = { ...(handIdx != null ? { handIdx } : {}), ...(seite !== pi ? { levelSourcePi: pi } : {}) };
+    const opts = { ...(handIdx != null ? { handIdx, vorratIdx } : {}), ...(seite !== pi ? { levelSourcePi: pi } : {}) };
     const scope = this._evalScope, stumm = this._divinityStumm;
     this._evalScope = null;   // die Probe darf den Rechen-Cache weder lesen noch füllen
     try {
       if (!this.heroMeetsLevelReq(seite, heroIdx, cardData, opts)) return false;
       this._divinityStumm = true;
       if (!this.heroMeetsLevelReq(seite, heroIdx, cardData, opts)) return true;
-      const uebrig = (this.gs.players[pi]?.hand?.length || 0) - (handIdx != null ? 1 : 0);
-      return this.getWisdomDiscardCost(seite, heroIdx, cardData, handIdx, seite !== pi ? pi : undefined) > uebrig;
+      const uebrig = (this.gs.players[pi]?.hand?.length || 0) - (handIdx >= 0 ? 1 : 0);
+      return this.getWisdomDiscardCost(seite, heroIdx, cardData, handIdx, seite !== pi ? pi : undefined, { vorratIdx }) > uebrig;
     } finally {
       this._divinityStumm = stumm;
       this._evalScope = scope;
@@ -71972,11 +71992,11 @@ this._deathWatch = (this._deathWatchStack || []).length
     if (!hero?.name || hero.hp <= 0) return 0;
 
     // Rings of The Lovers: ein anderer Held könnte die Karte nutzen — der Nutzer zahlt dann keine Wisdom-Kosten.
-    if (!evalExtra?._ohneRinge && require('./_talisman-shared').ringeErlauben(this, playerIdx, heroIdx, cardData, { ...(handIdx != null ? { handIdx } : {}), ...(levelSourcePi != null ? { levelSourcePi } : {}) })) return 0;
+    if (!evalExtra?._ohneRinge && require('./_talisman-shared').ringeErlauben(this, playerIdx, heroIdx, cardData, { ...(handIdx != null ? { handIdx, vorratIdx: evalExtra?.vorratIdx } : {}), ...(levelSourcePi != null ? { levelSourcePi } : {}) })) return 0;
 
     // EINE Stufenrechnung mit `heroMeetsLevelReq` (`_spielRohStufe`): Heldenstempel, Handkopie-Setzung, Hand-Offsets (Rabatt „nur die eine Kopie", Kontrolleur-Hand bei geliehenen
     // Helden), Stufe je Nutzer, Mana Absorbing Crystal, Zuschläge (Ellie, Celia, Shamanic Curse). Wisdom zahlt die Lücke zur ECHTEN Stufe, nie zu einer gedruckten oder halb gerechneten.
-    let rawLevel = this._spielRohStufe(playerIdx, heroIdx, cardData, { handIdx, levelSourcePi, ...(evalExtra?.pileSide ? { pileSide: evalExtra.pileSide } : {}), ...(evalExtra?.ohneHandkopie ? { ohneHandkopie: true } : {}) });
+    let rawLevel = this._spielRohStufe(playerIdx, heroIdx, cardData, { handIdx, levelSourcePi, ...(Number.isInteger(evalExtra?.vorratIdx) ? { vorratIdx: evalExtra.vorratIdx } : {}), ...(evalExtra?.pileSide ? { pileSide: evalExtra.pileSide } : {}), ...(evalExtra?.ohneHandkopie ? { ohneHandkopie: true } : {}) });
     if (rawLevel <= 0 && !cardData.spellSchool1) return 0;
 
     // For Lizbeth-style borrowers, walk each candidate ability-zone set
@@ -78269,7 +78289,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     // 23.10. (Luck, Liquid Luck — „Whenever your opponent plays a card"): die Reaktionsfenster und selbstspielenden Reaction-Karten melden ihren Play nur als Flug mit
     // `asPlay` (derselbe Marker wie beim Trainings-Recorder). Spells/Attacks zählen über `afterSpellResolved` (`asPlay: 'sole'` = einziges Signal); der Hook
     // `onHandPlaySignal` läuft beim nächsten `runHooks` (Warteschlange, damit der Aufrufer nicht mitten im Flug unterbrochen wird).
-    if (event === 'play_pile_transfer' && data && data.asPlay && data.from === 'hand' && data.cardName && Number.isInteger(data.owner)) {
+    if (event === 'play_pile_transfer' && data && data.asPlay && (data.from === 'hand' || data.from === 'creation') && data.cardName && Number.isInteger(data.owner)) {
       const cd = this._getCardDB()[data.cardName];
       if (data.asPlay === 'sole' || !cd || (cd.cardType !== 'Spell' && cd.cardType !== 'Attack')) {
         this._meldeHandPlay(data.cardName, data.owner);

@@ -181,8 +181,8 @@ function aufstiegsKarten(engine, pi) {
   if (!ps) return [];
   const db = engine._getCardDB();
   const out = [];
-  for (const name of new Set(ps.hand || [])) {
-    if (db[name]?.cardType !== 'Ascended Hero' || engine.handEinsatzGesperrt(pi, name)) continue;
+  for (const name of new Set(engine.handUndVorratPlaetze(pi).map(k => k.name))) {   // auch Crestinas Vorrat; ohne Karten unter der Hand-Spielsperre
+    if (db[name]?.cardType !== 'Ascended Hero') continue;
     if (engine.isAscensionConditionUnskippable(name)) continue;   // Bloom, Beato, Chuck, … : gedruckt „kann nicht uebersprungen werden"
     if (loadCardEffect(name)?.plainHeroForm) continue;
     out.push(name);
@@ -304,13 +304,14 @@ module.exports = {
     }
 
     // Zustand kann sich waehrend der Prompts verschoben haben.
-    const handIndex = ps.hand.indexOf(name);
-    if (handIndex < 0) return false;
+    const quelle = engine.handOderVorratKopie(pi, name);
+    if (!quelle) return false;
     const { owner, heroIdx, hero } = ziel;
     const warTot = hero.hp <= 0;
 
     // ③ Aufstieg: nur die Eintrittsbedingung entfaellt, ein Gefallener steigt tot auf.
-    const res = await engine.performAscension(pi, heroIdx, name, handIndex, {
+    const res = await engine.performAscension(pi, heroIdx, name, quelle.idx, {
+      ...(quelle.ausVorrat ? { fromCreation: true } : {}),
       skipCondition: true,
       ascendDefeated: true,
       forceFormStack: true,   // die Zielkarte führt `formsAscensionStack` evtl. nicht — ohne Stapel käme beim Descend die gedruckte Basis statt der überbauten Karte
@@ -319,7 +320,7 @@ module.exports = {
     if (!res?.success) { engine.sync(); return false; }
 
     // ④ „If you do": voll heilen + negative Status weg — oder wiederbeleben.
-    const quelle = { name: CARD_NAME, owner: pi, controller: pi, heroIdx: inst?.heroIdx ?? -1 };
+    const heiler = { name: CARD_NAME, owner: pi, controller: pi, heroIdx: inst?.heroIdx ?? -1 };
     const held = gs.players[owner]?.heroes?.[heroIdx];
     if (held?.name) {
       if (warTot && held.hp <= 0) {
@@ -331,7 +332,7 @@ module.exports = {
         engine._broadcastEvent('play_zone_animation', { type: ANIM, owner, heroIdx, zoneSlot: -1, duration: ANIM_MS });
         await engine._delay(HEAL_MS);
         const fehlt = (held.maxHp || 0) - held.hp;
-        if (fehlt > 0) await engine.actionHealHero(quelle, held, fehlt);
+        if (fehlt > 0) await engine.actionHealHero(heiler, held, fehlt);
         const keys = engine.getRemovableHeroStatuses(held);
         if (keys.length) await engine.cleanseHeroStatuses(held, owner, heroIdx, keys, CARD_NAME, { sourceOwner: pi, _wInst: inst?.id });
         await engine._delay(Math.max(0, ANIM_MS - HEAL_MS));

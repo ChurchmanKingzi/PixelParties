@@ -156,7 +156,7 @@ function schulStufe(engine, school, seite, heroIdx) {
 }
 
 /**
- * Alle Karten, die JETZT auf den Helden gelegt werden dürften: Kreaturen aus Hand (wirksame Handstufe) und Deck (aufgedruckte Stufe) mit Stufe < `maxExklusiv`.
+ * Alle Karten, die JETZT auf den Helden gelegt werden dürften: Kreaturen aus Hand, Crestinas Vorrat (wirksame Handstufe) und Deck (aufgedruckte Stufe) mit Stufe < `maxExklusiv`.
  * @returns {Array<{ name: string, pile: 'hand'|'deck', handIdx?: number, level: number }>}
  */
 function kandidaten(engine, pi, seite, heroIdx, maxExklusiv) {
@@ -166,17 +166,16 @@ function kandidaten(engine, pi, seite, heroIdx, maxExklusiv) {
   if (!ps || !hero?.name || hero.hp <= 0 || hero.heldKreatur || !(maxExklusiv > 0)) return out;
   const db = engine._getCardDB();
   const gesehenHand = new Set();
-  (ps.hand || []).forEach((name, handIdx) => {
-    if (gesehenHand.has(name)) return;
-    if (engine.handEinsatzGesperrt(pi, name)) return;   // Hand-Spielsperre (Knight of Kings [W], You are the Chosen One!!!)
+  for (const { name, idx, ausVorrat, ort } of engine.handUndVorratPlaetze(pi)) {   // ohne Karten unter der Hand-Spielsperre (Knight of Kings [W], You are the Chosen One!!!)
+    if (gesehenHand.has(name)) continue;
     const cd = db[name];
-    if (!cd || !hasCardType(cd, 'Creature')) return;
-    const lv = Number(engine.effectiveCardLevel(cd, pi, { handIdx }));
-    if (!Number.isFinite(lv) || !(lv < maxExklusiv)) return;
-    if (ablehnungsgrund(engine, pi, seite, heroIdx, name)) return;
+    if (!cd || !hasCardType(cd, 'Creature')) continue;
+    const lv = Number(engine.effectiveCardLevel(cd, pi, ort));
+    if (!Number.isFinite(lv) || !(lv < maxExklusiv)) continue;
+    if (ablehnungsgrund(engine, pi, seite, heroIdx, name)) continue;
     gesehenHand.add(name);
-    out.push({ name, pile: 'hand', handIdx, level: lv });
-  });
+    out.push({ name, pile: 'hand', ...(ausVorrat ? {} : { handIdx: idx }), level: lv });
+  }
   const gesehenDeck = new Set();
   const deckZu = require('./_pfad-shared').deckAusgangGesperrt(engine, pi);   // Knight of Kings [B]: das Deck steht nicht zur Wahl
   for (const name of (deckZu ? [] : ps.mainDeck || [])) {
@@ -270,6 +269,7 @@ async function platzieren(engine, pi, seite, heroIdx, name, pile, opts = {}) {
   if (ablehnungsgrund(engine, pi, seite, heroIdx, name)) return null;
   const kosten = await engine.platzKosten(name, seite, heroIdx, -1, pi, opts.source, { quelle: pile });   // Platzier-Regel: Pflichtkosten der Creature VOR der Entnahme; Abbruch = nichts verändert
   if (!kosten) return null;
+  const quelle = () => (pile === 'hand' ? engine.handOderVorratKopie(pi, name, { maxStufe: opts.maxStufe ?? Infinity }) : null);   // liegt sie nur in Crestinas Vorrat, kommt sie von dort
   // „place" ist Beschwörung: das Kettenfenster des Gegners (Off Duty …) öffnet wie in `actionPlaceCreature` VOR der Entnahme; negiert, findet das Auflegen nie statt (der Effekt ist verbraucht).
   if (!engine._inMctsSim && engine._placementReactorHeld(pi)) {
     const aeussereKette = engine._inReactionCheck;
@@ -279,20 +279,21 @@ async function platzieren(engine, pi, seite, heroIdx, name, pile, opts = {}) {
     } finally { engine._inReactionCheck = aeussereKette; }
     if (kette?.negated) {
       if (pile === 'deck') await engine.takeFromPile(pi, 'deck', name, { source: opts.source });
-      await engine._negatedPlacementRoute(name, pi, pile === 'deck' ? 'none' : 'hand', {}, kette);
+      await engine._negatedPlacementRoute(name, pi, pile === 'deck' ? 'none' : 'hand', quelle()?.ausVorrat ? { _ausVorrat: true } : {}, kette);
       engine.sync();
       return { negiert: true };
     }
   }
   if (typeof opts.beimAuflegen === 'function') opts.beimAuflegen();
   // aus der Hand die Kopie, die das Level erfüllt (Divine Gift of Magic & Co. senken genau eine), sonst die erste
-  const platz = pile === 'hand' ? engine.handkopieMitStufe(pi, name, { maxStufe: opts.maxStufe ?? Infinity }) : -1;
-  const taken = await engine.takeFromPile(pi, pile, platz >= 0 ? platz : name, { source: opts.source, shuffle: pile === 'deck' });
+  const q = quelle();
+  const taken = q?.ausVorrat ? { name, idx: q.idx } : await engine.takeFromPile(pi, pile, q ? q.idx : name, { source: opts.source, shuffle: pile === 'deck' });
   if (!taken) return null;
-  engine._pileFlight(pi, taken.name, pile, 'hero', {
+  if (q?.ausVorrat) engine.rxNimm(ps, q);
+  engine._pileFlight(pi, taken.name, q?.ausVorrat ? 'creation' : pile, 'hero', {
     toHeroIdx: heroIdx, ...(seite !== pi ? { toOwner: seite } : {}), ...(pile === 'hand' ? { fromHandIdx: taken.idx } : {}),
   });
-  const herkunft = pile === 'hand' ? engine._takeRemovedHandOrigin(pi, taken.name).owner : null;
+  const herkunft = pile === 'hand' && !q?.ausVorrat ? engine._takeRemovedHandOrigin(pi, taken.name).owner : null;
   const inst = erzeugen(engine, pi, seite, heroIdx, taken.name, gs.turn || 0);
   if (herkunft != null && herkunft !== pi) { inst.originalOwner = herkunft; engine._nimmFremdAbgang(pi, taken.name); }   // gestohlene Karte: gelöscht wird sie in den Stapel ihres Besitzers
   engine.zaehleBeschwoerung(pi, taken.name);
