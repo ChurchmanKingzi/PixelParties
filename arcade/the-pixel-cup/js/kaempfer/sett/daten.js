@@ -3,12 +3,12 @@
 const KUTTE = (x, y) => (y < 11 ? Math.abs(x - 14) < 1.5 + Math.max(0, y - 2) * .62 : Math.abs(x - 13.5) < 9.5) && y > 0;
 export default {
   held: {      // seine Skelette mit allen Werten: SKELETT in skelette.js
-    name: 'Sett', voll: 'Sett, the Adept of Necromancy', lp: 90, musik: 'theme_skeletons', passiv: ['Bone Dust', 'Skeletons crumble to dust. It blinds foes and makes his next one bigger!'],
+    name: 'Sett', voll: 'Sett, the Adept of Necromancy', lp: 100, musik: 'theme_skeletons', passiv: ['Bone Dust', 'Skeletons crumble to dust. It blinds foes and makes his next one bigger!'],
     faehig: {
       w: { name: 'Skeleton Archer', art: 'magisch', vor: .45, nach: .45, schaden: 0, text: 'Keeps its distance and shoots. Charged up: a rain of arrows!' },
       a: { name: 'Skeleton Death Knight', art: 'magisch', vor: .75, nach: .6, schaden: 0, text: 'Its blade silences magic. Charged up: it slashes the air!' },
       s: { name: 'Skeleton Bard', art: 'magisch', vor: .6, nach: .5, schaden: 0, text: 'Its song helps Sett and all skeletons. The solo protects!' },
-      d: { name: 'Bone Grab', art: 'physisch', vor: .34, nach: .74, treff: .22, schaden: 3, text: 'A long arm of bones grabs someone and throws them away.' },
+      d: { name: 'Bone Grab', art: 'physisch', vor: .2, nach: .55, treff: .22, schaden: 3, text: 'A long arm of bones grabs someone and throws them away.' },
     },
   },
   skins: { 'sett-dunking-on-you': 'Sett Dunking on You' },

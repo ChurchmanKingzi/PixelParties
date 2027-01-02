@@ -12,7 +12,9 @@ export default {
     if (p > 0 && z < .12 + p * .12) return z < .1 ? ['w', seite] : ['a', r]; return null;
   },
   naehe: (c, f) => (f.id === 'bartas' ? [155, 165, 175] : [105, 120, 135, 90]),
-  dran: 90, reiz: -.45, pause: .6,
+  dran: (c, f) => (c.laedt(f) ? 44 : 90), reiz: -.45, pause: .6, pauseGegen: .6,
+  /** Wer auflädt, den greift er sich lieber, als vor ihm wegzulaufen. */
+  bleibt: (c, f, laedt) => laedt && f.seit < .55 && abstand(c.ich, f.x, f.y) < 95,
   /** Zuerst Staub einsammeln: das nächste Häufchen, das nah bei ihm und nicht neben dem Feind liegt. */
   zuerst(c, f) { const s = staub(c, f); return s ? [s.x, s.y] : null; },
   gefahren: [[20, (c, h) => {

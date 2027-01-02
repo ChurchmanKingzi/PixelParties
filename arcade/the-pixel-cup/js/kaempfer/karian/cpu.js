@@ -14,7 +14,7 @@ export default {
     if ((c.trupp(WIRBEL - 4) > 1 || (f.id === 'sett' && d < WIRBEL - 6)) && z < .6) return ['s', r]; if (ich.abbruch) return d < WIRBEL && z < .3 ? ['s', r] : z < .7 ? ['d', r] : null;
     if (d < WIRBEL - 4 && !laedt && z < (crash ? .55 : f.id === 'beato' ? .6 : offen || ich.taumel > 1 ? (f.id === 'monia' ? .3 : .4) : f.id === 'bartas' ? .35 : .06)) return ['s', r];      // taumelfest: jetzt stört ihn beim Ausholen kein Haken
     if (d > 22 && d < 95 && quer < 26 && trittauf(f) && !k.stacheln.some(s => s.von === ich && s.t < 4) && z < (f.id === 'beato' ? .005 : .5)) return ['a', r];
-    if (d < HIEB && quer < 11 && (d > 26 || c.nah > c.zoegern)) return z < (f.id === 'bartas' ? .6 : f.id === 'beato' ? .95 : .8) ? ['d', r] : null;
+    if (d < HIEB && quer < 11 && (d > 26 || c.nah > c.zoegern)) return z < (f.id === 'bartas' ? .6 : f.id === 'beato' ? .95 : f.id === 'sett' ? .3 : .8) ? ['d', r] : null;
     if (d > 44 && d < 130 && quer < 22 && !fels.some(q => abstand(q, ich.x, ich.y) < 60) && z < (f.id === 'beato' ? .05 : fels.length < 2 ? .3 : .08)) return ['w', r];
     return null;
   },

@@ -125,10 +125,10 @@ export class Cpu {
     if (this.denk <= 0) {
       this.denk = .1 + this.zufall() * .1; if (this.zufall() < .06) this.seite = -this.seite; if (this.zufall() < .1) this.mut = this.zufall();
       if (ich.bereit && (this.ruhe <= 0 || laedt || kombo) && (!g || laedt || this.sanft) && !(f.schutz > .1)) { let t = this.raeume(f) || this.waehle(f); if (t && ich.stumm > 0 && magisch(ich.id, t[0])) t = abstand(ich, f.x, f.y) < 30 ? ['d', this.besteRichtung(f.x, f.y)[0]] : null; if (t) {      // stumm: Dann bleibt nur die Faust
-         [aus.taste, aus.blick] = t; this.ruhe = (wert(K.pause, this, f) ?? 1) * this.pause * (.6 + this.zufall() * .8); } }
+         [aus.taste, aus.blick] = t; this.ruhe = (wert(K.pause, this, f) ?? (KOPF[f.id] || {}).pauseGegen ?? 1) * this.pause * (.6 + this.zufall() * .8); } }
       this.ziel = this.platz(f);
     }
-    if (g) { aus.x = g[0]; aus.y = g[1] / .8; } else if (this.ziel) { const x = this.ziel[0] - ich.x, y = (this.ziel[1] - ich.y) / .8; if (Math.hypot(x, y) > (ich.frei && ich.anim !== 'idle' ? 4 : 10)) { aus.x = x; aus.y = y; } }
+    if (g && !(K.bleibt && K.bleibt(this, f, laedt))) { aus.x = g[0]; aus.y = g[1] / .8; } else if (this.ziel) { const x = this.ziel[0] - ich.x, y = (this.ziel[1] - ich.y) / .8; if (Math.hypot(x, y) > (ich.frei && ich.anim !== 'idle' ? 4 : 10)) { aus.x = x; aus.y = y; } }
     if ((aus.x || aus.y) && !aus.taste) { [aus.x, aus.y] = this.umweg(aus.x, aus.y, f, !!g && !this.sanft); }      // wer flieht, läuft auch über Stacheln
     const fern = abstand(ich, f.x, f.y); if (fern < (this.rekord || 1e9) - 8 || fern < 50) { this.rekord = fern; this.stockt = 0; } else { this.stockt = (this.stockt || 0) + dt; }
     if (f.lp !== this.lpVorher) { this.lpVorher = f.lp; this.still = 0; } else if ((this.still = (this.still || 0) + dt) > 6) { this.still = 0; this.deckungAus = this.zeit + 4; }      // sechs Sekunden ohne Treffer: heraus aus der Deckung, sonst belauern sich zwei Karians ewig

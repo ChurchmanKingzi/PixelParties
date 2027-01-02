@@ -6,7 +6,7 @@ export default {
   /** Ida: kalt hält sie Abstand, zündelt und riskiert die Lawine nur, wenn niemand sie stören kann; je heißer, desto näher will sie heran. Mit A dreht sie sich so, dass der Feind auf einer der Diagonalen steht. */
   waehle(c, f) {
     const { ich, k } = c, d = abstand(ich, f.x, f.y), [r, quer] = c.besteRichtung(f.x, f.y), laedt = c.laedt(f), offen = c.offen(f), z = c.zufall(), h = glut(ich), A = werte('ida', 'a', h), weitA = A.tempo * A.leben + A.r, schraeg = (r + (c.seite > 0 ? 1 : 7)) % 8;
-    const gruft = k.diener.some(q => q.team !== ich.team); if (gruft && !ich.abbruch && d > 36 && d < 85 + h * 80 && quer < 16 && z < .38) return ['w', r];      // mitten durch die Skelette hindurch zu Sett; für die Lawine lassen sie ihr keine Zeit (jeder Pfeil bricht sie ab)
+    const gruft = k.diener.some(q => q.team !== ich.team); if (gruft && !ich.abbruch && d > 36 && d < 85 + h * 80 && quer < 20 && z < .7) return ['w', r];      // mitten durch die Skelette hindurch zu Sett; für die Lawine lassen sie ihr keine Zeit (jeder Pfeil bricht sie ab)
     if (ich.abbruch) return d < 30 && z < .5 ? ['d', r] : d < 70 && quer < 16 ? ['a', schraeg] : d < 110 && z < .6 ? ['w', r] : null;      // getroffen: nachsetzen
     if (d < 26 + h * 5 && c.nah > c.zoegern * (1 - h * .4)) return z < .8 ? ['d', r] : ['a', schraeg];
     if (d > 28 && d < weitA * .95 && quer < 9 + h * 5 && z < (laedt || offen ? .9 : .6)) return ['a', schraeg];

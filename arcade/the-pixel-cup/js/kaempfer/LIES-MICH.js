@@ -30,9 +30,10 @@
 // ── cpu.js ── er als Computergegner, und wie ALLE anderen auf ihn reagieren. c = die CPU (cpu.js), f = ihr Ziel, wie sie es sieht (verzögert!)
 //   waehle(c, f)   → [taste, richtung] oder null; c.besteRichtung, c.linie, c.offen(f), c.laedt(f), c.nah > c.zoegern (Nahkampf), c.trupp(r), ich.abbruch (getroffen: nachsetzen)
 //   naehe          Wunschabstände, aus denen seine Laune wählt: Liste oder (c, f) => Liste · dran: Abstand, wenn der Feind offen ist · nahkampf, pause, stoerer: siehe Vorbilder
-//   zuerst(c, f)   → [x, y]: vorher dorthin (Setts Staub) · ort(c, f)   → [x, y]: eigener Platz (Karians Deckung) · eigen(c, f, dt, aus)   übernimmt ganz (Beato als Falter) · teuer(c, drauf)
+//   zuerst(c, f)   → [x, y]: vorher dorthin (Setts Staub) · ort(c, f)   → [x, y]: eigener Platz (Karians Deckung) · eigen(c, f, dt, aus)   übernimmt ganz (Beato als Falter) · bleibt(c, f, laedt)   läuft jetzt nicht weg · teuer(c, drauf)
 //   FÜR DIE ANDEREN:   warnt(c, f, h)   er holt aus: h.flieh(f.x, f.y, c.weite(f, radius, f.seit)), frühestens nach c.reaktion · gefahren [[50, (c, h) => …]]   vor seinen Geschossen und Flächen ausweichen (c.weicheAus, c.geahnt(ding, Chance), c.harmlos(ding), h.sichtbar(liste))
 //                  sanfte   wie gefahren, aber nur nebenbei · laedt(c, f)   er lädt etwas Großes: stören! (mit c.schafftEs(f, vor) nur, wenn es noch reicht) · eilt: dann auch hinlaufen
+//                  pauseGegen   Faktor auf die Ruhe zwischen zwei Aktionen gegen ihn (kleiner = man geht entschlossener auf ihn los)
 //                  naeheGegen   Liste oder (c, f) => Liste: aus diesen Abständen kämpft man gegen IHN am besten (c.ich.id = wer) · zeigt(f)   zusätzliche Dinge, die man ihm ansieht · reiz   Aggro zu dritt und zu viert (ziele.js)
 //
 // ── bild.js ── Anzeige. B = Bild (bild.js): B.zelle, B.ellipse, B.ton, B.g

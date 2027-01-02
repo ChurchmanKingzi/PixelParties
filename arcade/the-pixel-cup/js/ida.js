@@ -28,7 +28,7 @@ export function zickzack(k, f) {
   const V = nun(f, 'w'), v = f.richt || ACHT[f.blick], w = Math.atan2(v[1], v[0]) + (Math.floor(f.imTeil / ZACK + .5) % 2 ? -WINKEL : WINKEL), dx = Math.cos(w), dy = Math.sin(w); f.vx = dx * V.tempo; f.vy = dy * V.tempo * .8;
   if (!f.spur || Math.hypot(f.x - f.spur[0], f.y - f.spur[1]) >= SPUR) { f.spur = [f.x, f.y]; k.feuer.push({ x: f.x, y: f.y, t: 0, leben: V.brennt * (.85 + k.zufall() * .3), r: V.fleck, schaden: Math.max(1, Math.round(V.brand)), von: f, phase: Math.floor(k.zufall() * 48) }); }
   const d = dingBei(k, f.x + dx * 6, f.y + dy * 5, 9, null); if (d && !f.erwischt.has(d)) { f.erwischt.add(d); beschaedige(k, d, V.schaden); f.schleife = 0; }      // an einem Fels ist Schluss
-  for (const a of k.erreichbar(f, f.x, f.y, RAND.zickzack + V.r)) { if (f.erwischt.has(a) || a.schutz > 0) continue; f.erwischt.add(a); k.faust(a, f); k.trifft(a, V.schaden, [dx * 200, dy * 160], 'treffer', .16, 1); }
+  for (const a of k.erreichbar(f, f.x, f.y, RAND.zickzack + V.r)) { if (f.erwischt.has(a) || a.schutz > 0) continue; f.erwischt.add(a); k.faust(a, f); k.trifft(a, V.schaden, [dx * 200, dy * 160], 'treffer', .16, 1); if (a.id === 'knight') f.schleife = Math.min(f.schleife, f.imTeil + .32); }      // am massigen Death Knight bleibt sie fast hängen: Nur glühend kommt sie noch ein gutes Stück an ihm vorbei
 }
 // ── A: das X ──
 export function kreuzfeuer(k, f) {

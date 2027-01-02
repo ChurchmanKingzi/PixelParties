@@ -33,7 +33,8 @@ export function greife(k, f) {
   const [dx, dy] = f.richt || ACHT[f.blick], u = [dx, dy * .8 / F], m = Math.hypot(...u), lage = (o) => { const a = o.x - f.x, b = (o.y - f.y) / F; return [(a * u[0] + b * u[1]) / m, (a * u[1] - b * u[0]) / m]; }, S = HELDEN.sett.faehig.d.schaden; let weit = GRIFF, griff = false;
   for (const d of k.dinge) { const [l, q] = lage(d); if (l > 0 && l - d.r < weit && Math.abs(q) < d.r) { weit = Math.max(10, l - d.r * .6); griff = d; } } if (griff) beschaedige(k, griff, S);
   const beute = k.andere(f).map(a => [a, ...lage(a)]).filter(([a, l, q]) => l > -3 && l < weit + 6 && Math.abs(q) < 12 && !(a.schutz > 0)).sort((a, b) => a[1] - b[1])[0]; k.klang('greift', f.x);
-  if (beute) { const [a, l] = beute, w = Math.atan2(dy * .8, dx) + (k.zufall() - .5) * 1.7; weit = Math.max(12, l); griff = a; k.faust(a, f); k.stopp = .09; if (k.trifft(a, S, [Math.cos(w) * 320, Math.sin(w) * 320], 'schleudern', .24)) f.traf = f.seit; k.klang('schleudert', a.x); }
+  // Auch wer nach einem Wurf noch fest steht, lässt sich packen: Er fliegt so weit weg, dass der Arm ihn nie festnagelt, und es ist Setts einzige Verteidigung gegen stures Bedrängen
+  if (beute) { const [a, l] = beute, w = Math.atan2(dy * .8, dx) + (k.zufall() - .5) * 1.7; weit = Math.max(12, l); griff = a; a.fest = 0; k.faust(a, f); k.stopp = .09; if (k.trifft(a, S, [Math.cos(w) * 320, Math.sin(w) * 320], 'schleudern', .24)) f.traf = f.seit; k.klang('schleudert', a.x); }
   for (let l = 10; l < weit; l += 10) zerstoere(k, f.x + dx * l, f.y + dy * l * .8, 11, f); f.arm = { weit, griff: !!griff };
 }
 

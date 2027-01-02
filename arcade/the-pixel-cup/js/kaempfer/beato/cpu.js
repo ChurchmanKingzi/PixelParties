@@ -9,15 +9,15 @@ export default {
     if (laedt && f.id === 'ida' && d > 29 && d < 140) return ['w', r];      // ein einziger Falter genügt, um die Lawine zu stören
     if (ich.abbruch) return f.id === 'bartas' ? (z < .25 ? ['a', r] : d < 32 ? ['d', r] : null) : z < .45 ? ['a', r] : ['w', r];
     const [dx, dy] = ACHT[r], [wx, wy] = innen(k.arena, f.x + dx * 75, f.y + dy * 60), wand = Math.hypot(f.x + dx * 75 - wx, f.y + dy * 60 - wy) > 12;
-    if (c.trupp(60) > 1 && z < .3) { c.halten = 2 + c.zufall() * 1.5; return ['s', r]; } if (d < 29 && c.nah > c.zoegern) return z < (f.id === 'bartas' || f.id === 'ida' ? .85 : .6) ? ['d', r] : ['a', r];
+    if (c.trupp(60) > 1 && z < (f.id === 'sett' ? .12 : .3)) { c.halten = 2 + c.zufall() * 1.5; return ['s', r]; } if (d < 29 && c.nah > c.zoegern) return z < (f.id === 'bartas' || f.id === 'ida' ? .85 : .6) ? ['d', r] : ['a', r];
     if (quer < 13 && d < 95 && !f.hilflos && z < (laedt ? .7 : f.id === 'ida' ? (wand ? .95 : .8) : f.id === 'bartas' ? .05 : wand ? .5 : d < 50 ? .35 : .08)) return ['a', r];
     const feuer = k.flammen.find(s => !c.harmlos(s) && s.t > 0 && abstand(ich, s.x, s.y) < 60); if (feuer && z < .4) return ['a', c.besteRichtung(feuer.x, feuer.y)[0]];      // Idas Flammen ausblasen
-    const eigene = k.falter.filter(q => q.von === ich && q.art === 'wolke').length;
+    const eigene = k.falter.filter(q => q.von === ich && q.art === 'wolke').length; if (f.id === 'sett' && z > .25) return null;      // Falter stürzen sich auf seine Skelette: lieber selbst zu ihm hin
     if (d > (f.id === 'bartas' ? 48 : 30) && d < 150 && eigene < (f.id === 'karian' ? 8 : f.id === 'ida' ? 7 : 4) && z < (f.id === 'karian' || f.id === 'ida' ? .75 : f.id === 'bartas' ? (laedt ? .6 : .1) : offen || fern ? .8 : .45)) return ['w', r];      // Bartas ist aus der Nähe harmloser als auf Bombenweite: an ihn heran
     if (!laedt && d > (f.id === 'karian' ? 95 : 60) && d < 130 && z > (f.id === 'bartas' ? .84 : .95)) { c.halten = 1.6 + c.zufall() * 1.8; return ['s', r]; }
     return null;
   },
-  naehe: (c, f) => (f.id === 'sett' ? [14, 16, 20, 60] : f.id === 'bartas' ? [16, 16, 16, 110] : f.id === 'ida' ? [38, 45, 52] : f.id === 'karian' ? [88, 92, 98] : [16, 16, 60, 80, 100]),
+  naehe: (c, f) => (f.id === 'sett' ? [14, 16, 18] : f.id === 'bartas' ? [16, 16, 16, 110] : f.id === 'ida' ? [38, 45, 52] : f.id === 'karian' ? [88, 92, 98] : [16, 16, 60, 80, 100]),
   dran: (c, f) => (f.id === 'karian' ? 92 : 45),
   reiz: .15,
   /** Mitten in der Verwandlung und als Falter steuert sie ganz anders. */
