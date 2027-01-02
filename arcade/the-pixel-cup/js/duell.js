@@ -43,8 +43,10 @@ export class Duell {
       if (this.t > KO_ZEIT) { if (Math.max(...this.siege) >= SIEGE) { this.phase = 'ende'; this.t = 0; } else this.neueRunde(); }
     }
   }
-  /** Der Spieler ist draußen, die anderen kämpfen noch: Er darf den Rest überspringen (`spule`). */
-  get zuschauer() { return this.phase === 'kampf' && !this.koepfe[0] && this.ich.anim === 'ko'; }
+  /** Spielt ein Mensch mit, oder kämpfen nur Computer? */
+  get mensch() { return !this.koepfe[0]; }
+  /** Der Spieler ist draußen oder war nie dabei, und es wird noch gekämpft: Er darf den Rest überspringen (`spule`). */
+  get zuschauer() { return this.phase === 'kampf' && (!this.mensch || this.ich.anim === 'ko'); }
   /** Den Rest der Runde stumm zu Ende rechnen, höchstens `schritte` auf einmal. Rückgabe: fertig? */
   spule(schritte = 400) { for (let i = 0; i < schritte && this.phase === 'kampf'; i++) { this.schritt(DT); this.k.klaenge.length = this.k.fx.length = 0; } return this.phase !== 'kampf'; }
   get gewonnen() { return this.siege[0] >= SIEGE; }

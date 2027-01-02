@@ -157,5 +157,5 @@
   "creature:the-weather-orchestra": {"fuesse": [[2, 10], [22, 34, 29], [48, 57]]},
   "creature:undead-guardian-angel": "schwebt",
   "creature:wavilion": "schwebt",
-  "hero:caster-medea": {"schwebt": true, "fuesse": [[26, 37]]}
+  "hero:casting-medea": {"fuesse": [[41, 60]]}
 }
