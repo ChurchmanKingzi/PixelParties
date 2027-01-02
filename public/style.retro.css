@@ -44,6 +44,11 @@
 /* PIXEL-EMOJI:END */
 
 :root { --bg: #08060c; --bg2: #12101f; --bg3: #1a1a2e; --bg4: #291f3d; --accent: #66b6ff; --accent2: #fb1ea9; --accent3: #b1ff1a; --accent4: #f9ac20; --text: #e5edfa; --text2: #7e7d9b; --danger: #fe5154; --success: #4ceb70; --board-scale: 1; --card-w: calc(86px * var(--board-scale)); --card-h: calc(120px * var(--board-scale)); --zone-w: calc(68px * var(--board-scale)); --zone-h: calc(95px * var(--board-scale)); --zone-gap: calc(24px * var(--board-scale)); --spacer-w: calc(68px * var(--board-scale)); --sidebar-w: calc(var(--pile-zone-w) + 8px * var(--board-scale)); --board-font: calc(9px * var(--board-scale)); --hand-card-scale: 1.92; --hand-card-w: calc(64px * var(--board-scale) * var(--hand-card-scale)); --hand-card-h: calc(90px * var(--board-scale) * var(--hand-card-scale)); --fan-pitch: calc(58px * var(--hand-card-scale)); --hand-min-anteil: 0.34; --hand-min-h: calc(var(--hand-card-h) + 12px * var(--board-scale)); --hand-senk-anteil: 0.18; --hand-senkung: calc(var(--hand-card-h) * var(--hand-senk-anteil)); --pile-card-scale: 1.44; --pile-card-w: calc(64px * var(--board-scale) * var(--pile-card-scale)); --pile-card-h: calc(90px * var(--board-scale) * var(--pile-card-scale)); --pile-zone-w: calc(var(--pile-card-w) + 4px * var(--board-scale)); --pile-zone-h: calc(var(--pile-card-h) + 5px * var(--board-scale)); --chat-col-w: 324px; --font-pixel: 'Press Start 2P', monospace; --font-display: 'Pixel Intv', 'Press Start 2P', monospace; --font-body: 'Pixel Intv', 'Press Start 2P', monospace; --font-orbit: var(--font-display); }
+/* Tablet quer und schmale Fenster (die Handzone ist dort nur gut sieben Karten breit): bei 20 Karten reichten 66 % Verdeckung nicht, die Reihe lief
+   in ihr Polster unter Sort/Shuffle, und die letzte Karte war nicht antippbar. Hier duerfen die Karten enger zusammenruecken; bis 18 Karten aendert sich nichts. */
+@media (max-aspect-ratio: 8/5) {
+  :root { --hand-min-anteil: 0.24; }
+}
 
 * { margin: 0; padding: 0; box-sizing: border-box; }
 
@@ -3007,15 +3012,18 @@ body:has(.pz-layout) .pp-bg-particles { display: none; }
    die Plätze erben `flex-shrink` + `min-width` wie die Handplätze, also
    schieben sie sich bei Enge übereinander — nur früher, weil der
    Kasten schmaler ist. */
-.game-hand-creation { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; min-width: 0; border-left: 2px dashed var(--bg4); padding-left: 8px; margin-right: calc(220px * var(--board-scale)); }
+.game-hand-creation { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; min-width: 0; border-left: 2px dashed var(--bg4); padding-left: 8px; margin-right: var(--hand-zone); }
 .game-hand-creation-label { font-size: 9px; letter-spacing: .08em; text-transform: uppercase; color: var(--text2); opacity: .65; margin-bottom: 2px; pointer-events: none; }
 .game-hand-creation-cards { display: flex; justify-content: center; align-items: flex-end; min-width: 0; width: 100%; }
 /* Offen liegend und als eigener Bereich erkennbar: ein schwacher
    goldener Schein, damit man sie nicht für Handkarten hält. */
 .creation-slot { cursor: grab; transition: transform .15s steps(4, end); position: relative; flex-shrink: 1; min-width: 18px; filter: drop-shadow(1px 0 0 #72541d) drop-shadow(-1px 0 0 #72541d) drop-shadow(0 1px 0 #72541d) drop-shadow(0 -1px 0 #72541d); }
+/* Die letzte Karte behält ihre volle Breite (wie in der Hand): beim Zusammenschieben ragt keine unter Sort/Shuffle hinaus. */
+.creation-slot:last-child { flex-shrink: 0; }
 /* Die Hand nimmt zwei Drittel — aber nur, wenn der Vorrat daneben
-   steht. Ohne ihn greift ihr eigenes `flex: 1` und sie füllt alles. */
-.game-hand-cards:has(~ .game-hand-creation) { flex: 2; }
+   steht. Ohne ihn greift ihr eigenes `flex: 1` und sie füllt alles.
+   Die rechte Seitenzone hält dann der Vorrat frei. */
+.game-hand .game-hand-cards:has(~ .game-hand-creation) { flex: 2; margin-right: 0; }
 
 /* ── DIE HAND SINKT, WENN DER BOGEN AUSBRICHT (v1241) ──────────────
    „Sobald Handkarten anfangen, oben aus dem Hand-Container

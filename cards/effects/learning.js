@@ -146,7 +146,7 @@ function effectiveHandSize(engine, ps, pi, heroIdx, triggeringName, triggeringCd
  * target for this hero, with `wisdomPool` cards available to pay its
  * own discard cost.
  */
-function isNameEligibleForLearning(engine, ps, pi, heroIdx, name, requireMagicArts, wisdomPool, heroScript, cardDB, hs = pi, handIdx = undefined) {
+function isNameEligibleForLearning(engine, ps, pi, heroIdx, name, requireMagicArts, wisdomPool, heroScript, cardDB, hs = pi, ort = {}) {   // `ort`: genau diese Kopie (`kopieOrt`)
   const cd = cardDB[name];
   if (!cd) return false;
   if (cd.cardType !== 'Spell') return false;
@@ -156,9 +156,9 @@ function isNameEligibleForLearning(engine, ps, pi, heroIdx, name, requireMagicAr
   if (!isProactivelyCastable(cd, script)) return false;
   if (engine.areaKarteGesperrt(cd, pi, { kapazitaet: true })) return false;   // Als Ruling (Al 27.10.): Reality Crack („cannot play another Area") / Shipwrecked — eine Area ist als Nachguss nicht waehlbar; Als Fix (Al 27.10.): auch ohne Platz in der Area Zone (Limit 1, Spatial Crevice 3 VERSCHIEDENE) bzw. als Dublette nicht
 
-  if (!engine.heroMeetsLevelReq(hs, heroIdx, cd, { ...(hs !== pi ? { levelSourcePi: pi } : {}), ...(handIdx != null ? { handIdx } : {}) })) return false;
+  if (!engine.heroMeetsLevelReq(hs, heroIdx, cd, { ...(hs !== pi ? { levelSourcePi: pi } : {}), ...ort })) return false;
 
-  const wisdomCost = engine.getWisdomDiscardCost(hs, heroIdx, cd, handIdx, hs !== pi ? pi : undefined);
+  const wisdomCost = engine.getWisdomDiscardCost(hs, heroIdx, cd, ort.handIdx, hs !== pi ? pi : undefined, ort);
   if (wisdomCost > 0 && wisdomPool < wisdomCost) return false;
 
   // Hero-level play restriction (e.g. Archibald's per-name dupe ban,
@@ -217,7 +217,7 @@ function getEligibleHandIndices(engine, ps, pi, heroIdx, level, triggeringName, 
     const schluessel = `${name}|${engine.effectiveCardLevel(cardDB[name], pi, { handIdx: i, heroIdx })}`;
     let ok = cache.get(schluessel);
     if (ok === undefined) {
-      ok = isNameEligibleForLearning(engine, ps, pi, heroIdx, name, requireMagicArts, wisdomPool, heroScript, cardDB, hs, i);
+      ok = isNameEligibleForLearning(engine, ps, pi, heroIdx, name, requireMagicArts, wisdomPool, heroScript, cardDB, hs, engine.kopieOrt(i, false));
       cache.set(schluessel, ok);
     }
     if (ok) out.push(i);
@@ -239,10 +239,11 @@ function getEligibleVorratIndices(engine, ps, pi, heroIdx, level, triggeringName
   const out = [];
   (ps.creationZone || []).forEach((name, i) => {
     if (baseCardName(name) === baseCardName(triggeringName)) return;
-    let ok = cache.get(name);
+    const ort = engine.kopieOrt(i, true), schluessel = `${name}|${engine.effectiveCardLevel(cardDB[name], pi, { ...ort, heroIdx })}`;
+    let ok = cache.get(schluessel);
     if (ok === undefined) {
-      ok = isNameEligibleForLearning(engine, ps, pi, heroIdx, name, requireMagicArts, wisdomPool, heroScript, cardDB, hs);
-      cache.set(name, ok);
+      ok = isNameEligibleForLearning(engine, ps, pi, heroIdx, name, requireMagicArts, wisdomPool, heroScript, cardDB, hs, ort);
+      cache.set(schluessel, ok);
     }
     if (ok) out.push(i);
   });
@@ -359,7 +360,7 @@ async function castLearningSpell(engine, pi, heroIdx, hero, cardName, abilityZon
   // ── Step 2: reaction window (spell still in hand — Anti Magic
   // Shield / The Master's Plan can negate). ──
   // Aktivierungskosten VOR der Kette wie in `doPlaySpell`/`_castSpellImmediately` (Pyramid of Schemers: „Pay any amount of Gold when you play this card"); `false` = abgebrochen.
-  const rahmen = engine.innererGuss(pi, cardName, { heroIdx, heroOwner: hs, aufHand: true, platz: findChosenInHand(), stufe: ausVorrat ? {} : { handIdx: findChosenInHand() } });   // Marken, Verbleib, Handplatz und Wirker dieses Nachgusses — nicht die des auslösenden Spells
+  const rahmen = engine.innererGuss(pi, cardName, { heroIdx, heroOwner: hs, aufHand: true, platz: findChosenInHand(), stufe: { handIdx: findChosenInHand() } });   // Marken, Verbleib, Handplatz und Wirker dieses Nachgusses — nicht die des auslösenden Spells
   const abbrechen = () => {
     rahmen.ende({ abgebrochen: true });
     if (gs.hoptUsed) delete gs.hoptUsed[learningHopt(pi, hs, heroIdx, abilityZoneSlot)];
@@ -384,7 +385,7 @@ async function castLearningSpell(engine, pi, heroIdx, hero, cardName, abilityZon
     ...(hs !== pi ? { casterOwner: hs } : {}),
   });
 
-  let wisdomCost = engine.getWisdomDiscardCost(hs, heroIdx, cd, ausVorrat || findChosenInHand() < 0 ? undefined : findChosenInHand(), hs !== pi ? pi : undefined);
+  let wisdomCost = engine.getWisdomDiscardCost(hs, heroIdx, cd, findChosenInHand() < 0 ? undefined : findChosenInHand(), hs !== pi ? pi : undefined);
 
   /** Pay Wisdom for the chosen Spell, excluding the resolving
    *  triggering Spell from the eligible pool. Mirrors doPlaySpell's

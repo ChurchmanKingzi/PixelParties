@@ -249,7 +249,7 @@ function applyRustingCrystalCostMultiplier(gs, pi, cardName, baseCost, engine, o
   // Welle 11 (Q58, Al: „2 Kopien machen einander teurer"): ein Rusting Crystal ist fuer
   // jede ANDERE Kopie auf der Hand ein „anderes Artefakt" — bei zwei Kopien kosten beide
   // das Doppelte (30). Die Karte selbst zaehlt nie auf sich (Kopie in der Hand = Anzahl >= 2);
-  // `opts.fremdeKarte` (Copy Device nimmt die Identitaet an, liegt aber nicht als Kristall in der Hand)
+  // `opts.fremdeKarte` (liegt nicht als Kristall auf der Hand: Copy Device mit seiner Identität, Kopie aus Crestinas Vorrat oder dem Deck)
   // zaehlt jede Kopie auf der Hand. „Does not stack with itself" bleibt: immer nur ×2.
   const kopien = (ps.hand || []).filter(n => n === RUSTING_CRYSTAL).length;
   const noetig = (cardName === RUSTING_CRYSTAL && !opts?.fremdeKarte) ? 2 : 1;

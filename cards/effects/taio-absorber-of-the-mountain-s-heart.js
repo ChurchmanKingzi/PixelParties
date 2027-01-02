@@ -296,7 +296,7 @@ async function _castAsAdditionalAction(engine, pi, heroIdx, picked, feld = pi) {
   const inst = engine._trackCard(cardName, pi, 'hand', heroIdx, -1);
   if (!fromDeck) inst.originalOwner = engine._handOriginAt(ps, platz) ?? pi;   // gestohlene Karte: Area und Anhängsel bleiben Karten ihres Besitzers
   inst._spielInstanz = true;   // neben der Handinstanz (`istSpielInstanz`)
-  const stufe = fromDeck ? { pileSide: 'deck' } : vorratHandel ? {} : { handIdx: platz };
+  const stufe = fromDeck ? { pileSide: 'deck' } : { handIdx: platz };
   if (feld !== pi) inst.heroOwner = feld;   // Als Vorgabe 29.9.: Wirker auf der Brettseite
   // Wirker-Seite fuer Stufenabfragen (wie doPlaySpell).
   const _wirkerVorher = gs._wirkerSeite;

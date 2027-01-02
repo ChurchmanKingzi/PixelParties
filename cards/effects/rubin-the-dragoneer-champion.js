@@ -111,7 +111,8 @@ function eligibleHandIndices(engine, pi, heroIdx, feld = pi, vorrat = false) {
   const out = [];
   for (let i = 0; i < liste.length; i++) {
     const name = liste[i];
-    let ok = cache.get(name);
+    const ort = engine.kopieOrt(i, vorrat), schluessel = `${name}|${engine.effectiveCardLevel(cardDB[name], pi, { ...ort, heroIdx })}`;   // je Kopie: Rocky Slime … senken genau eine
+    let ok = cache.get(schluessel);
     if (ok === undefined) {
       ok = false;
       const cd = cardDB[name];
@@ -123,15 +124,15 @@ function eligibleHandIndices(engine, pi, heroIdx, feld = pi, vorrat = false) {
         if (ok && engine.areaKarteGesperrt(cd, pi, { kapazitaet: true })) ok = false;   // Als Ruling (Al 27.10.): Reality Crack („cannot play another Area") / Shipwrecked — eine Area ist als Zusatzaktion nicht waehlbar; Als Fix (Al 27.10.): auch ohne Platz in der Area Zone (Limit 1, Spatial Crevice 3 VERSCHIEDENE) bzw. als Dublette nicht
         // Als Vorgabe 29.9.: `feld` = Brettseite eines geliehenen Rubin — Stufe,
         // Wisdom und Heldensperren am Helden, Hand beim Kontrolleur `pi`.
-        if (ok && !engine.heroMeetsLevelReq(feld, heroIdx, cd, feld !== pi ? { levelSourcePi: pi } : {})) ok = false;
+        if (ok && !engine.heroMeetsLevelReq(feld, heroIdx, cd, { ...ort, ...(feld !== pi ? { levelSourcePi: pi } : {}) })) ok = false;
         if (ok) {
-          const wisdomCost = engine.getWisdomDiscardCost(feld, heroIdx, cd);
+          const wisdomCost = engine.getWisdomDiscardCost(feld, heroIdx, cd, ort.handIdx, feld !== pi ? pi : undefined, ort);
           if (wisdomCost > 0 && wisdomPool < wisdomCost && !engine.discardCostWaived(pi)) ok = false;
         }
         // Alle übrigen Spielvoraussetzungen (s. o.) — „as an additional Action", „during either player's turn".
         if (ok && !engine.kannSofortWirken(pi, heroIdx, name, feld, { alsZusatzaktion: true, zugUnabhaengig: true, ausHand: true })) ok = false;
       }
-      cache.set(name, ok);
+      cache.set(schluessel, ok);
     }
     if (ok) out.push(i);
   }

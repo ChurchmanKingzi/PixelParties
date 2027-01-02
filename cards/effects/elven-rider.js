@@ -326,7 +326,7 @@ async function riderAngebot(engine, pi, riderId, death) {
       // das erscheint die Kreatur ohne Bewegung im Slot — der
       // HOOK-Weg sendet den Flug nicht von selbst, anders als der
       // regulaere Spielweg im Server.
-      { source: `${CARD_NAME} reaction`, alsZusatzaktion: true, festeZone: true, skipBeforeSummon: false, ...(q.ausVorrat ? {} : { fromHandIdx: handIdx }), summonWindow: true,
+      { source: `${CARD_NAME} reaction`, alsZusatzaktion: true, festeZone: true, skipBeforeSummon: false, ...(q.ausVorrat ? { fromHand: true } : { fromHandIdx: handIdx }), summonWindow: true,
         ...(seite !== pi ? { controller: pi } : {}) }   // W4: seitenfremd, vom Kontrolleur gefuehrt
     );
     if (res?.negated) return;   // Off Duty & co.: Karte ist schon geroutet

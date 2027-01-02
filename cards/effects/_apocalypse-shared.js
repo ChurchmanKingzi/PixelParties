@@ -104,7 +104,7 @@ function ifritDiesenZugAufsBrett(engine, pi) {
 function damusPlatzierungOffen(engine, pi) {
   const gs = engine.gs;
   const ps = gs?.players?.[pi];
-  if (!(ps?.hand || []).includes(IFRIT)) return false;
+  if (!engine.handUndVorratListe(pi).includes(IFRIT)) return false;
   for (let hi = 0; hi < (ps.heroes || []).length; hi++) {
     const hero = ps.heroes[hi];
     if (!hatDamusEffekt(hero) || hero.hp <= 0) continue;     // Damus selbst ODER Erbe des Effekts

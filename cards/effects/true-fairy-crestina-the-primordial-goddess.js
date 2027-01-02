@@ -236,8 +236,7 @@ module.exports = {
       const unnegierbar = !!ctx.cannotBeNegated;
       if (engine._wouldHeroDamageBeVoided?.(ctx.target, ctx.source, ctx.type)) return;
 
-      const vorrat = ps.creationZone || [];
-      if (vorrat.length === 0) return;
+      if (eligibleCreationIndices(ps).length === 0) return;   // die gerade auflösende Karte liegt noch im Vorrat, bezahlt aber nichts
 
       const bestaetigt = await engine.promptGeneric(pi, {
         type: 'confirm',
@@ -282,8 +281,9 @@ module.exports = {
         idx = antwort?.creationIndex;
         if (!Number.isInteger(idx)) return;
         // Gegenprobe: der Client darf keine gesperrte Karte melden.
-        if (!waehlbar.includes(idx)) return;
+        if (!eligibleCreationIndices(ps).includes(idx)) return;
       }
+      const vorrat = ps.creationZone;   // erst jetzt lesen: während der Fragen kann er umsortiert worden sein
       const name = vorrat[idx];
       if (!name) return;
 

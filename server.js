@@ -7188,7 +7188,7 @@ function sendGameState(room, playerIdx, extra) {
           const cd = cardDB[ps.creationZone[i]];
           if (!cd || typeof cd.level !== 'number' || cd.level <= 0 && cd.cardType !== 'Spell') continue;
           try {
-            const eff = room.engine.effectiveCardLevel(cd, pi, {});
+            const eff = room.engine.effectiveCardLevel(cd, pi, room.engine.kopieOrt(i, true));
             if (Number.isFinite(eff) && eff !== cd.level) out[i] = eff;
           } catch { /* ohne Anzeige weiter */ }
         }
@@ -10410,10 +10410,11 @@ async function doPlaySpell(room, pi, { cardName, handIndex, heroIdx, charmedOwne
   const heroOwner = charmedOwner != null ? charmedOwner : pi;
   // ★ Atta: „Spells this Hero uses that would be sent to the discard pile are deleted instead" — beim Wirken festgestellt (der Held kann waehrend der Aufloesung fallen).
   const _attaLoescht = cardData.cardType === 'Spell' && room.engine.spellGoesToDeletedInstead(heroOwner, heroIdx);
-  // ★ W15b (C2): Wisdom-Kosten der konkreten Handkarte (Rabatt „nur die eine Kopie"); geliehener Held/Vorrat: namensweit.
+  // ★ W15b (C2): Wisdom-Kosten der konkreten Hand- bzw. Vorratskarte (Rabatt „nur die eine Kopie").
+  const _ort = room.engine.kopieOrt(handIndex, fromCreation);
   // ★ W16a (Al, Frage 6): auch beim geliehenen/gecharmten Helden zählt die konkrete Handkopie des Kontrolleurs `pi` (Hand und Rabatt des Kontrolleurs, nicht des Helden-Besitzers).
   // Wirkt eine KREATUR (Wolflesia „as if this Creature were a Hero"), zahlt nicht der Held ihrer Zone mit seiner Wisdom.
-  const wisdomDiscardCost = _viaCreature ? 0 : room.engine.getWisdomDiscardCost(heroOwner, heroIdx, cardData, !fromCreation ? handIndex : undefined, heroOwner !== pi ? pi : undefined);
+  const wisdomDiscardCost = _viaCreature ? 0 : room.engine.getWisdomDiscardCost(heroOwner, heroIdx, cardData, _ort.handIdx, heroOwner !== pi ? pi : undefined, _ort);
 
   const hasBonusAction = isActionPhase && !script?.nurEigeneZusatzaktion && room.engine.bonusPlatzFuer(pi, heroIdx, charmedOwner ?? pi);   // ★ Spielgestalter 14.12.2026: Bonus-Platz nur als zweite Aktion nach der bezahlten Hauptaktion (`zweiteAktionOffen`), gesperrt unter Duigno/Mission; „never used as an additional Action" (Tiered Spells)
   const actionAlreadyUsed = isActionPhase && room.engine.mainActionSpent(pi, heroIdx, charmedOwner ?? pi) && !hasBonusAction;
@@ -10473,7 +10474,7 @@ async function doPlaySpell(room, pi, { cardName, handIndex, heroIdx, charmedOwne
   const matchedAddlType = isReactionSubtype
     ? null
     : _engeGewaehrung ? _engeGewaehrung.typeId
-    : room.engine.findAdditionalActionForCard(pi, cardName, heroIdx, charmedOwner ?? pi, { ..._kreaturGeber, handIdx: !fromCreation ? handIndex : undefined });
+    : room.engine.findAdditionalActionForCard(pi, cardName, heroIdx, charmedOwner ?? pi, { ..._kreaturGeber, ..._ort });
   // ★ Al 29.10. (Friendship + Overheal Shock mit Support Magic Lv 2): eine Karte, die INHAERENT eine Zusatzaktion ist, kostet ohnehin keine Aktion —
   // ein bevorzugter Geber (Friendship, Idej Muras) darf dann NICHT verbraucht werden (und sein Rider, z. B. Friendships Ziehen, feuert nicht).
   const matchedPrefersAddl = !!_engeGewaehrung || (!!matchedAddlType && !isInherentAction && !_hauptOffen
@@ -10627,8 +10628,8 @@ async function doPlaySpell(room, pi, { cardName, handIndex, heroIdx, charmedOwne
     gs._gewirkteStufe = {
       cardName, turn: gs.turn, pi,
       fighting: require('./cards/effects/_hooks').heroFightingLevel(room.engine, heroOwner, heroIdx),   // Gobbo: Stand beim Spielen
-      level: room.engine._mitWirker(pi, heroIdx, heroOwner, () => room.engine.effectiveCardLevel(cardData, pi, { heroIdx, handIdx: fromCreation ? undefined : handIndex })),   // Brettseite des Wirkers: Stufe je Nutzer (Thieving Strike, Hymn of Rebirth)
-      divinityNoetig: room.engine.divinityNoetig(pi, heroOwner, heroIdx, cardData, { handIdx: fromCreation ? undefined : handIndex }),   // Pharaoh
+      level: room.engine._mitWirker(pi, heroIdx, heroOwner, () => room.engine.effectiveCardLevel(cardData, pi, { heroIdx, ..._ort })),   // Brettseite des Wirkers: Stufe je Nutzer (Thieving Strike, Hymn of Rebirth)
+      divinityNoetig: room.engine.divinityNoetig(pi, heroOwner, heroIdx, cardData, _ort),   // Pharaoh
     };
   } catch { delete gs._gewirkteStufe; }
   const _rabattBeleg = room.engine.verbrauchNaechsterSpellRabatt(pi, cardData);   // W74c (Wendy): der naechste Spell des Zuges hat den Rabatt verbraucht (Abbruch gibt ihn unten zurueck)
@@ -12525,7 +12526,7 @@ async function doPlayCreature(room, pi, { cardName, handIndex, heroIdx, zoneSlot
   const isInherentAction = !!v.isInherentAction && !_hauptOffen;
   // Ist es schon durch den EIGENEN Text der Karte eine Zusatzaktion (Dragonegg auf leerem Brett, White Dragoneer mit Opfer …), verbraucht es keine Gewährung des Heros (Maho).
   let _eigeneZusatzaktion = isInherentAction && room.engine.cardHasInherentAction(pi, heroIdx, cardData, {
-    ohneHeld: true, zoneSlot, ...(!fromCreation && Number.isInteger(handIndex) ? { handIndex } : {}), ...(charmedOwner != null && charmedOwner !== pi ? { charmedOwner, heroOwner: charmedOwner } : {}) });
+    ohneHeld: true, zoneSlot, ...(fromCreation ? { fromCreation: true, vorratIdx: handIndex } : Number.isInteger(handIndex) ? { handIndex } : {}), ...(charmedOwner != null && charmedOwner !== pi ? { charmedOwner, heroOwner: charmedOwner } : {}) });
   // Schenkt der HERO die Aktion (Maho, Baaliel), ist es keine Beschwörung über die eigene Klausel der Karte: kein Opfer/Preis, `ctx.isInherentAction` bleibt für sie falsch.
   const _heldZahlt = isInherentAction && !_eigeneZusatzaktion;
 
@@ -12730,7 +12731,7 @@ async function doPlayCreature(room, pi, { cardName, handIndex, heroIdx, zoneSlot
     // bezahlt (`paySummonCost` der Kreatur, Engine `_payCreatureSummonCost`); wird die Beschwörung danach komplett
     // negiert (Off Duty …), bleiben die Opfer tot. Bricht der Spieler die Kostenwahl ab (`false`), ist nichts bezahlt:
     // Rückabwicklung wie bei einem abgelehnten `beforeSummon` unten (Karte bleibt auf der Hand).
-    room.engine.divinityMerken(pi, heroOwner, heroIdx, cardName, { handIdx: fromCreation ? undefined : handIndex });   // Pharaoh: vor Kosten und Landung
+    room.engine.divinityMerken(pi, heroOwner, heroIdx, cardName, room.engine.kopieOrt(handIndex, fromCreation));   // Pharaoh: vor Kosten und Landung
     const _kostenOk = await room.engine._payCreatureSummonCost(cardName, pi, heroIdx,
       { isInherentAction: isInherentAction && !_heldZahlt, viaDragDrop: !!viaDragDrop, _isNormalSummon: true, ...(heroOwner !== pi ? { heldSeite: heroOwner } : {}) }, zoneSlot);
     // Die Karte wird doch als eigene Zusatzaktion gespielt („Special"-Wahl): die zu Beginn eingezogene Aktion zurück — nach dem Landen und ebenso, wenn die bezahlte Beschwörung negiert wird.
@@ -18823,6 +18824,7 @@ io.on('connection', (socket) => {
     if (!room?.gameState) return;
     const pi = room.gameState.players.findIndex(ps => ps.userId === currentUser.userId);
     if (pi < 0) return;
+    if (AntwortPruefung.fragtNachHandplatz(room.gameState.effectPrompt, pi)) { sendGameStateErzwungen(room, pi); return; }   // die offene Frage trägt Vorratsplätze in sich (wie `reorder_hand`)
     const ps = room.gameState.players[pi];
     const current = ps.creationZone || [];
     if (!Array.isArray(creationZone) || creationZone.length !== current.length) return;
@@ -18831,7 +18833,7 @@ io.on('connection', (socket) => {
     const a = [...creationZone].sort();
     const b = [...current].sort();
     if (a.some((c, i) => c !== b[i])) return;
-    ps.creationZone = creationZone;
+    current.splice(0, current.length, ...creationZone);   // an Ort und Stelle: laufende Effekte halten diese Liste
     for (let i = 0; i < roomPlayerCount(room); i++) sendGameState(room, i);
     sendSpectatorGameState(room);
   });

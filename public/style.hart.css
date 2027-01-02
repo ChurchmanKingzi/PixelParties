@@ -1,4 +1,4 @@
-/* PP-HART-GEBACKEN ebb7b776778e15e9 — ERZEUGT von scripts/hart/build-css.js aus style.css (pixel-hart.js vorab angewandt) — nicht von Hand ändern. */
+/* PP-HART-GEBACKEN c85161612d94c943 — ERZEUGT von scripts/hart/build-css.js aus style.css (pixel-hart.js vorab angewandt) — nicht von Hand ändern. */
 .pp-hart-gebacken { --pp-hart: 1; }
 @import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Rajdhani:wght@400;500;600;700&family=Orbitron:wght@400;500;600;700;800;900&display=swap');
 
@@ -5945,15 +5945,8 @@ body:has(.pz-layout) .pp-bg-particles { display: none; }
   min-width: 0;            /* sonst weigert sich der Flex-Kasten zu schrumpfen */
   border-left: 1px dashed var(--bg4);
   padding-left: 8px;
-  /* ★ 28.8., Als Befund: „liegt teilweise unter den Buttons für Sort
-     und Shuffle". `.hand-actions` (right: 116px) und
-     `.game-gold-display` (right: 14px) sind BEIDE `position: absolute`
-     und damit aus dem Fluss — der Vorrat als rechtestes Element im
-     Fluss lief also darunter. Die Buttons reichen von 116px nach
-     innen bis rund 200px; der Abstand hält beide Blöcke frei, mit
-     etwas Luft. Er skaliert mit, sonst stimmt er nur bei einem
-     einzigen Zoom. */
-  margin-right: calc(220px * var(--board-scale));
+  /* Endet wie die Hand vor der rechten Seitenzone (`--hand-zone`: Sort, Shuffle und Gold). */
+  margin-right: var(--hand-zone);
 }
 .game-hand-creation-label {
   font-size: 9px;
@@ -5985,9 +5978,12 @@ body:has(.pz-layout) .pp-bg-particles { display: none; }
   min-width: 18px;
   filter: drop-shadow(rgb(136, 108, 68) 1px 0px 0px) drop-shadow(rgb(136, 108, 68) -1px 0px 0px) drop-shadow(rgb(136, 108, 68) 0px 1px 0px) drop-shadow(rgb(136, 108, 68) 0px -1px 0px);
 }
+/* Die letzte Karte behält ihre volle Breite (wie in der Hand): beim Zusammenschieben ragt keine unter Sort/Shuffle hinaus. */
+.creation-slot:last-child { flex-shrink: 0; }
 /* Die Hand nimmt zwei Drittel — aber nur, wenn der Vorrat daneben
-   steht. Ohne ihn greift ihr eigenes `flex: 1` und sie füllt alles. */
-.game-hand-cards:has(~ .game-hand-creation) { flex: 2; }
+   steht. Ohne ihn greift ihr eigenes `flex: 1` und sie füllt alles.
+   Die rechte Seitenzone hält dann der Vorrat frei. */
+.game-hand .game-hand-cards:has(~ .game-hand-creation) { flex: 2; margin-right: 0; }
 
 /* ── DIE HAND SINKT, WENN DER BOGEN AUSBRICHT (v1241) ──────────────
    „Sobald Handkarten anfangen, oben aus dem Hand-Container
