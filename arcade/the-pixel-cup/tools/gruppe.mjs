@@ -23,10 +23,10 @@ export class Laeufer extends Cpu {
     this.weg = this.neu; if (this.stich && ich.bereit && (this.ruhe -= dt) < 0) { const f = G.sort((a, b) => abstand(ich, a.x, a.y) - abstand(ich, b.x, b.y))[0]; if (abstand(ich, f.x, f.y) > 70) { aus.taste = 'w'; aus.blick = this.besteRichtung(f.x, f.y)[0]; this.ruhe = .6; } } return aus;
   }
 }
-/** Eine Runde. L: [{ id, art: Profilname | 'flieht' | 'wartet' | 'wartetZwei' | 'stichelt' | null, team }]. Rückgabe: { sieger: Teamnummer | -1, t, platz, aggro: Mittel je Kämpfer }. */
+/** Eine Runde. L: [{ id, stufe?, art: Profilname | 'flieht' | 'wartet' | 'wartetZwei' | 'stichelt' | null, team }]. Rückgabe: { sieger: Teamnummer | -1, t, platz, aggro: Mittel je Kämpfer }. */
 export function runde(B, L, saat, messe = null) {
   const arena = ARENEN[Object.keys(ARENEN)[saat % 3]], z = wuerfel(saat * 7919 + 13), k = new Kampf(B, arena, z), P = plaetze(arena, L.length, L.map((w, i) => w.team ?? i)), dreh = L.some(w => w.team !== undefined) ? 0 : saat % L.length, lose = loseProfile(L.length, z); let t = 0;
-  const koepfe = L.map(({ id, art, team }, i) => { const f = k.dazu(id, ...P[(i + dreh) % L.length], 0, id, team ?? i), o = { zufall: z, profil: PROFILE[art] ? art : lose[i] }; return { flieht: () => new Laeufer(k, f, o), wartet: () => new Laeufer(k, f, o, { ab: 1 }), wartetZwei: () => new Laeufer(k, f, o, { ab: 2 }), stichelt: () => new Laeufer(k, f, o, { ab: 1, stich: true }) }[art]?.() || new Cpu(k, f, o); });
+  const koepfe = L.map(({ id, art, team, stufe }, i) => { const f = k.dazu(id, ...P[(i + dreh) % L.length], 0, id, team ?? i), o = { stufe, zufall: z, profil: PROFILE[art] ? art : lose[i] }; return { flieht: () => new Laeufer(k, f, o), wartet: () => new Laeufer(k, f, o, { ab: 1 }), wartetZwei: () => new Laeufer(k, f, o, { ab: 2 }), stichelt: () => new Laeufer(k, f, o, { ab: 1, stich: true }) }[art]?.() || new Cpu(k, f, o); });
   const uebrig = () => new Set(k.figuren.filter(f => f.anim !== 'ko').map(f => f.team)).size, ende = L.map(() => GRENZE);
   for (; t < GRENZE && uebrig() > 1; t += DT) { const E = koepfe.map(c => c.schritt(DT)); k.figuren.forEach((f, i) => { const e = E[i]; f.gedrueckt = e.halt; if (e.taste) k.faehigkeit(f, e.taste, e.blick); f.gehe(e.x, e.y); if (f.anim === 'ko' && ende[i] === GRENZE) ende[i] = t; }); k.schritt(DT); k.klaenge.length = k.fx.length = 0; if (messe) messe(k, t); }
   const S = k.figuren.filter(f => f.anim !== 'ko'); return { sieger: t >= GRENZE || !S.length ? -1 : S[0].team, t, ende };

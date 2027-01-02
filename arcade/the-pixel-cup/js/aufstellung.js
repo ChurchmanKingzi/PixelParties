@@ -1,8 +1,9 @@
-// THE PIXEL CUP: die Aufstellung vor dem Kampf: wer auf welchem der zwei bis vier Plätze steht, was er trägt und in welchem Team er kämpft. Zeichnet nicht und läuft in Node. Platz 0 ist immer der Spieler.
+// THE PIXEL CUP: die Aufstellung vor dem Kampf: wer auf welchem der zwei bis vier Plätze steht, was er trägt, in welchem Team er kämpft und wie stark die CPU spielt. Zeichnet nicht und läuft in Node. Platz 0 ist immer der Spieler.
 // Alles wird auf EINEM Bildschirm eingestellt wie in Smash Bros. (Spielgestalter 2.1.2027; auswahl.js), darum darf man jeden Platz jederzeit ändern. Regeln: Zwei Kämpfer sehen nie gleich aus; wollen zwei
 // dasselbe, behält es der vordere Platz, und der hintere bekommt das nächste freie Aussehen (erst Original und Skins, dann Recolors). Der Spieler darf nur Skins tragen, die er in Pixel Parties besitzt, und
 // Recolors davon; Recolors des Originals hat jeder. CPU dürfen alles tragen. Ein Platz auf „Zufall“ wird für jedes Match neu gelost.
 import { HELDEN, KOEPFE, lookFrei } from './helden.js';
+import { STUFENFOLGE } from './stufen.js';
 import { alleLooks, grund, farbeVon, mitFarbe, recolors, farbName, vollerName } from './recolor.js';
 
 export const ZUFALL = KOEPFE.length, MINDESTENS = 2, PLAETZE = 4;      // ZUFALL: Nummer der Zufalls-Kachel, hinter allen Kämpfern
@@ -11,9 +12,9 @@ export const TEAMS = [{ name: 'Blue', farben: ['#1ca9fd', '#7fdfff', '#b3d8f9'] 
 const SOLO = ['#1ca9fd', '#e73b41', '#f9ac20', '#a159e9'];
 
 export class Aufstellung {
-  constructor() { this.n = 2; this.teams = false; this.plaetze = Array.from({ length: PLAETZE }, (_, i) => this._neu(i)); }
+  constructor() { this.stufe = 'medium'; this.n = 2; this.teams = false; this.plaetze = Array.from({ length: PLAETZE }, (_, i) => this._neu(i)); }
   /** wunsch: Kämpfer → ausdrücklich gewähltes Aussehen. */
-  _neu(i) { return { nr: i % KOEPFE.length, wunsch: {}, team: i % 2 }; }
+  _neu(i) { return { nr: i % KOEPFE.length, wunsch: {}, team: i % 2, stufe: this.stufe }; }
 
   // ── Plätze und Teams ──
   /** Ein weiterer Gegner; mit Teams kommt er dorthin, wo am wenigsten sind. */
@@ -23,6 +24,8 @@ export class Aufstellung {
   /** Jeder gegen jeden oder Teams. Beim Einschalten teilt es sich von selbst auf: zu viert 2 gegen 2, zu dritt der Spieler gegen zwei. */
   teamsUm() { this.teams = !this.teams; if (this.teams) this.plaetze.forEach((p, i) => { p.team = this.n === 4 ? (i < 2 ? 0 : 1) : i ? 1 : 0; }); }
   naechstesTeam(i) { this.plaetze[i].team = (this.plaetze[i].team + 1) % TEAMS.length; }
+  /** Die nächste Schwierigkeit für diese CPU; wer danach dazukommt, beginnt mit der zuletzt gewählten. */
+  naechsteStufe(i) { if (i < 1 || i >= this.n) return false; this.stufe = this.plaetze[i].stufe = STUFENFOLGE[(STUFENFOLGE.indexOf(this.plaetze[i].stufe) + 1) % STUFENFOLGE.length]; return true; }
   /** Stehen alle im selben Team, gibt es keinen Kampf. */
   get moeglich() { return !this.teams || new Set(this.plaetze.slice(0, this.n).map(p => p.team)).size > 1; }
   /** Farbe je Platz: Ringe, Rahmen, Namen. */
@@ -44,8 +47,8 @@ export class Aufstellung {
   naechsteFarbe(i, id, schritt) { const L = this.farben(i, id).filter(f => f.frei), j = L.findIndex(f => f.look === this.look(i, id)); if (L.length < 2) return false; this.setze(i, id, L[(j + schritt + L.length) % L.length].look); return true; }
   /** Darf der Spieler das tragen? */
   erlaubt(i, id, besitz) { return i > 0 || !id || lookFrei(id, grund(this.look(i, id)), besitz); }
-  /** Für das Duell: [{ id, look, team }]; Zufallsplätze werden hier gelost. */
-  kaempfer(zufall = Math.random) { return this.plaetze.slice(0, this.n).map(({ team }, i) => { const id = this.held(i) || KOEPFE[Math.floor(zufall() * KOEPFE.length)]; return { id, look: this.held(i) ? this.look(i) : id, ...(this.teams ? { team } : {}) }; }); }
+  /** Für das Duell: [{ id, look, stufe, team }]; Zufallsplätze werden hier gelost. */
+  kaempfer(zufall = Math.random) { return this.plaetze.slice(0, this.n).map(({ team, stufe }, i) => { const id = this.held(i) || KOEPFE[Math.floor(zufall() * KOEPFE.length)]; return { id, look: this.held(i) ? this.look(i) : id, stufe, ...(this.teams ? { team } : {}) }; }); }
 }
 
 /** So heißt jemand in Ansagen: kurz, solange er eindeutig ist, sonst mit Skin oder Farbe („Gold Bartas“). */

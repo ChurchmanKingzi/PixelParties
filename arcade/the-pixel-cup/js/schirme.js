@@ -9,6 +9,8 @@ import { zerbrich } from './objekte.js';
 import { HELDEN, KOEPFE, TASTEN } from './helden.js';
 import { vollerName } from './recolor.js';
 import { ARENEN } from './arenen.js';
+import { STUFEN } from './stufen.js';
+import { STUFENFARBEN } from './auswahl.js';
 export const B = 640, H = 360, SPIELER = '#1ca9fd', CPU = '#e73b41';
 const GOLD = ['#fff196', '#fad54a', '#f9ac20', '#ee6428'], HELL = '#f7e0b5', MATT = '#a89370';
 const flaeche = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
@@ -104,7 +106,7 @@ export class Schirme {
     text(g, ARENEN[K[nr]].text, B / 2, 214, { an: 'm', farbe: HELL });
     const T = A.teams ? [...new Set(A.plaetze.slice(0, A.n).map(p => p.team))].map(t => A.plaetze.slice(0, A.n).map((p, i) => i).filter(i => A.plaetze[i].team === t)) : Array.from({ length: A.n }, (_, i) => [i]), L = 64, VS = T.length > 2 ? 62 : 90;      // Partner stehen nebeneinander, dazwischen VS
     let x = Math.round(B / 2 - (A.n * L + (T.length - 1) * VS) / 2); T.forEach((M, k) => {
-      for (const i of M) { const id = A.held(i), m = x + L / 2; rahmen(g, m - 28, 256, 56, 56, F[i], '#14285a'); if (id) g.drawImage(this.portraet(A.look(i)), 2, 1, 24, 24, m - 24, 260, 48, 48); else text(g, '?', m, 274, { an: 'm', gross: 3, farbe: GOLD, kontur: '#270d0c' }); text(g, id ? HELDEN[id].name : 'Random', m, 244, { an: 'm', farbe: '#ffffff' }); text(g, A.platzName(i), m, 318, { an: 'm', farbe: F[i] }); x += L; }
+      for (const i of M) { const id = A.held(i), m = x + L / 2; rahmen(g, m - 28, 256, 56, 56, F[i], '#14285a'); if (id) g.drawImage(this.portraet(A.look(i)), 2, 1, 24, 24, m - 24, 260, 48, 48); else text(g, '?', m, 274, { an: 'm', gross: 3, farbe: GOLD, kontur: '#270d0c' }); text(g, id ? HELDEN[id].name : 'Random', m, 244, { an: 'm', farbe: '#ffffff' }); text(g, A.platzName(i), m, 317, { an: 'm', farbe: F[i] }); if (i) text(g, STUFEN[A.plaetze[i].stufe].name, m, 328, { an: 'm', farbe: STUFENFARBEN[A.plaetze[i].stufe][0] }); x += L; }
       if (k + 1 < T.length) { text(g, 'VS', x + VS / 2, T.length > 2 ? 277 : 272, { an: 'm', gross: T.length > 2 ? 2 : 3, farbe: ['#ff8566', '#e73b41', '#8b0d0d'], kontur: '#270d0c' }); x += VS; }
     });
   }
