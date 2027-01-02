@@ -43,7 +43,7 @@ export class Kampf {
   /** Lebenspunkte abziehen, sonst nichts: Zahl anzeigen, Beatos Falter, K.O. Rückgabe: lebt er noch?
    *  von = wer das angerichtet hat (für Groll und Aggro der CPU, ziele.js). Vorgabe ist `wer`: Das ist während des Schritts einer Figur und ihres Schlags sie selbst; Geschosse, Falter, Bomben … setzen es auf ihren Werfer. */
   zieheAb(a, n, von = this.wer) {
-    if (a.anim === 'ko') return false; verbuche(a, Math.min(n, a.lp), von); if (!this.ewig) { a.lp = Math.max(0, a.lp - n); this.zeige('zahl', a.x + (n < 2 ? this.zufall() * 16 - 8 : 0), a.y, { z: a.hoehe + a.z + 44, ebene: 2, n, gross: n >= 15 }); }
+    if (a.anim === 'ko') return false; verbuche(a, Math.min(n, a.lp), von); if (!this.ewig) a.lp = Math.max(0, a.lp - n); if (!this.ewig || this.vorschau) { this.zeige('zahl', a.x + (n < 2 ? this.zufall() * 16 - 8 : 0), a.y, { z: a.hoehe + a.z + 44, ebene: 2, n, gross: n >= 15 }); }
     if (a.id === 'ida' && a.lp > 0) { const s = Math.floor(glut(a) * 4); if (s > (a.stufe || 0)) { a.stufe = s; this.zeige('lohe', a.x, a.y, { ebene: 1, r: 7 + s * 3 }); this.klang('entflammt', a.x); } }      // wieder ein Viertel heißer: eine Stichflamme
     if (a.id === 'beato') aufsteigen(this, a, n); if (a.lp > 0) return true;
     if (a.anim === 'falter') zerstreuen(this, a); const [x, y] = [a.vx, a.vy]; a.katze = 0; a.starte('ko', Infinity); a.vx = x; a.vy = y; this.klang('ko', a.x); return false;
@@ -151,7 +151,7 @@ export class Kampf {
     this.kreuze = this.kreuze.filter(k => k.t < k.zuender);
     for (const e of this.fx) { e.t += dt; if (e.t > 5) e.weg = true; } if (this.fx.length > 400) this.fx = this.fx.filter(e => !e.weg);
   }
-  /** Vorführung im Auswahlschirm (`vorschau`): Niemand ist je geschützt oder standfest, jeder Treffer zeigt seine volle Wirkung, auch im Augenblick der Landung (darum vor und nach den Figuren). */
+  /** Vorführung im Auswahlschirm (`vorschau`; zusammen mit `ewig`: niemand verliert Leben, die Schadenszahlen sieht man trotzdem): Niemand ist je geschützt oder standfest, jeder Treffer zeigt seine volle Wirkung, auch im Augenblick der Landung (darum vor und nach den Figuren). */
   _wehrlos() { if (this.vorschau) for (const f of this.figuren) { f.schutz = f.fest = f.taumel = f.panzer = f.katzenfrei = 0; f.nachgesetzt = false; } }
   /** Zwei Figuren stehen nie ineinander: sanft auseinanderschieben, außer jemand fliegt gerade durch die Luft oder liegt. */
   _trenne(dt) {
