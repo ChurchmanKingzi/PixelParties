@@ -6,7 +6,8 @@
 //  "Any damage this Hero would take from negative status effects is applied as healing instead. Other negative status
 //  effects don't affect this Hero."
 //
-//  1) Status mit Schaden (Burn, Poison; `dealsTickDamage`) haften, ihr Schaden heilt ihn stattdessen (`_statusHealsInstead`).
+//  1) Status mit Schaden (Burn, Poison, Bleed; `damageSourceName`) haften, ihr Schaden heilt ihn stattdessen (`_statusHealsInstead`).
+//     Bleed: Spielgestalter 2.1.2027 („Bleeding soll heilen"), vorher war er dagegen immun.
 //  2) Jeder andere negative Status — jetzt auch Frozen und Stunned — erreicht ihn nicht: je Status der Stempel seines
 //     `immuneKey` (`hero.statuses.freeze_immune = 1` …), den `addHeroStatus` liest. Ein Status, der schon lag, als der Hero zu
 //     Karian wurde (True Form …), ruht (`vonStatusUnberuehrt` → `_status-ruhe-shared.js`).
@@ -18,7 +19,7 @@
 const { STATUS_EFFECTS, getStatusDamageSourceNames, getNegativeStatuses } = require('./_hooks');
 
 /** Erreicht dieser Status ihn nicht (alles außer den Status mit Schaden)? */
-const unberuehrt = (status) => !!STATUS_EFFECTS[status]?.negative && !STATUS_EFFECTS[status].dealsTickDamage;
+const unberuehrt = (status) => !!STATUS_EFFECTS[status]?.negative && !STATUS_EFFECTS[status].damageSourceName;
 
 /** Karians Hero aus dem Hook-Kontext (Brettseite, auch wenn er gerade übernommen ist). */
 const karianHero = (ctx) => ctx._engine.gs.players[ctx.cardOriginalOwner]?.heroes?.[ctx.cardHeroIdx] || null;

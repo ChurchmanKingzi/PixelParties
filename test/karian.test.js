@@ -17,7 +17,8 @@ test('der Hilfsprozess liefert ein Ergebnis ohne Fehler', () => {
 });
 
 gleich("Snow Cannon, Icebolt und Heavy Hit: Karian nimmt den Schaden, wird aber weder Frozen noch Stunned", 'frostUndStun', [["Karian", "Snow Cannon", 0, []], ["Karian", "Icebolt", 120, []], ["Karian", "Heavy Hit", 40, []], ["anderer", "Snow Cannon", 0, ["frozen"]], ["anderer", "Icebolt", 120, ["frozen"]], ["anderer", "Heavy Hit", 40, ["stunned"]]]);
-gleich("nur Burn und Poison haften an ihm", 'alle', ["burned", "poisoned"]);
+gleich("nur Burn, Poison und Bleed haften an ihm", 'alle', ["burned", "poisoned", "bleeding"]);
 gleich("Poison und Burn heilen ihn statt zu schaden", 'heilt', [420, 180]);
 gleich("schon liegendes Frozen ruht: er handelt normal, ohne zweite Action; Angriffswert 100", 'keineZweite', [true, 100, 4, 0]);
 gleich("ein Mummy Token ersetzt den Effekt: dann ist er wie jeder andere betroffen", 'mummy', ["stunned"]);
+gleich("Bleed heilt ihn nach jeder Action um 50, höchstens bis zum Maximum; jeder andere verliert 50", 'blutet', [["Karian", 300, 350, 400, 0], ["Karian", 480, 500, 500, 0], ["anderer", 300, 250, 200, 2]]);
