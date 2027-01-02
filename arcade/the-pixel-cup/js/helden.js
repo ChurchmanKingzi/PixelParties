@@ -5,22 +5,31 @@
 //   nachsetzen. schaden = Lebenspunkte. D ist bei jedem ein einfacher Nahkampfangriff; Besonderheiten sind Passiven. musik = bgm_<name> des Hauptspiels, läuft, wenn man gegen ihn antritt.
 export const HELDEN = {
   monia: {
-    name: 'Monia', voll: 'Cool Rescuer Monia', lp: 100, musik: 'monia', passiv: ['Hover', 'Flies over anything on the ground.'],
+    name: 'Monia', voll: 'Cool Rescuer Monia', lp: 114, musik: 'monia', passiv: ['Hover', 'Flies over anything on the ground.'],
     faehig: {
       w: { name: 'Air Star', vor: .05, nach: .38, schaden: 2, text: 'Punches a fast star of compressed air.' },
       a: { name: 'Rocket Slam', vor: .4, nach: .5, treff: .2, schaden: 6, text: 'Crashes down. The quake stuns everybody nearby.' },
-      s: { name: 'Jet Dash', vor: .1, nach: .7, treff: .4, schaden: 5, text: 'Dashes ahead and hurls away whoever is in the way.' },
-      d: { name: 'Hook', vor: .07, nach: .27, treff: .12, schaden: 5, text: 'A quick punch with a little knockback.' },
+      s: { name: 'Jet Dash', vor: .13, nach: .82, treff: .42, schaden: 5, text: 'Dashes ahead and hurls away whoever is in the way.' },
+      d: { name: 'Hook', vor: .07, nach: .38, treff: .12, schaden: 5, text: 'A quick punch with a little knockback.' },
     },
   },
   bartas: {
-    name: 'Bartas', voll: 'Bomb Berserker Bartas', lp: 180, musik: 'bartas', passiv: ['Explosive Touch', 'His punch makes the target explode. Too close, and Bartas blows up, too!'],
+    name: 'Bartas', voll: 'Bomb Berserker Bartas', lp: 156, musik: 'bartas', passiv: ['Explosive Touch', 'His punch makes the target explode. Too close, and Bartas blows up, too!'],
     beruehrung: { radius: 25, schaden: 9 },      // Explosive Touch: Die Explosion sitzt auf dem getroffenen Ziel; wer näher als `radius` dran ist, auch Bartas selbst, explodiert mit
     faehig: {
       w: { name: 'X Marks the Spot', vor: .08, nach: .34, schaden: 20, text: 'Blows up after one second. Hits Bartas, too!' },
-      a: { name: 'Big Bang', vor: .9, nach: .55, schaden: 30, text: 'Charges up and blasts all around him. Easy to interrupt!' },
-      s: { name: 'Triple X', vor: .2, nach: .5, schaden: 16, text: 'Three marks, one after another. They hit Bartas, too!' },
+      a: { name: 'Big Bang', vor: 1, nach: .7, schaden: 30, text: 'Charges up and blasts all around him. Easy to interrupt!' },
+      s: { name: 'Triple X', vor: .2, nach: .5, schaden: 14, text: 'Three marks, one after another. They hit Bartas, too!' },
       d: { name: 'Punch', vor: .14, nach: .5, treff: .16, schaden: 3, text: 'A heavy straight punch.' },
+    },
+  },
+  beato: {
+    name: 'Beato', voll: 'Beato, the Butterfly Witch', lp: 130, musik: 'beato', passiv: ['Golden Butterflies', 'Any damage releases slow butterflies that turn enemies into kittens.'],
+    faehig: {
+      w: { name: 'Butterfly Swarm', vor: .2, nach: .52, schaden: 1, anzahl: 7, text: 'They chase enemies. Five quick hits turn one into a kitten!' },
+      a: { name: 'Golden Gust', vor: .26, nach: .52, treff: .28, schaden: 8, text: 'Her wings blow enemies away. Hitting a wall hurts!' },
+      s: { name: 'Butterfly Cloud', vor: .42, nach: 0, schaden: 1, anzahl: 16, text: 'Hold to fly as a golden butterfly inside a biting swarm.' },
+      d: { name: 'Slap', vor: .09, nach: .38, treff: .14, schaden: 5, text: 'A slap that makes a kitten for a moment.' },
     },
   },
 };
@@ -31,7 +40,7 @@ export const TASTEN = ['w', 'a', 's', 'd'];
 // AUSSEHEN („Look“): die Grundfigur und ihre Skins aus Pixel Parties (data/skins.json). Die Blätter eines Skins (tools/skins.py) haben dieselben Bilder, Zeiten und Düsen wie das
 // Original, nur das Aussehen ist anders; darum gibt es für sie keine eigene .json. Regeln (Spielgestalter 1.1.2027): Selbst spielen darf man einen Skin nur, wenn man ihn in Pixel
 // Parties freigeschaltet hat; der Gegner darf jeden tragen. Im Spiegelkampf trägt der Gegner immer ein anderes Aussehen als man selbst; hat der Kämpfer mehrere, wählt man es (vorgegeben ist das erste).
-export const SKINS = { monia: { 'lightning-fast-monia': 'Lightning-Fast Monia', 'delusional-monia': 'Delusional Monia' }, bartas: { 'alien-invader-bartas': 'Alien Invader Bartas' } };
+export const SKINS = { monia: { 'lightning-fast-monia': 'Lightning-Fast Monia', 'delusional-monia': 'Delusional Monia' }, bartas: { 'alien-invader-bartas': 'Alien Invader Bartas' }, beato: { 'beato-the-golden-witch': 'Beato the Golden Witch' } };
 export const looks = (id) => [id, ...Object.keys(SKINS[id] || {})];
 export const lookName = (id, look) => (SKINS[id] && SKINS[id][look]) || HELDEN[id].voll;
 /** besitz: Menge der freigeschalteten Skins (Namen). */

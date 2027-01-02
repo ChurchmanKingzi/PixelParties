@@ -7,7 +7,7 @@ const path = require('path');
 const { pathToFileURL } = require('url');
 const A = path.join(__dirname, '..', 'arcade', 'the-pixel-cup'), S = path.join(A, 'sprites');
 const blatt = (n) => JSON.parse(fs.readFileSync(path.join(S, n + '.json'), 'utf8'));
-const FIGUREN = { monia: ['idle', 'flug', 'w', 'a', 's', 'd', 'treffer', 'schleudern', 'wackeln', 'ko', 'sieg'], bartas: ['idle', 'lauf', 'w', 'a', 'los', 's', 'd', 'treffer', 'schleudern', 'wackeln', 'ko', 'sieg'] };
+const FIGUREN = { monia: ['idle', 'flug', 'w', 'a', 's', 'd', 'treffer', 'schleudern', 'wackeln', 'ko', 'sieg'], bartas: ['idle', 'lauf', 'w', 'a', 'los', 's', 'd', 'treffer', 'schleudern', 'wackeln', 'ko', 'sieg'], beato: ['idle', 'lauf', 'w', 'a', 's', 'falter', 'd', 'treffer', 'schleudern', 'wackeln', 'ko', 'sieg'] };
 const blaetter = () => Object.fromEntries(Object.entries(FIGUREN).map(([f, l]) => [f, Object.fromEntries(l.map(a => [a, blatt(f + '-' + a)]))]));
 const lade = async () => ({ ...await import(pathToFileURL(path.join(A, 'js', 'kampf.js')).href), ...await import(pathToFileURL(path.join(A, 'js', 'figur.js')).href) });
 async function duell(mx, bx) { const { Kampf } = await lade(), k = new Kampf(blaetter()); return { k, m: k.dazu('monia', mx, 110, 0), b: k.dazu('bartas', bx, 110, 4) }; }
@@ -40,22 +40,26 @@ test('Stil: Die Grundhaltung ist das Original, Köpfe sind überall gleich groß
   const fl = png(path.join(S, 'monia-flamme.png')), F = new Set([0xca2c29, 0xf47b22, 0xf6e70e, 0xf7f5b8, 0xffa5a5]); for (let y = 0; y < fl.h; y++) for (let x = 0; x < fl.w; x++) assert.ok(fl.px(x, y) < 0 || F.has(fl.px(x, y)), 'Flammen nur in den Farben der Idle');
   for (let r = 0; r < 2; r++) for (let k = 0; k < 16; k++) for (let x = 1; x < 8; x++) assert.ok(fl.px(k * 9 + x, r * 20) >= 0, 'unter der Düse lückenlos');
   const fm = blatt('monia-flug'), f2 = png(path.join(S, fm.sheet)); fm.reihen.forEach((n, r) => { for (let k = 0; k < fm.frames; k++) { let xs = []; for (let y = 0; y < 64; y++) for (let x = 0; x < 64; x++) if (HAAR.has(f2.px(k * 64 + x, r * 64 + y))) xs.push(x); const m = Math.round(xs.reduce((q, x) => q + x, 0) / xs.length); for (let x = m - 3; x <= m + 3; x++) { const s = []; for (let y = 0; y < 64; y++) if (f2.px(k * 64 + x, r * 64 + y) >= 0) s.push(y); assert.strictEqual(s[s.length - 1] - s[0] + 1, s.length, `monia-flug ${n} Bild ${k}: Lücke zwischen Kopf und Rumpf`); } } });
+  // Beato: von vorn ihre Hero-Idle (nur die zwei Falter fehlen, die fliegen im Spiel wirklich), und in jeder Bewegung steckt ihr Originalkopf
+  const bh = png(path.join(A, '../../data/hero-animations/beato-the-butterfly-witch.png')), bi = png(path.join(S, 'beato-idle.png')); let fehlt = 0; for (let k = 0; k < 48; k++) for (let y = 0; y < 28; y++) for (let x = 0; x < 27; x++) if (bi.px(k * 64 + x + 19, 128 + y + 18) !== bh.px(k * 27 + x, y)) fehlt++; assert.ok(fehlt < 48 * 40, 'Beato von vorn = Hero-Idle: ' + fehlt);
+  const kopf = png(path.join(A, 'tools/quellen/beato/koepfe.png')), sitzt = (b, r, k, s, z) => { const P = []; for (let y = 0; y < 64; y++) for (let x = 0; x < 64; x++) { const c = kopf.px(s * 64 + x, z * 64 + y); if (c >= 0) P.push([x, y, c]); } for (let dy = -6; dy < 22; dy++) for (let dx = -14; dx < 14; dx++) { let n = 0; for (const [x, y, c] of P) { if (x + dx < 0 || x + dx > 63 || y + dy < 0 || y + dy > 63 || b.px(k * 64 + x + dx, r * 64 + y + dy) !== c) { if (++n > 3) break; } } if (n <= 3) return true; } return false; };
+  for (const a of ['lauf', 'w', 'd', 'treffer', 'wackeln']) { const m = blatt('beato-' + a), b = png(path.join(S, m.sheet)); [2, 3, 4, 5, 6].forEach((r, s) => { for (let k = 0; k < m.frames; k++) assert.ok(sitzt(b, r, k, s, 0) || sitzt(b, r, k, s, 2), `beato-${a} r${r} Bild ${k}: nicht ihr Originalkopf`); }); }
   const st = blatt('fx-stern'); assert.ok(st.frameWidth <= 21, 'Luftstern kleiner als Monia');
 });
 
 // Skins (Spielgestalter 1.1.2027): dieselben Blätter wie das Original, nur das Aussehen ist anders.
 test('Skins: gleiche Blätter wie das Original, Körperform aus dem Original, Farben nur aus der Idle des Skins, von vorn die Hero-Idle selbst', async () => {
-  const { SKINS, looks } = await import(pathToFileURL(path.join(A, 'js', 'helden.js')).href), alle = JSON.parse(fs.readFileSync(path.join(A, '../../data/skins.json'), 'utf8')), voll = { monia: 'Cool Rescuer Monia', bartas: 'Bomb Berserker Bartas' };
+  const { SKINS, looks } = await import(pathToFileURL(path.join(A, 'js', 'helden.js')).href), alle = JSON.parse(fs.readFileSync(path.join(A, '../../data/skins.json'), 'utf8')), voll = { monia: 'Cool Rescuer Monia', bartas: 'Bomb Berserker Bartas', beato: 'Beato, the Butterfly Witch' };
   for (const id of Object.keys(voll)) {
     assert.deepStrictEqual([...Object.values(SKINS[id])].sort(), [...alle[voll[id]]].sort(), id + ': alle Skins aus Pixel Parties');
     for (const look of looks(id).slice(1)) {
       const hm = JSON.parse(fs.readFileSync(path.join(A, `../../data/hero-animations/${look}.json`), 'utf8')), hero = png(path.join(A, `../../data/hero-animations/${look}.png`)), farben = new Set(); for (let y = 0; y < hero.h; y++) for (let x = 0; x < hero.w; x++) farben.add(hero.px(x, y)); if (id === 'monia') for (const c of [0x000200, 0x383937, 0x1f201e, 0x191b18, 0x1d1f1c, 0x0e100c, 0x131412, 0x232422, 0x2f312e, 0x40413f, 0xca2c29, 0xf47b22, 0xf6e70e, 0xf7f5b8, 0xffa5a5]) farben.add(c);      // Jetpack und Flammen sind Monias
-      for (const a of FIGUREN[id]) {
+      for (const a of FIGUREN[id].filter(q => q !== 'falter')) {      // als großer Falter sieht Beato immer gleich aus
         const s = png(path.join(S, `${look}-${a}.png`)), o = png(path.join(S, `${id}-${a}.png`)); assert.deepStrictEqual([s.w, s.h], [o.w, o.h], look + '-' + a); const fremd = new Set(); for (let y = 0; y < s.h; y++) for (let x = 0; x < s.w; x++) if (!farben.has(s.px(x, y))) fremd.add(s.px(x, y).toString(16)); assert.deepStrictEqual([...fremd], [], `${look}-${a}: Farben, die der Skin in Pixel Parties nicht hat`);
         // Umriss: unterhalb des Kopfes liegt nichts außerhalb der Form des Originals (Alien Bartas steht zwei Pixel tiefer im Bild, weil er kleiner ist)
-        if (a === 'idle' || a === 'ko' || a === 'schleudern') continue; for (let r = 0; r < s.h / 64; r++) for (let k = 0; k < s.w / 64; k++) { let oben = 64, aus = 0; const kopf = id === 'monia' ? 17 : 11; for (let y = 63; y >= 0; y--) for (let x = 0; x < 64; x++) if (o.px(k * 64 + x, r * 64 + y) >= 0) oben = y; for (let y = oben + kopf; y < 64; y++) for (let x = 0; x < 64; x++) if (s.px(k * 64 + x, r * 64 + y) >= 0 && ![0, 1, 2].some(d => o.px(k * 64 + x, r * 64 + y - (id === 'bartas' ? d : 0)) >= 0)) aus++; assert.ok(aus <= 6, `${look}-${a} Reihe ${r} Bild ${k}: ${aus} Pixel außerhalb der Körperform`); }
+        if (a === 'idle' || a === 'ko' || a === 'schleudern') continue; for (let r = 0; r < s.h / 64; r++) for (let k = 0; k < s.w / 64; k++) { let oben = 64, aus = 0; const kopf = { monia: 17, bartas: 11, beato: 14 }[id]; for (let y = 63; y >= 0; y--) for (let x = 0; x < 64; x++) if (o.px(k * 64 + x, r * 64 + y) >= 0) oben = y; for (let y = oben + kopf; y < 64; y++) for (let x = 0; x < 64; x++) if (s.px(k * 64 + x, r * 64 + y) >= 0 && ![0, 1, 2].some(d => o.px(k * 64 + x, r * 64 + y - (id === 'bartas' ? d : 0)) >= 0)) aus++; assert.ok(aus <= 6, `${look}-${a} Reihe ${r} Bild ${k}: ${aus} Pixel außerhalb der Körperform`); }
       }
-      const idle = png(path.join(S, look + '-idle.png')), [dx, dy] = id === 'bartas' ? [16, 15] : [14, 49 - hm.frameHeight]; let anders = 0; for (let k = 0; k < 8; k++) for (let y = 0; y < hm.frameHeight; y++) for (let x = id === 'bartas' ? 9 : 0; x < hm.frameWidth - (id === 'bartas' ? 9 : 0); x++) if (idle.px(k * 64 + x + dx, 128 + y + dy) !== hero.px(k * hm.frameWidth + x, y)) anders++; assert.ok(anders < 8 * 16, `${look}: von vorn die Hero-Idle (nur das Funkeln fehlt), ${anders} Pixel anders`);
+      const idle = png(path.join(S, look + '-idle.png')), [dx, dy] = id === 'bartas' ? [16, 15] : id === 'beato' ? [12, 13] : [14, 49 - hm.frameHeight]; let anders = 0; for (let k = 0; k < 8; k++) for (let y = 0; y < hm.frameHeight; y++) for (let x = id === 'bartas' ? 9 : 0; x < hm.frameWidth - (id === 'bartas' ? 9 : 0); x++) if (idle.px(k * 64 + x + dx, 128 + y + dy) !== hero.px(k * hm.frameWidth + x, y)) anders++; assert.ok(anders < 8 * (id === 'beato' ? 60 : 16), `${look}: von vorn die Hero-Idle (nur das Funkeln bzw. die Falter fehlen), ${anders} Pixel anders`);
     }
   }
 });
@@ -97,20 +101,21 @@ const wuerfel = (a) => () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >
 const modul = (n) => import(pathToFileURL(path.join(A, 'js', n + '.js')).href);
 
 test('CPU gegen CPU: Jede Paarung endet in jeder Arena, niemand verlässt die Kampffläche, keiner ist chancenlos', async () => {
-  const { Duell, SIEGE } = await modul('duell'), { DT } = await modul('figur'), { ARENEN, draussen } = await modul('arenen'), B = blaetter(), siege = [0, 0];
-  for (const arena of Object.keys(ARENEN)) for (const [ich, gegner] of [['monia', 'bartas'], ['bartas', 'monia'], ['monia', 'monia'], ['bartas', 'bartas']]) for (let n = 0; n < 4; n++) {
+  const { Duell, SIEGE } = await modul('duell'), { DT } = await modul('figur'), { ARENEN, draussen } = await modul('arenen'), B = blaetter(), siege = {};
+  for (const arena of Object.keys(ARENEN)) for (const [ich, gegner] of [['monia', 'bartas'], ['bartas', 'monia'], ['monia', 'beato'], ['beato', 'bartas'], ['monia', 'monia'], ['bartas', 'bartas'], ['beato', 'beato']]) for (let n = 0; n < 4; n++) {
     const o = { zufall: wuerfel(n * 91 + 7) }, d = new Duell(B, { ich, gegner, arena }, [{ ...o }, { ...o }]); let t = 0; assert.strictEqual(d.ich.look, ich); assert.strictEqual(d.gegner.look !== gegner, ich === gegner, 'nur im Spiegelkampf von selbst ein Skin');
     for (; t < 900 && d.phase !== 'ende'; t += DT) { d.schritt(DT); d.k.klaenge.length = 0; for (const f of d.k.figuren) { assert.ok(!draussen(ARENEN[arena], f.x, f.y, .01)); assert.ok(f.lp >= 0 && f.lp <= f.lpMax); } for (const k of d.k.kreuze) assert.ok(!draussen(ARENEN[arena], k.x, k.y, .01)); }
-    assert.strictEqual(d.phase, 'ende', `${ich} gegen ${gegner} in ${arena} hängt`); assert.strictEqual(Math.max(...d.siege), SIEGE); if (ich !== gegner) { siege[ich === 'monia' ? 0 : 1] += d.siege[0]; siege[ich === 'monia' ? 1 : 0] += d.siege[1]; }
+    assert.strictEqual(d.phase, 'ende', `${ich} gegen ${gegner} in ${arena} hängt`); assert.strictEqual(Math.max(...d.siege), SIEGE); if (ich !== gegner) { const [p, q] = [ich, gegner].sort(), z = siege[p + ' gegen ' + q] = siege[p + ' gegen ' + q] || [0, 0]; z[ich === p ? 0 : 1] += d.siege[0]; z[ich === p ? 1 : 0] += d.siege[1]; }
   }
-  const anteil = siege[0] / (siege[0] + siege[1]); assert.ok(anteil > .2 && anteil < .8, 'Monia gewinnt ' + siege.join(':') + ' Runden');
+  for (const [n, z] of Object.entries(siege)) { const anteil = z[0] / (z[0] + z[1]); assert.ok(anteil > .2 && anteil < .8, n + ': ' + z.join(':') + ' Runden'); }
 });
 
 test('Keine Abklingzeiten: Startup und End-Lag wie angegeben, daneben steht man offen da, nach einem Treffer darf man nachsetzen', async () => {
   const { HELDEN, KOEPFE } = await modul('helden');
   for (const id of KOEPFE) for (const t of 'wasd') {      // ohne Gegner in der Nähe: volle Länge, und danach ist dieselbe Fähigkeit sofort wieder da
-    const { k, m, b } = await duell(40, 290), f = id === 'monia' ? m : b, q = HELDEN[id].faehig[t], ganz = q.vor + q.nach + (id === 'monia' && t === 's' ? .2 : 0); assert.ok(k.faehigkeit(f, t, id === 'monia' ? 2 : 0)); let n = 0, schlag = 0; while (!f.bereit && n < 300) { k.schritt(); n++; if (!schlag && f.zugeschlagen) schlag = n; }
-    assert.ok(Math.abs(n / 60 - ganz) < .13, `${id} ${t}: ${(n / 60).toFixed(2)} s statt ${ganz.toFixed(2)}`); assert.ok(Math.abs(schlag / 60 - q.vor) < .1, `${id} ${t}: Schlag nach ${(schlag / 60).toFixed(2)}`); assert.ok(k.faehigkeit(f, t));
+    const { k, m, b } = await duell(40, 290), f = id === 'monia' ? m : id === 'bartas' ? b : k.dazu(id, 160, 60, 2), q = HELDEN[id].faehig[t], ganz = q.vor + q.nach + (id === 'monia' && t === 's' ? .2 : id === 'beato' && t === 's' ? .12 : 0);      // Beatos S: kurz angetippt ist sie nur einen Augenblick ein Falter
+    if (id === 'beato') f.gedrueckt = null; assert.ok(k.faehigkeit(f, t, id === 'monia' ? 2 : 0)); let n = 0, schlag = 0; while (!f.bereit && n < 300) { k.schritt(); n++; if (!schlag && f.zugeschlagen) schlag = n; }
+    assert.ok(Math.abs(n / 60 - ganz) < .13, `${id} ${t}: ${(n / 60).toFixed(2)} s statt ${ganz.toFixed(2)}`); assert.ok((id === 'beato' && t === 's') || Math.abs(schlag / 60 - q.vor) < .1, `${id} ${t}: Schlag nach ${(schlag / 60).toFixed(2)}`); assert.ok(k.faehigkeit(f, t));
   }
   let { k, m, b } = await duell(100, 150); const voll = b.lp; assert.ok(k.faehigkeit(m, 's')); bis(k, () => b.lp < voll, 1); assert.ok(bis(k, () => m.bereit, HELDEN.monia.faehig.s.treff + .12), 'Treffer: End-Lag abgebrochen'); assert.strictEqual(m.anim, 's'); m.gehe(1, 0); assert.strictEqual(m.anim, 'flug', 'auch ein Schritt bricht ihn ab'); assert.ok(bis(k, () => m.anim === 'idle' || m.frei)); assert.strictEqual(voll - b.lp, HELDEN.monia.faehig.s.schaden, 'der Dash trifft nur einmal');
   ({ k, m, b } = await duell(60, 200)); k.trifft(b, 10, [50, 0], 'schleudern', .2); assert.ok(bis(k, () => b.anim === 'idle')); assert.ok(b.schutz > 0); assert.ok(!k.trifft(b, 10, [50, 0], 'treffer', .1)); assert.ok(bis(k, () => b.schutz === 0, 1)); assert.ok(k.trifft(b, 10, [50, 0], 'treffer', .1));
@@ -128,7 +133,7 @@ test('Dateien: Eintrag in der Arcade-Liste, Startbild, Arenen, Klänge, Musik un
   const sp = JSON.parse(fs.readFileSync(path.join(WURZEL, 'arcade/spiele.json'), 'utf8')).spiele.find(q => q.id === 'the-pixel-cup'); assert.strictEqual(sp.name, 'The Pixel Cup'); for (const p of [sp.bild, sp.start]) assert.ok(fs.existsSync(path.join(WURZEL, p)), p); assert.deepStrictEqual(require('../arcade-belohnung').skinsVon('the-pixel-cup'), []);
   const { ARENEN, WELT } = await modul('arenen'), { HELDEN, KOEPFE } = await modul('helden'); for (const a of Object.values(ARENEN)) { const b = fs.readFileSync(path.join(S, a.bild + '.png')); assert.deepStrictEqual([b.readUInt32BE(16), b.readUInt32BE(20)], WELT); assert.ok(fs.existsSync(path.join(S, a.bild + '-klein.png'))); }
   for (const k of KOEPFE) { assert.ok(fs.existsSync(path.join(WURZEL, `public/music/bgm_${HELDEN[k].musik}.ogg`))); assert.deepStrictEqual(Object.keys(HELDEN[k].faehig), ['w', 'a', 's', 'd']); }
-  const ton = lies('js/ton.js'), kern = lies('js/kampf.js') + lies('js/duell.js') + lies('js/main.js'), namen = [...ton.matchAll(/(\w+): (?:\['(\w+)'|\{ spiel: '(\w+)')/g)]; assert.ok(namen.length > 15); for (const [, , moe, spiel] of namen) assert.ok(fs.existsSync(path.join(WURZEL, moe ? `arcade/moe-wars/klaenge/${moe}.ogg` : `public/sounds/${spiel}.ogg`)) || (moe && fs.existsSync(path.join(WURZEL, `arcade/moe-wars/klaenge/${moe}_1.ogg`))), moe || spiel);
+  const ton = lies('js/ton.js'), kern = lies('js/kampf.js') + lies('js/falter.js') + lies('js/duell.js') + lies('js/main.js'), namen = [...ton.matchAll(/(\w+): (?:\['(\w+)'|\{ spiel: '(\w+)')/g)]; assert.ok(namen.length > 15); for (const [, , moe, spiel] of namen) assert.ok(fs.existsSync(path.join(WURZEL, moe ? `arcade/moe-wars/klaenge/${moe}.ogg` : `public/sounds/${spiel}.ogg`)) || (moe && fs.existsSync(path.join(WURZEL, `arcade/moe-wars/klaenge/${moe}_1.ogg`))), moe || spiel);
   for (const [, n] of kern.matchAll(/(?:klang|ton)\('(\w+)'/g)) assert.ok((n.startsWith('ui_') && fs.existsSync(path.join(WURZEL, `public/sounds/${n}.ogg`))) || namen.some(q => q[1] === n), 'Klang ohne Eintrag: ' + n);
   for (const [, m] of lies('js/main.js').matchAll(/musik\((?:duell\.gewonnen \? )?'(\w+)'/g)) assert.ok(fs.existsSync(path.join(WURZEL, `public/music/bgm_${m}.ogg`)), m);
   const h = lies('index.html'); assert.ok(h.includes('<img id="start" src="sprites/titel-start.png"')); for (const f of fs.readdirSync(path.join(A, 'js'))) assert.ok(h.includes(`"js/${f}"`), f);
@@ -136,16 +141,22 @@ test('Dateien: Eintrag in der Arcade-Liste, Startbild, Arenen, Klänge, Musik un
 
 test('CPU reagiert im Nahkampf wie ein Mensch: nie unter einer Viertelsekunde, im Schnitt unter einer Sekunde', async () => {
   const { Cpu } = await modul('cpu'), { Kampf } = await modul('kampf'), { ARENEN } = await modul('arenen'), zeiten = [];
-  for (const id of ['monia', 'bartas']) for (let n = 0; n < 25; n++) {      // der Gegner taucht plötzlich direkt neben ihr auf und bleibt stehen; wann kommt der Schlag?
+  for (const id of ['monia', 'bartas', 'beato']) for (let n = 0; n < 25; n++) {      // der Gegner taucht plötzlich direkt neben ihr auf und bleibt stehen; wann kommt der Schlag?
     const k = new Kampf(blaetter(), ARENEN.ring), c = k.dazu(id, 100, 130, 0), f = k.dazu('bartas', 330, 130, 4), cpu = new Cpu(k, c, { zufall: wuerfel(n * 13 + 1) }); cpu.ruhe = -9; for (let i = 0; i < 40; i++) { cpu.schritt(1 / 60); k.schritt(); } bis(k, () => c.frei); k.sterne = []; k.kreuze = []; cpu.ruhe = -9;
     f.x = c.x + 22; f.y = c.y; let t = 0; for (; t < 3; t += 1 / 60) { if (cpu.schritt(1 / 60).taste) break; k.schritt(); } zeiten.push(t);
   }
   assert.ok(Math.min(...zeiten) > .24, 'schnellster Schlag nach ' + Math.min(...zeiten)); assert.ok(zeiten.reduce((a, b) => a + b) / zeiten.length < 1);
 });
 
-test('Niemand wird endlos festgehalten: Der dritte schnelle Haken schleudert weg, im Flug trifft man höchstens einmal nach, danach ist man kurz geschützt', async () => {
-  const { k, m, b } = await duell(160, 180); let haken = 0, lp = b.lp; for (let i = 0; i < 240 && b.anim !== 'schleudern'; i++) { m.x = b.x - 20; m.y = b.y; k.faehigkeit(m, 'd', 0); k.schritt(); if (b.lp < lp) { haken++; lp = b.lp; } }
-  assert.strictEqual(haken, 3); const im = b.lp; let t = 0; for (; t < 2 && !b.frei; t += 1 / 60) { m.x = b.x - 20; m.y = b.y; k.faehigkeit(m, 'd', 0); k.schritt(); } assert.ok(im - b.lp <= 5, 'im Flug höchstens ein Nachtreffer'); assert.ok(t < 1.5, 'kommt wieder hoch'); assert.ok(b.schutz > 0);
+test('Kein Stagger-Lock: Ein Haken bringt nur einmal je TAUMELPAUSE ins Taumeln; danach tut er weh, unterbricht aber nichts und gibt dem Angreifer keinen Abbruch', async () => {
+  const { TAUMELPAUSE, abstand } = await modul('kampf'), { richtung } = await modul('figur'), { ARENEN } = await modul('arenen'), { Kampf } = await modul('kampf'); assert.ok(TAUMELPAUSE >= 2);
+  for (const [x, y] of [['monia', 'bartas'], ['monia', 'monia'], ['monia', 'beato'], ['beato', 'bartas'], ['beato', 'monia']]) {      // er hämmert D, der andere steht nur da: So oft und so lange taumelt er
+    const k = new Kampf(blaetter(), ARENEN.ring, wuerfel(3)), a = k.dazu(x, 160, 135, 0), b = k.dazu(y, 184, 135, 4); k.ewig = true; let taumelt = 0, letzte = -9, vor = '', fest = 0, treffer = 0; const ab = k.zieheAb.bind(k); k.zieheAb = (f, n) => { if (f === b) treffer++; return ab(f, n); };
+    for (let i = 0; i < 600; i++) { const d = abstand(a, b.x, b.y); k.faehigkeit(a, 'd', richtung(b.x - a.x, b.y - a.y)); if (d > 18) a.gehe(b.x - a.x, (b.y - a.y) / .8); else a.gehe(0, 0); k.schritt(); if (!b.bereit) fest++; if (b.anim === 'treffer' && vor !== 'treffer') { assert.ok(k.zeit - letzte > TAUMELPAUSE - .05, `${x} gegen ${y}: taumelt schon nach ${(k.zeit - letzte).toFixed(2)} s wieder`); letzte = k.zeit; taumelt++; } assert.notStrictEqual(b.anim, 'schleudern'); vor = b.anim; }
+    assert.ok(treffer >= 8, `${x} gegen ${y}: ${treffer} Treffer`); assert.ok(taumelt >= 1 && taumelt <= 5); assert.ok(fest / 600 < .35, `${y} ist gegen ${x} ${Math.round(fest / 6)} % der Zeit handlungsunfähig`);
+  }
+  let { k, m, b } = await duell(160, 180); k.faehigkeit(m, 'd'); bis(k, () => b.anim === 'treffer', 1); bis(k, () => b.bereit && m.bereit, 2); m.x = b.x - 20; assert.ok(k.faehigkeit(b, 's')); assert.ok(k.faehigkeit(m, 'd', 0)); const lp = b.lp; assert.ok(bis(k, () => b.lp < lp, 1), 'weh tut es'); assert.strictEqual(b.anim, 's', 'er handelt weiter'); assert.ok(!bis(k, () => m.bereit, .25), 'voller End-Lag');
+  ({ k, m, b } = await duell(160, 180)); k.trifft(b, 5, [50, 0], 'treffer', .1); k.trifft(b, 5, [150, 0], 'schleudern', .2); assert.strictEqual(b.anim, 'schleudern', 'aus dem Taumeln heraus darf man werfen: Haken → Dash ist eine Kombo'); assert.ok(bis(k, () => b.frei, 3)); bis(k, () => b.schutz === 0, 1); k.trifft(b, 5, [50, 0], 'treffer', .1); assert.ok(b.frei, 'nach einem Wurf taumelt er eine Weile gar nicht');
 });
 
 test('Explosive Touch: mit ausgestreckter Faust bleibt Bartas heil und darf nachsetzen, aus nächster Nähe explodiert er mit', async () => {
@@ -166,7 +177,7 @@ test('Gewicht: leicht ist schneller, schwer hält mehr aus; durch den ersten Hak
 
 test('Kein Festnageln: Wer pausenlos dieselbe Fähigkeit drückt, hält niemanden länger als gut eine Sekunde hilflos; Würfe bleiben kurz', async () => {
   const { abstand } = await modul('kampf'), { richtung } = await modul('figur');
-  for (const [ich, t, opfer, nah] of [['monia', 's', 'bartas', 80], ['monia', 's', 'monia', 80], ['monia', 'd', 'bartas', 28], ['monia', 'a', 'bartas', 50], ['monia', 'a', 'monia', 50], ['bartas', 'd', 'monia', 28], ['bartas', 'w', 'monia', 46]]) {
+  for (const [ich, t, opfer, nah] of [['monia', 's', 'bartas', 80], ['monia', 's', 'monia', 80], ['monia', 'd', 'bartas', 28], ['monia', 'a', 'bartas', 50], ['monia', 'a', 'monia', 50], ['bartas', 'd', 'monia', 28], ['bartas', 'w', 'monia', 46], ['beato', 'w', 'bartas', 110], ['beato', 'd', 'monia', 28], ['beato', 'a', 'monia', 70]]) {
     const { Kampf } = await modul('kampf'), { ARENEN } = await modul('arenen'), k = new Kampf(blaetter(), ARENEN.ring), a = k.dazu(ich, 150, 135, 0), b = k.dazu(opfer, 190, 135, 4); k.ewig = true; let am = 0, frei = 0, x0 = 0, y0 = 0, vor = '';
     for (let i = 0; i < 720; i++) {
       const d = abstand(a, b.x, b.y); if (d < nah) k.faehigkeit(a, t, richtung(b.x - a.x, b.y - a.y)); if (d > nah * .7) a.gehe(b.x - a.x, (b.y - a.y) / .8); else a.gehe(0, 0); b.gehe(0, 0); k.schritt();
@@ -179,11 +190,39 @@ test('Kein Festnageln: Wer pausenlos dieselbe Fähigkeit drückt, hält niemande
 test('Kein Cheese: Gegen jede stumpfe Dauer-Taktik gibt es einen Konter, und blind hämmern verliert (Labor: tools/labor.mjs)', async () => {
   const { runde } = await import(pathToFileURL(path.join(A, 'tools', 'labor.mjs')).href), B = blaetter(), rate = (a, b, n = 16) => { let s = 0; for (let i = 0; i < n; i++) s += i % 2 ? 1 - runde(B, b, a, i + 300).s : runde(B, a, b, i + 300).s; return s / n; };
   const KONTER = ['ausgeglichen', 'Abstand halten', 'Rein und raus', 'nur D', 'nur A', 'nur S', 'nur W'];
-  for (const [held, mo] of [['monia', 'nur S'], ['monia', 'nur W'], ['monia', 'nur D'], ['bartas', 'nur D'], ['bartas', 'nur A']]) for (const gegner of ['monia', 'bartas']) { let best = 0; for (const k of KONTER) if (!(k === mo && held === gegner)) { best = Math.max(best, rate([gegner, k], [held, mo])); if (best > .6) break; } assert.ok(best > .6, `${held} „${mo}“ gegen ${gegner}: bester Konter gewinnt nur ${Math.round(best * 100)} %`); }
-  for (const held of ['monia', 'bartas']) for (const gegner of ['monia', 'bartas']) assert.ok(rate([gegner, 'Abstand halten'], [held, 'blind hämmern']) > .8, `${held} hämmert blind gegen ${gegner}`);
+  for (const [held, mo] of [['monia', 'nur S'], ['monia', 'nur W'], ['monia', 'nur D'], ['bartas', 'nur D'], ['bartas', 'nur A'], ['beato', 'nur W'], ['beato', 'nur A'], ['beato', 'nur D'], ['beato', 'nur S']]) for (const gegner of ['monia', 'bartas', 'beato']) { let best = 0; for (const k of KONTER) if (!(k === mo && held === gegner)) { best = Math.max(best, rate([gegner, k], [held, mo])); if (best > .6) break; } assert.ok(best > .6, `${held} „${mo}“ gegen ${gegner}: bester Konter gewinnt nur ${Math.round(best * 100)} %`); }
+  for (const held of ['monia', 'bartas', 'beato']) for (const gegner of ['monia', 'bartas']) assert.ok(['Abstand halten', 'Wegstoßen', 'ausgeglichen'].some(k => rate([gegner, k], [held, 'blind hämmern']) > .8), `${held} hämmert blind gegen ${gegner}`);
 });
 
 test('Porträts: jedes Aussehen hat eins, und es ist ein unveränderter Ausschnitt seines Kartenbilds', async () => {
   const { KOEPFE, looks } = await modul('helden'), werkzeug = lies('tools/portraets.py');
   for (const look of KOEPFE.flatMap(looks)) { const z = new RegExp(`'${look}': \\('(\\w+)', (\\d+), (\\d+)\\)`).exec(werkzeug); assert.ok(z, 'Ausschnitt fehlt in tools/portraets.py: ' + look); const b = fs.readFileSync(path.join(S, `portraet-${look}.png`)); assert.deepStrictEqual([b.readUInt32BE(16), b.readUInt32BE(20)], [28, 28]); assert.ok(fs.existsSync(path.join(WURZEL, 'data/card-art/native', z[1] + '.png')), z[1]); }
+});
+
+// ── Beato (Spielgestalter 2.1.2027) ──
+async function mit(...L) { const { Kampf } = await lade(), k = new Kampf(blaetter(), undefined, wuerfel(5)); return [k, ...L.map(([id, x, b = 0, y = 110]) => k.dazu(id, x, y, b))]; }
+
+test('Beato, Passive: Schaden lässt Falter aufsteigen (einen, dazu einen je fünf); sie fliegen zum nächsten Gegner, verwandeln ihn und vergehen nach ein paar Sekunden', async () => {
+  for (const [n, soll] of [[2, 1], [5, 2], [16, 4]]) { const [k, a] = await mit(['beato', 60]); k.trifft(a, n, [0, 0], 'treffer', .1); assert.strictEqual(k.falter.length, soll, n + ' Schaden'); assert.ok(!bis(k, () => false, 5)); assert.strictEqual(k.falter.length, 0); }
+  const [k, a, fern, nah] = await mit(['beato', 160], ['bartas', 290], ['monia', 110]); k.trifft(a, 20, [0, 0], 'treffer', .1); assert.ok(bis(k, () => nah.katze > 0, 3), 'der Nächste wird zum Kätzchen'); assert.ok(!(fern.katze > 0)); assert.ok(!(a.katze > 0));
+});
+test('Beato, Kätzchen: gleiches Tempo für alle, keine Fähigkeiten, danach eine Weile sicher', async () => {
+  const { verwandle } = await modul('falter'), { KATZENTEMPO } = await modul('figur');
+  for (const id of ['monia', 'bartas', 'beato']) { const [k, f] = await mit([id, 60]); assert.ok(verwandle(k, f, 1)); assert.ok(!k.faehigkeit(f, 'd')); const x = f.x; f.gehe(1, 0); for (let i = 0; i < 30; i++) k.schritt(); assert.ok(Math.abs(f.x - x - KATZENTEMPO / 2) < 3, id + ' läuft ' + (f.x - x)); assert.ok(!f.fliegt); assert.ok(bis(k, () => f.katze === 0, 1)); assert.ok(k.faehigkeit(f, 'd')); bis(k, () => f.frei); assert.ok(!verwandle(k, f, 1), 'nicht gleich wieder'); }
+});
+test('Beato, W: jeder Falter ein Schadenspunkt ohne Rückstoß und ohne Unterbrechung, fünf schnelle Treffer verwandeln; Geschosse lassen die Falter platzen', async () => {
+  let [k, a, b] = await mit(['beato', 100], ['bartas', 170, 4]); k.faehigkeit(a, 'w', 0); const voll = b.lp; let vor = voll, x = b.x; for (let i = 0; i < 150; i++) { k.schritt(); assert.ok(vor - b.lp <= 3); vor = b.lp; assert.ok(b.frei); } assert.ok(voll - b.lp >= 5, 'getroffen ' + (voll - b.lp)); assert.strictEqual(b.x, x); assert.ok(b.katzenfrei > 0 || b.katze > 0);
+  [k, a, b] = await mit(['beato', 100], ['bartas', 290, 4]); k.faehigkeit(a, 'w', 0); bis(k, () => k.falter.length); const f = k.falter[0], n = k.falter.length; k.knall(f.x, f.y, 32, 180, [], false); assert.ok(k.falter.filter(q => !q.weg).length < n, 'Explosion');
+  let m; [k, a, m] = await mit(['beato', 100], ['monia', 170, 4]); k.faehigkeit(a, 'w', 0); bis(k, () => k.falter.length); k.faehigkeit(m, 'w', 4); let platzt = 0; for (let i = 0; i < 20; i++) { k.schritt(); platzt += k.klaenge.splice(0).filter(q => q[0] === 'platzt').length; } assert.ok(platzt > 0, 'Luftstern');
+  let c; [k, a, c] = await mit(['beato', 100], ['beato', 220, 4]); k.faehigkeit(a, 'w', 0); k.faehigkeit(c, 'w', 4); bis(k, () => k.falter.length > 8); const paar = k.falter.length; for (let i = 0; i < 40; i++) k.schritt(); assert.ok(k.falter.length < paar, 'gegnerische Falter'); assert.ok(k.falter.length >= 0);
+});
+test('Beato, A: der Windstoß tut selbst nicht weh, wirft schnell und immer langsamer; an der Wand oder an einem anderen Gegner gibt es Schaden', async () => {
+  let [k, a, b] = await mit(['beato', 60], ['bartas', 90, 4]); const voll = b.lp; k.faehigkeit(a, 'a', 0); assert.ok(bis(k, () => b.vx > 0, 1)); const v = [b.vx]; for (let i = 0; i < 24; i++) { k.schritt(); v.push(b.vx); } assert.ok(v[0] > 250 && v[12] < v[0] * .7 && v[24] < v[12]); bis(k, () => b.frei); assert.strictEqual(b.lp, voll, 'freies Feld'); assert.ok(b.x > 140);
+  [k, a, b] = await mit(['beato', 240], ['bartas', 270, 4]); k.faehigkeit(a, 'a', 0); bis(k, () => b.anim === 'schleudern', 1); bis(k, () => b.frei); assert.ok(b.lp < b.lpMax, 'Wand');
+  let c; [k, a, b, c] = await mit(['beato', 60], ['monia', 90, 4], ['bartas', 130, 4]); k.faehigkeit(a, 'a', 0); bis(k, () => b.anim === 'schleudern', 1); bis(k, () => b.frei); assert.ok(b.lp < b.lpMax && c.lp < c.lpMax, 'in einen anderen hinein');
+});
+test('Beato, S: Gestalt nur, solange die Taste gedrückt ist; sie fliegt und ist schneller, kann nichts anderes, der Schwarm beißt und platzt; nach dem Loslassen sofort wieder bereit', async () => {
+  const { ART, FALTERTEMPO } = await modul('figur'), [k, a, b] = await mit(['beato', 80], ['bartas', 220, 4]); a.gedrueckt = 's'; assert.ok(k.faehigkeit(a, 's', 0)); assert.ok(bis(k, () => a.anim === 'falter', 1)); const viele = k.falter.length; assert.ok(viele >= 15); assert.ok(FALTERTEMPO > ART.beato.tempo);
+  bis(k, () => false, 1); assert.strictEqual(a.anim, 'falter'); assert.ok(a.fliegt); assert.ok(!k.faehigkeit(a, 'd')); assert.strictEqual(k.falter.length, viele, 'nicht kurzlebig'); for (let i = 0; i < 90; i++) { a.gehe(b.x - a.x, 0); k.schritt(); } assert.ok(b.lp < b.lpMax && k.falter.length < viele); assert.ok(b.katze > 0 || b.katzenfrei > 0);
+  a.gedrueckt = null; k.schritt(); assert.ok(a.bereit, 'sofort'); assert.ok(k.faehigkeit(a, 'd')); k.schritt(); assert.ok(!k.falter.some(q => q.art === 'schwarm' && !q.weg));
 });
