@@ -547,81 +547,84 @@ module.exports = {
     // ── Step 2: subtype dispatch ──
     let success = false;
     const goldVorher = ps.gold || 0;
-    if (istEquip) {
-      success = await _playEquip(engine, pi, chosenName);
-      if (!success) return false; // Cancelled before commitment.
-      if (success === 'blocked') return true;   // Resistance des Trägers fing das Ausrüsten ab (siehe `_playEquip`): Effekt verbraucht, Karte bleibt im Deck, kein Mischen/Aufdecken
-    } else if (_istKreatur(cd, script)) {
-      success = await _playCreature(engine, pi, chosenName, cost);
-      if (!success) return false;
-    } else if (isTargeting) {
-      // Build validTargets + run the script's UI prompt inline.
-      // Artifact mit eigener Kostenrechnung: Preis je Ziel und Zielzahl wie beim Handspiel (server.js), die 10 gehen vom fertigen Preis ab.
-      const eigenerPreis = !!script.manualGoldCost;
-      const { validTargets, config, jeZiel } = _imDeckSpiel(engine, pi, chosenName, () => {
-        const je = eigenerPreis ? engine.artifactPlayCost(pi, chosenName, -1, { ausDeck: true }).cost : cost;
-        const c = typeof script.targetingConfig === 'function' ? script.targetingConfig(gs, pi, je, engine, -1) : { ...script.targetingConfig };
-        if (eigenerPreis && !c.maxTotal) {
-          const budget = engine.goldBudget(pi, chosenName);
-          c.maxTotal = je > 0 && budget !== Infinity ? Math.floor(budget / je) : 99;
+    const ende = await engine.alsKarte(pi, chosenName, async () => {   // Skill Test: gegen wen dieses Artifact geht
+      if (istEquip) {
+        success = await _playEquip(engine, pi, chosenName);
+        if (!success) return false; // Cancelled before commitment.
+        if (success === 'blocked') return true;   // Resistance des Trägers fing das Ausrüsten ab (siehe `_playEquip`): Effekt verbraucht, Karte bleibt im Deck, kein Mischen/Aufdecken
+      } else if (_istKreatur(cd, script)) {
+        success = await _playCreature(engine, pi, chosenName, cost);
+        if (!success) return false;
+      } else if (isTargeting) {
+        // Build validTargets + run the script's UI prompt inline.
+        // Artifact mit eigener Kostenrechnung: Preis je Ziel und Zielzahl wie beim Handspiel (server.js), die 10 gehen vom fertigen Preis ab.
+        const eigenerPreis = !!script.manualGoldCost;
+        const { validTargets, config, jeZiel } = _imDeckSpiel(engine, pi, chosenName, () => {
+          const je = eigenerPreis ? engine.artifactPlayCost(pi, chosenName, -1, { ausDeck: true }).cost : cost;
+          const c = typeof script.targetingConfig === 'function' ? script.targetingConfig(gs, pi, je, engine, -1) : { ...script.targetingConfig };
+          if (eigenerPreis && !c.maxTotal) {
+            const budget = engine.goldBudget(pi, chosenName);
+            c.maxTotal = je > 0 && budget !== Infinity ? Math.floor(budget / je) : 99;
+          }
+          return { validTargets: script.getValidTargets(gs, pi, engine) || [], config: c, jeZiel: je };
+        });
+        if (validTargets.length === 0 && !config.alwaysConfirmable) return false;
+
+        const selectedIds = await engine.promptEffectTarget(pi, validTargets, {
+          title: config.title || chosenName,
+          description: config.description || 'Select a target.',
+          confirmLabel: config.confirmLabel || '✨ Activate!',
+          confirmClass: config.confirmClass || 'btn-info',
+          cancellable: config.cancellable !== false,
+          exclusiveTypes: config.exclusiveTypes,
+          maxPerType: config.maxPerType,
+          maxTotal: config.maxTotal,
+          minRequired: config.minRequired,
+          alwaysConfirmable: config.alwaysConfirmable,
+          greenSelect: config.greenSelect,
+          dynamicCostPerTarget: config.dynamicCostPerTarget, dynamicCostRabatt: config.dynamicCostRabatt,
+        });
+        if (!selectedIds) return false;
+        if (script.validateSelection
+            && !script.validateSelection(selectedIds, validTargets)) return false;
+
+        // Splice from deck before resolution — same ordering as
+        // _playEquip, so a chain-negate routes from a deck-pulled state.
+        const _taken_deckIdx = await engine.takeFromPile(ps, 'deck', chosenName, { source: CARD_NAME });   // v820: Stapel-Schicht
+        if (!_taken_deckIdx) return false;
+        const deckIdx = _taken_deckIdx.idx;
+
+        const result = await _runArtifactResolve(engine, pi, chosenName, cost,
+          async () => script.resolve(engine, pi, selectedIds, validTargets),
+          eigenerPreis ? Math.max(0, _imDeckSpiel(engine, pi, chosenName, () => engine.eigenerArtefaktPreis(pi, chosenName, jeZiel, selectedIds, validTargets)) - COST_REDUCTION) : cost);
+        if (result === null) {
+          // Aborted — return to deck and bail.
+          engine.legeInStapel(ps, 'deck', chosenName, { mischen: true });
+          return false;
         }
-        return { validTargets: script.getValidTargets(gs, pi, engine) || [], config: c, jeZiel: je };
-      });
-      if (validTargets.length === 0 && !config.alwaysConfirmable) return false;
+        if (result?.cancelled) {
+          engine.legeInStapel(ps, 'deck', chosenName, { mischen: true });
+          return false;
+        }
+        success = true;
+      } else {
+        // Plain Normal Artifact (no targeting). Many of these don't even
+        // expose a `resolve` (they're all-hooks cards) — skip those, the
+        // pull-from-deck would fizzle silently.
+        if (typeof script?.resolve !== 'function') return false;
+        const _taken_deckIdx = await engine.takeFromPile(ps, 'deck', chosenName, { source: CARD_NAME });   // v820: Stapel-Schicht
+        if (!_taken_deckIdx) return false;
 
-      const selectedIds = await engine.promptEffectTarget(pi, validTargets, {
-        title: config.title || chosenName,
-        description: config.description || 'Select a target.',
-        confirmLabel: config.confirmLabel || '✨ Activate!',
-        confirmClass: config.confirmClass || 'btn-info',
-        cancellable: config.cancellable !== false,
-        exclusiveTypes: config.exclusiveTypes,
-        maxPerType: config.maxPerType,
-        maxTotal: config.maxTotal,
-        minRequired: config.minRequired,
-        alwaysConfirmable: config.alwaysConfirmable,
-        greenSelect: config.greenSelect,
-        dynamicCostPerTarget: config.dynamicCostPerTarget, dynamicCostRabatt: config.dynamicCostRabatt,
-      });
-      if (!selectedIds) return false;
-      if (script.validateSelection
-          && !script.validateSelection(selectedIds, validTargets)) return false;
-
-      // Splice from deck before resolution — same ordering as
-      // _playEquip, so a chain-negate routes from a deck-pulled state.
-      const _taken_deckIdx = await engine.takeFromPile(ps, 'deck', chosenName, { source: CARD_NAME });   // v820: Stapel-Schicht
-      if (!_taken_deckIdx) return false;
-      const deckIdx = _taken_deckIdx.idx;
-
-      const result = await _runArtifactResolve(engine, pi, chosenName, cost,
-        async () => script.resolve(engine, pi, selectedIds, validTargets),
-        eigenerPreis ? Math.max(0, _imDeckSpiel(engine, pi, chosenName, () => engine.eigenerArtefaktPreis(pi, chosenName, jeZiel, selectedIds, validTargets)) - COST_REDUCTION) : cost);
-      if (result === null) {
-        // Aborted — return to deck and bail.
-        engine.legeInStapel(ps, 'deck', chosenName, { mischen: true });
-        return false;
+        const result = await _runArtifactResolve(engine, pi, chosenName, cost,
+          async () => script.resolve(engine, pi, [], []));
+        if (result === null || result?.cancelled) {
+          engine.legeInStapel(ps, 'deck', chosenName, { mischen: true });
+          return false;
+        }
+        success = true;
       }
-      if (result?.cancelled) {
-        engine.legeInStapel(ps, 'deck', chosenName, { mischen: true });
-        return false;
-      }
-      success = true;
-    } else {
-      // Plain Normal Artifact (no targeting). Many of these don't even
-      // expose a `resolve` (they're all-hooks cards) — skip those, the
-      // pull-from-deck would fizzle silently.
-      if (typeof script?.resolve !== 'function') return false;
-      const _taken_deckIdx = await engine.takeFromPile(ps, 'deck', chosenName, { source: CARD_NAME });   // v820: Stapel-Schicht
-      if (!_taken_deckIdx) return false;
-
-      const result = await _runArtifactResolve(engine, pi, chosenName, cost,
-        async () => script.resolve(engine, pi, [], []));
-      if (result === null || result?.cancelled) {
-        engine.legeInStapel(ps, 'deck', chosenName, { mischen: true });
-        return false;
-      }
-      success = true;
-    }
+    });
+    if (ende !== undefined) return ende;   // abgebrochen bzw. am Träger abgeprallt
 
     // ── Step 3: tutor etiquette ──
     // Shuffle the rest of the deck and reveal the searched card to

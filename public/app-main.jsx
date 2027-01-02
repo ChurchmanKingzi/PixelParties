@@ -539,19 +539,9 @@ function CubeDraftBuildScreen({ lobby, build, leaveRoom, notify, user, onReady, 
   }, [build?.pool]);
 
   // Starthelden-Kandidaten: „This cannot be one of your Starting Heroes“ (Quetzahuitl) gehoert ins Main Deck.
-  // Das Team fasst je Vorname nur einen Helden (Peter Röll beliebig oft) — mehr gibt der Pool nicht her.
   const isNonStartingHero = (n) => !!(window.isNonStartingHero && window.isNonStartingHero(n));
-  const isStarter = (n) => cardDB[n]?.cardType === 'Hero' && !isNonStartingHero(n);
-  const starterCapacity = useMemo(() => {
-    const firstNames = new Set();
-    let multi = 0;
-    for (const n of (build?.pool || [])) {
-      if (!isStarter(n)) continue;
-      if (window.MULTI_TEAM_HEROES && window.MULTI_TEAM_HEROES.has(n)) multi++;
-      else firstNames.add(String(n).split(',')[0].trim());
-    }
-    return firstNames.size + multi;
-  }, [build?.pool, cardDB]);
+  // So viele Starthelden fasst ein erlaubtes Team aus diesem Pool höchstens (dieselbe Rechnung wie im Server).
+  const starterCapacity = useMemo(() => window.draftTeam(build?.pool || []).length, [build?.pool, cardDB]);
 
   // Deck state — independent of pool changes (server only pushes pool once).
   const [deckName, setDeckName] = useState('');
@@ -605,22 +595,9 @@ function CubeDraftBuildScreen({ lobby, build, leaveRoom, notify, user, onReady, 
       setPotionDeck(Array.isArray(init.potionDeck) ? init.potionDeck.slice() : []);
       return;
     }
-    // Vorbelegung des Teams: erst die regulaer baubaren Helden, jeweils nur wenn `canAddCard` sie zulaesst
-    // (kein Quetzahuitl, kein zweiter Held gleichen Vornamens, Zhigao nur mit einem weiteren, …).
-    const slots = [null, null, null];
-    const probe = { heroes: slots, mainDeck: [], potionDeck: [], sideDeck: [] };
-    const heroesFromPool = (build.pool || []).filter(n => cardDB[n]?.cardType === 'Hero');
-    const withoutZhigao = heroesFromPool.filter(n => window.requiredHeroCount({ heroes: [{ hero: n }] }) !== 2);
-    // Zhigao nur als Notnagel: hat der Pool drei andere Helden, bleibt er in Reserve.
-    const ordered = withoutZhigao.length >= 3 ? withoutZhigao : [...heroesFromPool.filter(n => !withoutZhigao.includes(n)), ...withoutZhigao];
-    for (const name of ordered) {
-      const empty = slots.findIndex(x => !x);
-      if (empty < 0) break;
-      if (!window.canAddCard(probe, name, 'hero', { ignoreCopyLimit: true })) continue;
-      const cd = cardDB[name];
-      slots[empty] = { hero: name, ability1: cd?.startingAbility1 || null, ability2: cd?.startingAbility2 || null };
-    }
-    setHeroes(slots);
+    // Vorbelegung: das groesste erlaubte Team in Draft-Reihenfolge (kein Quetzahuitl, je Vorname einer, Balta nur mit Asar, Zhigao nur, wenn es keine drei anderen gibt).
+    const team = window.draftTeam(build.pool || []);
+    setHeroes([0, 1, 2].map(i => (team[i] ? { hero: team[i], ability1: cardDB[team[i]]?.startingAbility1 || null, ability2: cardDB[team[i]]?.startingAbility2 || null } : null)));
   }, [build?.pool]);
 
   // Used counts across heroes + main deck.
@@ -636,7 +613,7 @@ function CubeDraftBuildScreen({ lobby, build, leaveRoom, notify, user, onReady, 
   // Das Deck fuer die Deckbauregeln (dieselben wie im normalen Deck-Editor: window.canAddCard / isDeckLegal).
   const deckForRules = { heroes, mainDeck, potionDeck, sideDeck };
   // Starthelden: 3 (mit Zhigao 2), aber nie mehr, als der Pool hergibt.
-  const requiredHeroes = Math.min(window.requiredHeroCount(deckForRules), starterCapacity);
+  const requiredHeroes = window.draftHeroCount(deckForRules, starterCapacity);
   // Kopiengrenzen entfallen im Draft — der gedraftete Pool ist die Grenze (`remainingFor`).
   const RULES_OPTS = { ignoreCopyLimit: true };
 
@@ -1675,17 +1652,17 @@ function PlayScreen() {
       if (!draftCubeId) { notify('Pick a Cube to draft from.', 'error'); return; }
       const cube = legalCubes.find(c => c.id === draftCubeId);
       if (!cube) { notify('Selected Cube is not available.', 'error'); return; }
-      const packT = Math.max(15, Math.min(600, parseInt(draftPackTimerSec, 10) || 60));
-      const pickT = Math.max(0, Math.min(60, parseInt(draftPickTimerSec, 10) || 5));
+      // 0 ist eine Angabe (kein Bonus je Pick, Deckbau-Timer aus), nur ein leeres Feld nimmt den Standard
+      const sekunden = (roh, min, max, standard) => { const n = parseInt(roh, 10); return Number.isFinite(n) ? Math.max(min, Math.min(max, n)) : standard; };
       socket.emit('create_room', {
         type: gameType, format: 1, // format unused for draft itself; per-match Bo lives in cubeDraft.*
         playerPw: playerPw || null, specPw: specPw || null,
         cubeDraft: {
           cubeId: draftCubeId,
-          packTimerSec: packT,
-          pickTimerSec: pickT,
+          packTimerSec: sekunden(draftPackTimerSec, 15, 600, 60),
+          pickTimerSec: sekunden(draftPickTimerSec, 0, 60, 5),
           timerDisabled: !!draftTimerDisabled,
-          buildTimerSec: Math.max(0, Math.min(3600, Number.isFinite(parseInt(draftBuildTimerSec, 10)) ? parseInt(draftBuildTimerSec, 10) : 300)),
+          buildTimerSec: sekunden(draftBuildTimerSec, 0, 3600, 300),
           prelimsBo: draftPrelimsBo,
           finaleBo: draftFinaleBo,
           flow: draftFlow,

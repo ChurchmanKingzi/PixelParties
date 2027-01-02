@@ -51,6 +51,7 @@ function vormerken(engine, e) {
     zugspieler: e.zugspieler, armedOnTurn: gs.turn,
     spellName: e.spellName, pileOwnerPi: e.pileOwnerPi ?? e.castPi,
     castPi: e.castPi, wirkerSeite: e.wirkerSeite, heroIdx: e.heroIdx, heroName: hero?.name || null,
+    ...(Number.isInteger(e.gegner) ? { gegner: e.gegner } : {}),   // Skill Test: gegen wen der Spell angesagt war
   });
   engine.log('spell_delayed', { kind: e.kind, spell: e.spellName, hero: hero?.name || null, firesAtEndOfTurnOf: e.zugspieler, armedOnTurn: gs.turn });
 }
@@ -110,6 +111,12 @@ async function ausfuehren(engine, e) {
   if (pileOwnerPi == null) return log('not_deleted_anymore');
   const script = loadCardEffect(e.spellName);
   if (!script?.hooks?.onPlay) return log('not_performable');   // Reaktionen/Surprises haben keinen Wirkungsrumpf — der Zauber bleibt gelöscht
+  // Skill Test: gegen den Gegner, gegen den der Spell angesagt war; ist er inzwischen ausgeschieden, wählt der Wirker neu
+  return engine.alsKarte(wirkerPi, e.spellName, () => wirken(engine, e, { wirkerPi, castPs, hero, log, pileOwnerPi, script }), { gegner: e.gegner, haelt: true });
+}
+
+async function wirken(engine, e, { wirkerPi, castPs, hero, log, pileOwnerPi, script }) {
+  const gs = engine.gs;
   if (!eigeneBedingungErfuellt(engine, script, wirkerPi, e)) {
     await engine.zeigeFizzle(e.spellName, { playerIdx: wirkerPi, grund: 'cannot_cast_now' });
     return log('own_condition_not_met');

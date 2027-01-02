@@ -197,8 +197,8 @@ module.exports = {
     if (pi == null || pi < 0 || !gs.players[pi]) return false;
     let bewegt = 0;
 
-    // ── CPU: fester, endlicher Plan ──
-    if (engine.isCpuPlayer(pi)) {
+    // ── CPU: fester, endlicher Plan (auch für den Rest, wenn ein Mensch mittendrin geht) ──
+    const cpuSpielt = async () => {
       gs._lbcCpuVersuch = `${gs.turn}:${pi}`;
       for (const st of cpuPlan(engine, pi)) {
         const z = sammleZiele(engine, pi);
@@ -206,7 +206,8 @@ module.exports = {
         if (g && n && await verschiebe(engine, pi, g, n, st.x)) bewegt++;
       }
       return bewegt > 0;
-    }
+    };
+    if (engine.isCpuPlayer(pi)) return cpuSpielt();
 
     // ── Mensch: Modus aus Zielwahlen ──
     for (let lauf = 0; lauf < MAX_SCHLEIFEN; lauf++) {
@@ -220,6 +221,7 @@ module.exports = {
           ? `Choose the next Hero or Creature to take HP FROM (${bewegt} move${bewegt === 1 ? '' : 's'} so far) — or press Done to finish.`
           : 'Choose a Hero or Creature you control to take HP FROM. (It keeps at least 1 HP.)',
       });
+      if (engine.isCpuPlayer(pi)) return cpuSpielt();               // der Spieler ist gegangen: seine Frage hat die CPU blind beantwortet, sie gilt nicht
       if (ids == null) break;                                       // Cancel (nichts bewegt) oder Done
       const id = Array.isArray(ids) ? ids[0] : null;
       if (!id) break;
@@ -231,6 +233,7 @@ module.exports = {
         maxTotal: 1, minRequired: 1, title: CARD_NAME, cancellable: true, cancelLabel: '← Back', greenSelect: true, confirmLabel: 'This one',
         description: `Choose the target that receives HP from ${G.name} (${G.hp}/${G.max} HP). It cannot go above its max HP.`,
       });
+      if (engine.isCpuPlayer(pi)) return cpuSpielt();
       const id2 = Array.isArray(ids2) ? ids2[0] : null;
       if (!id2) continue;                                           // Zurück: zur Geberwahl
       const N = await waehleKopie(engine, pi, mitDem, id2);
@@ -250,6 +253,7 @@ module.exports = {
         confirmLabel: '🕊️ Move!', cancelLabel: 'Back', cancellable: true,
         options: optionen,
       });
+      if (engine.isCpuPlayer(pi)) return cpuSpielt();
       if (!wahl || wahl.cancelled || !wahl.optionId) continue;      // Zurück: zur Geberwahl
       const betrag = Math.max(1, Math.min(mx, parseInt(wahl.optionId, 10) || 0));
       if (await verschiebe(engine, pi, G, N, betrag)) bewegt++;

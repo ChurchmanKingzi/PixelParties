@@ -91,6 +91,7 @@ module.exports = {
     vormerken(engine, {
       kind: 'ghostly', quelle: CARD_NAME, zugspieler: pi,
       spellName: link.cardName, pileOwnerPi, castPi: link.owner, wirkerSeite: heroSeite, heroIdx,
+      gegner: engine.angesagterGegner(link.owner, link.cardName),
     });
     engine.log('ghostly_warning_negate', { player: gs.players[pi]?.username, spell: link.cardName, hero: heroSnapshot.name });
     engine.sync();

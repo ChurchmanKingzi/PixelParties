@@ -541,7 +541,7 @@ async function surrender(room, seat, host) {
   const gs = room.gameState, st = gs && gs.skillTest;
   if (!st || gs.result || !gs.players[seat] || st.eliminated.includes(seat)) return;
   (st.surrendered = st.surrendered || []).push(seat);
-  for (const h of gs.players[seat].heroes || []) if (h && h.name) h.hp = 0;
+  for (const h of gs.players[seat].heroes || []) if (h && h.name && (h.permaControlBy ?? seat) === seat) h.hp = 0;   // dauerhaft abgegebene (Mind Control) gehören dem, der sie führt, und bleiben stehen
   for (const { physOwner, heroIdx } of room.engine.heroesControlledBy(seat)) if (physOwner !== seat) await room.engine.actionReturnHeroControl(physOwner, heroIdx, { sourceName: 'Surrender' });   // geliehene Heroes gehen heim
   room.engine.log('skilltest_surrender', { seat, name: gs.players[seat].username });
   answerPromptAsCpu(room, seat, { ablehnen: true });

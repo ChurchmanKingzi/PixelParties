@@ -155,6 +155,11 @@
   --font-body: 'Pixel Intv', 'Press Start 2P', monospace;
   --font-orbit: var(--font-display); /* legacy alias still referenced in app-board */
 }
+/* Tablet quer und schmale Fenster (die Handzone ist dort nur gut sieben Karten breit): bei 20 Karten reichten 66 % Verdeckung nicht, die Reihe lief
+   in ihr Polster unter Sort/Shuffle, und die letzte Karte war nicht antippbar. Hier duerfen die Karten enger zusammenruecken; bis 18 Karten aendert sich nichts. */
+@media (max-aspect-ratio: 8/5) {
+  :root { --hand-min-anteil: 0.24; }
+}
 
 * { margin: 0; padding: 0; box-sizing: border-box; }
 
