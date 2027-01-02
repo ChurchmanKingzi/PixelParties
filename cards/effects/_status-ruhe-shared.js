@@ -6,7 +6,7 @@
 //  einen negativen Status trägt (Lockes Negierung, Stunned, Bound, Webbed …), ruht dieser, solange der Schutz besteht, „genau wie eine nachträglich wirkende Johanna z. B. auch einen Burn
 //  unterdrückt". Er bleibt liegen und heilbar, seine Restdauer läuft weiter, und endet der Schutz vorher, wirkt er wieder.
 //
-//  HERO: der Eintrag wandert von `hero.statuses` nach `hero._ruhendeStatus` und zurück (Muster `_karianSuspendedParalysis`) — so sehen alle Prüfer einen unbehinderten Hero.
+//  HERO: der Eintrag wandert von `hero.statuses` nach `hero._ruhendeStatus` und zurück — so sehen alle Prüfer einen unbehinderten Hero.
 //    • `heldenAbgleichen` läuft mit dem Abgleich der Status-Anhängsel (`_attachment-shared.statusAnhaengselAbgleichen`: jedes `sync()` und die Meldungen, bei denen sich der Schutz ändert).
 //    • Wer einen Status LESEN will, der ruhen könnte (die eigene Karte nimmt ihren Status zurück, Heil-Listen, „ist er Stunned?"): `_hooks.getrageneStatus(hero)` statt `hero.statuses`.
 //      Entfernen: `removeHeroStatus`/`cleanseHeroStatuses` wie immer, sie finden auch ruhende. Ablauf: `mitRuhenden(hero)` in den Fristen der Engine.
@@ -24,7 +24,6 @@ const mitRuhenden = (hero) => (hero?.[STASH] ? { ...hero[STASH], ...(hero.status
 function sollRuhen(engine, seite, heroIdx, key, st) {
   const def = STATUS_EFFECTS[key];
   if (!st || !def?.negative || def.dealsTickDamage || def.unremovable || key === 'bleeding' || st._fromAttachment) return false;
-  if ((key === 'frozen' || key === 'stunned') && engine.heroIgnoresHaltStatuses(seite, heroIdx)) return false;   // Karian legt sie selbst still
   return engine.heldVonStatusUnberuehrt(seite, heroIdx, key);
 }
 

@@ -17,7 +17,7 @@ const vomStapel = async (g) => { const r = await g.run(g.e.actionPlayTopOfCoolne
 const sofort = (g, name) => g.on(/./, (ep) => ep.eligibleCards?.includes(name) ? { cardName: name, heroIdx: 0, zoneSlot: 0, handIndex: g.ps[ep.ownerIdx].hand.indexOf(name) } : { cancelled: true }, { kind: 'heroAction' });
 
 const SZENEN = {
-  // Ghuanjun: die Kombo gilt auch nach einer Creature oder Ability und übersteht eine von sich aus freie Attack; ebenso Karians zweite Aktion
+  // Ghuanjun: die Kombo gilt auch nach einer Creature oder Ability und übersteht eine von sich aus freie Attack
   komboBleibt: async () => {
     const r = [], z = (g) => [g.gs.currentPhase, g.ps[0].bonusActions?.remaining ?? 0];
     for (const k of [BIRD, 'Adventurousness', 'Heavy Hit']) {
@@ -26,8 +26,6 @@ const SZENEN = {
       if (k === 'Adventurousness') await g.ability(0, 0, 2); else await g.play(0, k, { hero: 0, slot: 0 });
       r.push(k, z(g)); await g.play(0, 'You! Help!', { hero: 0 }); r.push(z(g)); r.push(await g.play(0, 'Rocket Fist', { hero: 0 }), z(g));
     }
-    const g = await game({ hand: [BIRD, 'Rocket Fist'], heroes: [{ name: 'Grand Inquisitor Karian', abil: [KF, ['Summoning Magic']], st: { frozen: { appliedTurn: 4, appliedBy: 1, duration: 3 } } }, {}, {}] }, {}, { phase: 3 });
-    g.on(/Rocket/, 'hero-1-0', { kind: 'target' }); await g.play(0, BIRD, { hero: 0, slot: 0 }); r.push('Karian', g.gs.currentPhase, await g.play(0, 'Rocket Fist', { hero: 0 }), g.gs.currentPhase);
     return r;
   },
   // „until the end of the turn" endet mit dem Gegnerzug, in dem es begann: Ghuanjuns HP-Boden (Epic Entrance), Hunting 2, Soul Shard Ka

@@ -8671,8 +8671,8 @@ class GameEngine {
 
   /**
    * ★ W12 (Al, Q114/H02-heroes-11): „Karian wird NIEMALS durch Freeze/Stun/Negation daran gehindert, irgendetwas zu tun." Skriptmarke
-   * `ignoresHaltStatuses` am Heldenskript (Karian; ein Shapeshifter in Karian-Gestalt traegt sie mit dem Namen). Frost und Betaeubung legt
-   * das Skript selbst still (Stash, `_karianSuspendedParalysis`); an den Stellen, die eine NEGIERUNG ohne `addHeroStatus` direkt auf den
+   * `ignoresHaltStatuses` am Heldenskript (Karian; ein Shapeshifter in Karian-Gestalt traegt sie mit dem Namen). Seit dem 2.1.2027 ist er gegen
+   * Frost und Betaeubung immun wie gegen jeden Status ohne Schaden (`vonStatusUnberuehrt`); an den Stellen, die eine NEGIERUNG ohne `addHeroStatus` direkt auf den
    * Helden schreiben (Anhaengsel, Weakening Crystal), fragt man diesen Helfer und legt sie dort nicht an.
    */
   heroIgnoresHaltStatuses(pi, heroIdx) {
@@ -9117,7 +9117,7 @@ class GameEngine {
   cleansableHeroEntries(pi, heroIdx) {
     const hero = this.gs.players[pi]?.heroes?.[heroIdx];
     if (!hero?.statuses) return [];
-    const st = getrageneStatus(hero);   // auch Karians stillgelegter Frost
+    const st = getrageneStatus(hero);   // auch ruhender Frost
     // ★ v1101: die Eintraege tragen auch `stacks`, `statusData` und
     // `appliedTurn` — die vier Felder, die die Heil-Karten des Projekts
     // brauchen. „Tea" zeigt Gift-Stapel an, „Coffee" filtert nach der
@@ -15666,8 +15666,8 @@ class GameEngine {
     if (!ziel || !(plus > 0)) return false;
     if (ziel.type === 'hero') {
       const hero = this.gs.players[ziel.owner]?.heroes?.[ziel.heroIdx];
-      // Grand Inquisitor Karian legt Frost/Betäubung still (`_karianSuspendedParalysis`): verlängert wird der Status dort, wo er liegt.
-      const traeger = () => (hero?.statuses?.[statusName] ? hero.statuses : (hero?._karianSuspendedParalysis?.[statusName] ? hero._karianSuspendedParalysis : hero?._ruhendeStatus?.[statusName] ? hero._ruhendeStatus : null));
+      // Ruhende Status (Entscheidung 263) werden dort verlängert, wo sie liegen.
+      const traeger = () => (hero?.statuses?.[statusName] ? hero.statuses : (hero?._ruhendeStatus?.[statusName] ? hero._ruhendeStatus : null));
       if (!hero?.name || !traeger()) return false;
       if (!opts.torGeprueft && await this.heldWertGesperrt(hero, { sourceOwner: opts.sourceOwner, source: opts.source, effectType: 'status_extend' })) return false;
       const ort = traeger();
@@ -26371,20 +26371,7 @@ this._deathWatch = (this._deathWatchStack || []).length
   async cleanseHeroStatuses(hero, ...rest) {
     const ruhend = Object.keys(hero?._ruhendeStatus || {}).filter(n => !hero.statuses?.[n]);   // Entscheidung 263: ruhende Status sind heilbar
     if (ruhend.length) return Ruhe.sichtbar(this, hero, ruhend, () => this.cleanseHeroStatuses(hero, ...rest));
-    // Karian: der stillgelegte Frost/Stun wird mitgereinigt; was bleibt, liegt danach wieder still.
-    const still = hero?._karianSuspendedParalysis;
-    if (!still || !hero.statuses) return this._cleanseHeroStatusesKern(hero, ...rest);
-    const namen = Object.keys(still).filter(n => hero.statuses[n] == null);
-    for (const n of namen) hero.statuses[n] = still[n];
-    delete hero._karianSuspendedParalysis;
-    try { return await this._cleanseHeroStatusesKern(hero, ...rest); }
-    finally {
-      for (const n of namen) {
-        if (!hero.statuses?.[n]) continue;
-        (hero._karianSuspendedParalysis || (hero._karianSuspendedParalysis = {}))[n] = hero.statuses[n];
-        delete hero.statuses[n];
-      }
-    }
+    return this._cleanseHeroStatusesKern(hero, ...rest);
   }
 
   async _cleanseHeroStatusesKern(hero, playerIdx, heroIdx, statusKeys, source, opts = {}) {
@@ -72543,7 +72530,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     if (statusName !== 'stunned' && statusName !== 'frozen' && statusName !== 'burned') return false;
     if (opts.renew === true) return false;
     if (statusName === 'stunned') return !this.stunReichtWeiter(target, opts);
-    const liegt = getrageneStatus(target)[statusName];   // auch der bei Karian stillliegende Frost/Stun
+    const liegt = getrageneStatus(target)[statusName];   // auch ruhender Frost/Stun
     if (statusName === 'burned' && liegt && typeof liegt === 'object') {
       this._burnIstDauerhaft(liegt);
       if (opts.unhealable) liegt.unhealable = true;
@@ -72557,7 +72544,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       const c = ziel.counters;
       return !c.stunned || this._laengereFrist(opts, { duration: c.stunnedDuration }, this.dauerKontrolleurVon(ziel)) === opts;
     }
-    const alt = getrageneStatus(ziel).stunned;   // auch der bei Karian stillliegende Stun
+    const alt = getrageneStatus(ziel).stunned;   // auch ruhender Stun
     if (!alt) return true;
     if (alt.permanent) return false;
     const seite = this._findHeroOwner(ziel);
@@ -72897,10 +72884,6 @@ this._deathWatch = (this._deathWatchStack || []).length
       return;
     }
 
-    if (hero._karianSuspendedParalysis?.[statusName] && !hero.statuses[statusName]) {   // Karian: verglichen wird mit dem stillliegenden Frost/Stun, ihr Hook legt ihn gleich wieder still
-      hero.statuses[statusName] = hero._karianSuspendedParalysis[statusName];
-      delete hero._karianSuspendedParalysis[statusName];
-    }
     let statusOpts = { appliedTurn: this.gs.turn, ...opts };
     this._heldenStatusVerursacher(statusOpts, opts);   // v1399
     delete statusOpts._skipReactionCheck; // Internal flag, not stored on hero
@@ -73031,14 +73014,6 @@ this._deathWatch = (this._deathWatchStack || []).length
   async removeHeroStatus(playerIdx, heroIdx, statusName, opts = {}) {
     const hero = this.gs.players[playerIdx]?.heroes?.[heroIdx];
     if (hero?._ruhendeStatus?.[statusName] && !hero.statuses?.[statusName]) return Ruhe.sichtbar(this, hero, [statusName], () => this.removeHeroStatus(playerIdx, heroIdx, statusName, opts));   // Entscheidung 263
-    // ★ W12 (Q114): ein VON KARIAN stillgelegter Status (Stash) wird beim Entfernen/Heilen mit entfernt, sonst kaeme er spaeter zurueck.
-    const _karianStash = hero?._karianSuspendedParalysis;
-    if (_karianStash?.[statusName] && !hero.statuses?.[statusName] && (opts.bypassUnhealable || !_karianStash[statusName].unhealable)) {
-      delete _karianStash[statusName];
-      if (Object.keys(_karianStash).length === 0) delete hero._karianSuspendedParalysis;
-      this.log('status_remove', { target: hero.name, status: statusName, owner: playerIdx });
-      return;
-    }
     if (!hero || !hero.name || !hero.statuses?.[statusName]) return;
     // ★ Ruling 1.12.2026: Entfernen DURCH eine Karte des Kontrolleurs (ausdrückliche `opts.sourceOwner`) prallt am geschützten übernommenen Helden ab;
     // der natürliche Ablauf (`natuerlichesEnde`) und Wege ohne Seite bleiben.
@@ -73178,7 +73153,7 @@ this._deathWatch = (this._deathWatchStack || []).length
    */
   async _taueMitZugende(ap) {
     for (let pi = 0; pi < this.playerCount(); pi++) for (const [hi, hero] of (this.gs.players[pi]?.heroes || []).entries()) {
-      const fr = Ruhe.mitRuhenden(hero).frozen || hero?._karianSuspendedParalysis?.frozen;
+      const fr = Ruhe.mitRuhenden(hero).frozen;
       if (fr?.endetMitZugVon !== ap || fr.appliedTurn === this.gs.turn) continue;
       if (fr.duration > 1) { fr.duration--; continue; }
       await this.removeHeroStatus(pi, hi, 'frozen', { natuerlichesEnde: true });
@@ -76351,7 +76326,9 @@ this._deathWatch = (this._deathWatchStack || []).length
     const hero = this.gs.players[seite]?.heroes?.[heroIdx];
     if (!hero?.name || !STATUS_EFFECTS[statusName]?.negative || this.statusSchutzAufgehoben(statusName, hero)) return false;
     return !!hero.buffs?.negative_status_immune || this.heroHasStatusImmunityAttachment(seite, heroIdx)
-      || this._johannaSchuetzt(hero) || this._lightBallProtects(seite, 'hero', heroIdx);
+      || this._johannaSchuetzt(hero) || this._lightBallProtects(seite, 'hero', heroIdx)
+      // Eigener Effekt des Heroes (`vonStatusUnberuehrt(status)`: Karian), solange er nicht ersetzt oder negiert ist.
+      || (this.heroScript(hero)?.vonStatusUnberuehrt?.(statusName) === true && !this._isHeroMummified(seite, heroIdx) && !this._isHeroPiggyfied(seite, heroIdx));
   }
 
   /**

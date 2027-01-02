@@ -14,7 +14,7 @@ test('der Hilfsprozess liefert ein Ergebnis ohne Fehler', () => {
   assert.ok(E, `kein Ergebnis: ${(lauf.stderr || '').slice(-2000)}`);
   for (const [k, v] of Object.entries(E)) assert.ok(!v?.fehler, `${k}: ${v?.fehler}`);
 });
-gleich('Ghuanjun: die Kombo gilt auch nach einer Creature oder Ability und übersteht eine von sich aus freie Attack; ebenso Karians zweite Aktion', 'komboBleibt', ["Bird", [3, 2], [3, 2], true, [3, 1], "Adventurousness", [3, 2], [3, 2], true, [3, 1], "Heavy Hit", [3, 2], [3, 2], true, [3, 1], "Karian", 3, true, 4]);
+gleich('Ghuanjun: die Kombo gilt auch nach einer Creature oder Ability und übersteht eine von sich aus freie Attack', 'komboBleibt', ["Bird", [3, 2], [3, 2], true, [3, 1], "Adventurousness", [3, 2], [3, 2], true, [3, 1], "Heavy Hit", [3, 2], [3, 2], true, [3, 1]]);
 gleich('„until the end of the turn" endet mit dem Gegnerzug, in dem es begann: Ghuanjuns HP-Boden (Epic Entrance), Hunting 2, Soul Shard Ka', 'gegnerzugEnde', [1, true, false, true, false, [true], [false]]);
 gleich('Blade of the Frostbringer: ein vom Frost geheilter Hero wird im nächsten Zug nicht wieder eingefroren, erst im übernächsten', 'klingeGeheilt', [true, false, false, true]);
 gleich('Muscle Training zählt die Attacks am Hero: ein übernommener Hero, der schon angegriffen hat, spielt sie nicht mehr gratis, der eigene Hero am gleichen Platz schon', 'muscleUebernommen', [true, false, 2, true, true, 2]);
