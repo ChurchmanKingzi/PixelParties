@@ -78,7 +78,7 @@ function getOwnedCreatureLevels(engine, pi) {
  */
 function canHeroSummon(engine, pi, heroIdx, cd, physOwner = pi) {
   // Gemeinsame Prüfung: Kontrolle, handlungsfähiger Hero, Beschwörungssperren (auch Teil-Sperren wie Grinning Cat auf der Hand), Aktionssperren des Heroes, Level/Schule.
-  return beschwoererOk(engine, pi, heroIdx, cd, { physOwner, alsAktion: true });
+  return beschwoererOk(engine, pi, heroIdx, cd, { physOwner, alsAktion: true, quelle: 'deck' });
 }
 
 /**

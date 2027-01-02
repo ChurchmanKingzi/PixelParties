@@ -67,7 +67,7 @@ function kandidaten(engine, pi, heroIdx, ausserName, seite = pi) {
       if (!cd || !isSummonablePileCreature(cd)) continue;
       if (quelle === 'discard' && !engine.darfAusAblageAufsFeld(n)) continue;   // Ifrit, Gigantisaur Brachion
       // Kontrolle statt Seite (Styx 28.9.): Held an seiner physischen Adresse.
-      if (!canHeroSummon(engine, pi, heroIdx, cd, { alsAktion: true, physOwner: seite })) continue;
+      if (!canHeroSummon(engine, pi, heroIdx, cd, { alsAktion: true, physOwner: seite, quelle })) continue;
       if (!engine.isCreatureSummonable(n, seite, heroIdx, { _festeZone: true })) continue;   // „into the same Support Zone": die Zone steht fest (CARD_API „Feste Zone")
       zaehler.set(n, (zaehler.get(n) || 0) + 1);
     }

@@ -221,12 +221,13 @@ function _collectCandidates(engine, pi, heroIdx, kind, feld = pi) {
       try { if (!script.canPlayWithHero(engine.gs, pi, heroIdx, cd, engine)) continue; } catch { /* kaputtes Tor sperrt nicht */ }
     }
     // Als Vorgabe 29.9.: Stufe am Helden (`feld`), Ermaessigungen beim Kontrolleur.
-    if (!engine.heroMeetsLevelReq(feld, heroIdx, cd, feld !== pi ? { levelSourcePi: pi } : {})) continue;
+    // Die Karte liegt im DECK: weder der Rabatt einer gleichnamigen Handkopie noch Mana Absorbing Crystal („Spells in your hand") gelten für sie.
+    if (!engine.heroMeetsLevelReq(feld, heroIdx, cd, { pileSide: 'deck', ...(feld !== pi ? { levelSourcePi: pi } : {}) })) continue;
     if (cd.cardType === 'Spell') {
       // Wisdom-cost affordability. For a deck card the cast doesn't
       // remove a slot from hand the way a hand-played Spell does,
       // so the full hand counts toward paying the cost.
-      const wisdomCost = engine.getWisdomDiscardCost(feld, heroIdx, cd);
+      const wisdomCost = engine.getWisdomDiscardCost(feld, heroIdx, cd, undefined, feld !== pi ? pi : undefined, { pileSide: 'deck' });
       if (wisdomCost > 0 && (ps.hand || []).length < wisdomCost) continue;
     }
     if (script?.oncePerGame) {
@@ -264,8 +265,12 @@ async function _castAsAdditionalAction(engine, pi, heroIdx, picked, feld = pi) {
 
   const fromDeck = picked.source !== 'hand';
   // Quelle prüfen, ohne etwas zu bewegen.
+  let vorratHandel = null, platz = -1;
   if (!fromDeck) {
-    if (ps.hand.indexOf(cardName) < 0) return;                   // raced — bail
+    const q = engine.handOderVorratKopie(pi, cardName, { heroIdx });   // die Handkopie mit der niedrigsten Stufe, sonst Crestinas Vorrat
+    if (!q) return;                                              // raced — bail
+    if (q.ausVorrat) { vorratHandel = engine.vorratStillInDieHand(pi, cardName); if (!vorratHandel) return; }   // für die Dauer des Gusses still am Ende der Hand (wie Learning)
+    platz = q.ausVorrat ? ps.hand.length - 1 : q.idx;
   } else {
     if (ps.mainDeck.indexOf(cardName) < 0) return;               // raced — bail
     if (!engine.pileOutAllowed(pi, 'deck', { source: CARD_NAME })) return;   // Stapel-Sperre (Knight of Kings [B] …)
@@ -289,6 +294,9 @@ async function _castAsAdditionalAction(engine, pi, heroIdx, picked, feld = pi) {
   const zusage = engine._zusageAuftrittVormerken(commit, pi);
 
   const inst = engine._trackCard(cardName, pi, 'hand', heroIdx, -1);
+  if (!fromDeck) inst.originalOwner = engine._handOriginAt(ps, platz) ?? pi;   // gestohlene Karte: Area und Anhängsel bleiben Karten ihres Besitzers
+  inst._spielInstanz = true;   // neben der Handinstanz (`istSpielInstanz`)
+  const stufe = fromDeck ? { pileSide: 'deck' } : vorratHandel ? {} : { handIdx: platz };
   if (feld !== pi) inst.heroOwner = feld;   // Als Vorgabe 29.9.: Wirker auf der Brettseite
   // Wirker-Seite fuer Stufenabfragen (wie doPlaySpell).
   const _wirkerVorher = gs._wirkerSeite;
@@ -296,7 +304,7 @@ async function _castAsAdditionalAction(engine, pi, heroIdx, picked, feld = pi) {
 
   let verbleib;
   gs._taioNachguss = true;
-  const rahmen = engine.innererGuss(pi, cardName, { heroIdx, heroOwner: feld, aufHand: !fromDeck });   // eigene, nicht negierte Karte mit eigenem Verbleib — nicht die auslösende Attack
+  const rahmen = engine.innererGuss(pi, cardName, { heroIdx, heroOwner: feld, aufHand: !fromDeck, platz: fromDeck ? null : platz, stufe });   // eigene, nicht negierte Karte mit eigenem Verbleib — nicht die auslösende Attack
   gs._immediateActionContext = true;
   const _cancelVorher = gs._spellCancelled;
   gs._spellCancelled = false;
@@ -313,7 +321,7 @@ async function _castAsAdditionalAction(engine, pi, heroIdx, picked, feld = pi) {
   const _ladung = engine.zusatzaktionVorbuchen(pi);
 
   let kettenNegiert = false, kettenGeloescht = false;
-  let wisdomCost = cardData.cardType === 'Spell' ? engine.getWisdomDiscardCost(feld, heroIdx, cardData) : 0;   // Höhe steht beim Wirken fest, bezahlt wird nach dem Guss
+  let wisdomCost = cardData.cardType === 'Spell' ? engine.getWisdomDiscardCost(feld, heroIdx, cardData, stufe.handIdx, feld !== pi ? pi : undefined, fromDeck ? stufe : undefined) : 0;   // Höhe steht beim Wirken fest, bezahlt wird nach dem Guss
   try {
     const _onPlay = async () => { wisdomCost = await engine.mitOffenerWisdom(pi, wisdomCost, () => engine.runHooks('onPlay', {
       _onlyCard: inst, playedCard: inst, cardName,
@@ -380,6 +388,7 @@ async function _castAsAdditionalAction(engine, pi, heroIdx, picked, feld = pi) {
       if (gs.hoptUsed) delete gs.hoptUsed[`${HOPT_KEY}:${pi}`];
       if (deckGenommen) engine.returnToPile(pi, 'deck', cardName, deckIdx);
     }
+    vorratHandel?.zurueck();
     engine._untrackCard(inst.id);
     engine.log('taio_mountains_heart_cancelled', { player: ps.username, card: cardName, source: picked.source });
     engine.sync();
@@ -396,8 +405,9 @@ async function _castAsAdditionalAction(engine, pi, heroIdx, picked, feld = pi) {
   if (rueck === 'geloescht') kettenGeloescht = true;
   if (fromDeck && deckGenommen) engine.shuffleDeck(pi, 'main');   // Suche aus dem Deck: nach dem Guss mischen
   if (!fromDeck && !verbleib.weg && rueck !== 'hand') {
-    const idx = handIndicesWithoutResolving(ps).find(i => ps.hand[i] === cardName) ?? -1;
+    const idx = verbleib.platz >= 0 ? verbleib.platz : handIndicesWithoutResolving(ps).find(i => ps.hand[i] === cardName) ?? -1;
     if (idx >= 0) {
+      engine.notePlayedFromHand(pi);   // „card you play from your hand" (Ancestral)
       if (!aufsBrett) engine._pileFlight?.(pi, cardName, 'hand', kettenGeloescht ? 'deleted' : 'discard', { fromHandIdx: idx });
       engine.takeFromPileSync(ps, 'hand', idx);
     }
@@ -419,6 +429,7 @@ async function _castAsAdditionalAction(engine, pi, heroIdx, picked, feld = pi) {
       });
     }
   }
+  if (selbstPlatziert && !fromDeck) engine._consumeHandCardOrigin(pi, cardName);   // liegt als Area auf dem Brett: Herkunftsbuch der Handkarte abschließen
   if (!selbstPlatziert) rahmen.austragen(inst);
   engine.log('taio_mountains_heart_followup', {
     player: ps.username, card: cardName, source: picked.source,

@@ -87,7 +87,7 @@ function beschwoerbar(engine, pi, heroIdx, name, cd, seite) {
   try {
     if (engine.getSummonBlocked(pi).includes(name)) return false;
   } catch { /* eine defekte Sperre darf die Karte nicht sprengen */ }
-  if (!engine.heroMeetsLevelReq(seite, heroIdx, cd)) return false;       // Summoning-Magic-Stufe
+  if (!engine.heroMeetsLevelReq(seite, heroIdx, cd, { pileSide: 'deck', ...(seite !== pi ? { levelSourcePi: pi } : {}) })) return false;       // Summoning-Magic-Stufe
   if (!engine.isCreatureSummonable(name, seite, heroIdx)) return false;  // Karteneigene Schranke
   const zonen = ps?.supportZones?.[heroIdx] || [];
   let frei = false;

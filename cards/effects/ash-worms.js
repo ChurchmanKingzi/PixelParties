@@ -53,7 +53,7 @@ module.exports = {
     if (!(ps.deletedPile || []).includes(CARD_NAME)) return;     // inzwischen weg (z. B. zurückgeholt)
     if (engine._eintrittsLimitErreicht(CARD_NAME, pi)) return;   // 1 je Zug (alle Eintrittswege, W16d)
 
-    const freieZonen = () => eligibleSummonZones(engine, pi, CARD_NAME, { nachKontrolle: true });
+    const freieZonen = () => eligibleSummonZones(engine, pi, CARD_NAME, { nachKontrolle: true, quelle: 'deleted' });
     let zonen = freieZonen();
     if (zonen.length === 0) return;
 

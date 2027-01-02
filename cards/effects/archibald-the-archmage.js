@@ -143,7 +143,7 @@ async function castSpellAsArchibald(engine, ctx, hero, cardName, evalResult) {
   // Styx 28.9.: Wirt ist Archibald auf seiner Brettseite (wie der Server bei Uebernahme).
   const feld = ctx.cardHeroOwner ?? ctx.cardOwner;
   if (feld !== ctx.cardOwner) synthInst.heroOwner = feld;
-  const rahmen = engine.innererGuss(ctx.cardOwner, cardName, { heroIdx: ctx.cardHeroIdx, heroOwner: feld });   // Nachbereitung wie bei jedem Guss (Calm Diatribe, „end your turn", Negation …)
+  const rahmen = engine.innererGuss(ctx.cardOwner, cardName, { heroIdx: ctx.cardHeroIdx, heroOwner: feld, stufe: { pileSide: 'discard' } });   // Nachbereitung wie bei jedem Guss (Calm Diatribe, „end your turn", Negation …)
   gs._immediateActionContext = true;
   gs._archibaldCasting = true;
   engine.ablageVerdecken(ctx.cardOwner, cardName);   // die gewirkte Karte zählt und wählt sich nicht selbst (Meditation mischte sich sonst ins Deck und lag zugleich im Löschstapel)

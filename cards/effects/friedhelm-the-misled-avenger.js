@@ -92,7 +92,7 @@ function spielbareDeckkarten(engine, pi, heroIdx, feld = pi) {
     // bypassLevelReq, Performance und Wisdom). NICHT selbst nachbauen.
     // Als Vorgabe 29.9.: geliehener Friedhelm — Stufe am Helden (`feld`),
     // Ermaessigungen beim Kontrolleur (wie der Charme-Zweig).
-    if (!engine.heroMeetsLevelReq(feld, heroIdx, cd, feld !== pi ? { levelSourcePi: pi } : {})) continue;
+    if (!engine.heroMeetsLevelReq(feld, heroIdx, cd, { ohneHandkopie: true, ...(feld !== pi ? { levelSourcePi: pi } : {}) })) continue;
     // ★ 14.12.2026 („Prüf einmal alle separaten Spellcasting-Wege!"): „as if you played it from your hand" — auch die Sperren, die `getBlockedSpells` nicht kennt: Rioting Village
     // („no more than 1 Attack per turn"), Knife Throw, Divine Gift of Creation, Silence/Eraser Beam, Thalia, Nasty Prank, Nulled/Silenced, `canPlayCard` (Kogarasu, Mirjam) …
     // Ohne Aktions-Tore: die Aktion ist mit der Aktivierung schon bezahlt.

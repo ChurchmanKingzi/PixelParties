@@ -42,7 +42,7 @@ const EXCLUDE_SET = new Set(['Elven Druid', 'Elven Rider']);
  */
 function heroCanHostDruidTutor(engine, pi, heroIdx, cardData, feld = pi) {
   // Styx 28.9.: Wirt steht auf der Brettseite (`feld`), Sperren/Hand von `pi`. Dieselbe Prüfung wie jede Beschwörung „as an additional Action“ (Status, Berserk, Aktionssperren, Duigno/Mission, Stufe).
-  if (!canHeroSummon(engine, pi, heroIdx, cardData, { alsAktion: true, physOwner: feld })) return false;
+  if (!canHeroSummon(engine, pi, heroIdx, cardData, { alsAktion: true, physOwner: feld, quelle: 'deck' })) return false;
   return engine.isCreatureSummonable(cardData.name, feld, heroIdx, { beschwoerer: pi });
 }
 

@@ -70,7 +70,7 @@ function freieZonen(engine, pi) {
     if (!hero?.name || hero.hp <= 0) continue;
     // Das Surprise-Gate kennt nur die eigene Spalte; die geteilte Beschwörungsprüfung (Stufe, Handlungsunfähigkeit, Aktionssperren) gilt überall.
     if (physOwner === pi && !engine._canHeroActivateSurprise(pi, hi, CARD_NAME)) continue;
-    if (!canHeroSummon(engine, pi, hi, engine._getCardDB()[CARD_NAME], { alsAktion: true, physOwner })) continue;
+    if (!canHeroSummon(engine, pi, hi, engine._getCardDB()[CARD_NAME], { alsAktion: true, physOwner, quelle: 'discard' })) continue;
     const sz = engine.gs.players[physOwner]?.supportZones?.[hi] || [];
     for (let zi = 0; zi < kreaturZonenZahl(sz); zi++) {
       if ((sz[zi] || []).length === 0) {

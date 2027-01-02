@@ -41,7 +41,7 @@ const SPIELBARE_SUBTYPEN = new Set(['normal', 'area', 'attachment']);
 function usedKey(pi, name) { return `call-for-help:${pi}:${name}`; }
 
 /**
- * Was der Hero (`feld`/`heroIdx`) mit diesem Effekt JETZT spielen kann: `{ cards, handIdxVon, eligible }`. Eine Stelle für Spielbarkeit (`canPlayWithHero`: ohne einen wählbaren Spell wäre die
+ * Was der Hero (`feld`/`heroIdx`) mit diesem Effekt JETZT spielen kann: `{ cards, platzVon, eligible }`. Eine Stelle für Spielbarkeit (`canPlayWithHero`: ohne einen wählbaren Spell wäre die
  * Karte wirkungslos) und Auswahl.
  */
 function waehlbare(engine, pi, heroIdx, feld) {
@@ -49,14 +49,14 @@ function waehlbare(engine, pi, heroIdx, feld) {
   const ps = gs.players[pi];
   const db = engine._getCardDB();
   const kannWirken = engine.canHeroPerformAction(feld, heroIdx) && !engine.areActionsBlocked(pi);
-  // 16.12.: „level 2 or lower" = AKTUELLE Stufe der Karte (Stufen-Regel). Handkopie (`source 'hand'`, `idx` = Handindex): mit Handrabatten/-zuschlägen (Ethan −1, Mana Absorbing Crystal +1,
+  // 16.12.: „level 2 or lower" = AKTUELLE Stufe der Karte (Stufen-Regel). Handkopie (`source 'hand'`, `ort` aus `handUndVorratPlaetze`): mit Handrabatten/-zuschlägen (Ethan −1, Mana Absorbing Crystal +1,
   // Rocky Slime …); Deckkopie: Stapel-Stufe (Castle of the Light Brigade & Co., aber kein Handeffekt).
-  const eligible = (name, source = 'deck', idx = -1) => {
+  const eligible = (name, source = 'deck', ort = null) => {
     const cd = db[name];
     if (!cd || !hasCardType(cd, 'Spell') || name === CARD_NAME) return false;
     // ★ Spielgestalter 22.12.2026 (Areas und Attachments „sollten wählbar sein"): alles, was man als Aktion SPIELT. Reaction- und Surprise-Spells bleiben draußen (sie werden nicht als Aktion gewirkt).
     if (!SPIELBARE_SUBTYPEN.has((cd.subtype || 'Normal').toLowerCase())) return false;
-    const stufe = (source === 'hand' && idx >= 0) ? engine.aktuelleStufe(cd, pi, { handIdx: idx, heroIdx }) : engine.spellStufeUeberall(cd, pi, 'deck');
+    const stufe = source === 'hand' ? engine.effectiveCardLevel(cd, pi, { ...ort, heroIdx }) : engine.spellStufeUeberall(cd, pi, 'deck');
     if (stufe > MAX_LEVEL) return false;
     // „Only 1 per game" (Divine Gift …): der Sofort-Guss prueft das nicht selbst (S01-11)
     const sc = loadCardEffect(name);
@@ -71,11 +71,11 @@ function waehlbare(engine, pi, heroIdx, feld) {
     return gs.hoptUsed?.[usedKey(pi, name)] !== gs.turn;
   };
   const cards = [];
-  const handIdxVon = new Map();   // Name → Handindex der (ersten) wählbaren Kopie: gleichnamige Kopien können verschiedene aktuelle Stufen haben
-  (ps.hand || []).forEach((n, i) => { if (engine.handEinsatzGesperrt(pi, n)) return; if (!cards.some(c => c.name === n && c.source === 'hand') && eligible(n, 'hand', i)) { cards.push({ name: n, source: 'hand' }); handIdxVon.set(n, i); } });
+  const platzVon = new Map();   // Name → Platz der (ersten) wählbaren Kopie auf der Hand oder in Crestinas Vorrat: gleichnamige Kopien können verschiedene aktuelle Stufen haben
+  for (const k of engine.handUndVorratPlaetze(pi)) if (!platzVon.has(k.name) && eligible(k.name, 'hand', k.ort)) { cards.push({ name: k.name, source: 'hand' }); platzVon.set(k.name, k); }
   for (const n of (ps.mainDeck || [])) if (eligible(n, 'deck') && !cards.some(c => c.name === n && c.source === 'deck')) cards.push({ name: n, source: 'deck' });
   cards.sort((a, b) => a.name.localeCompare(b.name) || a.source.localeCompare(b.source));
-  return { cards, handIdxVon, eligible };
+  return { cards, platzVon, eligible };
 }
 
 module.exports = {
@@ -106,7 +106,7 @@ module.exports = {
       const grenze = engine.isCpuPlayer(pi) || engine._inMctsSim || engine._fastMode ? 2 : 50;
       // Bricht der Spieler die Zielwahl des gewählten Spells ab, wählt er neu (Spielgestalter 25.12.2026) — Karte und Action gehen dabei nicht verloren.
       while (!gs.result) {
-        const { cards: alle, handIdxVon, eligible } = waehlbare(engine, pi, heroIdx, feld);
+        const { cards: alle, platzVon, eligible } = waehlbare(engine, pi, heroIdx, feld);
         const cards = alle.filter(c => (gescheitert.get(`${c.source}:${c.name}`) || 0) < grenze);
         if (cards.length === 0) {
           if (gescheitert.size > 0) { gs._spellCancelled = true; return; }
@@ -121,14 +121,15 @@ module.exports = {
         });
         if (!picked || picked.cancelled || !picked.cardName) { gs._spellCancelled = true; return; }
         const name = picked.cardName;
-        const source = picked.source === 'deck' ? 'deck' : (picked.source === 'hand' ? 'hand' : (ps.hand.includes(name) ? 'hand' : 'deck'));
-        const pool = source === 'deck' ? ps.mainDeck : ps.hand;
-        let poolIndex = (source === 'hand' && pool[handIdxVon.get(name)] === name) ? handIdxVon.get(name) : pool.indexOf(name);
+        const source = picked.source === 'deck' ? 'deck' : (picked.source === 'hand' || platzVon.has(name) ? 'hand' : 'deck');
+        const platz = source === 'hand' ? platzVon.get(name) : null;
+        const pool = source === 'deck' ? ps.mainDeck : platz?.ausVorrat ? ps.creationZone : ps.hand;
+        let poolIndex = platz && pool[platz.idx] === name ? platz.idx : pool.indexOf(name);
         if (poolIndex < 0) { gescheitert.set(`${source}:${name}`, grenze); continue; }
         // Der Zusatz-Guss braucht einen handlungsfaehigen Helden und darf
         // keine Sperre umgehen, die auch die normale Aktion traefe (Friendship-
         // Support-Lock, Aktionsblock). Level/Schule sind per Text egal.
-        if (!eligible(name, source, poolIndex)) { gescheitert.set(`${source}:${name}`, grenze); continue; }   // ★ 14.12.2026: dieselben Tore wie die Auswahl (kann sich durch die Abfrage nicht geändert haben, aber sicher ist sicher)
+        if (!eligible(name, source, platz?.ausVorrat ? {} : { handIdx: poolIndex })) { gescheitert.set(`${source}:${name}`, grenze); continue; }   // ★ 14.12.2026: dieselben Tore wie die Auswahl (kann sich durch die Abfrage nicht geändert haben, aber sicher ist sicher)
 
         // v646 (Al): direkt aus Hand ODER Deck giessen, „als waere sie Teil
         // der Hand" — kein Umweg ueber die Hand. Der Guss laeuft ueber den

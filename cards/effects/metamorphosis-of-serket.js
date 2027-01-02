@@ -72,7 +72,7 @@ function insassenVon(engine, pi, heroIdx) {
  */
 function imOpferZustand(engine, gs, pi, heroIdx, fn) {
   const ps = gs.players[pi];
-  const gottOk = ((ps.hand || []).includes(GOTT) && !engine.handEinsatzGesperrt(pi, GOTT) || (ps.mainDeck || []).includes(GOTT)) ? gottMoeglich(engine, gs, pi, heroIdx) : false;   // vor dem Tausch: seine Tribute sind die Creatures des Anwenders
+  const gottOk = (engine.handUndVorratPlaetze(pi).some(k => k.name === GOTT) || (ps.mainDeck || []).includes(GOTT)) ? gottMoeglich(engine, gs, pi, heroIdx) : false;   // vor dem Tausch: seine Tribute sind die Creatures des Anwenders
   const meine = insassenVon(engine, pi, heroIdx);
   const ids = new Set(meine.map(c => c.id));
   const altInst = engine.cardInstances, altZonen = ps.supportZones[heroIdx], altIds = engine._opferInZahlungIds;
@@ -111,15 +111,13 @@ function taugliche(engine, gs, pi, heroIdx, hpVorher, opts = {}) {
   const db = engine._getCardDB();
   const out = [];
   const pruefe = (liste, source) => {
-    for (let handIdx = 0; handIdx < liste.length; handIdx++) {
+    for (const { name, ort } of liste) {
       if (opts.erste && out.length) return;
-      const name = liste[handIdx];
       if (out.some(e => e.name === name && e.source === source)) continue;
-      if (source === 'hand' && engine.handEinsatzGesperrt(pi, name)) continue;
       const cd = db[name];
       if (!cd || !hasCardType(cd, 'Creature') || !isSummonablePileCreature(cd, name)) continue;
       // Level ≤ 1 % der HP (ganzzahlig gerechnet); die Handkopie trägt ihre wirksame Handstufe (Rocky Slime & Co.)
-      if (engine.kreaturStufeIn(pi, name, source, source === 'hand' ? handIdx : undefined) * 100 > hpVorher) continue;   // je Fundort: eine im Deck liegende, dauerhaft gesenkte Creature zählt gesenkt
+      if (engine.kreaturStufeIn(pi, name, source, ort?.handIdx) * 100 > hpVorher) continue;   // je Fundort: eine im Deck liegende, dauerhaft gesenkte Creature zählt gesenkt
       const sc = loadCardEffect(name);
       if (sc?.summonOnlyViaOwnEffect) continue;                                       // „You cannot summon this Creature, except with its own effect"
       if (source === 'deck' && sc?.summonOnlyFromHand) continue;                      // Ifrit: „cannot be summoned from anywhere, except your hand"
@@ -134,8 +132,8 @@ function taugliche(engine, gs, pi, heroIdx, hpVorher, opts = {}) {
       out.push({ name, source });
     }
   };
-  pruefe(ps.hand || [], 'hand');
-  if (!(opts.erste && out.length) && !engine._isSearchBlocked(pi, { source: CARD_NAME }, 'deck') && !require('./_pfad-shared').deckAusgangGesperrt(engine, pi)) pruefe(ps.mainDeck || [], 'deck');
+  pruefe(engine.handUndVorratPlaetze(pi), 'hand');   // auch Crestinas Vorrat; ohne Karten unter der Hand-Spielsperre
+  if (!(opts.erste && out.length) && !engine._isSearchBlocked(pi, { source: CARD_NAME }, 'deck') && !require('./_pfad-shared').deckAusgangGesperrt(engine, pi)) pruefe((ps.mainDeck || []).map(name => ({ name })), 'deck');
   return out.sort((a, b) => a.name.localeCompare(b.name) || a.source.localeCompare(b.source));
 }
 
@@ -282,10 +280,12 @@ module.exports = {
           ...(seite !== pi ? { heldSeite: seite } : {}),
         });
       } else {
+        const vorrat = ps.hand.includes(plan.name) ? null : engine.vorratStillInDieHand(pi, plan.name);   // Crestinas Vorrat
         res = await engine.placeFromPile(pi, 'hand', plan.name, zone.heroIdx, zone.slotIdx, {
           source: CARD_NAME, placeOpts: { sourceName: CARD_NAME, hookExtras: plan.extras, beimFlug },
           ...(seite !== pi ? { heldSeite: seite } : {}),
         });
+        vorrat?.zurueck();   // nicht gelegt: wieder in den Vorrat
       }
       const inst = res?.inst || null;
       if (inst && plan.eigenerPlatz) {
@@ -366,7 +366,7 @@ async function waehle(engine, gs, pi, heroIdx, hero, hpVorher) {
     } finally { engine._opferInZahlungIds = altIds; }
     if (kosten.selbstGelegt) {
       // 500 Piranhas legt sich in `beforeSummon` selbst auf das Brett des Gegners: nur die Quelle abrechnen; es gibt keine Figur zu zeigen.
-      if (source === 'hand') { const i = ps.hand.indexOf(name); if (i >= 0) engine.takeFromPileSync(ps, 'hand', i); }
+      if (source === 'hand') engine.handkarteNehmen(pi, name);
       else await engine.deckEntnahme(pi, name, { source: CARD_NAME, shuffle: true });
       engine.sync();
       return { name, source, zone, extras: kosten.extras, selbstGelegt: true, nurOpfer: true };

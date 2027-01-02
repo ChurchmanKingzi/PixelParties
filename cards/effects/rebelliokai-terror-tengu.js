@@ -93,9 +93,8 @@ function _eligibleDestinations(engine, pi, cardName) {
   // (auch uebernommene der Gegenspalte); `owner` = physische Seite.
   for (const { physOwner, heroIdx: hi, hero: h } of engine.heroesControlledBy(pi)) {
     if (!_heroCanSummon(h)) continue;
-    if (!engine.heroMeetsLevelReq(physOwner, hi, cd)) continue;
     // Z6 (A06-34): "as additional Actions" - Beschwoerungssperre und Aktionssperre des Helden gelten (`_summon-eligibility`).
-    if (!canHeroSummon(engine, pi, hi, cd, { alsAktion: true, physOwner })) continue;
+    if (!canHeroSummon(engine, pi, hi, cd, { alsAktion: true, physOwner, quelle: 'discard' })) continue;
     if (!engine.isCreatureSummonable(cardName, physOwner, hi)) continue;   // eigene Bedingung der Creature (Oblivious Oni: 5 Namen in der Ablage)
     // W63a (Al, 22.10.2026: Alices Effekt gilt fuer ALLE Beschwoerungs-Effekte; „erst die geteilte Zone, DANN die erste leere"): freie Zonen UND — mit
     // Alice-Teilung des Beschwoerers — die Zone einer GLEICHNAMIGEN Creature (`engine.beschwoerZonenFuer`).
@@ -134,8 +133,7 @@ function _totalUsableSummonZones(engine, pi, eligibleNames) {
     if (!_heroCanSummon(h)) continue;
     const heroCanHostSomething = eligibleNames.some(name => {
       const cd = cardDB[name];
-      return cd && engine.heroMeetsLevelReq(physOwner, hi, cd)
-        && canHeroSummon(engine, pi, hi, cd, { alsAktion: true, physOwner });   // Z6 (A06-34)
+      return cd && canHeroSummon(engine, pi, hi, cd, { alsAktion: true, physOwner, quelle: 'discard' });   // Z6 (A06-34)
     });
     if (!heroCanHostSomething) continue;
     const zones = engine.gs.players[physOwner].supportZones?.[hi] || [[], [], []];
@@ -145,7 +143,7 @@ function _totalUsableSummonZones(engine, pi, eligibleNames) {
     // W63a: mit Alice-Teilung nimmt eine Zone mit gleichnamiger Creature die Karte desselben Namens zusaetzlich auf (obere Schranke).
     for (const name of eligibleNames) {
       const cd = cardDB[name];
-      if (!cd || !engine.heroMeetsLevelReq(physOwner, hi, cd) || !canHeroSummon(engine, pi, hi, cd, { alsAktion: true, physOwner })) continue;
+      if (!cd || !canHeroSummon(engine, pi, hi, cd, { alsAktion: true, physOwner, quelle: 'discard' })) continue;
       if (engine.beschwoerZonenFuer(pi, name, { seite: physOwner, heroIdx: hi, nurBasis: true, namedHeroesOnly: true }).some(z => z.shared)) n++;
     }
   }

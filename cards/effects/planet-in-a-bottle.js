@@ -69,30 +69,28 @@ function buildAreaGallery(ps, cardDB, engine, pi) {
   const seen = new Set();
 
   const checkSrc = (list, source) => {
-    for (const [i, name] of (list || []).entries()) {
+    for (const { name, ort } of list) {
       const key = name + ':' + source;
       if (seen.has(key)) continue;
-      if (source === 'hand' && engine?.handEinsatzGesperrt?.(pi, name)) continue;   // Hand-Spielsperre (Knight of Kings [W], You are the Chosen One!!!)
       const cd = cardDB[name];
       // Stufen-Regel: „level 3 or lower" liest die AKTUELLE Stufe DIESER Fundstelle (Hand: Kopie `i` mit Ethan/Kristall/Handrabatt; Deck/Ablage: Stapel-Stufe).
-      if (!isEligibleArea(cd, engine, pi, { pileSide: source, handIdx: i })) continue;
+      if (!isEligibleArea(cd, engine, pi, { pileSide: source, ...ort })) continue;
       if (engine?.canPlaceAnotherArea && !engine.canPlaceAnotherArea(pi, name)) continue;   // W16f: dieselbe Area liegt schon (Crevice: nur VERSCHIEDENE)
       seen.add(key);
       // Stufen-Regel (16.12.2026): AKTUELLE Stufe je Fundort (Hand: diese Kopie; Deck/Ablage: Stapel-Stufe, ohne Mana-Absorbing-Zuschlag der Hand).
       const lvl = engine?.aktuelleStufe
-        ? engine.aktuelleStufe(cd, pi, source === 'hand'
-          ? { handIdx: i }
-          : { pileSide: source })
+        ? (source === 'hand' ? engine.effectiveCardLevel(cd, pi, ort) : engine.aktuelleStufe(cd, pi, { pileSide: source }))
         : (cd.level || 0);   // stufe-ok: Rückfall ohne Engine (nur Testaufrufe)
       gallery.push({ name, source, level: lvl });
     }
   };
 
-  checkSrc(ps.hand,        'hand');
+  const stapel = (liste) => (liste || []).map(name => ({ name }));
+  checkSrc(engine ? engine.handUndVorratPlaetze(pi) : stapel(ps.hand), 'hand');   // ohne Karten unter der Hand-Spielsperre (Knight of Kings [W], You are the Chosen One!!!)
   // Spielgestalter-Entscheidung 18.11.2026 (ein gesperrter Weg ist nicht wählbar, `_pfad-shared.js`): „from your deck, hand or discard pile" — Deck unter Knight of Kings [B] und Ablage unter der
   // Stab-Sperre (Staff of the Teleporter) / Knight of Kings [B] sind als Quelle zu (früher angeboten, die Entnahme scheiterte danach und der Trank war verbraucht).
-  if (!(engine && deckAusgangGesperrt(engine, pi)))    checkSrc(ps.mainDeck,    'deck');
-  if (!(engine && ablageAusgangGesperrt(engine, pi)))  checkSrc(ps.discardPile, 'discard');
+  if (!(engine && deckAusgangGesperrt(engine, pi)))    checkSrc(stapel(ps.mainDeck), 'deck');
+  if (!(engine && ablageAusgangGesperrt(engine, pi)))  checkSrc(stapel(ps.discardPile), 'discard');
 
   gallery.sort((a, b) => (a.level - b.level) || a.name.localeCompare(b.name)); // stufe-ok: Galerie-Eintrag trägt schon die aktuelle Stufe
   return gallery;
@@ -166,10 +164,10 @@ module.exports = {
     await engine._delay(100);
 
     // ── Step 3: Remove the chosen Area from its source pile ──
-    let found = false;
+    let found = false, quelle = null;
     if (chosenSource === 'hand') {
-      const idx = engine.handkopieMitStufe(pi, chosenName, { maxStufe: 3 });
-      if (idx >= 0) { engine.takeFromPileSync(ps, 'hand', idx); found = true; }
+      quelle = engine.handOderVorratKopie(pi, chosenName, { maxStufe: 3 });
+      if (quelle) { engine.rxNimm(ps, quelle); found = true; }
     } else if (chosenSource === 'deck') {
       const _taken_idx = await engine.takeFromPile(ps, 'deck', chosenName, { source: 'planet-in-a-bottle' });   // v820: Stapel-Schicht
       if (_taken_idx) {
@@ -200,7 +198,7 @@ module.exports = {
     // (e.g. acid-rain.js) gates on cardZone === 'hand' and playedCard.id
     // matching ctx.card.id to self-place itself. This mirrors Reality
     // Crack's approach for max compatibility with every existing Area.
-    const newInst = engine._trackCard(chosenName, pi, 'hand', -1, -1);
+    const newInst = engine.wirkInstanzNachEntnahme(pi, chosenName, quelle);
 
     await engine.areaInsSpielBringen(pi, newInst);
 

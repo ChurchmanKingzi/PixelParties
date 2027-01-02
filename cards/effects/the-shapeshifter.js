@@ -167,7 +167,7 @@ function waehlbareGestalten(engine, pi, hero) {
       raus.push({ name, source: quelle });
     }
   };
-  sammle((ps.hand || []).filter(n => !engine.handEinsatzGesperrt(pi, n)), 'hand');
+  sammle(engine.handUndVorratPlaetze(pi).map(k => k.name), 'hand');   // auch Crestinas Vorrat; ohne Karten unter der Hand-Spielsperre
   // Spielgestalter-Entscheidung 18.11.2026 (ein gesperrter Weg ist nicht wählbar, `_pfad-shared.js`): „from your hand, deck or discard pile" — Deck unter Knight of Kings [B], Ablage unter der
   // Stab-Sperre (Staff of the Teleporter) / Knight of Kings [B] sind als Quelle zu (früher angeboten, die Entnahme scheiterte danach und die Verwandlung blieb aus).
   if (!deckAusgangGesperrt(engine, pi)) sammle(ps.mainDeck, 'deck');
@@ -416,8 +416,7 @@ module.exports = {
     // Hand veraendert haben.
     let entnommen = false;
     if (quelle === 'hand') {
-      const i = ps.hand.indexOf(gestaltName);
-      if (i >= 0) { engine.takeFromPileSync(ps, 'hand', i); entnommen = true; }
+      entnommen = !!engine.handkarteNehmen(pi, gestaltName);
     } else if (quelle === 'deck') {
       const _taken_i = await engine.takeFromPile(ps, 'deck', gestaltName, { source: CARD_NAME });   // v820: Stapel-Schicht
       if (_taken_i) {

@@ -59,7 +59,7 @@ function moeglicheZonen(engine, pi, name) {
   if (!cd || !hasCardType(cd, 'Creature') || !engine.pileOutAllowed(pi, 'deck', { source: CARD_NAME })) return [];
   if (!isSummonablePileCreature(cd, name)) return [];
   if (loadCardEffect(name)?.summonOnlyFromHand) return [];
-  return eligibleSummonZones(engine, pi, name, { nachKontrolle: true, alsAktion: true })
+  return eligibleSummonZones(engine, pi, name, { nachKontrolle: true, alsAktion: true, quelle: 'deck' })
     .filter(z => engine.isCreatureSummonable(name, z.owner ?? pi, z.heroIdx, { beschwoerer: pi }));
 }
 

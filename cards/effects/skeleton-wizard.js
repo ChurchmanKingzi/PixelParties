@@ -281,6 +281,7 @@ module.exports = {
     // Index neu suchen: nachgelagerte Effekte koennen die Hand
     // verschoben haben.
     const finalIdx = platzDanach;   // -1: sie hat die Hand schon selbst verlassen
+    if (finalIdx >= 0) engine.notePlayedFromHand(pi);   // „the second card you play from your hand" (Ancestral); wer sich selbst ablegt, hat sich schon gezählt
     if (finalIdx >= 0 && aufsBrett) {   // die Karte liegt schon auf dem Brett: sie verlässt nur die Hand
       if (ausVorrat) engine.rxNimm(ps, { liste: ps.creationZone, ausVorrat: true, idx: finalIdx });
       else {

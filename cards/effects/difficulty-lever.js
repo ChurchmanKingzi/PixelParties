@@ -90,8 +90,7 @@ function passendeZauber(engine, pi) {
   const vorhanden = schulenDerPartei(engine, pi);
   const gesehen = new Set();
   const out = [];
-  for (let i = 0; i < (ps.hand || []).length; i++) {
-    const name = ps.hand[i];
+  for (const { name } of engine.handUndVorratPlaetze(pi)) {   // auch Crestinas Vorrat
     if (gesehen.has(name)) continue;
     const cd = cardDB[name];
     if (!cd || cd.cardType !== 'Spell') continue;
@@ -202,7 +201,6 @@ module.exports = {
     let held = null;
     let heldenZahl = 0;
     let schritt = 'spell';
-    let handIdx = -1;
 
     while (true) {
       if (schritt === 'spell') {
@@ -260,8 +258,8 @@ module.exports = {
       }
 
       // ── Der Zauber laeuft, ohne Levelgatter ───────────────────────
-      handIdx = ps.hand.indexOf(zauber);
-      if (handIdx < 0) return { cancelled: true };
+      const quelle = engine.handOderVorratKopie(pi, zauber);
+      if (!quelle) return { cancelled: true };
 
       // ★ Bricht der Spieler die ZIELWAHL DES ZAUBERS ab, ist das ein
       // Rueckweg, kein Ende: wir landen wieder bei der Caster-Wahl (bzw.
@@ -272,7 +270,7 @@ module.exports = {
       let cast;
       try {
         cast = await engine._castSpellImmediately(pi, held.heroIdx, zauber, {
-          fromZone: 'hand', pool: ps.hand, poolIndex: handIdx, by: CARD_NAME,
+          fromZone: 'hand', pool: quelle.liste, poolIndex: quelle.idx, by: CARD_NAME,
           alsZusatzaktion: true,   // v1352
           ohneWisdom: true,        // „regardless of its level"
           ...(held.owner !== pi ? { heroOwner: held.owner } : {}),

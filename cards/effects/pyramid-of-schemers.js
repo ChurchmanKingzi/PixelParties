@@ -66,7 +66,7 @@ function gezahlt(inst) { return Math.max(0, Math.floor(Number(inst?.counters?.[P
 function zonenFuer(engine, pi, name) {
   const cd = engine._getCardDB()[name];
   if (!cd) return [];
-  return eligibleSummonZones(engine, pi, name, { nachKontrolle: true }).filter(z => {
+  return eligibleSummonZones(engine, pi, name, { nachKontrolle: true, quelle: 'discard' }).filter(z => {
     const feld = z.owner ?? pi;
     return engine.heroMeetsLevelReq(feld, z.heroIdx, cd, { pileSide: 'discard', noPlacementBypass: true, levelSourcePi: pi })
       && engine.isCreatureSummonable(name, feld, z.heroIdx, { beschwoerer: pi });

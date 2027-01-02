@@ -154,7 +154,8 @@ module.exports = {
     // stays visible while the player picks targets — it only flies to
     // the discard pile once it actually resolves (below). Splicing it
     // up-front made the card vanish the instant the effect activated.
-    let subInst = engine.findCards({ owner: pi, zone: 'hand', name: FIREBALL })[0];
+    const _quelle = engine._rxQuelleFuer(ps, FIREBALL);   // dieselbe Kopie, die danach die Hand verlässt (eigene ↔ gestohlene)
+    let subInst = _quelle && !_quelle.ausVorrat ? engine._findHandInstanceAt(pi, _quelle.idx) : null;
     const subNeu = !subInst;
     if (!subInst) subInst = engine._trackCard(FIREBALL, pi, 'hand', -1, -1);
 
@@ -196,7 +197,7 @@ module.exports = {
     };
 
     // ── Perform the Fireball from hand, ignoring its level. ──
-    const rahmen = engine.innererGuss(pi, FIREBALL, { aufHand: true, ausVorrat: !!engine._rxQuelleFuer(ps, FIREBALL)?.ausVorrat });   // Wirker ist die Creature (kein `heroIdx`)
+    const rahmen = engine.innererGuss(pi, FIREBALL, { aufHand: true, ausVorrat: !!_quelle?.ausVorrat, platz: _quelle?.ausVorrat ? null : _quelle?.idx ?? null });   // Wirker ist die Creature (kein `heroIdx`)
     const protokollZurueck = engine.eigenesZielprotokoll(FIREBALL);
     delete gs._spellCancelled;
     const cardDB = engine._getCardDB();
@@ -230,7 +231,7 @@ module.exports = {
     } catch (err) {
       console.error(`[${CARD_NAME}] sub-Fireball error:`, err?.message || err);
     }
-    const { aufsBrett: placedOnBoard } = rahmen.ende();
+    const { aufsBrett: placedOnBoard, platz: _platz } = rahmen.ende();
     engine.zusatzaktionErstatten(_ladung);   // nicht gemeldet: die Mission-Ladung zurück (No-op nach der Meldung)
     if (!bezahlt) {
       // Abbruch (Zielwahl oder Opferwahl) bzw. kein Ziel: NICHTS verbraucht — Fireball bleibt auf der Hand, kein Opfer, Einmal-Sperre bleibt frei (`return false`).
@@ -257,13 +258,13 @@ module.exports = {
     // (Fireball never places itself on the board, but guard anyway.)
     if (!placedOnBoard) {
       // ★ 12.11. (Vorgabe: Effekte, die Karten aus der Hand BENUTZEN, greifen auch auf Crestinas Extra-Hand zu): der Fireball kann aus der Hand ODER dem Vorrat kommen.
-      const fireQuelle = engine._rxQuelleFuer(ps, FIREBALL);
+      const fireQuelle = _platz >= 0 ? { liste: ps.hand, ausVorrat: false, idx: _platz } : engine._rxQuelleFuer(ps, FIREBALL);
       const finalHandIdx = fireQuelle ? fireQuelle.idx : -1;
       if (finalHandIdx >= 0) {
         // Stolen copies land in their ORIGINAL owner's deleted pile —
         // the engine's hand→pile routing contract. Resolved BEFORE the
         // splice / re-home, since the helper looks up a hand instance.
-        const pileOwner = fireQuelle.ausVorrat ? pi : engine._handCardPileOwner(pi, FIREBALL);
+        const pileOwner = fireQuelle.ausVorrat ? pi : engine._handCardPileOwner(pi, FIREBALL, finalHandIdx);
         const pilePs = gs.players[pileOwner] || ps;
 
         // Splice first, then the rescue gate — the engine's own delete
@@ -271,6 +272,8 @@ module.exports = {
         // this order: the card leaves the hand either way (it WAS
         // performed), a rescue only cancels the deleted-pile landing.
         if (fireQuelle.ausVorrat) engine._rxAbgang(ps, fireQuelle); else engine.takeFromPileSync(ps, 'hand', finalHandIdx);   // Vorrat: die Vorrats-Instanz wird abgeraeumt, die Unter-Instanz `subInst` bleibt
+        if (pileOwner !== pi) engine._nimmFremdAbgang(pi, FIREBALL);
+        engine.notePlayedFromHand(pi);   // „the second card you play from your hand" (Ancestral)
 
         const rescued = await engine._tryBeforeDelete(FIREBALL, pi, {
           fromZone: 'hand', fromInstance: subInst, source: CARD_NAME,

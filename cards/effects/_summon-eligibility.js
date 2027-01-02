@@ -59,6 +59,17 @@ function heroActionLocked(engine, pi, heroIdx, physOwner = pi, { karte = null } 
 }
 
 /**
+ * WOHER kommt die Kreatur? `opts.quelle` ('hand' = Vorgabe | 'deck' | 'discard' | 'deleted' | 'potionDeck' | 'coolnessStack' | 'kopie') entscheidet beides: die Hand-Spielsperre gilt nur für die Hand
+ * („cards from your hand": Knight of Kings [W]), und die Stufe ist die dieses Stapels — Rabatte einer gleichnamigen Handkopie (Rocky Slime, Divine Gift of Magic …) zählen nur für die Hand.
+ */
+const quelleVon = (opts) => opts.quelle || opts.levelOpts?.pileSide || 'hand';
+function stufenOpts(opts, pi, physOwner) {
+  const quelle = quelleVon(opts);
+  if (quelle === 'hand' || opts.levelOpts?.pileSide) return opts.levelOpts || {};
+  return { pileSide: quelle, ...(physOwner !== pi ? { levelSourcePi: pi } : {}), ...(opts.levelOpts || {}) };
+}
+
+/**
  * Darf dieser Held die Kreatur regulaer beschwoeren?
  * @param {object} [opts]  `{ alsAktion }` — die Beschwoerung ist eine
  *   (Zusatz-)Aktion, also greifen auch die Aktionssperren.
@@ -87,12 +98,12 @@ function canHeroSummon(engine, pi, heroIdx, cd, opts = {}) {
   // W24a (N1-02): Berserk — "cannot … summon Creatures" gilt auch fuer Effekt-Beschwoerungen (`validateActionPlay` sperrt nur den Handweg).
   if (st.berserked && !opts.platzieren) return false;
   if (!cd) return false;
-  const _ausHand = !opts.levelOpts?.pileSide && (!opts.quelle || opts.quelle === 'hand');
+  const _ausHand = quelleVon(opts) === 'hand';
   if (opts.alsAktion && heroActionLocked(engine, pi, heroIdx, physOwner, { karte: _ausHand ? cd.name : null })) return false;
   if (!opts.platzieren && engine.beschwoerpreisZahlbar && !engine.beschwoerpreisZahlbar(physOwner, heroIdx, _ausHand ? cd.name : null)) return false;   // auch Reactions ohne „additional Action"
   // Spielgestalter-Entscheidung 17.11.2026: die Helden-Voraussetzung der Beschwörung („can only be summoned by a Hero equipped with …", Spirits) gilt auf jedem Weg.
   if (!engine.beschwoerHeldBedingungOk(cd.name, physOwner, heroIdx, pi)) return false;
-  return engine.heroMeetsLevelReq(physOwner, heroIdx, cd, opts.levelOpts || {});   // `levelOpts`: z. B. `{ pileSide: 'discard' }` (Lethe-Stempel der Ablage)
+  return engine.heroMeetsLevelReq(physOwner, heroIdx, cd, stufenOpts(opts, pi, physOwner));   // `levelOpts`: z. B. `{ pileSide: 'discard' }` (Lethe-Stempel der Ablage)
 }
 
 /**
@@ -136,7 +147,7 @@ function eligibleSummonZones(engine, pi, cardName, opts = {}) {
     if (engine.isSupportZoneLocked?.(physOwner, hi, { cardName, via: 'summon' })) continue;   // Tri Fecta, Bonded Companion …
     // Die Beschwörungs-Beschränkungen der KREATUR gelten auch hier („You can only summon 1 … per turn", „You can only control 1 …", Pflichtkosten, Sperren): dieselbe Frage wie beim Platzieren
     // (`engine.platzierbar`). Vorher legten First Contact, Slippery Polar, Pinaxolotl … daran vorbei weitere Exemplare. `opts.quelle`: 'hand' (Standard) | 'deck' | 'discard' …; `ohneBedingungen` schaltet es ab.
-    if (!opts.ohneBedingungen && engine.platzierbar && !engine.platzierbar(cardName, pi, { seite: physOwner, heroIdx: hi, quelle: opts.quelle || (opts.levelOpts?.pileSide === 'discard' ? 'discard' : 'hand') })) continue;
+    if (!opts.ohneBedingungen && engine.platzierbar && !engine.platzierbar(cardName, pi, { seite: physOwner, heroIdx: hi, quelle: quelleVon(opts) })) continue;
     const zones = engine.gs.players[physOwner]?.supportZones?.[hi] || [];
     const reicht = leereZoneReicht(engine, physOwner, hi, cardName);   // Land Sharks, Turtle: ohne genug freie Zonen bleibt nur die geteilte
     for (let zi = 0; zi < zones.length; zi++) {

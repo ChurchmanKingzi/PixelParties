@@ -110,7 +110,7 @@ function moeglicheZonen(engine, pi, feld, heroIdx, name) {
   if (!hero?.name || hero.hp <= 0 || !name) return [];
   if (!beschwoerbareKarte(engine, pi, feld, heroIdx, name)) return [];
   // Beschwoeren darf NUR dieser Held („with this Hero"); als Zusatzaktion gelten die Aktionssperren mit.
-  return eligibleSummonZones(engine, pi, name, { nachKontrolle: true, alsAktion: true })
+  return eligibleSummonZones(engine, pi, name, { nachKontrolle: true, alsAktion: true, quelle: 'potionDeck' })
     .filter(z => z.heroIdx === heroIdx && (z.owner ?? pi) === feld);
 }
 
@@ -127,7 +127,7 @@ function opferZonen(engine, pi, feld, heroIdx, name) {
   const spec = loadCardEffect(name)?.summonSacrificeSpec?.(engine, pi);
   if (!spec) return [];
   const cd = engine._getCardDB()[name];
-  if (!canHeroSummon(engine, pi, heroIdx, cd, { alsAktion: true, physOwner: feld })) return [];
+  if (!canHeroSummon(engine, pi, heroIdx, cd, { alsAktion: true, physOwner: feld, quelle: 'potionDeck' })) return [];
   const zonen = engine.gs.players[feld]?.supportZones?.[heroIdx] || [];
   const anzahl = zonen.length;   // auch Zusatzzonen (Declare the Winner, Flying Island in the Sky)
   for (let z = 0; z < anzahl; z++) if (!engine.supportSlotBelegt(feld, heroIdx, z)) return [];   // sonst nimmt Pinta die erste freie

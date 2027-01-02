@@ -98,7 +98,7 @@ module.exports = {
 
       if (ablageAusgangGesperrt(engine, pi)) return;   // käme nicht aus der Ablage heraus: kein Angebot, kein Gold
       if (engine.getSummonBlockedFor?.(pi, CARD_NAME)) return;   // Beschwörungssperre (Remora, Grinning Cat …): kein Angebot, sonst wäre das Gold umsonst bezahlt
-      if (eligibleSummonZones(engine, pi, CARD_NAME, { nachKontrolle: true }).length === 0) return;   // Kontrolle statt Seite (Styx 28.9.)
+      if (eligibleSummonZones(engine, pi, CARD_NAME, { nachKontrolle: true, quelle: 'discard' }).length === 0) return;   // Kontrolle statt Seite (Styx 28.9.)
 
       const bestaetigt = await engine.promptGeneric(pi, {
         type: 'confirm',
@@ -118,7 +118,7 @@ module.exports = {
       gs[RESOLVING][pi] = true;
       try {
         // Erst die Zone, dann das Gold: sie ist für die Dauer der Bezahlung reserviert (Spielgestalter 23.12.2026) — daran gekettete Effekte (Criminal Monkee …) können sie nicht nehmen.
-        const zonenJetzt = () => eligibleSummonZones(engine, pi, CARD_NAME, { nachKontrolle: true });   // Kontrolle statt Seite (Styx 28.9.)
+        const zonenJetzt = () => eligibleSummonZones(engine, pi, CARD_NAME, { nachKontrolle: true, quelle: 'discard' });   // Kontrolle statt Seite (Styx 28.9.)
         const zonen = zonenJetzt();
         if (zonen.length === 0) return;
         let ziel = zonen[0];

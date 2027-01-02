@@ -88,7 +88,7 @@ const OPFER_REVIVE_HALTEPUNKTE = new Set(['afterAllStatusDamage', 'afterSpellRes
 // vor ihnen gleicht `statusAnhaengselAbgleichen` die Status der Anhängsel (Stowaway, Curse …) sofort ab, statt erst im nächsten `sync()`. Bewusst NICHT bei `onStatusRemoved`/`onStatusApplied`:
 // Johannas Heilung der Verbündeten (Auftauen) läuft über diese Meldung und soll VOR dem Ruhen laufen (geheilte Anhängsel gehen in die Ablage); den Rest holt das nächste `sync()`.
 const STATUS_ABGLEICH_HOOKS = new Set(['onHeroKO', 'onCardEnterZone', 'onCardLeaveZone', 'onTurnStart']);
-const { handSizeWithoutResolving, handIndicesWithoutResolving, spielfrageNichtAusHand, getResolvingHandIndex: aufloesenderIndex, aufloesendeIndizes, nichtHandIndizes, wirkendeHandkopie } = require('./_hand-resolve');   // v1288 (+ Z4: Handindizes ohne aufloesende Karte)
+const { handSizeWithoutResolving, handIndicesWithoutResolving, spielfrageNichtAusHand, getResolvingHandIndex: aufloesenderIndex, aufloesendeIndizes, nichtHandIndizes, wirkendeHandkopie, aufloesenderPlatzGenau, zusatzPlatz } = require('./_hand-resolve');   // v1288 (+ Z4: Handindizes ohne aufloesende Karte)
 // Wohin die gerade auflösende KARTE geht (aufs Brett, zurück auf die Hand, schon früh abgelegt): gehört genau EINER Auflösung, verschachtelt über `engine.innererGuss`.
 const VERBLEIB_MARKEN = ['_spellPlacedOnBoard', '_spellReturnToHand', '_spellFruehAbgelegt'];
 const { loadCardEffect, nameToFile } = require('./_loader');
@@ -16990,7 +16990,7 @@ class GameEngine {
       // `_handCardPileOwner` und actionDiscardHandCard.
       const pileOwner = this._handCardPileOwner(playerIdx, cardName);
       (this.gs.players[pileOwner] || ps).discardPile.push(cardName);
-      const inst = this.findCards({ owner: playerIdx, zone: ZONES.HAND, name: cardName })[0];
+      const inst = this.entnommeneHandinstanz(playerIdx, cardName);
       // Expliziter Per-Karte-Flug vom exakten Hand-Slot (gleiches
       // Muster wie actionPromptForceDiscard): Broadcast VOR sync, der
       // Client fängt das Slot-Rect, solange React den Slot noch hält.
@@ -25086,9 +25086,10 @@ this._deathWatch = (this._deathWatchStack || []).length
   _consumeHandCardOrigin(pi, cardName, handIdx) {
     const hps = this.gs.players[pi];
     // Ohne Platzangabe, und die Karte löst gerade auf und liegt noch auf der Hand (Forbidden Zone, Cell Escape …): IHR Platz zählt, nicht eine gleichnamige gestohlene Kopie daneben.
-    if (!Number.isInteger(handIdx) && hps?._handResolving) {
-      const k = Object.keys(hps._handResolving).find(x => hps._handResolving[x]?.n === cardName && hps.hand?.[+x] === cardName);
-      if (k != null) handIdx = +k;
+    // Auch im inneren Guss (Learning → Forbidden Zone): `aufloesenderPlatzGenau` kennt beide.
+    if (!Number.isInteger(handIdx)) {
+      const k = aufloesenderPlatzGenau(hps, cardName);
+      if (k >= 0) handIdx = k;
     }
     const vorSplice = Number.isInteger(handIdx) && hps?.hand?.[handIdx] === cardName;   // Karte liegt noch an ihrem Platz
     // Skulltop Castle: Marke der Karte VOR dem Verbrauch der Herkunft lesen (Platz bzw. Entfernt-Liste des Splice-Abfangs)
@@ -25644,7 +25645,7 @@ this._deathWatch = (this._deathWatchStack || []).length
             resolvedCardName = cardName;
             // Snapshot the instance BEFORE delete-rescue runs (rescue
             // may untrack it as part of summoning a fresh copy).
-            resolvedInst = this.findCards({ owner: playerIdx, zone: ZONES.HAND, name: cardName })[0] || null;
+            resolvedInst = this.entnommeneHandinstanz(playerIdx, cardName);
             if (deleteMode) {
               rescuedFromDelete = await this._tryBeforeDelete(cardName, playerIdx, {
                 fromZone: ZONES.HAND, fromInstance: resolvedInst,
@@ -25685,7 +25686,7 @@ this._deathWatch = (this._deathWatchStack || []).length
             } else continue;
           }
           resolvedCardName = result.cardName;
-          resolvedInst = this.findCards({ owner: playerIdx, zone: ZONES.HAND, name: result.cardName })[0] || null;
+          resolvedInst = this.entnommeneHandinstanz(playerIdx, result.cardName);
           if (deleteMode) {
             rescuedFromDelete = await this._tryBeforeDelete(result.cardName, playerIdx, {
               fromZone: ZONES.HAND, fromInstance: resolvedInst,
@@ -29497,7 +29498,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       if (ps._artifactLockTurn === this.gs?.turn
           && this._getCardDB()[cardName]?.cardType === 'Artifact') return true;
       // Z6 (F02-23): Item Lock verlangt eine ANDERE Handkarte als Kosten (wie `validateActionPlay`: mindestens 2 Handkarten).
-      if (ps.itemLocked && (ps.hand || []).length < 2
+      if (ps.itemLocked && (ps.hand || []).length < ((ps.hand || []).includes(cardName) ? 2 : 1)   // aus Crestinas Vorrat gespielt genügt eine
           && this._getCardDB()[cardName]?.cardType === 'Artifact') return true;
       const sc = loadCardEffect(cardName);
       if (sc?.blockedBySummonLock && ps.summonLocked) return true;
@@ -31586,6 +31587,35 @@ this._deathWatch = (this._deathWatchStack || []).length
     return ps?._handPlayLock ? liste.filter(n => !this._handSperreAktiv(ps, n)) : liste;   // Hand-Spielsperre: gesperrte Karten stehen keinem Effekt zur Verfügung
   }
 
+  /**
+   * Dasselbe mit Plätzen, für Effekte, die je Kopie prüfen: `[{ name, ausVorrat, idx, ort }]` ohne gerade auflösende und gesperrte Karten. `ort` = Angabe für die Stufe (`aktuelleStufe`,
+   * `heroMeetsLevelReq` …): diese Handkopie bzw. bei einer Vorratskarte die namensweite Handrechnung.
+   */
+  handUndVorratPlaetze(playerIdx) {
+    const ps = this.gs.players[playerIdx], hand = new Set(this._handIndizesOhneAufloesende(ps)), vorrat = new Set(require('./_hand-resolve').eligibleCreationIndices(ps));
+    return this._rxKandidaten(ps).filter(k => (k.ausVorrat ? vorrat : hand).has(k.idx) && !this.handEinsatzGesperrt(playerIdx, k.cardName))
+      .map(k => ({ name: k.cardName, ausVorrat: k.ausVorrat, idx: k.idx, ort: k.ausVorrat ? {} : { handIdx: k.idx } }));
+  }
+
+  /** Die Kopie, die ein Effekt nach der Wahl von `cardName` nimmt: die Handkopie aus `handkopieMitStufe`, sonst die aus dem Vorrat. @returns {{liste,ausVorrat,idx}|null} (für `rxNimm`, `handkarteZurueck`) */
+  handOderVorratKopie(playerIdx, cardName, opts = {}) {
+    const ps = this.gs.players[playerIdx], idx = this.handkopieMitStufe(playerIdx, cardName, opts);
+    if (idx >= 0) return { liste: ps.hand, ausVorrat: false, idx };
+    const v = this.handUndVorratPlaetze(playerIdx).find(k => k.ausVorrat && k.name === cardName);
+    return v ? { liste: ps.creationZone, ausVorrat: true, idx: v.idx } : null;
+  }
+
+  /**
+   * Die Wirk-Instanz einer Karte, die ein Effekt GERADE von ihrer Quelle `q` genommen hat und gleich ins Spiel bringt (Area): sie gehört weiter dem BESITZER der Karte (gestohlene Handkarte).
+   * Ohne `q` (Deck, Ablage): dem Spieler.
+   */
+  wirkInstanzNachEntnahme(playerIdx, cardName, q = null, heroIdx = -1) {
+    const besitzer = q && !q.ausVorrat ? this._consumeHandCardOrigin(playerIdx, cardName) : playerIdx;
+    const inst = this._trackCard(cardName, playerIdx, 'hand', heroIdx, -1);
+    inst.originalOwner = besitzer;
+    return inst;
+  }
+
   /** Entnimmt die erste Kopie von `cardName` aus Hand, sonst benutzbarem Vorrat. @returns {{liste,ausVorrat,idx}|null} die Quelle (fuer `handkarteZurueck`) oder `null`. */
   handkarteNehmen(playerIdx, cardName) {
     const ps = this.gs.players[playerIdx];
@@ -33165,9 +33195,8 @@ this._deathWatch = (this._deathWatchStack || []).length
    * Hand-Splice gerufen; darf keinen Zustand veraendern ausser dem eigenen
    * Instanz-Zaehler. Rueckgabewert egal. `lvOpts`: die Angaben, mit denen
    * `heroMeetsLevelReq` gerade geprüft hat (Handkopie, Hand des Kontrolleurs).
-   * Gerufen fuer das Handspiel, die Sofortaktion (`_resolveImmediateActionPick`)
-   * und ueber `spellOhneAktionMelden` fuer Reactions und Surprises — nicht fuer
-   * Effekt-Casts aus Deck/Ablage (castSpellFromPool), die keine Level-Pruefung durchlaufen.
+   * Gerufen fuer das Handspiel und ueber `_gussStufeMelden` fuer jeden Guss per Effekt, der die
+   * Stufe verlangt (Sofort-Guss, `innererGuss` mit `stufe`, Reactions, Surprises).
    */
   _notifyPlayValidated(ownerIdx, heroIdx, cardData, handIndex, lvOpts = {}) {
     for (const { inst, script } of this._lauscherAuf(ownerIdx, 'onPlayValidated')) {
@@ -33192,12 +33221,24 @@ this._deathWatch = (this._deathWatchStack || []).length
    * Spell, der danach negiert wird. `lvOpts` wie bei der Prüfung in `_canHeroActivateSurprise`.
    */
   async spellOhneAktionMelden(pi, seite, heroIdx, cardName, lvOpts = {}) {
+    if (this._gussStufeMelden(pi, seite, heroIdx, cardName, lvOpts)) await this._spellOhneAktionEinloesen(pi, seite, heroIdx, cardName);
+  }
+
+  /**
+   * Ein Hero wirkt einen Spell über einen Effekt und musste dafür die Stufe erfüllen (Sofort-Guss, Learning, Taio, Archibald, Love Shot, Friedhelm, Reactions): dieselbe Meldung wie beim
+   * Handspiel (`onPlayValidated`: Forbidden Grimoire), solange die Karte noch an ihrem Platz liegt. `lvOpts` = womit die Stufe geprüft wurde. Wer „regardless of its level" wirkt, ruft nicht.
+   */
+  _gussStufeMelden(pi, seite, heroIdx, cardName, lvOpts = {}) {
     const cd = this._getCardDB()[cardName];
-    if (cd?.cardType !== 'Spell' || !Number.isInteger(heroIdx) || heroIdx < 0 || !isSeat(this, seite)) return;
-    if (!this._lauscherAuf(seite, 'onSpellOhneAktion').length) return;
+    if (cd?.cardType !== 'Spell' || !Number.isInteger(heroIdx) || heroIdx < 0 || !isSeat(this, seite)) return false;
+    if (!this._lauscherAuf(seite, 'onPlayValidated').length) return false;
     const lv = { ...(seite !== pi ? { levelSourcePi: pi } : {}), ...lvOpts };
-    if (!this.heroMeetsLevelReq(seite, heroIdx, cd, lv)) return;   // ein Effekt ließ ihn ohne Rücksicht auf die Stufe wirken
-    this._notifyPlayValidated(seite, heroIdx, cd, undefined, lv);
+    if (!this.heroMeetsLevelReq(seite, heroIdx, cd, lv)) return false;   // ein Effekt ließ ihn ohne Rücksicht auf die Stufe wirken
+    this._notifyPlayValidated(seite, heroIdx, cd, lv.handIdx, lv);
+    return true;
+  }
+
+  async _spellOhneAktionEinloesen(pi, seite, heroIdx, cardName) {
     for (const { inst, script } of this._lauscherAuf(seite, 'onSpellOhneAktion')) {
       try { await script.onSpellOhneAktion(this, inst, { pi, heroIdx, cardName }); }
       catch (err) { console.error(`[Engine] onSpellOhneAktion failed for "${inst.name}":`, err.message); }
@@ -33779,7 +33820,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       if (!platzArt || !this._platzStufeOk(playerIdx, cardName, heroIdx, _leihSeite ?? playerIdx, platzArt)) return { retry: true };
       const absichtZurueck = this.handPlatzAbsicht(playerIdx, platzArt, { heroIdx, slotIdx: zoneSlot, heroOwner: _leihSeite ?? playerIdx });
 
-      quelle.splice(handIndex, 1);
+      if (fromCreation) this._rxAbgang(ps, { liste: quelle, ausVorrat: true, idx: handIndex }); else quelle.splice(handIndex, 1);
 
       // Route through `summonCreatureWithHooks` so beforeSummon (sacrifice
       // costs, by-Cosmic gates, etc.) fires. The earlier path called
@@ -33827,6 +33868,7 @@ this._deathWatch = (this._deathWatchStack || []).length
           // handIndex-basierte Effekte sichtbar.
           const _retIdx = Math.min(handIndex, quelle.length);
           quelle.splice(_retIdx, 0, cardName);
+          if (fromCreation) this._trackCard(cardName, playerIdx, ZONES.CREATION);
           this._broadcastEvent('play_pile_transfer', {
             owner: playerIdx, cardName, from: 'hand', to: 'hand',
             fromHandIdx: _retIdx, toHandIdx: _retIdx,
@@ -33869,8 +33911,6 @@ this._deathWatch = (this._deathWatchStack || []).length
       const zusage = this._zusageAuftrittVormerken(config.zusageAuftritt, playerIdx);   // v1302
       const _hauptVorher = this.gs._hauptaktionsSpiel;
       if (angebot.ladung?.haupt) this.gs._hauptaktionsSpiel = { pi: playerIdx, cardName };   // `spielNimmtHauptaktion`: keine Wahl „zusätzliche Aktion?" (Fire Bolts)
-      this._notifyPlayValidated(_leihSeite ?? playerIdx, heroIdx, cardData, fromCreation ? undefined : handIndex,   // wie das Handspiel (Forbidden Grimoire)
-        { ...(fromCreation ? {} : { handIdx: handIndex }), ...(_leihSeite != null ? { levelSourcePi: playerIdx } : {}) });
       let r;
       try {
       r = await this._castSpellImmediately(playerIdx, heroIdx, cardName, {
@@ -34413,7 +34453,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     const wirkerZurueck = !kreatur && (held || gs._spellCasterOverride?.heroIdx !== heroIdx) ? this._heldWirkt() : null;
     const eintrag = ps ? zusatzBeginnen(ps, cardName, vorrat, platz) : null;
     let stand = null;
-    const lesen = () => stand || { aufsBrett: !!gs._spellPlacedOnBoard, zurueck: !!gs._spellReturnToHand && !gs._spellPlacedOnBoard, weg: !!eintrag?.weg };
+    const lesen = () => stand || { aufsBrett: !!gs._spellPlacedOnBoard, zurueck: !!gs._spellReturnToHand && !gs._spellPlacedOnBoard, weg: !!eintrag?.weg, platz: eintrag ? zusatzPlatz(ps, eintrag) : -1 };   // `platz`: wo die gewirkte Kopie JETZT auf der Hand liegt (die Hand kann sich verschoben haben); -1 = unbekannt
     return { lesen, ende: () => {
       if (stand) return stand;
       stand = lesen();
@@ -34512,8 +34552,11 @@ this._deathWatch = (this._deathWatchStack || []).length
     if (fromZone === 'deck') {
       pool.splice(poolIndex, 1);
     }
+    const _vorherDa = new Set(this.cardInstances.filter(c => c.name === cardName));
     const inst = this._trackCard(cardName, playerIdx, 'hand', heroIdx, -1);
     inst._spielInstanz = true;   // neben der Handinstanz (`istSpielInstanz`)
+    // Kartenbesitzer der gewirkten Kopie (gestohlene Handkarte) — wie beim Handspiel schon VOR `onPlay`: ein Anhängsel oder eine Area übernimmt ihn von hier.
+    inst.originalOwner = pool === ps.hand ? (this._handOriginAt(ps, poolIndex) ?? playerIdx) : (opts.kartenBesitzer ?? playerIdx);
     if (opts.stackInst) inst.vomCoolnessStack = opts.stackInst;   // Bifab, String of Fine: wirken nur vom Coolness Stack
     if (wirkerSeite !== playerIdx) inst.heroOwner = wirkerSeite;   // Als Vorgabe 29.9.
     const _cancelVorher = this.gs._spellCancelled;
@@ -34526,11 +34569,14 @@ this._deathWatch = (this._deathWatchStack || []).length
     // Hand (damit man sie nicht selbst abwirft) und tauchte danach wieder
     // auf — und wer anschliessend in der Zielwahl abbrach, hatte die
     // Abwuerfe umsonst bezahlt. Die Hoehe steht beim Wirken fest.
+    const _stufeWie = pool === ps.hand ? { handIdx: poolIndex } : pool === ps.creationZone ? {} : opts.wieAusHand ? { ohneHandkopie: true } : { pileSide: 'flug' };   // keine Handkarte: kein Rabatt einer gleichnamigen Handkopie
     let _wisdomKosten = (cardData.cardType === 'Spell' && !opts.ohneWisdom)   // `ohneWisdom`: regardless of its level (Ghostly Warning, Atta) - keine Wisdom-Abwuerfe
       ? this.getWisdomDiscardCost(wirkerSeite, heroIdx, cardData,
           (fromZone === 'hand' && pool === ps.hand) ? poolIndex : undefined,
-          wirkerSeite !== playerIdx ? playerIdx : undefined) : 0;   // wie doPlaySpell: Seite des Wirkers; W15b (C2): konkrete Handkopie; W16a (Frage 6): auch beim geliehenen Helden (Hand des Kontrolleurs)
+          wirkerSeite !== playerIdx ? playerIdx : undefined,
+          'handIdx' in _stufeWie ? undefined : _stufeWie) : 0;   // wie doPlaySpell: Seite des Wirkers; W15b (C2): konkrete Handkopie; W16a (Frage 6): auch beim geliehenen Helden (Hand des Kontrolleurs)
     const _verbleibRahmen = this._verbleibRahmen(cardName, { ps: fromZone === 'hand' && (pool === ps.hand || pool === ps.creationZone) ? ps : null, vorrat: pool === ps.creationZone, platz: poolIndex, heroIdx, held: !!opts.heldWirkt });
+    const _stufeGemeldet = !opts.ohneWisdom && !this.gs._spellCasterCreature && this._gussStufeMelden(playerIdx, wirkerSeite, heroIdx, cardName, _stufeWie);   // Forbidden Grimoire
     this.gs._immediateActionContext = true;
     // ★ v1469 (Als Befund 28.9.: „Bartas hat mich nicht gepromptet, ein
     // zweites Ziel mit ‚Phoenix Tackle' anzugreifen"). Der Sofort-Guss
@@ -34579,6 +34625,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     this.gs._wirkerSeite = { pi: playerIdx, heroIdx, heroOwner: wirkerSeite };
     // Liegt die Karte schon in der Ablage (Chaos-Diamond), zaehlt sie sich
     // nicht selbst mit („keine Karte zaehlt sich selbst", `zaehleInAblage`).
+    let _platzHand = poolIndex;   // Handplatz der gewirkten Kopie am Ende (die Hand kann sich während der Auflösung verschoben haben)
     let _karteWeg = false;   // sie hat die Hand schon selbst verlassen (Live Show, Mass Multiplication …)
     const _gussHandVorher = this.gs._gussAusHand;   // Herkunft des laufenden Sofort-Gusses für `afterSpellPrevented` (`spellFromHand`, Acid Rain)
     this.gs._gussAusHand = fromZone === 'hand' && pool === ps.hand;
@@ -34716,6 +34763,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       _aufsBrett = _verbleib.aufsBrett || !!_buddyTicket?.token || inst.zone === ZONES.AREA || !!inst._areaGelegt;   // W67a: Inyas Token ersetzt die Ablage (Karte liegt als Buddy auf dem Brett)
       _kehrtZurueck = _verbleib.zurueck && !_aufsBrett;
       _karteWeg = _verbleib.weg;
+      if (_verbleib.platz >= 0) _platzHand = _verbleib.platz;
       this.gs._spellResolutionDepth = Math.max(0, (this.gs._spellResolutionDepth || 1) - 1);
       if (cardData.cardType === 'Spell') this._popResolvingSpell();
       if (cardData.cardType === 'Spell' || cardData.cardType === 'Attack') this._popResolvingPlay();
@@ -34778,6 +34826,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     // der Ablage.
     // Rocket Fist: zurück auf die Hand statt in die Ablage — außer Vampire on Fire löscht sie stattdessen (`_attaLoescht`: derselbe Weg in den Gelöscht-Stapel).
     let _rueckGeloescht = false;
+    const _vomPlatz = (idx) => (pool === ps.creationZone ? this._rxAbgang(ps, { liste: pool, ausVorrat: true, idx }) : pool.splice(idx, 1));   // Crestinas Vorrat: samt der Vorrats-Instanz
     if (_karteWeg) {
       // Die Karte hat die Hand schon während ihrer Auflösung verlassen (und liegt in ihrem Stapel): keine zweite Kopie nehmen, nichts noch einmal ablegen.
     } else if (_kehrtZurueck) {
@@ -34797,14 +34846,16 @@ this._deathWatch = (this._deathWatchStack || []).length
       // v1364: die Karte liegt jetzt auf dem Brett (Attachment) — sie
       // verlaesst die Hand ohne Ablage und ohne Stapelflug.
       if (fromZone !== 'deck') {
-        const _brettIdx = (pool[poolIndex] === cardName) ? poolIndex : pool.indexOf(cardName);   // Ancient Guardian Statue: die GEWÄHLTE Kopie verlässt die Hand, nicht die erste gleichen Namens
+        const _brettIdx = (pool[_platzHand] === cardName) ? _platzHand : pool.indexOf(cardName);   // Ancient Guardian Statue: die GEWÄHLTE Kopie verlässt die Hand, nicht die erste gleichen Namens
         if (_brettIdx >= 0) {
           // W63c: gestohlene Handkarte legt sich aufs Brett (Anhaengsel/Area per Sofort-Guss): die Brettinstanz gehoert dem BESITZER
           const _brettBesitzer = (pool === ps.hand) ? this._consumeHandCardOrigin(playerIdx, cardName, _brettIdx) : (opts.kartenBesitzer ?? playerIdx);
-          pool.splice(_brettIdx, 1);
+          _vomPlatz(_brettIdx);
+          const _handRest = this.cardInstances.findLast(c => c !== inst && c._ausHandEntnommen && c.owner === playerIdx && c.zone === ZONES.HAND && c.name === cardName);
+          if (_handRest) this._untrackCard(_handRest.id);   // die Karte liegt jetzt mit eigener Instanz auf dem Brett
           if (_brettBesitzer !== playerIdx) {
             const _brettInst = (inst.zone && inst.zone !== 'hand') ? inst
-              : [...this.cardInstances].reverse().find(c => c.name === cardName && (c.zone === ZONES.SUPPORT || c.zone === ZONES.AREA) && c.originalOwner === c.owner);
+              : this.cardInstances.findLast(c => c.name === cardName && (c.zone === ZONES.SUPPORT || c.zone === ZONES.AREA) && !_vorherDa.has(c));   // nur die Karte dieses Gusses, keine gleichnamige daneben
             if (_brettInst && !_brettInst._herkunftGestempelt) _brettInst.originalOwner = _brettBesitzer;
           }
           this.sync();
@@ -34832,7 +34883,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       // ★ Vorlauf (Trample Sounds in the Forest, Al 30.10.): eine Karte, die mit diesem Zauber ablaufen soll, fliegt ZUERST (kurzer Abstand), dann der Zauber.
       // Vor der Indexbestimmung: ihre Entnahme verschiebt die Handplätze.
       if (typeof opts.ablageVorspann === 'function') { const _v = opts.ablageVorspann; opts.ablageVorspann = null; await _v(); }
-      const _endIdx = (pool[poolIndex] === cardName) ? poolIndex : pool.indexOf(cardName);   // Ancient Guardian Statue: die GEWÄHLTE Kopie verlässt die Hand (Handindex-Felder hängen an der Kopie), nicht die erste gleichen Namens
+      const _endIdx = (pool[_platzHand] === cardName) ? _platzHand : pool.indexOf(cardName);   // Ancient Guardian Statue: die GEWÄHLTE Kopie verlässt die Hand (Handindex-Felder hängen an der Kopie), nicht die erste gleichen Namens
       if (_endIdx >= 0) {
         // W63c: gestohlene Handkarte (Sofort-Guss: Hu, Coffee, Learning …) → Ablage des permanenten Besitzers; Herkunft VOR dem Splice
         const _ablageBesitzer = (pool === ps.hand) ? this._consumeHandCardOrigin(playerIdx, cardName, _endIdx) : (opts.kartenBesitzer ?? playerIdx);
@@ -34841,7 +34892,7 @@ this._deathWatch = (this._deathWatchStack || []).length
           fromHandIdx: _endIdx,
           ...(_ablageBesitzer !== playerIdx ? { fromOwner: playerIdx, toOwner: _ablageBesitzer } : {}),
         });
-        pool.splice(_endIdx, 1);
+        _vomPlatz(_endIdx);
         if (_attaLoescht) (this.gs.players[_ablageBesitzer] || ps).deletedPile.push(cardName);
         else (this.gs.players[_ablageBesitzer] || ps).discardPile.push(cardName);
         // ★ v1323 (Tester-Befund 23.9., Yukana): SOFORT synchronisieren —
@@ -34886,7 +34937,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     if (opts.alsZusatzaktion && !this.gs.result) {
       await this.meldeGussAlsAktion(playerIdx, _platzJetzt, cardName, { heroIdxWirkzeit: heroIdx, ...(wirkerSeite !== playerIdx ? { heroOwner: wirkerSeite } : {}),
         ...(_freiStattHaupt ? { ohneMissionLadung: true } : _ladung ? { ladung: _ladung } : { ohneMissionLadung: true, hauptaktion: !!opts.hauptaktion }) });
-    }
+    } else if (_stufeGemeldet && !this.gs.result) await this._spellOhneAktionEinloesen(playerIdx, wirkerSeite, _platzJetzt, cardName);   // Friedhelm: die Aktion meldet sein Hero-Effekt, nicht der Spell
     // ★ 14.12.2026: Zusatzaktion ohne Aktionsmeldung (Time Distortion, `pruefenZusatz`) — die zu Beginn gebuchte Mission-Ladung ist verbraucht.
     this.zusatzaktionFest(_ladung, { heroIdx });
     // ── Immediately end your turn afterwards: auch beim Sofort-Guss ──
@@ -34927,6 +34978,7 @@ this._deathWatch = (this._deathWatchStack || []).length
    * — Marken, Verbleib, Handplatz, Wirker und Nachbereitung wie in `_sofortGuss`/`doPlaySpell`. Ablauf im Skript:
    *   const rahmen = engine.innererGuss(pi, name, { heroIdx, heroOwner });          // vor Kosten/Kettenfenster: Marken und Verbleib des äußeren Gusses beiseite. `heroIdx` weglassen, wenn eine
    *                                                                                  // Creature wirkt; `aufHand`: die Karte liegt während des Gusses noch auf der Hand (`ausVorrat`: in Crestinas Vorrat)
+   *                                                                                  // `platz`: ihr Handplatz; `stufe`: der Hero musste die Stufe erfüllen (`_gussStufeMelden`)
    *   …Kosten, Kettenfenster, `onPlay`, `afterSpellResolved`…
    *   if (!abgebrochen) await rahmen.negiertMelden({ kette: _pk, ausHand });         // negiert = gespielt: Einmal-Limits, `afterSpellPrevented` (tut nichts, wenn nicht negiert)
    *   const { aufsBrett, zurueck, weg } = rahmen.ende({ inst, abgebrochen });        // Verbleib DIESER Karte (vorher: `rahmen.verbleib()`; `weg`: hat die Hand schon selbst verlassen → nichts mehr entnehmen/ablegen); Marken
@@ -34935,11 +34987,12 @@ this._deathWatch = (this._deathWatchStack || []).length
    *   …Karte ablegen, `effektGussVerbuchen`, zählen…
    *   await rahmen.folgen();                                                         // „Immediately end your turn afterwards", nachträglich verbrauchte Aktion (nur auf oberster Ebene)
    */
-  innererGuss(playerIdx, cardName, { heroIdx = -1, heroOwner = playerIdx, wirdZurKarte = false, aufHand = false, ausVorrat = false } = {}) {
+  innererGuss(playerIdx, cardName, { heroIdx = -1, heroOwner = playerIdx, wirdZurKarte = false, aufHand = false, ausVorrat = false, platz = null, stufe = null } = {}) {   // `platz`: Handplatz der gewirkten Kopie; `stufe`: der Hero musste die Stufe erfüllen — womit sie geprüft wurde (`_gussStufeMelden`)
     const gs = this.gs;
+    if (stufe) this._gussStufeMelden(playerIdx, heroOwner, heroIdx, cardName, stufe);
     const zurueck = this.gussMarkenBeiseite({ wirdZurKarte });
     // Der Hero ist der Wirker; wirkt eine Creature Chaos Magic, bleibt sie es auch für den Spell, zu dem es wird.
-    const verbleibRahmen = this._verbleibRahmen(cardName, { ps: aufHand ? gs.players[playerIdx] : null, vorrat: ausVorrat, heroIdx, held: !wirdZurKarte, kreatur: heroIdx < 0 });
+    const verbleibRahmen = this._verbleibRahmen(cardName, { ps: aufHand ? gs.players[playerIdx] : null, vorrat: ausVorrat, platz, heroIdx, held: !wirdZurKarte, kreatur: heroIdx < 0 });
     const zugendeVorher = gs._spellEndsTurn;
     const gestaltVorher = gs._kartenGestalt;   // „becomes the revealed Spell": der laufende Wurf heißt jetzt so (`laufenderWurf`, Cheering Rabbit)
     if (wirdZurKarte) gs._kartenGestalt = { tiefe: (gs._resolvingPlayStack || []).length, name: cardName };
@@ -37405,10 +37458,11 @@ this._deathWatch = (this._deathWatchStack || []).length
   getBlockedSpells(playerIdx, namen = null) {
     const ps = this.gs.players[playerIdx];
     if (!ps) return [];
+    if (!namen) return this.gesperrteKartennamen(playerIdx, n => this.getBlockedSpells(playerIdx, [n]).length > 0);
     const blocked = [];
     const seen = new Set();
     const allCards = this._getCardDB();
-    for (const cardName of (namen || ps.hand || [])) {
+    for (const cardName of namen) {
       if (seen.has(cardName)) continue;
       seen.add(cardName);
       const script = loadCardEffect(cardName);
@@ -37515,10 +37569,19 @@ this._deathWatch = (this._deathWatchStack || []).length
   getUnactivatableArtifacts(playerIdx) {
     const ps = this.gs.players[playerIdx];
     if (!ps) return [];
-    // Der Client graut nach NAMEN aus, auch Crestinas Vorrat: gesperrt ist ein Name nur, wenn keine seiner Kopien (Hand oder Vorrat) spielbar ist.
+    return this.gesperrteKartennamen(playerIdx, (name, ausVorrat) => this._artefaktUnspielbar(playerIdx, name, ausVorrat));
+  }
+
+  /**
+   * ★ Ausgrauen: der Client graut nach NAMEN aus, die Hand UND Crestinas Vorrat („as if they were part of your hand"). Gesperrt ist ein Name nur, wenn keine seiner Kopien (Hand oder Vorrat)
+   * spielbar ist. JEDE Namensliste für den Client läuft hierüber. @param {(name: string, ausVorrat: boolean) => boolean} gesperrt
+   */
+  gesperrteKartennamen(playerIdx, gesperrt) {
+    const ps = this.gs.players[playerIdx];
+    if (!ps) return [];
     const hand = new Set(ps.hand || []), vorrat = new Set(ps.creationZone || []);
-    return [...new Set([...hand, ...vorrat])].filter(name => (!hand.has(name) || this._artefaktUnspielbar(playerIdx, name, false))
-      && (!vorrat.has(name) || spielfrageNichtAusHand(ps, () => this._artefaktUnspielbar(playerIdx, name, true))));
+    return [...new Set([...hand, ...vorrat])].filter(name => (!hand.has(name) || gesperrt(name, false))
+      && (!vorrat.has(name) || spielfrageNichtAusHand(ps, () => gesperrt(name, true))));
   }
 
   /** Eine Karte aus Hand bzw. Crestinas Vorrat (`ausVorrat`): scheitert sie jetzt an ihrem eigenen Tor, einer Sperre oder einem fehlenden Ausrüstungsziel? */
@@ -59800,6 +59863,9 @@ this._deathWatch = (this._deathWatchStack || []).length
       try {
         erg = await resolve(...a);
         if (_pflicht && erg?.cancelled && this.zwangVerzichtet()) { const { cancelled, ...rest } = erg; erg = rest; }   // freiwilliger Teil ausgelassen: gespielt, kein Rückzug
+      } catch (err) {   // gewollter Abbruch (im Trefferfenster negiert, „negate that effect"): wie am Kettenglied nur das Ende der Wirkung — der Aufrufer legt die Karte ab (Unwanted Audience)
+        if (!err?._reaktionNegiert && !err?._effektNegiert) throw err;
+        erg = { negiert: true };
       } finally { if (_pflicht) this.zwangBeenden(); }
       // Negation in der Zielwahl ≠ Abbruch: das Skript sieht nur eine leere Wahl und meldet `cancelled` — die Karte ist aber gespielt und negiert (Ablage, nicht Hand).
       // Karten mit eigener Kostenrechnung zahlen in ihrem Rumpf; wurde sie vor der Zahlung negiert (Dream Dust, Party Crasher …), ist der Preis trotzdem fällig.
@@ -64005,7 +64071,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     const { idx, eintrag } = wirkendeHandkopie(ps, cardName);   // die gerade wirkende Karte, nicht die äußere, in der sie auflöst (You are the Chosen One!!! → Finders Keepers)
     if (idx < 0) return null;
     const name = ps.hand[idx];
-    const ziel = this._consumeHandCardOrigin(pi, name);
+    const ziel = this._consumeHandCardOrigin(pi, name, idx);   // IHR Platz: im inneren Guss (Hu, Learning …) kennt die Namenssuche nur die äußere Karte
     // Atta als Wirker: „Spells this Hero uses that would be sent to the discard pile are deleted instead" — derselbe Ersatz wie auf dem Normalweg des Servers.
     const w = this.gs._wirkerSeite;
     const geloescht = w?.pi === pi && hasCardType(this._getCardDB()[name], 'Spell') && this.spellGoesToDeletedInstead(w.heroOwner ?? pi, w.heroIdx);
@@ -66172,6 +66238,9 @@ this._deathWatch = (this._deathWatchStack || []).length
    */
   aufloesendeKarteVonDerHand(playerIdx, cardName) {
     const ps = this.gs.players[playerIdx];
+    // Innerer Guss (Sofort-Aktion, Learning …): Name und Instanz bleiben bis zu seinem Ende auf der Hand, der Guss nimmt genau SEINE Kopie heraus — hier die erste gleichnamige auszutragen vertauschte eigene und gestohlene.
+    const innen = wirkendeHandkopie(ps, cardName);
+    if (innen.eintrag && innen.idx >= 0) return this._findHandInstanceAt(playerIdx, innen.idx);
     const inst = this.aufloesendeInstanz(playerIdx, cardName) || this.cardInstances.find(c => c.owner === playerIdx && c.zone === ZONES.HAND && c.name === cardName) || null;
     if (ps?._resolvingCard?.name === cardName) {
       const pool = ps._resolvingCard.fromCreation ? ps.creationZone : ps.hand;
@@ -66277,14 +66346,15 @@ this._deathWatch = (this._deathWatchStack || []).length
   _handInstanzenAbgleichen() {
     const gruppen = new Map();
     for (const c of this.cardInstances) {
-      if (c.zone !== ZONES.HAND) continue;
-      const k = c.owner + '|' + c.name;
+      if (c.zone !== ZONES.HAND && c.zone !== ZONES.CREATION) continue;   // Crestinas Vorrat genauso: eine daraus gespielte Karte hinterlässt keine zweite Instanz
+      const k = c.zone + '|' + c.owner + '|' + c.name;
       const g = gruppen.get(k);
       if (g) g.push(c); else gruppen.set(k, [c]);
     }
     for (const g of gruppen.values()) {
       let soll = 0;
-      for (const n of (this.gs.players[g[0].owner]?.hand || [])) if (n === g[0].name) soll++;
+      const ps = this.gs.players[g[0].owner];
+      for (const n of ((g[0].zone === ZONES.HAND ? ps?.hand : ps?.creationZone) || [])) if (n === g[0].name) soll++;
       let zuviel = g.length - soll;
       if (zuviel > 0 && this._handInstanzWirktNach(g[0].name)) continue;
       if (zuviel > 0) for (const c of g.map((x, i) => [x._ausHandEntnommen ? 0 : x.heroIdx >= 0 ? 1 : 2, i, x]).sort((a, b) => a[0] - b[0] || a[1] - b[1]).map(e => e[2])) { if (zuviel-- <= 0) break; this._untrackCard(c.id); c._handLeiche = true; }
@@ -70333,7 +70403,8 @@ this._deathWatch = (this._deathWatchStack || []).length
     // diese Kopie, ohne ihn die niedrigste im Bestand (dieselbe
     // „wenn IRGENDEINE Kopie spielbar ist"-Lesart wie bei den Offsets;
     // der Spielweg loest die konkrete Kopie beim Splice auf).
-    const _ausHand = Number.isInteger(opts.handIdx) || (!opts.pileSide && !opts.surpriseAufBrett);   // Setzungen und Abzüge EINER Handkopie gelten nicht für gleichnamige Karten in Ablage, Deck oder Surprise Zone
+    // `ohneHandkopie` („as if you played it from your hand", Friedhelm): gerechnet wie eine Handkarte, aber sie ist keine der Kopien auf der Hand.
+    const _ausHand = Number.isInteger(opts.handIdx) || (!opts.pileSide && !opts.surpriseAufBrett && !opts.ohneHandkopie);   // Setzungen und Abzüge EINER Handkopie gelten nicht für gleichnamige Karten in Ablage, Deck oder Surprise Zone
     const _setLvl = _ausHand ? this._handLevelSetFor(lvlPi, cardData.name, opts.handIdx) : null;
     if (_setLvl != null) rawLevel = _setLvl;
     if (!opts.pileSide && !opts.surpriseAufBrett) rawLevel += require('./_talisman-shared').zuschlag(this, cardData);   // Garland of Strength: vor allen Senkungen
@@ -70384,7 +70455,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     }
     // ★ Karte in Crestinas Vorrat (Extra-Hand): namensweit zaehlt auch die am staerksten gesenkte VORRATSkopie (`_vorratStufenAbzug`). Eine bestimmte Handkopie (`opts.handIdx`) ist
     // davon nicht beruehrt; ein Stapel (`pileSide`) auch nicht.
-    if (cardData.name && !Number.isInteger(opts.handIdx) && !opts.pileSide) {
+    if (cardData.name && !Number.isInteger(opts.handIdx) && !opts.pileSide && !opts.ohneHandkopie) {
       const _vo = this._vorratStufenAbzug(lvlPi, cardData.name);
       if (_vo < _handBest_lvr) rawLevel = Math.max(0, rawLevel + (_vo - _handBest_lvr));
     }
@@ -70410,7 +70481,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     // pass `opts.pileSide`). Stacks across the standard gap-coverage
     // walk below — same as if the printed level were higher, so
     // Divinity / Wisdom can still pay it off.
-    if (opts.pileSide && cardData.name) rawLevel = Math.max(0, rawLevel + this._stapelStufenAenderung(playerIdx, cardData, opts.pileSide));
+    if (opts.pileSide && cardData.name) rawLevel = Math.max(0, rawLevel + this._stapelStufenAenderung(lvlPi, cardData, opts.pileSide));   // Stapel dessen, der die Karte nimmt
     return rawLevel;   // Talismans of Fate rechnen auf der Stufe NACH allen Senkungen: `_talismanStufe` in `_testLevelReqForZones` und `_wisdomCostForZones`
   }
 
@@ -70717,7 +70788,7 @@ this._deathWatch = (this._deathWatchStack || []).length
    */
   /** Talismans of Fate (Scales-Leihgabe doppelt, bezahlte Senkungen der Garland of Strength; ihr +1 kommt schon in `_spielRohStufe` dazu): nur Karten in der Hand, auf den AKTUELLEN Stand nach allen Senkungen (wie `effectiveCardLevel` und beim Preis). */
   _talismanStufe(cardData, level, pi, opts = {}) {
-    return opts.pileSide || opts.surpriseAufBrett ? level : require('./_talisman-shared').stufe(this, pi, cardData, opts.handIdx, level);
+    return opts.pileSide || opts.surpriseAufBrett ? level : require('./_talisman-shared').stufe(this, pi, cardData, opts.ohneHandkopie ? -1 : opts.handIdx, level);
   }
 
   _applySpellLevelReductions(cardData, rawLevel, abZones) {
@@ -71370,7 +71441,7 @@ this._deathWatch = (this._deathWatchStack || []).length
    * (dieselbe, die `_letheLowestStampIdx` beim Holen nach Namen nimmt).
    */
   _stapelStufenAenderung(playerIdx, cardData, pile, pileIdx = null) {
-    const name = cardData.name, lethe = pile !== 'deck' && cardData.cardType === 'Creature';
+    const name = cardData.name, lethe = (pile === 'discard' || pile === 'deleted') && cardData.cardType === 'Creature';
     const marke = Stufenmarken.abzugImStapel(this, playerIdx, name, pile, pileIdx);
     if (!marke) return lethe ? this._getLetheStampBonus(playerIdx, name, pile) : 0;
     const ps = this.gs.players[playerIdx];
@@ -71841,7 +71912,7 @@ this._deathWatch = (this._deathWatchStack || []).length
 
     // EINE Stufenrechnung mit `heroMeetsLevelReq` (`_spielRohStufe`): Heldenstempel, Handkopie-Setzung, Hand-Offsets (Rabatt „nur die eine Kopie", Kontrolleur-Hand bei geliehenen
     // Helden), Stufe je Nutzer, Mana Absorbing Crystal, Zuschläge (Ellie, Celia, Shamanic Curse). Wisdom zahlt die Lücke zur ECHTEN Stufe, nie zu einer gedruckten oder halb gerechneten.
-    let rawLevel = this._spielRohStufe(playerIdx, heroIdx, cardData, { handIdx, levelSourcePi, ...(evalExtra?.pileSide ? { pileSide: evalExtra.pileSide } : {}) });
+    let rawLevel = this._spielRohStufe(playerIdx, heroIdx, cardData, { handIdx, levelSourcePi, ...(evalExtra?.pileSide ? { pileSide: evalExtra.pileSide } : {}), ...(evalExtra?.ohneHandkopie ? { ohneHandkopie: true } : {}) });
     if (rawLevel <= 0 && !cardData.spellSchool1) return 0;
 
     // For Lizbeth-style borrowers, walk each candidate ability-zone set
@@ -77201,7 +77272,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     }
     if (beschwoerung && this.getSummonBlockedFor(playerIdx, cardName)) return 'summon_locked';   // „You cannot summon Creatures for the rest of the turn" (Create Illusion …)
     // Kein Platz bzw. kein Hero, der sie beschwören/tragen kann: dieselben Ziellisten wie beim Spielen (`_summonFromStack`, `waehleUndRuesteAus`)
-    if (beschwoerung && require('./_summon-eligibility').eligibleSummonZones(this, playerIdx, cardName, { nachKontrolle: true }).length === 0) return 'no_legal_target';
+    if (beschwoerung && require('./_summon-eligibility').eligibleSummonZones(this, playerIdx, cardName, { nachKontrolle: true, quelle: 'coolnessStack' }).length === 0) return 'no_legal_target';
     const typ = this._getCardDB()[cardName]?.cardType;
     if (typ === 'Artifact' && ps._artifactLockTurn === this.gs.turn) return 'artifacts_locked';   // „You cannot play any Artifacts for the rest of this turn" (Boomerang)
     if (typ === 'Artifact' && script.isEquip === true && require('./_coolness-shared').ausruestPlaetze(this, playerIdx, cardName).length === 0) return 'no_legal_target';

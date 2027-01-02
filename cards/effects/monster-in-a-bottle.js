@@ -41,7 +41,7 @@ function kandidaten(engine, pi) {
       if (zonenFuer(engine, pi, name, source).length > 0) out.push({ name, source });
     }
   };
-  sammle((ps.hand || []).filter(n => !engine.handEinsatzGesperrt(pi, n)), 'hand');
+  sammle(engine.handUndVorratPlaetze(pi).map(k => k.name), 'hand');   // auch Crestinas Vorrat; ohne Karten unter der Hand-Spielsperre
   // Spielgestalter-Entscheidung 18.11.2026 (ein gesperrter Weg ist nicht wählbar, `_pfad-shared.js`): unter der Stab-Sperre und Knight of Kings [B] bleibt nur die Hand.
   if (!ablageAusgangGesperrt(engine, pi)) sammle(ps.discardPile || [], 'discard');
   return out;
@@ -100,11 +100,14 @@ module.exports = {
       const feld = ziel.owner ?? pi;
       const kopie = source === 'hand' ? kopieFuerHeld(engine, pi, name, ziel) : -1;   // je Handkopie eigene Stufe (Rocky Slime)
       const negiertVorher = engine._negierteBeschwoerungen || 0;
-      const inst = await engine.summonFromPile(pi, source, name, ziel.heroIdx, ziel.slotIdx, {
+      const opts = {
         source: CARD_NAME, alsZusatzaktion: true, hookExtras: { _isNormalSummon: false },
         ...(kopie >= 0 ? { handIdx: kopie } : {}),
         ...(feld !== pi ? { heldSeite: feld } : {}),
-      });
+      };
+      const inst = source === 'hand' && !ps.hand.includes(name)
+        ? await engine.summonFromCreation(pi, name, ziel.heroIdx, ziel.slotIdx, opts)
+        : await engine.summonFromPile(pi, source, name, ziel.heroIdx, ziel.slotIdx, opts);
       if (inst) {
         if (inst.zone === 'support') engine._broadcastEvent('play_zone_animation', { type: 'deep_sea_bubbles', owner: engine.physicalSide(inst), heroIdx: inst.heroIdx, zoneSlot: inst.zoneSlot });
         engine.sync();
