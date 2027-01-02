@@ -275,6 +275,11 @@ function veto(engine, pi, a) {
     if (a.heroIdx !== C && !V.has('altplatz') && !platzFuerSm(engine, pi, a.heroIdx)) return true;
     return st < soll && (hand(engine, pi).includes(SM) || (a.heroIdx === C && !V.has('ocsm')) || engine.gs.currentPhase === MAIN1);
   }
+  const dieb = (a.art === 'artefakt' && n !== GEAR && n !== GLOVE) || (a.art === 'faehigkeit' && n === ALCHEMY) ? stoerer(engine, pi)[0] : null;
+  if (dieb) {   // das Gold gehört jetzt Dark Gear (5 je Stufe)
+    const preis = 5 * (engine._getCardDB()[dieb.name]?.level || 0), kostet = n === ALCHEMY ? [8, 8, 4, 0][abilityStufe(engine, pi, a.heroIdx, ALCHEMY)] : engine._getCardDB()[n]?.cost || 0;
+    if (kostet > 0 && (ps.gold || 0) - kostet < preis) return true;
+  }
   if (a.art === 'artefakt' && n === GEAR && !stoerer(engine, pi).length && anzahl(hand(engine, pi), GEAR) < 2) {   // die letzte aufheben, solange er selbst noch eine hat: sie holt unseren Analyzer zurück
     const o = spieler(engine, engine.opponentOf(pi));
     return [...(o.hand || []), ...(o.mainDeck || [])].includes(GEAR);
