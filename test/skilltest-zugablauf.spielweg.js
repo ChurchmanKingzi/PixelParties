@@ -110,7 +110,7 @@ const SZENEN = {
   },
   // Nr. 61: kommt der Mensch zurück, hört die CPU zwischen zwei Aktionen auf
   rueckkehr: async () => {
-    const g = await tisch(3, { 0: { gold: 200, hand: ['Glass Sword', 'Leather Armor', 'Cute Crown', 'Cool Shades', 'Sword of Light', 'Fireball'] } }); g.e._delay = () => sleep(40);
+    const g = await tisch(3, { 0: { gold: 200, hand: ['Glass Sword', 'Leather Armor', 'Cute Crown', 'Cool Shades', 'Sword of Light', 'Fireball'] } }); g.e._delay = () => (g.e._fastMode ? Promise.resolve() : sleep(40));   // wie die Engine: in der Probe (mcts.js) keine Pausen
     battle.seatAway(g.room, 0, g.host); await bis(() => g.ps[0].hand.length < 6); battle.seatBack(g.room, 0, g.host); const n = g.ps[0].hand.length; await sleep(900);
     const r = [g.stt.botSeats, n - g.ps[0].hand.length <= 1, g.gs.activePlayer, !rounds.beschaeftigt(g.stt)]; g.zu(); return r;
   },

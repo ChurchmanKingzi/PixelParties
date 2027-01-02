@@ -40,6 +40,11 @@ function choosePlayer(engine, seat, candidates, promptData) {
     return candidates.slice().sort((a, b) => gold(b) - gold(a))[0];
   }
   const p = policy();
+  // Karten mit `cpuPlayVeto` (MOE Bomb …): nur Gegner, gegen die sie sich lohnen.
+  if (promptData && candidates.length > 1) {
+    const lohnend = candidates.filter(i => !p.cardVeto(engine, seat, promptData.title, null, i));
+    if (lohnend.length) candidates = lohnend;
+  }
   if (p.choosePlayer) { const r = p.choosePlayer(engine, seat, candidates); if (r != null) return r; }
   return candidates[0];
 }
@@ -88,6 +93,14 @@ function flushReactions(room) {
   for (const r of list) record(room, r.seat, r.key, p.stateValue(engine, r.seat) - r.v0);
 }
 
+// ── Zusagen ────────────────────────────────────────────────────────
+// Was der Bot selbst einsetzt (`_stZusage`: seine laufende Aktion, policy.mitZusage) oder in dieser Aktion bejaht hat (Reaction, „you may …"), bricht er danach nicht ab.
+function zusagen(engine, seat, name) { if (name) (engine._stPromptCounts || (engine._stPromptCounts = {}))['ja:' + seat + ':' + name] = 1; }
+function zugesagt(engine, seat, name) {
+  const z = engine._stZusage;
+  return !!name && ((!!z && z.seat === seat && z.name === name) || !!(engine._stPromptCounts && engine._stPromptCounts['ja:' + seat + ':' + name]));
+}
+
 /**
  * Antwort auf Reaktionen und freiwillige Karteneffekte. `r` ist die Engine-Vorgabe (lehnt jede freiwillige Frage ab,
  * außer die Karte hat ein eigenes `cpuResponse`). Die Heuristik der Karte hat das Veto; Persona, gelernter Wert und
@@ -107,6 +120,7 @@ function shapeReaction(engine, seat, promptData, r, ask) {
     if (!p.reactionHeuristic(engine, seat, promptData, card)) return false;
     const fire = p.reactionVerdict(engine, seat, card);
     noteReaction(engine, seat, card, fire);
+    if (fire) zusagen(engine, seat, card);
     return fire;
   };
   if (promptData.type === 'cardGallery' && promptData.title === 'Chain a Reaction?') {
@@ -116,7 +130,12 @@ function shapeReaction(engine, seat, promptData, r, ask) {
     }
     return null;
   }
-  if (promptData.type !== 'confirm') return r;
+  if (promptData.type === 'chainTargetPick') return require('../cards/effects/_cpu-eigenschaden').kettenWahl(engine, seat, promptData) || r;
+  if (promptData.type !== 'confirm') {
+    if (r != null || !zugesagt(engine, seat, promptData.cpuDispatch || promptData.title || promptData.source)) return r;
+    const a = require('./prompts').folgeAntwort(engine, seat, promptData, (q) => ask(q, seat));
+    return a === undefined ? r : a;
+  }
   if (isReactionPrompt(promptData)) return fireOrNot(promptData.showCardLeft || promptData.title) ? CONFIRM_YES : null;
   if (isOptionalEffectPrompt(promptData)) {
     if (p.saysYes(r)) return r;                                        // eigene Antwort der Karte
@@ -126,6 +145,7 @@ function shapeReaction(engine, seat, promptData, r, ask) {
     const counts = engine._stPromptCounts || (engine._stPromptCounts = {});
     const key = 'opt:' + seat + ':' + promptData.title;
     if ((counts[key] = (counts[key] || 0) + 1) > 24) return null;
+    zusagen(engine, seat, promptData.title);
     return CONFIRM_YES;
   }
   return r;
@@ -138,13 +158,21 @@ function record(room, seat, key, dv) {
   (st.learnLog || (st.learnLog = [])).push({ seat, round: st.round, key, dv: Math.round(dv * 100) / 100 });
 }
 
+// Ab diesem Verlust (Maßstab `mcts.bestand`; die gespielte Karte selbst zählt 12) lässt der Bot eine freie Karte liegen: sie schadet vor allem ihm.
+const FREI_MINDESTGEWINN = -20;
+
 /** Einen Zug spielen. Gibt zurück, ob eine Aktion verbraucht wurde. `opts.darf`: spielt die CPU den Sitz noch? Kommt der Mensch zwischen zwei Aktionen zurück, hört sie auf. */
 async function takeTurn(room, seat, host, opts = {}) {
   const engine = room.engine, gs = room.gameState, st = gs && gs.skillTest;
   if (!st || gs.result || gs.activePlayer !== seat || require('./rounds').beschaeftigt(st)) return false;
-  const p = policy();
+  const p = policy(), M = require('./mcts');
   const darf = opts.darf || (() => true);
   const measure = !!st.record && !!p.stateValue && !engine._inMctsSim;
+  // Jede Aktion wird vorher probeweise gespielt: Was den Sitz ausscheiden lässt (sofort oder am Ende der Round), bleibt liegen, freie Karten auch, wenn sie vor allem
+  // ihm selbst schaden. Unabhängig vom Vorausdenken; aus nur in Simulationen und im Training (sim.js).
+  const geschuetzt = !engine._inMctsSim && !(room.skillTest && room.skillTest.schutz === false);
+  const dran = () => !gs.result && gs.activePlayer === seat && darf();
+  const probe = async (a) => { await M.yieldLoop(); return dran() ? M.probe(room, seat, host, a.run) : { verliert: false, gewinn: null }; };
 
   // A) Freie Spielzüge der Main Phase (Artifacts ausrüsten, Surprises legen): verbrauchen den Zug nicht.
   if (p.freeActions) {
@@ -154,25 +182,32 @@ async function takeTurn(room, seat, host, opts = {}) {
       if (!free.length) break;
       const a = free[0];
       tried.add(a.key);
+      if (geschuetzt) {
+        const q = await probe(a);
+        if (!dran()) return true;
+        if (q.verliert || (q.gewinn != null && q.gewinn < FREI_MINDESTGEWINN)) continue;
+      }
       const v0 = measure ? p.stateValue(engine, seat) : 0;
       let ok = false;
       try { ok = await a.run(); } catch (e) { console.error('[skilltest bot] freie Aktion warf:', e && e.message); }
       flushReactions(room);
-      if (gs.result || gs.activePlayer !== seat || !darf()) return true;
+      if (!dran()) return true;
       if (ok && measure) record(room, seat, a.learnKey, p.stateValue(engine, seat) - v0);
     }
   }
 
   // B) Verbrauchende Aktionen (Zug gibt weiter), beste zuerst — bei aktivem Lookahead nach probeweisem Durchspielen neu geordnet.
   let candidates = p.rankActions(room, seat, host, opts) || [];
-  if (candidates.length > 1 && require('./mcts').enabled(room, seat, opts)) {
-    try { candidates = await require('./mcts').rank(room, seat, host, candidates); }
+  if (candidates.length > 1 && M.enabled(room, seat, opts)) {
+    try { candidates = await M.rank(room, seat, host, candidates); }
     catch (e) { console.error('[skilltest] Lookahead:', e && e.stack || e); }
-    if (gs.result || gs.activePlayer !== seat || !darf() || require('./rounds').beschaeftigt(st)) return true;   // der Zustand hat sich währenddessen geändert
+    if (!dran() || require('./rounds').beschaeftigt(st)) return true;   // der Zustand hat sich währenddessen geändert
   }
   const round = st.round, turnsBefore = st.turnsTaken[seat] || 0;
   for (const action of candidates) {
-    if (gs.result || gs.activePlayer !== seat || !darf()) return true;
+    if (!dran()) return true;
+    if (geschuetzt && M.inGefahr(engine, seat) && (await probe(action)).verliert) continue;
+    if (!dran()) return true;
     const v0 = measure ? p.stateValue(engine, seat) : 0;
     try { await action.run(); } catch (e) { console.error('[skilltest bot] Aktion warf:', e && e.message); }
     // Zug verbraucht? (turnsTaken wächst, oder der Sitz ist nicht mehr dran)
@@ -183,7 +218,7 @@ async function takeTurn(room, seat, host, opts = {}) {
     }
   }
   if (!darf()) return false;
-  // Nichts hat funktioniert: Round beenden, damit das Spiel nie hängt.
+  // Nichts hat funktioniert (oder alles wäre die eigene Niederlage): Round beenden, damit das Spiel nie hängt.
   await rounds.passRound(room, seat, host);
   return false;
 }
