@@ -481,6 +481,13 @@ def einzelbild(skin, bew, seite, k, rechts):
             for p, q in zip(z, z[1:]):
                 if 1 < q - p < 6 and alt[y, p + 1:q].all():
                     o[y, p + 1:q] = (*rgb({'delusional-monia': '170e23', 'lightning-fast-monia': '1f201e'}[skin]), 255)
+        if not d:                                      # Hals: unter dem Haar darf zwischen Kopf und Rumpf nie der Hintergrund durchscheinen (Lightning-Fasts Haar ist kürzer als Monias)
+            hals = int(np.median(np.nonzero(m)[1]))
+            for x in range(hals - (6 if seite in ('nw', 'n') else 4), hals + (6 if seite in ('nw', 'n') else 5)):
+                y0 = np.nonzero(m[:, x])[0].max(initial=-1)
+                unten = np.nonzero(o[y0 + 1:, x, 3])[0] if y0 >= 0 else []
+                if len(unten) and 0 < unten[0] < 4:
+                    o[y0 + 1:y0 + 1 + unten[0], x] = (*rgb({'delusional-monia': '170e23', 'lightning-fast-monia': '1f201e'}[skin]), 255)
         F.kruemel(o, 7)
     if skin == 'alien-invader-bartas' and bew not in ('ko', 'schleudern'):
         o = np.roll(o, 2, 0) if stand else stauche(o)
