@@ -151,8 +151,10 @@ const sz = {
   // Ergebnisbild eines Matches: keine Revanche; verlassen es beide, steht das Match bis zum Umbau (die Zuschauer warten darauf), und beide bleiben im Turnier [Revanche-Stimmen, Match steht, Sitze verbunden]
   ergebnis: async () => {
     const t = await turnier(4); await t.fertig(); const k = t.kinder()[0], [a, b] = k.players.map(t.von); await until(() => k.gameState.mulliganPending); b.emit('surrender_game', { roomId: k.id }); await until(() => k.gameState.result?.setOver && a.st?.result);
-    for (const u of [a, b]) u.emit('request_rematch', { roomId: k.id }); await sleep(20); const r = [!!k.gameState.result && k.gameState.rematchRequests.length]; for (const u of [a, b]) u.emit('leave_game', { roomId: k.id }); await sleep(20);
-    return [...r, P.rooms.has(k.id), [a, b].every(u => t.room.players.find(p => p.userId === u.id).socketId)];
+    for (const u of [a, b]) u.emit('request_rematch', { roomId: k.id }); await sleep(20); const r = [!!k.gameState.result && k.gameState.rematchRequests.length]; let steht = true;   // gemessen in dem Moment, in dem der Zweite geht: später baut `cubeMatchEnd` das Match ohnehin ab
+    const ps = k.gameState.players, [x, y] = ps; for (const p of [x, y]) { let weg = p.left; Object.defineProperty(p, 'left', { configurable: true, enumerable: true, get: () => weg, set: v => { weg = v; if (ps.every(q => q.left)) setImmediate(() => { steht = P.rooms.has(k.id); }); } }); }
+    for (const u of [a, b]) u.emit('leave_game', { roomId: k.id }); await until(() => ps.every(p => p.left)); await sleep(20);
+    return [...r, steht, [a, b].every(u => t.room.players.find(p => p.userId === u.id).socketId)];
   },
   // Neu dazukommender Zuschauer: Stand der Phase und das laufende Match; ohne Platz im Turnier kein Weg in ein Match [Draft, Turnierbaum, Match, direkt ins Match]
   zuschauer: async () => {
