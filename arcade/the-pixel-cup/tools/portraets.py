@@ -2,10 +2,12 @@
 """THE PIXEL CUP: Porträts der Kämpfer und ihrer Skins (sprites/portraet-<look>.png, 28×28): das echte Kartenbild, quadratisch auf die Figur gezoomt, wie Pixel Parties es
 bei seinen CPU-Gegnern macht (Spielgestalter 2.1.2027). Kein Nachzeichnen, keine Farbänderung: reiner Ausschnitt aus data/card-art/native/.
 
-Neuer Kämpfer oder Skin: Zeile in AUSSCHNITT, Zahlen = linke obere Ecke des Ausschnitts (Kopf knapp unter dem oberen Rand, Gesicht waagerecht mittig).
+Neuer Kämpfer oder Skin: Zeile in PORTRAETS seiner Datei in tools/kaempfer/, Zahlen = linke obere Ecke des Ausschnitts (Kopf knapp unter dem oberen Rand, Gesicht waagerecht mittig).
 Aufruf: python3 arcade/the-pixel-cup/tools/portraets.py
 """
+import glob
 import os
+import runpy
 
 from PIL import Image
 
@@ -21,11 +23,13 @@ AUSSCHNITT = {
     'mega-warrior-karian': ('skin_Mega_Warrior_Karian', 25, 0),
     'ida': ('Ida_the_Adept_of_Destruction', 24, 18),
     'ida-the-fire-princess': ('skin_Ida_the_Fire_Princess', 24, 11),
-    'sett': ('Sett_the_Adept_of_Necromancy', 23, 12),
-    'sett-dunking-on-you': ('skin_Sett_Dunking_on_You', 23, 12),
     'beato': ('Beato_the_Butterfly_Witch', 34, 34),
     'beato-the-golden-witch': ('skin_Beato_the_Golden_Witch', 24, 15),
 }
+
+# Neue Kämpfer: PORTRAETS in tools/kaempfer/<id>.py
+for _p in sorted(glob.glob(os.path.join(HIER, 'kaempfer', '*.py'))):
+    AUSSCHNITT.update(runpy.run_path(_p)['PORTRAETS'])
 
 if __name__ == '__main__':
     for look, (karte, x, y) in AUSSCHNITT.items():

@@ -6,9 +6,12 @@
 Rohstoff: quellen/effekte/*.png von PixelLab (Texte in pixellab.py); der goldene Wirbel beginnt mit Bartas' Originalwirbel aus seinem Kartenmotiv
 (PixelPartiesSprites, Motive L1478). Hier: harte Kanten, Farben auf data/palette.json, leere Bilder am Ende weg.
 """
+import glob
 import json
 import math
 import os
+import runpy
+import sys
 
 import numpy as np
 from PIL import Image
@@ -220,3 +223,7 @@ if __name__ == '__main__':
         backe(name)
     kleiner()
     kleiner('beben', 'beben', .76, 75)
+    for p in sorted(glob.glob(os.path.join(HIER, 'kaempfer', '*.py'))):      # Neue Kämpfer backen ihre eigenen Effekte selbst: effekte(E) in tools/kaempfer/<id>.py
+        m = runpy.run_path(p)
+        if 'effekte' in m:
+            m['effekte'](sys.modules[__name__])

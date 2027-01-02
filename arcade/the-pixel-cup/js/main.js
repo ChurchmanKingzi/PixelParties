@@ -1,5 +1,5 @@
 // THE PIXEL CUP: Takt, Zustände (Titel, Auswahl, Kampf, Pause, Ergebnis), Steuerung und Ton. Ein Arena-Kampf gegen den Computer, zu zweit bis zu viert, jeder gegen jeden oder in Teams (Spielgestalter 1. und 2.1.2027).
-// Aufbau: helden.js Kämpfer, Werte, Skins · arenen.js Arenen und Kampfflächen · figur.js Bewegungen und Übergänge · kampf.js Fähigkeiten, Schaden, Effekte ·
+// Aufbau: kaempfer/<id>/ je Kämpfer ein Ordner mit Werten, Wirkung, CPU und Anzeige (kaempfer/LIES-MICH.js) · helden.js sammelt sie · zustaende.js was jeder jedem anhängen kann · arenen.js Arenen und Kampfflächen · figur.js Bewegungen und Übergänge · kampf.js Fähigkeiten, Schaden, Effekte ·
 // objekte.js Felsen und Stacheln · karian.js Schlangenschwert · ida.js Idas Hitze, Feuer und Lawine (lohe.js malt sie) · sett.js Beschwörung, Knochenstaub, stumm und blind · skelette.js Setts Skelette (gruft.js malt sie) · falter.js Beatos Falter, Kätzchen, Windstoß · cpu.js Computergegner · ziele.js Zielwahl, Profile, Aggro · stufen.js Schwierigkeit · duell.js Runden · recolor.js Farbvarianten · aufstellung.js Plätze und Teams · auswahl.js Wahl der Kämpfer · gruppe.js Anzeige ab drei Kämpfern · bild.js Figuren und Effekte · schirme.js Kampfanzeige und Auswahl · ton.js Klänge. Der Kern (alles bis aufstellung.js)
 // zeichnet nicht und läuft in Node (test/the-pixel-cup.test.js).
 // Steuerung: Pfeiltasten oder rechte Maustaste (auch gehalten) laufen, W A S D Fähigkeiten, Esc Pause. Mit den Pfeiltasten zielt man, wohin man läuft bzw. schaut;
@@ -13,7 +13,9 @@ import { ladebild } from '../../shared/ladebild.js';
 import { DT, richtung, Figur } from './figur.js';
 import { Bild } from './bild.js';
 import { Duell, LOS, SIEGE } from './duell.js';
-import { HELDEN, KOEPFE, TASTEN, looks } from './helden.js';
+import { HELDEN, KOEPFE, TASTEN, DIENER, bewegungen, looks } from './helden.js';
+import { DATEN } from './kaempfer/alle-daten.js';
+import { BILD } from './kaempfer/alle-bild.js';
 import { RecolorBlaetter, alleLooks, farbeVon, grund } from './recolor.js';
 import { Aufstellung, ZUFALL, PLAETZE, TEAMS, rufname } from './aufstellung.js';
 import { auswahlSchirm } from './auswahl.js';
@@ -27,10 +29,9 @@ import { SICHT, BLIND } from './sett.js';
 
 const feld = document.getElementById('feld'), g = feld.getContext('2d', { alpha: false }), adr = new URLSearchParams(location.search), ein = new Eingabe(window); g.imageSmoothingEnabled = false;
 const welt = document.createElement('canvas'); welt.width = B / 2; welt.height = H / 2; const w = welt.getContext('2d', { alpha: false });
-const BEWEGUNGEN = { monia: ['idle', 'flug', 'w', 'a', 's', 'd', 'treffer', 'schleudern', 'wackeln', 'ko', 'sieg'], bartas: ['idle', 'lauf', 'w', 'a', 'los', 's', 'd', 'treffer', 'schleudern', 'wackeln', 'ko', 'sieg'], beato: ['idle', 'lauf', 'w', 'a', 's', 'falter', 'd', 'treffer', 'schleudern', 'wackeln', 'ko', 'sieg'], karian: ['idle', 'lauf', 'w', 'a', 's', 'd', 'treffer', 'schleudern', 'wackeln', 'ko', 'sieg'], ida: ['idle', 'lauf', 'w', 'a', 's', 'd', 'treffer', 'schleudern', 'wackeln', 'ko', 'sieg'], sett: ['idle', 'lauf', 'w', 'a', 's', 'd', 'treffer', 'schleudern', 'wackeln', 'ko', 'sieg'] };
-const KNECHTE = { archer: ['idle', 'lauf', 'w', 'd', 's', 'treffer', 'schleudern', 'wackeln'], knight: ['idle', 'lauf', 'd', 's', 'treffer', 'schleudern', 'wackeln'], bard: ['idle', 's', 'treffer', 'schleudern', 'wackeln'] };      // Setts Skelette (skelette.js)
-const EFFEKTE = ['aura', 'beben', 'boe', 'explosion', 'explosion-klein', 'explosion-gross', 'falter', 'faustknall', 'fels', 'glitzer', 'kaetzchen', 'kreuz', 'platzen', 'stachel', 'stern', 'sternknall', 'verwandlung', 'verwandlung-gross', 'wirbel'], ARENA = Object.keys(ARENEN);
-const blaetter = {}, figurblaetter = Object.fromEntries([...KOEPFE, ...Object.keys(KNECHTE)].map(k => [k, {}])), bilder = {};
+/** Gemeinsame Effektblätter; die eigenen eines Kämpfers stehen in `effekte` seiner daten.js. */
+const EFFEKTE = [...new Set(['explosion', 'explosion-klein', 'explosion-gross', 'faustknall', 'glitzer', 'kaetzchen', 'kreuz', 'platzen', 'verwandlung', 'verwandlung-gross', ...Object.values(DATEN).flatMap(d => d.effekte || [])])], ARENA = Object.keys(ARENEN);
+const blaetter = {}, figurblaetter = Object.fromEntries([...KOEPFE, ...Object.keys(DIENER)].map(k => [k, {}])), bilder = {};
 const klick = () => klang('ui_click', { volume: 1 });
 
 let zustand = 'titel', nr = 0, zeit = 0, knoepfe = [], duell = null, bild = null, schirme = null, wartet = false, cam = [40, 38], ziel = null, maus = null, mitMaus = false, endeUhr = 0, titelfiguren = [];
@@ -72,7 +73,7 @@ function auswahlTakt() {
 const gehe = (z) => { zustand = z; if (z === 'kaempfer') { platz = 0; meineSkins().then(s => { besitz = s; }); } nr = z === 'arena' ? arena : 0; if (z !== 'pause' && z !== 'ende') musik('champion'); };
 function kampfBeginnt() {
   const kaempfer = auf.kaempfer(); duell = new Duell(figurblaetter, { arena: ARENA[arena], kaempfer }, [auf.zuschauen ? {} : null]); ziel = null; mitMaus = false; neueRunde();
-  for (const { id, look } of duell.kaempfer) if (farbeVon(look)) for (const a of BEWEGUNGEN[id]) blaetter[look + '-' + a].bild;      // jetzt umfärben, nicht mitten im Kampf
+  for (const { id, look } of duell.kaempfer) if (farbeVon(look)) for (const a of bewegungen(id)) blaetter[look + '-' + a].bild;      // jetzt umfärben, nicht mitten im Kampf
   musik(HELDEN[duell.gegner.id].musik); zustand = 'kampf';
 }
 function neueRunde() { ziel = null; schirme.spur = duell.k.figuren.map(() => 1); cam = null; spult = gewarntAggro = false; }
@@ -139,7 +140,7 @@ function maleKampf(dt, anzeige = true) {
   const sieht = (o) => Math.hypot(o.x - ich.x, (o.y - ich.y) / .86) < sicht; g.drawImage(welt, 0, 0, B, H);
   if (!anzeige) return; const hell = gruppe ? F : ['#7fdfff', '#ff8566'];
   const ort = (f) => [(f.x - x) * 2, (f.y - y - f.hoehe - Math.max(0, f.z) - 33) * 2], stehen = k.figuren.filter(f => f.anim !== 'ko'), hoch = gruppe && entzerre(stehen.map(ort));
-  k.figuren.forEach((f, i) => { if (f.anim === 'ko' || !sieht(f)) return; const [sx, y0] = ort(f), sy = gruppe ? hoch[stehen.indexOf(f)] : Math.max(96, y0); schirme.schild(HELDEN[f.id].name, f.lp, sx, sy, hell[i]); if (f.pulver > 0) schirme.pulver(f.pulver, sx, sy); if (gruppe) { aggroZeichen(schirme, f, sx, sy, zeit); randpfeil(schirme, f, sx, (f.y - y - 14) * 2, F[i]); } });
+  k.figuren.forEach((f, i) => { if (f.anim === 'ko' || !sieht(f)) return; const [sx, y0] = ort(f), sy = gruppe ? hoch[stehen.indexOf(f)] : Math.max(96, y0); schirme.schild(HELDEN[f.id].name, f.lp, sx, sy, hell[i]); if (BILD[f.id].marke) BILD[f.id].marke(schirme, f, sx, sy); if (gruppe) { aggroZeichen(schirme, f, sx, sy, zeit); randpfeil(schirme, f, sx, (f.y - y - 14) * 2, F[i]); } });
   for (const d of k.dinge) if (d.hp < d.hpMax && d.hp > 0 && sieht(d)) schirme.hp(d.hp, (d.x - x) * 2, (d.y - y - 44) * 2);
   if (gruppe) { gruppenAnzeige(schirme, duell, dt, auf, F); ausgeschieden(schirme, duell); } else schirme.anzeige(duell, dt, auf); if (duell.zuschauer && (spult || duell.mensch || duell.t < 4)) zuschauerZeile(schirme, spult, zeit, duell.mensch);      // wer nur zuschaut, bekommt den Hinweis bloß kurz
   if (duell.phase === 'auftakt') { const los = duell.t >= LOS, p = Math.min(1, (los ? duell.t - LOS : duell.t) / .15), t = duell.siege.every(s => s === SIEGE - 1) ? 'Final round' : 'Round ' + duell.runde; if (los) schirme.ansage('Fight!', 78, 7, ['#fff196', '#f9ac20', '#ee6428', '#b62600'], p); else schirme.ansage(t, 86, 5, undefined, p); if (duell.runde === 1 && !los && duell.mensch) hilfe(290); }
@@ -190,13 +191,13 @@ function bildtakt(jetzt) {
 // ── Laden: erst, was der Titel zeigt, dann der Rest ──
 const laden = ladebild(document.getElementById('start'), document.getElementById('laden'), feld);
 const blatt = async (n) => { const [b, m] = await Promise.all([ladeBild('sprites/' + n + '.png'), fetch('sprites/' + n + '.json').then(r => { if (!r.ok) throw new Error('Fehlt: ' + n); return r.json(); })]); blaetter[n] = { bild: b, m }; const [id, ...a] = n.split('-'); if (figurblaetter[id]) figurblaetter[id][a.join('-')] = m; };
-const skinblatt = async (id, look, a) => { if (a === 'falter') { blaetter[look + '-falter'] = { get bild() { return blaetter['beato-falter'].bild; }, get m() { return figurblaetter[id][a]; } }; return; }      // als Schmetterling sieht Beato immer gleich aus
+const skinblatt = async (id, look, a) => { if ((DATEN[id].gleich || []).includes(a)) { blaetter[look + '-' + a] = { get bild() { return blaetter[id + '-' + a].bild; }, get m() { return figurblaetter[id][a]; } }; return; }      // `gleich`: sieht mit jedem Skin gleich aus (Beato als Schmetterling)
   const q = await ladeBild('sprites/' + look + '-' + a + '.png'); blaetter[look + '-' + a] = { bild: q, get m() { return figurblaetter[id][a]; } }; };      // Zeiten, Düsen … sind die des Originals
 const hole = async (n) => { bilder[n] = await ladeBild('sprites/' + n + '.png'); };
 let alles = null;
 Promise.all([ladeSchrift(), hole('titel'), ...['monia-idle', 'monia-flamme', 'bartas-idle'].map(blatt)]).then(async () => {
-  alles = Promise.all([ladeTon(), hole('pokal'), hole('hp'), ...KOEPFE.flatMap(looks).map(l => hole('portraet-' + l)), blatt('beato-fluegel'), ...Object.values(ARENEN).flatMap(a => [hole(a.bild), hole(a.bild + '-klein')]), ...KOEPFE.flatMap(id => BEWEGUNGEN[id].filter(a => !blaetter[id + '-' + a]).map(a => blatt(id + '-' + a))), ...KOEPFE.flatMap(id => looks(id).slice(1).flatMap(look => BEWEGUNGEN[id].map(a => skinblatt(id, look, a)))), ...Object.entries(KNECHTE).flatMap(([id, L]) => L.map(a => blatt(id + '-' + a))), ...EFFEKTE.map(e => blatt('fx-' + e))]);
-  alles = alles.then(() => { const R = new RecolorBlaetter(blaetter, bilder); for (const id of KOEPFE) for (const look of looks(id)) R.melde(id, look, BEWEGUNGEN[id]); });
+  alles = Promise.all([ladeTon(), hole('pokal'), hole('hp'), ...KOEPFE.flatMap(looks).map(l => hole('portraet-' + l)), ...Object.values(DATEN).flatMap(d => d.zusatz || []).map(blatt), ...Object.values(ARENEN).flatMap(a => [hole(a.bild), hole(a.bild + '-klein')]), ...KOEPFE.flatMap(id => bewegungen(id).filter(a => !blaetter[id + '-' + a]).map(a => blatt(id + '-' + a))), ...KOEPFE.flatMap(id => looks(id).slice(1).flatMap(look => bewegungen(id).map(a => skinblatt(id, look, a)))), ...Object.entries(DIENER).flatMap(([id, d]) => d.bewegungen.map(a => blatt(id + '-' + a))), ...EFFEKTE.map(e => blatt('fx-' + e))]);
+  alles = alles.then(() => { const R = new RecolorBlaetter(blaetter, bilder); for (const id of KOEPFE) for (const look of looks(id)) R.melde(id, look, bewegungen(id)); });
   bild = new Bild(w, blaetter); schirme = new Schirme(g, blaetter, figurblaetter, bilder); schirme.beiKlang = (n, x) => ton(n, x);
   titelfiguren = [new Figur('monia', figurblaetter.monia, 84, 156, 1), new Figur('bartas', figurblaetter.bartas, 236, 156, 3)];
   await freigabe(); gehe('titel');

@@ -5,8 +5,7 @@ import { rahmen, raster, balken } from '../../shared/kasten.js';
 import { Bild } from './bild.js';
 import { Figur } from './figur.js';
 import { Kampf } from './kampf.js';
-import { zerbrich } from './objekte.js';
-import { zerfalle } from './skelette.js';
+import { BILD } from './kaempfer/alle-bild.js';
 import { HELDEN, KOEPFE, TASTEN } from './helden.js';
 import { vollerName } from './recolor.js';
 import { ARENEN } from './arenen.js';
@@ -30,21 +29,7 @@ export class Schirme {
     const c = flaeche(34, 34), g = c.getContext('2d'), M = new Bild(g, this.b), fx = (n, i, x, y) => { const q = this.b['fx-' + n]; M.zelle(q, 0, i, x - q.m.anker[0], y - q.m.anker[1]); };
     g.fillStyle = '#14285a'; g.fillRect(0, 0, 34, 34); g.fillStyle = raster(g, '#2b457e', 8); g.fillRect(0, 0, 34, 14); g.fillStyle = raster(g, '#08060c', 7); g.fillRect(0, 22, 34, 12);
     const fig = (anim, teil, blick, x, y) => { const f = new Figur(id, this.fb[id], x, y, blick); f.look = look; f.uhr = .3; f.starte(anim, 9); f.ereignisse = []; const [a] = f.blatt.teile[teil] || [f.blatt.marken.schlag]; f.bild = a; f.teil = 'schleife'; f.hoehe = 0; f.z = 0; M.figur(f); };
-    if (id === 'monia') ({ w: () => { const q = this.b['fx-stern']; M.zelle(q, 0, 2, 7, 7); }, a: () => fig('a', 'sturz', 2, 17, 32), s: () => fig('s', 'schleife', 0, 21, 31), d: () => fig('d', 'schlag', 0, 13, 32) })[t]();
-    else if (id === 'beato') ({
-      w: () => { const q = this.b['fx-falter']; for (const [r, i, x, y] of [[2, 0, 5, 4], [0, 0, 17, 3], [2, 1, 24, 11], [1, 0, 11, 13], [3, 0, 20, 20], [0, 1, 4, 22], [2, 0, 13, 24]]) M.zelle(q, r, i, x, y); },
-      a: () => { const q = this.b['fx-boe']; g.drawImage(q.bild, 30, 8, 22, 40, 13, -3, 22, 40); fig('a', 'aktiv', 0, 11, 33); }, s: () => { const q = this.b['beato-falter']; M.zelle(q, 2, 0, -15, -16); }, d: () => { fx('faustknall', 1, 27, 18); fig('d', 'aktiv', 0, 13, 32); } })[t]();
-    else if (id === 'karian') ({
-      w: () => M.zelle(this.b['fx-fels'], 0, 5, -5, -3), a: () => { for (const [v, x, y] of [[0, 17, 15], [1, 8, 20], [2, 26, 20], [0, 4, 30], [2, 14, 29], [1, 22, 30], [0, 31, 31]]) M.zelle(this.b['fx-stachel'], v, 3, x - 6, y - 14); },
-      s: () => { M.schweif({ winkel: 5.9, x: 17, y: 27, imTeil: 9, klein: true }); fig('d', 'aktiv', 0, 12, 32); }, d: () => fig('d', 'aktiv', 1, 8, 27) })[t]();
-    else if (id === 'sett') {      // W, A, S: das Skelett selbst; D: der Arm
-      const G = M.gruft, sk = (n, r, k, x, y) => { const e = G.gross(n, r, k, 1); g.drawImage(e.c, x - e.x, y - e.y); };
-      ({ w: () => { sk('archer-w', 0, 1, 15, 33); }, a: () => { sk('knight-d', 7, 2, 11, 36); }, s: () => sk('bard-idle', 0, 20, 16, 32), d: () => { const f = new Figur(id, this.fb[id], 7, 33, 0); f.look = look; f.starte('d'); f.ereignisse = []; f._teil(1); f.bild = f.a; f.imTeil = 1; f.hoehe = f.z = 0; f.arm = { weit: 13 }; M.figur(f); } })[t]();
-    }
-    else if (id === 'ida') { const L = M.lohe; ({
-      w: () => { L.ball(g, 21, 20, 7, .5, 3, 1.1); for (const [x, y, t] of [[4, 29, 1], [10, 23, 1.3], [5, 17, 1.6]]) L.boden(g, { x, y: y + 2, r: 3, t, leben: 9, phase: x }); }, a: () => { fig('a', 'aktiv', 2, 17, 30); for (const [x, y] of [[6, 9], [28, 9], [6, 29], [28, 29]]) L.ball(g, x, y, 2, .4, x, .6); },
-      s: () => { for (const [, mal] of L.lawine(g, { x: 17, y: 30, u: [0, 1], t: 1.1, leben: 9, breit: 13, tief: 7, glut: .25 })) mal(); }, d: () => { fig('d', 'aktiv', 0, 11, 32); L.ball(g, 27, 19, 3, .4, 5, .8); } })[t](); }
-    else ({ w: () => fx('kreuz', 2, 17, 17), a: () => { g.drawImage(this.b['fx-explosion-gross'].bild, 3 * this.b['fx-explosion-gross'].m.frameWidth + this.b['fx-explosion-gross'].m.anker[0] - 17, this.b['fx-explosion-gross'].m.anker[1] - 30, 34, 34, 0, 0, 34, 34); fig('los', 'schlag', 2, 17, 33); }, s: () => { fx('kreuz', 2, 8, 23); fx('kreuz', 2, 27, 23); fx('kreuz', 2, 17, 10); }, d: () => { fx('faustknall', 1, 27, 18); fig('d', 'schlag', 0, 11, 32); } })[t]();
+    BILD[id].symbole[t]({ S: this, M, g, fx, fig, look });      // steht in js/kaempfer/<id>/bild.js
     return this.lager[k] = c;
   }
   pokal(x, y, an = true) {      // Rundensieg: kleiner Pokal, 9×9
@@ -94,19 +79,16 @@ export class Schirme {
   _probe(id, look, dt, gegner) {
     const g2 = gegner || { id: KOEPFE.find(q => q !== id) || id }, k = look + '|' + (g2.look || g2.id);
     if (!this.probe || this.probe.k !== k) {
-      const kampf = new Kampf(this.fb, { rand: [134, 104, 274, 186] }), c = flaeche(150, 108); kampf.ewig = kampf.vorschau = true; this.probe = { k, kampf, f: kampf.dazu(id, 200, 156, 2, look), ziel: kampf.dazu(g2.id, 232, 156, 4, g2.look), wunsch: null, taste: null, fern: 0, rest: 0, c, m: new Bild(c.getContext('2d'), this.b) };
+      const kampf = new Kampf(this.fb, { rand: [134, 104, 274, 186] }), c = flaeche(150, 108); kampf.ewig = kampf.vorschau = true; this.probe = { k, kampf, f: kampf.dazu(id, 200, 156, 2, look), ziel: kampf.dazu(g2.id, 232, 156, 4, g2.look), wunsch: null, taste: null, fern: 0, steht: 0, rest: 0, c, m: new Bild(c.getContext('2d'), this.b) };
     }
-    const p = this.probe, { f, ziel, kampf } = p, geh = (a, x, y) => { const dx = x - a.x, dy = (y - a.y) / .8; if (Math.hypot(dx, dy) > 5 || (a.anim !== 'idle' && Math.hypot(dx, dy) > 2)) a.gehe(dx, dy); else a.gehe(0, 0); };
+    const p = this.probe, { f, ziel, kampf } = p, V = BILD[id].vorfuehrung || {}, geh = p.geh = (a, x, y) => { const dx = x - a.x, dy = (y - a.y) / .8; if (Math.hypot(dx, dy) > 5 || (a.anim !== 'idle' && Math.hypot(dx, dy) > 2)) a.gehe(dx, dy); else a.gehe(0, 0); };
     if (p.wunsch && f.bereit) {
-      const t = p.wunsch; p.wunsch = null; if (Math.abs(f.y - 156) < 8 && f.x < ziel.x) { f.y += (156 - f.y) * .5; } if (id === 'ida') f.hitze = p.hitze = ((p.zahl = (p.zahl || 0) + 1) % 3 + 2) % 3 / 2; if (kampf.faehigkeit(f, t, id === 'monia' && t === 'a' ? 2 : id === 'ida' && t === 'a' ? 2 : 0)) { p.taste = t; p.fern = id === 'bartas' && t === 's' ? 70 : id === 'beato' && t === 'w' ? 46 : id === 'karian' ? { w: 66, a: 74, s: 30, d: 48 }[t] : id === 'ida' ? { w: 50, a: 46, s: 62, d: 0 }[t] : id === 'sett' ? { w: 62, a: 50, s: 56, d: 12 }[t] : 0; p.steht = 0; p.halte = id === 'beato' && t === 's' ? 2.6 : 0; }      // das Dreierkreuz liegt weiter draußen: der Partner läuft hinein
+      const t = p.wunsch; p.wunsch = null; if (Math.abs(f.y - 156) < 8 && f.x < ziel.x) { f.y += (156 - f.y) * .5; } if (V.vorher) V.vorher(p, t); if (kampf.faehigkeit(f, t, (V.blick || {})[t] || 0)) { p.taste = t; p.fern = (V.fern || {})[t] || 0; p.steht = 0; if (V.beginnt) V.beginnt(p, t); }      // fern: so weit weg steht der Partner, damit er hineinläuft
     }
-    f.gedrueckt = p.halte > 0 ? 's' : null; if (p.halte > 0) { p.halte -= dt; if (f.anim === 'falter') { const w = kampf.zeit * 2.6; geh(f, 212 + Math.cos(w) * 30, 154 + Math.sin(w) * 17); } }      // S „gedrückt halten“: eine Runde als Schmetterling
-    if (id === 'ida') f.hitze = p.hitze = p.hitze || 0;      // in der Vorführung wird sie mit jeder Fähigkeit heißer: kalt, halb, glühend
-    if (id === 'karian') { p.steht += dt; if (kampf.stacheln.length && p.steht > 1) p.fern = Math.floor(p.steht / .9) % 2 ? 26 : 74; if (p.steht > 3.4) kampf.dinge.forEach(d => zerbrich(kampf, d)); }      // der Partner läuft durch die Stacheln; der Fels verschwindet wieder
-    if (id === 'sett') { p.steht += dt; for (const d of kampf.diener) { if (!(d.auftritt > 0) && !d.gezeigt) { d.gezeigt = true; d.ladung = .62; } if (d.id === 'bard') d.ladung = Math.min(1, d.ladung + dt * .2); if (d.uhr - (d.seitwann || (d.seitwann = d.uhr)) > 7.5) zerfalle(kampf, d); } }      // erst ein paar normale Angriffe, dann das Kunststück, dann zerfällt es, und er holt sich den Staub
-    if (f.frei) { p.taste = kampf.kreuze.length || kampf.falter.length || kampf.dinge.length || kampf.stacheln.length || kampf.lawinen.length || kampf.flammen.length || kampf.diener.length || kampf.staub.length ? p.taste : null; const st = kampf.staub.find(s => s.t > 1.2); geh(f, st ? st.x : 200, st ? st.y : 156); if (f.anim === 'idle' && !p.taste) f.blick = 2; } if (!kampf.kreuze.length && !kampf.falter.length && !kampf.dinge.length && !kampf.stacheln.length && !kampf.lawinen.length && !kampf.flammen.length && !kampf.diener.length && f.frei) p.fern = 0;
+    if (V.takt) V.takt(p, dt); const unterwegs = ['kreuze', 'dinge', 'stacheln', 'diener', ...(V.wartet || [])].some(n => kampf[n].length);
+    if (f.frei) { p.taste = unterwegs || kampf.staub.length ? p.taste : null; const st = kampf.staub.find(s => s.t > 1.2); geh(f, st ? st.x : 200, st ? st.y : 156); if (f.anim === 'idle' && !p.taste) f.blick = 2; } if (!unterwegs && f.frei) p.fern = 0;
     if (ziel.frei) { geh(ziel, 200 + (p.fern || 30), 156); if (ziel.anim === 'idle') ziel.blick = 4; }
-    for (p.rest += dt; p.rest >= 1 / 60; p.rest -= 1 / 60) { kampf.schritt(1 / 60); kampf.falter = kampf.falter.filter(q => q.von !== ziel); }      // eine getroffene Beato verwandelt den Vorführenden nicht
+    for (p.rest += dt; p.rest >= 1 / 60; p.rest -= 1 / 60) { kampf.schritt(1 / 60); const G = BILD[ziel.id].vorfuehrung; if (G && G.gegenueber) G.gegenueber(kampf, ziel); }
     for (const [n, x] of kampf.klaenge.splice(0)) if (n !== 'schritt' && this.beiKlang) this.beiKlang(n, x);
     const g = p.c.getContext('2d'), r = kampf.ruckeln; g.setTransform(1, 0, 0, 1, -125 + (r > .5 ? Math.round(Math.sin(kampf.zeit * 90) * r * .3) : 0), -86); g.drawImage(this.bilder['arena-ring'], 0, 0); p.m.kampf(kampf); g.setTransform(1, 0, 0, 1, 0, 0);
     return p;

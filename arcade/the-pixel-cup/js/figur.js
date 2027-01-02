@@ -1,22 +1,17 @@
 // THE PIXEL CUP, Kern: eine Figur und ihre Bewegungen. Zeichnet nicht und läuft in Node.
 // Alle Bewegungen beginnen und enden in derselben Grundhaltung (tools/figuren.py), darum darf jede in jede übergehen: Aktionen laufen nach `aus` in die Idle bzw.
 // gleich in den Flug/Lauf, und ein Treffer bricht an jeder Stelle ab. Blatt: teile {name: [erstes Bild, Anzahl]}; der Teil „schleife“ läuft `dauer` Sekunden lang.
+import { DATEN } from './kaempfer/alle-daten.js';
+import { DIENER } from './helden.js';
 export const DT = 1 / 60;
 export const ACHT = [0, 1, 2, 3, 4, 5, 6, 7].map(i => [Math.cos(i * Math.PI / 4), Math.sin(i * Math.PI / 4)]);      // r0 = rechts, im Uhrzeigersinn
 export const richtung = (x, y) => (Math.round(Math.atan2(y, x) / (Math.PI / 4)) + 8) % 8;
-const AKTION = new Set(['w', 'a', 'los', 's', 'd', 'falter']), HILFLOS = new Set(['treffer', 'schleudern', 'wackeln', 'ko']);
+const AKTION = new Set(['w', 'a', 's', 'd', ...Object.values(DATEN).flatMap(d => d.extra || [])]), HILFLOS = new Set(['treffer', 'schleudern', 'wackeln', 'ko']);
 /** Gewichtsklassen (Spielgestalter 2.1.2027): leicht = schnell, mittel = ausgewogen, schwer = langsam, dafür schwerer zu unterbrechen.
  *  tempo = Pixel je Sekunde, stoss = so viel vom Rückstoß kommt an, halt = so viel Wucht steckt er weg (Luftstern 1, Haken 2; `haelt` in kampf.js). */
 export const GEWICHT = { leicht: { tempo: 108, stoss: 1, halt: 0 }, mittel: { tempo: 94, stoss: .9, halt: 1 }, schwer: { tempo: 64, stoss: .8, halt: 2 } };
-export const ART = {
-  monia: { gewicht: 'leicht', schwebt: 8, gang: 'flug' },     // schwebt: Höhe über dem Boden; Fallen am Boden treffen sie nicht
-  bartas: { gewicht: 'schwer', schwebt: 0, gang: 'lauf' },
-  beato: { gewicht: 'mittel', schwebt: 0, gang: 'lauf' },
-  karian: { gewicht: 'mittel', schwebt: 0, gang: 'lauf' },
-  ida: { gewicht: 'mittel', schwebt: 0, gang: 'lauf' },
-  sett: { gewicht: 'mittel', schwebt: 0, gang: 'lauf' },
-  archer: { gewicht: 'leicht', schwebt: 0, gang: 'lauf' }, knight: { gewicht: 'schwer', schwebt: 0, gang: 'lauf' }, bard: { gewicht: 'mittel', schwebt: 0, gang: 'lauf' },      // Setts Skelette; Tempo und Standfestigkeit setzt skelette.js
-};
+/** Körper je Kämpfer und Diener: gewicht, schwebt, gang und was ihn sonst besonders macht (js/kaempfer/<id>/daten.js, `koerper`). */
+export const ART = Object.fromEntries([...Object.entries(DATEN), ...Object.entries(DIENER)].map(([id, d]) => [id, d.koerper]));
 /** Kätzchen laufen alle gleich schnell, egal wer darin steckt. Als großer Falter fliegt Beato schneller als zu Fuß. */
 export const KATZENTEMPO = 88, FALTERTEMPO = 122, FALTERHOEHE = 12;
 for (const a of Object.values(ART)) Object.assign(a, GEWICHT[a.gewicht]);
@@ -32,8 +27,8 @@ export class Figur {
   get frei() { return this.anim === 'idle' || this.anim === this.art.gang; }
   get hilflos() { return HILFLOS.has(this.anim) && !this.steigtAuf; }
   get aktiv() { return AKTION.has(this.anim); }
-  /** Lädt er gerade etwas auf, das JEDER Treffer abbricht? Bei A hält nur, wer taumelfest ist (`haelt` in kampf.js); Idas Lawine hält nie. */
-  get wehrlosBeimLaden() { return this.id === 'ida' && this.anim === 's' && !this.zugeschlagen; }
+  /** Lädt er gerade etwas auf, das JEDER Treffer abbricht? Bei A hält nur, wer taumelfest ist (`haelt` in kampf.js); wessen Körper `wehrlos` nennt (Idas Lawine), hält nie. */
+  get wehrlosBeimLaden() { return this.anim === this.art.wehrlos && !this.zugeschlagen; }
   /** In der Luft ist Monia immer, am Boden nur, wenn sie aufschlägt oder liegt. */
   get fliegt() { return this.hoehe + this.z > 4 && this.anim !== 'schleudern' && !(this.anim === 'a' && this.teil === 'einschlag'); }
 
@@ -63,10 +58,10 @@ export class Figur {
   get steigtAuf() { return this.anim === 'schleudern' && this.teil === 'aus'; }
   /** Darf gerade eine neue Aktion beginnen? Sonst nur aus der Ruhe, beim Aufstehen und beim Erholen von einem leichten Treffer (so kann man zurückschlagen). */
   get bereit() { return !(this.katze > 0) && (this.frei || this.abbruch || this.steigtAuf || (this.anim === 'treffer' && this.teil === 'aus')); }
-  get tempo() { return this.katze > 0 ? KATZENTEMPO : this.anim === 'falter' ? FALTERTEMPO : this.art.tempo * (this.schwung || 1); }      // schwung: das Lied des Bards (skelette.js)
+  get tempo() { return this.katze > 0 ? KATZENTEMPO : this.anim === 'falter' ? FALTERTEMPO : this.art.tempo * (this.schwung ?? 1); }      // schwung: Lied des Bards, Netze … (zustaende.js, skelette.js)
   /** zeit: { vor, nach, treff } aus helden.js. Die Bilder vor dem Schlag dauern zusammen `vor`, die danach `nach` Sekunden (eine Schleife dazwischen kommt dazu). */
   aktion(anim, dauer = 0, zeit = null) {
-    if (!this.bereit) return false; this.vx = this.vy = 0; this.starte(anim, dauer); this.seitDruck = 0; this.treff = zeit && zeit.treff != null ? zeit.treff : Infinity; this.gesamt = zeit ? zeit.vor + zeit.nach + ((anim === 's' || this.id === 'ida') && this.blatt.teile.schleife ? dauer : 0) : 1; if (zeit) this.dehne(zeit); return true;
+    if (!this.bereit) return false; this.vx = this.vy = 0; this.starte(anim, dauer); this.seitDruck = 0; this.treff = zeit && zeit.treff != null ? zeit.treff : Infinity; this.gesamt = zeit ? zeit.vor + zeit.nach + ((anim === 's' || this.art.schleifen) && this.blatt.teile.schleife ? dauer : 0) : 1; if (zeit) this.dehne(zeit); return true;
   }
   dehne({ vor, nach }) {
     const { dauer, teile, marken, frames } = this.blatt, n = marken.schlag; if (n === undefined) return; const summe = (a, b) => { let s = 0; for (let i = a; i < b; i++) if (!(teile.schleife && i >= teile.schleife[0] && i < teile.schleife[0] + teile.schleife[1])) s += dauer[i] / 1000; return s; };
@@ -97,15 +92,12 @@ export class Figur {
     const hoch = this.katze > 0 ? 0 : this.anim === 'falter' ? FALTERHOEHE : this.art.schwebt; this.hoehe += Math.max(-90 * dt, Math.min(90 * dt, hoch - this.hoehe)); this.z = this._z();
   }
   _z() {
-    const { anim, teil } = this, p = this.k ? (this.i + Math.min(1, this.t / this.bildDauer)) / this.k : 0;
-    if (anim === 'schleudern' && this.seit < this.flug) return Math.sin(this.seit / this.flug * Math.PI) * (this.id === 'bartas' ? 9 : 14);
+    const { anim } = this, p = this.k ? (this.i + Math.min(1, this.t / this.bildDauer)) / this.k : 0;
+    if (anim === 'schleudern' && this.seit < this.flug) return Math.sin(this.seit / this.flug * Math.PI) * (this.art.wurfhoehe || 14);
     if (anim === 'ko') {                               // fällt wirklich bis auf den Boden, schlägt auf und federt einmal kurz nach
       const ziel = this.blatt.liegt[this.reihe] - this.blatt.fuss[1] - 3 - this.hoehe, auf = .42, t = this.seit; if (!this.aufprall && t >= auf) { this.aufprall = true; this.ereignisse.push('aufprall'); }
       return t < auf ? ziel * (t / auf) ** 2 : ziel + (t < auf + .2 ? Math.sin((t - auf) / .2 * Math.PI) * 3 : 0);
     }
-    if (this.id === 'ida' && anim === 'w' && teil === 'schleife') return 6;      // als Flamme fliegt sie über alles am Boden hinweg
-    if (this.id !== 'monia') return 0;
-    if (anim === 'a') return teil === 'steigen' ? 24 * (1 - (1 - p) ** 2) : teil === 'sturz' ? 24 * (1 - p * p) : 0;
-    return 0;                                          // das Auf und Ab steckt schon in ihrer Idle
+    return this.art.hoehe ? this.art.hoehe(this, p) : 0;      // sonst: Das Auf und Ab steckt schon in der Idle
   }
 }

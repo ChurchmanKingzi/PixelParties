@@ -6,7 +6,7 @@
 //   k.lawinen   S: eine Wand aus Feuer, die langsam geradeaus rollt {x, y, u (Richtung am Boden), t, leben, breit, tief, tempo, schaden, von, erwischt}; sie überrollt auch Felsen
 import { ACHT } from './figur.js';
 import { biege, schlagrichtung } from './zielhilfe.js';
-import { HELDEN } from './helden.js';
+import { HELDEN, mische } from './helden.js';
 import { draussen } from './arenen.js';
 import { zerstoere } from './falter.js';
 import { treffDinge, dingBei, beschaedige, trittauf } from './objekte.js';
@@ -15,7 +15,7 @@ const F = .72, VOLL = .85, ZACK = .15, WINKEL = .9, TAKT = .65, SPUR = 9;      /
 /** Wie heiß ist sie? 0 = unverletzt, 1 = am Ende ihrer Kräfte und am stärksten. `hitze` überschreibt es in der Vorführung. */
 export const glut = (f) => (f.id !== 'ida' ? 0 : f.hitze !== undefined ? f.hitze : Math.min(1, (1 - f.lp / f.lpMax) / VOLL));
 /** Die Werte einer Fähigkeit, wie sie gerade gelten: Paare [kalt, glühend] gemischt, alles andere unverändert. */
-export function werte(id, k, g = 0) { const q = HELDEN[id].faehig[k]; if (id !== 'ida') return q; const o = {}; for (const n in q) o[n] = Array.isArray(q[n]) ? q[n][0] + (q[n][1] - q[n][0]) * g : q[n]; return o; }
+export function werte(id, k, g = 0) { const q = HELDEN[id].faehig[k]; if (id !== 'ida') return q; return mische(q, g); }
 const nun = (f, k) => werte('ida', k, glut(f));
 const amBoden = ([dx, dy]) => { const x = dx, y = dy * .8 / F, l = Math.hypot(x, y); return [x / l, y / l]; };      // Richtung in Bodenmaßen
 // Ihre Flammen treffen, was sie sichtbar streifen (Spielgestalter 2.1.2027): halbe Körperbreite des Ziels je Art dazu

@@ -1,9 +1,10 @@
 // THE PIXEL CUP: Recolors. Kämpfen mehr Kopien eines Kämpfers mit, als es Aussehen gibt, tragen die übrigen eine Farbvariante; der Spieler darf sie immer frei wählen (Spielgestalter 2.1.2027).
 // Es gibt dafür KEINE Blätter: Die Farben werden beim ersten Gebrauch aus denen des Aussehens umgerechnet, darum hat jeder neue Kämpfer und jeder neue Skin sofort alle Recolors. Umgefärbt wird
 // nur, was Kleidung oder Haar ist; Haut, Umrisse, Augenweiß, Flammen, Falter und Waffen bleiben. Was das ist, findet `teile` selbst heraus (die auffälligste Farbfamilie, sonst das Grau);
-// passt das einmal nicht, bekommt das Aussehen eine Zeile in TEILE. Alle Zielfarben stehen in data/palette.json.
+// passt das einmal nicht, bekommt das Aussehen eine Zeile in `farbteile` seines Kämpfers. Alle Zielfarben stehen in data/palette.json.
 // Ein Aussehen mit Recolor heißt `<look>~<farbe>` (monia~emerald), ohne ist es das Aussehen selbst. Ohne Browser nutzbar bis auf `RecolorBlaetter`.
 import { looks, lookName } from './helden.js';
+import { DATEN } from './kaempfer/alle-daten.js';
 
 /** Die Farben mit ihren Rampen von dunkel nach hell, in der Reihenfolge, in der sie von selbst vergeben werden (benachbarte sehen sich nie ähnlich). */
 export const FARBEN = {
@@ -13,17 +14,8 @@ export const FARBEN = {
   aqua: { name: 'Aqua', rampe: ['#00213f', '#223962', '#1788bd', '#07aec5', '#3adfcb', '#7ce9dc', '#b6eff7'] }, rose: { name: 'Rose', rampe: ['#4b1021', '#710122', '#c80480', '#ea2f80', '#fc69c6', '#f8b4df', '#fae5eb'] },
   silver: { name: 'Silver', rampe: ['#222222', '#3e3e51', '#59606e', '#808898', '#a5b0c0', '#d2d2db', '#ffffff'] },
 };
-/** Setts Umriss auf seinem Porträt (28×28): die spitze Kapuze, darunter die Schultern. */
-const KUTTE = (x, y) => (y < 11 ? Math.abs(x - 14) < 1.5 + Math.max(0, y - 2) * .62 : Math.abs(x - 13.5) < 9.5) && y > 0;
-/** Ausnahmen von der Automatik: umriss = (x, y) → gehört im Porträt zur Figur (sonst zählen nur die Farben); was = Farbton von…bis (Grad, darf über 360 laufen), 'grau' oder 'haut'; ohne = Recolors, die dem Aussehen selbst zu ähnlich sehen. */
-const TEILE = {
-  monia: { was: [195, 240], ohne: ['azure'] }, 'lightning-fast-monia': { was: [34, 56], ohne: ['gold'] }, 'delusional-monia': { was: [228, 285], ohne: ['violet'] },
-  bartas: { was: 'grau', ohne: ['silver'] }, 'alien-invader-bartas': { was: 'haut', ohne: ['ember', 'gold'] },
-  beato: { was: [338, 372], ohne: ['crimson'] }, 'beato-the-golden-witch': { was: [338, 372], ohne: ['crimson'] },
-  karian: { was: [340, 371], ohne: ['crimson', 'violet'] }, 'mega-warrior-karian': { was: [340, 372], ohne: ['crimson'] },      // Karian: nur die Schärpe; das Violett der Robe hat auch seine Klinge
-  ida: { was: [338, 372], ohne: ['crimson'] }, 'ida-the-fire-princess': { was: [338, 372], ohne: ['crimson'] },
-  sett: { was: 'grau', ohne: ['silver'], umriss: KUTTE }, 'sett-dunking-on-you': { was: 'grau', ohne: ['silver'], umriss: KUTTE },      // die Felsen auf seinem Kartenbild sind so grau wie er
-};
+/** Ausnahmen von der Automatik (`farbteile` in js/kaempfer/<id>/daten.js): umriss = (x, y) → gehört im Porträt zur Figur (sonst zählen nur die Farben); was = Farbton von…bis (Grad, darf über 360 laufen), 'grau' oder 'haut'; ohne = Recolors, die dem Aussehen selbst zu ähnlich sehen. */
+const TEILE = Object.assign({}, ...Object.values(DATEN).map(d => d.farbteile || {}));
 
 const hsl = (r, g, b) => { r /= 255; g /= 255; b /= 255; const M = Math.max(r, g, b), m = Math.min(r, g, b), c = M - m; let h = 0; if (c) h = M === r ? ((g - b) / c + 6) % 6 : M === g ? (b - r) / c + 2 : (r - g) / c + 4; return [h * 60, M ? c / M : 0, r * .3 + g * .59 + b * .11, c]; };      // Farbton, Sättigung, Helligkeit, Buntheit
 const zahl = (h) => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));

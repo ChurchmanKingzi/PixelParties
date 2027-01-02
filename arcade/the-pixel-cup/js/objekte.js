@@ -43,7 +43,7 @@ export function stossAnDinge(k, f) {
       if (f.wurf) { const { schaden: s, von } = f.wurf; f.wurf = null; zerbrich(k, d); k.zeige('faustknall', d.x, d.y, { z: 14, ebene: 2 }); k.stopp = .07; k.ruckeln = Math.max(k.ruckeln, 7); k.klang('wand', f.x); f.vx *= .25; f.vy *= .25; f.blitz = .09; k.zieheAb(f, s, von); continue; }
       if (f.geweht) { f.prall = n; f.prallDing = d; } else { f.vx *= -.25; f.vy *= -.25; }
     }
-    if (f.id === 'monia' && f.anim === 's' && f.teil === 'schleife' && f.rammt !== d) { f.rammt = d; f.vx = f.vy = 0; f.beute = d; k.zeige('faustknall', (f.x + d.x) / 2, (f.y + d.y) / 2, { z: 14, ebene: 2 }); beschaedige(k, d, k.schadenVon(f)); }      // der Dash endet am Fels
+    k.amDing(f, d);      // z. B. endet Monias Dash am Fels
     if (d.weg) continue; f.x = d.x - n[0] * r; f.y = d.y - n[1] * r * F; [f.x, f.y] = innen(k.arena, f.x, f.y);
   }
 }

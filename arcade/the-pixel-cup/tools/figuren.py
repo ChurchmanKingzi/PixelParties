@@ -20,8 +20,7 @@ Schrägen und der Rücken sind dazu gedreht (grund.png). In AUSWAHL heißt 'alt:
 IDA: quellen/ida/ (ida_vorlagen.py). Von vorn ihre Hero-Idle ohne Flammen, Seite, Rücken und das Aufgehen in Flammen (W) aus dem alten Sheet des Spielgestalters. Kein Blatt außer W enthält Feuer: Das
 lodert als eigene Ebene um jede Haltung (js/lohe.js) und wächst mit ihrem Schaden. `flammen` im Blatt der Idle: die vier Farben ihres Feuers.
 
-SETT: quellen/sett/ (sett_vorlagen.py). Von vorn seine Hero-Idle, Seite und Rücken aus dem alten Sheet des Spielgestalters. Er hat keine Beine, sondern gleitet auf den Tentakeln seiner Kutte. Der Knochenarm (D)
-ist eine eigene Ebene (js/bild.js), seine Skelette backt skelette.py.
+SETT und alle nach ihm stehen je in tools/kaempfer/<id>.py; diese Datei liest sie von dort. Nur einen backen: python3 …/figuren.py sett
 
 Rohstoff: quellen/pixellab/<m|b>_<bewegung>_<richtung>_<saat>.png, von pixellab.py erzeugte Streifen (Bilder 64×64, Bild 0 = Grundhaltung).
 AUSWAHL nennt je Bewegung und Richtung die Saat und die Bilder ('nw:5' = Bild 5 aus dem Streifen einer anderen Richtung). Erzeugt sind s, sw, w, nw, n; die drei rechten Ansichten sind gespiegelt (wie Monias Ansichten in
@@ -35,9 +34,12 @@ FLAMMEN: In den Rohbildern leuchten die Unterseiten der beiden Düsen orange. Da
 Kante in Grad. Die Flammen sind ein eigenes Blatt (monia-flamme: links und rechts getrennt, Pixel für Pixel aus ihrer Original-Idle, nie umgefärbt);
 `Bild.flamme` in js/bild.js lässt jede Spalte an der Düsenkante beginnen, so hängt das Feuer in jeder Neigung bündig am Jetpack.
 """
+import glob
 import json
+import importlib.util
 import math
 import os
+import sys
 from multiprocessing import Pool
 
 import numpy as np
@@ -140,20 +142,6 @@ AUSWAHL = {
         'ko': dict(b=alle(1, [1, 2, 3, 4, 5, 6, 7, 8, 9, 12], n=(1, [1, 2, 3, 'nw:4', 'nw:5', 'nw:6', 'nw:7', 'nw:8', 'nw:9', 'nw:12'])), dauer=[60, 60, 70, 70, 70, 80, 80, 90, 200, 400], teile={'an': [0, 9], 'schleife': [9, 1]}),
         'sieg': dict(b={'s': (1, [1, 2, 3, 4, 5, 6, 7])}, dauer=[90, 90, 90, 300, 300, 300, 300], teile={'an': [0, 3], 'schleife': [3, 4]}),
     },
-    'sett': {
-        'idle': None,                                      # seine Hero-Idle (`idle_sett`)
-        'lauf': dict(b={'s': (1, list(range(1, 10))), 'sw': (1, list(range(1, 10))), 'w': (1, list(range(1, 11))), 'nw': (1, list(range(1, 10))), 'n': (1, list(range(1, 10)))}, dauer=[60] + [0] * 9, zyklus=820, teile={'an': [0, 1], 'schleife': [1, 9]}),
-        'w': dict(b=alle(1, [1, 2, 3, 4, 5, 7], n=(1, [1, 1, 2, 4, 5, 7])), dauer=[70, 80, 60, 90, 90, 70], teile={'an': [0, 2], 'aktiv': [2, 3], 'aus': [5, 1]}, marken={'schlag': 2}),
-        'a': dict(b=alle(1, [1, 2, 3, 5, 6, 7, 8, 9, 11], s=(1, [1, 2, 3, 4, 6, 7, 8, 10, 11]), w=(1, [1, 2, 3, 5, 6, 7, 8, 10, 11])), dauer=[70, 90, 120, 90, 60, 90, 100, 80, 70], teile={'an': [0, 5], 'aktiv': [5, 2], 'aus': [7, 2]}, marken={'schlag': 5}),
-        's': dict(b=alle(1, [1, 2, 3, 4, 5, 7, 9, 11], nw=(1, [1, 1, 2, 3, 4, 6, 8, 9])), dauer=[70, 80, 90, 60, 90, 100, 90, 70], teile={'an': [0, 3], 'aktiv': [3, 3], 'aus': [6, 2]}, marken={'schlag': 3}),
-        # die Kutte geht auf (dieselben weit offenen Arme wie bei S, nur schnell), darunter schießt der Knochenarm hervor
-        'd': dict(b=alle(1, [1, 3, 's.4', 's.6', 's.9', 's.11'], s=(1, ['s.1', 's.3', 's.4', 's.6', 's.9', 's.11']), sw=(1, ['s.1', 's.3', 's.4', 's.6', 's.9', 's.11']), w=(1, ['s.1', 's.3', 's.4', 's.6', 's.9', 's.11']), nw=(1, ['s.1', 's.2', 's.3', 's.5', 's.8', 's.9']), n=(1, ['s.1', 's.3', 's.4', 's.6', 's.9', 's.11'])), dauer=[50, 60, 70, 120, 80, 60], teile={'an': [0, 2], 'aktiv': [2, 2], 'aus': [4, 2]}, marken={'schlag': 2}),
-        'treffer': dict(b=alle(1, [2, 3, 4, 6, 7], nw=(1, [5, 6, 5, 6, 7])), dauer=[40, 90, 90, 70, 60], teile={'an': [0, 1], 'schleife': [1, 2], 'aus': [3, 2]}),
-        'schleudern': dict(b=alle(1, [1, 2, 3, 4, 5, 6, 8, 9, 10, 11]), dauer=[40, 45, 75, 75, 75, 75, 70, 80, 80, 70], teile={'an': [0, 2], 'schleife': [2, 4], 'aus': [6, 4]}),
-        'wackeln': dict(b=alle(1, list(range(8))), dauer=[75] * 8, teile={'schleife': [0, 8]}),
-        'ko': dict(b=alle(1, [1, 2, 3, 4, 5, 6, 7, 8, 9, 12], sw=(1, [1, 2, 3, 's:4', 's:5', 's:6', 's:7', 's:8', 's:9', 's:12']), n=(1, [1, 2, 3, 'nw:4', 'nw:5', 'nw:6', 'nw:7', 'nw:8', 'nw:9', 'nw:12'])), dauer=[60, 60, 70, 70, 70, 80, 80, 90, 200, 400], teile={'an': [0, 9], 'schleife': [9, 1]}),
-        'sieg': dict(b={'s': (1, ['a.1', 'a.6', 'a.7', 'a.8', 'a.7', 'a.9', 'a.7'])}, dauer=[90, 90, 90, 130, 130, 130, 130], teile={'an': [0, 3], 'schleife': [3, 4]}),      # er lacht mit hochgerissenen Armen
-    },
 }
 # Gesichtsausdruck je Bewegung (sonst neutral) und Liegende: {Richtung: (Kopfansicht, Drehung, ab Bild, bis Bild)}; Drehung 1 = Scheitel nach links, -1 = nach rechts
 AUSDRUCK = {'treffer': 'zu', 'schleudern': 'zu', 'wackeln': 'zu', 'ko': 'zu', ('bartas', 'a'): 'schrei', ('bartas', 'los'): 'schrei', ('karian', 'd'): 'schrei', ('karian', 's'): 'schrei', ('karian', 'sieg'): 'schrei', ('ida', 'a'): 'schrei', ('ida', 's'): 'schrei', ('ida', 'd'): 'schrei', ('ida', 'sieg'): 'schrei'}
@@ -167,7 +155,6 @@ LIEGT = {
     ('karian', 'schleudern'): {'s': ('s', -1, 1, 7), 'sw': ('s', -1, 1, 7), 'w': ('s', -1, 2, 8), 'nw': ('n', -1, 1, 8), 'n': ('s', -1, 1, 8)},
     ('ida', 'ko'): {'s': ('s', 1, 4, 12), 'sw': ('s', 1, 4, 12), 'w': ('s', 1, 4, 12), 'nw': ('s', 1, 4, 12)},
     ('ida', 'schleudern'): {'s': ('s', -1, 1, 8), 'sw': ('s', -1, 1, 7), 'w': ('s', -1, 1, 8), 'nw': ('n', -1, 1, 8), 'n': ('s', -1, 1, 8)},
-    ('sett', 'ko'): {'s': ('s', 1, 4, 12), 'w': ('s', 1, 5, 12)},
     ('beato', 'ko'): {'s': ('s', 1, 6, 12), 'sw': ('s', 1, 4, 12), 'w': ('s', 1, 5, 12), 'nw': ('s', 1, 5, 12)},
     ('beato', 'schleudern'): {'s': ('s', -1, 2, 8), 'sw': ('s', -1, 1, 5), 'w': ('s', -1, 2, 8), 'nw': ('s', -1, 2, 8), 'n': ('s', -1, 1, 8)},
 }
@@ -180,10 +167,32 @@ SCHUB = {
     'd': dict(schub=[2] * 6, eng=1), 'treffer': dict(schub=[1, 1, 1, 1, 2], eng=2), 'schleudern': dict(schub=[1, 1, 1, 1, 1, 1, 1, 2, 2], eng=8), 'wackeln': dict(schub=[1, 2, 1, 1, 2, 1, 1, 2], eng=1),
     'ko': dict(schub=[1, 1, 1, 0, 0, 0, 0, 0, 0, 0], eng=2), 'sieg': dict(schub=[2] * 12, eng=1),
 }
-# Hier bleibt Setts Kapuze, wie PixelLab sie gemalt hat (ab Bild, bis Bild): Im Flug und auf dem Bauch liegend biegt sie sich, ein starr gedrehter Kopf passte nicht hinein
-ROH = {('sett', 'ko', 'nw'): (4, 12), ('sett', 'ko', 'w'): (4, 4), **{('sett', 'schleudern', q): (1, 9) for q in SEITEN}}
-ORIGINAL = {'monia': 'cool-rescuer-monia', 'bartas': 'bomb-berserker-bartas', 'beato': 'beato-the-butterfly-witch', 'karian': 'grand-inquisitor-karian', 'ida': 'ida-the-adept-of-destruction', 'sett': 'sett-the-adept-of-necromancy'}
-KUERZEL = {'monia': 'm', 'bartas': 'b', 'beato': 'be', 'karian': 'ka', 'ida': 'id', 'sett': 'se'}
+# Hier bleibt der Kopf, wie PixelLab ihn gemalt hat (ab Bild, bis Bild), weil er sich biegt und ein starr gedrehter nicht hineinpasste: {(figur, bewegung, seite): (von, bis)}
+ROH = {}
+ORIGINAL = {'monia': 'cool-rescuer-monia', 'bartas': 'bomb-berserker-bartas', 'beato': 'beato-the-butterfly-witch', 'karian': 'grand-inquisitor-karian', 'ida': 'ida-the-adept-of-destruction'}
+KUERZEL = {'monia': 'm', 'bartas': 'b', 'beato': 'be', 'karian': 'ka', 'ida': 'id'}
+# ── NEUE KÄMPFER: Alles über sie steht in tools/kaempfer/<id>.py (Muster und Erklärung: sett.py dort); diese Datei ändert sich nicht. ──
+NEU = {}
+for _p in sorted(glob.glob(os.path.join(HIER, 'kaempfer', '*.py'))):
+    _n = os.path.splitext(os.path.basename(_p))[0]
+    if not os.path.exists(os.path.join(HIER, 'quellen', _n, 'grund.png')):      # noch im Bau: trägt geliehene Blätter (neu.mjs)
+        continue
+    _s = importlib.util.spec_from_file_location('kaempfer_' + _n, _p)
+    NEU[_n] = importlib.util.module_from_spec(_s)
+    _s.loader.exec_module(NEU[_n])
+    assert NEU[_n].KUERZEL not in KUERZEL.values(), 'Kürzel doppelt: ' + NEU[_n].KUERZEL
+    ORIGINAL[_n], KUERZEL[_n], AUSWAHL[_n] = NEU[_n].ORIGINAL, NEU[_n].KUERZEL, NEU[_n].auswahl(alle)
+    AUSDRUCK.update({(_n, b): a for b, a in getattr(NEU[_n], 'AUSDRUCK', {}).items()})
+    LIEGT.update({(_n, b): a for b, a in getattr(NEU[_n], 'LIEGT', {}).items()})
+    ROH.update({(_n, *b): a for b, a in getattr(NEU[_n], 'ROH', {}).items()})
+
+
+def haken(figur, name, *a):
+    """Ruft die Sonderbehandlung eines neuen Kämpfers, falls er eine hat: f(F, …) mit F = dieses Modul."""
+    f = getattr(NEU.get(figur), name, None)
+    return f(sys.modules[__name__], *a) if f else None
+
+
 FLAMME = ['ca2c29', 'f47b22', 'f6e70e', 'f7f5b8', 'ffa5a5']
 NARBE = (0x70, 0, 0)
 
@@ -213,7 +222,7 @@ def palette(figur):
     if figur == 'karian':                              # ohne die Farben der Klinge, die ist eine eigene Ebene
         a = np.concatenate([a[:, :5 * Z].reshape(-1, 4) for a in (vorlage('karian', 'grund'), vorlage('karian', 'koepfe'), vorlage('karian', 'idle')[2 * Z:])])
         return np.array([c for c in np.unique(a[a[:, 3] > 200][:, :3], axis=0) if tuple(int(v) for v in c) not in {rgb('7b31c5'), rgb('944ad5')}])
-    if figur in ('ida', 'sett'):
+    if figur == 'ida' or figur in NEU:
         a = np.concatenate([vorlage(figur, n)[:Z, :5 * Z].reshape(-1, 4) for n in ('idle', 'grund', 'koepfe')])
         return np.array([c for c in np.unique(a[a[:, 3] > 200][:, :3], axis=0)])
     if figur == 'beato':
@@ -458,16 +467,25 @@ BKOPF = np.array(Image.open(os.path.join(HIER, 'quellen', 'bartas-koepfe.png')).
 WKOPF, WALT = beato('koepfe'), beato('alte-frames')
 KKOPF, KIDLE = vorlage('karian', 'koepfe'), vorlage('karian', 'idle')
 IKOPF, IIDLE = vorlage('ida', 'koepfe'), vorlage('ida', 'idle')
-SKOPF, SIDLE, SGEHT = vorlage('sett', 'koepfe'), vorlage('sett', 'idle'), vorlage('sett', 'geht')
 ALT = {'beato': WALT, 'ida': vorlage('ida', 'alte-frames')}      # Bilder 'alt:<Zeile>:<Bild>'
 MKOPF = {s: monia_koepfe(s) for s in SEITEN}
+
+
+_koepfe = {}
+
+
+def koepfe(figur):
+    """quellen/<figur>/koepfe.png: Zeilen neutral, Mund offen, Augen zu; Spalten s sw w nw n."""
+    if figur not in _koepfe:
+        _koepfe[figur] = vorlage(figur, 'koepfe')
+    return _koepfe[figur]
 
 
 def kopf(figur, seite, ausdruck, k):
     if figur == 'monia':
         return MKOPF[seite][1] if ausdruck == 'zu' else MKOPF[seite][0][k * 3 % 20]
     r, c = ['', 'schrei', 'zu'].index(ausdruck), SEITEN.index(seite)
-    return {'beato': WKOPF, 'bartas': BKOPF, 'karian': KKOPF, 'ida': IKOPF, 'sett': SKOPF}[figur][r * Z:(r + 1) * Z, c * Z:(c + 1) * Z]
+    return ({'beato': WKOPF, 'bartas': BKOPF, 'karian': KKOPF, 'ida': IKOPF}.get(figur) if figur not in NEU else koepfe(figur))[r * Z:(r + 1) * Z, c * Z:(c + 1) * Z]
 
 
 def drehkopf(k, d):
@@ -489,22 +507,6 @@ def straehnen(k, a=None):
     o = k.copy()
     o[spitze & (True if a is None else a[..., 3] == 0)] = 0
     return o
-
-
-def scheitel(a, k, d):
-    """Setts Kapuze ist so schwarz wie seine Kutte, die Farben allein verraten nicht, wo sie sitzt. Darum: (Achse, Versatz), mit dem ihre Spitze am Rand der Figur liegt, oben bzw. im Liegen am Kopfende."""
-    p = a[..., :3].astype(int)
-    dunkel = (a[..., 3] > 0) & (p.max(-1) < 120)
-    if not d:
-        x = np.nonzero(dunkel)[1]
-        mitte = int(np.median(x))
-        dunkel[:, :max(0, mitte - 7)] = dunkel[:, mitte + 8:] = False
-        y = int(np.nonzero(dunkel)[0].min())
-        o = np.nonzero(k[..., 3])[0].min()
-        spitze = lambda m, z: np.nonzero(m[z + 2:z + 9])[1]
-        return 0, y - int(o), int(np.median(spitze(dunkel, y)) - np.median(spitze(k[..., 3] > 0, o)))
-    q, z = np.nonzero(dunkel)[1], np.nonzero(k[..., 3])[1]
-    return 1, int(q.min() - z.min() if d == 1 else q.max() - z.max())
 
 
 def suche(a, k, rand=None):
@@ -552,13 +554,7 @@ def setze(a, k, d, figur):
         for i in inseln((o[..., 3] > 0) & ueber & ist(o, [rgb(h) for h in ('f6bd7b', 'd5a462', 'b47b31', 'ffd5a4', 'f6cd8b', '311800', '201800', '292100')])):
             if not (dicker(i, 1) & (o[..., 3] > 0) & ~arm & ~s).any() and i.sum() < 14:
                 o[i] = 0
-    if figur == 'sett':                                # die gemalte Kapuze neben der echten: weg bis auf Ärmel, die zu einer Hand führen oder weiter hinausragen
-        ys, xs = np.nonzero(s)
-        y, x = np.mgrid[:Z, :Z]
-        ueber = (y <= ys.min() + 10 if d == 0 else x <= xs.min() + 10 if d == 1 else x >= xs.max() - 10) & dicker(s, 5) & ~s
-        p = o[..., :3].astype(int)
-        arm = dicker((o[..., 3] > 0) & (p[..., 0] > 150) & ~dicker(s, 1), 4)
-        o[ueber & ~arm] = 0
+    haken(figur, 'putze', o, a, s, d)
     if figur == 'beato':                               # Haar und Hut des gemalten Kopfes: über dem Kinn nichts davon neben dem Originalkopf
         ys, xs = np.nonzero(s)
         y, x = np.mgrid[:Z, :Z]
@@ -609,7 +605,7 @@ def hals(a, o, k, seite, d, figur='monia'):
         if not luecke.any():
             break
         o[luecke & haar] = (*rgb('001a33'), 255)
-        o[luecke & ~haar] = (*rgb('5010ad' if figur == 'karian' else '191b18'), 255)
+        o[luecke & ~haar] = (*rgb('5010ad' if figur == 'karian' else getattr(NEU.get(figur), 'HALS', '191b18')), 255)
         o[luecke & dunkel] = a[luecke & dunkel]
     if figur == 'monia' and seite in ('nw', 'n') and d == 0:
         ys, xs = np.nonzero(k[..., 3])
@@ -673,9 +669,9 @@ def streifen(figur, bew, seite, saat):
         ruhe = i == 0 and bew != 'los' or i == len(bilder) - 1 and bew not in ('ko', 'lauf', 'flug') + (('s',) if figur in ('beato', 'karian') else ('a',))
         v, d = (liegt[0], liegt[1]) if liegt and liegt[2] <= i <= liegt[3] else (seite, 0)
         such = drehkopf(straehnen(kopf(figur, v, '', 0)) if figur == 'ida' and d else kopf(figur, v, '', 0), d)
-        _, dy, dx = suche(a, such, scheitel(a, such, d) if figur == 'sett' else None)
-        if (figur, bew, seite) == ('sett', 's', 'sw') and 4 <= i <= 9:      # die gemalte Kapuze hängt hier nach rechts und zieht die Suche mit
-            dx -= 4
+        _, dy, dx = suche(a, such, haken(figur, 'rand', a, such, d))
+        ry, rx = haken(figur, 'rueckt', bew, seite, i) or (0, 0)
+        dy, dx = dy + ry, dx + rx
         if (figur, bew, seite) == ('monia', 'flug', 'nw') and i:
             dy += 1                                    # satt auf den Schultern
         k = np.roll(drehkopf(straehnen(kopf(figur, v, '' if ruhe else aus, i)) if figur == 'ida' and d else kopf(figur, v, '' if ruhe else aus, i), d), (dy, dx), (0, 1))
@@ -697,7 +693,7 @@ def streifen(figur, bew, seite, saat):
                         a[y, x] = (*rgb('f6bd7b'), 255)
         if figur != 'monia' and d == 0 and bew not in ('ko', 'schleudern'):      # nie größer als in der Idle (25 Pixel, beim Gehen 26): überzählige Beinzeilen heraus
             oben, unten = np.nonzero(k[..., 3].any(1))[0].min(), np.nonzero(a[..., 3].any(1))[0].max()
-            zuviel = unten - oben + 1 - (26 if bew == 'lauf' else 25) - (figur == 'beato') - 3 * (figur == 'sett')
+            zuviel = unten - oben + 1 - (26 if bew == 'lauf' else 25) - (figur == 'beato') - getattr(NEU.get(figur), 'HOEHER', 0)
             if zuviel > 0:
                 schnitt = unten - 2                    # über den Stiefeln
                 a[zuviel:schnitt] = a[:schnitt - zuviel].copy()
@@ -831,30 +827,28 @@ def idle_ida():
     return blatt, dict(dauer=[90] * n, teile={'schleife': [0, n]}), {'flammen': ['#' + h for h in FLAMME[:4]]}
 
 
-def idle_sett():
-    """Von vorn seine Hero-Idle, unverändert; Seite und Rücken federn mit den drei Bildern des alten Sheets im selben Takt, die Schrägen heben und senken sich mit."""
-    n, blatt = 40, np.zeros((Z * 8, Z * 40, 4), np.uint8)
-    grund = {s: vorlage('sett', 'grund')[:, i * Z:(i + 1) * Z] for i, s in enumerate(SEITEN)}
-    bild = lambda k: SIDLE[k // 20 * Z:k // 20 * Z + Z, k % 20 * Z:k % 20 * Z + Z]
-    hoch = [int(np.nonzero(bild(k)[..., 3].any(1))[0].min()) for k in range(n)]
+def idle_standard(figur, taille=37, ms=100):
+    """Idle aus quellen/<figur>/idle.png (seine Hero-Idle, 20 Bilder je Zeile, Füße am Bodenpunkt) und grund.png: von vorn unverändert; in den anderen Ansichten hebt und senkt sich alles über `taille` im selben Takt."""
+    im, g = vorlage(figur, 'idle'), vorlage(figur, 'grund')
+    bilder = [im[y * Z:y * Z + Z, x * Z:x * Z + Z] for y in range(im.shape[0] // Z) for x in range(im.shape[1] // Z)]
+    bilder = [b for b in bilder if b[..., 3].any()]
+    n, hoch = len(bilder), [int(np.nonzero(b[..., 3].any(1))[0].min()) for b in bilder]
+    blatt = np.zeros((Z * 8, Z * n, 4), np.uint8)
     for r, (s, sp) in enumerate(REIHEN):
         for k in range(n):
-            h, g, a = max(-1, min(1, hoch[k] - int(np.median(hoch)))), grund[s], np.zeros((Z, Z, 4), np.uint8)
+            h, q, a = max(-1, min(1, hoch[k] - int(np.median(hoch)))), g[:, SEITEN.index(s) * Z:SEITEN.index(s) * Z + Z], np.zeros((Z, Z, 4), np.uint8)
             if s == 's':
-                a = bild(k)
-            elif s in ('w', 'n'):
-                z, c = (1 if s == 'w' else 0) * Z, (1 - h) * Z
-                a = SGEHT[z:z + Z, c:c + Z]
+                a = bilder[k]
             else:
-                a[37:] = g[37:]
+                a[taille:] = q[taille:]
                 if h < 0:
-                    a[:36], a[36] = g[1:37], g[36]
+                    a[:taille - 1], a[taille - 1] = q[1:taille], q[taille - 1]
                 elif h > 0:
-                    a[1:37] = g[:36]
+                    a[1:taille] = q[:taille - 1]
                 else:
-                    a[:37] = g[:37]
+                    a[:taille] = q[:taille]
             blatt[r * Z:(r + 1) * Z, k * Z:(k + 1) * Z] = a[:, ::-1] if sp else a
-    return blatt, dict(dauer=[100] * n, teile={'schleife': [0, n]}), {}
+    return blatt, dict(dauer=[ms] * n, teile={'schleife': [0, n]}), {}
 
 
 HAND = {'s': (38, 39), 'sw': (38, 39), 'w': (33, 39), 'nw': (26, 39), 'n': (25, 39)}      # wo er das Schwert in der Grundhaltung hält
@@ -936,7 +930,7 @@ def schreibe(figur, bew, blatt, reihen, A, mehr, pal=None):
 def backe(figur, bew):
     A = AUSWAHL[figur][bew]
     if not A:
-        blatt, A, mehr = {'monia': idle_monia, 'bartas': idle_bartas, 'beato': idle_beato, 'karian': idle_karian, 'ida': idle_ida, 'sett': idle_sett}[figur]()
+        blatt, A, mehr = {'monia': idle_monia, 'bartas': idle_bartas, 'beato': idle_beato, 'karian': idle_karian, 'ida': idle_ida}.get(figur, lambda: haken(figur, 'idle') or idle_standard(figur))()
         return schreibe(figur, bew, blatt, [f'r{i}' for i in range(8)], A, mehr)
     n = max(len(b) for _, b in A['b'].values())
     reihen = [(s, sp, f'r{i}') for i, (s, sp) in enumerate(REIHEN) if s in A['b']]
@@ -1009,5 +1003,5 @@ PAL = {f: palette(f) for f in ORIGINAL}
 if __name__ == '__main__':
     os.makedirs(ZIEL, exist_ok=True)
     with Pool() as p:
-        p.starmap(backe, [(figur, bew) for figur, T in AUSWAHL.items() for bew in T], chunksize=1)
+        p.starmap(backe, [(figur, bew) for figur, T in AUSWAHL.items() if len(sys.argv) < 2 or figur in sys.argv[1:] for bew in T], chunksize=1)
     flammen()

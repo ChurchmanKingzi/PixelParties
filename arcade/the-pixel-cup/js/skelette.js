@@ -12,6 +12,7 @@ import { zerstoere } from './falter.js';
 import { treffDinge, dingBei, beschaedige } from './objekte.js';
 import { neueUhren } from './ziele.js';
 import { verstumme } from './sett.js';
+import { tempoVon } from './zustaende.js';
 const F = .72, abstand = (a, x, y) => Math.hypot(a.x - x, (a.y - y) / F);
 /** lp, tempo (Pixel je Sekunde), stoss/halt wie GEWICHT (figur.js), alle = Sekunden zwischen zwei Angriffen, voll = Sekunden, bis die Anzeige voll ist; vor/nach = Startup und End-Lag. art: seine Angriffe; die Beschwörung selbst ist immer magisch. */
 export const SKELETT = {
@@ -39,7 +40,7 @@ const wucht = (k, d, n) => { const b = lied(k, d); return Math.max(1, Math.round
 // ── Verhalten ──
 /** Ein Denkschritt je Bild: Anzeige füllen, Ziel suchen, gehen, angreifen. */
 export function denke(k, d, dt) {
-  const S = SKELETT[d.id], b = lied(k, d); d.schwung = b ? 1 + (SKELETT.bard.lied.tempo - 1) * b.V.tempo : 1; if (d.auftritt > 0) { d.auftritt -= dt; return; }
+  const S = SKELETT[d.id], b = lied(k, d); d.schwung = (b ? 1 + (SKELETT.bard.lied.tempo - 1) * b.V.tempo : 1) * tempoVon(d); if (d.auftritt > 0) { d.auftritt -= dt; return; }
   if (!(d.stumm > 0 && S.art === 'magisch')) d.ladung = Math.min(1, d.ladung + dt / (S.voll * d.V.voll)); d.ruhe -= dt * d.schwung; d.denk -= dt; if (!d.bereit && !d.frei) return;
   if (d.denk <= 0 || !d.ziel || d.ziel.weg || d.ziel.anim === 'ko') { d.denk = .25 + k.zufall() * .2; d.ziel = waehle(k, d); } const z = d.ziel; if (!z) { d.gehe(0, 0); return; }
   const l = abstand(d, z.x, z.y), hin = [z.x - d.x, (z.y - d.y) / .8]; if (d.katze > 0) { if (d.id !== 'bard') d.gehe(...weg(k, d, hin)); return; }

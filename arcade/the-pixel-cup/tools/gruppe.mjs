@@ -1,6 +1,8 @@
 // THE PIXEL CUP: Labor für drei und vier Kämpfer. Prüft, was das Labor fürs Duell (labor.mjs) nicht sehen kann: Gewinnt jemand, der nur wegläuft oder sich erst einmischt, wenn die anderen sich
 // zerlegt haben? Ist ein Profil oder ein Kämpfer jeder gegen jeden klar im Vorteil? Fair sind bei vier Kämpfern 25 %, bei dreien 33 %.
-// Aufruf: node arcade/the-pixel-cup/tools/gruppe.mjs [Runden je Zeile, 100] [Filter, z. B. flieht oder '4 .*monia']      (alle Prozessorkerne; ohne Filter mehrere Minuten)
+// Aufruf: node arcade/the-pixel-cup/tools/gruppe.mjs [Runden je Zeile, 100] [Filter, z. B. flieht oder '4 .*monia'] [neuer Kämpfer | alle]
+//   gruppe.mjs 100 . zora      EIN NEUER: nur seine Zeilen, Mitspieler sind er und die sechs Referenz-Kämpfer (listen.mjs) · ohne: die sechs unter sich · alle: jeder Kämpfer, den es gibt (gemeinsamer Balance-Durchgang)
+// Nutzt alle Prozessorkerne; ohne Filter mehrere Minuten, ein Neuer rund eine.
 import os from 'os';
 import path from 'path';
 import { fileURLToPath } from 'url';
@@ -12,6 +14,7 @@ import { KOEPFE } from '../js/helden.js';
 import { ARENEN, plaetze, innen, mitteVon } from '../js/arenen.js';
 import { PROFILE, loseProfile, aggro } from '../js/ziele.js';
 import { blaetter, wuerfel } from './labor.mjs';
+import { REFERENZ } from './listen.mjs';
 
 const GRENZE = 120;      // Sekunden, dann ist es ein Patt
 /** Läuft vor allen davon (mit derselben Reaktionszeit wie die CPU), an der Wand entlang, und schlägt nie zu (`greiftAn` = null) oder erst, wenn höchstens so viele Gegner übrig sind. Mit `stich` wirft er aus der Ferne sein W. */
@@ -31,13 +34,14 @@ export function runde(B, L, saat, messe = null) {
   for (; t < GRENZE && uebrig() > 1; t += DT) { const E = koepfe.map(c => c.schritt(DT)); k.figuren.forEach((f, i) => { const e = E[i]; f.gedrueckt = e.halt; if (e.taste) k.faehigkeit(f, e.taste, e.blick); f.gehe(e.x, e.y); if (f.anim === 'ko' && ende[i] === GRENZE) ende[i] = t; }); k.schritt(DT); k.klaenge.length = k.fx.length = 0; if (messe) messe(k, t); }
   const S = k.figuren.filter(f => f.anim !== 'ko'); return { sieger: t >= GRENZE || !S.length ? -1 : S[0].team, t, ende };
 }
+const wer = isMainThread ? process.argv[4] : (workerData || {}).wer, TOPF = KOEPFE.filter(id => wer === 'alle' || REFERENZ.includes(id) || id === wer), EINER = wer && wer !== 'alle' ? [wer] : TOPF;
 const ZEILEN = [];
-for (const n of [4, 3]) for (const art of ['flieht', 'wartet', 'wartetZwei', 'stichelt']) { if (n === 3 && art === 'wartetZwei') continue; for (const id of KOEPFE) ZEILEN.push({ n, art, id }); }
-for (const art of Object.keys(PROFILE)) ZEILEN.push({ n: 4, art, id: null }); for (const id of KOEPFE) ZEILEN.push({ n: 4, art: null, id });
-if (!isMainThread && workerData.gruppe) {
-  const B = blaetter(); for (const [nr, von, bis] of workerData.gruppe) { const { n, art, id } = ZEILEN[nr]; let s = 0, t = 0, patt = 0, erster = 0, m = 0; for (let i = von; i < bis; i++) { const z = wuerfel(nr * 131 + i * 977 + 5), L = Array.from({ length: n }, (_, j) => (j ? { id: KOEPFE[Math.floor(z() * KOEPFE.length)], art: null } : { id: id || KOEPFE[i % KOEPFE.length], art })), r = runde(B, L, nr * 1000 + i); m++; t += r.t; if (r.sieger === 0) s++; if (r.sieger < 0) patt++; if (r.ende[0] === Math.min(...r.ende)) erster++; } parentPort.postMessage([nr, m, s, t, patt, erster]); }
+for (const n of [4, 3]) for (const art of ['flieht', 'wartet', 'wartetZwei', 'stichelt']) { if (n === 3 && art === 'wartetZwei') continue; for (const id of EINER) ZEILEN.push({ n, art, id }); }
+if (EINER === TOPF) for (const art of Object.keys(PROFILE)) ZEILEN.push({ n: 4, art, id: null }); for (const id of EINER) ZEILEN.push({ n: 4, art: null, id });
+if (!isMainThread && workerData && workerData.gruppe) {
+  const B = blaetter(); for (const [nr, von, bis] of workerData.gruppe) { const { n, art, id } = ZEILEN[nr]; let s = 0, t = 0, patt = 0, erster = 0, m = 0; for (let i = von; i < bis; i++) { const z = wuerfel(nr * 131 + i * 977 + 5), L = Array.from({ length: n }, (_, j) => (j ? { id: TOPF[Math.floor(z() * TOPF.length)], art: null } : { id: id || TOPF[i % TOPF.length], art })), r = runde(B, L, nr * 1000 + i); m++; t += r.t; if (r.sieger === 0) s++; if (r.sieger < 0) patt++; if (r.ende[0] === Math.min(...r.ende)) erster++; } parentPort.postMessage([nr, m, s, t, patt, erster]); }
 } else if (isMainThread && process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.argv[1])) {
   const N = +process.argv[2] || 100, filter = new RegExp(process.argv[3] || '.'), name = ({ n, art, id }) => `${n} ${art || 'Zufallsprofil'} ${id || 'alle'}`, kerne = Math.max(1, os.cpus().length), T = Array.from({ length: kerne }, () => []); ZEILEN.forEach((w, nr) => { if (filter.test(name(w))) for (let c = 0; c < kerne; c++) T[c].push([nr, Math.round(N * c / kerne), Math.round(N * (c + 1) / kerne)]); });
   const erg = ZEILEN.map(() => [0, 0, 0, 0, 0]), pz = (x) => (x * 100).toFixed(0).padStart(3) + ' %'; console.log('Kämpfer, Spielweise, als'.padEnd(32), 'Siege (fair)   zuerst raus   Schnitt s   Patt');
-  await Promise.all(T.map(gruppe => new Promise((ok, f) => { const w = new Worker(fileURLToPath(import.meta.url), { workerData: { gruppe } }); w.on('error', f); w.on('exit', ok); w.on('message', ([nr, ...r]) => { const E = erg[nr]; r.forEach((x, i) => { E[i] += x; }); if (E[0] < N) return; const [m, s, t, p, e] = E; console.log(name(ZEILEN[nr]).padEnd(32), pz(s / m), `(${(100 / ZEILEN[nr].n).toFixed(0)})`, '      ', pz(e / m), '    ', (t / m).toFixed(0).padStart(5), '    ', pz(p / m)); }); })));
+  await Promise.all(T.map(gruppe => new Promise((ok, f) => { const w = new Worker(fileURLToPath(import.meta.url), { workerData: { gruppe, wer } }); w.on('error', f); w.on('exit', ok); w.on('message', ([nr, ...r]) => { const E = erg[nr]; r.forEach((x, i) => { E[i] += x; }); if (E[0] < N) return; const [m, s, t, p, e] = E; console.log(name(ZEILEN[nr]).padEnd(32), pz(s / m), `(${(100 / ZEILEN[nr].n).toFixed(0)})`, '      ', pz(e / m), '    ', (t / m).toFixed(0).padStart(5), '    ', pz(p / m)); }); })));
 }

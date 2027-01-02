@@ -1,7 +1,11 @@
 // THE PIXEL CUP: Balancing-Labor (Idee des Spielgestalters, 2.1.2027). Lässt Spielweisen („MOs“) gegeneinander antreten und zeigt, welche verdächtig oft gewinnt: Das spricht für
 // einen Fehler im Entwurf (Endlos-Combo, fehlender End-Lag, fehlende Unverwundbarkeit). Alle nehmen wie die CPU wahr (Reaktionszeit, Ausweichen vor Bomben), nur die Wahl der
 // Fähigkeiten und der Abstand unterscheiden sich.
-// Aufruf: node arcade/the-pixel-cup/tools/labor.mjs [Runden je Paarung, 40] [json-Datei für alle Zahlen oder ''] [nur Paarungen mit diesem Kämpfer]      (nutzt alle Prozessorkerne; alle gegen alle mit 8 Runden rund zehn Minuten, mit `'' ida` ein Drittel davon)
+// Aufruf: node arcade/the-pixel-cup/tools/labor.mjs [Runden je Paarung, 40] [json-Datei für alle Zahlen oder ''] [nur Paarungen mit diesem Kämpfer] [alle]
+//   labor.mjs 10 '' zora        EIN NEUER: nur er gegen die sechs Referenz-Kämpfer (listen.mjs). Andere Neue sind mit Absicht nicht dabei: Sie sind selbst noch nicht fertig, und so misst jede Instanz dasselbe.
+//   labor.mjs 10                die sechs gegeneinander
+//   labor.mjs 8 '' zora alle    er gegen jeden, auch die anderen Neuen · labor.mjs 8 '' '' alle    jeder gegen jeden: nur im gemeinsamen Balance-Durchgang am Ende (dauert lange, wächst quadratisch)
+// Nutzt alle Prozessorkerne: die sechs mit 8 Runden rund zehn Minuten, einer gegen die sechs rund ein Drittel davon. Zum Nachregeln reicht oft `paarung.mjs`.
 import fs from 'fs';
 import os from 'os';
 import path from 'path';
@@ -11,14 +15,16 @@ import { Kampf, abstand } from '../js/kampf.js';
 import { Cpu } from '../js/cpu.js';
 import { DT } from '../js/figur.js';
 import { ARENEN, plaetze, innen, mitteVon } from '../js/arenen.js';
+import { HELDEN, DIENER, KOEPFE } from '../js/helden.js';
+import { DATEN } from '../js/kaempfer/alle-daten.js';
+import { REFERENZ } from './listen.mjs';
 
 const SPRITES = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'sprites'), GRENZE = 180;      // GRENZE: nach so vielen Sekunden zählt, wer mehr Anteil an Lebenspunkten hat (90 war zu kurz: Gegen Ida, die erst am Ende stark wird, sah Sett wie der Sieger aus, im Spiel verlor er fast immer)
 export const wuerfel = (a) => () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
-export function blaetter() { const B = {}; for (const d of fs.readdirSync(SPRITES)) { const m = /^(monia|bartas|beato|karian|ida|sett|archer|knight|bard)-(\w+)\.json$/.exec(d); if (m) (B[m[1]] = B[m[1]] || {})[m[2]] = JSON.parse(fs.readFileSync(path.join(SPRITES, d), 'utf8')); } return B; }
+export function blaetter() { const B = {}; for (const d of fs.readdirSync(SPRITES)) { const m = /^([a-z]+)-([a-z]+)\.json$/.exec(d); if (m && (HELDEN[m[1]] || DIENER[m[1]])) (B[m[1]] = B[m[1]] || {})[m[2]] = JSON.parse(fs.readFileSync(path.join(SPRITES, d), 'utf8')); } return B; }
 
 // Reichweite, in der eine Fähigkeit treffen kann: [von, bis, erlaubter Abstand quer zur Schlagrichtung]
-const WEITE = { monia: { w: [0, 160, 9], a: [0, 54, 99], s: [0, 92, 14], d: [0, 30, 99] }, bartas: { w: [18, 74, 24], a: [0, 80, 99], s: [40, 110, 34], d: [0, 36, 99] }, beato: { w: [0, 165, 99], a: [0, 80, 14], s: [0, 120, 99], d: [0, 30, 99] }, ida: { w: [20, 140, 26], a: [0, 95, 14], s: [40, 220, 30], d: [0, 29, 99] }, karian: { w: [30, 130, 30], a: [20, 76, 24], s: [0, 53, 99], d: [0, 72, 9] }, sett: { w: [0, 400, 99], a: [0, 400, 99], s: [0, 400, 99], d: [0, 62, 11] } };
-const PLATZ = { ida: { w: 80, a: 55, s: 130, d: 18 }, monia: { w: 90, a: 26, s: 60, d: 18 }, bartas: { w: 46, a: 30, s: 78, d: 30 }, beato: { w: 100, a: 45, s: 60, d: 18 }, karian: { w: 60, a: 55, s: 30, d: 56 }, sett: { w: 120, a: 110, s: 130, d: 45 } };
+const LAB = (id) => DATEN[id].labor;      // weite, platz, mos, dreh je Kämpfer: js/kaempfer/<id>/daten.js
 /** Eine Spielweise. was(bot, f, d) → Taste oder null; nah(bot, f) → Wunschabstand; stur: ohne Ausweichen und ohne auf Unverwundbare zu achten. */
 export const MOS = {
   ausgeglichen: null,                                  // die CPU des Spiels
@@ -31,15 +37,15 @@ export const MOS = {
   'S dann D': { was: (b) => (b.ich.abbruch || b.ich.taste === 's' ? b.treffbar('d') || b.treffbar('s') : b.treffbar('s') || b.treffbar('d')), nah: (b) => b.platzFuer('d') },
   'A dann D': { was: (b, f) => (f.hilflos ? b.treffbar('d') : b.treffbar('a')), nah: () => 24 },
   'Rein und raus': { was: (b) => (b.zeit > (b.flucht || 0) ? b.treffbar('s') || b.treffbar('d') || b.treffbar('w') : null), nah: (b) => (b.zeit > (b.flucht || 0) ? b.platzFuer('d') : 130), danach: (b) => { b.flucht = b.zeit + 1.3; } },
-  'Abstand halten': { was: (b, f, d) => (b.ich.id === 'karian' ? (d < 72 ? b.treffbar('d') : b.treffbar('a') || (b.k.dinge.length < 2 ? b.treffbar('w') : null)) : d < 32 ? b.treffbar('d') : b.treffbar('w') || (b.ich.id === 'bartas' ? b.treffbar('s') : null)), nah: (b) => (b.ich.id === 'karian' ? 67 : 110) },
-  'Wegstoßen': { was: (b, f, d) => (b.ich.id === 'karian' ? (d < 50 ? b.treffbar('s') : b.treffbar('d') || b.treffbar('a')) : d < 60 ? b.treffbar(b.ich.id === 'bartas' ? 'd' : 'a') : b.treffbar('w')), nah: (b) => (b.ich.id === 'karian' ? 52 : 90) },
+  'Abstand halten': { was: (b, f, d) => (d < 32 ? b.treffbar('d') : b.treffbar('w')), nah: () => 110 },
+  'Wegstoßen': { was: (b, f, d) => (d < 60 ? b.treffbar('a') : b.treffbar('w')), nah: () => 90 },
   'Lauern': { was: (b, f, d) => (d < 38 && (b.offen(f) || b.nah > .35) ? b.treffbar('d') : b.offen(f) ? b.treffbar('s') : null), nah: (b, f) => (b.offen(f) ? 24 : 62) },
 };
 export class Bot extends Cpu {
-  constructor(k, ich, name, zufall) { super(k, ich, { zufall }); this.mo = MOS[name]; if (this.mo) { this[ich.id] = (f) => this.waehle(f); this.platz = (f) => this.ort(f); } }
-  treffbar(t) { const { ich, f } = this, [von, bis, quer] = WEITE[ich.id][t], d = abstand(ich, f.x, f.y), [, q] = this.besteRichtung(f.x, f.y); return d >= von && d <= bis && q <= quer ? t : null; }
-  platzFuer(t) { return PLATZ[this.ich.id][t]; }
-  waehle(f) { this.f = f; const t = this.mo.was(this, f, abstand(this.ich, f.x, f.y)); return t ? [t, (this.besteRichtung(f.x, f.y)[0] + (t === 'a' && this.ich.id === 'ida' ? 1 : 0)) % 8] : null; }      // Idas X geht nie geradeaus
+  constructor(k, ich, name, zufall) { super(k, ich, { zufall }); this.mo = MOS[name] && { ...MOS[name], ...(LAB(ich.id).mos || {})[name] }; if (this.mo) { this.waehle = (f) => this.spiele(f); this.platz = (f) => this.ort(f); } }
+  treffbar(t) { const { ich, f } = this, [von, bis, quer] = LAB(ich.id).weite[t], d = abstand(ich, f.x, f.y), [, q] = this.besteRichtung(f.x, f.y); return d >= von && d <= bis && q <= quer ? t : null; }
+  platzFuer(t) { return LAB(this.ich.id).platz[t]; }
+  spiele(f) { this.f = f; const t = this.mo.was(this, f, abstand(this.ich, f.x, f.y)); return t ? [t, (this.besteRichtung(f.x, f.y)[0] + ((LAB(this.ich.id).dreh || {})[t] || 0)) % 8] : null; }
   ort(f) {
     this.f = f; const { ich, k } = this, nah = this.mo.nah(this, f), w = Math.atan2((ich.y - f.y) / .8, ich.x - f.x), r = Math.round((w + this.seite * .2) / (Math.PI / 4)) * Math.PI / 4; let [x, y] = innen(k.arena, f.x + Math.cos(r) * nah, f.y + Math.sin(r) * nah * .8);
     if (abstand(f, x, y) < nah * .6) [x, y] = mitteVon(k.arena); return [x, y];
@@ -58,7 +64,7 @@ export function runde(B, [h1, mo1], [h2, mo2], saat) {
 if (!isMainThread && Array.isArray(workerData)) {
   const B = blaetter(); for (const [nr, a, b, n] of workerData) { let s = 0, t = 0; for (let i = 0; i < n; i++) { const tausch = i % 2, r = tausch ? runde(B, b, a, nr * 1000 + i) : runde(B, a, b, nr * 1000 + i); s += tausch ? 1 - r.s : r.s; t += r.t; } parentPort.postMessage([nr, s / n, t / n]); }
 } else if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.argv[1])) {
-  const n = +process.argv[2] || 40, N = Object.keys(MOS), K = Object.keys(WEITE), arbeit = []; const nur = process.argv[4]; K.forEach((p, a) => K.forEach((q, b) => { if (b >= a && (!nur || p === nur || q === nur)) N.forEach((x, i) => N.forEach((y, j) => { if (p !== q || j > i) arbeit.push([arbeit.length, [p, x], [q, y], n]); })); }));
+  const n = +process.argv[2] || 40, N = Object.keys(MOS), nur = process.argv[4], K = KOEPFE.filter(id => process.argv[5] === 'alle' || REFERENZ.includes(id) || id === nur), arbeit = []; K.forEach((p, a) => K.forEach((q, b) => { if (b >= a && (!nur || p === nur || q === nur)) N.forEach((x, i) => N.forEach((y, j) => { if (p !== q || j > i) arbeit.push([arbeit.length, [p, x], [q, y], n]); })); }));
   const kerne = Math.max(1, os.cpus().length), erg = []; await Promise.all(Array.from({ length: kerne }, (_, c) => new Promise((ok, f) => { const w = new Worker(fileURLToPath(import.meta.url), { workerData: arbeit.filter((_, i) => i % kerne === c) }); w.on('message', ([nr, s, t]) => { erg[nr] = { a: arbeit[nr][1], b: arbeit[nr][2], s, t }; }); w.on('error', f); w.on('exit', ok); })));
   const wert = new Map(); for (const e of erg) { wert.set([...e.a, ...e.b].join(), e.s); wert.set([...e.b, ...e.a].join(), 1 - e.s); } const gegen = (h, mo, g, mo2) => wert.get([h, mo, g, mo2].join()), mittel = (l) => l.reduce((a, b) => a + b, 0) / l.length, pz = (x) => (x * 100).toFixed(0) + ' %';
   const rate = (h, mo, g) => mittel(N.map(x => gegen(h, mo, g, x)).filter(x => x !== undefined));

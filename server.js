@@ -918,7 +918,7 @@ app.use((req, res, next) => {
   if (!/^\/arcade(\/|$)/i.test(req.path)) return next();
   let rel; try { rel = decodeURIComponent(req.path); } catch { rel = null; }
   const teile = rel && !rel.includes('\0') ? path.posix.normalize(rel.replace(/\\/g, '/')).split('/').filter(Boolean) : [];
-  if (!teile.length || teile.some(t => t.toLowerCase() === 'tools' || t.startsWith('.')) || teile[0] !== 'arcade') return res.status(404).type('text/plain').send('Not Found');
+  if (!teile.length || teile.some(t => t.toLowerCase() === 'tools' || t.startsWith('.') || /\.md$/i.test(t)) || teile[0] !== 'arcade') return res.status(404).type('text/plain').send('Not Found');
   next();
 });
 
