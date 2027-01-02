@@ -1657,6 +1657,17 @@ function MainMenu() {
         setScreen('mapeditor');
         return;
       }
+      // ── Alle Skins freischalten: viermal die 4 ──
+      if (cheatBufRef.current.slice(-4) === '4444') {
+        cheatBufRef.current = '';
+        try {
+          const data = await api('/cheat/unlock-skins', { method: 'POST' });
+          notify(data.newSkins ? `🔓 Cheat activated: +${data.newSkins} Skins unlocked!` : '🔓 You already own every Skin!', 'success');
+        } catch (err) {
+          notify(err.message || 'Cheat failed', 'error');
+        }
+        return;
+      }
       if (cheatBufRef.current !== '12345') return;
       cheatBufRef.current = '';
       try {
