@@ -125,6 +125,8 @@ async function bieteRueckholungAn(ctx, quelle) {
 const trefferOhneSchaden = (engine, inst, source) => bieteRueckholungAn({ _engine: engine, card: inst, cardController: engine.effektiveSeiten(inst).controller ?? inst.controller ?? inst.owner }, source);
 
 module.exports = {
+  blockedBySearchLockDiscard: false,   // Equipment: unter Siege & Co. ruht nur das Zurückholen, nicht das Anlegen
+
   trefferOhneSchaden,
   trefferOhneZiel: trefferOhneSchaden,
   trefferHooks: ['afterDamage', 'afterCreatureDamageBatch'],   // gelten mit dem Stand VOR dem Treffer (Entscheidung 65, `engine._schlagBeginn`)

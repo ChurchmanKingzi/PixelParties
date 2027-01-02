@@ -48,7 +48,7 @@ function alsLeihgabe(engine, pi, name, fn) {
 function kartensperren(engine, pi, name, cd, script) {
   const gs = engine.gs, ps = gs.players[pi];
   if (script.blockedByHandLock && ps.handLocked) return true;
-  if (script.blockedByDrawLock && ps.drawLocked) return true;
+  if (engine.ziehSperreTrifft(script, ps)) return true;
   if (engine._cardBlockedBySearchLock?.(script, cd, ps, pi)) return true;
   if (script.blockedByPileLock && engine.isPileLockedFor(pi)) return true;
   if (script.blockedBySummonLock && ps.summonLocked) return true;

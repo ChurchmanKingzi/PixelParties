@@ -87,7 +87,7 @@ async function loesePotionAusKern(engine, pi, potionName, opts = {}) {
   const ps = gs.players[pi];
   const cd = engine._getCardDB()[potionName];
   if (ps && script.blockedByHandLock && ps.handLocked) return false;
-  if (ps && script.blockedByDrawLock && ps.drawLocked) return false;
+  if (engine.ziehSperreTrifft(script, ps)) return false;
   if (ps && engine._cardBlockedBySearchLock?.(script, cd, ps, pi)) return false;
   if (script.blockedByPileLock && engine.isPileLockedFor?.(pi)) return false;
   if (ps && script.blockedBySummonLock && ps.summonLocked) return false;

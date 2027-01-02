@@ -89,8 +89,7 @@ function moeglich(engine, pi, cardName) {
 /** Aufdecken, ins Deck fliegen lassen, mischen. */
 async function zurueckMischen(engine, pi, cardName) {
   const gs = engine.gs, ps = gs.players[pi];
-  const q = engine._rxQuelleFuer(ps, cardName);
-  if (!q || q.ausVorrat) return;
+  if (!ps.hand.includes(cardName)) return;   // auch unter der Hand-Spielsperre: Zurückmischen ist kein Spielen
   engine._broadcastEvent('card_reveal', { cardName, playerIdx: pi });
   engine.log('anti_intruder_reveal', { player: ps.username, card: cardName });
   await engine._delay(700);

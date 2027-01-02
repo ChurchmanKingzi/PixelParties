@@ -155,7 +155,7 @@ function ringeErlauben(engine, seite, heroIdx, cardData, opts = {}) {
         || !partnerHandlungsfaehig(hero, cardData, () => !!loadCardEffect(cardData.name)?.canPlayDespiteStatuses?.(engine.gs, pi, hi, cardData, engine))) return false;
       const lq = opts.levelSourcePi ?? (physOwner !== pi ? pi : undefined);
       if (!engine._heroMeetsLevelReqRoh(physOwner, hi, cardData, { ...opts, levelSourcePi: lq, _ohneRinge: true })) return false;
-      const wisdom = cardData.cardType === 'Spell' ? engine.getWisdomDiscardCost(physOwner, hi, cardData, opts.handIdx, lq) : 0;
+      const wisdom = cardData.cardType === 'Spell' ? engine.getWisdomDiscardCost(physOwner, hi, cardData, opts.handIdx, lq, { vorratIdx: opts.vorratIdx }) : 0;
       if (wisdom > handZahl(engine, pi)) return false;
       const script = loadCardEffect(cardData.name);
       if (script?.canPlayWithHero && !script.canPlayWithHero(engine.gs, pi, hi, cardData, engine)) return false;

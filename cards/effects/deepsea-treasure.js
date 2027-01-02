@@ -142,7 +142,7 @@ module.exports = {
       while (offen.length > 0 && schleifen++ < 8) {
         // Nur, was noch auf der Hand liegt.
         const waehlbar = offen.filter(n => (ps.hand || []).includes(n) && !engine.handEinsatzGesperrt(pi, n));
-        if (waehlbar.length === 0) break;
+        if (waehlbar.length === 0 || (ps.itemLocked && ps.hand.length < 2)) break;   // Hammer Throw: eine ANDERE Handkarte zahlt
 
         const wahl = await engine.promptGeneric(pi, {
           type: 'cardGallery',
@@ -181,6 +181,7 @@ module.exports = {
           });
           if (!platz) continue;
           // Das Artifact wird GESPIELT: Kettenfenster vor dem Anlegen (Tool Freezer, Rusty Touch …). Die Karte wartet solange auf der Hand.
+          await require('./_free-artifact-shared').itemLockZahlen(engine, pi, { ohne: name });
           let _ausgeruestet = null;
           const kette = await engine.executeCardWithChain({
             fromBoard: true, cardName: name, owner: pi, cardType: 'Artifact', goldCost: 0, ohneBezahlung: true,

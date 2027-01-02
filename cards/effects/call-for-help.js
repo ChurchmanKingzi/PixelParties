@@ -129,7 +129,7 @@ module.exports = {
         // Der Zusatz-Guss braucht einen handlungsfaehigen Helden und darf
         // keine Sperre umgehen, die auch die normale Aktion traefe (Friendship-
         // Support-Lock, Aktionsblock). Level/Schule sind per Text egal.
-        if (!eligible(name, source, platz?.ausVorrat ? {} : { handIdx: poolIndex })) { gescheitert.set(`${source}:${name}`, grenze); continue; }   // ★ 14.12.2026: dieselben Tore wie die Auswahl (kann sich durch die Abfrage nicht geändert haben, aber sicher ist sicher)
+        if (!eligible(name, source, engine.kopieOrt(poolIndex, platz?.ausVorrat))) { gescheitert.set(`${source}:${name}`, grenze); continue; }   // ★ 14.12.2026: dieselben Tore wie die Auswahl (kann sich durch die Abfrage nicht geändert haben, aber sicher ist sicher)
 
         // v646 (Al): direkt aus Hand ODER Deck giessen, „als waere sie Teil
         // der Hand" — kein Umweg ueber die Hand. Der Guss laeuft ueber den

@@ -117,7 +117,7 @@ function aufstiegsziele(engine, pi, heroIdx) {
       raus.push({ name, source: quelle });
     }
   };
-  sammle((ps.hand || []).filter(n => !engine.handEinsatzGesperrt(pi, n)), 'hand');
+  sammle(engine.handUndVorratPlaetze(pi).map(k => k.name), 'hand');   // auch Crestinas Vorrat; ohne Karten unter der Hand-Spielsperre
   if (!require('./_pfad-shared').deckAusgangGesperrt(engine, pi)) sammle(ps.mainDeck, 'deck');   // Knight of Kings [B]
   return raus;
 }
@@ -309,10 +309,11 @@ module.exports = {
     // Karte ist also nie sichtbar auf der Hand. Das ist billiger und
     // sicherer, als den geprueften Aufstiegspfad um eine zweite
     // Quellenart zu erweitern.
-    let handIndex = -1;
+    let handIndex = -1, ausVorrat = false;
     if (quelle === 'hand') {
-      handIndex = ps.hand.indexOf(zielName);
-      if (handIndex < 0) return false;
+      const q = engine.handOderVorratKopie(pi, zielName);
+      if (!q) return false;
+      handIndex = q.idx; ausVorrat = q.ausVorrat;
     } else {
       const _taken_di = await engine.takeFromPile(ps, 'deck', zielName, { source: CARD_NAME });   // v820: Stapel-Schicht
       if (!_taken_di) return false;
@@ -331,6 +332,7 @@ module.exports = {
       // Ohne das faende der spaetere Abstieg keinen Formstapel — die
       // Zielkarten fuehren `formsAscensionStack` nicht.
       forceFormStack: true,
+      ...(ausVorrat ? { fromCreation: true } : {}),
       // Als Vorgabe 29.9.: geliehener Held — Held auf seiner Brettseite.
       ...(feld !== pi ? { heroOwner: feld } : {}),
     });

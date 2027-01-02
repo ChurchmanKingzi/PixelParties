@@ -189,7 +189,7 @@ if (typeof document !== 'undefined' && !window._ppHandTippAktiv_installiert) {
   window._ppHandTippAktiv_installiert = true;
   let start = null, aktiv = null;
   const handKarte = (t) => {
-    const slot = t && t.closest && t.closest('.game-hand-me .hand-slot, .game-hand-opp .hand-card');
+    const slot = t && t.closest && t.closest('.game-hand-me .hand-slot, .game-hand-me .creation-slot, .game-hand-opp .hand-card');
     if (!slot) return null;
     return slot._ppTip !== undefined ? slot : (slot.querySelector(':scope > .board-card') || null);
   };
@@ -346,7 +346,7 @@ function equipHeldErlaubt(gameState, myIdx, cardName, ownerIdx, heroIdx) {
  *  die der Spieler kontrolliert (Gegenseite: Schluessel `g<Index>`) — so rechnet auch der Server. */
 function equipBezahlbarAuf(me, myIdx, cardName, card, handIdx, ownerIdx, heroIdx, fromCreation) {
   if (!card) return true;
-  const preis = applyCrystalCostMods(me, cardName, card.cost || 0)
+  const preis = applyCrystalCostMods(me, cardName, card.cost || 0, fromCreation)
     - platzRabatt(me, handIdx, fromCreation)
     - equipHeldRabatt(me, handIdx, ownerIdx === myIdx ? heroIdx : `g${heroIdx}`, fromCreation);
   return goldKannZahlen(me, cardName, preis);
@@ -410,12 +410,12 @@ function equipStapelVersatz(n) {
   return Math.max(2, Math.min(6, Math.floor(12 / (n - 1))));
 }
 
-function applyCrystalCostMods(me, cardName, baseCost) {
+function applyCrystalCostMods(me, cardName, baseCost, fromCreation) {
   if (!me) return baseCost;
   // Race Boat Captain (Spiegel von `kapitaenPreis`, _race-boat-shared.js): wirkt er (`me.raceBoatCaptainAktiv`), kosten meine Race Boats 4 — VOR Rusting Crystal.
   if (/\bRace Boat$/.test(cardName || '') && baseCost != null && me.raceBoatCaptainAktiv) baseCost = 4;
   // Welle 11 (Q58): zwei Rusting Crystals auf der Hand verteuern einander (je Kopie zaehlt die andere als „anderes Artefakt").
-  if ((me.hand || []).filter(n => n === 'Rusting Crystal').length < (cardName === 'Rusting Crystal' ? 2 : 1)) return baseCost;
+  if ((me.hand || []).filter(n => n === 'Rusting Crystal').length < (cardName === 'Rusting Crystal' && !fromCreation ? 2 : 1)) return baseCost;   // `fromCreation`: die Kopie in Crestinas Vorrat ist keine der Handkopien
   if (me.aufgedeckteEffekteRuhen) return baseCost;
   return baseCost * 2;
 }
@@ -43068,6 +43068,10 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
   // Card graying logic based on phase
   const ACTION_TYPES = ['Attack', 'Spell', 'Creature'];
 
+  // Kopie für die Prüfungen „je Kopie" (`canHeroPlayCard` …): Handplatz als Zahl, Platz in Crestinas Vorrat als 'v<Platz>'.
+  const kopieSchluessel = (idx, fromCreation) => (fromCreation ? `v${idx}` : idx);
+  const vorratPlatz = (kopie) => (typeof kopie === 'string' ? +kopie.slice(1) : null);
+
   // Check if a creature can be played on ANY hero (level/spell school reqs + free zone)
   // Als Ruling (Al 26.10.): `handIdx` = die konkrete Handkopie — Rocky Slime reduziert nur eine einzelne Kopie, also leuchtet/graut jede Kopie nach IHRER Stufe (ohne Index: irgendeine Kopie).
   const canCreatureBePlayed = (card, handIdx) => {
@@ -43274,7 +43278,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
         // so once the first copy has been summoned the second copy
         // must grey out even before the Action Phase.
         if (card.cardType === 'Creature' && (gameState.summonBlocked || []).includes(cardName)) return true;
-        if (!canActionCardBePlayed(card, fromCreation ? null : handIdx)) return true;
+        if (!canActionCardBePlayed(card, kopieSchluessel(handIdx, fromCreation))) return true;
         if ((gameState.blockedSpells || []).includes(cardName)) return true;
         return false; // Un-gray: playable
       }
@@ -43315,7 +43319,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
             + besterEquipHeldRabatt(me, handIdx, fromCreation);
           // Rusting Crystal aura: base cost doubled BEFORE reductions
           // (mirrors `applyRustingCrystalCostMultiplier` server-side).
-          const baseAfterCrystal = applyCrystalCostMods(me, cardName, card.cost || 0);
+          const baseAfterCrystal = applyCrystalCostMods(me, cardName, card.cost || 0, fromCreation);
           const effCost = Math.max(0, baseAfterCrystal - handReduction);
           // G1: inkl. Goldsperre; Karten mit Stufen-Preis (`goldLockSelfChecked`) prüfen ihre Kosten selbst - dort entscheidet `unactivatableArtifacts`.
           // X-Kosten-Artefakte (`selfPricedArtifacts`: Dark Gear, Beer, Staff of Illusions …): der Grundpreis ist nur der Preis JE Stufe/Ziel -
@@ -43362,7 +43366,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
       if (card.cardType === 'Creature' && (gameState.summonBlocked || []).includes(cardName)) return true;
       if (card.cardType === 'Creature' && me.summonLocked) return true;
       if ((gameState.blockedSpells || []).includes(cardName)) return true;
-      if (!canActionCardBePlayed(card, fromCreation ? null : handIdx)) return true;
+      if (!canActionCardBePlayed(card, kopieSchluessel(handIdx, fromCreation))) return true;
       return false;
     }
     return true; // Start, Resource, End phases: all dimmed
@@ -43829,12 +43833,14 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
     const ap = gameState.effectPrompt;
     const aktiv = ap?.type === 'heroAction' && ap.ownerIdx === myIdx && ap.autoArmCard;
     if (aktiv) {
-      const idx = (me.hand || []).indexOf(ap.autoArmCard);
+      let idx = (me.hand || []).indexOf(ap.autoArmCard);
+      const fromCreation = idx < 0;
+      if (fromCreation) idx = (me.creationZone || []).indexOf(ap.autoArmCard);
       const kd = CARDS_BY_NAME[ap.autoArmCard];
       if (idx >= 0 && kd) {
         setCrossSidePlayPick(prev => (prev && prev.isHeroActionArm && prev.cardName === ap.autoArmCard)
           ? prev
-          : { cardName: ap.autoArmCard, handIndex: idx, card: kd, isHeroActionArm: true });
+          : { cardName: ap.autoArmCard, handIndex: idx, fromCreation, card: kd, isHeroActionArm: true });
         return;
       }
     }
@@ -44124,6 +44130,11 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
 
   const canHeroPlayCard = (playerData, heroIdx, card, handIdx) => {
     const isOwn = playerData === me;
+    const vorratIdx = vorratPlatz(handIdx);
+    if (vorratIdx != null) {   // Kopie in Crestinas Vorrat: ihre eigene Liste, wenn sie von einer gleichnamigen abweicht (Rocky Slime … senkt genau eine)
+      const proPlatz = (me.creationZone || [])[vorratIdx] === card?.name ? gameState.heroPlayableCards?.kopien?.vorrat?.[isOwn ? 'own' : 'charmed']?.[vorratIdx] : null;
+      if (Array.isArray(proPlatz)) return proPlatz.includes(heroIdx);
+    }
     // ★ W16a (Al: „Hervorheben für den Rabatt-Effekt? Dann nur die rabattierte Karte!"): wirkt in der Hand ein Kopien-Rabatt (Divine Gift of Magic, Fiona), liefert der Server für diese
     // Handkarte eine Liste JE HANDINDEX (`heroPlayableCards.kopien`) — dann gilt sie statt der Namensliste, und nur die rabattierte Kopie leuchtet. Ohne `handIdx`/Block: Namensliste.
     if (handIdx != null && (me.hand || [])[handIdx] === card?.name) {
@@ -44234,7 +44245,9 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
       if (beste != null) rawLevel = beste;
     }
     const reduction = (ausMeinerHand ? (gameState.cardLevelReductions || {})[card.name] : 0) || 0;
-    let level = Math.max(0, rawLevel - reduction);
+    const vorratIdx = vorratPlatz(handIdx);
+    let level = vorratIdx != null ? ((me.creationLevels || {})[vorratIdx] ?? card.level ?? 0)   // Crestinas Vorrat: die Stufe rechnet der Server je Platz
+      : Math.max(0, rawLevel - reduction);
     // Per-instance hand-card level offsets (Rocky Slime + Sparkfly
     // Queen's transient rebate). Mirror of the server's
     // `heroMeetsLevelReq` permissive aggregate: pick the lowest
@@ -44243,7 +44256,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
     // hero-filter map narrows the transient rebate to its bound hero
     // — so dragging a Queen-tutored Creature onto a non-host Hero
     // correctly evaluates at full level.
-    if (ausMeinerHand && card.name) {
+    if (ausMeinerHand && card.name && vorratIdx == null) {
       const offsets    = me.handLevelOffsets || {};
       const transient  = me.handLevelOffsetsTransient || {};
       const filter     = me.handLevelOffsetHeroFilter || {};
@@ -44401,12 +44414,12 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
   // (The cross-side hint then relocates the Creature from that slot to
   // the user's chosen destination.) Returned in hero-index order.
   // Als Ruling (Al 26.10.): mit `handIdx` (die gezogene/geklickte Kopie) zählt die Liste JE KOPIE (`canHeroPlayCard`), ohne Index die Namensliste.
-  const getEligibleSummoners = (cardName, handIdx) => {
+  const getEligibleSummoners = (cardName, handIdx, fromCreation) => {
     const out = [];
     const ownPlayable = gameState.heroPlayableCards?.own || {};
     const _kd = CARDS_BY_NAME[cardName];
     for (let hi = 0; hi < (me.heroes || []).length; hi++) {
-      if (Number.isInteger(handIdx) && _kd ? !canHeroPlayCard(me, hi, _kd, handIdx) : !(ownPlayable[hi] || []).includes(cardName)) continue;
+      if (Number.isInteger(handIdx) && _kd ? !canHeroPlayCard(me, hi, _kd, kopieSchluessel(handIdx, fromCreation)) : !(ownPlayable[hi] || []).includes(cardName)) continue;
       const hero = me.heroes[hi];
       if (!hero?.name || hero.hp <= 0) continue;
       if (hero.statuses?.frozen || (hero.statuses?.stunned || hero.statuses?.webbed) || hero.statuses?.bound) continue;
@@ -44424,24 +44437,26 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
   // initial slot to the destination after `onPlay` resolves.
   // Als Ruling (Al 26.10.): „Rocky Slime reduziert nur das Level einer einzelnen Kopie!“ — die zu spielende KOPIE bleibt die geklickte/gezogene (`handIndex`, solange sie noch dieselbe Karte ist);
   // nur bei veraltetem Index (Hand hat sich verschoben) gilt die erste Kopie, die der Held wirklich spielen darf, zuletzt die erste nach Namen.
-  const resolveHandCopy = (cardName, handIndex, heroIdx) => {
-    if (Number.isInteger(handIndex) && handIndex >= 0 && hand[handIndex] === cardName) return handIndex;
+  // `fromCreation`: dasselbe in Crestinas Vorrat (`handIndex` zählt dort).
+  const resolveHandCopy = (cardName, handIndex, heroIdx, fromCreation) => {
+    const liste = fromCreation ? (me.creationZone || []) : hand;
+    if (Number.isInteger(handIndex) && handIndex >= 0 && liste[handIndex] === cardName) return handIndex;
     const kd = CARDS_BY_NAME[cardName];
     if (kd && heroIdx != null) {
-      const gut = hand.findIndex((c, i) => c === cardName && canHeroPlayCard(me, heroIdx, kd, i));
+      const gut = liste.findIndex((c, i) => c === cardName && canHeroPlayCard(me, heroIdx, kd, kopieSchluessel(i, fromCreation)));
       if (gut >= 0) return gut;
     }
-    return hand.findIndex(c => c === cardName);
+    return liste.findIndex(c => c === cardName);
   };
-  const dispatchCrossSideSummon = (cardName, summonerHeroIdx, destination, handIndex) => {
-    const currentIdx = resolveHandCopy(cardName, handIndex, summonerHeroIdx);
+  const dispatchCrossSideSummon = (cardName, summonerHeroIdx, destination, handIndex, fromCreation) => {
+    const currentIdx = resolveHandCopy(cardName, handIndex, summonerHeroIdx, fromCreation);
     if (currentIdx < 0) return;
     let summonerSlot = findFreeSupportSlot(me, summonerHeroIdx);
     if (summonerSlot < 0 && (gameState.selbstPlatzierendCards || []).includes(cardName)) summonerSlot = 0;   // Elusive Hind …: legt sich zum Gegner, braucht keinen eigenen Platz
     if (summonerSlot < 0) return;
     socket.emit('play_creature', {
       roomId: gameState.roomId, cardName,
-      handIndex: currentIdx,
+      handIndex: currentIdx, fromCreation: fromCreation || undefined,
       heroIdx: summonerHeroIdx, zoneSlot: summonerSlot,
       crossSideHost: destination,
       viaDragDrop: true,
@@ -44453,7 +44468,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
   // `destination` is always supplied — the hint is honoured even for
   // same-side destinations so the engine can place onto the chosen
   // summoner's slot first and then relocate to the dropped slot.
-  const routeCrossSideSummon = (cardName, handIndex, card, destination) => {
+  const routeCrossSideSummon = (cardName, handIndex, card, destination, fromCreation) => {
     // Equip click-to-place reuses this pick flow but dispatches a
     // play_artifact onto the chosen own-side Hero's Support Zone
     // (no cross-side summoner routing).
@@ -44462,7 +44477,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
       // `clickPlaced` → server echoes the hand→Support-Zone fly back to
       // us (no drag happened, so we need the visual movement too).
       socket.emit('play_artifact', {
-        roomId: gameState.roomId, cardName, handIndex,
+        roomId: gameState.roomId, cardName, handIndex, fromCreation: fromCreation || undefined,
         heroIdx: destination.heroIdx, zoneSlot: destination.slotIdx,
         clickPlaced: true,
         // Chosen host side (rendered side's player index). Own-side
@@ -44474,19 +44489,19 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
     }
     // Scharf geschaltete Zusatzaktions-Karte (Traveler): die Antwort geht an den Prompt.
     if (destination?._heroAction) {
-      const aktuell = hand.indexOf(cardName);
+      const aktuell = resolveHandCopy(cardName, handIndex, destination.heroIdx, fromCreation);
       if (aktuell < 0) return;
       if (window.playSFX) window.playSFX('ui_click');
-      ppSendePromptAntwort(gameState, { cardName, handIndex: aktuell, heroIdx: destination.heroIdx, zoneSlot: destination.slotIdx });
+      ppSendePromptAntwort(gameState, { cardName, handIndex: aktuell, fromCreation: fromCreation || undefined, heroIdx: destination.heroIdx, zoneSlot: destination.slotIdx });
       return;
     }
-    const eligible = getEligibleSummoners(cardName, handIndex);
+    const eligible = getEligibleSummoners(cardName, handIndex, fromCreation);
     if (eligible.length === 0) return;
     if (eligible.length === 1) {
-      dispatchCrossSideSummon(cardName, eligible[0], destination, handIndex);
+      dispatchCrossSideSummon(cardName, eligible[0], destination, handIndex, fromCreation);
       return;
     }
-    setSummonerPick({ cardName, handIndex, card, destination, eligibleSummoners: eligible });
+    setSummonerPick({ cardName, handIndex, fromCreation, card, destination, eligibleSummoners: eligible });
   };
 
   // Game start announcement + turn change announcements
@@ -44565,6 +44580,8 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
   // oder sofort, sobald der Finger zieht (Drag aus der Hand; die ersten 5 px Bewegung entscheiden). Maus: unveraendert sofort.
   const onHandMouseDown = (e, idx, fromCreation = false) => {
     const t0 = e.type === 'touchstart' && e.touches && e.touches[0];
+    // Liess sich der Tipp nicht absagen (Tablet: `touchstart` nicht `cancelable`), schiebt der Browser ein `mousedown` nach: derselbe Tipp, nicht noch einmal werten.
+    if (!t0 && e.type === 'mousedown' && performance.now() - (window._ppTouchAt ?? -1e9) < 1000) return;
     if (!t0) return onHandMouseDownJetzt(e, idx, fromCreation);
     const x0 = t0.clientX, y0 = t0.clientY;
     const ersatz = {   // die echte Ereignis-Huelle ist nach dem Handler nicht mehr nutzbar (currentTarget = null)
@@ -44600,6 +44617,13 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
     if (isSpectator) return; // Spectators can't interact with cards
     const cardName = fromCreation ? (me.creationZone || [])[idx] : hand[idx];
     if (!cardName) return;
+    // Abwurf aus Crestinas Vorrat: ein Druck ist die Auswahl, kein Ziehstart.
+    if (fromCreation && gameState.effectPrompt?.type === 'creationDiscard' && gameState.effectPrompt.ownerIdx === myIdx) {
+      if (!(gameState.effectPrompt.eligibleIndices || []).includes(idx)) return;
+      if (e.cancelable) e.preventDefault();
+      ppSendePromptAntwort(gameState, { creationIndex: idx });
+      return;
+    }
     const dimmed = getCardDimmed(cardName, idx, fromCreation);
 
     // Generic hand-target click (Rocky Slime, etc.) — if the active
@@ -44631,7 +44655,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
       const eligible = gameState.effectPrompt.eligibleIndices;
       if (eligible && !eligible.includes(idx)) return; // Not an eligible card for this discard
       if (e.cancelable) e.preventDefault();
-      ppSendePromptAntwort(gameState, { cardName, handIndex: idx });
+      ppSendePromptAntwort(gameState, { cardName, handIndex: idx });   // nur Hand
       return;
     }
 
@@ -44644,7 +44668,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
       const eligible = gameState.effectPrompt.eligibleIndices;
       if (eligible && !eligible.includes(idx)) return;
       if (e.cancelable) e.preventDefault();
-      ppSendePromptAntwort(gameState, { cardName, handIndex: idx });
+      ppSendePromptAntwort(gameState, { cardName, handIndex: idx });   // nur Hand
       return;
     }
 
@@ -44686,7 +44710,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
       if (resolvingHandIndex >= 0 && resolvingHandIndex === idx) return;
       if (!pickHandCardDragMode) {
         if (e.cancelable) e.preventDefault();
-        ppSendePromptAntwort(gameState, { cardName, handIndex: idx });
+        ppSendePromptAntwort(gameState, { cardName, handIndex: idx });   // nur Hand
         return;
       }
       // Drag-summon mode — DON'T emit yet. Fall through to the drag-
@@ -44779,7 +44803,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
 
     // Click-toggle: if the user clicks the SAME ability card that opened
     // the attach pick, dismiss the highlight (mirrors Escape's behavior).
-    if (abilityAttachPick && abilityAttachPick.handIndex === idx) {
+    if (abilityAttachPick && abilityAttachPick.handIndex === idx && !!abilityAttachPick.fromCreation === !!fromCreation) {
       if (e.cancelable) e.preventDefault();
       if (abilityAttachPick.source === 'effectPrompt' && abilityAttachPick.cancellable !== false) {
         ppSendePromptAntwort(gameState, { cancelled: true });
@@ -44859,7 +44883,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
       //    Kartenskripte, deshalb schickt der Server die Namen.
       // Ohne beides graut die Oberflaeche Karten aus, die der Server
       // laengst erlaubt.
-      && goldKannZahlen(me, card.name, applyCrystalCostMods(me, card.name, card.cost || 0) - platzRabatt(me, idx, fromCreation) - besterEquipHeldRabatt(me, idx, fromCreation));
+      && goldKannZahlen(me, card.name, applyCrystalCostMods(me, card.name, card.cost || 0, fromCreation) - platzRabatt(me, idx, fromCreation) - besterEquipHeldRabatt(me, idx, fromCreation));
     // "Artifact-activatable" is click-to-use (potions / Wheels-style). It
     // excludes Equipment AND Artifact-Creatures — both of those are drag-
     // to-hero plays instead. Reaction-subtype Artifacts (Invisibility
@@ -45042,7 +45066,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
         setAbilityDrag(null);
         setPlayDrag({
           idx, cardName, card, mouseX: mx, mouseY: my, griffX, griffY,
-          targetHero, targetSlot,
+          targetHero, targetSlot, fromCreation,
           pickHandCardDrag: true,
           // Im Hero-Modus ist `targetSlot` immer -1 — der Abwurf-Riegel
           // in `onUp` verlangt sonst `>= 0` und verwuerfe jeden Drop.
@@ -45232,7 +45256,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
                       && geliehen?.charmedBy === myIdx && geliehen.hp > 0
                       && zielCards.length === 0
                       && si < ((opp.supportZones?.[hi] || []).length || 3)
-                      && (hasBounceTargets ? canHeroNormalSummon(opp, hi, card, fromCreation ? null : idx) : canHeroPlayCard(opp, hi, card, fromCreation ? null : idx))) {
+                      && (hasBounceTargets ? canHeroNormalSummon(opp, hi, card, kopieSchluessel(idx, fromCreation)) : canHeroPlayCard(opp, hi, card, kopieSchluessel(idx, fromCreation)))) {
                     targetHero = hi; targetSlot = si; dropCharmedOwner = oppIdx;
                     continue;
                   }
@@ -45275,7 +45299,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
                          && canShareSupportSlot(me, hi, si, card.name)) {
                   const canPlayHere = isHeroAction
                     || (crossSidePlayable && me.heroes?.[hi]?.hp > 0)
-                    || canHeroNormalSummon(me, hi, card, fromCreation ? null : idx);
+                    || canHeroNormalSummon(me, hi, card, kopieSchluessel(idx, fromCreation));
                   if (canPlayHere && si < ((me.supportZones[hi] || []).length || 3)) {
                     targetHero = hi; targetSlot = si;
                   }
@@ -45286,7 +45310,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
                 // is just an address per the card's text.
                 const canPlayHere = isHeroAction
                   || (crossSidePlayable && me.heroes?.[hi]?.hp > 0)
-                  || canHeroNormalSummon(me, hi, card, fromCreation ? null : idx);
+                  || canHeroNormalSummon(me, hi, card, kopieSchluessel(idx, fromCreation));
                 if (!canPlayHere) continue;
                 if (si >= ((me.supportZones[hi] || []).length || 3)) continue;
                 targetHero = hi; targetSlot = si;
@@ -45299,7 +45323,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
                 const attHosts = (gameState.attachmentHostTargets || {})[cardName] || null;
                 const canPlayHere = attHosts
                   ? attHosts.some(h => h.heroIdx === hi && h.slotIdx === si)
-                  : (isHeroAction || canHeroPlayCard(me, hi, card, fromCreation ? null : idx));
+                  : (isHeroAction || canHeroPlayCard(me, hi, card, kopieSchluessel(idx, fromCreation)));
                 if (!canPlayHere) continue;
                 if (si >= ((me.supportZones[hi] || []).length || 3)) continue;
                 targetHero = hi; targetSlot = si;
@@ -45324,7 +45348,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
                   // counts as a valid host address.
                   const canPlayHere = isHeroAction
                     || (crossSidePlayable && me.heroes?.[hi]?.hp > 0)
-                    || canHeroNormalSummon(me, hi, card, fromCreation ? null : idx);
+                    || canHeroNormalSummon(me, hi, card, kopieSchluessel(idx, fromCreation));
                   if (!canPlayHere) continue;
                   const supZones = me.supportZones[hi] || [];
                   let leftmost = -1;
@@ -45444,7 +45468,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
         }
         setPlayDrag({
           idx, cardName, card, mouseX: mx, mouseY: my, griffX, griffY,
-          targetHero, targetSlot, isEquip: true,
+          targetHero, targetSlot, isEquip: true, fromCreation,
           // `targetOwner` is forwarded to the server as the chosen
           // host side. Cross-side (Powder Keg) and free-side equips
           // pin it; a normal own-side equip leaves it undefined →
@@ -45554,7 +45578,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
                 }
               } else {
                 for (let hi = 0; hi < (me.heroes || []).length; hi++) {
-                  if (canHeroPlayCard(me, hi, card, fromCreation ? null : idx)) { targetHero = hi; break; }
+                  if (canHeroPlayCard(me, hi, card, kopieSchluessel(idx, fromCreation))) { targetHero = hi; break; }
                 }
               }
             }
@@ -45590,7 +45614,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
               const zoneOwnerIdx = isOwn ? myIdx : (myIdx === 0 ? 1 : 0);
               const darfHier = attHostsSp
                 ? attHostsSp.some(h => (h.owner ?? myIdx) === zoneOwnerIdx && h.heroIdx === hi && h.slotIdx === si)
-                : (isOwn && canHeroPlayCard(me, hi, card, fromCreation ? null : idx));
+                : (isOwn && canHeroPlayCard(me, hi, card, kopieSchluessel(idx, fromCreation)));
               // Inselzonen: nur, wenn der Server sie nennt (`attachmentHostTargets`) bzw. eine Karte ohne Liste durch Tempeste Moana dorthin darf.
               if (darfHier && (attHostsSp || !isIsland || me.moanaInselOffen?.[hi])) {
                 const zonePs = isOwn ? me : opp;
@@ -45694,7 +45718,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
                 ? ((gameState.attachmentHostTargets || {})[cardName] || null) : null;
               const darfWirken = attHostsHz
                 ? attHostsHz.some(h => (h.owner ?? myIdx) === myIdx && h.heroIdx === hi)
-                : (isHeroAction || canHeroPlayCard(me, hi, card, fromCreation ? null : idx));
+                : (isHeroAction || canHeroPlayCard(me, hi, card, kopieSchluessel(idx, fromCreation)));
               if (darfWirken) {
                 if (isAttachmentCard) {
                   // Auto-place: only if hero has a free support zone
@@ -45712,7 +45736,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
                 // W34a (Guardian Beast Hu): geschenkte Zusatzaktion mit einem uebernommenen Gegnerheld (der Server hat ihn fuer diese Karte angeboten).
                 targetHero = hi;
                 targetCharmedOwner = oppIdx;
-              } else if (oppHero?.charmedBy === myIdx && canHeroPlayCard(opp, hi, card, fromCreation ? null : idx)) {
+              } else if (oppHero?.charmedBy === myIdx && canHeroPlayCard(opp, hi, card, kopieSchluessel(idx, fromCreation))) {
                 targetHero = hi;
                 targetCharmedOwner = oppIdx;
               }
@@ -45778,7 +45802,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
       if (pickHandCardDragMode) {
         if (!dragging) {
           if (window.playSFX) window.playSFX('ui_click');
-          ppSendePromptAntwort(gameState, { cardName, handIndex: idx });
+          ppSendePromptAntwort(gameState, { cardName, handIndex: idx });   // nur Hand
           setHandDrag(null); setPlayDrag(null); setAbilityDrag(null);
           return;
         }
@@ -45788,7 +45812,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
             if (window.playSFX) window.playSFX('ui_click');
             ppSendePromptAntwort(gameState, {
                 cardName: prev.cardName,
-                handIndex: prev.idx,
+                handIndex: prev.idx,   // nur Hand
                 targetHeroIdx: prev.targetHero,
                 targetSlotIdx: prev.targetSlot,
               });
@@ -45817,7 +45841,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
           let summonEligible = [];
           if (isPlayable && card?.cardType === 'Creature') {
             for (let hi = 0; hi < (me.heroes || []).length; hi++) {
-              if (!canHeroPlayCard(me, hi, card, fromCreation ? null : idx)) continue;
+              if (!canHeroPlayCard(me, hi, card, kopieSchluessel(idx, fromCreation))) continue;
               const slot = findFreeSupportSlot(me, hi);
               if (slot < 0) continue;
               summonEligible.push({ idx: hi, name: me.heroes[hi].name, zoneSlot: slot });
@@ -45950,13 +45974,13 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
                 }
               } else {
                 for (let hi = 0; hi < (me.heroes || []).length; hi++) {
-                  if (canHeroPlayCard(me, hi, card, fromCreation ? null : idx)) {
+                  if (canHeroPlayCard(me, hi, card, kopieSchluessel(idx, fromCreation))) {
                     eligible.push({ idx: hi, name: me.heroes[hi].name });
                   }
                 }
                 for (let hi = 0; hi < (opp.heroes || []).length; hi++) {
                   const oppHero = opp.heroes[hi];
-                  if (oppHero?.charmedBy === myIdx && canHeroPlayCard(opp, hi, card, fromCreation ? null : idx)) {
+                  if (oppHero?.charmedBy === myIdx && canHeroPlayCard(opp, hi, card, kopieSchluessel(idx, fromCreation))) {
                     eligible.push({ idx: hi, name: oppHero.name, charmedOwner: oppIdx });
                   }
                 }
@@ -46117,7 +46141,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
               // low-level / dead heroes aren't offered as targets.
               const normalTargets = [];
               for (let hi = 0; hi < (me.heroes || []).length; hi++) {
-                if (!canHeroNormalSummon(me, hi, card, fromCreation ? null : idx)) continue;
+                if (!canHeroNormalSummon(me, hi, card, kopieSchluessel(idx, fromCreation))) continue;
                 // W64a: geteilte Zonen (Alice) vorn, danach ALLE freien Zonen des Helden.
                 for (const sl of allSummonSlots(me, hi, cardName)) normalTargets.push({ heroIdx: hi, slotIdx: sl.slotIdx, ...(sl.shared ? { shared: true } : {}) });
               }
@@ -46126,7 +46150,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
               for (let hi = 0; hi < (opp.heroes || []).length; hi++) {
                 const g = opp.heroes[hi];
                 if (!g?.name || g.hp <= 0 || g.charmedBy !== myIdx) continue;
-                if (!canHeroNormalSummon(opp, hi, card, fromCreation ? null : idx)) continue;
+                if (!canHeroNormalSummon(opp, hi, card, kopieSchluessel(idx, fromCreation))) continue;
                 const slot = findFreeSupportSlot(opp, hi);
                 if (slot < 0) continue;
                 normalTargets.push({ heroIdx: hi, slotIdx: slot, owner: oppIdx });
@@ -46149,14 +46173,14 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
               // Kann NICHT geteilt werden, bleibt alles wie bisher.
               const shareTargets = [];
               for (let hi = 0; hi < (me.heroes || []).length; hi++) {
-                if (!canHeroNormalSummon(me, hi, card, fromCreation ? null : idx)) continue;
+                if (!canHeroNormalSummon(me, hi, card, kopieSchluessel(idx, fromCreation))) continue;
                 for (const sl of allSummonSlots(me, hi, cardName)) if (sl.shared) shareTargets.push({ heroIdx: hi, slotIdx: sl.slotIdx, shared: true });
               }
               if (shareTargets.length > 0) {
                 // W64a: ALLE freien Zonen bleiben waehlbar (nicht nur die erste je Held) — die geteilte Zone steht vorn, aber nichts wird erzwungen.
                 const freeTargets = [];
                 for (let hi = 0; hi < (me.heroes || []).length; hi++) {
-                  if (!canHeroNormalSummon(me, hi, card, fromCreation ? null : idx)) continue;
+                  if (!canHeroNormalSummon(me, hi, card, kopieSchluessel(idx, fromCreation))) continue;
                   for (const sl of allSummonSlots(me, hi, cardName)) if (!sl.shared) freeTargets.push({ heroIdx: hi, slotIdx: sl.slotIdx });
                 }
                 setPendingBouncePick({
@@ -46168,7 +46192,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
               }
               const eligible = [];
               for (let hi = 0; hi < (me.heroes || []).length; hi++) {
-                if (!canHeroPlayCard(me, hi, card, fromCreation ? null : idx)) continue;
+                if (!canHeroPlayCard(me, hi, card, kopieSchluessel(idx, fromCreation))) continue;
                 // Kein freier Platz, aber ein teilbarer? Dann diesen
                 // nehmen — sonst faellt der Held hier ganz heraus.
                 let slot = findFreeSupportSlot(me, hi);
@@ -46185,7 +46209,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
               for (let hi = 0; hi < (opp.heroes || []).length; hi++) {
                 const geliehen = opp.heroes[hi];
                 if (geliehen?.charmedBy !== myIdx || geliehen.hp <= 0) continue;
-                if (!canHeroPlayCard(opp, hi, card, fromCreation ? null : idx)) continue;
+                if (!canHeroPlayCard(opp, hi, card, kopieSchluessel(idx, fromCreation))) continue;
                 const frei = findFreeSupportSlot(opp, hi);
                 if (frei < 0) continue;
                 eligible.push({ idx: hi, name: geliehen.name, zoneSlot: frei, charmedOwner: oppIdx });
@@ -46322,7 +46346,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
           if (!prev || prev.targetHero < 0) return null;
           // During abilityAttach prompt — send as effect_prompt_response
           if (isAbilityAttachEligible) {
-            ppSendePromptAntwort(gameState, { cardName: prev.cardName, handIndex: prev.idx, heroIdx: prev.targetHero, zoneSlot: prev.targetZone,
+            ppSendePromptAntwort(gameState, { cardName: prev.cardName, handIndex: prev.idx, fromCreation: prev.fromCreation || undefined, heroIdx: prev.targetHero, zoneSlot: prev.targetZone,
               // 24.10.: auf eine Support Zone gezogen (Xal, Xalibur)
               supportSlot: (prev.targetSupportZone != null && prev.targetSupportZone >= 0) ? prev.targetSupportZone : undefined });
           } else {
@@ -46350,7 +46374,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
           // through the summoner picker / auto-summoner flow. The
           // destination is the opp-side slot the cursor dropped on.
           if (prev.crossSideHost && prev.targetHero < 0) {
-            routeCrossSideSummon(prev.cardName, prev.idx, prev.card, prev.crossSideHost);
+            routeCrossSideSummon(prev.cardName, prev.idx, prev.card, prev.crossSideHost, prev.fromCreation);
             return null;
           }
 
@@ -46360,8 +46384,8 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
               zusatzaktionOhnePlatz({ cardName: prev.cardName, handIndex: prev.idx, fromCreation: prev.fromCreation, card: prev.card || card },
                 heroActionPrompt.heroIdx !== undefined ? [heroActionPrompt.heroIdx] : (heroActionPrompt.heroIndicesByCard || {})[prev.cardName], true);
             } else if ((gameState.selbstPlatzierendCards || []).includes(prev.cardName)) {
-              const _hi = (me.heroes || []).findIndex((h, i) => h?.name && canHeroPlayCard(me, i, prev.card || card, prev.fromCreation ? null : prev.idx));
-              if (_hi >= 0 && !(me.heroes || []).some((h, i) => h?.name && canHeroPlayCard(me, i, prev.card || card, prev.fromCreation ? null : prev.idx) && findFreeSupportSlot(me, i) >= 0)) {
+              const _hi = (me.heroes || []).findIndex((h, i) => h?.name && canHeroPlayCard(me, i, prev.card || card, kopieSchluessel(prev.idx, prev.fromCreation)));
+              if (_hi >= 0 && !(me.heroes || []).some((h, i) => h?.name && canHeroPlayCard(me, i, prev.card || card, kopieSchluessel(prev.idx, prev.fromCreation)) && findFreeSupportSlot(me, i) >= 0)) {
                 socket.emit('play_creature', {
                   roomId: gameState.roomId, cardName: prev.cardName, handIndex: prev.idx, heroIdx: _hi, zoneSlot: 0,
                   fromCreation: prev.fromCreation || undefined,
@@ -46379,7 +46403,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
           if (!isHeroAction && (gameState.crossSidePlayableCards || []).includes(prev.cardName)) {
             routeCrossSideSummon(prev.cardName, prev.idx, prev.card, {
               ownerIdx: myIdx, heroIdx: prev.targetHero, slotIdx: prev.targetSlot,
-            });
+            }, prev.fromCreation);
             return null;
           }
 
@@ -46394,7 +46418,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
           if (isHeroAction) {
             ppSendePromptAntwort(gameState, {
                 cardName: prev.cardName,
-                handIndex: prev.idx,
+                handIndex: prev.idx, fromCreation: prev.fromCreation || undefined,
                 heroIdx: prev.targetHero,
                 zoneSlot: prev.targetSlot,
               });
@@ -46421,7 +46445,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
             const allProviders = (ohneFrage.length > 0 ? ohneFrage : matchingAAs).flatMap(aa => aa.providers);
             if (allProviders.length > 1) {
               setPendingAdditionalPlay({
-                cardName: prev.cardName, handIndex: prev.idx,
+                cardName: prev.cardName, handIndex: prev.idx, fromCreation: prev.fromCreation,
                 heroIdx: prev.targetHero, zoneSlot: prev.targetSlot,
                 providers: allProviders,
               });
@@ -46489,7 +46513,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
 
           // Hero Action mode (Coffee) — send as effect_prompt_response
           if (isHeroAction) {
-            ppSendePromptAntwort(gameState, { cardName: prev.cardName, handIndex: prev.idx, heroIdx: prev.targetHero, ...(prev.charmedOwner != null ? { heroOwner: prev.charmedOwner } : {}) });   // W34a: heroOwner bei uebernommenem Gegnerheld
+            ppSendePromptAntwort(gameState, { cardName: prev.cardName, handIndex: prev.idx, fromCreation: prev.fromCreation || undefined, heroIdx: prev.targetHero, ...(prev.charmedOwner != null ? { heroOwner: prev.charmedOwner } : {}) });   // W34a: heroOwner bei uebernommenem Gegnerheld
             return null;
           }
 
@@ -46506,8 +46530,8 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
             _attachHeroIdx = prev.targetHero;
             _attachOwner = prev.targetAttachOwner;
             // Als Vorgabe 29.9.: ein geliehener Held als Wirker (Charme-Liste).
-            // Als Ruling (Al 26.10.): je Handkopie (`prev.idx`) — wie der Ziehweg; Vorrats-Karten (`fromCreation`) bleiben bei der Namensliste.
-            const _kopieIdx = prev.fromCreation ? null : prev.idx;
+            // Als Ruling (Al 26.10.): je Kopie (`prev.idx`) — wie der Ziehweg.
+            const _kopieIdx = kopieSchluessel(prev.idx, prev.fromCreation);
             const _geliehenKannWirken = (hi) => opp.heroes?.[hi]?.charmedBy === myIdx && canHeroPlayCard(opp, hi, prev.card, _kopieIdx);
             // v651: liegt das Ziel beim Gegner, ist der Empfaenger kein
             // Caster — der Wirker ist der erste eigene Held, der die Karte
@@ -46597,7 +46621,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
   const displayCreation = useMemo(() => {
     const zone = me.creationZone || [];
     const drag = (handDrag?.fromCreation && handDrag)
-      || (playDrag?.fromCreation && playDrag) || null;
+      || (playDrag?.fromCreation && playDrag) || (abilityDrag?.fromCreation && abilityDrag) || null;
     const items = zone.map((c, i) => ({ card: c, origIdx: i, isGap: false }));
     if (handDrag?.fromCreation) {
       const dropIdx = calcCreationDropIdx(handDrag.mouseX, handDrag.idx);
@@ -46606,7 +46630,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
       items.splice(insertAt, 0, { card: null, origIdx: -1, isGap: true });
     }
     return items.map(it => ({ ...it, isDragged: !!drag && drag.idx === it.origIdx }));
-  }, [me.creationZone, handDrag, playDrag]);
+  }, [me.creationZone, handDrag, playDrag, abilityDrag]);
 
   // Build display hand with gap
   // ★ 28.8.: Ein Zug aus Crestinas Vorrat geht die Hand nichts an —
@@ -60282,7 +60306,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
                 : ((gameState.effectPrompt.heroIndicesByCard || {})[playDrag.card.name] || []).includes(i));
           const creatureIneligible = !isOpp && playDrag && playDrag.card?.cardType === 'Creature' && !playDrag.isEquip && (() => {
             if (heroActionEligibleHere) return findFreeSupportSlot(p, i) < 0;
-            if (!canHeroPlayCard(p, i, playDrag.card, playDrag.fromCreation ? null : playDrag.idx)) return true;
+            if (!canHeroPlayCard(p, i, playDrag.card, kopieSchluessel(playDrag.idx, playDrag.fromCreation))) return true;
             if (findFreeSupportSlot(p, i) < 0) return true;
             return false;
           })();
@@ -60298,7 +60322,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
           const _hlIneligible = _hlDrag && !((me.herolessAngreifer || {})[playDrag.card.name] || []).some(a => a.owner === (isOpp ? oppIdx : myIdx) && a.heroIdx === i);
           const spellAttackIneligible = _hlDrag ? _hlIneligible : _attHostsHeroOwn
             ? !_attHostsHeroOwn.some(h => h.heroIdx === i)
-            : ((!isOpp || isCharmedByMe) && playDrag && !playDrag.isEquip && (playDrag.card?.cardType === 'Spell' || playDrag.card?.cardType === 'Attack') && !heroActionEligibleHere && !canHeroPlayCard(p, i, playDrag.card, playDrag.fromCreation ? null : playDrag.idx));
+            : ((!isOpp || isCharmedByMe) && playDrag && !playDrag.isEquip && (playDrag.card?.cardType === 'Spell' || playDrag.card?.cardType === 'Attack') && !heroActionEligibleHere && !canHeroPlayCard(p, i, playDrag.card, kopieSchluessel(playDrag.idx, playDrag.fromCreation)));
           // Persistent "dragging a Surprise card" check (true throughout the
           // whole drag, not just when the cursor is currently over a Surprise
           // Zone) — so eligible zones can stay highlighted the entire time.
@@ -60589,7 +60613,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
                 routeCrossSideSummon(cspp.cardName, cspp.handIndex, cspp.card, {
                   ownerIdx: pi, heroIdx: i, slotIdx: _csppHeroFreeSlot,
                   _isEquip: cspp.isEquip, _heroAction: !!cspp.isHeroActionArm,
-                });
+                }, cspp.fromCreation);
               }
             : attachPickEligibleHero
             ? () => {
@@ -61651,7 +61675,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
                 : null;
               const canPlayHere = _attHosts
                 ? _attHosts.some(h => h.heroIdx === i && h.slotIdx === z)
-                : (heroActionCoversCard || (!!playDrag?.card && canHeroPlayCard(me, i, playDrag.card, playDrag.fromCreation ? null : playDrag.idx)));
+                : (heroActionCoversCard || (!!playDrag?.card && canHeroPlayCard(me, i, playDrag.card, kopieSchluessel(playDrag.idx, playDrag.fromCreation))));
               // Bounce-place target: OCCUPIED slot listed server-side as
               // a valid swap destination for the card being dragged. Used
               // by the Deepsea archetype (drop on an existing bounceable
@@ -61725,7 +61749,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
                       // any alive own Hero's empty Support Zone, regardless
                       // of whether THAT hero could normally summon the card.
                       || (_isCrossSideCreatureDrag && me.heroes?.[i]?.hp > 0)
-                      || canHeroNormalSummon(me, i, playDrag.card, playDrag.fromCreation ? null : playDrag.idx)
+                      || canHeroNormalSummon(me, i, playDrag.card, kopieSchluessel(playDrag.idx, playDrag.fromCreation))
                     )
                   )
                 : canPlayHere;
@@ -61799,7 +61823,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
                 && opp.heroes?.[i]?.charmedBy === myIdx
                 && (opp.heroes?.[i]?.hp > 0)
                 && z < ((opp.supportZones?.[i] || []).length || 3)
-                && canHeroPlayCard(opp, i, playDrag.card, playDrag.fromCreation ? null : playDrag.idx);
+                && canHeroPlayCard(opp, i, playDrag.card, kopieSchluessel(playDrag.idx, playDrag.fromCreation));
               // Als Vorgabe 29.9.: Ausruestung an einen GELIEHENEN Helden (Styx,
               // Golden Apple, FTCD …) — freie Basiszonen der Helden aus
               // `kontrollAusruestZiele` leuchten beim Equip-Drag.
@@ -62036,7 +62060,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
                     routeCrossSideSummon(cspp.cardName, cspp.handIndex, cspp.card, {
                       ownerIdx: pi, heroIdx: i, slotIdx: z,
                       _isEquip: cspp.isEquip, _heroAction: !!cspp.isHeroActionArm,
-                    });
+                    }, cspp.fromCreation);
                   } : isSummonPickZone ? () => {
                     // Klick-Beschwoerung: diese Zone ist das Ziel (Zone des Casters bzw. ihr freier Platz).
                     commitSpellHeroPick(_casterPickEntry
@@ -62052,12 +62076,12 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
                     // copy plays. Als Ruling (Al 26.10.): die GEKLICKTE Kopie bleibt gueltig, solange sie noch dieselbe Karte ist.
                     const ps = pendingBouncePick;
                     setPendingBouncePick(null);
-                    const currentIdx = ps.fromCreation ? hand.findIndex(c => c === ps.cardName) : resolveHandCopy(ps.cardName, ps.handIndex, i);
+                    const currentIdx = resolveHandCopy(ps.cardName, ps.handIndex, i, ps.fromCreation);
                     if (currentIdx < 0) return;
                     if (ps.isHeroAction) { ppSendePromptAntwort(gameState, { cardName: ps.cardName, handIndex: currentIdx, fromCreation: ps.fromCreation, heroIdx: i, zoneSlot: z }); return; }
                     socket.emit('play_creature', {
                       roomId: gameState.roomId, cardName: ps.cardName,
-                      handIndex: currentIdx, heroIdx: i, zoneSlot: z,
+                      handIndex: currentIdx, fromCreation: ps.fromCreation || undefined, heroIdx: i, zoneSlot: z,
                       // Styx 28.9.: Platz eines geliehenen Helden der Gegenspalte.
                       ...(isOpp ? { charmedOwner: oppIdx } : {}),
                     });
@@ -62098,7 +62122,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
                     if (provider) {
                       socket.emit('play_creature', {
                         roomId: gameState.roomId, cardName: pendingAdditionalPlay.cardName,
-                        handIndex: pendingAdditionalPlay.handIndex, heroIdx: pendingAdditionalPlay.heroIdx,
+                        handIndex: pendingAdditionalPlay.handIndex, fromCreation: pendingAdditionalPlay.fromCreation || undefined, heroIdx: pendingAdditionalPlay.heroIdx,
                         zoneSlot: pendingAdditionalPlay.zoneSlot, additionalActionProvider: provider.cardId,
                       });
                       setPendingAdditionalPlay(null);
@@ -62923,7 +62947,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
                     // from the same `revealedHandCards` entry that
                     // makes the slot face-up.
                     if (window.playSFX) window.playSFX('ui_click');
-                    respondToPrompt({ handIndex: i, cardName: revealEntry?.name || null });
+                    respondToPrompt({ handIndex: i, cardName: revealEntry?.name || null });   // nur Hand
                   } : (isTreacherousClickable ? () => {
                     // Trigger Treacherous Crystal's lend. Server steals
                     // every eligible opp Creature (Cardinal-immune ones
@@ -63411,7 +63435,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
                             return h?.name && h.hp > 0;
                           })()
                         : ((gameState.effectPrompt.heroIndicesByCard || {})[playDrag.card.name] || []).length > 0)
-                    : (me.heroes || []).some((h, hi) => canHeroPlayCard(me, hi, playDrag.card))
+                    : (me.heroes || []).some((h, hi) => canHeroPlayCard(me, hi, playDrag.card, kopieSchluessel(playDrag.idx, playDrag.fromCreation)))
                 );
                 // ★ v1050: nicht mehr „Zone leer", sondern „Zone hat noch
                 // Platz". Das Limit kommt vom Server (`areaLimits`), weil
@@ -63900,11 +63924,11 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
                 // einen VORRATS-Index — der darf hier keine Handkarte
                 // treffen. `handDragEigen`/`playDragEigen` sind bereits
                 // auf die eigene Quelle gefiltert.
-                const isBeingDragged = (handDragEigen && handDragEigen.idx === item.origIdx) || (playDragEigen && playDragEigen.idx === item.origIdx) || (abilityDrag && abilityDrag.idx === item.origIdx) || (handPlayWartet.current && handPlayWartet.current.idx === item.origIdx && handPlayWartet.current.name === item.card);
+                const isBeingDragged = (handDragEigen && handDragEigen.idx === item.origIdx) || (playDragEigen && playDragEigen.idx === item.origIdx) || (abilityDrag && !abilityDrag.fromCreation && abilityDrag.idx === item.origIdx) || (handPlayWartet.current && handPlayWartet.current.idx === item.origIdx && handPlayWartet.current.name === item.card);
                 const dimmed = getCardDimmed(item.card, item.origIdx);
                 const isHandLockBlocked = dimmed && me.handLocked && (me.handLockBlockedCards || []).includes(item.card);
                 const isDrawAnim = drawAnimCards.some(a => a.origIdx === item.origIdx);
-                const isPendingPlay = pendingAdditionalPlay && pendingAdditionalPlay.handIndex === item.origIdx;
+                const isPendingPlay = pendingAdditionalPlay && !pendingAdditionalPlay.fromCreation && pendingAdditionalPlay.handIndex === item.origIdx;
                 const isForceDiscard = gameState.effectPrompt?.type === 'forceDiscard' && gameState.effectPrompt?.ownerIdx === myIdx;
                 const isForceDiscardCancellable = gameState.effectPrompt?.type === 'forceDiscardCancellable' && gameState.effectPrompt?.ownerIdx === myIdx;
                 const isAbilityAttach = gameState.effectPrompt?.type === 'abilityAttach' && gameState.effectPrompt?.ownerIdx === myIdx;
@@ -64145,7 +64169,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
                   const czLevel = (me.creationLevels || {})[item.origIdx] ?? null;
                   const czKosten = (() => {
                     if (czCard?.cost == null || czCard.costLabel) return null;
-                    const k = applyCrystalCostMods(me, cardName, czCard.cost) - platzRabatt(me, item.origIdx, true);
+                    const k = applyCrystalCostMods(me, cardName, czCard.cost, true) - platzRabatt(me, item.origIdx, true);
                     return k !== czCard.cost ? Math.max(0, k) : null;
                   })();
                   const czNotes = [];
@@ -64177,23 +64201,11 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
                         + (czPrompt
                             ? (czWaehlbar ? ' hand-discard-target' : ' hand-card-dimmed')
                             : (czDimmed ? ' hand-card-dimmed' : ''))}
-                      data-creation-idx={item.origIdx} data-card-name={cardName}
-                      // ★ DERSELBE Ziehstart wie die Hand, nur mit
-                      // Quellenangabe. Keine zweite Kopie — genau die
-                      // Doppelung hat in dieser Sitzung dreimal dazu
-                      // gefuehrt, dass Anzeige und Klick auseinanderliefen.
-                      onMouseDown={(e) => {
-                        // Waehrend des Abwurf-Prompts ist ein Klick die
-                        // Auswahl, kein Ziehstart.
-                        if (czPrompt) {
-                          if (!czWaehlbar) return;
-                          if (e.cancelable) e.preventDefault();
-                          ppSendePromptAntwort(gameState, { creationIndex: item.origIdx });
-                          return;
-                        }
-                        onHandMouseDown(e, item.origIdx, true);
-                      }}
-                      onTouchStart={(e) => { if (!czPrompt) onHandMouseDown(e, item.origIdx, true); }}>
+                      data-creation-idx={item.origIdx} data-card-name={cardName} data-touch-drag="1"
+                      style={pendingAdditionalPlay?.fromCreation && pendingAdditionalPlay.handIndex === item.origIdx ? { visibility: 'hidden' } : undefined}
+                      // ★ DERSELBE Griff wie in der Hand (`data-touch-drag`: kein nachgeschobenes `mousedown`), nur mit Quellenangabe.
+                      onMouseDown={(e) => onHandMouseDown(e, item.origIdx, true)}
+                      onTouchStart={(e) => onHandMouseDown(e, item.origIdx, true)}>
                       <BoardCard cardName={cardName} skins={gameSkins} rarity={me.rarity?.creationZone?.[item.origIdx] || undefined}
                         handLevel={czLevel} handCost={czKosten} handNotes={czNotes} />
                     </div>
@@ -66335,7 +66347,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
                   onClick={() => {
                     const pick = summonerPick;
                     setSummonerPick(null);
-                    dispatchCrossSideSummon(pick.cardName, hi, pick.destination, pick.handIndex);
+                    dispatchCrossSideSummon(pick.cardName, hi, pick.destination, pick.handIndex, pick.fromCreation);
                   }}>
                   {h?.name || 'Hero ' + (hi + 1)}
                 </button>
@@ -66488,7 +66500,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
                 disabled={!canConfirm}
                 onClick={() => {
                   const selected = [
-                    ...[...handPickSelected].map(idx => ({ handIndex: idx, cardName: me.hand[idx] })),
+                    ...[...handPickSelected].map(idx => ({ handIndex: idx, cardName: me.hand[idx] })),   // nur Hand
                     // Vorratskarten (Extra-Hand): gleicher Eintrag, zusaetzlich `fromCreation: true`
                     ...[...handPickSelectedCz].map(idx => ({ handIndex: idx, cardName: (me.creationZone || [])[idx], fromCreation: true })),
                   ];

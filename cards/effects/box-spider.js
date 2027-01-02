@@ -77,6 +77,7 @@ module.exports = {
         const cd = cardDB[name];
         if (!cd) continue;
         if ((cd.subtype || '').toLowerCase() !== 'surprise') continue;
+        if (engine.namenGesperrt(owner, name)) continue;   // Namenssperre, You are the Chosen One!!!
         surpriseCounts.set(name, (surpriseCounts.get(name) || 0) + 1);
       }
       if (surpriseCounts.size === 0) return;

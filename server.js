@@ -280,13 +280,6 @@ function buildSupportStacks(room) {
   return out;
 }
 
-// Karten, deren Text die Kopienzahl im Deck freigibt („Your deck may
-// contain any number of …"). SPIEGEL von `UNLIMITED_COPY_CARDS` in
-// public/app-shared.jsx — laufen die beiden Listen auseinander, baut
-// der serverseitige Deckgenerator Decks, die der Deckbuilder nicht
-// zulaesst (oder umgekehrt).
-const UNLIMITED_COPY_CARDS = new Set(['Infinitely Reproducing Slime', 'Ritual Animal']);
-
 // ===== DAILY CHALLENGE =====
 // The most recent 12:00 Europe/Berlin (CET/CEST), as Unix-seconds ≤ nowSec.
 function mostRecentNoonCETSec(nowSec = Math.floor(Date.now() / 1000)) {
@@ -3528,19 +3521,12 @@ function campaignDeckLegal(deck) {
 // ── PIXEL ACADEMY (public/academy/) ──
 // Die Academy führt Sammlung und Deck im Browser (Spielstand des Story-Modus) und schickt zum Duell
 // ihr aktuelles Deck mit: { name, heroes: [3 Namen], main: { Karte: n }, potions: { Karte: n } }.
-// Hier wird es in ein Spieldeck übersetzt und streng geprüft (nur bekannte Karten, höchstens so viele
-// Kopien, wie der Deckbau erlaubt: `academyKopienMax`, Helden-Startfähigkeiten aus der Kartendatenbank). Das Gegnerdeck
+// Hier wird es nur übersetzt (Helden-Startfähigkeiten aus der Kartendatenbank; nichts wird still weggelassen), `academyDeckProbleme`
+// prüft es nach denselben Regeln wie jedes andere Deck (public/deck-rules.js, auch in cards-ui.js der Academy). Das Gegnerdeck
 // kommt aus public/campaign/decks/academy_<figur>.txt (erzeugt aus der Bibel der Academy).
-// Kopien je Karte im Main Deck der Academy — Gegenstück zu `getCardMax` in app-shared.jsx (Kartentext, `maxCopies`, The Sacred Jewel, The Sacred Blade, Cecilia).
-function academyKopienMax(card, heroNames, anzahl) {
-  if (UNLIMITED_COPY_CARDS.has(card.name)) return Infinity;
-  if (card.maxCopies != null) return card.maxCopies;
-  const ct = card.cardType;
-  if (ct === 'Ability') return Infinity;
-  if (ct === 'Artifact' && anzahl('The Sacred Jewel') >= 4) return 5;
-  if (['Attack', 'Spell', 'Creature'].includes(ct) && anzahl('The Sacred Blade') >= 4) return 5;
-  if (['Attack', 'Spell', 'Artifact'].includes(ct) && heroNames.includes('Cecilia, the Harrowing Crusader')) return 5;
-  return 4;
+/** Warum darf mit diesem Academy-Deck nicht gespielt werden (leer = spielbar)? `raw.drafted`: gedraftet (Friday Night Draft, Rallye-Draft) — drei Heroes, die Kopien begrenzt allein der Pool. */
+function academyDeckProbleme(deck, raw) {
+  return raw && raw.drafted === true ? DeckRules.deckProblems({ ...deck, mode: 'drafted' }, { heroCount: 3 }).all : DeckRules.deckProblems({ ...deck, mode: 'standard' }).all;
 }
 function academyDeckFromClient(raw) {
   if (!raw || typeof raw !== 'object') return null;
@@ -3552,20 +3538,17 @@ function academyDeckFromClient(raw) {
     if (!card || card.cardType !== 'Hero') return { hero: null, ability1: null, ability2: null };
     return { hero: name, ability1: card.startingAbility1 || null, ability2: card.startingAbility2 || null };
   });
-  const expand = (obj, max) => {
+  const expand = (obj) => {   // höchstens 100 Karten: mehr ist in jedem Fall zu viel
     const out = [];
-    if (!obj || typeof obj !== 'object') return out;
-    for (const [name, n] of Object.entries(obj)) {
-      const card = db[name];
-      if (!card || card.cardType === 'Hero') continue;
-      const cap = Math.min(max, academyKopienMax(card, heroNames, (n) => Math.floor(Number((raw.main || {})[n]) || 0)));
-      const k = Math.max(0, Math.min(cap, Math.floor(Number(n) || 0)));
-      for (let j = 0; j < k && out.length < max; j++) out.push(name);
+    for (const [name, n] of Object.entries(obj && typeof obj === 'object' ? obj : {})) {
+      if (!Object.hasOwn(db, name)) continue;
+      const k = Math.min(100, Math.floor(Number(n) || 0));
+      for (let j = 0; j < k && out.length < 100; j++) out.push(name);
     }
     return out;
   };
-  const mainDeck = expand(raw.main, Math.floor(Number((raw.main || {})['The Sacred Mirror']) || 0) >= 4 ? 80 : 60);
-  const potionDeck = expand(raw.potions, 15);
+  const mainDeck = expand(raw.main);
+  const potionDeck = expand(raw.potions);
   const deck = { name: String(raw.name || 'Academy deck').slice(0, 60), coverCard: heroes[0].hero || '', heroes, mainDeck, potionDeck, sideDeck: [] };
   // Seltenheiten aus dem Kampagnen-Deck-Builder (raw.rar = { main|potions: { Karte: { Seltenheit: n } }, heroes: [{ hero, ability1, ability2 }] }).
   // Besitz liegt im Kampagnen-Spielstand (Client), nicht im Konto — darum rarityTemp (keine Abwertung auf Konto-Besitz). Nur Optik.
@@ -6996,7 +6979,7 @@ function sendGameState(room, playerIdx, extra) {
         const dlDB = getCardDB();
         for (const cn of eigeneKarten(ps)) {
           const scr = loadCardEffect(cn);
-          if (!scr?.blockedByDrawLock) continue;
+          if (!room.engine?.ziehSperreTrifft(scr, ps)) continue;
           const cd = dlDB[cn];
           if (cd?.cardType === 'Ability' || cd?.cardType === 'Creature') continue;
           blocked.add(cn);
@@ -7188,7 +7171,7 @@ function sendGameState(room, playerIdx, extra) {
           const cd = cardDB[ps.creationZone[i]];
           if (!cd || typeof cd.level !== 'number' || cd.level <= 0 && cd.cardType !== 'Spell') continue;
           try {
-            const eff = room.engine.effectiveCardLevel(cd, pi, {});
+            const eff = room.engine.effectiveCardLevel(cd, pi, room.engine.kopieOrt(i, true));
             if (Number.isFinite(eff) && eff !== cd.level) out[i] = eff;
           } catch { /* ohne Anzeige weiter */ }
         }
@@ -9785,7 +9768,7 @@ async function doPlayArtifact(room, pi, { cardName, handIndex, heroIdx, zoneSlot
   {
     const _scr = loadCardEffect(cardName);
     const _me = gs.players[pi];
-    if (_scr?.blockedByDrawLock && _me?.drawLocked && cardData.cardType !== 'Creature') return false;
+    if (room.engine.ziehSperreTrifft(_scr, _me) && cardData.cardType !== 'Creature') return false;
     if (room.engine?._cardBlockedBySearchLock?.(_scr, cardData, _me, pi)) return false;   // v1069
     if (_scr?.blockedByHandLock && _me?.handLocked && cardData.cardType !== 'Creature') return false;
     if (_scr?.blockedByPileLock && cardData.cardType !== 'Creature' && room.engine.isPileLockedFor(pi)) return false;   // v826
@@ -10410,10 +10393,11 @@ async function doPlaySpell(room, pi, { cardName, handIndex, heroIdx, charmedOwne
   const heroOwner = charmedOwner != null ? charmedOwner : pi;
   // ★ Atta: „Spells this Hero uses that would be sent to the discard pile are deleted instead" — beim Wirken festgestellt (der Held kann waehrend der Aufloesung fallen).
   const _attaLoescht = cardData.cardType === 'Spell' && room.engine.spellGoesToDeletedInstead(heroOwner, heroIdx);
-  // ★ W15b (C2): Wisdom-Kosten der konkreten Handkarte (Rabatt „nur die eine Kopie"); geliehener Held/Vorrat: namensweit.
+  // ★ W15b (C2): Wisdom-Kosten der konkreten Hand- bzw. Vorratskarte (Rabatt „nur die eine Kopie").
+  const _ort = room.engine.kopieOrt(handIndex, fromCreation);
   // ★ W16a (Al, Frage 6): auch beim geliehenen/gecharmten Helden zählt die konkrete Handkopie des Kontrolleurs `pi` (Hand und Rabatt des Kontrolleurs, nicht des Helden-Besitzers).
   // Wirkt eine KREATUR (Wolflesia „as if this Creature were a Hero"), zahlt nicht der Held ihrer Zone mit seiner Wisdom.
-  const wisdomDiscardCost = _viaCreature ? 0 : room.engine.getWisdomDiscardCost(heroOwner, heroIdx, cardData, !fromCreation ? handIndex : undefined, heroOwner !== pi ? pi : undefined);
+  const wisdomDiscardCost = _viaCreature ? 0 : room.engine.getWisdomDiscardCost(heroOwner, heroIdx, cardData, _ort.handIdx, heroOwner !== pi ? pi : undefined, _ort);
 
   const hasBonusAction = isActionPhase && !script?.nurEigeneZusatzaktion && room.engine.bonusPlatzFuer(pi, heroIdx, charmedOwner ?? pi);   // ★ Spielgestalter 14.12.2026: Bonus-Platz nur als zweite Aktion nach der bezahlten Hauptaktion (`zweiteAktionOffen`), gesperrt unter Duigno/Mission; „never used as an additional Action" (Tiered Spells)
   const actionAlreadyUsed = isActionPhase && room.engine.mainActionSpent(pi, heroIdx, charmedOwner ?? pi) && !hasBonusAction;
@@ -10473,7 +10457,7 @@ async function doPlaySpell(room, pi, { cardName, handIndex, heroIdx, charmedOwne
   const matchedAddlType = isReactionSubtype
     ? null
     : _engeGewaehrung ? _engeGewaehrung.typeId
-    : room.engine.findAdditionalActionForCard(pi, cardName, heroIdx, charmedOwner ?? pi, { ..._kreaturGeber, handIdx: !fromCreation ? handIndex : undefined });
+    : room.engine.findAdditionalActionForCard(pi, cardName, heroIdx, charmedOwner ?? pi, { ..._kreaturGeber, ..._ort });
   // ★ Al 29.10. (Friendship + Overheal Shock mit Support Magic Lv 2): eine Karte, die INHAERENT eine Zusatzaktion ist, kostet ohnehin keine Aktion —
   // ein bevorzugter Geber (Friendship, Idej Muras) darf dann NICHT verbraucht werden (und sein Rider, z. B. Friendships Ziehen, feuert nicht).
   const matchedPrefersAddl = !!_engeGewaehrung || (!!matchedAddlType && !isInherentAction && !_hauptOffen
@@ -10627,8 +10611,8 @@ async function doPlaySpell(room, pi, { cardName, handIndex, heroIdx, charmedOwne
     gs._gewirkteStufe = {
       cardName, turn: gs.turn, pi,
       fighting: require('./cards/effects/_hooks').heroFightingLevel(room.engine, heroOwner, heroIdx),   // Gobbo: Stand beim Spielen
-      level: room.engine._mitWirker(pi, heroIdx, heroOwner, () => room.engine.effectiveCardLevel(cardData, pi, { heroIdx, handIdx: fromCreation ? undefined : handIndex })),   // Brettseite des Wirkers: Stufe je Nutzer (Thieving Strike, Hymn of Rebirth)
-      divinityNoetig: room.engine.divinityNoetig(pi, heroOwner, heroIdx, cardData, { handIdx: fromCreation ? undefined : handIndex }),   // Pharaoh
+      level: room.engine._mitWirker(pi, heroIdx, heroOwner, () => room.engine.effectiveCardLevel(cardData, pi, { heroIdx, ..._ort })),   // Brettseite des Wirkers: Stufe je Nutzer (Thieving Strike, Hymn of Rebirth)
+      divinityNoetig: room.engine.divinityNoetig(pi, heroOwner, heroIdx, cardData, _ort),   // Pharaoh
     };
   } catch { delete gs._gewirkteStufe; }
   const _rabattBeleg = room.engine.verbrauchNaechsterSpellRabatt(pi, cardData);   // W74c (Wendy): der naechste Spell des Zuges hat den Rabatt verbraucht (Abbruch gibt ihn unten zurueck)
@@ -12205,7 +12189,7 @@ async function doActivateFreeAbility(room, pi, { heroIdx, zoneIdx, zoneKind, cha
   {
     const _me = gs.players[pi];
     if (script.blockedByHandLock && _me?.handLocked) return false;
-    if (script.blockedByDrawLock && _me?.drawLocked) return false;
+    if (room.engine.ziehSperreTrifft(script, _me)) return false;
     if (room.engine._cardBlockedBySearchLock?.(script, null, _me, pi)) return false;
     if (script.blockedByPileLock && room.engine.isPileLockedFor(pi)) return false;
     if (script.blockedBySummonLock && _me?.summonLocked) return false;
@@ -12525,7 +12509,7 @@ async function doPlayCreature(room, pi, { cardName, handIndex, heroIdx, zoneSlot
   const isInherentAction = !!v.isInherentAction && !_hauptOffen;
   // Ist es schon durch den EIGENEN Text der Karte eine Zusatzaktion (Dragonegg auf leerem Brett, White Dragoneer mit Opfer …), verbraucht es keine Gewährung des Heros (Maho).
   let _eigeneZusatzaktion = isInherentAction && room.engine.cardHasInherentAction(pi, heroIdx, cardData, {
-    ohneHeld: true, zoneSlot, ...(!fromCreation && Number.isInteger(handIndex) ? { handIndex } : {}), ...(charmedOwner != null && charmedOwner !== pi ? { charmedOwner, heroOwner: charmedOwner } : {}) });
+    ohneHeld: true, zoneSlot, ...(fromCreation ? { fromCreation: true, vorratIdx: handIndex } : Number.isInteger(handIndex) ? { handIndex } : {}), ...(charmedOwner != null && charmedOwner !== pi ? { charmedOwner, heroOwner: charmedOwner } : {}) });
   // Schenkt der HERO die Aktion (Maho, Baaliel), ist es keine Beschwörung über die eigene Klausel der Karte: kein Opfer/Preis, `ctx.isInherentAction` bleibt für sie falsch.
   const _heldZahlt = isInherentAction && !_eigeneZusatzaktion;
 
@@ -12730,7 +12714,7 @@ async function doPlayCreature(room, pi, { cardName, handIndex, heroIdx, zoneSlot
     // bezahlt (`paySummonCost` der Kreatur, Engine `_payCreatureSummonCost`); wird die Beschwörung danach komplett
     // negiert (Off Duty …), bleiben die Opfer tot. Bricht der Spieler die Kostenwahl ab (`false`), ist nichts bezahlt:
     // Rückabwicklung wie bei einem abgelehnten `beforeSummon` unten (Karte bleibt auf der Hand).
-    room.engine.divinityMerken(pi, heroOwner, heroIdx, cardName, { handIdx: fromCreation ? undefined : handIndex });   // Pharaoh: vor Kosten und Landung
+    room.engine.divinityMerken(pi, heroOwner, heroIdx, cardName, room.engine.kopieOrt(handIndex, fromCreation));   // Pharaoh: vor Kosten und Landung
     const _kostenOk = await room.engine._payCreatureSummonCost(cardName, pi, heroIdx,
       { isInherentAction: isInherentAction && !_heldZahlt, viaDragDrop: !!viaDragDrop, _isNormalSummon: true, ...(heroOwner !== pi ? { heldSeite: heroOwner } : {}) }, zoneSlot);
     // Die Karte wird doch als eigene Zusatzaktion gespielt („Special"-Wahl): die zu Beginn eingezogene Aktion zurück — nach dem Landen und ebenso, wenn die bezahlte Beschwörung negiert wird.
@@ -15094,7 +15078,7 @@ async function doUsePotion(room, pi, { cardName, handIndex, fromCreation }) {
   if (script.canActivate && !(fromCreation ? spielfrageNichtAusHand(ps, () => script.canActivate(gs, pi, room.engine)) : script.canActivate(gs, pi, room.engine))) return false;
   if (script.blockedByHandLock && ps.handLocked) return false;
   // Z6 (M01-24, M02-17): Zieh- und Such-Sperre auch auf dem Server-Trankweg (wie validateActionPlay / doUseArtifactEffect); vorher hing der Schutz allein am Client-Ausgrauen.
-  if (script.blockedByDrawLock && ps.drawLocked) return false;
+  if (room.engine.ziehSperreTrifft(script, ps)) return false;
   if (room.engine._cardBlockedBySearchLock?.(script, cardData, ps, pi)) return false;
   if (script.blockedByPileLock && room.engine.isPileLockedFor(pi)) return false;   // v826: „nur Stapel-Bewegung" unter Knight of Kings [B]
   if (script.blockedBySummonLock && ps.summonLocked) return false;   // v834: „nur Beschwoerung" unter Summon-Lock
@@ -15354,7 +15338,7 @@ async function doUseArtifactEffect(room, pi, { cardName, handIndex, fromCreation
   {
     const _scr = loadCardEffect(cardName);
     const _me = gs.players[pi];
-    if (_scr?.blockedByDrawLock && _me?.drawLocked && cardData.cardType !== 'Creature') return false;
+    if (room.engine.ziehSperreTrifft(_scr, _me) && cardData.cardType !== 'Creature') return false;
     if (room.engine?._cardBlockedBySearchLock?.(_scr, cardData, _me, pi)) return false;   // v1069
     if (_scr?.blockedByHandLock && _me?.handLocked && cardData.cardType !== 'Creature') return false;
     if (_scr?.blockedByPileLock && cardData.cardType !== 'Creature' && room.engine.isPileLockedFor(pi)) return false;   // v826
@@ -18761,7 +18745,8 @@ io.on('connection', (socket) => {
           // sets gs.result and sends a final game_state; the room stays alive
           // until the user explicitly rematches (rematch_cpu_battle) or
           // leaves (post-result leave_game, handled below).
-          endCpuBattle(room, winnerIdx, 'surrender');
+          if (room._campaign) endCampaignBattle(room, winnerIdx, 'surrender');   // Kampagne: keine Statistik, kein SC; die Szene bekommt `campaign_duel_result`
+          else endCpuBattle(room, winnerIdx, 'surrender');
         }
         else await endGame(room, winnerIdx, 'surrender');
       }
@@ -18823,6 +18808,7 @@ io.on('connection', (socket) => {
     if (!room?.gameState) return;
     const pi = room.gameState.players.findIndex(ps => ps.userId === currentUser.userId);
     if (pi < 0) return;
+    if (AntwortPruefung.fragtNachHandplatz(room.gameState.effectPrompt, pi)) { sendGameStateErzwungen(room, pi); return; }   // die offene Frage trägt Vorratsplätze in sich (wie `reorder_hand`)
     const ps = room.gameState.players[pi];
     const current = ps.creationZone || [];
     if (!Array.isArray(creationZone) || creationZone.length !== current.length) return;
@@ -18831,7 +18817,7 @@ io.on('connection', (socket) => {
     const a = [...creationZone].sort();
     const b = [...current].sort();
     if (a.some((c, i) => c !== b[i])) return;
-    ps.creationZone = creationZone;
+    current.splice(0, current.length, ...creationZone);   // an Ort und Stelle: laufende Effekte halten diese Liste
     for (let i = 0; i < roomPlayerCount(room); i++) sendGameState(room, i);
     sendSpectatorGameState(room);
   });
@@ -21316,8 +21302,9 @@ io.on('connection', (socket) => {
       if (campaign.academy) {
         // Pixel Academy: Deck kommt mit der Anfrage (siehe academyDeckFromClient).
         playerDeck = academyDeckFromClient(campaign.academyDeck);
-        if (!campaignDeckLegal(playerDeck)) {
-          socket.emit('cpu_battle_error', 'Your Academy deck is not legal (3 different Heroes, 60 cards).');
+        const gruende = playerDeck ? academyDeckProbleme(playerDeck, campaign.academyDeck) : ['No deck'];
+        if (gruende.length) {
+          socket.emit('cpu_battle_error', 'Your deck is not legal: ' + gruende.slice(0, 3).join('; ') + '.');
           return;
         }
       } else {
@@ -21333,7 +21320,10 @@ io.on('connection', (socket) => {
       }
       }
       cpuDeck = campaign.academy && campaign.academyOpponentDeck ? academyDeckFromClient(campaign.academyOpponentDeck) : loadCampaignDeck(campaign.opponent);
-      if (!campaignDeckLegal(cpuDeck)) {
+      if (campaign.academy && campaign.academyOpponentDeck) {
+        const gruende = cpuDeck ? academyDeckProbleme(cpuDeck, campaign.academyOpponentDeck) : ['No deck'];
+        if (gruende.length) { socket.emit('cpu_battle_error', "Your opponent's deck is not legal: " + gruende.slice(0, 3).join('; ') + '.'); return; }
+      } else if (!campaignDeckLegal(cpuDeck)) {
         socket.emit('cpu_battle_error', 'Campaign deck "' + campaign.opponent + '" is missing or incomplete.');
         return;
       }
@@ -21758,6 +21748,20 @@ io.on('connection', (socket) => {
     console.log(`[Academy] Duell '${room._campaign.duelId}' nach Neuladen verworfen (${currentUser.username}, Raum ${roomId})`);
     socket.leave('room:' + roomId);
     cleanupRoom(roomId);
+  });
+
+  // Pixel Academy, nach jeder Wiederverbindung (app-academy.jsx): gibt es den Raum des laufenden Duells, Puzzles oder Skill Tests noch (Frist 3 min, Neustart des Servers)? Lebt er, kommt
+  // der Zustand noch einmal; sonst sagt die Academy der wartenden Szene Bescheid, statt ein totes Brett stehen zu lassen. `roomId` fehlt, wenn die Verbindung schon beim Start abriss.
+  socket.on('academy_room_check', ({ roomId } = {}) => {
+    if (!currentUser) return;
+    const room = rooms.get(activeGames.get(currentUser.userId)), pi = room ? room.players.findIndex(p => p.userId === currentUser.userId) : -1;
+    const alive = pi >= 0 && (roomId == null || room.id === roomId);
+    if (alive && room.players[pi].socketId !== socket.id) {   // erst nach der Anmeldung dieser Verbindung entstanden
+      room.players[pi].socketId = socket.id; if (room.gameState?.players?.[pi]) room.gameState.players[pi].socketId = socket.id;
+      socket.join('room:' + room.id);
+    }
+    if (alive && room.gameState) sendGameStateErzwungen(room, pi);
+    socket.emit('academy_room_state', { roomId: roomId ?? null, alive, starting: !alive && roomId == null && soloStarts.has(currentUser.userId) });
   });
 
   // ── PIXEL ACADEMY: SKILL-TEST-RUNDE IM KARTENCLUB (academy/src/96-church.js, io.skillTest in academy/src/game-bridge.js) ──

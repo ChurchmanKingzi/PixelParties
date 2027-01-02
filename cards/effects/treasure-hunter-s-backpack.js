@@ -110,6 +110,7 @@ module.exports = {
   canActivate(gs, pi, engine) {
     const ps = gs.players[pi];
     if (!ps) return false;
+    if (ps.itemLocked && (ps.hand || []).length - ((ps.hand || []).includes(CARD_NAME) ? 1 : 0) < 2) return false;   // Hammer Throw: das Backpack UND die gespielte Ausrüstung kosten je eine Handkarte
     return buildEligibleGallery(gs, pi, engine).length > 0;
   },
 
@@ -171,6 +172,7 @@ module.exports = {
       engine.sync();
       return true;
     }
+    await require('./_free-artifact-shared').itemLockZahlen(engine, pi);   // Hammer Throw: auch das Equipment wird gespielt
     const _taken_stillIdx = await engine.takeFromPile(ps, 'deck', equipName, { source: CARD_NAME });   // v820: Stapel-Schicht
     if (!_taken_stillIdx) return { aborted: true };
     // „play it immediately": das Equipment wird GESPIELT — Kettenfenster vor dem Anlegen (Tool Freezer, Rusty Touch …), wie bei Dajan, Experimentation, Deepsea Treasure.

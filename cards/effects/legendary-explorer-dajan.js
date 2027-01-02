@@ -167,9 +167,9 @@ function _buildEligibleGallery(engine, pi) {
     if (seen.has(cardName)) continue;
     const cd = cardDB[cardName];
     const script = loadCardEffect(cardName);
-    if (!_isPlayableArtifact(cd, script)) continue;
+    if (!_isPlayableArtifact(cd, script) || engine.namenGesperrt(pi, cardName)) continue;   // Inventing 3, Divine Gift of Creation, You are the Chosen One!!! …
     // Z6: die Sperr-Marken der Karte selbst (Zieh-/Hand-/Such-/Stapel-/Beschwoerungssperre), wie `_free-artifact-shared.spielweg`.
-    if (script?.blockedByDrawLock && ps.drawLocked) continue;
+    if (engine.ziehSperreTrifft(script, ps)) continue;
     if (script?.blockedByHandLock && ps.handLocked) continue;
     if (engine._cardBlockedBySearchLock?.(script, cd, ps, pi)) continue;
     if (script?.blockedByPileLock && engine.isPileLockedFor(pi)) continue;

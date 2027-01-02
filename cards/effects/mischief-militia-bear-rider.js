@@ -75,13 +75,9 @@ module.exports = {
     if (Number.isInteger(idx) && hand[idx] === BEAR_RIDER_NAME) {
       return engine.effectiveCardLevel(cd, pi, { handIdx: idx }) === 0;
     }
-    let kopien = 0;
-    for (let i = 0; i < hand.length; i++) {
-      if (hand[i] !== BEAR_RIDER_NAME) continue;
-      kopien++;
-      if (engine.effectiveCardLevel(cd, pi, { handIdx: i }) === 0) return true;
-    }
-    if (kopien > 0) return false;
+    if (opts?.fromCreation) return engine.effectiveCardLevel(cd, pi, engine.kopieOrt(opts.vorratIdx, true)) === 0;   // Kopie in Crestinas Vorrat: ihre eigene Stufe
+    const kopien = engine.handUndVorratPlaetze(pi).filter(k => k.name === BEAR_RIDER_NAME);
+    if (kopien.length > 0) return kopien.some(k => engine.effectiveCardLevel(cd, pi, k.ort) === 0);
     return Math.max(0, (cd?.level ?? BASE_LEVEL) - countFrozenTargets(engine)) === 0;   // stufe-ok: eigene Kreatur (Handstufe oben über effectiveCardLevel)
   },
 

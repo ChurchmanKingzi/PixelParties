@@ -45,6 +45,7 @@ module.exports = {
   // Einziger Nutzen = Karten ziehen: unter Hand-/Zieh-Sperre nicht spielbar; Nicht-Schadens-Effekt gegen die Erste-Runden-Immunität; Boris.
   blockedByHandLock: true,
   blockedByDrawLock: true,
+  ziehtGegnerDeck: true,   // Jennys Zieh-Sperre meint nur das eigene Deck (`engine.ziehSperreTrifft`)
   blockedByFirstTurnProtection: true,
   stealsOpponentCards: true,
 

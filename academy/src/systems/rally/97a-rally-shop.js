@@ -126,7 +126,7 @@ DR.pick = (name) => {
 // Nach dem letzten Pick: Hero box für Rowan und Mika, Deckvorschläge (suggest aus fnd.js), Mikas Deck geprüft
 function finishDraft(cur) {
   const k = K(), d = dst(S);
-  const box = (pool, tag) => { const names = new Set(pool.filter(k.isHero).map(k.firstName)), r = k.rng(cur.key + ":box:" + tag), out = [];
+  const box = (pool, tag) => { const names = new Set(pool.filter(k.teamHero).map(k.firstName)), r = k.rng(cur.key + ":box:" + tag), out = [];
     for (const h of k.shuffle((k.data().box || []).filter(plain), r)) { if (names.size >= 3) break; if (!names.has(k.firstName(h))) { names.add(k.firstName(h)); out.push(h); } } return out; };
   cur.pool = cur.pools[0].slice(); cur.box = box(cur.pool, "rowan");
   const mc = { day: cur.day, pool: cur.pools[2].slice(), rar: cur.rar }; mc.box = box(mc.pool, "mika");
@@ -267,7 +267,7 @@ RL.fx("rl:draft", async () => { if (!DR.ready()) return; if (!dst(S).cur) mutate
 const MIKA_LINES = { greeting: "One game. I'll be quick. The dogs eat at six.", victory: "Sorry. The dogs were hungry.",
   defeat: "Huh. You read the pass, not the cards.", heroKilled: "That one had a name. ...It still does." };
 const mikaDuel = (onWin, onLose) => {
-  const d = { duel: "rl_draft_mika", opponent: "mika", arena: "schreibtisch", lines: MIKA_LINES, checkDeck: () => DR.problems(), fixDeck: () => DR.edit(), onWin, onLose };
+  const d = { duel: "rl_draft_mika", opponent: "mika", arena: "schreibtisch", lines: MIKA_LINES, drafted: true, checkDeck: () => DR.problems(), fixDeck: () => DR.edit(), onWin, onLose };
   Object.defineProperty(d, "deckOverride", { enumerable: true, get: () => DR.myDeck() });
   Object.defineProperty(d, "opponentDeckOverride", { enumerable: true, get: () => DR.mikaDeck() });
   Object.defineProperty(d, "deckId", { enumerable: true, get: () => DR.mikaDeck() ? "mika" : MIKA_FALLBACK });

@@ -205,7 +205,7 @@ RL.problems = (s) => { const d = RL.deck(s), own = st(s).owned, out = [], sum = 
   const pot = sum(d.potions); if (pot !== 0 && (pot < 5 || pot > 15)) out.push("Potion Deck must have 0 or 5–15 cards.");
   const used = {}; for (const z of ["main", "potions"]) for (const [n, k] of Object.entries(d[z] || {})) used[n] = (used[n] || 0) + k; for (const h of d.heroes || []) used[h] = (used[h] || 0) + 1;
   for (const [n, k] of Object.entries(used)) { const have = (own[n] || {}).common || 0; if (k > have) out.push(n + ": the rally box has " + have + ", the deck uses " + k + "."); }
-  return out; };
+  return out.length ? out : (window.PPCards && window.PPCards.rules && window.PPCards.rules(d)) || []; };   // dieselben Regeln prüft der Server
 // Deck-Builder mit der Rallye-Sammlung (game-bridge.js io.editCustomDeck); im Artefakt ohne Spiel: Hinweis
 RL.edit = async () => {
   if (typeof io === "undefined" || !io || typeof io.editCustomDeck !== "function") { try { toast("", "Rally deck", "The deck builder only opens in the game."); } catch (e) {} return; }
