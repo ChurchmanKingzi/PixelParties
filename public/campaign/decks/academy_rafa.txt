@@ -16,18 +16,18 @@ Kerthwack, the Reality Breaker
 2x Elixir of Quickness
 3x Fighting
 2x Golden Ankh
-2x Healing Potion
+1x Healing Potion
 3x Heavy Hit
 1x Magnetic Potion
 3x Philosopher's Stone
 3x Pocket Catapult
-2x Poison Vial
+1x Poison Vial
 3x Potion Juggler
 3x Quick Attack
-2x Secret Blue Spice
+3x Secret Blue Spice
 2x Secret Golden Spice
 2x Secret Green Spice
-2x Secret Red Spice
+3x Secret Red Spice
 2x Secret Spice Jar
 3x Summoning Magic
 4x Treasure Chest

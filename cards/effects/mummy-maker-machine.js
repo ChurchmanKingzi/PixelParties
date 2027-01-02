@@ -139,7 +139,7 @@ module.exports = {
       _skipReactionCheck: true,
     });
     await engine.runHooks('onCardEnterZone', {
-      enteringCard: inst, toZone: 'support', toHeroIdx: targetHeroIdx,
+      enteringCard: inst, toZone: 'support', toHeroIdx: targetHeroIdx, _summonedByPlayer: pi,   // gelegt hat ihn `pi`, auch beim Gegner (`engine.kartenSpieler`)
     });
 
     engine.sync();

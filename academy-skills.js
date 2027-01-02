@@ -16,7 +16,7 @@
 // Spielzustand (nur hier geschrieben): gs.academySkill = { id, card, turns: [eigene Züge Rowan, Gegner], used: { … } }.
 // Wirkungen laufen über die Engine-Tore (actionDrawCards, actionGainGold, actionDealDamage …), damit Reaktionen, Sperren und
 // Minderungen normal greifen. Die CPU hat nie einen Skill; Wahlen (Ashton, Leona, Pippa, Viktor) fragt der Server den Spieler; Magnus wählt der Client vor der Partie (skillFx.card), der Server prüft sie gegen magnusTop.
-const { HOOKS } = require('./cards/effects/_hooks');
+const { HOOKS, hasNumericCreatureLevel, isSummonablePileCreature } = require('./cards/effects/_hooks');
 
 const SIDE = 0, FOE = 1;
 // NUR IN DER KAMPAGNE (Spielgestalter 10.12.2026): Skills (und Getränke) greifen ausschließlich in Pixel-Academy-Duellen, nie online,
@@ -114,25 +114,40 @@ const FX = {};
 // ── kleine Helfer ──
 const db = (engine) => engine._getCardDB();
 const typOf = (engine, name) => (db(engine)[name] || {}).cardType || '';
-const istKreatur = (engine, name) => /Creature/.test(typOf(engine, name));
 const lebend = (engine, pi) => (engine.gs.players[pi].heroes || []).map((h, hi) => ({ h, hi })).filter(x => x.h && x.h.name && x.h.hp > 0);
 const besitzerHeld = (engine, hero) => (typeof engine._findHeroOwner === 'function' ? engine._findHeroOwner(hero) : engine.gs.players.findIndex(ps => (ps.heroes || []).includes(hero)));
 const seiteVon = (engine, inst) => { try { const s = engine.effektiveSeiten(inst); return s.controller ?? inst.controller ?? inst.owner; } catch (e) { return inst.controller ?? inst.owner; } };
+// „your Creature" / „you summon" — EINE Auslegung für alle Skills:
+//   istKreatur       eine Creature auf dem Brett nach ihren wirksamen Kartendaten: auch Tokens (Mummy, Invader), Artifact Creatures (Robird) und erweckte Karten; keine Puppets, nichts Verdecktes
+//   istEigeneKreatur du KONTROLLIERST sie (nicht: du hast sie gespielt, oder sie liegt auf deiner Seite)
+//   vonMirBeschworen der BESCHWÖRER bist du, egal auf wessen Seite sie landet (Elusive Hind, Plant Golem …): `engine.kartenSpieler`
+// „target" (Called Turn) ist mehr: `engine.istTarget`, also auch Puppets.
+const istKreatur = (engine, inst) => !!inst && inst.zone === 'support' && engine.zaehltAlsCreature(inst);
+const istEigeneKreatur = (engine, inst) => istKreatur(engine, inst) && seiteVon(engine, inst) === SIDE;
+/** Eine Creature, die du bei ihrem Tod kontrolliertest (`onCreatureDeath`: Todesdatensatz statt Instanz). */
+const eigeneTote = (engine, h) => {
+  const c = h.creature; if (!c || (c.controller ?? c.owner) !== SIDE) return null;
+  const sk = require('./cards/effects/_loader').loadCardEffect(c.name);
+  return sk && sk.choosableAsCreature ? null : c;   // Puppets
+};
+const vonMirBeschworen = (engine, h) => engine.kartenSpieler(h) === SIDE;
 const schadenQuelle = (engine) => { const k = engine.gs.academySkill; return { name: (NAMES[k.id] || [k.id])[0], owner: SIDE, controller: SIDE, heroIdx: -1, academySkill: true }; };
 const ziehe = async (engine, n, was) => { logOnly(engine, was || ('draw ' + n)); return engine.actionDrawCards(SIDE, n, { source: (NAMES[engine.gs.academySkill.id] || [''])[0] }); };
 const plus = (h, d) => { if (h.amount === undefined) return; if (d > 0 && h.cannotBeIncreased) return; if (d < 0 && h.cannotBeReduced) return; h._flat = (h._flat || 0) + d; };
-/** Erste freie, passende Support Zone für eine Creature (zuerst am Wunschhelden). */
-function platzFuer(engine, name, wunschHi) {
-  const zonen = (engine.beschwoerZonenFuer(SIDE, name, { livingHeroesOnly: true }) || [])
-    .filter(z => engine.isCreatureSummonable(name, SIDE, z.heroIdx, { _bypassBeforeSummon: true }));
-  return zonen.find(z => z.heroIdx === wunschHi) || (wunschHi == null ? zonen[0] : null) || null;
+/** Erste freie Support Zone für die zweite Kopie (Hop Wide): zuerst am Hero der ersten (`held` = { seite, heroIdx }), sonst an irgendeinem eigenen. */
+function platzFuer(engine, name, held) {
+  const frei = (seite, opts) => (engine.beschwoerZonenFuer(SIDE, name, { livingHeroesOnly: true, ...opts }) || [])
+    .filter(z => engine.isCreatureSummonable(name, seite, z.heroIdx, { _bypassBeforeSummon: true })).map(z => ({ ...z, owner: seite }));
+  const eigene = frei(SIDE, {});
+  return (held.seite === SIDE ? eigene.find(z => z.heroIdx === held.heroIdx)
+    : engine.kontrolleurVonHeld(held.seite, held.heroIdx) === SIDE ? frei(held.seite, { seite: held.seite, heroIdx: held.heroIdx })[0] : null) || eigene[0] || null;
 }
-/** Eine eigene Creature kommt aufs Brett: beschworen ODER platziert („place“ ist Beschwörung, CLAUDE.md), auch Tokens; nicht das Verschieben auf dem Brett und nichts Verdecktes. */
+const heldVon = (engine, inst) => ({ seite: engine.physicalSide(inst), heroIdx: inst.heroIdx });
+/** Du hast eine Creature aufs Brett gebracht: beschworen ODER platziert („place“ ist Beschwörung, CLAUDE.md), auch Tokens; nicht das Verschieben auf dem Brett und nichts Verdecktes. */
 const eigeneBeschwoerung = (engine, h) => {
   const c = h.enteringCard;
-  if (!c || h.toZone !== 'support' || h.fromZone === 'support' || h._verwahrungRueckkehr || h._isMove || c.faceDown) return null;
-  if (!istKreatur(engine, c.name) || seiteVon(engine, c) !== SIDE) return null;
-  return c;
+  if (!c || h.toZone !== 'support' || h.fromZone === 'support' || h._verwahrungRueckkehr || h._isMove) return null;
+  return istKreatur(engine, c) && vonMirBeschworen(engine, h) ? c : null;
 };
 const hpPlus = async (engine, inst, n) => { await engine.increaseMaxHp(inst, n, { source: schadenQuelle(engine), sourceOwner: SIDE }); };
 
@@ -162,23 +177,29 @@ FX.maisie = {                                                      // Overdraft:
 };
 // Ed (Dare Ya), Hedda (Deep Roots), Mikoto (Rehearsed), Rafa (Mise en Place), Sunny (Head Start): Ausgangswerte, siehe setup/openingHand/firstPlayer.
 
-// ── Kosten (Jessica, Eberhart): artifactPlayCost wird in install umwickelt ──
+// ── Kosten (Jessica, Eberhart) ── install umwickelt die Preisrechnungen der Engine: `artifactPlayCost` (Handspiel, CPU, über sie auch `stufenArtefaktPreis`/`mengenKosten`:
+// Dark Gear, Book of Doom …, der Rabatt geht dort EINMAL vom Gesamtpreis ab) und `_rxArtefaktPreis` (Reaction Artifacts). Karten mit eigener Rechnung (Lolek, Darion, Bow of the Hunt
+// Goddess, Future Tech Copy Device) fragen `engine._artefaktDauerRabatt`.
+/** Nachlass auf ein Artifact, das gerade `preis` kostet. */
+function artefaktNachlass(engine, pi, name, preis) {
+  const k = engine.gs.academySkill, cd = db(engine)[name] || {};
+  if (!k || pi !== SIDE || cd.cardType !== 'Artifact' || !(preis > 0)) return 0;
+  if (k.id === 'jessica') return Math.min(2, preis);                                     // Old Money: Artifacts −2 (mindestens 0)
+  if (k.id === 'eberhart' && String(cd.subtype || '').toLowerCase() === 'equipment')      // On the Beat: zuletzt, nie unter die Hälfte des Aufdrucks, nie teurer
+    return preis - Math.min(preis, Math.max(preis - 5, Math.ceil((cd.cost || 0) / 2)));
+  return 0;
+}
 function kostenSchnitt(engine, pi, name, r, opts) {
   const k = engine.gs.academySkill;
   if (!k || pi !== SIDE || !r) return r;
-  const cd = db(engine)[name] || {};
-  if (cd.cardType !== 'Artifact') return r;
+  const faktor = r.faktor || 1, einfach = r.cost / faktor;   // Scales of Justice verdoppelt den Preis NACH allen Rabatten
   let sk = null; try { sk = require('./cards/effects/_loader').loadCardEffect(name); } catch (e) { sk = null; }
-  if (sk && sk.manualGoldCost) return r;
-  const istEquip = String(cd.subtype || '').toLowerCase() === 'equipment';
-  let cut = 0;
-  if (k.id === 'jessica') { cut = Math.min(2, r.cost); r.handReduction += cut; }        // Old Money: Artifacts −2 (mindestens 0)
-  if (k.id === 'eberhart' && istEquip) {                                                // On the Beat: zuletzt, nie unter die Hälfte des Aufdrucks, nie teurer
-    const c = r.cost, ziel = Math.min(c, Math.max(c - 5, Math.ceil((cd.cost || 0) / 2)));
-    cut = c - ziel;
-    if (cut > 0) { if (opts && opts.heroIdx != null) { r.heroEquipReduction += cut; r.heroNetReduction += cut; } else r.handReduction += cut; }
-  }
-  if (cut > 0) { r.costReduction += cut; r.cost -= cut; }
+  // Preis je Ziel bzw. Stufe (`manualGoldCost`): hier steht nur der Grundpreis EINER Einheit, der volle Nachlass gilt für die Summe (`stufenArtefaktPreis`).
+  const mengenpreis = !!(sk && sk.manualGoldCost);
+  const cut = mengenpreis && k.id === 'jessica' ? ((db(engine)[name] || {}).cardType === 'Artifact' ? 2 : 0) : artefaktNachlass(engine, pi, name, einfach);
+  if (!(cut > 0)) return r;
+  if (k.id === 'eberhart' && opts && opts.heroIdx != null) { r.heroEquipReduction += cut; r.heroNetReduction += cut * faktor; } else r.handReduction += cut;
+  r.costReduction += cut; r.cost = Math.max(0, einfach - cut) * faktor;
   return r;
 }
 /** Für die Anzeige der Handkosten (server.js handCostReductions): Rabatt, der nicht am Zielhelden hängt. */
@@ -202,20 +223,20 @@ FX.baylee = { nach: { [HOOKS.ON_CARD_ENTER_ZONE]: async (engine, h, k) => {   //
 } } };
 FX.inya = { nach: { [HOOKS.ON_CARD_ENTER_ZONE]: async (engine, h, k) => {     // Hop Wide: die erste Creature der Stufe ≤ 1 bringt eine Kopie aus dem Deck mit
   const c = eigeneBeschwoerung(engine, h); if (!c || k.used.inya) return;
-  const lv = Number((db(engine)[c.name] || {}).level) || 0; if (lv > 1) return;
+  const cd = engine.getEffectiveCardData(c) || db(engine)[c.name];
+  if (!hasNumericCreatureLevel(cd) || cd.level > 1) return;   // Artifact Creatures haben keine Stufe
   k.used.inya = true;
   if ((engine.gs.players[SIDE].mainDeck || []).indexOf(c.name) < 0) return;
-  const z = platzFuer(engine, c.name, c.heroIdx) || platzFuer(engine, c.name, null); if (!z) return;
+  const z = platzFuer(engine, c.name, heldVon(engine, c)); if (!z) return;
   ansage(engine, c.name);
-  await engine.summonFromPile(SIDE, 'deck', c.name, z.heroIdx, z.slotIdx, { source: 'Hop Wide', alsZusatzaktion: true, hookExtras: { _academySkill: true } });
+  await engine.summonFromPile(SIDE, 'deck', c.name, z.heroIdx, z.slotIdx, { source: 'Hop Wide', alsZusatzaktion: true, hookExtras: { _academySkill: true }, ...(z.owner !== SIDE ? { heldSeite: z.owner } : {}) });
 } } };
 FX.georgie = { nach: { [HOOKS.ON_CREATURE_DEATH]: async (engine, h) => {     // Hatchling: eigene Creature stirbt im eigenen Zug → 1 Karte
-  const c = h.creature; if (!c || engine.gs.activePlayer !== SIDE) return;
-  if ((c.controller ?? c.owner) !== SIDE) return;
+  const c = eigeneTote(engine, h); if (!c || engine.gs.activePlayer !== SIDE) return;
   await ziehe(engine, 1, c.name + ' died: draw 1');
 } } };
 FX.trixie = { nach: { [HOOKS.ON_CREATURE_DEATH]: async (engine, h) => {      // Chain Reaction: eigene Creature besiegt → zufälliger Gegner-Hero 50 Schaden
-  const c = h.creature; if (!c || (c.controller ?? c.owner) !== SIDE) return;
+  const c = eigeneTote(engine, h); if (!c) return;
   const ziele = lebend(engine, FOE); if (!ziele.length) return;
   const z = ziele[Math.floor(Math.random() * ziele.length)];
   logOnly(engine, c.name + ' → ' + z.h.name + ' 50');
@@ -224,40 +245,43 @@ FX.trixie = { nach: { [HOOKS.ON_CREATURE_DEATH]: async (engine, h) => {      // 
 // Encore (Marit): eine Extraleben-Marke (wie Trial of Coolness) an jeder eigenen Creature, solange der Skill nicht verbraucht ist; die erste,
 // die fällt, kehrt in ihre Zone zurück (Engine `_wiederbelebungNachTod`, umwickelt in install: halbe HP, keine Eile, nur einmal).
 const ENCORE = 'Encore';
-const encoreMarken = (engine) => engine.cardInstances.filter(c => c && c.zone === 'support' && (c.controller ?? c.owner) === SIDE && istKreatur(engine, c.name));
-function encoreAb(engine) {
+const encoreMarke = (m) => !!(m && m.by === ENCORE && m.academySkill);
+/** Die Marken sitzen genau an den Creatures, die DU gerade kontrollierst: nach jedem Eintritt und Kontrollwechsel und unmittelbar vor jedem Schaden und jeder Zerstörung (install). */
+function encoreAbgleich(engine) {
+  const k = aktiv(engine.gs) && engine.gs.academySkill; if (!k || k.id !== 'marit') return;
   for (const c of engine.cardInstances) {
-    const st = c && c.counters && c.counters._extraLifeStack; if (!Array.isArray(st)) continue;
-    const i = st.findIndex(m => m && m.by === ENCORE && m.academySkill);
-    if (i < 0) continue; st.splice(i, 1);
-    if (st.length) c.counters._extraLife = st[st.length - 1]; else { delete c.counters._extraLifeStack; delete c.counters._extraLife; }
+    if (!c || !c.counters) continue;
+    const st = Array.isArray(c.counters._extraLifeStack) ? c.counters._extraLifeStack : [], i = st.findIndex(encoreMarke);
+    const soll = !k.used.marit && !c._deathResolved && istEigeneKreatur(engine, c);
+    if (soll && i < 0) engine.addExtraLife(c.counters, { by: ENCORE, academySkill: true });
+    else if (!soll && i >= 0) {
+      st.splice(i, 1);
+      if (st.length) c.counters._extraLife = st[st.length - 1]; else { delete c.counters._extraLifeStack; delete c.counters._extraLife; }
+    }
   }
 }
-FX.marit = { nach: { [HOOKS.ON_CARD_ENTER_ZONE]: (engine, h, k) => {
-  const c = eigeneBeschwoerung(engine, h); if (!c || k.used.marit) return;
-  const st = c.counters && c.counters._extraLifeStack;
-  if (Array.isArray(st) && st.some(m => m && m.by === ENCORE)) return;
-  engine.addExtraLife(c.counters, { by: ENCORE, academySkill: true });
-} } };
+FX.marit = { nach: Object.fromEntries([HOOKS.ON_CARD_ENTER_ZONE, 'onTakeControl', 'onControlReturned'].map(hk => [hk, (engine) => encoreAbgleich(engine)])) };
 FX.pippa = { nach: { [HOOKS.AFTER_CREATURE_DAMAGE_BATCH]: async (engine, h, k) => {   // Split: eine Kopie einer verletzten, überlebenden Creature dazulegen
   if (k.used.pippa) return;
   for (const e of h.entries || []) {
     const c = e && e.inst; if (!c || e.cancelled || !(e.realDealt > 0 || e.amount > 0)) continue;
-    if (c.zone !== 'support' || seiteVon(engine, c) !== SIDE || !((c.counters && c.counters.currentHp) > 0)) continue;
-    const ps = engine.gs.players[SIDE];
-    const z = platzFuer(engine, c.name, c.heroIdx); if (!z) continue;
-    const karten = [];
-    if ((ps.hand || []).indexOf(c.name) >= 0) karten.push({ name: c.name, source: 'hand' });
-    if ((ps.mainDeck || []).indexOf(c.name) >= 0) karten.push({ name: c.name, source: 'deck' });
+    if (!istEigeneKreatur(engine, c) || !((c.counters && c.counters.currentHp) > 0)) continue;
+    // „place": nur angeboten, was ein fremder Effekt auch platzieren darf (Artifact Creatures nie, sie haben eigene Spielbedingungen; `platzAus`: Sperren, „only control 1", Kosten).
+    if (!isSummonablePileCreature(db(engine)[c.name], c.name)) continue;
+    const ps = engine.gs.players[SIDE], { seite, heroIdx } = heldVon(engine, c);
+    const platz = (aus) => ((aus === 'hand' ? ps.hand : ps.mainDeck) || []).indexOf(c.name) < 0 ? null
+      : (engine.beschwoerZonenFuer(SIDE, c.name, { livingHeroesOnly: true, seite, heroIdx, platzAus: aus }) || [])[0] || null;
+    const zonen = { hand: platz('hand'), deck: platz('deck') };
+    const karten = ['hand', 'deck'].filter(aus => zonen[aus]).map(source => ({ name: c.name, source }));
     if (!karten.length) continue;
     const wahl = await engine.promptGeneric(SIDE, { type: 'cardGallery', cards: karten, title: 'Split — Pippa’s photo',
-      description: c.name + ' survived. You may place a copy of it from your hand or deck into ' + ((ps.heroes[c.heroIdx] || {}).name || 'its Hero') + '’s Support Zone.',
+      description: c.name + ' survived. You may place a copy of it from your hand or deck into ' + ((engine.gs.players[seite].heroes[heroIdx] || {}).name || 'its Hero') + '’s Support Zone.',
       confirmLabel: 'Place', cancellable: true });
     if (!wahl || wahl.cancelled || !wahl.cardName) return;
-    const von = wahl.source === 'deck' ? 'deck' : 'hand';
+    const von = zonen[wahl.source] ? wahl.source : karten[0].source, z = zonen[von];
     k.used.pippa = true; ansage(engine, c.name + ' (' + von + ')');
-    await engine.summonFromPile(SIDE, von, c.name, z.heroIdx, z.slotIdx, { source: 'Split', alsZusatzaktion: true, hookExtras: { _academySkill: true } });
-    if (von === 'deck') engine.shuffleDeck(SIDE);
+    // Liegt danach nichts da (Pflichtkosten abgebrochen), ist der Skill nicht verbraucht.
+    if (!(await engine.placeFromPile(SIDE, von, c.name, z.heroIdx, z.slotIdx, { source: 'Split', ...(seite !== SIDE ? { heldSeite: seite } : {}) }))) k.used.pippa = false;
     return;
   }
 } } };
@@ -276,12 +300,13 @@ FX.eloise = { vor: { [HOOKS.ON_HERO_KO]: (engine, h, k) => {               // On
   ansage(engine, hero.name + ' survives with 1 HP');
   engine.sync();
 } } };
-FX.rana = { vor: { [HOOKS.BEFORE_DAMAGE]: (engine, h) => {                 // Match Point: der letzte Gegner-Hero nimmt 50 % mehr Schaden
+const matchPoint = (engine, h) => {                                          // Match Point: der letzte Gegner-Hero nimmt 50 % mehr Schaden
   const t = h.target; if (!t || !t.name || h.amount === undefined || h.cannotBeIncreased) return;
   if (besitzerHeld(engine, t) !== FOE) return;
   const l = lebend(engine, FOE); if (l.length !== 1 || l[0].h !== t) return;
   h._mul = (h._mul == null ? 1 : h._mul) * 1.5; logOnly(engine, t.name + ' ×1.5');
-} } };
+};
+FX.rana = { vor: { [HOOKS.BEFORE_DAMAGE]: matchPoint, [HOOKS.BEFORE_TRUE_DAMAGE]: matchPoint } };   // „cannot be reduced or negated" (Rockfall) verbietet nur Senken
 
 // ── Status ──
 FX.branden = { vor: {                                                       // Too Much: Burn auf Gegnerzielen +10 je Tick
@@ -329,20 +354,26 @@ FX.junho = { nach: { [HOOKS.ON_DRAW]: async (engine, h, k) => {           // Hot
   k.used.junho = true;
   const idx = hand.lastIndexOf(name);
   const weg = await engine.takeFromPile(SIDE, 'hand', idx, { source: 'Hotfix' }); if (!weg) return;
-  engine.legeInStapel(SIDE, 'deck', [name], { still: true });
-  engine.shuffleDeck(SIDE);
+  // zurück in das Deck, aus dem sie kam, und von dort neu ziehen (Potion Deck: Alchemy, Alchemic Journal); eine Potion aus dem Main Deck geht wie bei jedem „back into your deck" ins Potion Deck
+  const ausTrank = !!h._isPotionDraw;
+  if (ausTrank) engine.legeInStapel(SIDE, 'potionDeck', [name], { still: true, mischen: true });
+  else engine.insDeckZurueck(SIDE, [name], { still: true, mischen: true });
   ansage(engine, name + ' shuffled back');
   engine.sync();
-  await engine.actionDrawCards(SIDE, 1, { source: 'Hotfix' });
+  await engine[ausTrank ? 'actionDrawFromPotionDeck' : 'actionDrawCards'](SIDE, 1, { source: 'Hotfix' });
 } } };
 FX.nathan = { nach: { [HOOKS.ON_DRAW]: async (engine, h, k) => {          // Straight In: die erste gezogene Creature sofort beschwören (ohne Action)
   if (k.used.nathan || h.playerIdx !== SIDE) return;
-  const name = h.drawnCardName || h.cardName; if (!name || !istKreatur(engine, name)) return;
+  const name = h.drawnCardName || h.cardName; if (!name || typOf(engine, name) !== 'Creature') return;
   k.used.nathan = true;
   if ((engine.gs.players[SIDE].hand || []).indexOf(name) < 0) return;
-  const z = platzFuer(engine, name, null); if (!z) { logOnly(engine, name + ': no room'); return; }
+  // „summon … if possible": ein handlungsfähiger Hero mit der nötigen Stufe, keine Sperre (CARD_API Q25/Q44), auch ein übernommener
+  const { eligibleSummonZones, kopieFuerHeld } = require('./cards/effects/_summon-eligibility');
+  const z = eligibleSummonZones(engine, SIDE, name, { nachKontrolle: true })[0]; if (!z) { logOnly(engine, name + ': not possible'); return; }
   ansage(engine, name);
-  await engine.summonFromPile(SIDE, 'hand', name, z.heroIdx, z.slotIdx, { source: 'Straight In', alsZusatzaktion: true, hookExtras: { _academySkill: true } });
+  const kopie = kopieFuerHeld(engine, SIDE, name, z);
+  await engine.summonFromPile(SIDE, 'hand', name, z.heroIdx, z.slotIdx, { source: 'Straight In', alsZusatzaktion: true, hookExtras: { _academySkill: true },
+    ...(kopie >= 0 ? { handIdx: kopie } : {}), ...(z.owner !== SIDE ? { heldSeite: z.owner } : {}) });
 } } };
 FX.victoria = {                                                            // All the Pretty Things: 4 verschiedene Kartentypen gespielt → am Zugende 2 Karten
   vor: { [HOOKS.ON_TURN_END]: async (engine, h, k) => {
@@ -451,8 +482,9 @@ FX.magnus = { vor: { [HOOKS.ON_BEFORE_HAND_DRAW]: async (engine, h, k) => {   //
   ansage(engine, n + '× ' + k.card);
   await engine.actionMillCards(FOE, n, { targetCardNames: Array(n).fill(k.card), source: 'Scouting Report', centerReveal: false });
 } } };
+// Scharf ab dem Ende seines vierten Zugs: der nächste, der kommt, ist der fünfte, auch wenn Rowans Zug dazwischen ausfällt (Guardian Beast Zhu).
 FX.gideon = { nach: { [HOOKS.ON_TURN_END]: (engine, h, k) => {            // Adjourned: der Gegner überspringt seinen fünften Zug
-  if (k.used.gideon || engine.gs.activePlayer !== SIDE || (k.turns[FOE] || 0) !== 4) return;
+  if (k.used.gideon || (k.turns[FOE] || 0) !== 4) return;
   k.used.gideon = true;
   engine.gs.players[FOE]._skipNextTurn = true;   // derselbe Weg wie Guardian Beast Zhu (_switchTurnInner)
   ansage(engine, userOf(engine, FOE) + ' skips their fifth turn');
@@ -464,7 +496,8 @@ FX.noor = {                                                                 // C
       if (engine.gs.activePlayer !== SIDE || k.turns[SIDE] !== 8 || k.used.noor) return;
       k.used.noor = true; ansage(engine, '100 damage to every enemy target');
       const q = schadenQuelle(engine);
-      const kreaturen = engine.cardInstances.filter(c => c && c.zone === 'support' && seiteVon(engine, c) === FOE && istKreatur(engine, c.name) && (c.counters && c.counters.currentHp) > 0);
+      const kreaturen = engine.cardInstances.filter(c => c && c.zone === 'support' && !c.faceDown && engine.istTarget(c) && seiteVon(engine, c) === FOE
+        && ((c.counters && (c.counters.currentHp ?? c.counters.maxHp)) ?? (engine.getEffectiveCardData(c) || {}).hp ?? 0) > 0);   // unverletzte Creatures tragen kein currentHp
       if (kreaturen.length) await engine.processCreatureDamageBatch(kreaturen.map(inst => ({ inst, amount: 100, type: 'other', source: q, sourceOwner: SIDE, canBeNegated: true })));
       for (const x of lebend(engine, FOE)) { if (engine.gs.result) break; await engine.actionDealDamage(q, x.h, 100, 'other', { sourceOwner: SIDE }); }
     },
@@ -482,8 +515,10 @@ function install(engine) {
   const echt = (e) => !e._inMctsSim && !e._fastMode && !(e.gs && e.gs.result);
   // Kosten (Old Money, On the Beat) gelten immer, auch in den Vorausrechnungen der CPU: sie sind eine Regel, kein Ereignis.
   if (k0.id === 'jessica' || k0.id === 'eberhart') {
-    const origKosten = engine.artifactPlayCost;
+    const origKosten = engine.artifactPlayCost, origRx = engine._rxArtefaktPreis;
     engine.artifactPlayCost = function (pi, name, handIdx, opts = {}) { return kostenSchnitt(this, pi, name, origKosten.call(this, pi, name, handIdx, opts), opts); };
+    engine._rxArtefaktPreis = function (ps, name, basis) { const p = origRx.call(this, ps, name, basis); return p - artefaktNachlass(this, this.gs.players.indexOf(ps), name, p); };
+    engine._artefaktDauerRabatt = function (pi, name, preis) { return artefaktNachlass(this, pi, name, preis); };
   }
   // Denied: der erste Spell, den der Gegner aus der Hand wirkt, ist annulliert (wie von einer Reaction negiert: Karte in die Ablage,
   // Heldenkosten zurück, doPlaySpell im Server rechnet den Rest).
@@ -528,22 +563,25 @@ function install(engine) {
   }
   // Encore: die Rückkehr läuft über das Extraleben der Engine; hier nur einmal, mit halben HP und ohne Eile; danach fallen alle Marken.
   if (k0.id === 'marit') {
+    for (const weg of ['actionDestroyCard', 'processCreatureDamageBatch']) {
+      const origWeg = engine[weg];
+      engine[weg] = function (...a) { if (echt(this)) encoreAbgleich(this); return origWeg.apply(this, a); };
+    }
     const origWb = engine._wiederbelebungNachTod;
     engine._wiederbelebungNachTod = async function (wb) {
       const k = aktiv(this.gs) && this.gs.academySkill;
       if (!wb || wb.by !== ENCORE || !k) return origWb.call(this, wb);
       if (k.used.marit) return false;
-      k.used.marit = true; encoreAb(this);
+      k.used.marit = true; encoreAbgleich(this);
       ansage(this, wb.name + ' returns');
       const r = await origWb.call(this, Object.assign({}, wb, { bypassSummoningSickness: false }));
-      const ps = this.gs.players[wb.owner];
-      const inst = this.cardInstances.slice().reverse().find(c => c && c.zone === 'support' && c.name === wb.name && c.heroIdx === wb.heroIdx && c.zoneSlot === wb.zoneSlot);
+      const inst = this.cardInstances.slice().reverse().find(c => c && c.zone === 'support' && c.name === wb.name && c.heroIdx === wb.heroIdx && c.zoneSlot === wb.zoneSlot && this.physicalSide(c) === wb.owner);
       if (r && inst && inst.counters) {
         const max = inst.counters.maxHp || (db(this)[wb.name] || {}).hp || 0, halb = Math.ceil(max / 2);
         if (halb > 0 && (inst.counters.currentHp ?? max) > halb) await this.actionSetCreatureHp(inst, { hp: halb }, schadenQuelle(this), { sourceOwner: SIDE, torGeprueft: true });
         this.sync();
       }
-      void ps; return r;
+      return r;
     };
   }
   const orig = engine.runHooks;

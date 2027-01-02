@@ -280,13 +280,6 @@ function buildSupportStacks(room) {
   return out;
 }
 
-// Karten, deren Text die Kopienzahl im Deck freigibt („Your deck may
-// contain any number of …"). SPIEGEL von `UNLIMITED_COPY_CARDS` in
-// public/app-shared.jsx — laufen die beiden Listen auseinander, baut
-// der serverseitige Deckgenerator Decks, die der Deckbuilder nicht
-// zulaesst (oder umgekehrt).
-const UNLIMITED_COPY_CARDS = new Set(['Infinitely Reproducing Slime', 'Ritual Animal']);
-
 // ===== DAILY CHALLENGE =====
 // The most recent 12:00 Europe/Berlin (CET/CEST), as Unix-seconds ≤ nowSec.
 function mostRecentNoonCETSec(nowSec = Math.floor(Date.now() / 1000)) {
@@ -3528,19 +3521,12 @@ function campaignDeckLegal(deck) {
 // ── PIXEL ACADEMY (public/academy/) ──
 // Die Academy führt Sammlung und Deck im Browser (Spielstand des Story-Modus) und schickt zum Duell
 // ihr aktuelles Deck mit: { name, heroes: [3 Namen], main: { Karte: n }, potions: { Karte: n } }.
-// Hier wird es in ein Spieldeck übersetzt und streng geprüft (nur bekannte Karten, höchstens so viele
-// Kopien, wie der Deckbau erlaubt: `academyKopienMax`, Helden-Startfähigkeiten aus der Kartendatenbank). Das Gegnerdeck
+// Hier wird es nur übersetzt (Helden-Startfähigkeiten aus der Kartendatenbank; nichts wird still weggelassen), `academyDeckProbleme`
+// prüft es nach denselben Regeln wie jedes andere Deck (public/deck-rules.js, auch in cards-ui.js der Academy). Das Gegnerdeck
 // kommt aus public/campaign/decks/academy_<figur>.txt (erzeugt aus der Bibel der Academy).
-// Kopien je Karte im Main Deck der Academy — Gegenstück zu `getCardMax` in app-shared.jsx (Kartentext, `maxCopies`, The Sacred Jewel, The Sacred Blade, Cecilia).
-function academyKopienMax(card, heroNames, anzahl) {
-  if (UNLIMITED_COPY_CARDS.has(card.name)) return Infinity;
-  if (card.maxCopies != null) return card.maxCopies;
-  const ct = card.cardType;
-  if (ct === 'Ability') return Infinity;
-  if (ct === 'Artifact' && anzahl('The Sacred Jewel') >= 4) return 5;
-  if (['Attack', 'Spell', 'Creature'].includes(ct) && anzahl('The Sacred Blade') >= 4) return 5;
-  if (['Attack', 'Spell', 'Artifact'].includes(ct) && heroNames.includes('Cecilia, the Harrowing Crusader')) return 5;
-  return 4;
+/** Warum darf mit diesem Academy-Deck nicht gespielt werden (leer = spielbar)? `raw.drafted`: gedraftet (Friday Night Draft, Rallye-Draft) — drei Heroes, die Kopien begrenzt allein der Pool. */
+function academyDeckProbleme(deck, raw) {
+  return raw && raw.drafted === true ? DeckRules.deckProblems({ ...deck, mode: 'drafted' }, { heroCount: 3 }).all : DeckRules.deckProblems({ ...deck, mode: 'standard' }).all;
 }
 function academyDeckFromClient(raw) {
   if (!raw || typeof raw !== 'object') return null;
@@ -3552,20 +3538,17 @@ function academyDeckFromClient(raw) {
     if (!card || card.cardType !== 'Hero') return { hero: null, ability1: null, ability2: null };
     return { hero: name, ability1: card.startingAbility1 || null, ability2: card.startingAbility2 || null };
   });
-  const expand = (obj, max) => {
+  const expand = (obj) => {   // höchstens 100 Karten: mehr ist in jedem Fall zu viel
     const out = [];
-    if (!obj || typeof obj !== 'object') return out;
-    for (const [name, n] of Object.entries(obj)) {
-      const card = db[name];
-      if (!card || card.cardType === 'Hero') continue;
-      const cap = Math.min(max, academyKopienMax(card, heroNames, (n) => Math.floor(Number((raw.main || {})[n]) || 0)));
-      const k = Math.max(0, Math.min(cap, Math.floor(Number(n) || 0)));
-      for (let j = 0; j < k && out.length < max; j++) out.push(name);
+    for (const [name, n] of Object.entries(obj && typeof obj === 'object' ? obj : {})) {
+      if (!Object.hasOwn(db, name)) continue;
+      const k = Math.min(100, Math.floor(Number(n) || 0));
+      for (let j = 0; j < k && out.length < 100; j++) out.push(name);
     }
     return out;
   };
-  const mainDeck = expand(raw.main, Math.floor(Number((raw.main || {})['The Sacred Mirror']) || 0) >= 4 ? 80 : 60);
-  const potionDeck = expand(raw.potions, 15);
+  const mainDeck = expand(raw.main);
+  const potionDeck = expand(raw.potions);
   const deck = { name: String(raw.name || 'Academy deck').slice(0, 60), coverCard: heroes[0].hero || '', heroes, mainDeck, potionDeck, sideDeck: [] };
   // Seltenheiten aus dem Kampagnen-Deck-Builder (raw.rar = { main|potions: { Karte: { Seltenheit: n } }, heroes: [{ hero, ability1, ability2 }] }).
   // Besitz liegt im Kampagnen-Spielstand (Client), nicht im Konto — darum rarityTemp (keine Abwertung auf Konto-Besitz). Nur Optik.
@@ -18761,7 +18744,8 @@ io.on('connection', (socket) => {
           // sets gs.result and sends a final game_state; the room stays alive
           // until the user explicitly rematches (rematch_cpu_battle) or
           // leaves (post-result leave_game, handled below).
-          endCpuBattle(room, winnerIdx, 'surrender');
+          if (room._campaign) endCampaignBattle(room, winnerIdx, 'surrender');   // Kampagne: keine Statistik, kein SC; die Szene bekommt `campaign_duel_result`
+          else endCpuBattle(room, winnerIdx, 'surrender');
         }
         else await endGame(room, winnerIdx, 'surrender');
       }
@@ -21316,8 +21300,9 @@ io.on('connection', (socket) => {
       if (campaign.academy) {
         // Pixel Academy: Deck kommt mit der Anfrage (siehe academyDeckFromClient).
         playerDeck = academyDeckFromClient(campaign.academyDeck);
-        if (!campaignDeckLegal(playerDeck)) {
-          socket.emit('cpu_battle_error', 'Your Academy deck is not legal (3 different Heroes, 60 cards).');
+        const gruende = playerDeck ? academyDeckProbleme(playerDeck, campaign.academyDeck) : ['No deck'];
+        if (gruende.length) {
+          socket.emit('cpu_battle_error', 'Your deck is not legal: ' + gruende.slice(0, 3).join('; ') + '.');
           return;
         }
       } else {
@@ -21333,7 +21318,10 @@ io.on('connection', (socket) => {
       }
       }
       cpuDeck = campaign.academy && campaign.academyOpponentDeck ? academyDeckFromClient(campaign.academyOpponentDeck) : loadCampaignDeck(campaign.opponent);
-      if (!campaignDeckLegal(cpuDeck)) {
+      if (campaign.academy && campaign.academyOpponentDeck) {
+        const gruende = cpuDeck ? academyDeckProbleme(cpuDeck, campaign.academyOpponentDeck) : ['No deck'];
+        if (gruende.length) { socket.emit('cpu_battle_error', "Your opponent's deck is not legal: " + gruende.slice(0, 3).join('; ') + '.'); return; }
+      } else if (!campaignDeckLegal(cpuDeck)) {
         socket.emit('cpu_battle_error', 'Campaign deck "' + campaign.opponent + '" is missing or incomplete.');
         return;
       }
@@ -21758,6 +21746,20 @@ io.on('connection', (socket) => {
     console.log(`[Academy] Duell '${room._campaign.duelId}' nach Neuladen verworfen (${currentUser.username}, Raum ${roomId})`);
     socket.leave('room:' + roomId);
     cleanupRoom(roomId);
+  });
+
+  // Pixel Academy, nach jeder Wiederverbindung (app-academy.jsx): gibt es den Raum des laufenden Duells, Puzzles oder Skill Tests noch (Frist 3 min, Neustart des Servers)? Lebt er, kommt
+  // der Zustand noch einmal; sonst sagt die Academy der wartenden Szene Bescheid, statt ein totes Brett stehen zu lassen. `roomId` fehlt, wenn die Verbindung schon beim Start abriss.
+  socket.on('academy_room_check', ({ roomId } = {}) => {
+    if (!currentUser) return;
+    const room = rooms.get(activeGames.get(currentUser.userId)), pi = room ? room.players.findIndex(p => p.userId === currentUser.userId) : -1;
+    const alive = pi >= 0 && (roomId == null || room.id === roomId);
+    if (alive && room.players[pi].socketId !== socket.id) {   // erst nach der Anmeldung dieser Verbindung entstanden
+      room.players[pi].socketId = socket.id; if (room.gameState?.players?.[pi]) room.gameState.players[pi].socketId = socket.id;
+      socket.join('room:' + room.id);
+    }
+    if (alive && room.gameState) sendGameStateErzwungen(room, pi);
+    socket.emit('academy_room_state', { roomId: roomId ?? null, alive, starting: !alive && roomId == null && soloStarts.has(currentUser.userId) });
   });
 
   // ── PIXEL ACADEMY: SKILL-TEST-RUNDE IM KARTENCLUB (academy/src/96-church.js, io.skillTest in academy/src/game-bridge.js) ──

@@ -59,6 +59,7 @@ function wirksamerPreis(engine, pi, name, cd, quelle = 'discard') {
 function halfCost(cd, engine, pi, ziel = null, quelle = 'discard') {
   let preis = (engine && cd?.name) ? wirksamerPreis(engine, pi, cd.name, cd, quelle) : (cd?.cost || 0);
   if (ziel && engine) preis = preisAmTraeger(engine, pi, cd, preis, ziel.side, ziel.heroIdx, { heldRabatte: true });
+  if (engine?._artefaktDauerRabatt) preis -= engine._artefaktDauerRabatt(pi, cd?.name, preis);   // Academy-Skill Old Money / On the Beat
   return Math.ceil(preis / 2);
 }
 
