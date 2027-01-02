@@ -453,3 +453,7 @@ test('Blind: die CPU nimmt nur noch wahr, was ganz nah ist, und merkt sich, wo d
 test('Sett: Dauer-Beschwören allein gewinnt nicht (Labor: tools/labor.mjs)', async () => {
   const { runde } = await import(pathToFileURL(path.join(A, 'tools', 'labor.mjs')).href), B = blaetter(); for (const mo of ['nur W', 'nur A', 'nur S', 'nur D', 'alles spammen']) { let s = 0; for (const [i, g] of ['monia', 'bartas', 'beato', 'karian', 'ida', 'monia', 'karian', 'ida'].entries()) s += runde(B, ['sett', mo], [g, 'ausgeglichen'], (i * 104729 + 31) % 9999991).s; assert.ok(s / 8 < .5, `${mo}: ${s} von 8`); }
 });
+test('Sett ist gegen stures Bedrängen nicht wehrlos: Sein Griff wirft auch, wer gerade erst geworfen wurde, und der Knight geht zuerst auf den los, der Sett bedrängt', async () => {
+  const [, , k, a, b] = await grab(['sett', 120], ['bartas', 160, 4]); b.fest = 2; k.faehigkeit(a, 'd', 0); assert.ok(bis(k, () => b.anim === 'schleudern', 1)); const [S, , k2, c, nah, fern] = await grab(['sett', 60], ['bartas', 85, 4], ['bartas', 210, 4]), d = steht(S, k2, c, 'knight', 160); warte(k2, .2); assert.strictEqual(d.ziel, nah); assert.ok(fern);
+  const { runde } = await import(pathToFileURL(path.join(A, 'tools', 'labor.mjs')).href), B = blaetter(); for (const g of ['monia', 'beato']) { let s = 0; for (let i = 0; i < 30; i++) s += runde(B, ['sett', 'ausgeglichen'], [g, 'nur D'], (i * 104729 + 17) % 9999991).s; assert.ok(s / 30 > .1, `${g} nur D: Sett gewinnt ${Math.round(s / .3)} %`); }
+});

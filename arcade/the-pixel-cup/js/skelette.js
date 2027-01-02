@@ -16,7 +16,7 @@ const F = .72, abstand = (a, x, y) => Math.hypot(a.x - x, (a.y - y) / F);
 /** lp, tempo (Pixel je Sekunde), stoss/halt wie GEWICHT (figur.js), alle = Sekunden zwischen zwei Angriffen, voll = Sekunden, bis die Anzeige voll ist; vor/nach = Startup und End-Lag. art: seine Angriffe; die Beschwörung selbst ist immer magisch. */
 export const SKELETT = {
   archer: { name: 'Skeleton Archer', art: 'physisch', lp: 5, tempo: 40, stoss: 1, halt: 0, alle: 2.6, voll: 7.5, pfeil: { schaden: 2, tempo: 125, weit: 190, vor: .42, nach: .4 }, stich: { schaden: 1, vor: .22, nach: .4 }, hagel: { schaden: 2, r: 26, vorlauf: .75, dauer: 1.3, vor: .6, nach: .45 } },
-  knight: { name: 'Skeleton Death Knight', art: 'physisch', lp: 20, tempo: 44, stoss: .8, halt: 2, alle: 2.6, voll: 6.5, hieb: { schaden: 4, weit: 28, stumm: .8, vor: .6, nach: .5 }, riss: { schaden: 3, lang: 21, tempo: 165, leben: 1.5, stumm: 1, vor: .6, nach: .55 } },
+  knight: { name: 'Skeleton Death Knight', art: 'physisch', lp: 20, tempo: 44, stoss: .8, halt: 2, alle: 2.6, voll: 6.5, hieb: { schaden: 3, weit: 28, stumm: .8, vor: .6, nach: .5 }, riss: { schaden: 3, lang: 21, tempo: 165, leben: 1.5, stumm: 1, vor: .6, nach: .55 } },
   bard: { name: 'Skeleton Bard', art: 'magisch', lp: 8, tempo: 0, stoss: 0, halt: 2, alle: 9, voll: 9, lied: { tempo: 1.2, schaden: .6, schutz: 1 }, solo: { segen: 2.6, vor: .25, nach: .2, dauer: .63 } },
 };
 export const SKELETTE = Object.keys(SKELETT), AUFTRITT = .55;
@@ -45,8 +45,8 @@ export function denke(k, d, dt) {
   const l = abstand(d, z.x, z.y), hin = [z.x - d.x, (z.y - d.y) / .8]; if (d.katze > 0) { if (d.id !== 'bard') d.gehe(...weg(k, d, hin)); return; }
   if (d.ladung >= 1 && d.bereit && kunststueck(k, d, z, l)) return; VERHALTEN[d.id](k, d, z, l, hin, S); if (d.anim === 'idle') d.blick = richtung(hin[0], hin[1] * .8);
 }
-/** Der Nächste; einen Kämpfer nimmt es lieber als ein fremdes Skelett. Der Archer schießt auch am liebsten auf ihn. */
-function waehle(k, d) { let best = null, n = 1e9; for (const a of k.andere(d)) { const w = abstand(d, a.x, a.y) * (a.herr ? 1.5 : 1) + (a.segen > 0 ? 60 : 0); if (w < n) { n = w; best = a; } } return best; }
+/** Der Nächste; einen Kämpfer nimmt es lieber als ein fremdes Skelett. Der Knight ist Setts Leibwächter: Wer seinem Herrn zu nahe kommt, auf den geht er zuerst los. */
+function waehle(k, d) { let best = null, n = 1e9; for (const a of k.andere(d)) { const w = abstand(d, a.x, a.y) * (a.herr ? 1.5 : 1) + (a.segen > 0 ? 60 : 0) + (d.id === 'knight' ? Math.min(90, abstand(d.herr, a.x, a.y)) * .8 : 0); if (w < n) { n = w; best = a; } } return best; }
 /** Weg vom Ziel, aber nicht in die Ecke: am Rand entlang und zur Mitte. */
 function weg(k, d, [x, y]) { const l = Math.hypot(x, y) || 1, [mx, my] = mitteVon(k.arena), [ix, iy] = innen(k.arena, d.x - x / l * 26, d.y - y / l * 21); return Math.hypot(ix - d.x, iy - d.y) < 14 ? [-y / l * (d.seite || (d.seite = k.zufall() < .5 ? 1 : -1)) + (mx - d.x) * .012, x / l * d.seite + (my - d.y) * .015] : [ix - d.x, iy - d.y]; }
 /** Ein Schritt in die Richtung, um Dinge herum. */
@@ -54,11 +54,12 @@ function geh(k, d, [x, y]) { const l = Math.hypot(x, y) || 1, ux = x / l, uy = y
 const schlage = (d, taste, blick, V, mal = 1, dauer = 0) => { d.blick = blick; if (!d.aktion(taste, dauer, { vor: V.vor * mal, nach: V.nach * mal })) return false; d.taste = taste; d.tat = {}; return true; };
 const VERHALTEN = {
   archer(k, d, z, l, hin, S) {
-    const blick = richtung(hin[0], hin[1] * .8), T = d.V.takt; if (l < 22 && d.ruhe <= 0 && schlage(d, 'd', blick, S.stich, T)) { d.ruhe = S.alle * T * .7; return; }
+    const blick = richtung(hin[0], hin[1] * .8), T = d.V.takt; if (z.wehrlosBeimLaden || (z.anim === 'a' && z.aktiv && z.id === 'bartas' && !(z.panzer > 0))) d.ruhe = Math.min(d.ruhe, 0);      // holt einer zu etwas Großem aus, schießt er sofort: Ein Pfeil genügt, um das abzubrechen
+    if (l < 22 && d.ruhe <= 0 && schlage(d, 'd', blick, S.stich, T)) { d.ruhe = S.alle * T * .7; return; }
     if (d.ruhe <= 0 && l < S.pfeil.weit && l > 22 && schlage(d, 'w', blick, S.pfeil, T)) { d.ruhe = S.alle * T; return; }
     if (l < 88) geh(k, d, weg(k, d, hin)); else if (l > 150) geh(k, d, hin); else d.gehe(0, 0);
   },
-  knight(k, d, z, l, hin, S) { const nah = S.hieb.weit * (.75 + .25 * d.gr); if (l < nah) { d.gehe(0, 0); if (d.ruhe <= 0 && schlage(d, 'd', richtung(hin[0], hin[1] * .8), S.hieb, d.V.takt)) d.ruhe = S.alle * d.V.takt; } else geh(k, d, hin); },
+  knight(k, d, z, l, hin, S) { const nah = S.hieb.weit * (.75 + .25 * d.gr); if (l < nah) { d.gehe(0, 0); if (d.ruhe <= 0 && schlage(d, 'd', richtung(hin[0], hin[1] * .8), S.hieb, d.V.takt)) d.ruhe = S.alle * d.V.takt; } else { if (d.id === 'knight' && abstand(d.herr, z.x, z.y) < 60) d.schwung *= 1.35; geh(k, d, hin); } },      // ist Sett in Bedrängnis, beeilt er sich
   bard() { },
 };
 /** Anzeige voll: das große Kunststück, sobald es etwas bringt. */
