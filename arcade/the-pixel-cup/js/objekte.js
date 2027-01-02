@@ -7,7 +7,7 @@ import { innen } from './arenen.js';
 const F = .72, entfernung = (a, x, y) => Math.hypot(a.x - x, (a.y - y) / F);      // wie `abstand` in kampf.js
 export const DING = { fels: { r: 13, hp: 10, flug: .26, wachsen: .28, weit: 42, hoechstens: 3 } };
 const KOERPER = 6, CRASH = 120;      // Halbmesser eines Kämpfers am Boden; ab diesem Tempo ist ein Aufprall ein Crash
-export const STACHEL = { flug: .28, ruhe: .24, leben: 5.5, zerfall: .35, schritt: 12, schaden: 5, nah: 9 };
+export const STACHEL = { flug: .28, ruhe: .16, leben: 5.5, zerfall: .35, schritt: 10, schaden: 7, nah: 7 };
 
 /** Wie groß ist es gerade? 0 = fliegt noch, 1 = ausgewachsen. */
 export const wuchs = (d) => Math.max(0, Math.min(1, (d.t - DING[d.art].flug) / DING[d.art].wachsen));

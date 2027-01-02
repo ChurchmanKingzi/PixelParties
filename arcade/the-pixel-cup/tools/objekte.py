@@ -77,32 +77,34 @@ def risse(o, da, z):
 
 
 def stachel():
+    """Schmale Nadeln: unten drei bis vier Pixel, ab der Mitte zwei, das letzte Drittel einer; links Licht, rechts Schatten, der dunkle Rand endet vor der Spitze (sonst wirkte sie stumpf)."""
     reihen = []
-    for form, (hoehe, neig, breit) in enumerate(((13, 0, 5), (10, -2, 5), (11, 2, 4))):
+    for form, (hoehe, neig, breit) in enumerate(((10, 0, 4), (7, -1.4, 3), (8, 1.4, 3))):
         zeile = []
         for k in range(6):
             o = np.zeros((18, 13, 4), np.uint8)
+            spitze = 99
             if k == 0:                                 # Steinchen
-                for x, y, h in ((5, 14, 1), (6, 14, 2), (5, 15, 3), (6, 15, 4), (4, 15, 2), (7, 15, 5)):
+                for x, y, h in ((5, 14, 1), (6, 14, 2), (5, 15, 3), (6, 15, 4)):
                     o[y, x] = (*STUFEN[h], 255)
             else:
-                h = [0, hoehe * .45, hoehe * 1.15, hoehe, hoehe * .7, hoehe * .3][k]
-                for y in range(int(h)):
-                    p = y / max(1, hoehe)              # 0 unten, 1 Spitze
-                    b = breit * (1 - p) ** .8 + (.4 if p < .8 else 0)
-                    cx = 6 + neig * p
-                    for x in range(int(round(cx - b / 2)), int(round(cx + b / 2)) + 1):
-                        q = (x - cx) / max(1, b) + .5
-                        t = .2 + q * 4.6 + (BAYER[y % 4, x % 4] / 15 - .5) * 1.1 - (p > .7) * .8
-                        if k >= 4 and BAYER[(y + form) % 4, x % 4] < (5 if k == 4 else 9):
+                h = int([0, hoehe * .45, hoehe * 1.15, hoehe, hoehe * .7, hoehe * .3][k])
+                spitze = 15 - round(h * .55)
+                for y in range(h):
+                    p = y / h if k < 3 else y / hoehe  # 0 unten, 1 Spitze
+                    b = max(1, round(breit * (1 - p * 1.35)))
+                    x0 = round(6 + neig * p - (b - 1) / 2)
+                    for i in range(b):
+                        t = (1 if b == 1 else .4 + i / (b - 1) * 4.2) + (1 - p) * .9 + (BAYER[y % 4, (x0 + i) % 4] / 15 - .5) * .9 - (p > .75)
+                        if k >= 4 and BAYER[(y + form) % 4, (x0 + i) % 4] < (5 if k == 4 else 9):
                             continue
-                        if 0 <= 15 - y < 18 and 0 <= x < 13:
-                            o[15 - y, x] = (*STUFEN[int(np.clip(round(t), 0, 6))], 255)
-                for x, t in ((2, 3), (3, 2), (9, 4), (10, 5)):      # aufgeworfener Schotter am Fuß
-                    punkt(o, x, 16 - (x in (3, 9)), '%02x%02x%02x' % tuple(int(v) for v in STUFEN[t]))
+                        o[15 - y, x0 + i] = (*STUFEN[int(np.clip(round(t), 0, 6))], 255)
             da = o[..., 3] > 0
             p = np.pad(da, 1)
-            o[(p[:-2, 1:-1] | p[2:, 1:-1] | p[1:-1, :-2] | p[1:-1, 2:]) & ~da] = (*F.rgb(RAND), 255)
+            rand = (p[:-2, 1:-1] | p[1:-1, :-2] | p[1:-1, 2:]) & ~da
+            if k in (1, 2, 3):
+                rand[:spitze] &= (p[1:-1, :-2] & ~da)[:spitze]      # oben nur noch die Schattenseite
+            o[rand] = (*F.rgb(RAND), 255)
             zeile.append(o)
         reihen.append(zeile)
     schreibe('fx-stachel', reihen, ['gerade', 'links', 'rechts'], 45, [6, 15])

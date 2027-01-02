@@ -33,12 +33,12 @@ export const HELDEN = {
     },
   },
   karian: {
-    name: 'Karian', voll: 'Grand Inquisitor Karian', lp: 150, musik: 'theme_trials', passiv: ['Snake Sword', 'His slash snaps far ahead and even pierces his own boulders.'],
+    name: 'Karian', voll: 'Grand Inquisitor Karian', lp: 160, musik: 'theme_trials', passiv: ['Snake Sword', 'His slash snaps far ahead and even pierces his own boulders.'],
     faehig: {
       w: { name: 'Boulder', vor: .18, nach: .34, schaden: 0, text: 'A pebble grows into a solid boulder with 10 HP. Great cover!' },
       a: { name: 'Bed of Spikes', vor: .3, nach: .4, schaden: 2, text: 'Spikes that hurt with every step, Karian included.' },
-      s: { name: 'Serpent Spin', vor: .72, nach: .5, treff: .3, schaden: 14, crash: 14, text: 'Hurls everybody away. Into a boulder hurts a lot more!' },
-      d: { name: 'Snake Slash', vor: .15, nach: .42, treff: .16, schaden: 3, text: 'Snaps forward with a very long reach.' },
+      s: { name: 'Serpent Spin', vor: .6, nach: .54, treff: .3, schaden: 12, crash: 16, text: 'Hurls everybody away. Into a boulder hurts a lot more!' },
+      d: { name: 'Snake Slash', vor: .38, nach: .32, treff: .14, schaden: 3, text: 'Snaps forward with a very long reach.' },
     },
   },
 };
