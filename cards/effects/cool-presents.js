@@ -56,7 +56,6 @@ module.exports = {
   canActivate(gs, pi, engine) {
     const ps = gs.players?.[pi];
     if (!ps) return false;
-    if (ps.handLocked) return false;
     if (gegnerHandGesperrt(gs, pi)) return false;
     // W5b-B6 (Al, Welle 5): Geben ist der EINZIGE Effekt – ist die Gegnerhand gesperrt (Hand-/Such-Sperre:
     // „cannot search or add cards to the hand"), würde er versagen, also ist die Karte gar nicht aktivierbar.

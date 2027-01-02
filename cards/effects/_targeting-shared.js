@@ -260,4 +260,20 @@ function zielAnzeigeFuer(engine, validTargets, viewer) {
   });
 }
 
-module.exports = { istHeldOderKreatur, isOppCreatureEffect, collectNonHeroBoardTargets, areaTargetId, coolnessSpitzeZiel, supportAbilityZiel, istVerdecktFuer, zielAnzeigeFuer };
+/**
+ * „exactly 1 target you control is chosen" (wie Alleria, W24d): Anzahl der vom Effekt GEWAEHLTEN Ziele (Held/Kreatur), die `ownerIdx` kontrolliert — die Umleitungsfenster geben die
+ * ganze Auswahl in `config._redirectPickedIds` mit (nur das aktuelle Ziel, wenn der Aufrufer sie nicht fuehrt).
+ */
+function gewaehlteEigeneZiele(engine, ownerIdx, selected, validTargets, config) {
+  const ids = Array.isArray(config?._redirectPickedIds) && config._redirectPickedIds.length
+    ? config._redirectPickedIds : [selected.id];
+  let n = 0;
+  for (const id of ids) {
+    const v = id === selected.id ? selected : (validTargets || []).find(t => t && t.id === id);
+    if (!v || !istHeldOderKreatur(engine, v)) continue;
+    if ((engine?.zielSeite ? engine.zielSeite(v) : v.owner) === ownerIdx) n++;
+  }
+  return n;
+}
+
+module.exports = { istHeldOderKreatur, gewaehlteEigeneZiele, isOppCreatureEffect, collectNonHeroBoardTargets, areaTargetId, coolnessSpitzeZiel, supportAbilityZiel, istVerdecktFuer, zielAnzeigeFuer };

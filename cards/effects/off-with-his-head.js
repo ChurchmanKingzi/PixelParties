@@ -86,7 +86,7 @@ module.exports = {
       });
       if (!target) {
         // An der Erste-Runden-Immunität verpufft: die Karte IST gespielt — „Immediately end your turn afterwards" gilt trotzdem. Sonst (Abbruch) bleibt sie auf der Hand, kein Zugende.
-        if (engine.letzteWahlVerpuffte(CARD_NAME)) gs._spellEndsTurn = true;
+        if (engine.letzteWahlVerpuffte(CARD_NAME)) { gs._spellEndsTurn = true; if (ps) ps._playerActionLockedTurn = gs.turn; }
         return;
       }
 
@@ -116,6 +116,7 @@ module.exports = {
 
       // „Immediately end your turn afterwards" — gilt auch, wenn der Held geschützt war.
       gs._spellEndsTurn = true;
+      if (ps) ps._playerActionLockedTurn = gs.turn;   // „the only Action you perform this turn", auch wenn der Zug nicht endet (Tuscan Prisoner)
       engine.sync();
     },
   },

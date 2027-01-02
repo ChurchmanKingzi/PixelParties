@@ -202,7 +202,7 @@ module.exports = {
       engine.sync();
       return true; // cost paid — effect fizzles but the use is spent
     }
-    const damage = Math.max(0, hero.atk || 0);
+    let damage = Math.max(0, hero.atk || 0);
     // "Treated as that Hero hitting the target with an Attack" — the
     // damage source is the Hero, type 'attack', so afterDamage-style
     // retaliation (Fireshield) routes to the Hero, not Infected.
@@ -248,6 +248,7 @@ module.exports = {
     // Damage, dealt as that Hero's Attack.
     // W32a (Al, 22.10.2026): der Treffer zählt als Attack des gewählten Helden — Attack-Reaktionen (Magic Topaz, Arrows …) über die virtuelle Attack-Kette.
     await engine.alsAttackKette({ name: CARD_NAME, pi, heroIdx: attackerHeroIdx, heroOwner: attackerOwner, ziele: [target], wiederhole: () => module.exports.onCreatureEffect(ctx, { physOwner: attackerOwner, heroIdx: attackerHeroIdx }), resolve: async () => {
+    damage = Math.max(0, hero.atk || 0);   // nach den Pfeilen (Spielgestalter 1.1.2027)
     if (tHero) {
       await engine.actionDealDamage(source, tHero, damage, 'attack');
     } else if (tInst) {

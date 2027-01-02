@@ -175,6 +175,7 @@ module.exports = {
     // Kontrolle statt Seite (Styx 28.9.): gesperrt ist nur der GEGNER des Kontrolleurs.
     if (info.chooserIdx === engine.heroSideOf(info.heroOwner, held)) return false;
     if (!istVerborgen(gs, held)) return false;
+    if (info._weich) return true;
     return andererWaehlbarerHeld(engine, info);
   },
 

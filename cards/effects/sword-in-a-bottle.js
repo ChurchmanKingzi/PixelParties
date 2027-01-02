@@ -287,7 +287,7 @@ module.exports = {
     if (!gs.hoptUsed) gs.hoptUsed = {};
     gs.hoptUsed[`${HOPT_KEY}:${pi}`] = gs.turn;
 
-    const schaden = angriffswert(engine, held.owner, held.heroIdx);
+    let schaden = angriffswert(engine, held.owner, held.heroIdx);   // der Treffer liest ihn nach den Pfeilen neu (Spielgestalter 1.1.2027)
     if (!(schaden > 0)) return;
 
     // `heroIdx` an der Quelle ist entscheidend: daran erkennen die
@@ -351,7 +351,7 @@ module.exports = {
     const wiederhole = async () => {
       const h = gs.players[held.owner]?.heroes?.[held.heroIdx];
       if (!h?.name || h.hp <= 0 || !engine.heroKannAngreifen(held.owner, held.heroIdx, pi, { blindedName: CARD_NAME })) return false;
-      const dmg2 = angriffswert(engine, held.owner, held.heroIdx);
+      let dmg2 = angriffswert(engine, held.owner, held.heroIdx);
       if (!(dmg2 > 0)) return false;
       const vorhanden = engine.cardInstances.find(c => c.zone === 'hand' && c.owner === pi && c.name === CARD_NAME);
       const handInst = vorhanden || engine._trackCard(CARD_NAME, pi, 'hand');
@@ -373,6 +373,7 @@ module.exports = {
       engine._broadcastEvent('play_zone_animation', { type: 'quick_slash', owner: ziel2.owner, heroIdx: ziel2.heroIdx, zoneSlot: slot2 });
       await engine._delay(180);
       await engine.alsAttackKette({ name: CARD_NAME, pi, heroIdx: held.heroIdx, heroOwner: held.owner, ziele: [ziel2], resolve: async () => {
+        dmg2 = angriffswert(engine, held.owner, held.heroIdx);
         if (ziel2.type === 'hero') {
           const z = gs.players[ziel2.owner]?.heroes?.[ziel2.heroIdx];
           if (z?.name && z.hp > 0) await engine.actionDealDamage(quelle, z, dmg2, 'attack');
@@ -388,6 +389,7 @@ module.exports = {
     };
     // W32a (Al, 22.10.2026): der Schlag zählt als Attack des gewählten Helden — Attack-Reaktionen (Magic Topaz, Arrows …) über die virtuelle Attack-Kette.
     await engine.alsAttackKette({ name: CARD_NAME, pi, heroIdx: held.heroIdx, heroOwner: held.owner, ziele: [opferZ], wiederhole, resolve: async () => {
+    schaden = angriffswert(engine, held.owner, held.heroIdx);
     if (opferZ.type === 'hero') {
       const ziel = gs.players[opferZ.owner]?.heroes?.[opferZ.heroIdx];
       if (ziel?.name && ziel.hp > 0) {

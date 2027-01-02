@@ -241,11 +241,10 @@ module.exports = {
           const opfer2 = zielVonAntwort(wahl2, liste2);
           if (!opfer2) return false;
           const slot2 = opfer2.type === 'hero' ? -1 : opfer2.slotIdx;
-          const atk2 = h2.atk || 0;
           engine._broadcastEvent('play_zone_animation', { type: 'lure_beacon', owner: opfer2.owner, heroIdx: opfer2.heroIdx, zoneSlot: slot2, duration: 1200 });
           await engine._delay(700);
           await engine.alsAttackKette({ name: CARD_NAME, pi: oppIdx, heroIdx: angreiferZiel.heroIdx, heroOwner: angreiferZiel.owner, casterCheck: false, ziele: [opfer2], wirkName: h2.name, resolve: async () => {
-            const dmg2 = await engine._fireAttackDeclare(attackSource, opfer2, atk2);
+            const dmg2 = await engine._fireAttackDeclare(attackSource, opfer2, () => h2.atk || 0);
             engine._broadcastEvent('play_ram_animation', { sourceOwner: angreiferZiel.owner, sourceHeroIdx: angreiferZiel.heroIdx, targetOwner: opfer2.owner, targetHeroIdx: opfer2.heroIdx, targetZoneSlot: slot2, cardName: h2.name, duration: 1100 });
             await engine._delay(620);
             if (opfer2.type === 'hero') {
@@ -261,7 +260,7 @@ module.exports = {
           return true;
         };
         await engine.alsAttackKette({ name: CARD_NAME, pi: oppIdx, heroIdx: angreiferZiel.heroIdx, heroOwner: angreiferZiel.owner, casterCheck: false, ziele: [opfer], wirkName: angreifer.name, wiederhole, resolve: async () => {
-        const finalDmg = await engine._fireAttackDeclare(attackSource, opfer, atk);
+        const finalDmg = await engine._fireAttackDeclare(attackSource, opfer, () => angreifer.atk || 0);
 
         // ── Animation ② der angelockte Held rammt hinein ──────────────
         engine._broadcastEvent('play_ram_animation', {

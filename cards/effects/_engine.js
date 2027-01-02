@@ -6476,38 +6476,39 @@ class GameEngine {
               engine.heldWahlGeschuetzt(owner, h, _quellDaten, config.damageType, pi);
             // ★ W41a (Al, 22.10.2026, Punkt 4): „solange der gegebene Effekt noch einen ANDEREN Helden wählen KANN" — ein Held, den der konkrete Effekt ausdrücklich ausschließt
             // (`condition` mit `dimUnmetCondition`: ausgegraut statt weg) ist kein mögliches Ziel und hält den Schutz eines Cloud-Helden nicht aufrecht.
-            const targetable = group.filter(t => !t.ineligible &&
-              !isHeroTagged(gs.players[t.owner]?.heroes?.[t.heroIdx]));
-            if (targetable.length > 0) {
+            const zielInfo = {
+              sourceData: cardInstance?.name
+                ? engine._getCardDB()[cardInstance.name] : null,
+              damageType: config.damageType,
+              cardName: cardInstance?.name || null,
+              source: config.attackerSourceOverride || cardInstance,   // W29a: Stempel `treatedAsAttack` (Infected Greatmaw: Stufe = Fighting-Level des gewaehlten Helden); W30a: sonst die Karteninstanz (Bamboo Staff: Fighting-Level des Traegers)
+              chooserIdx: pi,
+              // v870: WELCHER HELD waehlt. Gebraucht fuer
+              // Regeln zwischen zwei einzelnen Helden
+              // (Alliance) — der Spielerindex allein reicht
+              // dafuer nicht.
+              // W29a: „treated as that Hero hitting the target with an Attack" (Greatmaw, Sacrificial Dagger, Javelin Throw): WAEHLER ist der
+              // Held der Quelle (`attackerSourceOverride`), nicht die ausloesende Karte; uebernommener Held: physische Seite in `heroOwner`.
+              chooserHeroIdx: config.attackerSourceOverride?.heroIdx ?? cardInstance?.heroIdx ?? -1,
+              chooserHeroOwner: config.attackerSourceOverride?.heroOwner,
+              // v871 (Als Klarstellung): die LEGALEN Ziele
+              // dieser Quelle. Eine Regel der Bauart „nur,
+              // solange es andere moegliche Ziele gibt"
+              // (Alliance, Submerged) darf nicht selbst raten,
+              // was ein Ziel waere — trifft die Karte nur
+              // Helden, sind Creatures keine Alternative.
+              allTargets: targets,
+            };
+            // „while you control other Heroes that can be chosen": auch ein Hero, den eine andere Karte gegen DIESE Quelle sperrt (Jetpack, Jack, Stealth …), ist kein mögliches Ziel.
+            const schutzHaelt = group.some(t => !t.ineligible && engine.heroWaehlbarFuer(t.owner, t.heroIdx, zielInfo));
+            {
               // Has non-tagged heroes — mark tagged ones for removal
               for (const t of group) {
                 // ★ Zusaetzlich der Karten-Vertrag `blocksTargeting`
                 // (v563): quellenabhaengiger Schutz, den kein Status
                 // abbilden kann.
-                if (isHeroTagged(gs.players[t.owner]?.heroes?.[t.heroIdx])
-                    || engine.heroBlocksTargeting(t.owner, t.heroIdx, {
-                      sourceData: cardInstance?.name
-                        ? engine._getCardDB()[cardInstance.name] : null,
-                      damageType: config.damageType,
-                      cardName: cardInstance?.name || null,
-                      source: config.attackerSourceOverride || cardInstance,   // W29a: Stempel `treatedAsAttack` (Infected Greatmaw: Stufe = Fighting-Level des gewaehlten Helden); W30a: sonst die Karteninstanz (Bamboo Staff: Fighting-Level des Traegers)
-                      chooserIdx: pi,
-                      // v870: WELCHER HELD waehlt. Gebraucht fuer
-                      // Regeln zwischen zwei einzelnen Helden
-                      // (Alliance) — der Spielerindex allein reicht
-                      // dafuer nicht.
-                      // W29a: „treated as that Hero hitting the target with an Attack" (Greatmaw, Sacrificial Dagger, Javelin Throw): WAEHLER ist der
-                      // Held der Quelle (`attackerSourceOverride`), nicht die ausloesende Karte; uebernommener Held: physische Seite in `heroOwner`.
-                      chooserHeroIdx: config.attackerSourceOverride?.heroIdx ?? cardInstance?.heroIdx ?? -1,
-                      chooserHeroOwner: config.attackerSourceOverride?.heroOwner,
-                      // v871 (Als Klarstellung): die LEGALEN Ziele
-                      // dieser Quelle. Eine Regel der Bauart „nur,
-                      // solange es andere moegliche Ziele gibt"
-                      // (Alliance, Submerged) darf nicht selbst raten,
-                      // was ein Ziel waere — trifft die Karte nur
-                      // Helden, sind Creatures keine Alternative.
-                      allTargets: targets,
-                    })) untargetableIds.add(t.id);
+                if ((schutzHaelt && isHeroTagged(gs.players[t.owner]?.heroes?.[t.heroIdx]))
+                    || engine.heroBlocksTargeting(t.owner, t.heroIdx, zielInfo)) untargetableIds.add(t.id);
               }
             }
             // If ALL are tagged, keep them all (the protection collapses).
@@ -7135,35 +7136,36 @@ class GameEngine {
               engine.heldWahlGeschuetzt(owner, h, _quellDaten, config.damageType, pi);
             // ★ W41a (Al, 22.10.2026, Punkt 4): „solange der gegebene Effekt noch einen ANDEREN Helden wählen KANN" — ein Held, den der konkrete Effekt ausdrücklich ausschließt
             // (`condition` mit `dimUnmetCondition`: ausgegraut statt weg) ist kein mögliches Ziel und hält den Schutz eines Cloud-Helden nicht aufrecht.
-            const targetable = group.filter(t => !t.ineligible &&
-              !isHeroTagged(gs.players[t.owner]?.heroes?.[t.heroIdx]));
-            if (targetable.length > 0) {
+            const zielInfo = {
+              sourceData: cardInstance?.name
+                ? engine._getCardDB()[cardInstance.name] : null,
+              damageType: config.damageType,
+              cardName: cardInstance?.name || null,
+              source: config.attackerSourceOverride || cardInstance,   // W30a: Quellobjekt (Stempel / Traeger-Fighting-Level, s. `_heldenEffektStufe`); R-12 (Al 26.10.): auch hier der Held der Quelle wie in `promptDamageTarget`
+              chooserIdx: pi,
+              // v870: WELCHER HELD waehlt. Gebraucht fuer
+              // Regeln zwischen zwei einzelnen Helden
+              // (Alliance) — der Spielerindex allein reicht
+              // dafuer nicht.
+              chooserHeroIdx: config.attackerSourceOverride?.heroIdx ?? cardInstance?.heroIdx ?? -1,
+              chooserHeroOwner: config.attackerSourceOverride?.heroOwner,   // R-12: wie `promptDamageTarget` (Alliance: Paarregel Held ↔ Held; uebernommener Held)
+              // v871 (Als Klarstellung): die LEGALEN Ziele
+              // dieser Quelle. Eine Regel der Bauart „nur,
+              // solange es andere moegliche Ziele gibt"
+              // (Alliance, Submerged) darf nicht selbst raten,
+              // was ein Ziel waere — trifft die Karte nur
+              // Helden, sind Creatures keine Alternative.
+              allTargets: targets,
+            };
+            // „while you control other Heroes that can be chosen": auch ein Hero, den eine andere Karte gegen DIESE Quelle sperrt (Jetpack, Jack, Stealth …), ist kein mögliches Ziel.
+            const schutzHaelt = group.some(t => !t.ineligible && engine.heroWaehlbarFuer(t.owner, t.heroIdx, zielInfo));
+            {
               for (const t of group) {
                 // ★ Zusaetzlich der Karten-Vertrag `blocksTargeting`
                 // (v563): quellenabhaengiger Schutz, den kein Status
                 // abbilden kann.
-                if (isHeroTagged(gs.players[t.owner]?.heroes?.[t.heroIdx])
-                    || engine.heroBlocksTargeting(t.owner, t.heroIdx, {
-                      sourceData: cardInstance?.name
-                        ? engine._getCardDB()[cardInstance.name] : null,
-                      damageType: config.damageType,
-                      cardName: cardInstance?.name || null,
-                      source: config.attackerSourceOverride || cardInstance,   // W30a: Quellobjekt (Stempel / Traeger-Fighting-Level, s. `_heldenEffektStufe`); R-12 (Al 26.10.): auch hier der Held der Quelle wie in `promptDamageTarget`
-                      chooserIdx: pi,
-                      // v870: WELCHER HELD waehlt. Gebraucht fuer
-                      // Regeln zwischen zwei einzelnen Helden
-                      // (Alliance) — der Spielerindex allein reicht
-                      // dafuer nicht.
-                      chooserHeroIdx: config.attackerSourceOverride?.heroIdx ?? cardInstance?.heroIdx ?? -1,
-                      chooserHeroOwner: config.attackerSourceOverride?.heroOwner,   // R-12: wie `promptDamageTarget` (Alliance: Paarregel Held ↔ Held; uebernommener Held)
-                      // v871 (Als Klarstellung): die LEGALEN Ziele
-                      // dieser Quelle. Eine Regel der Bauart „nur,
-                      // solange es andere moegliche Ziele gibt"
-                      // (Alliance, Submerged) darf nicht selbst raten,
-                      // was ein Ziel waere — trifft die Karte nur
-                      // Helden, sind Creatures keine Alternative.
-                      allTargets: targets,
-                    })) untargetableIds.add(t.id);
+                if ((schutzHaelt && isHeroTagged(gs.players[t.owner]?.heroes?.[t.heroIdx]))
+                    || engine.heroBlocksTargeting(t.owner, t.heroIdx, zielInfo)) untargetableIds.add(t.id);
               }
             }
             // If ALL are tagged, keep them all (the protection collapses).
@@ -8626,7 +8628,7 @@ class GameEngine {
    * Auslegung für die Zielwahl (`promptEffectTarget`), die Wirtswahl der Anhängsel samt Drag & Drop (`_attachment-shared`) und deren Hervorhebung. Die Liste zählt als „other targets that can be chosen".
    */
   gesperrteHeldenZiele(playerIdx, validTargets, { srcData = null, cardName = null, chooserHeroIdx = -1, damageType, source } = {}) {
-    const geblockt = new Set(this._untargetableHeroIds(validTargets, playerIdx, srcData, damageType));   // `untargetable` / `invisible` (Status)
+    const geblockt = new Set(this._untargetableHeroIds(validTargets, playerIdx, srcData, damageType, { cardName, chooserHeroIdx: chooserHeroIdx ?? -1, source }));   // `untargetable` / `invisible` (Status)
     for (const t of validTargets) {
       if (!t || t.type !== 'hero' || t.ineligible || geblockt.has(t.id)) continue;
       if (this.heroBlocksTargeting(t.owner, t.heroIdx, {
@@ -11027,7 +11029,8 @@ class GameEngine {
     // Als Vorgabe 29.9. (Runde 3): „you control" = der KONTROLLEUR des
     // Helden (dauerhaft uebernommen) — seine Helden und Kreaturen.
     const kontrolleur = this.heroSideOf(owner, hero);
-    if (this.heroesControlledBy(kontrolleur).some(({ hero: h }) => h && h !== hero && h.name && h.hp > 0 && !h.buffs?.submerged)) return true;
+    if (this.heroesControlledBy(kontrolleur).some(({ hero: h }) => h && h !== hero && h.name && h.hp > 0 && !h.buffs?.submerged
+      && !this._isHeroSpellProtected(h, opts.source?.name))) return true;   // Anti Magic: gegen diesen Spell unberührt
     const cardDB = this._getCardDB();
     return this.cardInstances.some(inst => {
       if (inst.zone !== 'support' || inst.faceDown || inst.counters?.treatAsEquip) return false;
@@ -11078,6 +11081,19 @@ class GameEngine {
     hookCtx.cancelled = true;
     this.log('hero_effect_blocked', { hero: this._heroLabel(hero), effectType, source: hookCtx.source?.name || (typeof hookCtx.source === 'string' ? hookCtx.source : null), reason: 'submerged' });
     return true;
+  }
+
+  /**
+   * „while you control other Heroes that can be chosen" (Stealth, Dive Down, Butterfly Cloud …): kann die Quelle `info` (wie in `heroBlocksTargeting`, mit `allTargets`) diesen Hero wählen?
+   * `_weich`: bedingte Schutzregeln („while …") gelten am gefragten Hero als Schutz, ohne ihrerseits nach Ausweichzielen zu suchen — sonst hielten zwei sich gegenseitig unwählbar (bzw. fragten endlos).
+   */
+  heroWaehlbarFuer(seite, heroIdx, info) {
+    const h = this.gs.players[seite]?.heroes?.[heroIdx];
+    if (!h?.name || h.hp <= 0) return false;
+    if (Array.isArray(info.allTargets) && !info.allTargets.some(t => t?.type === 'hero' && !t.ineligible && t.owner === seite && t.heroIdx === heroIdx)) return false;
+    if (this.heldWahlGeschuetzt(this.heroSideOf(seite, h), h, info.sourceData, info.damageType, info.chooserIdx)) return false;
+    const { blocker, ...rest } = info;
+    return !this.heroBlocksTargeting(seite, heroIdx, { ...rest, _weich: true });
   }
 
   heroBlocksTargeting(heroOwner, heroIdx, info = {}) {
@@ -19417,12 +19433,20 @@ class GameEngine {
     });
   }
 
+  /** „add it to your hand instead of sending it to the discard pile" (Hunting 1, Sas'Za, Fun-Fun Circus Director): kann die gerade gefallene Creature auf die Hand von `pi`? Nicht unter dessen Hand-Sperre
+   *  und nicht, solange Bottomless Sand Hole oder Ankhota alles löscht, was das Brett verlässt. */
+  todesanspruchAufHand(pi, inst) { return !this.handZugangGesperrt(pi) && !this.ankhotaLoeschtVomBrett(inst); }
+
   async _redeemDeathClaim(claim, herkunft) {
     if (!claim) return;
     {
       const zuPs = this.gs.players[claim.owner];
       const _platz = { owner: herkunft.owner, heroIdx: herkunft.heroIdx, zoneSlot: herkunft.zoneSlot, art: 'support' };
-      if (zuPs && claim.to === 'hand' && await this.handZugangErsatz(claim.owner, claim.name, { art: 'brett', source: claim.by || null, fromOwner: herkunft.owner, ziel: _platz })) {
+      if (zuPs && claim.to === 'hand' && this.ankhotaLoeschtSonderweg(herkunft.inst, herkunft.originalOwner ?? herkunft.owner, { source: claim.by || null })) {   // erst in der Zwischenzeit gekommen
+        this._broadcastEvent('play_pile_transfer', { cardName: claim.name, from: 'support', to: 'deleted', fromOwner: herkunft.owner, toOwner: herkunft.originalOwner ?? herkunft.owner, fromHeroIdx: herkunft.heroIdx, fromSlotIdx: herkunft.zoneSlot });
+        this.sync();
+        await this._delay(320);
+      } else if (zuPs && claim.to === 'hand' && await this.handZugangErsatz(claim.owner, claim.name, { art: 'brett', source: claim.by || null, fromOwner: herkunft.owner, ziel: _platz })) {
         // Vampire on Fire: „add it to your hand" → gelöscht, in den Stapel des Kartenbesitzers.
         const bes = herkunft.originalOwner ?? herkunft.owner;
         this._broadcastEvent('play_pile_transfer', { cardName: claim.name, from: 'support', to: 'deleted', fromOwner: herkunft.owner, toOwner: bes, fromHeroIdx: herkunft.heroIdx, fromSlotIdx: herkunft.zoneSlot });
@@ -43798,7 +43822,7 @@ this._deathWatch = (this._deathWatchStack || []).length
    *
    * @returns {Set<string>} Ids der Ziele, die nicht gewaehlt werden duerfen
    */
-  _untargetableHeroIds(validTargets, pi, quelle = null, damageType = null) {
+  _untargetableHeroIds(validTargets, pi, quelle = null, damageType = null, extra = {}) {
     const gs = this.gs;
     const ids = new Set();
     const byOwner = {};
@@ -43814,7 +43838,9 @@ this._deathWatch = (this._deathWatchStack || []).length
     for (const [ownerStr, group] of Object.entries(byOwner)) {
       const owner = parseInt(ownerStr);
       if (owner === pi) continue;
-      if (!group.some(t => !tagged(t))) continue;   // alle geschuetzt: Schutz bricht zusammen
+      const sourceData = typeof quelle === 'string' ? this._getCardDB()[quelle] : quelle;
+      const info = { sourceData, cardName: sourceData?.name || null, damageType, chooserIdx: pi, chooserHeroIdx: -1, allTargets: validTargets, ...extra };
+      if (!group.some(t => this.heroWaehlbarFuer(t.owner, t.heroIdx, info))) continue;   // kein anderer waehlbar: Schutz bricht zusammen
       for (const t of group) if (tagged(t)) ids.add(t.id);
     }
     return ids;
@@ -56278,7 +56304,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       return {
         type: 'creature',
         owner: t.owner, heroIdx: t.heroIdx, slotIdx: t.slotIdx,
-        cardName: t.cardName, ...(t.inst ? { inst: t.inst } : {}),
+        cardName: t.cardName, ...(t.inst ? { inst: t.inst } : {}), ...(t.mitgetroffen ? { mitgetroffen: true } : {}),
       };
     });
     // ★ Z3: hat der Zielwahl-Dispatcher dieses Fenster fuer genau diese Ziele und diese wirkende Karte schon
@@ -57939,7 +57965,7 @@ this._deathWatch = (this._deathWatchStack || []).length
    */
   hookReaktionWirkerVorhanden(pi, cardName) {
     const ps = this.gs.players[pi];
-    if (!ps) return false;
+    if (!ps || !this._rxQuelleFuer(ps, cardName) || this.namenGesperrt(pi, cardName)) return false;   // Hand-Spielsperre (Knight of Kings [W]), Namenssperre (Inventing 3)
     const k = this._rxCastKandidaten(ps, cardName, loadCardEffect(cardName));
     return k === null || k.length > 0;   // null = Karte braucht keinen Wirker
   }
@@ -58469,6 +58495,14 @@ this._deathWatch = (this._deathWatchStack || []).length
     if (opts.spellInHand && cardData.cardType === 'Spell' && this.gs.players[reaktor]?._spellLockTurn === this.gs.turn) return false;
     // Ebenso „You cannot play other Attacks or Spells the turn you play this card" (alle „Trial of"-Karten): der Riegel gilt auch für Attacks und Spells als Reaktion aus der Hand.
     if (opts.spellInHand && (cardData.cardType === 'Spell' || cardData.cardType === 'Attack') && (this.gs.players[reaktor]?._attackSpellLockedTurn === this.gs.turn || this._eigenerTrialLaeuft(reaktor))) return false;
+    // Dieselben Zugsperren wie im normalen Spielweg (`effektGussKartenSperre`): Knife Throw („the only Attack you play this turn"), Friendship 1, Rubin; Berserk: höchstens 2 Attacks, die laufende mitgezählt.
+    if (opts.spellInHand) {
+      const rps = this.gs.players[reaktor];
+      if (cardData.cardType === 'Attack' && rps?._soleAttackTurn === this.gs.turn) return false;
+      if (cardData.cardType === 'Attack' && hero.statuses?.berserked && (hero._attacksThisTurn || 0) + (this.heldKarteLaeuft(playerIdx, heroIdx, 'Attack') ? 1 : 0) >= 2) return false;
+      if (cardData.cardType === 'Spell' && rps?.supportSpellLocked && hasSpellSchool(cardData, 'Support Magic')) return false;
+      if (cardData.cardType === 'Spell' && rps?._destructionSpellLockTurn === this.gs.turn && hasSpellSchool(cardData, 'Destruction Magic')) return false;
+    }
     // ★ Spielgestalter 22.12.2026 (Rioting Village, Reaction-Attacks: „Sollten zählen"): brettweite Spielsperren gelten auch für Reactions aus der Hand; die eigene, noch laufende Attack zählt mit.
     // Aktivierte Surprises sperrt ein erreichtes Limit weiterhin nicht (W47a).
     if (opts.spellInHand && this.brettSperrtKarte(reaktor, cardData, { weitereAttacks: this.laufendeAttacksUngezaehlt(reaktor) })) return false;
@@ -60063,8 +60097,8 @@ this._deathWatch = (this._deathWatchStack || []).length
     if (a && this._sourceHasTruthSeeingEye({ name: cardName, owner: casterPi, controller: casterPi, heroIdx: a.heroIdx, heroOwner: a.owner })) return false;
     // sind ALLE wählbaren Helden dieser Seite geschützt, fällt der Schutz zusammen
     const gruppe = (targets || []).filter(x => x && x.type === 'hero' && !x.ineligible && this.zielSeite(x, x.owner) === seite);   // W41a: vom Effekt Ausgeschlossene sind keine möglichen Ziele
-    if (gruppe.every(getaggt)) return false;
-    return true;
+    const info = { sourceData: _quellDaten, cardName, damageType: 'attack', chooserIdx: casterPi, chooserHeroIdx: a?.heroIdx ?? -1, chooserHeroOwner: a?.owner, allTargets: targets };
+    return gruppe.some(x => this.heroWaehlbarFuer(x.owner, x.heroIdx, info));
   }
 
   /**

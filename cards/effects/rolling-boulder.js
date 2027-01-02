@@ -46,7 +46,7 @@
 //     oeffnet kein Fenster.
 // ═══════════════════════════════════════════
 
-const { isOppCreatureEffect } = require('./_targeting-shared');
+const { isOppCreatureEffect, gewaehlteEigeneZiele } = require('./_targeting-shared');
 
 const CARD_NAME = 'Rolling Boulder';
 
@@ -91,7 +91,7 @@ module.exports = {
     // waere ein toter Doppelwaechter (Gegenprobe B10 belegt die
     // Struktur, ein Rueckbau des Gates blieb zahnlos).
     if (!selected) return false;
-    if ((config?._redirectPickCount ?? 1) !== 1) return false; // exactly 1 target
+    if (gewaehlteEigeneZiele(engine, pi, selected, validTargets, config) !== 1) return false;   // „exactly 1 target YOU CONTROL": gewählte Ziele des Gegners zählen nicht
     return true;
   },
 

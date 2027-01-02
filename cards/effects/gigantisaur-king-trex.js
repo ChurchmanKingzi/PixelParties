@@ -139,7 +139,7 @@ module.exports = {
     if (!isGigantisaurCreature(cardData.name, engine)) return 0;
     const erster = engine.cardInstances.find(c => c.zone === 'support' && !c.faceDown && c.name === inst.name
       && engine.effektiveSeiten(c).controller === ownerIdx && !engine.isCardPassiveDormant(c));
-    return !erster || erster.id === inst.id ? (cardData.level || 0) : 0;   // stufe-ok: Kreatur, kein Spell; Senkung um die gedruckte Stufe = 0
+    return !erster || erster.id === inst.id ? (cardData.level || 0) + require('./_talisman-shared').zuschlag(engine, cardData) : 0;   // stufe-ok: Kreatur, kein Spell; Senkung um die gedruckte Stufe samt Garland of Strength (erst +1, dann senken) = 0
   },
   // Free additional Action — the play itself doesn't consume the
   // host Hero's action slot. Same pattern as 500 Piranhas.

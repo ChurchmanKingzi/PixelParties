@@ -127,6 +127,7 @@ module.exports = {
     // „by your opponent": gesperrt ist nur der GEGNER des Kontrolleurs (Styx: Kontrolle statt Seite).
     const kontrolleur = engine.heroSideOf(info.heroOwner, held);
     if (info.chooserIdx === kontrolleur) return false;
+    if (info._weich) return true;
     // Chuck, the Crazy Veteran hebt das Verbot vorher auf (`engine.wahlVerbotAufgehoben`), nur gegen Attacks, Spells und Creature-Effekte.
     return anderesLegalesZiel(engine, info, kontrolleur);
   },

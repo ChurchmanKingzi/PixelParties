@@ -79,14 +79,11 @@ function otherChoosableHero(engine, info, ctrl) {
   // ihre legalen Ziele (`info.allTargets`, v871), entscheidet die Liste: ein
   // Held, den sie gar nicht anbietet (Spalten-Filter, `condition`), ist kein
   // Ausweichziel, und der Stealth-Held bleibt waehlbar (Als Ruling 9.10.).
-  const legale = Array.isArray(info.allTargets) ? info.allTargets : null;
   for (const { physOwner, heroIdx: hi, hero: h } of liste) {
     if (physOwner === info.heroOwner && hi === info.heroIdx) continue;
     if (!h?.name || h.hp <= 0) continue;
-    if (legale && !legale.some(t => t?.type === 'hero' && !t.ineligible && t.owner === physOwner && t.heroIdx === hi)) continue;
-    if (h.statuses?.untargetable || h.statuses?.invisible) continue;
-    if (coveredBy(engine, stealthLevel(engine, physOwner, hi), info, ctrl)) continue; // selbst per Stealth geschuetzt
-    return true;
+    // Jede andere Sperre gegen DIESE Quelle zählt: Status, Jetpack, Jack, Alliance, ein zweites Stealth …
+    if (engine.heroWaehlbarFuer(physOwner, hi, info)) return true;
   }
   return false;
 }
@@ -106,6 +103,7 @@ module.exports = {
     const ctrl = kontrolleur(engine, info.heroOwner, info.heroIdx);
     const lvl = stealthLevel(engine, info.heroOwner, info.heroIdx);
     if (!coveredBy(engine, lvl, info, ctrl)) return false;
+    if (info._weich) return true;
     return otherChoosableHero(engine, info, ctrl);
   },
 

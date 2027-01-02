@@ -66,7 +66,7 @@
 //  the target-redirect hub above.
 // ═══════════════════════════════════════════
 
-const { istHeldOderKreatur } = require('./_targeting-shared');
+const { istHeldOderKreatur, gewaehlteEigeneZiele } = require('./_targeting-shared');
 const CARD_NAME = 'Anti-Magnet';
 const GOLD_COST = 2;
 
@@ -82,22 +82,6 @@ function getOtherValidTargets(selected, validTargets, engine) {
   // ★ Spielgestalter-Entscheidung 17.11.2026: „different target" — ein Ziel, das derselbe Effekt schon gewaehlt/getroffen hat (`_bereitsGewaehlt`, vom Umleitungs-Hub markiert), ist kein
   // Ersatzziel (kein Doppeltreffer; nur Redirecting Aura darf das).
   return validTargets.filter(t => t && t.id !== selected.id && !t._bereitsGewaehlt && !t.ineligible && istHeldOderKreatur(engine, t));
-}
-
-/**
- * „exactly 1 target you control is chosen" (wie Alleria, W24d): Anzahl der vom Effekt GEWAEHLTEN Ziele (Held/Kreatur), die `ownerIdx` kontrolliert — die Umleitungsfenster geben die
- * ganze Auswahl in `config._redirectPickedIds` mit (nur das aktuelle Ziel, wenn der Aufrufer sie nicht fuehrt).
- */
-function gewaehlteEigeneZiele(engine, ownerIdx, selected, validTargets, config) {
-  const ids = Array.isArray(config?._redirectPickedIds) && config._redirectPickedIds.length
-    ? config._redirectPickedIds : [selected.id];
-  let n = 0;
-  for (const id of ids) {
-    const v = id === selected.id ? selected : (validTargets || []).find(t => t && t.id === id);
-    if (!v || !istHeldOderKreatur(engine, v)) continue;
-    if ((engine?.zielSeite ? engine.zielSeite(v) : v.owner) === ownerIdx) n++;
-  }
-  return n;
 }
 
 module.exports = {

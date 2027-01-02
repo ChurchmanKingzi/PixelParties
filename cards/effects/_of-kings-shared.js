@@ -177,6 +177,9 @@ function protectorAffectable(engine, inst, source) {
   if (inst.counters?.untargetable_by_opponent && so != null
       && inst.counters.untargetable_by_opponent_pi === so) return false;
   if (engine.creatureHasEffectImmunity?.(inst)) return false;
+  // „that can be chosen or affected": ein Nachbar, den niemand wählen darf (Thicket, Perfect Disguise), deckt nur gegen Flächenwirkungen, die ihn trotzdem treffen.
+  const c = inst.counters || {};
+  if ((c.untargetable_all || (c.softUntargetable_by_opponent && so != null && c.softUntargetable_by_opponent_pi === so)) && engine.istEinzeltreffer()) return false;
   return true;
 }
 

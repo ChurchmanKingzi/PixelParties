@@ -92,6 +92,11 @@ function andereWaehlbareZiele(engine, info, kontrolleur = info.heroOwner) {
   for (const { physOwner, heroIdx: hi, hero: h } of engine.heroesControlledBy(kontrolleur)) {
     if (physOwner === info.heroOwner && hi === info.heroIdx) continue;
     if (!h?.name || h.hp <= 0) continue;
+    // Zielwahl: jede andere Sperre gegen DIESE Quelle zählt (Stealth, Jetpack, Butterfly Cloud …). Jack nach einem Hero-Kill gilt weiter als Ausweichziel („chosen or hit": Flächen treffen ihn).
+    if (!info.hit) {
+      if (engine.heroWaehlbarFuer(physOwner, hi, info) || jackUnwaehlbar(gs, h)) return true;
+      continue;
+    }
     if (h.statuses?.untargetable || h.statuses?.invisible) continue;
     // Ein zweiter getauchter Held zaehlt nicht — sonst schuetzten sich
     // zwei gegenseitig ins Nichts (Stealth-Lehre).
@@ -114,6 +119,9 @@ function andereWaehlbareZiele(engine, info, kontrolleur = info.heroOwner) {
   }
   return false;
 }
+
+/** Jack, the Crooked Killer nach einem Hero-Kill: von nichts wählbar, aber treffbar. */
+const jackUnwaehlbar = (gs, h) => (h._targetBlockers || []).some(b => b.card === 'Jack, the Crooked Killer' && b.alle && (b.untilTurn == null || gs.turn <= b.untilTurn));
 
 /** Traegt dieser Held gerade den Dive-Down-Eintrag? */
 function istGetaucht(gs, hero) {
@@ -152,6 +160,7 @@ module.exports = {
     if (!istGetaucht(gs, hero)) return false;
     const kontrolleur = engine.heroSideOf(info.heroOwner, hero);   // Als Vorgabe 29.9.
     if (!gedeckteQuelle(info, kontrolleur)) return false;
+    if (info._weich) return true;
     return andereWaehlbareZiele(engine, info, kontrolleur);
   },
 

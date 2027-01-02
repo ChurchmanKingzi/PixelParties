@@ -146,7 +146,7 @@ function nutzerHatAndereWaehlbare(engine, nutzer, info) {
     if (h.statuses?.untargetable || h.statuses?.invisible) continue;
     if (h.buffs?.damage_immune) continue;
     // Auch ein Held, den eine andere Karte gegen DIESE Quelle sperrt (Stealth, Jetpack, Stealthy Pursuit, eine zweite Alliance …), „cannot be chosen“.
-    if (engine.heroBlocksTargeting(physOwner, hi, { ...info, [INNEN]: true })) continue;
+    if (engine.heroBlocksTargeting(physOwner, hi, { ...info, [INNEN]: true, _weich: true })) continue;
     return true;
   }
   return false;

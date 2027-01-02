@@ -51,7 +51,7 @@ function summonableForSomeHero(engine, pi, name) {
 }
 
 /** Distinct deck Creatures eligible for placement at level ≤ maxLevel. */
-function buildLadderGallery(engine, pi, maxLevel) {
+function buildLadderGallery(engine, pi, maxLevel, { naechsterZug = false } = {}) {
   const ps = engine.gs.players[pi];
   const cardDB = engine._getCardDB();
   const seen = new Set();
@@ -65,7 +65,7 @@ function buildLadderGallery(engine, pi, maxLevel) {
     // don't apply to a deck Creature.
     const effLvl = engine.effectiveCardLevel(cd, pi, { pileSide: 'deck' });
     if (effLvl > maxLevel) continue;
-    if (!summonableForSomeHero(engine, pi, cn)) continue;
+    if (!naechsterZug && !summonableForSomeHero(engine, pi, cn)) continue;   // beim Ausspielen zählen die Sperren DIESES Zuges nicht: platziert wird erst im nächsten
     seen.add(cn);
     out.push({ name: cn, source: 'deck', level: effLvl });
   }
@@ -80,7 +80,7 @@ function ladderSacrificeFilter(engine, pi) {
   return (c) => {
     if (c.inst.turnPlayed === turn) return false;
     if (!c.hasLevel) return false;   // "1 higher than that of the sacrificed Creature": Artifact Creatures haben kein Level (Als Ruling 9.10.)
-    return buildLadderGallery(engine, pi, (c.level || 0) + 1).length > 0;   // stufe-ok: Opferkreatur (c = Brettkreatur)
+    return buildLadderGallery(engine, pi, (c.level || 0) + 1, { naechsterZug: !TEST_IMMEDIATE }).length > 0;   // stufe-ok: Opferkreatur (c = Brettkreatur)
   };
 }
 

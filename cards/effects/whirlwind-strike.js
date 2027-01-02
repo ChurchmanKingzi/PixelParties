@@ -156,6 +156,7 @@ module.exports = {
             owner: e.inst.controller ?? e.inst.owner,
             heroIdx: e.inst.heroIdx, slotIdx: e.inst.zoneSlot,
             cardName: e.inst.name,
+            ...(e.bull ? {} : { mitgetroffen: true }),   // getroffen, nicht gewählt
           })),
         ];
         const _negR = await engine.preDamageMultiTargetWindow(attackSource, allTgts);

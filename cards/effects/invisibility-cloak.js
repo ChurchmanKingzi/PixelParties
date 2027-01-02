@@ -35,6 +35,11 @@ function anotherUndefeatedHero(engine, pi, seite, heroIdx) {
   return false;
 }
 
+/** „exactly 1 target you control … is chosen": die GEWÄHLTEN Ziele von `pi`. Ziele des Wirkers daneben (Compulsory Body Swap) und nur mitgetroffene Creatures (Whirlwind Strike, `mitgetroffen`) zählen nicht. */
+function gewaehlteEigene(engine, pi, ziele) {
+  return (ziele || []).filter(t => t && !t.mitgetroffen && engine.zielSeite(t, t.owner) === pi);
+}
+
 module.exports = {
   // „Negate that Spell/Attack/effect" = die gewirkte Karte löst NIE auf (`negatesWholeCard`, Engine: `_merkeGanzeNegation`; nur Hammer Throws Item Lock liest es noch —
   // Einmal-Stempel bleiben verbraucht, Spielgestalter-Entscheidung 16.11.2026). Teil-Negierungen („… on that Hero", Schaden) tragen das Flag nicht.
@@ -84,10 +89,10 @@ module.exports = {
     if (!isAttackOrSpell && !dmgTypeMatches && !zaehltAlsArt) return false;
 
     // Exactly 1 target, belonging to the IC owner
-    if (targetedHeroes.length !== 1) return false;
+    const eigene = gewaehlteEigene(engine, pi, targetedHeroes);
+    if (eigene.length !== 1) return false;
     // Kontrolle statt Seite (Styx 28.9.): Hero wie Creature zaehlen fuer den, der sie gerade kontrolliert.
-    const t0 = targetedHeroes[0];
-    if (engine.zielSeite(t0, t0.owner) !== pi) return false;
+    const t0 = eigene[0];
 
     // „except your last undefeated Hero": ein gewählter Held braucht einen ANDEREN lebenden eigenen Helden
     // (Al, Welle 1 Nr. 13: wörtlich; Kreaturen zählen dafür nicht). Eine Kreatur als Ziel ist immer ok.
@@ -103,7 +108,7 @@ module.exports = {
   postTargetResolve: async (engine, pi, targetedHeroes, sourceCard) => {
     const gs = engine.gs;
     const ps = gs.players[pi];
-    const protectedTarget = targetedHeroes[0];
+    const protectedTarget = gewaehlteEigene(engine, pi, targetedHeroes)[0] || targetedHeroes[0];
     const protectedId = protectedTarget.id;
 
     engine.log('invisibility_cloak', {

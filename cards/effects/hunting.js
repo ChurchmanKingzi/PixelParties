@@ -147,7 +147,7 @@ module.exports = {
         if (engine.isTokenCard(inst)) return;
         // Spielgestalter-Entscheidung 17.11.2026 (ANG-13): „add it to your hand" ist ein Hand-Zugang — unter der Hand-Sperre ("cannot draw or add cards to your hand", `handLocked`) kein
         // Angebot (die Kreatur kommt wie sonst in die Ablage, nichts wird verbraucht); die reine Zieh-Sperre (`drawLocked`) sperrt es nicht.
-        if (engine.handZugangGesperrt(pi)) return;
+        if (!engine.todesanspruchAufHand(pi, inst)) return;
         const ja = await engine.promptGeneric(pi, {
           type: 'confirm', gerrymanderEligible: true, title: CARD_NAME,
           message: `Add ${tot.name} to your hand instead of sending it to the discard pile?`,

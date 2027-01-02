@@ -112,12 +112,13 @@ async function dolchSchlag(ctx, pi, wdh) {
   // ── Damage, as the equipped Hero's Attack ──
   // Re-read the Hero — a reaction window could have changed its ATK.
   const feld = ctx.cardHeroOwner ?? pi;   // Styx 28.9.: Brettseite des Helden
-  const liveHero = gs.players[feld]?.heroes?.[heroIdx];
-  const damage = Math.max(0, liveHero?.atk || 0);
+  const atkJetzt = () => Math.max(0, gs.players[feld]?.heroes?.[heroIdx]?.atk || 0);
+  let damage = atkJetzt();
   const source = { name: hero.name, owner: pi, heroOwner: feld, heroIdx, treatedAsAttack: engine.heldenAngriffStempel(feld, heroIdx) };   // W30a: Stufe = Fighting-Level des Helden (war W27a: 0)
 
   // W32a (Al, 22.10.2026): der Schlag zählt als Attack des Trägers — Attack-Reaktionen (Magic Topaz, Arrows …) über die virtuelle Attack-Kette.
   await engine.alsAttackKette({ name: CARD_NAME, pi, heroIdx, heroOwner: feld, ziele: [target], wiederhole: () => dolchSchlag(ctx, pi, true), resolve: async () => {
+  damage = atkJetzt();   // nach den Pfeilen (Spielgestalter 1.1.2027)
   if (tHero) {
     await engine.actionDealDamage(source, tHero, damage, 'attack');
   } else if (tInst) {
