@@ -17821,21 +17821,21 @@ async function waageSpieleAusfuehren(room) {
 
 // ★ SKILL TEST: „your opponent" je Karte bestimmen, bevor sie gespielt wird (skilltest/gegner-wahl.js). Im normalen Spiel ein Durchgriff.
 {
-  const vorher = (fn, nameVon) => (room, pi, params, ...rest) => {
+  const vorher = (fn, nameVon, art) => (room, pi, params, ...rest) => {
     if (!room?.skillTest || !room.engine) return fn(room, pi, params, ...rest);
-    return require('./skilltest/gegner-wahl').vorKarte(room.engine, pi, nameVon(room, pi, params || {}), params || {}).then(ok => (ok ? fn(room, pi, params, ...rest) : false));
+    return require('./skilltest/gegner-wahl').vorKarte(room.engine, pi, nameVon(room, pi, params || {}), params || {}, art).then(ok => (ok ? fn(room, pi, params, ...rest) : false));
   };
   const karte = (_r, _pi, p) => p.cardName;
   const amBrett = (room, pi, p) => room.engine.cardInstances.find(c => (p.instId != null ? c.id === p.instId : c.zone === 'support' && c.heroIdx === p.heroIdx && c.zoneSlot === p.zoneSlot && room.engine.physicalSide(c) === (p.charmedOwner ?? p.heroOwner ?? pi)))?.name;
   const ability = (room, pi, p) => (room.gameState.players[p.charmedOwner ?? p.borrowedFromOwner ?? pi]?.abilityZones?.[p.heroIdx]?.[p.zoneIdx] || []).at(-1);
   doPlaySpell = vorher(doPlaySpell, karte);                       // eslint-disable-line no-func-assign
-  doPlayCreature = vorher(doPlayCreature, karte);                 // eslint-disable-line no-func-assign
+  doPlayCreature = vorher(doPlayCreature, karte, 'beschwoeren');  // eslint-disable-line no-func-assign
   doPlayArtifact = vorher(doPlayArtifact, karte);                 // eslint-disable-line no-func-assign
   doUseArtifactEffect = vorher(doUseArtifactEffect, karte);       // eslint-disable-line no-func-assign
   doUsePotion = vorher(doUsePotion, karte);                       // eslint-disable-line no-func-assign
   doActivateAbility = vorher(doActivateAbility, ability);         // eslint-disable-line no-func-assign
   doActivateFreeAbility = vorher(doActivateFreeAbility, ability); // eslint-disable-line no-func-assign
-  doActivateCreatureEffect = vorher(doActivateCreatureEffect, amBrett);   // eslint-disable-line no-func-assign
+  doActivateCreatureEffect = vorher(doActivateCreatureEffect, amBrett, 'aktiv');   // eslint-disable-line no-func-assign
   doActivateEquipEffect = vorher(doActivateEquipEffect, amBrett); // eslint-disable-line no-func-assign
   doActivateHeroEffect = vorher(doActivateHeroEffect, (room, pi, p) => p.chosenEffectName || room.gameState.players[p.charmedOwner ?? pi]?.heroes?.[p.heroIdx]?.name);   // eslint-disable-line no-func-assign
 }

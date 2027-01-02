@@ -311,7 +311,7 @@ function installPlayerChoice(engine) {
   };
   engine.mitGegner = function (pi, titel, text, nur, fn) {
     const a = this.gs._stAntwort;
-    if (Number.isInteger(this.gs.stFocus?.[pi]) || (a && pi !== a.von)) return fn();
+    if (Number.isInteger(this.gs.stFocus?.[pi]) || (a && (Number.isInteger(a.wahl[pi]) || (pi !== a.von && a.offen !== pi)))) return fn();
     return this.mitGewaehltemGegner(pi, titel, text, nur, fn);
   };
   engine.gegnerMit = function (pi, nur) {
@@ -326,6 +326,7 @@ function installPlayerChoice(engine) {
   };
   installBorrowedLists(engine);
   require('./gegner-wahl').bedingungenHuellen();
+  require('./gegner-wahl').install(engine);
   require('./antwort-gegner').install(engine);
   // Bots beantworten die Spielerwahl über die Policy (schwächster bzw. stärkster Gegner).
   const baseGeneric = engine._getCpuGenericResponse.bind(engine);

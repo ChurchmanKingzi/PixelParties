@@ -472,7 +472,7 @@ async function spieleKostenlos(engine, pi, name, opts = {}) {
     if (weg === 'equip' && vomStack(opts)) return await require('./_coolness-shared').waehleUndRuesteAus(engine, pi, name, { titel: source, source, alsHand: true, loescheAblage: opts.loescheAblage });
     return weg === 'equip'
       ? await legeAn(engine, pi, name, key, source, opts)
-      : await spieleNormal(engine, pi, name, key, source, opts);
+      : await engine.alsKarte(pi, name, () => spieleNormal(engine, pi, name, key, source, opts));
   };
   try {
     const gespielt = await spiele();

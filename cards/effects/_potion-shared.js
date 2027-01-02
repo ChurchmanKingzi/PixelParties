@@ -31,7 +31,7 @@ async function loesePotionAus(engine, pi, potionName, opts = {}) {
   const vorher = engine._potionHerkunft;
   if (opts.herkunft) engine._potionHerkunft = { pi, name: potionName, pile: opts.herkunft };
   let r;
-  try { r = await loesePotionAusKern(engine, pi, potionName, opts); }
+  try { r = await engine.alsKarte(pi, potionName, () => loesePotionAusKern(engine, pi, potionName, opts)); }
   finally { engine._potionHerkunft = vorher; }
   // ★ Spielgestalter 20.12.2026 (Potion Launcher + Magnetic Potion unter Kazenas Sperre): eine Potion, die nicht wirken kann, verpufft SICHTBAR —
   // Aufdeck-Anzeige mit dem Negier-Bild (Glitch, 🚫), Negier-Klang und Logzeile, damit man sieht, dass sie zu Recht fehlschlägt.

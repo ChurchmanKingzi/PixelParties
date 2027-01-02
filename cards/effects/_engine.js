@@ -47009,6 +47009,15 @@ this._deathWatch = (this._deathWatchStack || []).length
    */
   async gegenGegner(pi, sitz, fn, titel, text, nur) { return fn(); }
 
+  /**
+   * `fn` spielt die Karte `name` (oder nutzt ihren Effekt) für `pi` INNERHALB einer anderen Karte: im Skill Test wird ihr „your opponent" dafür eigens bestimmt (skilltest/gegner-wahl.js `alsKarte`).
+   * `_castSpellImmediately`, `summonCreatureWithHooks` und die Zusatzaktionen tun das schon; nötig ist es, wo ein Kartenskript Ziele VOR diesen Wegen sucht. Duell: einfach `fn`.
+   */
+  async alsKarte(pi, name, fn, o) { return fn(); }
+
+  /** Skill Test: der Gegner, den `pi` für seine laufende Karte `name` angesagt hat, sonst `null` (Ghostly Warning merkt ihn sich). */
+  angesagterGegner(pi, name) { return null; }
+
   /** „your opponent's turn": der Gegner, dessen Zug gerade läuft; `null` im eigenen Zug und im Skill Test bei Ausgeschiedenen. */
   gegnerAmZug(pi) {
     const a = this.gs.activePlayer;
@@ -51104,7 +51113,7 @@ this._deathWatch = (this._deathWatchStack || []).length
   _gegnerReaktoren(seite) {
     if (!this.gs.skillTest) return [this.opponentOf(seite)];
     const n = this.gs.players.length;
-    return Array.from({ length: n - 1 }, (_, k) => (seite + 1 + k) % n).filter(i => (this.gs.players[i].heroes || []).some(h => h?.name && h.hp > 0));
+    return Array.from({ length: n - 1 }, (_, k) => (seite + 1 + k) % n).filter(i => sitzLebt(this.gs, i));   // auch wer nur noch durch einen übernommenen Hero lebt
   }
 
   /** Runde für `_vorSchadenRunden`, die der Reihe nach jeden Gegner von `seite()` fragt (das Nein eines Spielers gilt nur ihm). */
