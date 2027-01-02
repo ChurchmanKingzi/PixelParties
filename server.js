@@ -7248,11 +7248,11 @@ function sendGameState(room, playerIdx, extra) {
       // Ausruestung nur aus, wenn sie auf KEINEM Helden bezahlbar ist, und
       // nimmt sie beim Ziehen nur an Helden an, auf denen sie es ist.
       // Dieselbe Rechnung wie beim Spielen (`engine.artifactPlayCost`).
-      handEquipHeroReductions: (pi === playerIdx && room.engine) ? (() => {
+      ...Object.fromEntries([['handEquipHeroReductions', ps.hand, false], ['creationEquipHeroReductions', ps.creationZone, true]].map(([feld, liste, ausVorrat]) => [feld, (pi === playerIdx && room.engine) ? (() => {
         const out = {};
         const db = room.engine._getCardDB();
         const freieSeite = new Set(room.engine.getFreeSideEquipArtifacts(pi) || []), erlaubtOpp = room.engine.getEquipEligibleOppHeroes(pi) || {};
-        (ps.hand || []).forEach((n, i) => {
+        (liste || []).forEach((n, i) => {
           const cd = db[n];
           if (cd?.cardType !== 'Artifact' || (cd.subtype || '').toLowerCase() !== 'equipment') return;
           for (let hs = 0; hs < gs.players.length; hs++) {
@@ -7263,13 +7263,19 @@ function sendGameState(room, playerIdx, extra) {
               const fremd = hs !== pi && room.engine.heroSideOf(hs, helden[hi]) !== pi;
               if (fremd && (!freieSeite.has(n) || (Array.isArray(erlaubtOpp[n]) && !erlaubtOpp[n].includes(hi)))) continue;   // dazu Helden der Gegenseite, die ich gerade kontrolliere (Schlüssel `g<Index>`)
               let r = 0;
-              try { r = room.engine.artifactPlayCost(pi, n, i, { heroIdx: hi, heroOwner: hs }).heroNetReduction || 0; } catch {}
+              try { r = room.engine.artifactPlayCost(pi, n, ausVorrat ? -1 : i, { heroIdx: hi, heroOwner: hs }).heroNetReduction || 0; } catch {}
               if (r !== 0 || fremd) (out[i] = out[i] || {})[hs === pi ? hi : `g${hi}`] = r;   // negativ = teurer (Possessed Blade: Preis × Abilities des Helden)
             }
           }
         });
         return out;
-      })() : {},
+      })() : {}])),
+      // Crestinas Vorrat: Nachlass je Platz (Shu'Chaku, Misfire, Selbstrabatt …; Rabatte einzelner HANDkarten gelten hier nicht). Form wie `handCostReductions`.
+      creationCostReductions: (pi === playerIdx && room.engine) ? Object.fromEntries((ps.creationZone || []).flatMap((n, i) => {
+        if (room.engine._getCardDB()[n]?.cardType !== 'Artifact' || loadCardEffect(n)?.manualGoldCost) return [];
+        const p = room.engine.artifactPlayCost(pi, n, -1), r = p.rawCost - p.cost;
+        return r > 0 ? [[i, r]] : [];
+      })) : {},
       supportSpellLocked: ps.supportSpellLocked || false,
       comboLockHeroIdx: ps.comboLockHeroIdx ?? null,
       comboLockHeroOwner: ps.comboLockHeroOwner ?? null,
@@ -9814,7 +9820,7 @@ async function doPlayArtifact(room, pi, { cardName, handIndex, heroIdx, zoneSlot
   // Zielheld-Rabatt (Tsu'Ki) am Helden der Zielseite — auch bei Free-Side-
   // und Kontroll-Equip (Als Vorgabe 29.9.); ungueltige Seiten lehnt der
   // Weg unten ohnehin ab.
-  const { costReduction, cost } = room.engine.artifactPlayCost(pi, cardName, handIndex, {
+  const { costReduction, cost } = room.engine.artifactPlayCost(pi, cardName, fromCreation ? -1 : handIndex, {   // Crestinas Vorrat: die Rabatte hängen an Handplätzen
     heroIdx, heroOwner: _isCrossSideArtifact ? _crossSeite : ((isSeat(gs, targetOwner)) ? targetOwner : pi),
   });
   if (!room.engine.canAffordGold(pi, cost, cardName)) return false;
@@ -14418,7 +14424,7 @@ async function doConfirmPotion(room, pi, { selectedIds }) {
     chainResult = await room.engine.executeCardWithChain({
       cardName: potionName, owner: pi, cardType,
       // Karten mit eigener Kostenrechnung nennen dem Reaktionsfenster ihren WIRKLICHEN Preis (Key, Rusty Touch, Tool Freezer).
-      goldCost: script.manualGoldCost ? room.engine.eigenerArtefaktPreis(pi, potionName, goldCost || 0, selectedIds, validTargets, handIndex) : (goldCost || 0),
+      goldCost: script.manualGoldCost ? room.engine.eigenerArtefaktPreis(pi, potionName, goldCost || 0, selectedIds, validTargets, fromCreation ? -1 : handIndex) : (goldCost || 0),
       ...(script.manualGoldCost ? { kartenCost: room.engine.aufgedruckterCost(potionName, selectedIds, validTargets) } : {}),
       // W74b (Flesh-Eating Swarm Trap): waehlt der Trank genau EINEN Helden (und sonst nichts), ist das der gewaehlte Held.
       chosenHero: (() => {
@@ -14496,14 +14502,14 @@ async function doConfirmPotion(room, pi, { selectedIds }) {
     // set; harmless no-op otherwise.
     delete gs._pendingCardReveal;
     delete gs._pendingPlayLog;
-    const freshTargets = script.getValidTargets ? script.getValidTargets(gs, pi, room.engine, handIndex) : validTargets;
+    const freshTargets = script.getValidTargets ? script.getValidTargets(gs, pi, room.engine, fromCreation ? -1 : handIndex) : validTargets;
     // `room.engine` als 4. Parameter (16.8.): Karten mit VARIABLEN
     // Kosten rechnen sich aus dem Budget aus, wie viele Ziele sie
     // anbieten duerfen — und dafuer brauchen sie den Kreditrahmen
     // (Kent gibt 20 dazu). Rueckwaertskompatibel: wer den Parameter
     // nicht liest, verhaelt sich unveraendert.
     const config = typeof script.targetingConfig === 'function'
-      ? script.targetingConfig(gs, pi, goldCost, room.engine, handIndex)
+      ? script.targetingConfig(gs, pi, goldCost, room.engine, fromCreation ? -1 : handIndex)
       : { ...script.targetingConfig };
     if (script.manualGoldCost && !config.maxTotal) {
       // Auch der Standard-Deckel rechnet mit Budget statt Kontostand —
@@ -15360,7 +15366,8 @@ async function doUseArtifactEffect(room, pi, { cardName, handIndex, fromCreation
   // und in der CPU (`engine.artifactPlayCost`, Als Befund 26.9.):
   // Rusting Crystal, Shu'Chaku, Play Money, New Moon, Misfire, Dajan,
   // Laser Cannon. Kein Zielheld, also kein Tsu'Ki-Rabatt.
-  const { costReduction, cost } = room.engine.artifactPlayCost(pi, cardName, handIndex);
+  const _handPlatz = fromCreation ? -1 : handIndex;   // Crestinas Vorrat: kein Handplatz (Rabatte, „andere Handkarten")
+  const { costReduction, cost } = room.engine.artifactPlayCost(pi, cardName, _handPlatz);
 
   const script = loadCardEffect(cardName);
   if (!script) return false;
@@ -15412,7 +15419,7 @@ async function doUseArtifactEffect(room, pi, { cardName, handIndex, fromCreation
     // v409 hatte nur DIESE hier uebersehen, weshalb der Ziel-Waehler
     // bei <= 0 Gold weiter nichts anbot.
     const config = typeof script.targetingConfig === 'function'
-      ? script.targetingConfig(gs, pi, cost, room.engine, handIndex)
+      ? script.targetingConfig(gs, pi, cost, room.engine, _handPlatz)
       : { ...script.targetingConfig };
     if (script.manualGoldCost && !config.maxTotal) {
       const budget = room.engine.goldBudget(pi, cardName);
@@ -15421,7 +15428,7 @@ async function doUseArtifactEffect(room, pi, { cardName, handIndex, fromCreation
         : 99;
     }
     const validTargets = normalizeValidTargets(
-      script.getValidTargets(gs, pi, room.engine, handIndex), pi, room.engine, config, cardName,
+      script.getValidTargets(gs, pi, room.engine, _handPlatz), pi, room.engine, config, cardName,
     );
     gs.potionTargeting = {
       potionName: cardName, handIndex,

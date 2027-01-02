@@ -31494,7 +31494,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     if (!ps) return {};
     const out = {};
     const seen = new Set();
-    for (const cardName of (ps.hand || [])) {
+    for (const cardName of this.handNamen(playerIdx)) {
       if (seen.has(cardName)) continue;
       seen.add(cardName);
       const script = loadCardEffect(cardName);
@@ -32355,7 +32355,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     const cardDB = this._getCardDB();
     const out = new Set();
     const seen = new Set();
-    for (const cardName of (ps.hand || [])) {
+    for (const cardName of this.handNamen(playerIdx)) {
       if (seen.has(cardName)) continue;
       seen.add(cardName);
       const cd = cardDB[cardName];
@@ -32415,7 +32415,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     const cardDB = this._getCardDB();
     const out = new Set();
     const seen = new Set();
-    for (const cardName of (ps.hand || [])) {
+    for (const cardName of this.handNamen(playerIdx)) {
       if (seen.has(cardName)) continue;
       seen.add(cardName);
       const cd = cardDB[cardName];
@@ -32455,7 +32455,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     const cardDB = this._getCardDB();
     const out = new Set();
     const seen = new Set();
-    for (const cardName of (ps.hand || [])) {
+    for (const cardName of this.handNamen(playerIdx)) {
       if (seen.has(cardName)) continue;
       seen.add(cardName);
       if (!isArtifactCreature(cardDB[cardName])) continue;
@@ -32503,7 +32503,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     const cardDB = this._getCardDB();
     const out = {};
     const gesehen = new Set();
-    for (const cardName of (ps.hand || [])) {
+    for (const cardName of this.handNamen(playerIdx)) {
       if (gesehen.has(cardName)) continue;
       gesehen.add(cardName);
       const cd = cardDB[cardName];
@@ -32545,7 +32545,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     const oppIdx = this.opponentOf(playerIdx);
     const opp = this.gs.players[oppIdx];
     const out = {};
-    for (const cardName of new Set(ps.hand || [])) {
+    for (const cardName of this.handNamen(playerIdx)) {
       const cd = cardDB[cardName];
       if (!cd || cd.cardType !== 'Artifact' || (cd.subtype || '').toLowerCase() !== 'equipment') continue;
       const script = loadCardEffect(cardName);
@@ -32591,7 +32591,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     const cardDB = this._getCardDB();
     const out = new Set();
     const seen = new Set();
-    for (const cardName of (ps.hand || [])) {
+    for (const cardName of this.handNamen(playerIdx)) {
       if (seen.has(cardName)) continue;
       seen.add(cardName);
       const cd = cardDB[cardName];
@@ -34177,7 +34177,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     if (!ps) return {};
     const db = this._getCardDB();
     const result = {};
-    for (const cn of new Set(ps.hand || [])) {
+    for (const cn of this.handNamen(playerIdx)) {
       const cd = db[cn];
       if (!cd || !hasCardType(cd, 'Creature')) continue;
       if (loadCardEffect(cn)?.freiwilligeZusatzaktion === true) continue;
@@ -37200,7 +37200,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     if (!ps) return [];
     const custom = [];
     const seen = new Set();
-    for (const cardName of (ps.hand || [])) {
+    for (const cardName of this.handNamen(playerIdx)) {
       if (seen.has(cardName)) continue;
       seen.add(cardName);
       const script = loadCardEffect(cardName);
@@ -37239,19 +37239,18 @@ this._deathWatch = (this._deathWatchStack || []).length
   getSummonBlocked(playerIdx) {
     const ps = this.gs.players[playerIdx];
     if (!ps) return [];
-    const blocked = [];
-    for (const cardName of (ps.hand || [])) {
+    const blocked = this.gesperrteKartennamen(playerIdx, (cardName) => {
       const script = loadCardEffect(cardName);
-      if (script?.canSummon) {
-        try {
-          const dummyCard = new CardInstance(cardName, playerIdx, 'hand');
-          const ctx = this._createContext(dummyCard, { event: 'canSummonCheck' });
-          if (!script.canSummon(ctx)) blocked.push(cardName);
-        } catch (err) {
-          console.error(`[Engine] canSummon check failed for "${cardName}":`, err.message);
-        }
+      if (!script?.canSummon) return false;
+      try {
+        const dummyCard = new CardInstance(cardName, playerIdx, 'hand');
+        const ctx = this._createContext(dummyCard, { event: 'canSummonCheck' });
+        return !script.canSummon(ctx);
+      } catch (err) {
+        console.error(`[Engine] canSummon check failed for "${cardName}":`, err.message);
+        return false;
       }
-    }
+    });
     // Generic hand-summon-lock-except-self: any card in hand whose
     // script opts in via `handSummonLockExceptSelf: true` (Grinning
     // Cat etc.) blocks every OTHER Creature in that hand from being
@@ -37269,7 +37268,7 @@ this._deathWatch = (this._deathWatchStack || []).length
         }
         if (lockerNames.size > 0) {
           const seen = new Set(blocked);
-          for (const cardName of (ps.hand || [])) {
+          for (const cardName of this.handNamen(playerIdx)) {
             if (seen.has(cardName)) continue;
             if (lockerNames.has(cardName)) continue;
             const cd = cardDB[cardName];
@@ -37291,7 +37290,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       const { isGreatmawCreature } = require('./_greatmaw-shared');
       const cardDB = this._getCardDB();
       const seen = new Set(blocked);
-      for (const cardName of (ps.hand || [])) {
+      for (const cardName of this.handNamen(playerIdx)) {
         if (seen.has(cardName)) continue;
         const cd = cardDB[cardName];
         if (cd && hasCardType(cd, 'Creature') && !isGreatmawCreature(cardName, this)) {
@@ -37574,6 +37573,12 @@ this._deathWatch = (this._deathWatchStack || []).length
     const ps = this.gs.players[playerIdx];
     if (!ps) return [];
     return this.gesperrteKartennamen(playerIdx, (name, ausVorrat) => this._artefaktUnspielbar(playerIdx, name, ausVorrat));
+  }
+
+  /** Namen der Karten, die `playerIdx` „von der Hand" spielt: Hand und benutzbarer Vorrat (True Fairy Crestina) — Grundlage jeder Namensliste für den Client (Ziele, Plätze, Sperren). */
+  handNamen(playerIdx) {
+    const ps = this.gs.players[playerIdx];
+    return [...new Set([...(ps?.hand || []), ...(this.isCreationZoneUsable(playerIdx) ? ps?.creationZone || [] : [])])];
   }
 
   /**
@@ -38237,7 +38242,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     if (ps?._freeArtifactNames?.[cardName]) return 0;
     const ausDeck = this._deckSpielScope?.cardName === cardName ? { ausDeck: true } : {};
     const preis = (i) => { const p = this.artifactPlayCost(playerIdx, cardName, i, ausDeck); return Math.max(0, p.rawCost * level - p.costReduction) * p.faktor; };
-    if (Number.isInteger(handIdx) && handIdx >= 0) return preis(handIdx);
+    if (Number.isInteger(handIdx)) return preis(handIdx);   // -1: aus Crestinas Vorrat oder dem Deck, kein Handrabatt
     const kopien = this._deckSpielScope?.cardName === cardName ? [] : (ps?.hand || []).flatMap((n, i) => (n === cardName ? [preis(i)] : []));   // aus dem Deck gespielt: keine Handkarte
     return kopien.length ? Math.min(...kopien) : preis(-1);
   }
@@ -38247,7 +38252,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     const ps = this.gs.players[playerIdx];
     if (ps?._freeArtifactNames?.[cardName]) return Infinity;
     const ausDeck = this._deckSpielScope?.cardName === cardName;
-    const plaetze = ausDeck ? [-1] : Number.isInteger(handIdx) && handIdx >= 0 ? [handIdx] : [-1, ...(ps?.hand || []).flatMap((n, i) => (n === cardName ? [i] : []))];
+    const plaetze = ausDeck ? [-1] : Number.isInteger(handIdx) ? [handIdx] : [-1, ...(ps?.hand || []).flatMap((n, i) => (n === cardName ? [i] : []))];
     return Math.max(...plaetze.map(i => this.artifactPlayCost(playerIdx, cardName, i, ausDeck ? { ausDeck: true } : {}).costReduction));
   }
 
@@ -48632,7 +48637,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     if (!ps) return { cards: [], heroIdx: -1, owner: -1 };
     const cards = [];
     let heroIdx = -1;
-    for (const cardName of (ps.hand || [])) {
+    for (const cardName of this.handNamen(playerIdx)) {
       if (cards.includes(cardName)) continue;
       if (this._getCardDB()[cardName]?.cardType === 'Ability') continue;   // Anlegen ist kein Diebstahl; die Aktivierung sperren die Ability-Listen je Stufe
       const idx = this.borisBlockIdx(cardName, playerIdx);
@@ -63729,10 +63734,10 @@ this._deathWatch = (this._deathWatchStack || []).length
    */
   stufenHinweise(playerIdx) {
     const ps = this.gs.players[playerIdx];
-    if (!ps || !Array.isArray(ps.hand) || ps.hand.length === 0) return null;
+    if (!ps || this.handNamen(playerIdx).length === 0) return null;
     const db = this._getCardDB();
     const out = {};
-    for (const name of new Set(ps.hand)) {
+    for (const name of this.handNamen(playerIdx)) {
       const cd = db[name];
       if (!cd || typeof loadCardEffect(name)?.levelOffsetForHero !== 'function') continue;
       const map = {};
@@ -64584,7 +64589,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       if (!hero?.name || hero.hp <= 0) continue;
       const strict = [];
       const seen = new Set();
-      for (const cn of (ps.hand || [])) {
+      for (const cn of this.handNamen(playerIdx)) {
         if (seen.has(cn)) continue;
         seen.add(cn);
         const cd = cardDB[cn];
@@ -64602,7 +64607,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     // Übernommene Heroes der anderen Brettseite: `fremd[heroIdx]` (sonst läse der Klickweg die Liste des eigenen Heroes derselben Spalte)
     for (const { physOwner, heroIdx, hero } of this.heroesControlledBy(playerIdx)) {
       if (physOwner === playerIdx || !(hero?.hp > 0)) continue;
-      const namen = [...new Set(ps.hand || [])].filter(cn => {
+      const namen = this.handNamen(playerIdx).filter(cn => {
         const cd = cardDB[cn];
         if (cd?.cardType !== 'Creature') return false;
         try { return this.heroMeetsLevelReq(physOwner, heroIdx, cd, { noPlacementBypass: true, levelSourcePi: playerIdx }); } catch { return false; }
@@ -64625,7 +64630,7 @@ this._deathWatch = (this._deathWatchStack || []).length
         && !this._isHeroEffectSilenced(playerIdx, hi);   // W7a: ruhender Held leuchtet nicht
       const bypassed = [];
       const seen = new Set();
-      for (const cn of (ps.hand || [])) {
+      for (const cn of this.handNamen(playerIdx)) {
         if (seen.has(cn)) continue;
         seen.add(cn);
         const cd = cardDB[cn];
@@ -79501,7 +79506,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     if (!ps) return {};
     const raus = {};
     const gesehen = new Set();
-    for (const cardName of (ps.hand || [])) {
+    for (const cardName of this.handNamen(playerIdx)) {
       if (gesehen.has(cardName)) continue;
       gesehen.add(cardName);
       const script = loadCardEffect(cardName);

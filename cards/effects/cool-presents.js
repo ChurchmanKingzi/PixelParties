@@ -153,7 +153,7 @@ module.exports = {
     }
 
     // Preis wie im Zielwaehler angezeigt: Rabatte einmal auf die Summe.
-    const totalCost = engine.stufenArtefaktPreis(pi, CARD_NAME, targets.length, require('./_hand-resolve').getResolvingHandIndex(ps));
+    const totalCost = engine.stufenArtefaktPreis(pi, CARD_NAME, targets.length, require('./_hand-resolve').preisPlatz(ps));
     // Bezahlbarkeit inkl. Kreditrahmen (16.8.): ohne den blockiert
     // diese Zeile genau die Zahlung, die der Ziel-Waehler oben
     // bereits erlaubt hat — Als Book-of-Doom-Report.

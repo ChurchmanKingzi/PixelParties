@@ -314,11 +314,15 @@ function TriggerCardSlot({ name }) {
  * `besterEquipHeldRabatt` ist der groesste davon: eine Ausruestung ist
  * spielbar, sobald sie auf IRGENDEINEM Helden bezahlbar ist.
  */
-function equipHeldRabatt(me, handIdx, heroIdx) {
-  return (((me && me.handEquipHeroReductions) || {})[handIdx] || {})[heroIdx] || 0;
+/** Nachlass je Platz: Handkarten (`handCostReductions`) bzw. Crestinas Vorrat (`creationCostReductions`) — dieselbe Platznummer meint dort eine andere Karte. */
+function platzRabatt(me, idx, fromCreation) {
+  return ((me && (fromCreation ? me.creationCostReductions : me.handCostReductions)) || {})[idx] || 0;
 }
-function besterEquipHeldRabatt(me, handIdx) {
-  const m = ((me && me.handEquipHeroReductions) || {})[handIdx];
+function equipHeldRabatt(me, handIdx, heroIdx, fromCreation) {
+  return (((me && (fromCreation ? me.creationEquipHeroReductions : me.handEquipHeroReductions)) || {})[handIdx] || {})[heroIdx] || 0;
+}
+function besterEquipHeldRabatt(me, handIdx, fromCreation) {
+  const m = ((me && (fromCreation ? me.creationEquipHeroReductions : me.handEquipHeroReductions)) || {})[handIdx];
   if (!m) return 0;
   // Werte können negativ sein (Possessed Blade: Preis × Abilities des Helden); lebende eigene Helden ohne Eintrag zählen als 0, besiegte gar nicht. Der beste Wert über alle möglichen Helden gilt.
   const helden = Array.isArray(me && me.heroes) ? me.heroes.map((h, i) => (h && h.name && h.hp > 0 ? i : -1)).filter(i => i >= 0) : null;
@@ -340,11 +344,11 @@ function equipHeldErlaubt(gameState, myIdx, cardName, ownerIdx, heroIdx) {
 /** Ist die Ausruestung `cardName` (Handplatz `handIdx`) auf dem Helden
  *  `heroIdx` der Seite `ownerIdx` bezahlbar? Zielheld-Rabatte gibt es nur fuer Helden,
  *  die der Spieler kontrolliert (Gegenseite: Schluessel `g<Index>`) — so rechnet auch der Server. */
-function equipBezahlbarAuf(me, myIdx, cardName, card, handIdx, ownerIdx, heroIdx) {
+function equipBezahlbarAuf(me, myIdx, cardName, card, handIdx, ownerIdx, heroIdx, fromCreation) {
   if (!card) return true;
   const preis = applyCrystalCostMods(me, cardName, card.cost || 0)
-    - ((me.handCostReductions || {})[handIdx] || 0)
-    - equipHeldRabatt(me, handIdx, ownerIdx === myIdx ? heroIdx : `g${heroIdx}`);
+    - platzRabatt(me, handIdx, fromCreation)
+    - equipHeldRabatt(me, handIdx, ownerIdx === myIdx ? heroIdx : `g${heroIdx}`, fromCreation);
   return goldKannZahlen(me, cardName, preis);
 }
 
@@ -43048,7 +43052,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
 
   /** Klickweg einer Ausrüstung: darf sie an diesen Hero? Gegenstück zu `sideFor` des Ziehwegs — eigene, übernommene (`kontrollAusruestZiele`), freiseitige und „a Hero your opponent controls"-Artefakte
    *  (`crossSidePlayableArtifacts`, Future Tech Control Device: auch besiegte/eingefrorene). */
-  const equipZielOk = (cardName, card, handIdx, owner, hi) => {
+  const equipZielOk = (cardName, card, handIdx, owner, hi, fromCreation) => {
     const hero = gameState.players?.[owner]?.heroes?.[hi];
     if (!hero?.name) return false;
     const fuehrt = hero.charmedBy ?? hero.permaControlBy ?? owner;
@@ -43058,7 +43062,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
       if (!(gameState.freeSideEquipArtifacts || []).includes(cardName)
           && (owner === myIdx ? fuehrt !== myIdx : !((gameState.kontrollAusruestZiele || {})[cardName] || []).some(z => z.owner === owner && z.heroIdx === hi))) return false;
     }
-    return equipHeldErlaubt(gameState, myIdx, cardName, owner, hi) && equipBezahlbarAuf(me, myIdx, cardName, card, handIdx, owner, hi);
+    return equipHeldErlaubt(gameState, myIdx, cardName, owner, hi) && equipBezahlbarAuf(me, myIdx, cardName, card, handIdx, owner, hi, fromCreation);
   };
 
   // Card graying logic based on phase
@@ -43307,8 +43311,8 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
         {
           // + bester Zielheld-Rabatt (Tsu'Ki): grau nur, wenn KEIN Held
           // die Ausruestung bezahlbar macht.
-          const handReduction = ((me.handCostReductions || {})[handIdx] || 0)
-            + besterEquipHeldRabatt(me, handIdx);
+          const handReduction = platzRabatt(me, handIdx, fromCreation)
+            + besterEquipHeldRabatt(me, handIdx, fromCreation);
           // Rusting Crystal aura: base cost doubled BEFORE reductions
           // (mirrors `applyRustingCrystalCostMultiplier` server-side).
           const baseAfterCrystal = applyCrystalCostMods(me, cardName, card.cost || 0);
@@ -44855,7 +44859,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
       //    Kartenskripte, deshalb schickt der Server die Namen.
       // Ohne beides graut die Oberflaeche Karten aus, die der Server
       // laengst erlaubt.
-      && goldKannZahlen(me, card.name, applyCrystalCostMods(me, card.name, card.cost || 0) - ((me.handCostReductions || {})[idx] || 0) - besterEquipHeldRabatt(me, idx));
+      && goldKannZahlen(me, card.name, applyCrystalCostMods(me, card.name, card.cost || 0) - platzRabatt(me, idx, fromCreation) - besterEquipHeldRabatt(me, idx, fromCreation));
     // "Artifact-activatable" is click-to-use (potions / Wheels-style). It
     // excludes Equipment AND Artifact-Creatures — both of those are drag-
     // to-hero plays instead. Reaction-subtype Artifacts (Invisibility
@@ -45391,7 +45395,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
           : (hero.charmedBy ?? hero.permaControlBy ?? side.owner) !== myIdx);
         // Nur Helden, auf denen die Ausruestung bezahlbar ist (Tsu'Ki-
         // Rabatt gilt nur fuer SIE, Als Befund 26.9.).
-        const bezahlbarAuf = (owner, hi) => equipBezahlbarAuf(me, myIdx, cardName, card, idx, owner, hi)
+        const bezahlbarAuf = (owner, hi) => equipBezahlbarAuf(me, myIdx, cardName, card, idx, owner, hi, fromCreation)
           && (isCrossSideEquip || kontrollRecht(gameState.players?.[owner]?.heroes?.[hi], 'ausruesten'))
           && equipHeldErlaubt(gameState, myIdx, cardName, owner, hi);   // + kartenEIGENE Heldenregel (Race Boat: nur 1 je Held)
         let targetHero = -1, targetSlot = -1, targetOwner;
@@ -45905,7 +45909,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
             // their free Zones light up; click a Hero → its left-most
             // free Zone; click a Zone → that Zone.
             const _cspFreeSide = (gameState.freeSideEquipArtifacts || []).includes(cardName);
-            const anyTarget = [myIdx, oppIdx].some(o => [0, 1, 2].some(hi => equipZielOk(cardName, card, fromCreation ? -1 : idx, o, hi)
+            const anyTarget = [myIdx, oppIdx].some(o => [0, 1, 2].some(hi => equipZielOk(cardName, card, idx, o, hi, fromCreation)
               && equipHeldHatPlatz(gameState.players[o], hi, cardName)));   // freie Basis-Zone ODER Equip-Stapel (Darion)
             if (anyTarget) {
               setCrossSidePlayPick({ cardName, handIndex: idx, fromCreation, card, isEquip: true, isFreeSideEquip: _cspFreeSide });
@@ -60544,7 +60548,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
           const _csppArmOk = !crossSidePlayPick?.isHeroActionArm
             || (!isOpp && ((gameState.effectPrompt?.heroIndicesByCard || {})[crossSidePlayPick.cardName] || []).includes(i));
           const _csppHeroEligible = !!crossSidePlayPick && _csppArmOk && (_csppIsEquip
-            ? equipZielOk(crossSidePlayPick.cardName, crossSidePlayPick.card, crossSidePlayPick.handIndex, pi, i)
+            ? equipZielOk(crossSidePlayPick.cardName, crossSidePlayPick.card, crossSidePlayPick.handIndex, pi, i, crossSidePlayPick.fromCreation)
             : hero?.hp > 0 && (!(gameState.oppSideOnlyCards || []).includes(crossSidePlayPick.cardName) || (isOpp ? hero.charmedBy !== myIdx : eigenerHeldAbgegeben(i))));
           const _csppHeroFreeSlot = _csppHeroEligible
             ? (() => {
@@ -61940,7 +61944,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
                 && _csppNurGegnerOk
                 && z < ((_csppSide.supportZones?.[i] || []).length || 3)
                 && (!_csppSlotIsEquip || (z < equipPlatzZahl(_csppSide, i, crossSidePlayPick.cardName)
-                  && equipZielOk(crossSidePlayPick.cardName, crossSidePlayPick.card, crossSidePlayPick.handIndex, pi, i)));
+                  && equipZielOk(crossSidePlayPick.cardName, crossSidePlayPick.card, crossSidePlayPick.handIndex, pi, i, crossSidePlayPick.fromCreation)));
               // Creature-originated ram (Bear Rider's dash, etc.) —
               // hide the Creature inside this Support Zone for the
               // duration of the flight so the player only sees ONE
@@ -64141,7 +64145,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
                   const czLevel = (me.creationLevels || {})[item.origIdx] ?? null;
                   const czKosten = (() => {
                     if (czCard?.cost == null || czCard.costLabel) return null;
-                    const k = applyCrystalCostMods(me, cardName, czCard.cost);
+                    const k = applyCrystalCostMods(me, cardName, czCard.cost) - platzRabatt(me, item.origIdx, true);
                     return k !== czCard.cost ? Math.max(0, k) : null;
                   })();
                   const czNotes = [];

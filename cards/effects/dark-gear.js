@@ -180,7 +180,7 @@ module.exports = {
     const targetInst = target.cardInstance;
     const cd = (targetInst ? engine.getEffectiveCardData(targetInst) : null) || cardDB[target.cardName];
     const level = cd?.level != null ? engine.originalStufe(cd) : 1;   // stufe-ok: hat sie überhaupt eine Stufe?
-    const totalCost = engine.stufenArtefaktPreis(pi, 'Dark Gear', level, require('./_hand-resolve').getResolvingHandIndex(ps));
+    const totalCost = engine.stufenArtefaktPreis(pi, 'Dark Gear', level, require('./_hand-resolve').preisPlatz(ps));
 
     // Final gold check (may have changed since canActivate)
     // Bezahlbarkeit inkl. Kreditrahmen (16.8.): ohne den blockiert
