@@ -123,6 +123,26 @@ IDA = {
 }
 # Ida the Fire Princess: nur eine Drehung (Saat 2) ihres Originalkopfes auf Idas umgefärbtem Körper; die Bewegungen baut tools/skins.py (`prinzbild`)
 PRINZ_WER = 'chibi fire princess with a big head, straight black hair down to her shoulders, a round black topknot bun on top of her head tied with a brown and golden band, dark red robe with long dark red sleeves, black trousers, dark shoes'
+# Sett (2.1.2027): Drehung aus dem alten Sheet des Spielgestalters (vorn, Seite, Rücken als Vorgabe), Saat 5, Bewegungen Saat 1. Er hat keine Beine, das muss in jeden Auftrag. Seine Kapuze sucht figuren.py mit `scheitel`. D nimmt Bilder aus S.
+SETT_WER = 'chibi hooded necromancer with a big pointed black hood hat with a curled tip that hides the eyes, small bare hands, long black robe; he has no legs, the hem of his robe ends in short curling black tentacles he glides on'
+SETT_POSE = {'s':'standing on the curled hem of his robe, facing the viewer, both small hands held together in front of his chest','sw':'standing on the curled hem of his robe, facing the viewer and a little to the left, hands in front of his chest','w':'standing on the curled hem of his robe, side view facing left, hands in front of his chest','nw':'standing on the curled hem of his robe, seen diagonally from behind, facing away to the upper left','n':'standing on the curled hem of his robe, seen exactly from behind, no face visible'}
+SETT_REIN = ' Only the character moves: no legs or feet appear, no magic, no glow, no smoke, no flashes, no smears, no particles, no weapon, no skeleton. The hood stays on and never changes its shape. Hands keep their small normal size.'
+SETT = {
+ 'lauf':(16,0,'He glides {v} smoothly, leaning forward a little, the tentacles at the hem of his robe wriggle and crawl along the ground like an octopus, the tip of his hood sways. A full crawling cycle that keeps going, moving on the spot.'),
+ 'w':(8,1,'He ducks a little, then raises one arm straight up high with an open hand, as if pulling something up out of the ground, holds this for a moment, then returns to the starting pose.'),
+ 'a':(12,1,'He bends down deep and presses both open hands to the ground in front of him, then rises powerfully and lifts both arms high above his head, holds this for a moment, then returns to the starting pose.'),
+ 's':(12,1,'He crosses both arms in front of his chest, then sweeps both arms wide open to the left and the right like a conductor in front of an orchestra, chin up, holds this for a moment, then returns to the starting pose.'),
+ 'treffer':(8,1,'He is hit: his body jerks back {k}, his arms fly up, the robe flutters. He stays like this for a moment, then returns to the starting pose.'),
+ 'schleudern':(12,1,'He is thrown backwards through the air {f}. He flies like this helplessly with a fluttering robe, lands, then quickly gets back up into the starting pose.'),
+ 'wackeln':(8,1,'He is stunned and dizzy: arms hanging, his whole body wobbles and sways helplessly from side to side, the hem of his robe staying in place.'),
+ 'ko':(12,0,'He is knocked out: he sinks down, falls over and ends lying flat on the ground on his back, arms spread, robe spread out, not moving.'),
+ 'sieg':(12,1,'He throws both arms high into the air and laughs triumphantly with his head thrown back, shaking, for a while, then lowers them and returns to the starting pose.'),
+}
+# Setts Skelette: je Haltung nur EINE Drehung aus den Sheets (`/generate-8-rotations-v3`), benutzt sind allein die Schrägen (quellen/sett/skelette-schraeg.png): Archer Saat 1, zielend 2, Bogen ohne Pfeil 2 (Text: „holding a tall
+# brown wooden bow upright in front of him, no arrow“), mit Dolch 2, Knight 2, Knight ohne Waffe 1; dazu je ein Lauf aus 16 Bildern (sk_*, Saat 1). Alles andere sind die Originalbilder.
+SKELETTE = {'sett':'chibi hooded necromancer, big pointed black hood hat with a curled tip that covers the eyes, small visible face, small bare hands held together in front of the chest, long black robe whose hem ends in curling black tentacles instead of legs',
+ 'archer':'chibi skeleton archer with a big white skull, glowing green eyes, iron kettle hat with a green feather, bare white ribs and bones, a brown wooden bow slung over the back, red gloves, brown boots',
+ 'knight':'chibi skeleton death knight in heavy black spiked plate armor, horned black helmet with glowing red eyes, a huge black greatsword with a green glowing core carried upright on the back'}
 EFFEKTE = {
     'beben': 'One-shot ground effect seen from a low top-down camera, 10 frames, canvas about 144x96: a heavy slam cracks the stone ground. A flat elliptical shockwave ring of dust expands over the ground, dark jagged cracks spread from the center, small gray rock chunks hop up and fall, brown dust fades out at the end.',
     'aura': 'Looping energy aura around a standing man like an anime power-up, 8 frames, canvas about 64x80: tall pointed flame tongues of yellow, orange and red energy rise around an empty human-sized space in the middle and flicker upward, small pebbles and sparks float up, jagged energy arcs near the ground.',

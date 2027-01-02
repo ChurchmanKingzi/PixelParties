@@ -61,8 +61,8 @@ export function idaSchritt(k, dt) {
     for (const s of k.flammen) if (!s.weg && s.t > 0 && s.von !== b.von && Math.hypot(s.x - b.x, (s.y - b.y) / F) < 20) { s.weg = true; k.zeige('glitzer', s.x, s.y, { z: 6, ebene: 2 }); } for (const q of k.feuer) if (q.von !== b.von && Math.hypot(q.x - b.x, (q.y - b.y) / F) < 20) q.leben = Math.min(q.leben, q.t + .3);
   }
   for (const q of k.feuer) q.t += dt; k.wer = null;
-  for (const f of k.figuren) {
-    f.brennt = Math.max(0, (f.brennt || 0) - dt); if (f.anim === 'ko' || f.brennt > 0 || f.schutz > 0 || !trittauf(f)) continue;
+  for (const f of k.alle) {
+    f.brennt = Math.max(0, (f.brennt || 0) - dt); if (f.anim === 'ko' || f.weg || f.brennt > 0 || f.schutz > 0 || !trittauf(f)) continue;
     const q = k.feuer.find(q => q.t > .12 && q.t < q.leben && q.von.team !== f.team && Math.hypot(f.x - q.x, (f.y - q.y) / F) < q.r + 4); if (!q) continue; f.brennt = TAKT; f.blitz = Math.max(f.blitz || 0, .05); k.klang('zisch', f.x); k.zieheAb(f, q.schaden, q.von);
   }
   for (const d of k.dinge) { d.brennt = Math.max(0, (d.brennt || 0) - dt); if (d.brennt > 0) continue; const q = k.feuer.find(q => q.t > .12 && q.t < q.leben && Math.hypot(d.x - q.x, (d.y - q.y) / F) < q.r + d.r * .7); if (q && beschaedige(k, d, q.schaden)) d.brennt = TAKT * 2; }

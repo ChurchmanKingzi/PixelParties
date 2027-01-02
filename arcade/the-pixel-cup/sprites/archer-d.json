@@ -1,0 +1,1 @@
+{"sheet":"archer-d.png","frameWidth":96,"frameHeight":96,"frames":5,"frameMs":80,"loop":false,"layout":"horizontal","reihen":["r0","r1","r2","r3","r4","r5","r6","r7"],"richtungen":8,"fuss":[48,70],"dauer":[80,120,60,120,80],"teile":{"an":[0,2],"aktiv":[2,2],"aus":[4,1]},"marken":{"schlag":2}}

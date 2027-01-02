@@ -29,7 +29,7 @@ import figuren as F
 from figuren import Z, SEITEN, REIHEN, ROOT, ZIEL, AUSWAHL, rgb, lab, ist, inseln
 
 QS = os.path.join(F.HIER, 'quellen', 'skins')
-SKINS = {'delusional-monia': 'monia', 'lightning-fast-monia': 'monia', 'alien-invader-bartas': 'bartas', 'beato-the-golden-witch': 'beato', 'mega-warrior-karian': 'karian', 'ida-the-fire-princess': 'ida'}
+SKINS = {'delusional-monia': 'monia', 'lightning-fast-monia': 'monia', 'alien-invader-bartas': 'bartas', 'beato-the-golden-witch': 'beato', 'mega-warrior-karian': 'karian', 'ida-the-fire-princess': 'ida', 'sett-dunking-on-you': 'sett'}
 ANSICHTEN = ['s', 'sw', 'w', 'nw', 'n', 'ne', 'e', 'se']
 RECHTS = {'sw': 'se', 'w': 'e', 'nw': 'ne'}
 # Kleiderfarben, die im übertragenen Bild schwanken, auf die der Idle festgelegt (nur am Körper, nie am Kopf)
@@ -594,6 +594,52 @@ def idle_prinz():
     return blatt
 
 
+# ---- Sett Dunking on You ----------------------------------------------------------------------------------------------------------------------------------
+# Dieselbe Figur wie Sett, nur glimmt unter der Kapuze kein rotes Auge, sondern ein türkises auf der anderen Seite. Er schaut immer damit, auch wenn Sett die Augen zu hat.
+DUNK = 'sett-dunking-on-you'
+DUNKAUGE = {'s': [(31, 29, 'ffffff'), (31, 30, '000000'), (31, 33, '00ecfe'), (31, 34, '00ecfe')], 'sw': [(31, 27, 'ffffff'), (31, 28, '000000'), (31, 30, '00ecfe'), (31, 31, '00ecfe')], 'w': [(31, 26, '00ecfe'), (31, 27, '00ecfe')]}
+
+
+def dunkbild(a, v, d, dy, dx):
+    o = a.copy()
+    o[ist(a, [rgb('ff0000')])] = (*rgb('b47b31'), 255)
+    if v in DUNKAUGE:
+        t = np.zeros_like(a)
+        for y, x, h in DUNKAUGE[v]:
+            t[y, x] = (*rgb(h), 255)
+        t = np.roll(wende(t, d, F.kopf('sett', v, '', 0)), (dy, dx), (0, 1))
+        m = (t[..., 3] > 0) & (o[..., 3] > 0)
+        o[m] = t[m]
+    return F.rasten(o, PAL[DUNK])
+
+
+def dunk(bew, seite, k):
+    sch, i = bildnr('sett', bew, seite, k)
+    a = F.streifen('sett', *sch)[0][i]
+    v, d, dy, dx, _ = F._kopf[('sett', *sch)][i]
+    roh = F.ROH.get(('sett', sch[0], sch[1]))
+    return dunkbild(a, '' if roh and roh[0] <= i <= roh[1] else v, d, dy, dx)      # wo die Kapuze gemalt blieb, sieht man kein Auge
+
+
+def idle_dunk():
+    """Von vorn seine Hero-Idle (48 Bilder auf Setts 40 verteilt); sonst wie Sett."""
+    h, blatt = hero(DUNK), np.array(Image.open(os.path.join(ZIEL, 'sett-idle.png')).convert('RGBA'))
+    for r, (s, sp) in enumerate(REIHEN):
+        g = F.vorlage('sett', 'grund')[:, SEITEN.index(s) * Z:SEITEN.index(s) * Z + Z]
+        for k in range(40):
+            z = np.s_[r * Z:(r + 1) * Z, k * Z:(k + 1) * Z]
+            if s == 's':
+                o, q = np.zeros((Z, Z, 4), np.uint8), k * 48 // 40
+                o[16:49, 17:43] = h[:33, q * 26:q * 26 + 26]
+                blatt[z] = o
+                continue
+            a = blatt[z][:, ::-1] if sp else blatt[z]
+            dy = int(np.nonzero(a[..., 3].any(1))[0].min() - np.nonzero(g[..., 3].any(1))[0].min())
+            o = dunkbild(a, s, 0, dy, 0)
+            blatt[z] = o[:, ::-1] if sp else o
+    return blatt
+
+
 def bildnr(figur, bew, seite, k):
     """(Bewegung, Seite, Saat, Bild) hinter Spalte k des Blatts."""
     saat, l = AUSWAHL[figur][bew]['b'][seite]
@@ -611,6 +657,8 @@ def einzelbild(skin, bew, seite, k, rechts):
         return mega(bew, seite, k)
     if skin == PRINZ:
         return prinz(bew, seite, k)
+    if skin == DUNK:
+        return dunk(bew, seite, k)
     figur = SKINS[skin]
     sch, i = bildnr(figur, bew, seite, k)
     a = F.streifen(figur, *sch)[0][i]
@@ -790,7 +838,7 @@ def ohne_funkeln(o, skin, k):
 def backe(skin, bew):
     figur = SKINS[skin]
     if bew == 'idle':
-        Image.fromarray(idle_alien() if figur == 'bartas' else idle_gold() if figur == 'beato' else idle_mega() if figur == 'karian' else idle_prinz() if figur == 'ida' else idle_monia(skin)).save(os.path.join(ZIEL, f'{skin}-idle.png'), optimize=True)
+        Image.fromarray(idle_alien() if figur == 'bartas' else idle_gold() if figur == 'beato' else idle_mega() if figur == 'karian' else idle_prinz() if figur == 'ida' else idle_dunk() if figur == 'sett' else idle_monia(skin)).save(os.path.join(ZIEL, f'{skin}-idle.png'), optimize=True)
         return
     m = json.load(open(os.path.join(ZIEL, f'{figur}-{bew}.json'), encoding='utf-8'))
     A = AUSWAHL[figur][bew]

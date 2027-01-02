@@ -1,0 +1,1 @@
+{"sheet":"archer-lauf.png","frameWidth":96,"frameHeight":96,"frames":5,"frameMs":60,"loop":true,"layout":"horizontal","reihen":["r0","r1","r2","r3","r4","r5","r6","r7"],"richtungen":8,"fuss":[48,70],"dauer":[60,150,150,150,150],"teile":{"an":[0,1],"schleife":[1,4]},"marken":{}}

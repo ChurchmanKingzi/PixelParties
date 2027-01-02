@@ -12,13 +12,13 @@ import { Cpu } from '../js/cpu.js';
 import { DT } from '../js/figur.js';
 import { ARENEN, plaetze, innen, mitteVon } from '../js/arenen.js';
 
-const SPRITES = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'sprites'), GRENZE = 90;      // GRENZE: nach so vielen Sekunden zählt, wer mehr Anteil an Lebenspunkten hat
+const SPRITES = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'sprites'), GRENZE = 180;      // GRENZE: nach so vielen Sekunden zählt, wer mehr Anteil an Lebenspunkten hat (90 war zu kurz: Gegen Ida, die erst am Ende stark wird, sah Sett wie der Sieger aus, im Spiel verlor er fast immer)
 export const wuerfel = (a) => () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
-export function blaetter() { const B = {}; for (const d of fs.readdirSync(SPRITES)) { const m = /^(monia|bartas|beato|karian|ida)-(\w+)\.json$/.exec(d); if (m) (B[m[1]] = B[m[1]] || {})[m[2]] = JSON.parse(fs.readFileSync(path.join(SPRITES, d), 'utf8')); } return B; }
+export function blaetter() { const B = {}; for (const d of fs.readdirSync(SPRITES)) { const m = /^(monia|bartas|beato|karian|ida|sett|archer|knight|bard)-(\w+)\.json$/.exec(d); if (m) (B[m[1]] = B[m[1]] || {})[m[2]] = JSON.parse(fs.readFileSync(path.join(SPRITES, d), 'utf8')); } return B; }
 
 // Reichweite, in der eine Fähigkeit treffen kann: [von, bis, erlaubter Abstand quer zur Schlagrichtung]
-const WEITE = { monia: { w: [0, 160, 9], a: [0, 54, 99], s: [0, 92, 14], d: [0, 30, 99] }, bartas: { w: [18, 74, 24], a: [0, 80, 99], s: [40, 110, 34], d: [0, 36, 99] }, beato: { w: [0, 165, 99], a: [0, 80, 14], s: [0, 120, 99], d: [0, 30, 99] }, ida: { w: [20, 140, 26], a: [0, 95, 14], s: [40, 220, 30], d: [0, 29, 99] }, karian: { w: [30, 130, 30], a: [20, 76, 24], s: [0, 53, 99], d: [0, 72, 9] } };
-const PLATZ = { ida: { w: 80, a: 55, s: 130, d: 18 }, monia: { w: 90, a: 26, s: 60, d: 18 }, bartas: { w: 46, a: 30, s: 78, d: 30 }, beato: { w: 100, a: 45, s: 60, d: 18 }, karian: { w: 60, a: 55, s: 30, d: 56 } };
+const WEITE = { monia: { w: [0, 160, 9], a: [0, 54, 99], s: [0, 92, 14], d: [0, 30, 99] }, bartas: { w: [18, 74, 24], a: [0, 80, 99], s: [40, 110, 34], d: [0, 36, 99] }, beato: { w: [0, 165, 99], a: [0, 80, 14], s: [0, 120, 99], d: [0, 30, 99] }, ida: { w: [20, 140, 26], a: [0, 95, 14], s: [40, 220, 30], d: [0, 29, 99] }, karian: { w: [30, 130, 30], a: [20, 76, 24], s: [0, 53, 99], d: [0, 72, 9] }, sett: { w: [0, 400, 99], a: [0, 400, 99], s: [0, 400, 99], d: [0, 62, 11] } };
+const PLATZ = { ida: { w: 80, a: 55, s: 130, d: 18 }, monia: { w: 90, a: 26, s: 60, d: 18 }, bartas: { w: 46, a: 30, s: 78, d: 30 }, beato: { w: 100, a: 45, s: 60, d: 18 }, karian: { w: 60, a: 55, s: 30, d: 56 }, sett: { w: 120, a: 110, s: 130, d: 45 } };
 /** Eine Spielweise. was(bot, f, d) → Taste oder null; nah(bot, f) → Wunschabstand; stur: ohne Ausweichen und ohne auf Unverwundbare zu achten. */
 export const MOS = {
   ausgeglichen: null,                                  // die CPU des Spiels

@@ -14,6 +14,8 @@ export const ART = {
   beato: { gewicht: 'mittel', schwebt: 0, gang: 'lauf' },
   karian: { gewicht: 'mittel', schwebt: 0, gang: 'lauf' },
   ida: { gewicht: 'mittel', schwebt: 0, gang: 'lauf' },
+  sett: { gewicht: 'mittel', schwebt: 0, gang: 'lauf' },
+  archer: { gewicht: 'leicht', schwebt: 0, gang: 'lauf' }, knight: { gewicht: 'schwer', schwebt: 0, gang: 'lauf' }, bard: { gewicht: 'mittel', schwebt: 0, gang: 'lauf' },      // Setts Skelette; Tempo und Standfestigkeit setzt skelette.js
 };
 /** Kätzchen laufen alle gleich schnell, egal wer darin steckt. Als großer Falter fliegt Beato schneller als zu Fuß. */
 export const KATZENTEMPO = 88, FALTERTEMPO = 122, FALTERHOEHE = 12;
@@ -61,7 +63,7 @@ export class Figur {
   get steigtAuf() { return this.anim === 'schleudern' && this.teil === 'aus'; }
   /** Darf gerade eine neue Aktion beginnen? Sonst nur aus der Ruhe, beim Aufstehen und beim Erholen von einem leichten Treffer (so kann man zurückschlagen). */
   get bereit() { return !(this.katze > 0) && (this.frei || this.abbruch || this.steigtAuf || (this.anim === 'treffer' && this.teil === 'aus')); }
-  get tempo() { return this.katze > 0 ? KATZENTEMPO : this.anim === 'falter' ? FALTERTEMPO : this.art.tempo; }
+  get tempo() { return this.katze > 0 ? KATZENTEMPO : this.anim === 'falter' ? FALTERTEMPO : this.art.tempo * (this.schwung || 1); }      // schwung: das Lied des Bards (skelette.js)
   /** zeit: { vor, nach, treff } aus helden.js. Die Bilder vor dem Schlag dauern zusammen `vor`, die danach `nach` Sekunden (eine Schleife dazwischen kommt dazu). */
   aktion(anim, dauer = 0, zeit = null) {
     if (!this.bereit) return false; this.vx = this.vy = 0; this.starte(anim, dauer); this.seitDruck = 0; this.treff = zeit && zeit.treff != null ? zeit.treff : Infinity; this.gesamt = zeit ? zeit.vor + zeit.nach + ((anim === 's' || this.id === 'ida') && this.blatt.teile.schleife ? dauer : 0) : 1; if (zeit) this.dehne(zeit); return true;

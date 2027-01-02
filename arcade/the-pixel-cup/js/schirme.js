@@ -6,6 +6,7 @@ import { Bild } from './bild.js';
 import { Figur } from './figur.js';
 import { Kampf } from './kampf.js';
 import { zerbrich } from './objekte.js';
+import { zerfalle } from './skelette.js';
 import { HELDEN, KOEPFE, TASTEN } from './helden.js';
 import { vollerName } from './recolor.js';
 import { ARENEN } from './arenen.js';
@@ -36,6 +37,10 @@ export class Schirme {
     else if (id === 'karian') ({
       w: () => M.zelle(this.b['fx-fels'], 0, 5, -5, -3), a: () => { for (const [v, x, y] of [[0, 17, 15], [1, 8, 20], [2, 26, 20], [0, 4, 30], [2, 14, 29], [1, 22, 30], [0, 31, 31]]) M.zelle(this.b['fx-stachel'], v, 3, x - 6, y - 14); },
       s: () => { M.schweif({ winkel: 5.9, x: 17, y: 27, imTeil: 9, klein: true }); fig('d', 'aktiv', 0, 12, 32); }, d: () => fig('d', 'aktiv', 1, 8, 27) })[t]();
+    else if (id === 'sett') {      // W, A, S: das Skelett selbst; D: der Arm
+      const G = M.gruft, sk = (n, r, k, x, y) => { const e = G.gross(n, r, k, 1); g.drawImage(e.c, x - e.x, y - e.y); };
+      ({ w: () => { sk('archer-w', 0, 1, 15, 33); }, a: () => { sk('knight-d', 7, 2, 11, 36); }, s: () => sk('bard-idle', 0, 20, 16, 32), d: () => { const f = new Figur(id, this.fb[id], 7, 33, 0); f.look = look; f.starte('d'); f.ereignisse = []; f._teil(1); f.bild = f.a; f.imTeil = 1; f.hoehe = f.z = 0; f.arm = { weit: 13 }; M.figur(f); } })[t]();
+    }
     else if (id === 'ida') { const L = M.lohe; ({
       w: () => { L.ball(g, 21, 20, 7, .5, 3, 1.1); for (const [x, y, t] of [[4, 29, 1], [10, 23, 1.3], [5, 17, 1.6]]) L.boden(g, { x, y: y + 2, r: 3, t, leben: 9, phase: x }); }, a: () => { fig('a', 'aktiv', 2, 17, 30); for (const [x, y] of [[6, 9], [28, 9], [6, 29], [28, 29]]) L.ball(g, x, y, 2, .4, x, .6); },
       s: () => { for (const [, mal] of L.lawine(g, { x: 17, y: 30, u: [0, 1], t: 1.1, leben: 9, breit: 13, tief: 7, glut: .25 })) mal(); }, d: () => { fig('d', 'aktiv', 0, 11, 32); L.ball(g, 27, 19, 3, .4, 5, .8); } })[t](); }
@@ -62,14 +67,19 @@ export class Schirme {
   }
   /** HP wie in Pixel Parties: das Herz der Karten und die Zahl in Grün, zusammen mittig um x. */
   hp(n, x, y, z = 1) { const g = this.g, t = String(n), b = breite(t, z) + 11 * z, l = Math.round(x - b / 2); g.drawImage(this.bilder.hp, l, y - z, 9 * z, 8 * z); text(g, t, l + 11 * z, y, { farbe: GRUEN_TEXT, kontur: '#000000', gross: z }); }
+  /** So viel Knochenstaub hat Sett gerade bei sich: ein kleiner Schädel mit Zahl, rechts neben den HP. */
+  pulver(n, x, y) { const g = this.g, M = ['.kkkkkk.', 'khhhhhsk', 'khhhhhsk', 'khkkhkkk', 'khkkhkkk', 'khhkhssk', '.khhhsk.', '.kskssk.', '..kkkk..'], F = { k: '#08060c', h: '#fff8e8', s: '#c5b7a0' }; M.forEach((z, j) => [...z].forEach((c, i) => { if (F[c]) { g.fillStyle = F[c]; g.fillRect(Math.round(x) + 24 + i, Math.round(y) - 12 + j, 1, 1); } })); text(g, 'x' + n, x + 34, y - 10, { farbe: ['#fff8e8', '#c5b7a0'], kontur: '#08060c' }); }
+  /** Magisch (Stern) oder physisch (Faust): steht an jeder Fähigkeit, denn wer stumm ist, kann nichts Magisches. 9×9. */
+  artzeichen(art, x, y) { const g = this.g, M = art === 'magisch' ? ['....k....', '...khk...', '...khk...', '.kkhhmkk.', 'khhhmmmdk', '.kkmmdkk.', '...kmk...', '...kdk...', '....k....'] : ['..kkkkk..', '.khkhkhk.', 'khmhmhmdk', 'khmmmmmdk', 'kkkkmmmdk', 'khmmkmmdk', '.kmmmmdk.', '..kmmdk..', '..kkkkk..'], F = art === 'magisch' ? { k: '#170b28', h: '#d9c0ec', m: '#a159e9', d: '#58238c' } : { k: '#311402', h: '#f7e0b5', m: '#f4ae64', d: '#aa5300' }; M.forEach((z, j) => [...z].forEach((c, i) => { if (F[c]) { g.fillStyle = F[c]; g.fillRect(x + i, y + j, 1, 1); } })); }
   /** Schild über einer Figur: Name mittig, darunter die HP. (x, y) = Mitte über dem Kopf. */
   schild(name, n, x, y, farbe = '#ffffff') { text(this.g, name, x, y - 21, { an: 'm', farbe, kontur: '#08060c' }); this.hp(n, x, y - 10); }
   /** Die vier Fähigkeiten des Spielers. Sie sind immer bereit; nur solange gerade eine läuft, sind die anderen abgedunkelt. */
   leiste(f) {
     const g = this.g, S = 42, y = H - S - 12, x0 = Math.round(B / 2 - (4 * S + 3 * 6) / 2), frei = f.bereit;
     TASTEN.forEach((t, i) => {
-      const x = x0 + i * (S + 6), jetzt = f.aktiv && f.taste === t, hell = frei || jetzt; rahmen(g, x, y, S, S, jetzt ? '#ffffff' : hell ? '#fad54a' : '#4e3f2e'); g.drawImage(this.symbol(f.id, t, f.look), x + 4, y + 4); if (!hell) { g.fillStyle = raster(g, '#08060c', 9); g.fillRect(x + 4, y + 4, 34, 34); }
+      const x = x0 + i * (S + 6), art = HELDEN[f.id].faehig[t].art, gesperrt = f.stumm > 0 && art === 'magisch', jetzt = f.aktiv && f.taste === t, hell = (frei || jetzt) && !gesperrt; rahmen(g, x, y, S, S, jetzt ? '#ffffff' : hell ? '#fad54a' : '#4e3f2e'); g.drawImage(this.symbol(f.id, t, f.look), x + 4, y + 4); if (!hell) { g.fillStyle = raster(g, '#08060c', 9); g.fillRect(x + 4, y + 4, 34, 34); }
       g.fillStyle = '#08060c'; g.fillRect(x - 3, y - 5, 15, 13); g.fillStyle = hell ? '#fad54a' : '#6b4a2a'; g.fillRect(x - 2, y - 4, 13, 11); g.fillStyle = raster(g, hell ? '#be680e' : '#3a2412', 8); g.fillRect(x - 2, y + 4, 13, 3); text(g, t.toUpperCase(), x + 4.5, y - 2, { an: 'm', farbe: '#270d0c', kontur: null });
+      this.artzeichen(art, x + S - 9, y + S - 9); if (gesperrt) for (const [farbe, b] of [['#08060c', 2], ['#e73b41', 1]]) { g.fillStyle = farbe; for (let j = 0; j < 22; j++) for (const s of [j, 21 - j]) g.fillRect(x + 10 + s - b + 1, y + 10 + j, b * 2, 1); }      // stumm: durchgestrichen
     });
   }
   /** Große Ansage in der Mitte; k = 0..1 wie weit sie schon da ist. */
@@ -88,12 +98,13 @@ export class Schirme {
     }
     const p = this.probe, { f, ziel, kampf } = p, geh = (a, x, y) => { const dx = x - a.x, dy = (y - a.y) / .8; if (Math.hypot(dx, dy) > 5 || (a.anim !== 'idle' && Math.hypot(dx, dy) > 2)) a.gehe(dx, dy); else a.gehe(0, 0); };
     if (p.wunsch && f.bereit) {
-      const t = p.wunsch; p.wunsch = null; if (Math.abs(f.y - 156) < 8 && f.x < ziel.x) { f.y += (156 - f.y) * .5; } if (id === 'ida') f.hitze = p.hitze = ((p.zahl = (p.zahl || 0) + 1) % 3 + 2) % 3 / 2; if (kampf.faehigkeit(f, t, id === 'monia' && t === 'a' ? 2 : id === 'ida' && t === 'a' ? 2 : 0)) { p.taste = t; p.fern = id === 'bartas' && t === 's' ? 70 : id === 'beato' && t === 'w' ? 46 : id === 'karian' ? { w: 66, a: 74, s: 30, d: 48 }[t] : id === 'ida' ? { w: 50, a: 46, s: 62, d: 0 }[t] : 0; p.steht = 0; p.halte = id === 'beato' && t === 's' ? 2.6 : 0; }      // das Dreierkreuz liegt weiter draußen: der Partner läuft hinein
+      const t = p.wunsch; p.wunsch = null; if (Math.abs(f.y - 156) < 8 && f.x < ziel.x) { f.y += (156 - f.y) * .5; } if (id === 'ida') f.hitze = p.hitze = ((p.zahl = (p.zahl || 0) + 1) % 3 + 2) % 3 / 2; if (kampf.faehigkeit(f, t, id === 'monia' && t === 'a' ? 2 : id === 'ida' && t === 'a' ? 2 : 0)) { p.taste = t; p.fern = id === 'bartas' && t === 's' ? 70 : id === 'beato' && t === 'w' ? 46 : id === 'karian' ? { w: 66, a: 74, s: 30, d: 48 }[t] : id === 'ida' ? { w: 50, a: 46, s: 62, d: 0 }[t] : id === 'sett' ? { w: 62, a: 50, s: 56, d: 12 }[t] : 0; p.steht = 0; p.halte = id === 'beato' && t === 's' ? 2.6 : 0; }      // das Dreierkreuz liegt weiter draußen: der Partner läuft hinein
     }
     f.gedrueckt = p.halte > 0 ? 's' : null; if (p.halte > 0) { p.halte -= dt; if (f.anim === 'falter') { const w = kampf.zeit * 2.6; geh(f, 212 + Math.cos(w) * 30, 154 + Math.sin(w) * 17); } }      // S „gedrückt halten“: eine Runde als Schmetterling
     if (id === 'ida') f.hitze = p.hitze = p.hitze || 0;      // in der Vorführung wird sie mit jeder Fähigkeit heißer: kalt, halb, glühend
     if (id === 'karian') { p.steht += dt; if (kampf.stacheln.length && p.steht > 1) p.fern = Math.floor(p.steht / .9) % 2 ? 26 : 74; if (p.steht > 3.4) kampf.dinge.forEach(d => zerbrich(kampf, d)); }      // der Partner läuft durch die Stacheln; der Fels verschwindet wieder
-    if (f.frei) { p.taste = kampf.kreuze.length || kampf.falter.length || kampf.dinge.length || kampf.stacheln.length || kampf.lawinen.length || kampf.flammen.length ? p.taste : null; geh(f, 200, 156); if (f.anim === 'idle' && !p.taste) f.blick = 2; } if (!kampf.kreuze.length && !kampf.falter.length && !kampf.dinge.length && !kampf.stacheln.length && !kampf.lawinen.length && !kampf.flammen.length && f.frei) p.fern = 0;
+    if (id === 'sett') { p.steht += dt; for (const d of kampf.diener) { if (!(d.auftritt > 0) && !d.gezeigt) { d.gezeigt = true; d.ladung = .62; } if (d.id === 'bard') d.ladung = Math.min(1, d.ladung + dt * .2); if (d.uhr - (d.seitwann || (d.seitwann = d.uhr)) > 7.5) zerfalle(kampf, d); } }      // erst ein paar normale Angriffe, dann das Kunststück, dann zerfällt es, und er holt sich den Staub
+    if (f.frei) { p.taste = kampf.kreuze.length || kampf.falter.length || kampf.dinge.length || kampf.stacheln.length || kampf.lawinen.length || kampf.flammen.length || kampf.diener.length || kampf.staub.length ? p.taste : null; const st = kampf.staub.find(s => s.t > 1.2); geh(f, st ? st.x : 200, st ? st.y : 156); if (f.anim === 'idle' && !p.taste) f.blick = 2; } if (!kampf.kreuze.length && !kampf.falter.length && !kampf.dinge.length && !kampf.stacheln.length && !kampf.lawinen.length && !kampf.flammen.length && !kampf.diener.length && f.frei) p.fern = 0;
     if (ziel.frei) { geh(ziel, 200 + (p.fern || 30), 156); if (ziel.anim === 'idle') ziel.blick = 4; }
     for (p.rest += dt; p.rest >= 1 / 60; p.rest -= 1 / 60) { kampf.schritt(1 / 60); kampf.falter = kampf.falter.filter(q => q.von !== ziel); }      // eine getroffene Beato verwandelt den Vorführenden nicht
     for (const [n, x] of kampf.klaenge.splice(0)) if (n !== 'schritt' && this.beiKlang) this.beiKlang(n, x);

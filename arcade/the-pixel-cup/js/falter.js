@@ -32,14 +32,14 @@ export function zerstoere(k, x, y, r, wer) { let n = 0; for (const f of k.falter
 
 /** In ein Kätzchen verwandeln: laufen ja, Fähigkeiten nein, festes Kätzchen-Tempo für alle. */
 export function verwandle(k, a, dauer) {
-  if (a.anim === 'ko' || a.katze > 0 || a.katzenfrei > 0 || a.schutz > 0) return false; if (a.anim === 'falter') zerstreuen(k, a);
+  if (a.anim === 'ko' || a.weg || a.katze > 0 || a.katzenfrei > 0 || a.schutz > 0) return false; if (a.anim === 'falter') zerstreuen(k, a);
   a.katze = a.katzenzeit = dauer; a.taumel = Math.max(a.taumel || 0, TAUMEL); if (a.aktiv) { a.vx = a.vy = 0; a.starte('idle'); } k.zeige('verwandlung', a.x, a.y, { z: 8, ebene: 2 }); k.klang('katze', a.x); k.klang('miau', a.x); return true;
 }
 /** Ein Stich: 1 Schaden, kein Rückstoß, keine Unverwundbarkeit, unterbricht nichts (außer Ida, die ihre Lawine auflädt). */
-function stich(k, a, von) { if (a.anim === 'ko' || a.schutz > 0) return false; k.zieheAb(a, 1, von); a.blitz = Math.max(a.blitz || 0, .05); if (a.wehrlosBeimLaden) { a.treffe([0, 0], 'treffer', .5); k.klang('verpufft', a.x); } return true; }
+function stich(k, a, von) { if (a.anim === 'ko' || a.weg || a.schutz > 0) return false; k.zieheAb(a, 1, von); a.blitz = Math.max(a.blitz || 0, .05); if (a.wehrlosBeimLaden) { a.treffe([0, 0], 'treffer', .5); k.klang('verpufft', a.x); } return true; }
 
 export function falterSchritt(k, dt) {
-  for (const a of k.figuren) { a.katzenfrei = Math.max(0, (a.katzenfrei || 0) - dt); if (a.katze > 0) { a.katze -= dt; if (a.katze <= 0 || a.anim === 'ko') { a.katze = 0; a.katzenfrei = KATZENFREI(a.katzenzeit); if (a.anim !== 'ko') { k.zeige('verwandlung', a.x, a.y, { z: 8, ebene: 2 }); k.klang('zurueck', a.x); } } } }
+  for (const a of k.alle) { a.katzenfrei = Math.max(0, (a.katzenfrei || 0) - dt); if (a.katze > 0) { a.katze -= dt; if (a.katze <= 0 || a.anim === 'ko') { a.katze = 0; a.katzenfrei = KATZENFREI(a.katzenzeit); if (a.anim !== 'ko') { k.zeige('verwandlung', a.x, a.y, { z: 8, ebene: 2 }); k.klang('zurueck', a.x); } } } }
   const L = k.falter; for (let i = 0; i < L.length; i++) {
     const f = L[i]; if (f.weg) continue; f.t += dt; if (f.t >= f.leben) { f.weg = true; k.zeige('glitzer', f.x, f.y, { z: f.z, ebene: 2 }); continue; }
     const feinde = k.andere(f.von); let ziel = null, nah = 1e9; for (const a of feinde) { const d = abstand(a, f.x, f.y); if (d < nah) { nah = d; ziel = a; } }
@@ -78,7 +78,7 @@ export function boenSchritt(k, dt, schaden) {
     }
   }
   k.boeen = k.boeen.filter(b => b.t < BOE.leben);
-  for (const a of k.figuren) {
+  for (const a of k.alle) {
     if (!a.geweht) continue; const v = Math.hypot(a.vx, a.vy / .8); if (a.anim !== 'schleudern' && a.anim !== 'treffer' || v < 60) { a.geweht = null; continue; } if (v < WUCHT) continue;
     const wand = a.prall && (a.prall[0] * a.vx + a.prall[1] * a.vy) / (Math.hypot(a.vx, a.vy) || 1) > .45, von = a.geweht.von, anderer = k.andere(von).find(q => q !== a && !(q.schutz > 0) && abstand(q, a.x, a.y) < 13); if (!wand && !anderer) continue;
     if (a.prallDing) beschaedige(k, a.prallDing, schaden); a.geweht = null; const n = Math.round(schaden * Math.min(1.25, v / 340 + .35)); k.zeige('faustknall', a.x, a.y, { z: 14, ebene: 2 }); k.zeige('staub', a.x, a.y, { ebene: 0, gross: true }); k.ruckeln = Math.max(k.ruckeln, 5); k.stopp = .05; k.klang('wand', a.x);

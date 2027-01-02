@@ -21,6 +21,8 @@ AUSSCHNITT = {
     'mega-warrior-karian': ('skin_Mega_Warrior_Karian', 25, 0),
     'ida': ('Ida_the_Adept_of_Destruction', 24, 18),
     'ida-the-fire-princess': ('skin_Ida_the_Fire_Princess', 24, 11),
+    'sett': ('Sett_the_Adept_of_Necromancy', 23, 12),
+    'sett-dunking-on-you': ('skin_Sett_Dunking_on_You', 23, 12),
     'beato': ('Beato_the_Butterfly_Witch', 34, 34),
     'beato-the-golden-witch': ('skin_Beato_the_Golden_Witch', 24, 15),
 }

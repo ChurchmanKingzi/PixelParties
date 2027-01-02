@@ -3,6 +3,7 @@ import { text } from '../../shared/schrift.js';
 import { DING, STACHEL, wuchs } from './objekte.js';
 import { DREHUNG, WIRBEL } from './karian.js';
 import { Lohe } from './lohe.js';
+import { Gruft } from './gruft.js';
 import { grund } from './recolor.js';
 const B4 = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
 const SCHLAGHOEHE = 18;      // so hoch über dem Boden fährt die Klinge durch einen Fels: auf dem Schirm genau auf ihrer Bahn, im Raum durch seine vordere Hälfte, damit man Ein- und Ausstich sieht
@@ -10,7 +11,7 @@ const ZIEL = [[1, 0], [.7, .7], [.12, 1], [-.7, .7], [-1, 0], [-.7, -.7], [0, -1
 const dicht = (x, y, n) => B4[(y & 3) * 4 + (x & 3)] < n;
 /** blaetter: Name → {bild, m} (monia-w, fx-stern …). */
 export class Bild {
-  constructor(g, blaetter) { this.g = g; this.b = blaetter; this.tonlager = {}; this.feuer = new Map(); this.glut = null; this.lohe = new Lohe(blaetter); }
+  constructor(g, blaetter) { this.g = g; this.b = blaetter; this.tonlager = {}; this.feuer = new Map(); this.glut = null; this.lohe = new Lohe(blaetter); this.gruft = new Gruft(this); }
   zelle(q, r, k, x, y, bild = q.bild) { const { frameWidth: w, frameHeight: h } = q.m; this.g.drawImage(bild, k * w, r * h, w, h, Math.round(x), Math.round(y), w, h); }
   /** Gerasterte einfarbige Fassung eines Blatts (Nachbilder des Dashs). */
   ton(name, farbe, n) {
@@ -134,24 +135,25 @@ export class Bild {
     if (s.t >= auf + STACHEL.leben) i = s.t - auf - STACHEL.leben < STACHEL.zerfall * .5 ? 4 : 5; else if (t >= auf) i = Math.min(3, 1 + Math.floor((t - auf) / .05)); this.zelle(q, p.v, i, p.x - q.m.anker[0], p.y - q.m.anker[1]);
   }
   figur(f, kampf) {
-    if (f.katze > 0 && f.anim !== 'ko') { this.katze(f); if (f.anim === 'wackeln') this.sternchen(f, Math.round(f.x), Math.round(f.y) - 20); return; }
+    if (f.herr) { this.gruft.skelett(f); return; } if (f.katze > 0 && f.anim !== 'ko') { this.katze(f); if (f.anim === 'wackeln') this.sternchen(f, Math.round(f.x), Math.round(f.y) - 20); return; }
     const blatt = f.look + '-' + f.anim, q = this.b[blatt], [fx, fy] = q.m.fuss, hinten = f.blick >= 5; let x = Math.round(f.x) - fx, y = Math.round(f.y - f.hoehe - f.z) - fy;
     if (f.anim === 'wackeln' && f.teil === 'schleife') x += Math.floor(f.uhr * 30) % 2 ? 1 : -1;             // Beben in den Knochen
     if (f.anim === 'a' && f.id === 'bartas' && f.teil === 'schleife') x += Math.floor(f.uhr * 30) % 2;
     const aura = f.id === 'bartas' && f.anim === 'a' && f.teil === 'schleife';
     if (aura) { const a = this.b['fx-aura'], k = Math.floor(f.uhr * 14) % a.m.frames; this.zelle(a, 0, k, f.x - a.m.anker[0], f.y - a.m.anker[1] + 4); }
     const dreht = f.id === 'karian' && f.anim === 's' && f.teil === 'schleife', reihe = dreht ? (f.blick + Math.floor(f.imTeil / DREHUNG * 8)) % 8 : f.reihe;      // Wirbelattacke: seine Schlagpose durch alle acht Richtungen
-    if (f.id === 'ida') this.lohe.aura(this.g, f, x, y, reihe); if (f.id === 'karian') this.klinge(f, x, y, reihe, false, kampf); this.flammen(f, x, y, f.bild); this.fluegel(f, x, y, false); this.zelle(q, reihe, f.bild, x, y); if (hinten) this.flammen(f, x, y, f.bild, true); this.fluegel(f, x, y, true); if (f.id === 'karian') this.klinge(f, x, y, reihe, true, kampf);
-    if (f.id === 'ida') this.lohe.haende(this.g, f, x, y, reihe);
+    this.gruft.zustand(f, false); if (f.id === 'sett') this.gruft.arm(f, false); if (f.id === 'ida') this.lohe.aura(this.g, f, x, y, reihe); if (f.id === 'karian') this.klinge(f, x, y, reihe, false, kampf); this.flammen(f, x, y, f.bild); this.fluegel(f, x, y, false); this.zelle(q, reihe, f.bild, x, y); if (hinten) this.flammen(f, x, y, f.bild, true); this.fluegel(f, x, y, true); if (f.id === 'karian') this.klinge(f, x, y, reihe, true, kampf);
+    if (f.id === 'ida') this.lohe.haende(this.g, f, x, y, reihe); if (f.id === 'sett') this.gruft.arm(f, true);
     if (f.id === 'beato' && f.anim === 's') this.zelle(q, f.reihe, f.bild, x, y, this.ton(blatt, f.bild % 2 ? '#ffe874' : '#ffff87', Math.min(16, 3 * f.bild + 1)));      // sie wird immer goldener, bis sie ein Falter ist
-    if (f.blitz > 0) this.zelle(q, reihe, f.bild, x, y, this.ton(blatt, '#ffffff', 16)); else if (f.schutz > 0 && Math.floor(f.uhr * 15) % 2) this.zelle(q, f.reihe, f.bild, x, y, this.ton(blatt, '#ffffff', 7));      // Treffer; kurz geschützt nach dem Aufstehen
-    if (f.anim === 'wackeln') this.sternchen(f, x + 32, y + 14);
+    if (f.blitz > 0) this.zelle(q, reihe, f.bild, x, y, this.ton(blatt, '#ffffff', 16)); else if (f.segen > 0) this.zelle(q, reihe, f.bild, x, y, this.ton(blatt, '#ffe874', Math.floor(f.uhr * 8) % 2 ? 6 : 3)); else if (f.schutz > 0 && Math.floor(f.uhr * 15) % 2) this.zelle(q, f.reihe, f.bild, x, y, this.ton(blatt, '#ffffff', 7));      // Treffer; kurz geschützt nach dem Aufstehen
+    if (f.anim === 'wackeln') this.sternchen(f, x + 32, y + 14); this.gruft.zustand(f, true);
   }
   sternchen(f, x, y) {                                 // drei schattierte Sternchen kreisen flach um den Kopf
     const M = ['..h..', '.hgo.', 'hgggo', '.ggo.', '.o.o.'], F = { h: '#ffffff', g: '#fff196', o: '#e0a33e' }, g = this.g;
     for (let i = 0; i < 3; i++) { const w = f.uhr * 5 + i * Math.PI * 2 / 3, px = Math.round(x + Math.cos(w) * 12) - 2, py = Math.round(y + Math.sin(w) * 4) - 2; M.forEach((z, j) => [...z].forEach((c, k) => { if (F[c]) { g.fillStyle = F[c]; g.fillRect(px + k, py + j, 1, 1); } })); }
   }
   effekt(e) {
+    if (this.gruft.effekt(e)) return;
     if (e.art === 'zahl') { if (e.t > .8) { e.weg = true; return; } const h = Math.round(e.t < .12 ? e.t * 70 : 8 + e.t * 6); if (e.t < .6 || Math.floor(e.t * 30) % 2) text(this.g, String(e.n), e.x, e.y - e.z - h, { an: 'm', gross: e.gross ? 2 : 1, farbe: e.ding ? ['#c5b7a0', '#7f7f7f'] : e.gross ? ['#fff196', '#f9ac20', '#ee6428'] : ['#ffffff', '#f7e0b5'], kontur: '#270d0c' }); return; }
     const g = this.g, q = this.b['fx-' + e.art];
     if (q) { const k = Math.floor(e.t * 1000 / q.m.frameMs); if (k >= q.m.frames) { e.weg = true; return; } this.zelle(q, 0, k, e.x - q.m.anker[0], e.y - e.z - q.m.anker[1]); return; }
@@ -179,9 +181,11 @@ export class Bild {
     for (const x of k.kreuze) { const q = this.b['fx-kreuz'], rest = x.zuender - x.t, tempo = rest < .35 ? 30 : 11; if (x.t < .1) { this.ellipse(x.x, x.y, 12 - x.t * 60, 6 - x.t * 30, '#ffffff', 12); continue; } this.zelle(q, 0, Math.floor(x.t * tempo) % q.m.frames, x.x - 16, x.y - 12); }
     for (const q of k.feuer) this.ellipse(q.x, q.y, q.r + 2, (q.r + 2) * .45, '#1a1a2e', 6); for (const s of k.flammen) if (s.t > 0) this.ellipse(s.x, s.y, s.r, s.r * .4, '#08060c', 7);
     for (const d of k.dinge) if (d.t > DING[d.art].flug) this.ellipse(d.x + 1, d.y + 1, 17 * (.35 + .65 * wuchs(d)), 7 * (.35 + .65 * wuchs(d)), '#08060c', 11);
+    for (const h of k.hagel) this.gruft.ziel(h); for (const d of k.diener) { const r = 8 * d.gr, i = k.figuren.indexOf(d.herr); this.ellipse(d.x, d.y, r, r * .42, '#08060c', 10); if (k.ringe && i >= 0) { this.ellipse(d.x, d.y, r + 3, r * .42 + 2, '#08060c', 16, .76); this.ellipse(d.x, d.y, r + 2, r * .42 + 1, k.ringe[i], 16, .78); } } for (const s of k.pfeile) this.ellipse(s.x - s.dx * 4, s.y - s.dy * 3, 4, 1.6, '#08060c', 8); for (const s of k.risse) this.ellipse(s.x, s.y, s.lang * (.35 + .65 * Math.abs(s.dy)), 3 + s.lang * .4 * Math.abs(s.dx), '#08060c', 5);
     k.figuren.forEach((f, i) => { this.schatten(f); if (k.ringe && f.anim !== 'ko') this.ring(f, k.ringe[i]); }); for (const s of k.sterne) this.ellipse(s.x, s.y, 5, 2, '#08060c', 8); for (const s of k.falter) this.ellipse(s.x, s.y, 2.4, 1.2, '#08060c', 9);
     const L = [...mitte.map(e => [e.art === 'geist' || e.art === 'ring' ? e.y - 2 : e.y, () => this.effekt(e)]), ...k.figuren.map(f => [f.y, () => this.figur(f, k)]), ...k.sterne.map(s => [s.y, () => { const q = this.b['fx-stern']; this.zelle(q, 0, Math.floor(s.t * 22) % q.m.frames, s.x - 10, s.y - s.z - 10); }]),
+      ...k.staub.map(s => [s.y - 3, () => this.gruft.staub(s)]), ...k.diener.map(d => [d.y, () => this.figur(d, k)]), ...k.pfeile.map(s => [s.y, () => this.gruft.fliegt(s)]), ...k.hagel.map(h => [h.y + h.r * .4, () => this.gruft.hagel(h)]), ...k.risse.map(s => [s.y + 4, () => this.gruft.riss(s)]),
       ...k.dinge.map(d => [d.y, () => this.ding(d, k)]), ...k.stacheln.flatMap(s => s.punkte.map(p => [p.y, () => this.stachel(s, p)])), ...k.falter.map(s => [s.y, () => this.falter(s)]), ...k.feuer.map(q => [q.y - 1, () => this.lohe.boden(this.g, q)]), ...k.flammen.filter(s => s.t > 0).map(s => [s.y, () => this.lohe.ball(this.g, s.x, s.y - 9, s.r * .62, s.t, s.phase)]), ...k.lawinen.flatMap(l => this.lohe.lawine(this.g, l)), ...k.boeen.map(s => [s.y, () => { const q = this.b['fx-boe']; if (s.t > .3 && Math.floor(s.t * 30) % 2) return; this.zelle(q, s.blick, Math.floor(s.t * 20) % q.m.frames, s.x - q.m.anker[0], s.y - 12 - q.m.anker[1]); }])];
-    L.sort((a, b) => a[0] - b[0]).forEach(l => l[1]()); oben.forEach(e => this.effekt(e)); k.fx = k.fx.filter(e => !e.weg);
+    L.sort((a, b) => a[0] - b[0]).forEach(l => l[1]()); for (const d of k.diener) this.gruft.balken(d); for (const f of k.figuren) if (f.stumm > 0 && f.anim !== 'ko') this.gruft.stumm(f, f.y - f.hoehe - Math.max(0, f.z) - 31); oben.forEach(e => this.effekt(e)); k.fx = k.fx.filter(e => !e.weg);
   }
 }

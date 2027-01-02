@@ -13,20 +13,23 @@ export const FARBEN = {
   aqua: { name: 'Aqua', rampe: ['#00213f', '#223962', '#1788bd', '#07aec5', '#3adfcb', '#7ce9dc', '#b6eff7'] }, rose: { name: 'Rose', rampe: ['#4b1021', '#710122', '#c80480', '#ea2f80', '#fc69c6', '#f8b4df', '#fae5eb'] },
   silver: { name: 'Silver', rampe: ['#222222', '#3e3e51', '#59606e', '#808898', '#a5b0c0', '#d2d2db', '#ffffff'] },
 };
-/** Ausnahmen von der Automatik: was = Farbton von…bis (Grad, darf über 360 laufen), 'grau' oder 'haut'; ohne = Recolors, die dem Aussehen selbst zu ähnlich sehen. */
+/** Setts Umriss auf seinem Porträt (28×28): die spitze Kapuze, darunter die Schultern. */
+const KUTTE = (x, y) => (y < 11 ? Math.abs(x - 14) < 1.5 + Math.max(0, y - 2) * .62 : Math.abs(x - 13.5) < 9.5) && y > 0;
+/** Ausnahmen von der Automatik: umriss = (x, y) → gehört im Porträt zur Figur (sonst zählen nur die Farben); was = Farbton von…bis (Grad, darf über 360 laufen), 'grau' oder 'haut'; ohne = Recolors, die dem Aussehen selbst zu ähnlich sehen. */
 const TEILE = {
   monia: { was: [195, 240], ohne: ['azure'] }, 'lightning-fast-monia': { was: [34, 56], ohne: ['gold'] }, 'delusional-monia': { was: [228, 285], ohne: ['violet'] },
   bartas: { was: 'grau', ohne: ['silver'] }, 'alien-invader-bartas': { was: 'haut', ohne: ['ember', 'gold'] },
   beato: { was: [338, 372], ohne: ['crimson'] }, 'beato-the-golden-witch': { was: [338, 372], ohne: ['crimson'] },
   karian: { was: [340, 371], ohne: ['crimson', 'violet'] }, 'mega-warrior-karian': { was: [340, 372], ohne: ['crimson'] },      // Karian: nur die Schärpe; das Violett der Robe hat auch seine Klinge
   ida: { was: [338, 372], ohne: ['crimson'] }, 'ida-the-fire-princess': { was: [338, 372], ohne: ['crimson'] },
+  sett: { was: 'grau', ohne: ['silver'], umriss: KUTTE }, 'sett-dunking-on-you': { was: 'grau', ohne: ['silver'], umriss: KUTTE },      // die Felsen auf seinem Kartenbild sind so grau wie er
 };
 
 const hsl = (r, g, b) => { r /= 255; g /= 255; b /= 255; const M = Math.max(r, g, b), m = Math.min(r, g, b), c = M - m; let h = 0; if (c) h = M === r ? ((g - b) / c + 6) % 6 : M === g ? (b - r) / c + 2 : (r - g) / c + 4; return [h * 60, M ? c / M : 0, r * .3 + g * .59 + b * .11, c]; };      // Farbton, Sättigung, Helligkeit, Buntheit
 const zahl = (h) => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
 const haut = (h, s, l) => h >= 12 && h <= 42 && l > .5 && s > .1 && s < .72;
 const im = (h, [a, b]) => (h >= a && h <= b) || (h + 360 >= a && h + 360 <= b);
-const FEUER = new Set([0xca2c29, 0xf47b22, 0xf6e70e, 0xf7f5b8, 0xff292d]);      // Flammen (Monia, Ida) und rote Augen behalten immer ihre Farbe
+const FEUER = new Set([0xca2c29, 0xf47b22, 0xf6e70e, 0xf7f5b8, 0xff292d, 0xff0000, 0x00ecfe]);      // Flammen (Monia, Ida) und glühende Augen behalten immer ihre Farbe
 const passt = (art, [h, s, l, c]) => l > .035 && (art === 'haut' ? h >= 12 && h <= 42 && l > .22 && s > .3 : haut(h, s, l) ? false : art === 'grau' ? c < .1 && l < .62 : c > .07 && s > .22 && im(h, art));
 
 /** Was lässt sich an diesem Aussehen umfärben? farben: Map Farbe (0xRRGGBB) → Zahl der Pixel, aus seiner Grundhaltung. Rückgabe { art, von, bis }: welche Farben, und ihre Helligkeit. */
@@ -74,9 +77,9 @@ export class RecolorBlaetter {
   teileVon(look) { const l = grund(look); if (this.T[l]) return this.T[l]; const d = this.daten(this.blaetter[l + '-idle'].bild)[2].data, n = new Map(); for (let i = 0; i < d.length; i += 4) if (d[i + 3] > 127) { const f = d[i] << 16 | d[i + 1] << 8 | d[i + 2]; n.set(f, (n.get(f) || 0) + 1); } this.farben = this.farben || {}; this.farben[l] = n; return this.T[l] = teile(l, n); }
   /** nurSprite: im Porträt (Kartenbild) nur Farben anfassen, die es so ähnlich in den umgefärbten Teilen der Figur gibt, damit der Hintergrund bleibt. */
   faerbe(bild, look, nurSprite = false) {
-    const T = this.teileVon(look), farbe = farbeVon(look), M = this.tafel[look] = this.tafel[look] || new Map(), [c, g, d] = this.daten(bild), p = new Uint32Array(d.data.buffer), eigene = nurSprite && [...this.farben[grund(look)].keys()].filter(f => umgefaerbt(f, T, farbe) !== f), nah = (f) => eigene.some(e => Math.hypot((e >> 16) - (f >> 16), (e >> 8 & 255) - (f >> 8 & 255), (e & 255) - (f & 255)) < 22); let alt = -1, neu = 0;
+    const T = this.teileVon(look), farbe = farbeVon(look), M = this.tafel[look] = this.tafel[look] || new Map(), [c, g, d] = this.daten(bild), p = new Uint32Array(d.data.buffer), eigene = nurSprite && [...this.farben[grund(look)].keys()].filter(f => umgefaerbt(f, T, farbe) !== f), nah = (f) => eigene.some(e => Math.hypot((e >> 16) - (f >> 16), (e >> 8 & 255) - (f >> 8 & 255), (e & 255) - (f & 255)) < 22); const umriss = nurSprite && (TEILE[grund(look)] || {}).umriss; let alt = -1, neu = 0;
     for (let i = 0; i < p.length; i++) {
-      const v = p[i]; if (v >>> 24 < 128) continue; if (v === alt) { p[i] = neu; continue; } alt = v; const f = (v & 255) << 16 | v & 0xff00 | v >> 16 & 255; let z = M.get(f); if (z === undefined) M.set(f, z = umgefaerbt(f, T, farbe)); if (nurSprite && !nah(f)) z = f;
+      const v = p[i]; if (v >>> 24 < 128) continue; if (v === alt && !umriss) { p[i] = neu; continue; } alt = v; const f = (v & 255) << 16 | v & 0xff00 | v >> 16 & 255; let z = M.get(f); if (z === undefined) M.set(f, z = umgefaerbt(f, T, farbe)); if (nurSprite && (!nah(f) || (umriss && !umriss(i % bild.width, Math.floor(i / bild.width))))) z = f;
       neu = p[i] = (v & 0xff000000 | (z & 255) << 16 | z & 0xff00 | z >> 16) >>> 0;
     }
     g.putImageData(d, 0, 0); return c;

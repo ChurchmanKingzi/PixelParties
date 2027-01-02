@@ -63,9 +63,9 @@ export function dingeSchritt(k, dt) {
   k.dinge = k.dinge.filter(d => !d.weg);
   for (const s of k.stacheln) { const vor = spitz(s); s.t += dt; if (!vor && spitz(s)) k.klang('stacheln', s.x); if (vor && !spitz(s)) k.klang('felsbricht', s.x); }
   k.stacheln = k.stacheln.filter(s => s.t < STACHEL.flug + STACHEL.ruhe + STACHEL.leben + STACHEL.zerfall);
-  for (const f of k.figuren) {                          // je Schritt ein Stich, und der erste sofort, sobald man einen Fuß hineinsetzt (oder die Stacheln unter einem aufgehen)
+  for (const f of k.alle) {                          // je Schritt ein Stich, und der erste sofort, sobald man einen Fuß hineinsetzt (oder die Stacheln unter einem aufgehen)
     const weg = f._ort ? Math.hypot(f.x - f._ort[0], (f.y - f._ort[1]) / .8) : 0; f._ort = [f.x, f.y]; f.stachelruhe = Math.max(0, (f.stachelruhe || 0) - dt);
-    const s = k.stacheln.find(s => spitz(s) && trifft(s, f) && s.punkte.some(p => entfernung(p, f.x, f.y) < STACHEL.nah)); if (f.anim === 'ko' || !ab(f) || !s) { if (!(f.stachelruhe > 0)) f.stachelweg = STACHEL.schritt; continue; }
+    const s = k.stacheln.find(s => spitz(s) && trifft(s, f) && s.punkte.some(p => entfernung(p, f.x, f.y) < STACHEL.nah)); if (f.anim === 'ko' || f.weg || !ab(f) || !s) { if (!(f.stachelruhe > 0)) f.stachelweg = STACHEL.schritt; continue; }
     f.stachelweg = (f.stachelweg === undefined ? STACHEL.schritt : f.stachelweg) + weg * (f.anim === 'schleudern' ? .35 : 1);      // wer hindurchgeschleudert wird, streift sie nur
     if (f.stachelweg < STACHEL.schritt || f.schutz > 0) continue; f.stachelweg = 0; f.stachelruhe = .5; f.blitz = Math.max(f.blitz || 0, .05); k.klang('pieks', f.x); k.zieheAb(f, STACHEL.schaden, s.von);
   }

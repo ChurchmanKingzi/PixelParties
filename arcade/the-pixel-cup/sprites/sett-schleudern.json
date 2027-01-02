@@ -1,0 +1,1 @@
+{"sheet":"sett-schleudern.png","frameWidth":64,"frameHeight":64,"frames":10,"frameMs":40,"loop":true,"layout":"horizontal","reihen":["r0","r1","r2","r3","r4","r5","r6","r7"],"richtungen":8,"fuss":[32,46],"dauer":[40,45,75,75,75,75,70,80,80,70],"teile":{"an":[0,2],"schleife":[2,4],"aus":[6,4]},"marken":{}}

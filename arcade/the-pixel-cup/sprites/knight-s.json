@@ -1,0 +1,1 @@
+{"sheet":"knight-s.png","frameWidth":96,"frameHeight":96,"frames":6,"frameMs":90,"loop":false,"layout":"horizontal","reihen":["r0","r1","r2","r3","r4","r5","r6","r7"],"richtungen":8,"fuss":[48,70],"dauer":[90,300,60,110,130,90],"teile":{"an":[0,2],"aktiv":[2,2],"aus":[4,2]},"marken":{"schlag":2}}
