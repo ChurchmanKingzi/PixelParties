@@ -27415,9 +27415,10 @@ this._deathWatch = (this._deathWatchStack || []).length
    * and expiresForPlayer matches the active player.
    *
    * Supports two-pass operation via opts.beforeStatusDamage:
-   *   true  → only expire buffs with expiresBeforeStatusDamage flag (Immortal, etc.)
-   *   false → only expire buffs WITHOUT that flag (Cloudy, etc.)
+   *   true  → vor Burn/Poison: Fristen der Art ENDE („until the end of …", „rest of the turn"): der Zug, zu dessen Beginn sie fällig sind, gehört nicht mehr dazu
+   *   false → nach Burn/Poison: Fristen der Art BEGINN (`fristBeginn`, „until the beginning of your next turn": Cloud Pillow)
    *   undefined → expire all matching buffs (legacy behavior)
+   * `expiresBeforeStatusDamage` am Eintrag legt den Durchgang ausdrücklich fest.
    * `opts.nurHeld`: nur die Fristen DIESES Heroes nachholen, der eben auf seinen Platz zurückkam (Fern, the Liberated Fairy).
    */
   async _processBuffExpiry(opts = {}) {
@@ -27425,6 +27426,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     const currentTurn = this.gs.turn;
     const activePlayer = this.gs.activePlayer;
     const filterEarly = opts.beforeStatusDamage;
+    const falscherDurchgang = (d) => typeof filterEarly === 'boolean' && filterEarly !== !!(d.expiresBeforeStatusDamage ?? !d.fristBeginn);
     let expired = false;
 
     // Status einer Creature mit festem Endzug (`<status>EndetZug`, Smoke Vial am White Sacrificial Bull).
@@ -27449,8 +27451,7 @@ this._deathWatch = (this._deathWatchStack || []).length
         if (!hero?.buffs || auslassen(hero)) continue;
         for (const [buffName, buffData] of Object.entries(hero.buffs)) {
           if (!this._ablaufFaellig(buffData.expiresAtTurn, buffData.expiresForPlayer, currentTurn, activePlayer)) continue;
-          if (filterEarly === true && !buffData.expiresBeforeStatusDamage) continue;
-          if (filterEarly === false && buffData.expiresBeforeStatusDamage) continue;
+          if (falscherDurchgang(buffData)) continue;
           await this.actionRemoveBuff(hero, pi, hi, buffName, { ablauf: true });
           expired = true;
         }
@@ -27506,8 +27507,7 @@ this._deathWatch = (this._deathWatchStack || []).length
           continue;
         }
         if (!this._ablaufFaellig(buffData.expiresAtTurn, buffData.expiresForPlayer, currentTurn, activePlayer)) continue;
-        if (filterEarly === true && !buffData.expiresBeforeStatusDamage) continue;
-        if (filterEarly === false && buffData.expiresBeforeStatusDamage) continue;
+        if (falscherDurchgang(buffData)) continue;
         // Snapshot the post-cleanse-immunity flag BEFORE the buff is
         // removed (the data goes away with the splice).
         const grantsCcImmune = !!buffData.grantsCcImmuneOnExpire;
@@ -27563,11 +27563,18 @@ this._deathWatch = (this._deathWatchStack || []).length
         }
         for (const [statusName, statusData] of Object.entries(Ruhe.mitRuhenden(hero))) {
           if (!statusData || typeof statusData !== 'object') continue;
+          const unten = statusData._fremd;   // unter einem Anhängsel (Decisive Defeat, Stowaway) liegende befristete Negierung
+          if (unten && this._ablaufFaellig(unten.expiresAtTurn, unten.expiresForPlayer, currentTurn, activePlayer) && !falscherDurchgang(unten)) {
+            if (unten._danach) statusData._fremd = unten._danach; else delete statusData._fremd;
+            expired = true;
+          }
           if (!this._ablaufFaellig(statusData.expiresAtTurn, statusData.expiresForPlayer, currentTurn, activePlayer)) continue;
-          if (filterEarly === true && !statusData.expiresBeforeStatusDamage) continue;
-          if (filterEarly === false && statusData.expiresBeforeStatusDamage) continue;
+          if (falscherDurchgang(statusData)) continue;
           await this.removeHeroStatus(pi, hi, statusName, { natuerlichesEnde: true });
+          // „until the beginning of your next turn" (Locke, Sparky Slime): eben erst frei geworden → immun, wie eine Creature (`cc_immune`) und wie beim Ablauf am Zugende.
+          const freiGeworden = statusName === 'negated' && statusData.fristBeginn && !Ruhe.mitRuhenden(hero).negated;
           if (statusName === 'negated') this._refreshWeakeningCrystalNegation({ reapply: true, onlyFor: pi, onlyHero: hi });   // Z2 (A08-20), s. processStatusExpiry
+          if (freiGeworden) await this.addHeroStatus(pi, hi, 'immune', {});
           expired = true;
         }
       }
@@ -36875,6 +36882,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       this._expireTurnEndAdditionalActions();
       await this._zugendeLoeschungenAusfuehren();   // v1307 (Crum)
       this._zugendeLevelZurueck();                  // „until the end of the turn": befristete Level-Erhoehungen fallen ab (Unwarranted Burst of Courage)
+      await this._schadensschutzZugende();          // Cheat Chair, Storm Piano
     }
 
     // Geliehene Identitaeten fallen ab (Future Tech Copy Device).
@@ -72631,7 +72639,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     // und faellt die Karte vorher, tritt sie an ihre Stelle (`anhaengselStatusHooks.onCardLeaveZone`).
     if (statusName === 'negated' && hero.statuses.negated?._fromAttachment && !statusOpts._fromAttachment) {
       const _stumm = this._isHeroEffectSilenced(playerIdx, heroIdx);
-      hero.statuses.negated._fremd = statusOpts;
+      hero.statuses.negated._fremd = this._statusVereinen({ statuses: { negated: hero.statuses.negated._fremd } }, playerIdx, 'negated', statusOpts);   // liegt dort schon eine: die längere Frist gilt
       this.log('status_add', { target: hero.name, status: statusName, owner: playerIdx, overlay: true });
       this.statusMelden(playerIdx, heroIdx, statusName, { source: opts.source, appliedBy: statusOpts.appliedBy, warStumm: _stumm, warAktiv: true });
       await this.statusMeldungenAbgeben();
@@ -72646,7 +72654,8 @@ this._deathWatch = (this._deathWatchStack || []).length
     // Einmal unheilbar bzw. „for the rest of the game", immer unheilbar: eine neue Anwendung hebt das nicht auf (Poison-Stapel: oben).
     if (statusName === 'burned') this._burnIstDauerhaft(statusOpts);
     if (hero.statuses[statusName]?.unhealable) statusOpts.unhealable = true;
-    if (hero.statuses[statusName]?.permanent && hero.statuses[statusName].expiresAtTurn == null) { statusOpts.permanent = true; delete statusOpts.duration; }   // `permanent` MIT Frist (Sparky Slime auf eigener Seite) endet trotzdem
+    // `permanent` MIT Frist endet trotzdem; eine quellgebundene Negierung (Bishop of Kings [B]) vererbt nichts: sie endet mit ihrer Quelle und legt sich selbst wieder auf.
+    if (hero.statuses[statusName]?.permanent && hero.statuses[statusName].expiresAtTurn == null && !hero.statuses[statusName].sourceBound) { statusOpts.permanent = true; delete statusOpts.duration; }
     let laengereFristLag = false;   // erneuert, aber die alte Frist reicht weiter: Verlängerer (Gon) legen nichts auf den fremden Rest drauf
     statusOpts = this._statusVereinen(hero, playerIdx, statusName, statusOpts);
     if ((statusName === 'stunned' || statusName === 'frozen') && hero.statuses[statusName] && typeof hero.statuses[statusName] === 'object' && !statusOpts.permanent) {   // `renew` bzw. Stun: der längere Timer gilt
@@ -72694,6 +72703,17 @@ this._deathWatch = (this._deathWatchStack || []).length
       return zug + n * ((duration || 1) - 1);
     };
     return ende(alt) > ende(neu) ? alt : neu;
+  }
+
+  /** Zugende des Trägers: eine überdeckte Negierung (`_fremd`, `_danach`) zählt wie eine offene herunter. Liefert, was danach noch gilt (`null`: nichts mehr). */
+  _ueberdeckteNegierungZaehlen(st) {
+    if (!st || st.sourceBound) return null;   // quellgebundene legen sich selbst wieder auf
+    const danach = this._ueberdeckteNegierungZaehlen(st._danach);
+    if (danach) st._danach = danach; else delete st._danach;
+    if (st.permanent || st.expiresAtTurn != null) return st;
+    if (!(st.duration > 1)) return danach;
+    st.duration--;
+    return st;
   }
 
   /** Wann endet dieser befristete Heldenstatus? Vergleichszahl (Zug × 2, +1 = am ENDE dieses Zuges); `Infinity` ohne eigene Frist. Ohne Angaben endet er mit dem nächsten Zug der Brettseite. */
@@ -72892,28 +72912,26 @@ this._deathWatch = (this._deathWatchStack || []).length
     }
   }
 
+  /**
+   * Schadensschutz „for the rest of the turn" (Cheat Chair, `endsAtTurnEnd`: endet mit GENAU dem Zug, in dem er entstand, `armedTurn`, egal wessen Zug) und „until the end of your next turn"
+   * (Storm Piano, `damage_proof`: Zugende des Kontrolleurs, außer im Zug der Entstehung). Läuft in `switchTurn` NACH den Zugende-Effekten: auch deren Schaden fällt noch in diesen Zug.
+   */
+  async _schadensschutzZugende() {
+    for (let pi = 0; pi < this.playerCount(); pi++) for (const [hi, hero] of (this.gs.players[pi]?.heroes || []).entries()) {
+      for (const [key, st] of Object.entries(hero?.statuses || {})) {
+        if (st && STATUS_EFFECTS[key]?.endsAtTurnEnd && (st.armedTurn == null || st.armedTurn <= this.gs.turn)) await this.removeHeroStatus(pi, hi, key, { natuerlichesEnde: true });
+      }
+    }
+    for (const { physOwner, heroIdx, hero } of this.heroesControlledBy(this.gs.activePlayer, { permanentOnly: true })) {
+      const dp = hero.statuses?.damage_proof;
+      if (dp && dp.armedTurn !== this.gs.turn) await this.removeHeroStatus(physOwner, heroIdx, 'damage_proof', { natuerlichesEnde: true });
+    }
+  }
+
   async processStatusExpiry(phaseName) {
     const ap = this.gs.activePlayer;
     const ps = this.gs.players[ap];
     if (!ps) return;
-
-    // ★ v1341: Status mit `endsAtTurnEnd` („for the rest of the turn",
-    // Cheat Chair) enden am Ende GENAU des Zuges, in dem sie entstanden
-    // (`armedTurn`) — egal, wessen Zug es ist; darum fuer BEIDE Seiten.
-    if (phaseName === 'END') {
-      for (let spi = 0; spi < this.playerCount(); spi++) {
-        const sps = this.gs.players[spi];
-        for (let hi = 0; hi < (sps?.heroes || []).length; hi++) {
-          const st = sps.heroes[hi]?.statuses;
-          if (!st) continue;
-          for (const key of Object.keys(st)) {
-            if (!STATUS_EFFECTS[key]?.endsAtTurnEnd || !st[key]) continue;
-            const seit = st[key].armedTurn;
-            if (seit == null || seit <= this.gs.turn) await this.removeHeroStatus(spi, hi, key, { natuerlichesEnde: true });
-          }
-        }
-      }
-    }
 
     if (phaseName === 'END') {
       this.gs._statusAblaufZug = this.gs.turn;   // `statusAblaufVorbei`
@@ -72922,13 +72940,6 @@ this._deathWatch = (this._deathWatchStack || []).length
       // dem, der sie führt. Zeitweise Übernahmen enden mit dem Zug (`_temporaereKontrolleZurueck`) und zählen darum nicht.
       for (const { physOwner: seite, heroIdx: hi, hero } of this.heroesControlledBy(ap, { permanentOnly: true })) {
         if (!hero.statuses) continue;
-        // damage_proof (Storm Piano, v628): „until the end of your next
-        // turn" — laeuft am Zugende des BESITZERS ab, sofern das nicht
-        // noch der Zug ist, in dem der Schutz entstand.
-        const dp = hero.statuses.damage_proof;
-        if (dp && dp.armedTurn !== this.gs.turn) {
-          await this.removeHeroStatus(seite, hi, 'damage_proof', { natuerlichesEnde: true });
-        }
         const st = () => Ruhe.mitRuhenden(hero);   // auch ruhende Status zählen ihre Restdauer herunter (Entscheidung 263)
         let clearedCC = false;
         if (st().frozen && st().frozen.endetMitZugVon == null) {   // `endetMitZugVon`: eigener Ablauf (`_taueMitZugende`)
@@ -72967,17 +72978,20 @@ this._deathWatch = (this._deathWatchStack || []).length
         // ★ Z2 (C05-02/-03): ebenso ANHAENGSEL-Negierung (Decisive Defeat, Stowaway: `_fromAttachment` /
         //   `permanent`) — sie lebt genau so lange wie die Karte (CARD_API: „Lasts as long as … remains
         //   attached"); die Karte nimmt sie selbst zurueck (Austritt, Heilen).
-        // ★ W24a (N1-09): eine fremde Negierung, die ueber der Anhaengsel-Negierung lag (`_fremd`), endet wie eine gewoehnliche.
-        if (st().negated?._fromAttachment && st().negated._fremd) {
-          delete st().negated._fremd;
-          this.log('status_remove', { target: hero.name, status: 'negated', owner: seite, overlay: true });
-        }
+        // ★ W24a (N1-09): eine fremde Negierung, die ueber der Anhaengsel-Negierung lag (`_fremd`), zaehlt und endet wie eine gewoehnliche.
         const neg = st().negated;
-        if (neg?._danach && neg._danach.expiresAtTurn == null && !neg._danach.permanent) {   // `_statusVereinen`: die überdeckte Negierung läuft mit
-          neg._danach.duration = (neg._danach.duration || 1) - 1;
-          if (neg._danach.duration <= 0) delete neg._danach;
+        for (const k of ['_fremd', '_danach']) {   // `_danach` (`_statusVereinen`): die überdeckte Negierung läuft mit
+          if (!neg?.[k]) continue;
+          const rest = this._ueberdeckteNegierungZaehlen(neg[k]);
+          if (rest) neg[k] = rest;
+          else {
+            delete neg[k];
+            if (k === '_fremd') this.log('status_remove', { target: hero.name, status: 'negated', owner: seite, overlay: true });
+          }
         }
-        if (neg && !neg.sourceBound && !neg._fromAttachment && !neg.permanent && neg.duration > 1) {
+        if (neg?.expiresAtTurn != null) {
+          // Feste Frist („until the beginning of your next turn": Locke, Sparky Slime): endet in `_processBuffExpiry`, wie Bound und Blinded.
+        } else if (neg && !neg.sourceBound && !neg._fromAttachment && !neg.permanent && neg.duration > 1) {
           // Mehrrundige Negierung (Null: „for 2 turns", Spielgestalter 23.12.2026) zaehlt wie Frost/Betaeubung je Zugende des Betroffenen herunter.
           neg.duration--;
           this.log('status_tick', { target: hero.name, status: 'negated', remaining: neg.duration });

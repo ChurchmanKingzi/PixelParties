@@ -67,7 +67,7 @@ function fristenNachSkip(engine, S, Ts) {
       // Unreasonable Anger (10.11.): „The next damage the user deals to a single target during your next turn …" — `buffs.unreasonable_anger.fenster[].runde` = GENAU dieser Zug
       // (Zeitfenster des Bonus). Fällt der Zug aus, rückt das Fenster auf den nächsten echten eigenen Zug (der Ablauf des Buffs, `expiresAtTurn`, steht oben im Standard-Stempel).
       for (const f of (hero.buffs?.unreasonable_anger?.fenster || [])) wert(f, 'runde');
-      for (const s of Object.values(hero.statuses || {})) { stempel(s); if (s && typeof s === 'object') { stempel(s._fremd); stempel(s._danach); } }
+      for (const s of Object.values(hero.statuses || {})) { stempel(s); if (s && typeof s === 'object') { stempel(s._fremd); stempel(s._fremd?._danach); stempel(s._danach); } }
       // Nasty Prank (24.10.): jeder gesperrte Name trägt seine eigene Frist (`statuses.pranked.names[Name]`, ENDE des nächsten gegnerischen Zuges).
       for (const e of Object.values(hero.statuses?.pranked?.names || {})) stempel(e);
       for (const g of (hero._tempAtkGrants || [])) stempel(g);
@@ -78,7 +78,11 @@ function fristenNachSkip(engine, S, Ts) {
       // Spott-Stempel am Helden (Puzzle-Editor): wie an der Kreatur.
       forcesTargeting(hero);
       // Zielregeln einer Karte, die nicht mehr auf dem Brett liegt (Stealthy Pursuit: „until the end of your next turn"; Dive Down: dieser Zug).
-      for (const b of (hero._targetBlockers || [])) wert(b, 'untilTurn');
+      // `fristBeginn` (Jack: „until the beginning of your next turn"): `untilTurn` ist der letzte Zug mit Schutz, gezählt wird der eigene danach.
+      for (const b of (hero._targetBlockers || [])) {
+        if (!b?.fristBeginn) wert(b, 'untilTurn');
+        else if (betrifft(b.untilTurn + 1)) { b.untilTurn += 2; n++; }
+      }
       wert((hero._fernVakant?.snap || hero)._thronForm, 'bis');   // ???, the Throne Robber: Pflicht-Abstieg am Ende des Gegnerzugs
     }
     // MOE Shield: „you cannot draw cards until the end of your next turn" — `drawLockedUntilTurn` = Zug, an dessen ENDE die Sperre fällt.

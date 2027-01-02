@@ -84,6 +84,13 @@ async function negationRuhen(engine, golem) {
  * „anderer Halter" sonst eine spätere Negierung (Diplomacy …) über deren Ablauf hinaus fest.
  */
 async function kreaturNegationEnde(engine, golem, inst) {
+  // Hält daneben eine fremde Karte die Negierung (Null, Skeleton Death Knight …), endet nur der eigene Anteil.
+  const buffs = inst.counters?.buffs || {};
+  if (Object.entries(buffs).some(([n, b]) => n !== 'water_golem_negated' && b?.clearCountersOnExpire?.includes('negated'))) {
+    delete inst.counters.negatedSourceBound;   // engine-direkt-ok: eigene Begleitmarke
+    await engine.actionRemoveCreatureBuff(inst, 'water_golem_negated', { ablauf: true, forceClear: true });
+    return;
+  }
   await engine.actionRemoveCreatureStatus(inst, 'negated', {
     natuerlichesEnde: true, sourceOwner: golem.controller ?? golem.owner, source: CARD_NAME, _wInst: golem.id,
   });
@@ -113,13 +120,18 @@ async function negationAuffrischen(engine, golem) {
       effectOnly: true,   // W4a (Al): Text sagt nur "effects are negated" -> leichte Form, Abilities laufen weiter
     });
   } else {
-    if (ziel.inst.counters?.negated || ziel.inst.counters?.cc_immune) return;   // eben erst frei geworden: noch immun, wie ein Hero (Entscheidung 163); der nächste Abgleich holt es nach
+    const c = ziel.inst.counters || {};
+    if (c.negated && c.buffs?.water_golem_negated) return;   // der eigene Anteil liegt schon
+    if (!c.negated && c.cc_immune) return;   // eben erst frei geworden: noch immun, wie ein Hero (Entscheidung 163); der nächste Abgleich holt es nach
+    // Schon von einer anderen Karte negiert: der eigene Anteil kommt als zweiter Halter dazu, sonst wäre die Creature nach deren Frist kurz frei.
+    const heilbar = !!c.negated && !!c.negatedCleansable;
     // Engine-direkt (1.12.2026): Seite der Quelle mitgeben — sonst sahen Sparkfly Attendant („unaffected by your opponent's cards"), Board of Kings und
     // die Negations-Wächter eine Negierung ohne Besitzer.
     await engine.actionNegateCreature(ziel.inst, CARD_NAME, { selfInflicted: false, sourceOwner: golem.controller ?? golem.owner });
     // Gegenstueck zu `sourceBound` beim Helden: der Badge soll auch
     // hier „solange der Golem steht" sagen statt „bis Zugende".
-    if (ziel.inst.counters?.negated) ziel.inst.counters.negatedSourceBound = CARD_NAME;   // engine-direkt-ok: Begleitmarke NACH dem Engine-Tor (`actionNegateCreature`), fällt mit dem Status
+    if (heilbar && ziel.inst.counters.negated) ziel.inst.counters.negatedCleansable = 1;   // engine-direkt-ok: Heilbarkeit der fremden Negierung bleibt
+    if (ziel.inst.counters?.buffs?.water_golem_negated) ziel.inst.counters.negatedSourceBound = CARD_NAME;   // engine-direkt-ok: Begleitmarke NACH dem Engine-Tor (`actionNegateCreature`), fällt mit dem Status
   }
 }
 
