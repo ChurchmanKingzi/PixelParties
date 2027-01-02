@@ -176,7 +176,7 @@ const folge = (t) => t.e.aktionsfolge(0).map(x => x.bezahlt);
     await t.e._runPostChainActions();
     out[name] = { gespielt, ladung: w.counters?.aaGrants?.[`creature_spell_cast_${w.id}`], folge: folge(t), gehandelt: t.ps.heroesActedThisTurn, hand: [...t.ps.hand] };
   }
-  // ★ Kent/Overflowing Chalice und Plant Golem (Spielgestalter 14.12.2026): keine Aktionssperre verhindert einen Place.
+  // ★ Kent, spielerweite Aktionssperre und Plant Golem (Spielgestalter 14.12.2026): keine Aktionssperre verhindert einen Place.
   for (const sperre of ['kent', 'chalice', 'golem']) {
     const t = neu({ hand: ['500 Piranhas in a Monster Suit', 'Nimble Monkee'] });
     t.gs.players[1].supportZones[0][0] = ['Nimble Monkee'];

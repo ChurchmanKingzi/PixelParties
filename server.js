@@ -6981,6 +6981,7 @@ function sendGameState(room, playerIdx, extra) {
       // expire by Giga Steroids' hooks. Read by the client to render
       // the "On Steroids" buff badge in the top-of-board strip.
       onSteroids: ps.onSteroids || false,
+      chaliceReady: ps._kelchZug === gs.turn && gs.currentPhase <= 3,   // Overflowing Chalice wartet auf den ersten Spell der Action Phase
       // v1004: offene Ladungen von „Mission of the Light Brigade" —
       // die Leiste oben links zeigt sie an.
       missionActions: room.engine ? room.engine.missionChargesLeft(pi) : 0,
@@ -8157,6 +8158,7 @@ function sendSpectatorGameState(room) {
       // expire by Giga Steroids' hooks. Read by the client to render
       // the "On Steroids" buff badge in the top-of-board strip.
       onSteroids: ps.onSteroids || false,
+      chaliceReady: ps._kelchZug === gs.turn && gs.currentPhase <= 3,   // Overflowing Chalice wartet auf den ersten Spell der Action Phase
       // v1004: offene Ladungen von „Mission of the Light Brigade" —
       // die Leiste oben links zeigt sie an.
       missionActions: room.engine ? room.engine.missionChargesLeft(spi) : 0,

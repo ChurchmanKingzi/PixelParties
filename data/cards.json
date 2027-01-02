@@ -15716,7 +15716,7 @@
     "hp": null,
     "atk": null,
     "cost": null,
-    "effect": "Your opponent chooses a Hero you control. That Hero may immediately perform an additional Action. You cannot perform Actions for the rest of the turn afterwards.",
+    "effect": "During this Action Phase, the first time a Hero you control uses a Spell, you may immediately use a Spell of a different Spell School with it afterwards as an additional Action.",
     "archetype": "",
     "setID": "PP MBS1",
     "banned": "",

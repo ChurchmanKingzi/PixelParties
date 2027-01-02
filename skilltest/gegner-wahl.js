@@ -25,7 +25,7 @@ const { loadCardEffect } = require('../cards/effects/_loader');
 /** Karten (aus der Hand, aktive Effekte, Abilities), die vorher fragen, gegen welchen Gegner sie sich richten. */
 const FRAGT = new Set([
   // aus der Hand
-  'Accusation', 'At the Source of the Light', 'Detection', 'Flashbang', 'Overflowing Chalice', 'Spreading Rumor',
+  'Accusation', 'At the Source of the Light', 'Detection', 'Flashbang', 'Spreading Rumor',
   'Alluring Light', 'Arcane Lamp', 'Betrayal', 'Boulder in a Bottle', 'Clash of Champions', 'Cool Presents',
   'Cute Conversion', 'Dark Gear', 'Deepsea Pirate', 'Deepsea Zombie', 'Divine Gift of Forgetting', 'Duel', 'Elusive Hind', 'Forbidden Zone',
   'Gather Intel', 'Golden Apple', 'Guard Duty', 'Hook-Up Haunting', 'Hot Skull Potato', 'Howling in the Night', 'I Found You!', 'Iceage',
