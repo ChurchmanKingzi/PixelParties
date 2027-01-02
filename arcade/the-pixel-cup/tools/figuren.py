@@ -471,6 +471,23 @@ def hals(a, o, k, seite, d, figur='monia'):
     return o
 
 
+def schlitze(a, k):
+    """PixelLab ließ beim Schlag schräg nach oben unter Monias Schulter waagrechte Schlitze im Rumpf, durch die der Hintergrund schien. Ein bis zwei leere Zeilen zwischen
+    Jacke und Jacke, dicht unter dem Kopf k, bekommen den Stoff von darunter oder darüber; Lücken zu Händen, Beinen und Jetpack bleiben."""
+    o, voll, stoff = a.copy(), a[..., 3] > 0, (a[..., 3] > 0) & (a[..., :3].max(-1) < 110) & (a[..., :3].max(-1).astype(int) - a[..., :3].min(-1) < 12)
+    ys, xs = np.nonzero(k[..., 3])
+    mitte = int(np.median(xs))
+    for x in range(max(1, mitte - 8), min(Z - 1, mitte + 8)):
+        for y in range(ys.max() - 3, min(Z - 3, ys.max() + 8)):
+            if voll[y, x] or not stoff[y - 1, x]:
+                continue
+            for h in (1, 2):
+                if stoff[y + h, x] and not voll[y:y + h, x].any():
+                    o[y:y + h, x] = max(a[y - 1, x], a[y + h, x], key=lambda c: int(c[0]))
+                    break
+    return o
+
+
 _roh = {}
 _kopf = {}      # (Figur, Bewegung, Seite, Saat) → je Bild (Kopfansicht, Drehung, dy, dx, Ausdruck): Dort setzt tools/skins.py die Köpfe der Skins ein
 
@@ -514,6 +531,8 @@ def streifen(figur, bew, seite, saat):
         a = setze(a, k, d, figur)
         if figur != 'bartas':
             a = hals(vorher, a, k, v, d, figur)
+        if figur == 'monia' and seite == 'nw' and bew in ('w', 'd'):
+            a = schlitze(a, k)
         if aus == 'schrei':                            # vom größeren gemalten Mund bleibt unter dem Kinn nichts stehen
             ys, xs = np.nonzero(k[..., 3])
             for y in range(ys.max() + 1, ys.max() + 4):
