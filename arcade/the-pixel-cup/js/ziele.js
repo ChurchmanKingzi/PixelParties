@@ -1,26 +1,28 @@
 // THE PIXEL CUP, Kern: Wen greift ein Computergegner an, und wer zieht gerade AGGRO auf sich? Nötig, sobald mehr als zwei kämpfen (Spielgestalter 2.1.2027). Zeichnet nicht und läuft in Node.
 // Für die Zielwahl zählen Nähe, Gefährlichkeit, wer wenig Leben hat, wer gerade offen dasteht, wer ihm selbst am meisten angetan hat (Groll) und die Aggro; wie viel wovon, sagt sein PROFIL.
 // Jeder CPU-Kämpfer bekommt je Match ein zufälliges Profil und behält es über alle Runden. Es wird NIRGENDS angezeigt: Man erkennt es nur daran, wie er kämpft.
-// AGGRO (REGEL: Nur wegzulaufen darf nie die beste Taktik sein): Jeder hat zwei Uhren, `untaetig` (kein Schaden ausgeteilt) und `heil` (keinen Schaden genommen). Läuft eine zu lange, wird er für
-// alle anderen zum lohnendsten Ziel, und sie jagen ihn (`f.gejagt`: nah heran, kurze Pausen, vorhalten, den Weg abschneiden; cpu.js). Schaden dreht die Uhren zurück, aber nur je Punkt ein Stück: Ein Kratzer aus der Ferne reicht nicht. Gilt für Spieler wie CPU.
+// AGGRO (REGEL: Nur wegzulaufen darf nie die beste Taktik sein): Jeder hat drei Uhren: `untaetig` (kein Schaden ausgeteilt), `heil` (keinen Schaden genommen) und `abseits` (kein Gegner näher als ABSEITS).
+// `abseits` trifft, wer sich zurückhält und von hinten schießt (2.1.2027: Beato gewann so zu viert 7 von 10 Runden, weil sie kaum etwas abbekam); sie läuft zurück, sobald er wieder mittendrin ist, normal Kämpfende
+// bleiben fast immer unter 7. Läuft eine zu lange, wird er für
+// alle anderen zum lohnendsten Ziel, und sie jagen ihn (`f.gejagt`: nah heran, kurze Pausen, vorhalten, den Weg abschneiden; cpu.js). Schaden dreht die ersten beiden zurück, aber nur je Punkt ein Stück: Ein Kratzer aus der Ferne reicht nicht. Gilt für Spieler wie CPU.
 // Alle Zahlen hierfür führt `verbuche`, gerufen von Kampf.zieheAb: Jeder Schaden braucht dafür einen Verursacher (`Kampf.wer`, siehe dort).
 const abstand = (a, b) => Math.hypot(a.x - b.x, (a.y - b.y) / .72), klemme = (x, a, b) => Math.max(a, Math.min(b, x));
 /** [ab … Sekunden, volle Aggro (1) nach … Sekunden]; danach steigt sie bis HOECHSTE weiter. JE_PUNKT: so viele Sekunden dreht ein Schadenspunkt die Uhr zurück. */
-export const AGGRO = { untaetig: [6, 12], heil: [9, 18] }, JE_PUNKT = 1, HOECHSTE = 1.5, JAGD = .7, RUHE = .3, WARNUNG = .5;      // gejagt wird ab JAGD und bis RUHE, also nicht nur bis zum ersten Kratzer
+export const AGGRO = { untaetig: [6, 12], heil: [9, 18], abseits: [4, 8] }, JE_PUNKT = 1, HOECHSTE = 1.5, JAGD = .7, RUHE = .3, ABSEITS = 60, WARNUNG = .5;      // gejagt wird ab JAGD und bis RUHE, also nicht nur bis zum ersten Kratzer
 
-export function neueUhren(f) { Object.assign(f, { untaetig: 0, heil: 0, gewalt: 0, gejagt: false, groll: new Map() }); }
+export function neueUhren(f) { Object.assign(f, { untaetig: 0, heil: 0, abseits: 0, gewalt: 0, gejagt: false, groll: new Map() }); }
 /** a verliert n Lebenspunkte durch von (null = unbekannt). */
 export function verbuche(a, n, von) {
   a.heil = Math.max(0, a.heil - n * JE_PUNKT); if (!von || von.team === a.team) return;
   von.untaetig = Math.max(0, von.untaetig - n * JE_PUNKT); von.gewalt += n; a.groll.set(von, (a.groll.get(von) || 0) + n);
 }
-export function uhrenSchritt(k, dt) { for (const f of k.figuren) { if (f.anim === 'ko') continue; f.untaetig += dt; f.heil += dt; f.gewalt *= Math.exp(-dt / 12); for (const [g, n] of f.groll) f.groll.set(g, n * Math.exp(-dt / 30)); }
+export function uhrenSchritt(k, dt) { for (const f of k.figuren) { if (f.anim === 'ko') continue; f.abseits = klemme(f.abseits + (k.andere(f).every(g => abstand(f, g) > ABSEITS) ? dt : -dt), 0, 24); f.untaetig += dt; f.heil += dt; f.gewalt *= Math.exp(-dt / 12); for (const [g, n] of f.groll) f.groll.set(g, n * Math.exp(-dt / 30)); }
   if (k.figuren.length < 3) return;      // im Duell gibt es nichts zu wählen, und die Balance dort (labor.mjs) bleibt unberührt
   const L = k.figuren.filter(f => f.anim !== 'ko'), hoch = Math.max(...L.map(aggro)); for (const f of L) f.gejagt = aggro(f) >= (f.gejagt ? RUHE : JAGD) && aggro(f) > hoch - .15;      // immer nur der Auffälligste
 }
 const stufe = (t, [ab, voll]) => klemme((t - ab) / (voll - ab), 0, HOECHSTE);
 /** 0 = nichts; ab WARNUNG sieht man es über seinem Kopf, ab JAGD machen die anderen Ernst. */
-export const aggro = (f) => stufe(f.untaetig, AGGRO.untaetig) + stufe(f.heil, AGGRO.heil);
+export const aggro = (f) => stufe(f.untaetig, AGGRO.untaetig) + stufe(f.heil, AGGRO.heil) + stufe(f.abseits, AGGRO.abseits);
 
 /** Gewichte der Zielwahl: naehe, gefahr (negativ = meidet Gefährliche), schwach, offen, rache, aggro, treue (bleibt beim Ziel), andrang (meidet Ziele, auf die schon andere losgehen), zufall.
  *  Spielweise: pause = Ruhe zwischen Aktionen (mal), drang = Anteil der Launen, in denen er ganz nah heranwill, scheu = Anteil, in denen er auf Abstand bleibt, rueckzug = darunter (Anteil Leben) hält er sich zurück. */

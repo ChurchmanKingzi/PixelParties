@@ -311,8 +311,12 @@ test('Zielwahl: nah, angeschlagen, gefährlich, Rache, Aggro – und jedes Profi
   const d = await gruppe(['monia', 'bartas', 'beato', 'karian'], { spieler: true }), P = [...d.profile]; assert.strictEqual(P[0], null); d.neueRunde(); assert.deepStrictEqual(d.koepfe.slice(1).map(c => c.P), P.slice(1).map(n => PROFILE[n]), 'dasselbe Profil in jeder Runde');
 });
 test('Aggro: Wer nichts tut, fällt auf; wer austeilt und einsteckt, nicht; ein Kratzer reicht nicht', async () => {
-  const { Kampf } = await lade(), { aggro, WARNUNG, JAGD } = await modul('ziele'), k = new Kampf(blaetter(), undefined, wuerfel(2)), [a, b, c] = ['monia', 'bartas', 'karian'].map((id, i) => k.dazu(id, 60 + i * 90, 110, 0));
+  const { Kampf } = await lade(), { aggro, WARNUNG, JAGD } = await modul('ziele'), k = new Kampf(blaetter(), undefined, wuerfel(2)), [a, b, c] = ['monia', 'bartas', 'karian'].map((id, i) => k.dazu(id, 60 + i * 45, 110, 0));
   for (let i = 0; i < 15 * 60; i++) { k.schritt(); if (i % 90 === 0) { b.lp = c.lp = 150; k.zieheAb(b, 5, c); k.zieheAb(c, 5, b); } } assert.ok(a.gejagt && aggro(a) >= JAGD); assert.ok(!b.gejagt && !c.gejagt && aggro(b) < WARNUNG); k.zieheAb(b, 1, a); k.schritt(); assert.ok(a.gejagt); k.zieheAb(b, 20, a); k.zieheAb(a, 20, b); k.schritt(); assert.ok(!a.gejagt);
+});
+test('Aggro: Wer sich zurückhält und von hinten schießt, wird gejagt, auch wenn er trifft und getroffen wird; mittendrin legt sich das wieder', async () => {
+  const { Kampf } = await lade(), k = new Kampf(blaetter(), { rand: [0, 0, 400, 256] }, wuerfel(2)), a = k.dazu('beato', 40, 110, 0), b = k.dazu('bartas', 200, 110, 0), c = k.dazu('karian', 235, 110, 0), lauf = (s) => { for (let i = 0; i < s * 60; i++) { k.schritt(); if (i % 60 === 0) for (const [x, y] of [[a, b], [b, c], [c, a]]) { y.lp = 150; k.zieheAb(y, 3, x); k.falter = []; } } };
+  lauf(3); assert.ok(!a.gejagt); lauf(6); assert.ok(a.gejagt); assert.ok(!b.gejagt && !c.gejagt); a.x = 165; lauf(8); assert.ok(!a.gejagt);
 });
 test('Weglaufen lohnt sich nicht: Wer allen ausweicht und erst den letzten Gegner angreift, gewinnt zu viert seltener als fair (Labor: tools/gruppe.mjs)', async () => {
   const { runde } = await import(pathToFileURL(path.join(A, 'tools', 'gruppe.mjs')).href), { KOEPFE } = await modul('helden'), B = blaetter(); let s = 0, n = 0; for (const id of KOEPFE) for (let i = 0; i < 12; i++) { const z = wuerfel(i * 977 + 5), r = runde(B, [{ id, art: 'wartet' }, ...[1, 2, 3].map(() => ({ id: KOEPFE[Math.floor(z() * KOEPFE.length)], art: null }))], 500 + i); n++; s += r.sieger === 0; } assert.ok(s / n < .25, `${s} von ${n}`);
