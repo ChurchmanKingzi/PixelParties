@@ -188,7 +188,7 @@ async function placeInvaderTokens(engine, pi, reservedSlot = null) {
     // ★ W16b (A02-deepsea-11): ein gelegter Token betritt die Support Zone — Eintritts-Fenster wie bei jeder Platzierung (Ruling 3.10./Welle 9 Q10:
     // „place" zählt für Trigger und Reaktionen; Aquatic Arrows, Cybug RHINOCEROS …). Pollution-/Mummy-Token feuern denselben Hook.
     await engine.runHooks('onCardEnterZone', {
-      enteringCard: placeRes.inst, toZone: 'support', toHeroIdx: chosen.heroIdx,
+      enteringCard: placeRes.inst, toZone: 'support', toHeroIdx: chosen.heroIdx, _summonedByPlayer: pi,   // gelegt hat ihn `pi`, auch beim Gegner (`engine.kartenSpieler`)
       _bypassDeadHeroFilter: true, _isPlacement: true,
     });
   }

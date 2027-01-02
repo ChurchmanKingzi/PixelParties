@@ -52,7 +52,11 @@ function freierStempel(engine, inst, pi) {
 }
 
 /** „You still need to pay its Cost": der Preis einer Reaktionskarte (Rusting Crystal verdoppelt „the Costs of all your other Artifacts"); Rabatte einer Handkopie gelten für die Karte aus dem Deck nicht. */
-const deckKartenPreis = (engine, pi, name, basis) => (basis > 0 ? applyRustingCrystalCostMultiplier(engine.gs, pi, name, basis, engine, { nichtAusHand: true }) : basis);
+const deckKartenPreis = (engine, pi, name, basis) => {
+  if (!(basis > 0)) return basis;
+  const preis = applyRustingCrystalCostMultiplier(engine.gs, pi, name, basis, engine, { nichtAusHand: true });
+  return preis - (engine._artefaktDauerRabatt?.(pi, name, preis) || 0);   // Academy-Skill Old Money
+};
 
 /** Spielbare Pfeile im Deck: [{ name, cost, count }] (je Name einmal, nach Namen). */
 function kandidaten(engine, pi, chainCtx) {
