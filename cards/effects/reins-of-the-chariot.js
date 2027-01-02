@@ -23,8 +23,8 @@ function ziele(engine, pi, ohne = new Set()) {
   const db = getCardDB();
   for (const { physOwner: s, heroIdx: hi } of permanentHeroes(engine, pi)) {
     for (const a of engine.getAbilityTargets(s, { heroIdx: hi })) if (!ohne.has(a.cardName)) out.push({ ...a, _ability: true });
-    for (const inst of engine.cardInstances) {
-      if (inst.zone !== ZONES.SUPPORT || inst.faceDown || engine.physicalSide(inst) !== s || inst.heroIdx !== hi) continue;
+    for (const inst of engine.kartenInSupportZones(s, hi)) {
+      if (inst.faceDown) continue;
       const cd = engine.getEffectiveCardData(inst) || db[inst.name];
       if (!cd || hasCardType(cd, 'Token') || inst.counters?.immovable || inst.counters?._cardinalImmune) continue;
       if (engine.countsAsAbilityInZone(inst.name, inst) || engine.istAbilityImSupport(inst)) continue;   // schon als Ability gelistet

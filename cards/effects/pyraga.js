@@ -61,7 +61,7 @@ const FLUGZEIT = 520;
 function lebt(engine, ich) {
   if (!ich || ich.zone !== 'support') return false;
   if (engine.creatureCurrentHp(ich) <= 0) return false;   // Z5: unversehrt = gedruckte HP
-  return engine.cardInstances.includes(ich);
+  return engine.liegtNoch(ich);
 }
 
 /** Nutzungszaehler der Instanz auf den aktuellen Zug bringen. */

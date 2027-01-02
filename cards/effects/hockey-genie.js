@@ -33,6 +33,7 @@ function kandidaten(engine, pi, feld, heroIdx, genie) {
   const db = engine._getCardDB();
   const gesehen = new Set();
   const out = [];
+  if (!(genie?.zoneSlot >= 0)) return out;   // auf einem Hero (Hulijing) belegt der Genie keine Support Zone, in die etwas kommen könnte
   // Liegt noch etwas mit im Platz (geteilte Zone von Alice, Monster Nest darunter), leert das Opfer ihn nicht: dann passt nur, was die Zone mit dem Rest teilt.
   const insassen = (engine.gs.players[feld]?.supportZones?.[heroIdx]?.[genie?.zoneSlot] || []).slice();
   if (genie) insassen.splice(insassen.indexOf(genie.name), 1);

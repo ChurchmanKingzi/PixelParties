@@ -660,8 +660,7 @@ class CardInstance {
     const script = override ? loadCardEffect(override) : this.loadScript();
     if (!script) return false;
     // ★ TELEPORTAL: die offen WARTENDE Karte („place it openly in front of you", Stempel `counters._teleportalUntil`) ist inert — keine Permanent-Hooks (Divine Gift of The Light …), bis sie auf die Hand kommt.
-    // Ausnahme: Skripte mit `listensWhileWaiting` (Teleportal selbst, wenn sie sich suchte: die wartende Kopie holt die wartenden Karten ab).
-    if ((zone || this.zone) === ZONES.PERMANENT && this.counters?._teleportalUntil != null && !script.listensWhileWaiting) return false;
+    if ((zone || this.zone) === ZONES.PERMANENT && this.counters?._teleportalUntil != null) return false;
     if (!script.activeIn) return true; // No restriction = always active
     // ★ HELD ALS KREATUR (Hulijing, 24.10.): die Überlagerung eines Helden (`heroOverlay`) feuert die Hooks ihrer Kreatur wie in einer Support Zone.
     const z = ((zone || this.zone) === ZONES.HERO_OVERLAY) ? ZONES.SUPPORT : (zone || this.zone);
@@ -18489,7 +18488,26 @@ class GameEngine {
     for (const e of faellig) await e.fn();
   }
 
+  /**
+   * Die Karten in den Support Zones des Heroes `heroIdx` auf Brettseite `seite` — ohne die unsichtbaren Träger gewonnener Hero-Effekte (`_gainedEffectOnly`: Dangerous Knowledge, Pseudonia,
+   * Night, Tempeluna): die sind keine Karten auf dem Brett und werden weder gezählt noch bewegt oder geopfert.
+   */
+  kartenInSupportZones(seite, heroIdx) {
+    return this.cardInstances.filter(c => c.zone === ZONES.SUPPORT && c.heroIdx === heroIdx && !c.counters?._gainedEffectOnly && this.physicalSide(c) === seite);
+  }
+
+  /** Held als Kreatur (Hulijing): `ctx.card` ist dort nur die SICHT des Skripts (`skriptSicht`, `zone === 'support'`) und steht nie in `cardInstances` — hier die geführte Instanz. */
+  echteInstanz(inst) { return inst?._echteInstanz ?? inst; }
+
+  /** Liegt diese Creature noch auf dem Brett? Statt `cardInstances.includes(inst) && inst.zone === 'support'`, wo `inst` auch `ctx.card` sein kann: eine aufliegende Creature gilt als weg, sobald ihr Hero besiegt ist. */
+  liegtNoch(inst) {
+    const echt = this.echteInstanz(inst);
+    if (!echt || !this.cardInstances.includes(echt)) return false;
+    return echt.counters?._heldKreatur ? !require('./_hero-creature-shared').kreaturBesiegt(this, echt) : echt.zone === ZONES.SUPPORT;
+  }
+
   async actionDestroyCard(source, targetCard, opts = {}) {
+    targetCard = this.echteInstanz(targetCard);
     // ★ v1375: Reparatur einer v1365-Panne — der Umbau hatte die bestehende
     // Huelle `_mitNiederlagenSammler` versehentlich in einen zweiten
     // `_actionDestroyCardKern` umbenannt; der spaetere gleichnamige Kern
@@ -20093,6 +20111,7 @@ class GameEngine {
   }
 
   async actionMoveCard(cardInstance, toZone, toHeroIdx, toSlot, opts = {}) {
+    cardInstance = this.echteInstanz(cardInstance);
     // ★ Zwei, the Lucky Thief: ein TRÄGER (geborgte Ability, `counters.zweiLeihe`), der das Brett vor der Rückgabe verlässt — die ECHTE Karte geht an ihren Besitzer (`_zwei-shared.js`).
     const zweiE = cardInstance?.counters?.zweiLeihe, zweiVon = cardInstance?.zone;
     const r = await this._actionMoveCardKern(cardInstance, toZone, toHeroIdx, toSlot, opts);
@@ -35870,6 +35889,8 @@ this._deathWatch = (this._deathWatchStack || []).length
   async _spielerAuftraegeZugbeginn() {
     try { await loadCardEffect('Ladder to the Sky')?.nachholen?.(this); }
     catch (err) { console.error('[Engine] Zugbeginn-Aufträge (Ladder to the Sky):', err.message); }
+    try { await loadCardEffect('Teleportal')?.nachholen?.(this); }
+    catch (err) { console.error('[Engine] Zugbeginn-Aufträge (Teleportal):', err.message); }
     try { await require('./_nachlauf-shared').zugbeginn(this); }   // Rha'Bi, Rick: Zusage einer inzwischen abgelegten Gestalt
     catch (err) { console.error('[Engine] Zugbeginn-Aufträge (Nachlauf):', err.message); }
   }
@@ -42371,7 +42392,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     });
     await this.actionDestroyCard(_quelle(), inst, { isSacrifice: true });
     const gerettet = this.nimmOpferFizzle();
-    const weg = !this.cardInstances.includes(inst) || inst.zone !== ZONES.SUPPORT;
+    const weg = !this.liegtNoch(inst);
     if (_ereignis && weg && !gerettet) { _ereignis.kreaturen++; if (_auchHeld) _ereignis.helden++; }
     return weg && !gerettet;
   }
@@ -67336,14 +67357,14 @@ this._deathWatch = (this._deathWatchStack || []).length
         // Frozen for the activator's side.
         if ((hero.statuses?.stunned || hero.statuses?.webbed || hero.statuses?.negated || (hero.statuses?.frozen && !chillyDogOwnSideHE)) && !this.heldenEffektUnnegierbar(hero)) continue;
 
-        const script = this.heroScript(hero);
+        const quelle = eigenesHeldenSkript(hero), script = quelle?.script;   // nur der eigene Effekt (v1286); gewonnene stehen oben über ihren Träger
         if (!script?.heroEffect) continue;
         if (!_fremdPhaseOk(hero, hi, script)) continue;
-        if (this.blindedEffektGesperrt(playerIdx, oi, hi, hero.name, { script })) continue;   // Blinded (Spielgestalter-Entscheidung 16.11.2026)
+        if (this.blindedEffektGesperrt(playerIdx, oi, hi, quelle.name, { script })) continue;   // Blinded (Spielgestalter-Entscheidung 16.11.2026)
         if (this.isBorisBlocked(script, playerIdx)) continue;   // Boris beim Gegner (wie im Eigenzweig)
         if (this.isHeroEffectBlockedByGraceShield(script, playerIdx)) continue;
 
-        const hoptKey = this.heroHoptKey(hero.name, playerIdx);
+        const hoptKey = this.heroHoptKey(quelle.name, playerIdx);
         if (this.gs.hoptUsed?.[hoptKey] === this.gs.turn) continue;
 
         if (script.canActivateHeroEffect) {
@@ -67374,14 +67395,14 @@ this._deathWatch = (this._deathWatchStack || []).length
         // Frozen for the activator's side.
         if ((hero.statuses?.stunned || hero.statuses?.webbed || hero.statuses?.negated || (hero.statuses?.frozen && !chillyDogOwnSideHE)) && !this.heldenEffektUnnegierbar(hero)) continue;
 
-        const script = this.heroScript(hero);
+        const quelle = eigenesHeldenSkript(hero), script = quelle?.script;   // nur der eigene Effekt (v1286); gewonnene stehen oben über ihren Träger
         if (!script?.heroEffect) continue;
         if (!_fremdPhaseOk(hero, hi, script)) continue;
-        if (this.blindedEffektGesperrt(playerIdx, oi, hi, hero.name, { script })) continue;   // Blinded (Spielgestalter-Entscheidung 16.11.2026)
+        if (this.blindedEffektGesperrt(playerIdx, oi, hi, quelle.name, { script })) continue;   // Blinded (Spielgestalter-Entscheidung 16.11.2026)
         if (this.isBorisBlocked(script, playerIdx)) continue;   // Boris beim Gegner (wie im Eigenzweig)
         if (this.isHeroEffectBlockedByGraceShield(script, playerIdx)) continue;
 
-        const hoptKey = this.heroHoptKey(hero.name, playerIdx);
+        const hoptKey = this.heroHoptKey(quelle.name, playerIdx);
         if (this.gs.hoptUsed?.[hoptKey] === this.gs.turn) continue;
 
         if (script.canActivateHeroEffect) {
@@ -67408,7 +67429,8 @@ this._deathWatch = (this._deathWatchStack || []).length
    * mit Skript-Flag `equipEffektNachKartenkontrolle` (Fern) wer die KARTE kontrolliert, egal bei wem der Wirt gerade ist.
    */
   angelegterEffektGehoert(pi, inst, script) {
-    if (script?.equipEffektNachKartenkontrolle) return this.kontrolleurVon(inst) === pi;
+    const c = inst.counters || {}, nurGewonnen = !!c._gainedEffectOnly || (!!c._ritualErbe && !c._fernAusgeruestet);   // Ferns Effekt nur GEWONNEN: er gehört dem Hero, nicht einer angelegten Karte
+    if (script?.equipEffektNachKartenkontrolle && !nurGewonnen) return this.kontrolleurVon(inst) === pi;
     const seite = this.physicalSide(inst);
     const hero = this.gs.players[seite]?.heroes?.[inst.heroIdx];
     return this.steuertHero(pi, seite, hero);
@@ -73920,7 +73942,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     // bisher aoeHit); ein Quell-OBJEKT (Fireball & Co.) wird so
     // weitergereicht; `attrappenQuelle` baut die kurzlebige Instanz, die
     // Book of Doom bisher von Hand anlegte.
-    const hatInstanz = !!(quelle && quelle.id != null && this.cardInstances.includes(quelle));
+    const hatInstanz = !!(quelle && quelle.id != null && this.cardInstances.includes(this.echteInstanz(quelle)));
     const kreaturQuelle = hatInstanz ? quellObjekt : (quelle || quellObjekt);
     const trefferOpts = opts.trefferOpts || {};
     const heldTrefferOpts = opts.nachTreffer ? { ...trefferOpts, nachTreffer: opts.nachTreffer } : trefferOpts;   // Status an Heroes, vor ihren Schadens-Auslösern (`_heldTrefferZusatz`)
@@ -74515,7 +74537,7 @@ this._deathWatch = (this._deathWatchStack || []).length
   nachSchadenAnmelden(entries, inst, fn) {
     fn = this._mayMitnehmen(fn);
     (entries._nachSchaden || (entries._nachSchaden = [])).push((alle) => {
-      const steht = inst.zone === ZONES.SUPPORT && this.cardInstances.includes(inst) && (inst.counters?.currentHp ?? 1) > 0;
+      const steht = this.liegtNoch(inst) && (inst.counters?.currentHp ?? 1) > 0;
       return steht && this.isCreatureEffectSuppressed(inst) ? undefined : this.mitEigenemTorFenster(() => fn(alle));
     });
   }

@@ -18,7 +18,7 @@ function wirkt(engine, inst) {
 
 function anlegen(engine, inst) {
   const c = inst.counters;
-  const marke = { haste: !c._hasHaste };
+  const marke = { haste: !c._hasHaste, ...(typeof c._hasHaste === 'string' ? { eigene: c._hasHaste } : {}) };   // `eigene`: Marke der Karte selbst (Coreling, SnowItAll), kommt danach zurück
   c._hasHaste = true;
   const buff = c.buffs?.[BUFF];
   if (buff) {
@@ -34,7 +34,7 @@ function anlegen(engine, inst) {
 function abnehmen(engine, inst) {
   const c = inst.counters, marke = c._skullmaelAura;
   delete c._skullmaelAura;
-  if (marke.haste) delete c._hasHaste;
+  if (marke.haste) delete c._hasHaste; else if (marke.eigene) c._hasHaste = marke.eigene;
   if (marke.buff && (marke.buff.expiresAtTurn == null || engine.gs.turn < marke.buff.expiresAtTurn)) {
     c.buffs = c.buffs || {};
     c.buffs[BUFF] = marke.buff;   // engine-direkt-ok: die Necromancy-Negation gilt für ihren Rest wieder

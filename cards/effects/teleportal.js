@@ -42,18 +42,8 @@
 const CARD_NAME = 'Teleportal';
 
 /**
- * ★★ v1160 — WER HOLT DIE KARTE AB?
- *
- * Die offen liegende Karte ist eine Instanz MIT IHREM EIGENEN NAMEN
- * (z.B. „Fireball") — ihr Skript ist Fireball, nicht Teleportal. Die
- * Rundenhaken von Teleportal liefen deshalb nie an ihr entlang: sie
- * lauschten an `ctx.card`, also an der TELEPORTAL-Instanz. Die liegt
- * nach dem Guss in der Ablage, und `activeIn` kannte die gar nicht —
- * die Karte kam also NIE auf die Hand.
- *
- * Jetzt lauscht Teleportal aus Hand, Ablage und offener Zone und holt
- * beim Rundenhaken ALLE faelligen eigenen Ablagen ab; mehrere Kopien
- * stoeren sich nicht, die zweite findet nichts mehr.
+ * Alle fälligen offenen Karten von `pi` auf die Hand geben. Ausgelöst vom Zugbeginn der Engine (`nachholen` in `_spielerAuftraegeZugbeginn`, wie Ladder to the Sky), nicht von einer
+ * Teleportal-Karte: die wartende Karte trägt ihr eigenes Skript, und Teleportal selbst kann längst woanders sein (Chaos Magic löscht sie schon beim Aufdecken).
  *
  * @returns {number} wie viele Karten zugestellt wurden
  */
@@ -127,12 +117,15 @@ module.exports = {
   // normalen Weg bleibt es bei den Broadcasts im Effekt selbst.
   spellVisual: { impact: { type: 'portal_warp' }, impactMs: 260 },
 
-  // v1160: auch aus der ABLAGE — dort liegt die Karte, wenn ihre
-  // offene Karte abgeholt werden muss.
-  activeIn: ['hand', 'permanent', 'discard'],
+  activeIn: ['hand'],
   // Die offen WARTENDE Karte ist inert (kein Permanent-Effekt, keine Hooks, nicht aktivierbar — `CardInstance.isActiveIn`, `getActivatablePermanents`, `doActivatePermanent`),
-  // bis sie auf der Hand liegt. Ausnahme: sucht sich Teleportal selbst, soll die wartende Kopie weiter die Lieferung anstoßen.
-  listensWhileWaiting: true,
+  // bis sie auf der Hand liegt.
+
+  /** „At the beginning of your next turn, add it to your hand": fällige Karten des Spielers, dessen Zug beginnt — auch nach einer gestohlenen oder gelöschten Teleportal-Karte. */
+  async nachholen(engine) {
+    const pi = engine.gs.activePlayer;
+    if (Number.isInteger(pi) && pi >= 0) await zustellenAlleFaelligen(engine, pi);
+  },
 
   /**
    * „If this is the first Spell you use this turn, this counts as an
@@ -218,20 +211,6 @@ module.exports = {
         player: ps.username, card: name, until: faelligIn,
       });
       engine.sync();
-    },
-
-    /**
-     * „At the beginning of your next turn, add it to your hand."
-     * (v1163: der temporaere Testschalter fuers Zugende ist wieder raus.)
-     */
-    onTurnStart: async (ctx) => {
-      const engine = ctx._engine;
-      // „YOUR next turn": wem die wartende Karte gehört, entscheidet der Zug — nicht der Besitzer DIESER Teleportal-Karte. Eine gestohlene Teleportal (Charme, Diebstahl …) liegt
-      // nach dem Wirken in der Ablage ihres Besitzers (CARD_API: Besitzer-Stapel), ihr Hook liefe sonst nur für den Besitzer und die wartende Karte des Wirkers bliebe für immer liegen.
-      // Jede Teleportal-Kopie (Hand/Ablage/offen) liefert beim Zugbeginn des aktiven Spielers dessen fällige Karten; weitere Kopien finden nichts mehr.
-      const pi = engine.gs.activePlayer;
-      if (!Number.isInteger(pi) || pi < 0) return;
-      await zustellenAlleFaelligen(engine, pi);
     },
   },
 };

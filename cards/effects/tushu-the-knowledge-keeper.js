@@ -91,13 +91,30 @@ function wirkbar(engine, pi, feld, heroIdx, spellName) {
   }
 }
 
+/** Wie `wirkbar`, aber auf dem Brett NACH dem Löschen dieses Tokens: sein Platz ist dann frei (Betrayal, Create Illusion … brauchen eine freie Zone). Synchrone Probe, stellt alles wieder her. */
+function wirkbarOhneToken(engine, pi, feld, heroIdx, token) {
+  const zonen = engine.gs.players[engine.physicalSide(token)]?.supportZones?.[token.heroIdx];
+  const platz = zonen?.[token.zoneSlot], i = Array.isArray(platz) ? platz.lastIndexOf(token.name) : -1;
+  if (i < 0) return wirkbar(engine, pi, feld, heroIdx, token.name);
+  const altInst = engine.cardInstances;
+  const probe = () => wirkbar(engine, pi, feld, heroIdx, token.name);
+  try {
+    zonen[token.zoneSlot] = platz.filter((_, k) => k !== i);   // engine-direkt-ok: reine Probe, im finally sofort zurückgesetzt
+    engine.cardInstances = altInst.filter(c => c !== token);
+    return engine._withFreshEvalScope ? engine._withFreshEvalScope(probe) : probe();
+  } finally {
+    zonen[token.zoneSlot] = platz;   // engine-direkt-ok: Rücksetzen der Probe
+    engine.cardInstances = altInst;
+  }
+}
+
 /** Scroll Tokens, deren Spell dieser Held jetzt wirken kann (unterschiedliche Spells einmal, erster Token). */
 function wirkbareTokens(engine, pi, feld, heroIdx) {
   const gesehen = new Set();
   const out = [];
   for (const t of scrollTokens(engine, pi)) {
     if (gesehen.has(t.name)) continue;
-    if (!wirkbar(engine, pi, feld, heroIdx, t.name)) continue;
+    if (!wirkbarOhneToken(engine, pi, feld, heroIdx, t)) continue;
     gesehen.add(t.name);
     out.push(t);
   }
@@ -205,7 +222,7 @@ module.exports = {
     // Zustand zwischen Abfrage und Löschen unverändert?
     if (!token || token.zone !== ZONES.SUPPORT || !token.counters?._scrollToken) return false;
     const spellName = token.name;
-    if (!wirkbar(engine, pi, feld, heroIdx, spellName)) return false;
+    if (!wirkbarOhneToken(engine, pi, feld, heroIdx, token)) return false;
 
     const tokFeld = engine.physicalSide ? engine.physicalSide(token) : (token.owner);
     const tokHero = token.heroIdx;

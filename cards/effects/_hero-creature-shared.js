@@ -40,11 +40,12 @@ const ZONE = 'heroOverlay';
  * Die SICHT der Kartenskripte auf ihre Überlagerung: dieselbe Instanz, nur mit `zone === 'support'`. Skripte prüfen oft `ctx.card.zone !== 'support'` als „die Karte liegt noch am Brett"
  * (z. B. nach einer Animationspause) — für die eigene Überlagerung muss das stimmen, während fremde Schleifen über `cardInstances` sie (Zone `heroOverlay`) nicht sehen. Schreibzugriffe
  * gehen an die echte Instanz; die Sicht ist je Instanz gespeichert (stabile Identität). Gebaut in `engine._createContext` (`ctx.card`).
+ * Die Sicht steht NICHT in `engine.cardInstances`: „liegt ich noch?" fragt ein Skript mit `engine.liegtNoch(ctx.card)`, die geführte Instanz gibt `engine.echteInstanz(…)`.
  */
 function skriptSicht(inst) {
   if (!inst || !inst.counters?._heldKreatur) return inst;
   if (inst._skriptSicht) return inst._skriptSicht;
-  const sicht = new Proxy(inst, { get: (ziel, k) => (k === 'zone' ? 'support' : Reflect.get(ziel, k, ziel)) });
+  const sicht = new Proxy(inst, { get: (ziel, k) => (k === 'zone' ? 'support' : k === '_echteInstanz' ? ziel : Reflect.get(ziel, k, ziel)) });
   Object.defineProperty(inst, '_skriptSicht', { value: sicht, enumerable: false, configurable: true, writable: true });
   return sicht;
 }
@@ -403,7 +404,7 @@ async function bewegungAbfangen(engine, inst, toZone, opts = {}) {
   if (toZone === 'discard' || toZone === 'deleted') {
     if (w.hero.hp > 0) {
       const src = opts.source || (opts.sourceName ? { name: opts.sourceName, owner: opts.sourceOwner } : null);
-      await engine.actionDefeatHero(src, w.hero, { type: 'creature', reason: opts.sourceName || opts.source?.name, ...(opts.unaufhaltsam ? { unaufhaltsam: true } : {}) });
+      await engine.actionDefeatHero(src, w.hero, { type: 'creature', reason: opts.sourceName || opts.source?.name, ...(opts.isSacrifice ? { isSacrifice: true } : {}), ...(opts.unaufhaltsam ? { unaufhaltsam: true } : {}) });
     }
     return true;
   }

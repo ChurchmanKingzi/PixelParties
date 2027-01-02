@@ -67,7 +67,7 @@ function sammeln(ctx, art, seite = ctx.playerIdx, name = ctx.addedCardName || ct
   engine.queuePostChainAction(async () => {
     const n = Object.values(offen[key] || {}).reduce((sum, a) => sum + Math.max((a.deck || 0) + (a.ablage || 0) + (a.rueckgabe || 0), a.zugang || 0, a.raub || 0), 0);
     delete offen[key];
-    if (!n || inst.zone !== 'support' || !engine.cardInstances.includes(inst) || (inst.controller ?? inst.owner) !== pi || engine.isCreatureEffectSuppressed(inst)) return;
+    if (!n || !engine.liegtNoch(inst) || (inst.controller ?? inst.owner) !== pi || engine.isCreatureEffectSuppressed(inst)) return;
     await offerDamage(ctx, n);
   }, { gleichDanach: true });   // auch, wenn die Meldung selbst erst nach der Kette kam (Rocket Fist, Key, Hunting, Homecoming)
 }

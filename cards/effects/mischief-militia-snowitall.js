@@ -36,6 +36,7 @@ const { countFrozenTargets } = require('./_mischief-militia-shared');
 const { eligibleSummonZones } = require('./_summon-eligibility');
 
 const CARD_NAME = 'Mischief Militia - SnowItAll';
+const HASTE_EIGEN = 'frozen';   // Wert von `counters._hasHaste`, wenn nur der eigene Text („If there is at least 1 Frozen target …") sie gibt (andere Karten setzen true)
 const FREEZE_DURATION = 2;
 
 /**
@@ -144,7 +145,7 @@ module.exports = {
     if (!inst || inst.zone !== 'support') return;
     if (!inst.counters) inst.counters = {};
     inst.counters.freeze_immune = 1;   // engine-direkt-ok: Selbstwirkung — eigene Dauereigenschaft der Kreatur
-    inst.counters._hasHaste = true;
+    inst.counters._hasHaste ||= HASTE_EIGEN;
   },
 
   hooks: {
@@ -158,7 +159,7 @@ module.exports = {
       // `canActivateCreatureEffect` enforces the actual summon-turn
       // gate; the engine just needs the flag set for its sickness
       // shortcut to clear.
-      inst.counters._hasHaste = true;
+      inst.counters._hasHaste ||= HASTE_EIGEN;   // schon anderswoher erlaubt (Garius, Forceful Revival …): deren Marke gilt
     },
   },
 
@@ -172,10 +173,11 @@ module.exports = {
 
     // Summon-turn gate: a Frozen target must already exist for the
     // haste to apply. Off-summon-turn, the standard sickness gate
-    // already cleared and this branch is skipped.
+    // already cleared and this branch is skipped. Ebenso, wenn eine andere Karte den Effekt
+    // für diesen Zug erlaubt („may activate its active effect this turn") oder im Skill Test, wo keine Creature warten muss.
     const inst = ctx.card;
-    const isSummonTurn = inst.turnPlayed === engine.gs.turn;
-    if (isSummonTurn && countFrozenTargets(engine) < 1) return false;
+    const nurEigeneErlaubnis = inst.turnPlayed === engine.gs.turn && inst.counters?._hasHaste === HASTE_EIGEN && !engine.gs.skillTest;
+    if (nurEigeneErlaubnis && countFrozenTargets(engine) < 1) return false;
 
     return true;
   },

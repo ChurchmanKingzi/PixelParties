@@ -61,7 +61,7 @@ async function zahleAus(engine, ownerIdx, anlass, monkee) {
 function nachAbgang(ctx, inst) {
   const engine = ctx._engine, ich = ctx.card, besitzer = ctx.cardOwner, zug = engine.gs.turn;
   engine.nachAbgangEinmal(inst, `nfm:${ich.id}`, async () => {
-    const liegt = engine.cardInstances.includes(ich) && ich.zone === 'support';
+    const liegt = engine.liegtNoch(ich);
     if (!liegt && engine.gs.turn !== zug) return;
     await zahleAus(engine, liegt ? engine.kontrolleurVon(ich) : besitzer, 'left_board', inst.name);
   });
