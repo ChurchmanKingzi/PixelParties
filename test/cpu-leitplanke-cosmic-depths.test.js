@@ -84,14 +84,44 @@ test('The Cosmic Depths: immer nutzen, Futter ist der Invader; keine Aktion daf�
   assert.equal(LP.veto(e, 0, { art: 'karte', cardName: AREA, heroIdx: 1 }), true, 'Cooldin legt sie gratis');
 });
 
-test('Summoning Magic: erst Argos auf 2, dann Blackstache, nie Stufe 3', () => {
-  const v = (hi, sm, hand = [SM]) => LP.veto(neu({ hand, sm }), 0, { art: 'faehigkeitAnlegen', cardName: SM, heroIdx: hi });
+test('Summoning Magic: Argos auf 2, wenn ein Gatherer wartet, sonst erst Blackstache; nie Stufe 3', () => {
+  const v = (hi, sm, hand = [SM, GA]) => LP.veto(neu({ hand, sm }), 0, { art: 'faehigkeitAnlegen', cardName: SM, heroIdx: hi });
   assert.equal(v(0, [0, 1, 0]), true);
   assert.equal(v(1, [0, 1, 0]), false);
+  assert.equal(v(0, [0, 1, 0], [SM]), false, 'ohne Gatherer bringt Stufe 2 nichts');
+  assert.equal(v(1, [0, 1, 0], [SM]), true);
   assert.equal(v(0, [0, 1, 0], [SM, SM]), false, 'zwei auf der Hand: beide bekommen eine');
   assert.equal(v(1, [0, 2, 0]), true);
   assert.equal(v(0, [1, 2, 0]), false);
   for (const hi of [0, 1]) assert.equal(v(hi, [2, 2, 0]), true, 'nie Stufe 3 (Boss-Regel 4)');
+});
+
+test('Der letzte freie Ability-Platz gehört Summoning Magic: weder Infiltration noch Toughness nehmen ihn Blackstache weg', () => {
+  const e = (sm) => { const x = neu({ hand: ['Infiltration', 'Toughness'], sm: [sm, 2, 1], phase: 4 }); const z = x.gs.players[0].abilityZones[0]; z[1] = ['Terror', 'Terror']; if (!sm) z[2] = ['Leadership']; return x; };
+  for (const n of ['Infiltration', 'Toughness']) {
+    assert.equal(LP.veto(e(0), 0, { art: 'faehigkeitAnlegen', cardName: n, heroIdx: 0 }), true, n);
+  }
+  assert.equal(LP.veto(e(1), 0, { art: 'faehigkeitAnlegen', cardName: 'Toughness', heroIdx: 0 }), false);
+});
+
+test('Reihenfolge im Zug: Tokens erst in Main Phase 2, Infiltration erst nach der Creature', () => {
+  const v = (phase, a, hand = [AN]) => LP.veto(neu({ hand, phase, brett: [[1, 0, AN]] }), 0, a);
+  const e = neu({ phase: 2, brett: [[1, 0, AN]] }), inst = e.cardInstances.find(c => c.name === AN);
+  assert.equal(LP.veto(e, 0, { art: 'kreaturEffekt', cardName: AN, heroIdx: 1, inst }), true);
+  assert.equal(v(2, { art: 'faehigkeit', cardName: 'Infiltration', heroIdx: 0 }), true, 'der neue Analyzer soll mitzählen');
+  assert.equal(v(2, { art: 'faehigkeit', cardName: 'Infiltration', heroIdx: 0 }, []), false, 'ohne Creature auf der Hand sucht sie eine');
+  assert.equal(v(4, { art: 'faehigkeit', cardName: 'Infiltration', heroIdx: 0 }), false);
+});
+
+test('The Cosmic Depths wartet, wenn der Gegner nur Creatures einer Stufe spielt und noch keine liegt', () => {
+  const e = neu(), g = e.gs.players[1];
+  g.mainDeck = [AN, AN, 'Lamenting Knight'];
+  assert.equal(LP.areaZuFrueh(e, 0), true);
+  assert.equal(LP.wunschArea(e, 0), null);
+  g.supportZones[0][0] = ['Lamenting Knight']; e._trackCard('Lamenting Knight', 1, 'support', 0, 0);
+  assert.equal(LP.wunschArea(e, 0), AREA);
+  g.mainDeck.push(GA); g.supportZones[0][0] = [];
+  assert.equal(LP.areaZuFrueh(e, 0), false, 'zwei Stufen: nicht warten');
 });
 
 test('Schutz wird gespielt; 4 Gold bleiben für Deepsea Idol, sobald zwei eigene Creatures liegen', () => {
@@ -119,4 +149,30 @@ test('Ein gestohlener Analyzer macht den Gegner immun gegen Tokens: Dark Gear un
   const ziele = [{ id: 'hero-1-0', type: 'hero', owner: 1, heroIdx: 0 }, { id: 'equip-1-0-0', type: 'equip', owner: 1, heroIdx: 0, slotIdx: 0, cardName: AN, cardInstance: inst }];
   assert.deepEqual(LP.ziel(e, 0, { validTargets: ziele, config: { title: IN, description: 'Deal 80 damage to which target?' } }), ['equip-1-0-0']);
   assert.deepEqual(LP.ziel(e, 0, { validTargets: ziele, config: { description: "Select an opponent's Creature to take control of." } }), ['equip-1-0-0']);
+});
+
+test('Dark Gear: die letzte Kopie aufheben, solange der Gegner selbst noch eine hat; ist ein Analyzer gestohlen, zuerst und mit gespartem Gold', () => {
+  const e = neu({ hand: ['Dark Gear', 'Cute Cheese'], gold: 5 }), gear = { art: 'artefakt', cardName: 'Dark Gear' }, cheese = { art: 'artefakt', cardName: 'Cute Cheese' };
+  assert.equal(LP.veto(e, 0, gear), false);
+  e.gs.players[1].mainDeck.push('Dark Gear');
+  assert.equal(LP.veto(e, 0, gear), true);
+  assert.equal(LP.veto(e, 0, cheese), false);
+  e.gs.players[1].supportZones[0][0] = [AN]; e._trackCard(AN, 1, 'support', 0, 0);
+  assert.equal(LP.veto(e, 0, gear), false);
+  assert.ok(LP.vorrang(e, 0, gear) > LP.vorrang(e, 0, cheese));
+  assert.equal(LP.veto(e, 0, cheese), true);
+});
+
+test('Magic Lamp bietet dem Gegner nie einen Analyzer oder Gatherer an', () => {
+  const r = LP.antwort(neu(), 0, { type: 'cardGalleryMulti', title: 'Magic Lamp', cards: [AN, GA, SM, 'Toughness', 'Angler Angel', 'Lamenting Knight'].map(name => ({ name })) });
+  assert.equal(r.selectedCards.length, 3);
+  assert.ok(!r.selectedCards.includes(AN) && !r.selectedCards.includes(GA));
+});
+
+test('Tokens: erst zu lebenden Heroes des Gegners, dann zu seinen besiegten, erst danach auf die eigene Seite', () => {
+  const e = neu({ phase: 4, brett: [[1, 0, AN]] }); e.gs.players[1].heroes[0].hp = 0;
+  const wahl = (zones) => LP.antwort(e, 0, { type: 'zonePick', title: AN, zones });
+  const eigen = { owner: 0, heroIdx: 2, slotIdx: 0 }, tot = { owner: 1, heroIdx: 0, slotIdx: 0 }, lebend = { owner: 1, heroIdx: 1, slotIdx: 0 };
+  assert.equal(wahl([eigen, tot, lebend]).heroIdx, 1);
+  assert.deepEqual(wahl([eigen, tot]), { heroIdx: 0, slotIdx: 0, owner: 1 });
 });

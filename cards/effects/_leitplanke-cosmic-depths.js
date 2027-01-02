@@ -6,7 +6,9 @@
 //  Hier steht nur, was für dieses Deck anders vorgegeben ist oder beim Boss fehlt (alle Vorgaben 26.12.2026):
 //   · Siegplan: so früh wie möglich so viele Invader Tokens wie möglich.
 //   · Tokens zuerst in die Zonen des GEGNERS (er kann dann nichts mehr beschwören) — außer gegen Alice oder Decks, die eigene Creatures opfern können: dann Boss-Regel 7 (eigene zuerst).
-//   · Summoning Magic wie beim Boss nie auf Stufe 3; Reihenfolge: erst Argos auf 2, dann Blackstache.
+//   · Summoning Magic wie beim Boss nie auf Stufe 3; Reihenfolge: Argos auf 2, wenn ein Gatherer wartet, sonst zuerst Blackstache auf 1 (drei Zonen mehr, und nach Argos' Tod geht es weiter), dann Cooldin.
+//  Nachmessung 2.1.2027 (neue Liste): Der Gegner muss in UNSEREM Zug ziehen (Jewel, Infiltration, Magic Lamp), nachdem Argos und die Action ihre Creature gelegt haben und bevor die Analyzer Tokens legen;
+//  ein gestohlener Analyzer macht ihn für den Rest der Partie immun — Dark Gear aufheben und ihn sofort zurückholen.
 //   · Cooldin legt The Cosmic Depths immer, auch wenn der Gegner sie mitbenutzt; ihr Effekt läuft jede Runde (Futter: Invader und überzählige Handkarten).
 //  Aus der Beobachtung: kein Zug ohne Beschwörung, solange eine Creature auf der Hand liegt; Argos' letzte freie Zone freihalten; Deepsea Idol und Cosmic Malfunction wirklich spielen;
 //  einen gestohlenen Analyzer/Gatherer zurückholen (mit eigenen Countern ist der Gegner gegen Tokens immun).
@@ -126,8 +128,8 @@ function areaZuFrueh(engine, pi) {
 function wunschArea(engine, pi) {
   const vorrat = new Set([...hand(engine, pi), ...(spieler(engine, pi).mainDeck || []), ...(engine.gs.areaZones?.[pi] || [])]);
   if (vorrat.has(GRAVEYARD) && friedhofLohnt(engine, pi)) return GRAVEYARD;
-  if (vorrat.has(WELL) && (V.has('wellimmer') || eigene(engine, pi, ANALYZER) + eigene(engine, pi, GATHERER) > 0)) return WELL;
-  return vorrat.has(AREA) && !areaZuFrueh(engine, pi) && !V.has('noarea') ? AREA : null;
+  if (vorrat.has(WELL) && motoren(engine, pi) > 0) return WELL;
+  return vorrat.has(AREA) && !areaZuFrueh(engine, pi) ? AREA : null;
 }
 /** Creatures ohne eigene Zahl der Beschwörungsstufe (Level 0) stören Argos nicht: zum Hero mit den meisten HP, der nicht Argos ist (bei einem besiegten Hero wirken sie nicht). */
 function nebenWirt(engine, pi, n) {
@@ -145,7 +147,6 @@ function aktionsZone(engine, pi) {
   for (const n of new Set(hand(engine, pi))) if (LEGBAR.includes(n) && !STUFE0.includes(n) && db[n]) for (const i of wirte(engine, pi, n)) heroes.add(i);
   return [...heroes].reduce((s, i) => s + freieZonen(engine, pi, i), 0) === 1 ? [...heroes] : [];
 }
-const freiGesamt = (engine) => engine.gs.players.reduce((s, ps, p) => s + (ps.heroes || []).reduce((x, h, i) => x + (h?.name ? freieZonen(engine, p, i) : 0), 0), 0);
 
 /** Kann der Gegner beliebige eigene Creatures opfern? Nur offen Sichtbares: Heroes, Abilities, Brett, Ablage- und Löschstapel. */
 const OPFERT = /sacrific\w*\s+(?:(?:a|an|another|one or more|\d+(?: or more)?|up to \d+)\s+)?(?:other\s+)?(?:Creatures?|targets?)\b/i;
@@ -192,7 +193,7 @@ function smNutzen(engine, pi) {
   // Der zweite Beschwörer: dringend, sobald Argos' Zonen knapp werden — sonst bleiben Creatures auf der Hand liegen.
   if ((ps.heroes || []).some((h, i) => lebt(h) && i !== A && h.name !== COOLDIN && abilityStufe(engine, pi, i, SM) < 1)) return A >= 0 && lebt(ps.heroes[A]) && freieZonen(engine, pi, A) > 1 ? 65 : 96;
   const C = heldIdx(engine, pi, COOLDIN);
-  if (!V.has('ocsm') && C >= 0 && lebt(ps.heroes[C]) && abilityStufe(engine, pi, C, SM) < 1 && engine.canAttachAbilityToHero(pi, SM, C)) return 74;   // dritter Beschwörer: sonst liegen seine drei Zonen brach
+  if (C >= 0 && lebt(ps.heroes[C]) && abilityStufe(engine, pi, C, SM) < 1 && engine.canAttachAbilityToHero(pi, SM, C)) return 74;   // dritter Beschwörer: sonst liegen seine drei Zonen brach
   return 30;
 }
 /** Wohin gehören Infiltration (eine Stufe genügt) und Terror (Blackstache auf 3)? -1 = nirgends */
@@ -205,7 +206,7 @@ function abilityHeld(engine, pi, n) {
     return ps.heroes.map((_, i) => i).filter(i => geht(i) && abilityStufe(engine, pi, i, SM) > 0).sort((a, b) => freieZonen(engine, pi, b) - freieZonen(engine, pi, a) || ps.heroes[b].hp - ps.heroes[a].hp)[0] ?? -1;
   }
   if (ps.heroes.some((h, i) => lebt(h) && abilityStufe(engine, pi, i, INFIL))) return -1;
-  return ps.heroes.map((_, i) => i).filter(i => geht(i) && (i === heldIdx(engine, pi, COOLDIN) || V.has('altplatz') || platzFuerSm(engine, pi, i))).sort((a, b) => ps.heroes[b].hp - ps.heroes[a].hp)[0] ?? -1;
+  return ps.heroes.map((_, i) => i).filter(i => geht(i) && (i === heldIdx(engine, pi, COOLDIN) || platzFuerSm(engine, pi, i))).sort((a, b) => ps.heroes[b].hp - ps.heroes[a].hp)[0] ?? -1;
 }
 const nachWert = (engine, pi, idx) => (idx || hand(engine, pi).map((_, i) => i)).map(i => ({ i, n: hand(engine, pi)[i] })).filter(x => x.n != null).map(x => ({ ...x, w: behalten(engine, pi, x.n) })).sort((a, b) => a.w - b.w);
 
@@ -261,7 +262,7 @@ function veto(engine, pi, a) {
   }
   if (a.art === 'faehigkeitAnlegen' && n === SM) {
     const A = heldIdx(engine, pi, ARGOS), argosBraucht = A >= 0 && lebt(ps.heroes[A]) && abilityStufe(engine, pi, A, SM) < 2 && !ps.abilityGivenThisTurn?.[A];
-    if (V.has('smb')) {
+    if (!V.has('argos')) {
       const B = heldIdx(engine, pi, BLACKSTACHE), bBraucht = B >= 0 && lebt(ps.heroes[B]) && abilityStufe(engine, pi, B, SM) < 1 && !ps.abilityGivenThisTurn?.[B] && !!engine.canAttachAbilityToHero(pi, SM, B) && !hand(engine, pi).includes(GATHERER);
       if (bBraucht && anzahl(hand(engine, pi), SM) < 2) return a.heroIdx !== B;
     }
@@ -271,9 +272,9 @@ function veto(engine, pi, a) {
   }
   if (a.art === 'faehigkeitAnlegen' && n === ALCHEMY) return a.heroIdx !== heldIdx(engine, pi, COOLDIN);   // die Plätze der anderen gehören Summoning Magic und Toughness
   if (a.art === 'faehigkeitAnlegen' && n === ZAEH) {                                                       // Toughness verbraucht das Anlegen dieses Zuges: erst Summoning Magic, das die Main Phase 1 vielleicht noch zieht
-    const A = heldIdx(engine, pi, ARGOS), C = heldIdx(engine, pi, COOLDIN), st = abilityStufe(engine, pi, a.heroIdx, SM), soll = a.heroIdx === A ? 2 : a.heroIdx === C ? (!V.has('ocsm') ? 1 : 0) : 1;
-    if (a.heroIdx !== C && !V.has('altplatz') && !platzFuerSm(engine, pi, a.heroIdx)) return true;
-    return st < soll && (hand(engine, pi).includes(SM) || (a.heroIdx === C && !V.has('ocsm')) || engine.gs.currentPhase === MAIN1);
+    const A = heldIdx(engine, pi, ARGOS), C = heldIdx(engine, pi, COOLDIN), st = abilityStufe(engine, pi, a.heroIdx, SM), soll = a.heroIdx === A ? 2 : 1;
+    if (a.heroIdx !== C && !platzFuerSm(engine, pi, a.heroIdx)) return true;
+    return st < soll && (hand(engine, pi).includes(SM) || a.heroIdx === C || engine.gs.currentPhase === MAIN1);
   }
   const dieb = (a.art === 'artefakt' && n !== GEAR && n !== GLOVE) || (a.art === 'faehigkeit' && n === ALCHEMY) ? stoerer(engine, pi)[0] : null;
   if (dieb) {   // das Gold gehört jetzt Dark Gear (5 je Stufe)
@@ -284,16 +285,13 @@ function veto(engine, pi, a) {
     const o = spieler(engine, engine.opponentOf(pi));
     return [...(o.hand || []), ...(o.mainDeck || [])].includes(GEAR);
   }
-  if (!V.has('altfolge')) {
-    if (a.art === 'kreaturEffekt' && (n === ANALYZER || n === GATHERER) && (engine.gs.currentPhase === MAIN1 || wellOffen(engine, pi) || jewelDarf(engine, pi))) return true;
-    if (a.art === 'areaEffekt' && n === WELL) return !wellGabe(engine, pi) || motorKommt(engine, pi);
-    if (((a.art === 'faehigkeit' && n === INFIL) || (a.art === 'trank' && n === LAMP)) && motorKommt(engine, pi)) return true;
-    if (a.art === 'kreaturEffekt' && (n === ANALYZER || n === GATHERER) && infilOffen(engine, pi)) return true;
-    if (a.art === 'artefakt' && n === JEWEL && jewelDarf(engine, pi)) return false;
-  }
-  if (a.art === 'kreaturEffekt' && n === ANALYZER && aktionsZone(engine, pi).length && freiGesamt(engine) <= 1) return true;   // erst die Creature aus der Hand, der Token kommt in Main Phase 2
+  if (a.art === 'kreaturEffekt' && (n === ANALYZER || n === GATHERER) && (engine.gs.currentPhase === MAIN1 || wellOffen(engine, pi) || jewelDarf(engine, pi))) return true;
+  if (a.art === 'areaEffekt' && n === WELL) return !wellGabe(engine, pi) || motorKommt(engine, pi);
+  if (((a.art === 'faehigkeit' && n === INFIL) || (a.art === 'trank' && n === LAMP)) && motorKommt(engine, pi)) return true;
+  if (a.art === 'kreaturEffekt' && (n === ANALYZER || n === GATHERER) && infilOffen(engine, pi)) return true;
+  if (a.art === 'artefakt' && n === JEWEL && jewelDarf(engine, pi)) return false;
   if (a.art === 'faehigkeitAnlegen' && n === NECRO) return abilityHeld(engine, pi, n) !== a.heroIdx;
-  if (a.art === 'faehigkeitAnlegen' && (n === INFIL || n === TERROR)) { const h = abilityHeld(engine, pi, n); return n === INFIL && V.has('altplatz') ? h >= 0 && a.heroIdx !== h : h !== a.heroIdx; }
+  if (a.art === 'faehigkeitAnlegen' && (n === INFIL || n === TERROR)) { const h = abilityHeld(engine, pi, n); return h !== a.heroIdx; }
   if (a.art === 'faehigkeit' && n === 'Leadership') return !hand(engine, pi).some(c => behalten(engine, pi, c) < 40);
   return Observer.veto(engine, pi, a);
 }
@@ -302,7 +300,7 @@ function vorrang(engine, pi, a) {
   const n = a?.cardName;
   if (a?.art === 'karte') return LEGBAR.includes(n) ? 1 + Math.max(0, rang(engine, pi, n)) / 50 : 0;   // Reihenfolge wie beim Boss, aber nie ein Zug ohne Beschwörung
   if (a?.art === 'areaEffekt') return n === AREA || (n === WELL && wellGabe(engine, pi)) ? 1 : 0;
-  if (a?.art === 'artefakt' && n === JEWEL && !V.has('altfolge') && jewelDarf(engine, pi)) return 5;
+  if (a?.art === 'artefakt' && n === JEWEL && jewelDarf(engine, pi)) return 5;
   if (a?.art === 'artefakt') return n === GEAR && stoerer(engine, pi).length ? 6 : n === CHEESE ? 3 : n === PRESENT ? 2 : n === GLOVE ? 1 : Observer.vorrang(engine, pi, a);
   if (a?.art === 'trank' && n === BOTTLE) return 2;
   if (a?.art === 'faehigkeit') return n === INFIL ? 4 : n === NECRO ? 3 : n === 'Leadership' ? 1 : 0;                                 // das Veto oben hat schon „lohnt nicht" gesagt
@@ -360,16 +358,12 @@ function antwort(engine, pi, pd) {
     const z = [...(pd.zones || [])].sort((x, y) => zu.includes(x.heroIdx) - zu.includes(y.heroIdx) || (y.heroIdx === C) - (x.heroIdx === C) || (x.heroIdx === A) - (y.heroIdx === A) || freieZonen(engine, pi, y.heroIdx) - freieZonen(engine, pi, x.heroIdx))[0];
     return z ? { heroIdx: z.heroIdx, slotIdx: z.slotIdx, ...(z.owner != null ? { owner: z.owner } : {}) } : undefined;
   }
-  if (t === 'optionPicker' && titel === ANALYZER && aktionsZone(engine, pi).length) {                  // nur so viele Tokens, dass die Zone für die Aktion frei bleibt
-    const w = Observer.antwort(engine, pi, pd), max = freiGesamt(engine) - 1;
-    return w?.optionId && Number(w.optionId) > max && /Invader Token/i.test(JSON.stringify(pd.options || [])) && max >= 1 ? { optionId: String(max) } : w;
-  }
   if (t === 'zonePick' && (titel === ANALYZER || titel === INVADER)) {
     const zu = aktionsZone(engine, pi), offen = (pd.zones || []).filter(z => (z.owner ?? pi) !== pi || !zu.includes(z.heroIdx));
     if (zu.length && offen.length) pd = { ...pd, zones: offen };
     if (tokensZumGegner(engine, pi)) {   // erst die Heroes, die beschwören können, und dort, wo am wenigsten frei ist: so ist die Seite am schnellsten dicht
       const oi = engine.opponentOf(pi), sm = (z) => abilityStufe(engine, oi, z.heroIdx, SM);
-      const w = (pd.zones || []).filter(z => (z.owner ?? pi) === oi && lebt(spieler(engine, oi).heroes[z.heroIdx])).sort((a, b) => sm(b) - sm(a) || freieZonen(engine, oi, a.heroIdx) - freieZonen(engine, oi, b.heroIdx))[0];
+      const w = (pd.zones || []).filter(z => (z.owner ?? pi) === oi).sort((a, b) => lebt(spieler(engine, oi).heroes[b.heroIdx]) - lebt(spieler(engine, oi).heroes[a.heroIdx]) || sm(b) - sm(a) || freieZonen(engine, oi, a.heroIdx) - freieZonen(engine, oi, b.heroIdx))[0];
       if (w) return { heroIdx: w.heroIdx, slotIdx: w.slotIdx, owner: oi };
       const A = heldIdx(engine, pi, ARGOS), ohne = (pd.zones || []).filter(z => z.heroIdx !== A || (z.owner ?? pi) !== pi || !lebt(spieler(engine, pi).heroes[A]) || freieZonen(engine, pi, A) > 1);
       if (ohne.length) return Observer.antwort(engine, pi, { ...pd, zones: ohne });
