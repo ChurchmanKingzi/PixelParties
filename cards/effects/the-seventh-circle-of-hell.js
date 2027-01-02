@@ -79,6 +79,7 @@ module.exports = {
       const gewaehlt = await engine.promptEffectTarget(tp, ziele, {
         maxTotal: 1,
         title: CARD_NAME,
+        damage: ENDE, damageType: 'other', sourceOwner: ctx.cardOwner,   // CPU: eigenen Schaden klug zuweisen (_cpu-eigenschaden.js)
         description: `Choose a target you control. It takes ${ENDE} damage.`,
         confirmLabel: `🔥 ${ENDE} Damage`,
         confirmClass: 'btn-danger',

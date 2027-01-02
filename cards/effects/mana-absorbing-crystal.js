@@ -80,6 +80,20 @@ module.exports = {
     return (ps.heroes || []).some(h => h?.name && h.hp > 0);
   },
 
+  /**
+   * CPU: 200 Selbstschaden nur, wenn er sofort etwas bringt: ein Spell der Hand wird dadurch wirkbar, den sonst keiner ihrer Heroes wirken kann,
+   * ein Hero verkraftet den Schaden, und das Gold reicht nicht, den Kristall stattdessen einfach auszuspielen.
+   */
+  cpuShouldHandActivate(engine, pi) {
+    const ps = engine.gs.players[pi], db = engine._getCardDB();
+    if (!ps || (ps.gold || 0) >= (db[CARD_NAME]?.cost || 0)) return false;
+    const opfer = engine.getControlledHeroTargets(pi).map(t => engine.gs.players[t.owner]?.heroes?.[t.heroIdx]?.hp || 0);
+    if (!opfer.some(hp => hp >= SELF_DAMAGE + 100)) return false;
+    const wirker = (ps.heroes || []).map((h, hi) => (h?.name && h.hp > 0 ? hi : -1)).filter(hi => hi >= 0);
+    const geht = (cd) => wirker.some(hi => engine.heroMeetsLevelReq(pi, hi, cd));
+    return (ps.hand || []).some(n => db[n]?.cardType === 'Spell' && !geht(db[n]) && geht({ ...db[n], level: (db[n].level || 0) - 1 }));   // stufe-ok: Probe ohne den Zuschlag dieses Kristalls; `heroMeetsLevelReq` rechnet alle Senkungen selbst
+  },
+
   async onHandActivate(ctx) {
     const engine = ctx._engine;
     const gs = engine.gs;
@@ -100,6 +114,7 @@ module.exports = {
       confirmClass: 'btn-danger',
       cancellable: true,
       maxTotal: 1,
+      damage: SELF_DAMAGE, damageType: 'other', selfDamage: true,   // CPU: _cpu-eigenschaden.js wählt, wer ihn trägt
     });
     if (!selected || selected.length === 0) return false;
     const target = targets.find(t => t.id === selected[0]);
