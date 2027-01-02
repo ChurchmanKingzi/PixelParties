@@ -7,7 +7,7 @@ export const richtung = (x, y) => (Math.round(Math.atan2(y, x) / (Math.PI / 4)) 
 const AKTION = new Set(['w', 'a', 'los', 's', 'd', 'falter']), HILFLOS = new Set(['treffer', 'schleudern', 'wackeln', 'ko']);
 /** Gewichtsklassen (Spielgestalter 2.1.2027): leicht = schnell, mittel = ausgewogen, schwer = langsam, dafür schwerer zu unterbrechen.
  *  tempo = Pixel je Sekunde, stoss = so viel vom Rückstoß kommt an, halt = so viel Wucht steckt er weg (Luftstern 1, Haken 2; `haelt` in kampf.js). */
-export const GEWICHT = { leicht: { tempo: 108, stoss: 1, halt: 0 }, mittel: { tempo: 86, stoss: .9, halt: 1 }, schwer: { tempo: 64, stoss: .8, halt: 2 } };
+export const GEWICHT = { leicht: { tempo: 108, stoss: 1, halt: 0 }, mittel: { tempo: 94, stoss: .9, halt: 1 }, schwer: { tempo: 64, stoss: .8, halt: 2 } };
 export const ART = {
   monia: { gewicht: 'leicht', schwebt: 8, gang: 'flug' },     // schwebt: Höhe über dem Boden; Fallen am Boden treffen sie nicht
   bartas: { gewicht: 'schwer', schwebt: 0, gang: 'lauf' },
@@ -86,6 +86,7 @@ export class Figur {
     }
     // Bewegung: Rückstoß bremst am Boden, im Flug kaum
     this.x += this.vx * dt; this.y += this.vy * dt;
+    if (this.drift) { const d = this.drift, b = Math.exp(-dt * 7); this.x += d[0] * dt; this.y += d[1] * dt; d[0] *= b; d[1] *= b; if (Math.hypot(...d) < 5) this.drift = null; }      // geschoben, ohne dass es ihn unterbricht
     if (this.hilflos || this.steigtAuf || (this.aktiv && this.teil !== 'schleife')) { const b = Math.exp(-dt * (this.geweht ? 4.6 : this.anim === 'schleudern' && this.seit < this.flug ? .6 : 9)); this.vx *= b; this.vy *= b; }
     const hoch = this.katze > 0 ? 0 : this.anim === 'falter' ? FALTERHOEHE : this.art.schwebt; this.hoehe += Math.max(-90 * dt, Math.min(90 * dt, hoch - this.hoehe)); this.z = this._z();
   }

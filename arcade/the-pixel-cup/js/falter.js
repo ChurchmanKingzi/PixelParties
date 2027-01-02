@@ -6,9 +6,10 @@
 // Jeder Falter platzt wie eine Seifenblase, wenn er getroffen hat oder von einem gegnerischen Geschoss getroffen wird (Explosionen, Luftsterne, Windstöße, fremde Falter).
 import { ACHT } from './figur.js';
 import { innen } from './arenen.js';
+const TAUMEL = 2.5;      // wie TAUMELPAUSE in kampf.js: auch eine Verwandlung zählt als Taumeln
 const abstand = (a, x, y) => Math.hypot(a.x - x, (a.y - y) / .72);
 // KATZE: Sekunden als Kätzchen je nach Ursache. KATZENFREI: So lange danach lässt sich niemand erneut verwandeln (sonst bliebe man ewig Katze); nach einer kurzen Verwandlung entsprechend kürzer.
-export const KATZE = { passiv: 1.2, wolke: 1.1, schwarm: 1.3, d: .6 }, KATZENFREI = (dauer) => .6 + dauer * 1.5, HOECHSTENS = 40;
+export const KATZE = { passiv: .9, wolke: 1.1, schwarm: 1.3, d: .6 }, KATZENFREI = (dauer) => .6 + dauer * 1.5, HOECHSTENS = 40;
 const ART = { passiv: { tempo: 34, leben: 2.8, lenk: 3 }, wolke: { tempo: 102, leben: 1.28, lenk: 2.2 }, schwarm: { tempo: 150, leben: Infinity, lenk: 9 } };
 const SCHLUEPFEN = .6;      // So lange sind die Falter der Passive nach dem Schaden noch harmlos: zuschlagen und wieder weg lohnt sich, an ihr dranbleiben nicht
 const FUENF = 5, KURZ = .9;      // so viele Wolkentreffer in so vielen Sekunden machen ein Kätzchen
@@ -31,7 +32,7 @@ export function zerstoere(k, x, y, r, wer) { let n = 0; for (const f of k.falter
 /** In ein Kätzchen verwandeln: laufen ja, Fähigkeiten nein, festes Kätzchen-Tempo für alle. */
 export function verwandle(k, a, dauer) {
   if (a.anim === 'ko' || a.katze > 0 || a.katzenfrei > 0 || a.schutz > 0) return false; if (a.anim === 'falter') zerstreuen(k, a);
-  a.katze = a.katzenzeit = dauer; if (a.aktiv) { a.vx = a.vy = 0; a.starte('idle'); } k.zeige('verwandlung', a.x, a.y, { z: 8, ebene: 2 }); k.klang('katze', a.x); k.klang('miau', a.x); return true;
+  a.katze = a.katzenzeit = dauer; a.taumel = Math.max(a.taumel || 0, TAUMEL); if (a.aktiv) { a.vx = a.vy = 0; a.starte('idle'); } k.zeige('verwandlung', a.x, a.y, { z: 8, ebene: 2 }); k.klang('katze', a.x); k.klang('miau', a.x); return true;
 }
 /** Ein Stich: 1 Schaden, kein Rückstoß, keine Unverwundbarkeit, unterbricht nichts. */
 function stich(k, a) { if (a.anim === 'ko' || a.schutz > 0) return false; k.zieheAb(a, 1); a.blitz = Math.max(a.blitz || 0, .05); return true; }
@@ -70,7 +71,7 @@ export function boenSchritt(k, dt, schaden) {
     b.t += dt; const v = BOE.tempo * Math.exp(-BOE.brems * b.t); b.x += b.dx * v * dt; b.y += b.dy * v * .8 * dt; zerstoere(k, b.x, b.y, BOE.breit + 4, b.von);
     for (const a of k.andere(b.von)) {
       if (b.erwischt.has(a) || a.schutz > 0 || abstand(a, b.x, b.y) > BOE.breit) continue; b.erwischt.add(a); if (a.anim === 'falter') zerstreuen(k, a);
-      const s = BOE.kraft * (.45 + .55 * v / BOE.tempo), fest = a.fest > 0; a.treffe([b.dx * s * (fest ? .5 : 1), b.dy * s * .8 * (fest ? .5 : 1)], fest ? 'treffer' : 'schleudern', fest ? .1 : .3); a.geweht = fest ? null : { von: b.von };      // wer gerade fest steht, wird nur ein Stück geschoben und prallt nirgends auf
+      const s = BOE.kraft * (.45 + .55 * v / BOE.tempo), fest = a.fest > 0; if (fest && !(a.aktiv && a.anim === 'a')) a.drift = [b.dx * s * .5, b.dy * s * .4]; else { a.treffe([b.dx * s, b.dy * s * .8], 'schleudern', .3); a.geweht = { von: b.von }; }      // wer gerade fest steht, wird nur ein Stück geschoben und prallt nirgends auf
       a.nachgesetzt = false; if (b.von.anim === 'a') b.von.traf = b.von.seit; k.klang('verweht', a.x);
     }
   }

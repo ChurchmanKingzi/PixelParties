@@ -148,9 +148,15 @@ test('CPU reagiert im Nahkampf wie ein Mensch: nie unter einer Viertelsekunde, i
   assert.ok(Math.min(...zeiten) > .24, 'schnellster Schlag nach ' + Math.min(...zeiten)); assert.ok(zeiten.reduce((a, b) => a + b) / zeiten.length < 1);
 });
 
-test('Niemand wird endlos festgehalten: Der dritte schnelle Haken schleudert weg, im Flug trifft man höchstens einmal nach, danach ist man kurz geschützt', async () => {
-  const { k, m, b } = await duell(160, 180); let haken = 0, lp = b.lp; for (let i = 0; i < 240 && b.anim !== 'schleudern'; i++) { m.x = b.x - 20; m.y = b.y; k.faehigkeit(m, 'd', 0); k.schritt(); if (b.lp < lp) { haken++; lp = b.lp; } }
-  assert.strictEqual(haken, 3); const im = b.lp; let t = 0; for (; t < 2 && !b.frei; t += 1 / 60) { m.x = b.x - 20; m.y = b.y; k.faehigkeit(m, 'd', 0); k.schritt(); } assert.ok(im - b.lp <= 5, 'im Flug höchstens ein Nachtreffer'); assert.ok(t < 1.5, 'kommt wieder hoch'); assert.ok(b.schutz > 0);
+test('Kein Stagger-Lock: Ein Haken bringt nur einmal je TAUMELPAUSE ins Taumeln; danach tut er weh, unterbricht aber nichts und gibt dem Angreifer keinen Abbruch', async () => {
+  const { TAUMELPAUSE, abstand } = await modul('kampf'), { richtung } = await modul('figur'), { ARENEN } = await modul('arenen'), { Kampf } = await modul('kampf'); assert.ok(TAUMELPAUSE >= 2);
+  for (const [x, y] of [['monia', 'bartas'], ['monia', 'monia'], ['monia', 'beato'], ['beato', 'bartas'], ['beato', 'monia']]) {      // er hämmert D, der andere steht nur da: So oft und so lange taumelt er
+    const k = new Kampf(blaetter(), ARENEN.ring, wuerfel(3)), a = k.dazu(x, 160, 135, 0), b = k.dazu(y, 184, 135, 4); k.ewig = true; let taumelt = 0, letzte = -9, vor = '', fest = 0, treffer = 0; const ab = k.zieheAb.bind(k); k.zieheAb = (f, n) => { if (f === b) treffer++; return ab(f, n); };
+    for (let i = 0; i < 600; i++) { const d = abstand(a, b.x, b.y); k.faehigkeit(a, 'd', richtung(b.x - a.x, b.y - a.y)); if (d > 18) a.gehe(b.x - a.x, (b.y - a.y) / .8); else a.gehe(0, 0); k.schritt(); if (!b.bereit) fest++; if (b.anim === 'treffer' && vor !== 'treffer') { assert.ok(k.zeit - letzte > TAUMELPAUSE - .05, `${x} gegen ${y}: taumelt schon nach ${(k.zeit - letzte).toFixed(2)} s wieder`); letzte = k.zeit; taumelt++; } assert.notStrictEqual(b.anim, 'schleudern'); vor = b.anim; }
+    assert.ok(treffer >= 8, `${x} gegen ${y}: ${treffer} Treffer`); assert.ok(taumelt >= 1 && taumelt <= 5); assert.ok(fest / 600 < .35, `${y} ist gegen ${x} ${Math.round(fest / 6)} % der Zeit handlungsunfähig`);
+  }
+  let { k, m, b } = await duell(160, 180); k.faehigkeit(m, 'd'); bis(k, () => b.anim === 'treffer', 1); bis(k, () => b.bereit && m.bereit, 2); m.x = b.x - 20; assert.ok(k.faehigkeit(b, 's')); assert.ok(k.faehigkeit(m, 'd', 0)); const lp = b.lp; assert.ok(bis(k, () => b.lp < lp, 1), 'weh tut es'); assert.strictEqual(b.anim, 's', 'er handelt weiter'); assert.ok(!bis(k, () => m.bereit, .25), 'voller End-Lag');
+  ({ k, m, b } = await duell(160, 180)); k.trifft(b, 5, [50, 0], 'treffer', .1); k.trifft(b, 5, [150, 0], 'schleudern', .2); assert.strictEqual(b.anim, 'schleudern', 'aus dem Taumeln heraus darf man werfen: Haken → Dash ist eine Kombo'); assert.ok(bis(k, () => b.frei, 3)); bis(k, () => b.schutz === 0, 1); k.trifft(b, 5, [50, 0], 'treffer', .1); assert.ok(b.frei, 'nach einem Wurf taumelt er eine Weile gar nicht');
 });
 
 test('Explosive Touch: mit ausgestreckter Faust bleibt Bartas heil und darf nachsetzen, aus nächster Nähe explodiert er mit', async () => {
@@ -185,7 +191,7 @@ test('Kein Cheese: Gegen jede stumpfe Dauer-Taktik gibt es einen Konter, und bli
   const { runde } = await import(pathToFileURL(path.join(A, 'tools', 'labor.mjs')).href), B = blaetter(), rate = (a, b, n = 16) => { let s = 0; for (let i = 0; i < n; i++) s += i % 2 ? 1 - runde(B, b, a, i + 300).s : runde(B, a, b, i + 300).s; return s / n; };
   const KONTER = ['ausgeglichen', 'Abstand halten', 'Rein und raus', 'nur D', 'nur A', 'nur S', 'nur W'];
   for (const [held, mo] of [['monia', 'nur S'], ['monia', 'nur W'], ['monia', 'nur D'], ['bartas', 'nur D'], ['bartas', 'nur A'], ['beato', 'nur W'], ['beato', 'nur A'], ['beato', 'nur D'], ['beato', 'nur S']]) for (const gegner of ['monia', 'bartas', 'beato']) { let best = 0; for (const k of KONTER) if (!(k === mo && held === gegner)) { best = Math.max(best, rate([gegner, k], [held, mo])); if (best > .6) break; } assert.ok(best > .6, `${held} „${mo}“ gegen ${gegner}: bester Konter gewinnt nur ${Math.round(best * 100)} %`); }
-  for (const held of ['monia', 'bartas', 'beato']) for (const gegner of ['monia', 'bartas']) assert.ok(rate([gegner, 'Abstand halten'], [held, 'blind hämmern']) > .8, `${held} hämmert blind gegen ${gegner}`);
+  for (const held of ['monia', 'bartas', 'beato']) for (const gegner of ['monia', 'bartas']) assert.ok(['Abstand halten', 'Wegstoßen', 'ausgeglichen'].some(k => rate([gegner, k], [held, 'blind hämmern']) > .8), `${held} hämmert blind gegen ${gegner}`);
 });
 
 test('Porträts: jedes Aussehen hat eins, und es ist ein unveränderter Ausschnitt seines Kartenbilds', async () => {

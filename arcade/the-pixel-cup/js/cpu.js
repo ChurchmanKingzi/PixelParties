@@ -52,6 +52,7 @@ export class Cpu {
     const { ich, k } = this, d = abstand(ich, f.x, f.y), [r, quer] = this.besteRichtung(f.x, f.y), laedt = f.id === 'bartas' && f.anim === 'a', offen = this.offen(f), z = this.zufall();
     if (ich.abbruch) return z < .5 ? ['s', r] : ['w', r];      // mit langem Arm getroffen: gleich eine Bombe hinterher
     if (d < 37 && this.nah > this.zoegern && (d > 25 || (z < .4 && ich.lp > 20))) return ['d', r];      // am liebsten mit ausgestreckter Faust, sonst explodiert er mit
+    if (d < 40 && ich.panzer > 1.1 && this.nah > this.zoegern && z > .55) return ['a', r];      // taumelfest und bedrängt: Haken stoppen ihn jetzt nicht
     if (d < 84 && (f.anim === 'schleudern' ? z < .25 : z < .015)) return ['a', r];
     const [x, y] = innen(k.arena, f.x + f.vx * .55, f.y + f.vy * .55), e = abstand(ich, x, y), [q, neben] = this.besteRichtung(x, y);      // Kreuze brauchen Zeit: dorthin, wo der Feind gleich ist
     if (k.kreuze.length < 4) {
