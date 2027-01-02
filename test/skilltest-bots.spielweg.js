@@ -151,6 +151,45 @@ const SZENEN = {
     }
     return r;
   },
+  // Runde 8, Nr. 25: Tea und Beer bei zwei negativen Status — der Bot beantwortet die Folgefrage und behält seine Round [Züge in Round 1, Karte noch da, Zielwahl offen, Status]
+  async statuswahl() {
+    const r = {};
+    for (const n of ['Tea', 'Beer']) {
+      saat(10);
+      const g = await spiel([{ hand: [n], gold: 60, heroes: [{ hp: 200, maxHp: 400 }, {}, {}] }, gegner(), gegner()]), s = g.ps[0].heroes[0].statuses;
+      s.burned = { appliedTurn: 1, stacks: 1 }; s.poisoned = { appliedTurn: 1, stacks: 1 };
+      for (let k = 0; k < 12 && g.st.round === 1; k++) await bot.takeTurn(g.room, g.gs.activePlayer, g.host);
+      r[n] = [g.st.turnsTaken[0], g.ps[0].hand.includes(n), !!g.gs.potionTargeting, Object.keys(s).filter(x => s[x] && /burned|poisoned/.test(x)).length];
+    }
+    return r;
+  },
+  // Nr. 26: versteinert, abgetaucht, übernommen — kein Schaden auf unverwundbare Heroes, solange andere da sind; sonst keine vergeudete Attack
+  async immun() {
+    const r = {};
+    for (const [k, f] of [['versteinert', h => { h.statuses.stunned = { _petrified: true, duration: 3, appliedTurn: 1, appliedBy: 2 }; }], ['abgetaucht', h => { h.buffs = { ...(h.buffs || {}), submerged: { expiresAtTurn: 99, expiresForPlayer: 1 } }; }]]) {
+      const falsch = [];
+      for (const hand of [[], ['Fireball']]) for (let s = 1; s <= 3; s++) {
+        saat(s);
+        const g = await spiel([{ hand, heroes: [{ abil: [x3('Destruction Magic')] }, null, null] }, gegner([60, 300, 300])]);
+        f(g.ps[1].heroes[0]); await bot.takeTurn(g.room, 0, g.host);
+        if (g.ziele.some(z => z[1] === 0 && (z[2] || []).includes('hero-1-0')) || !g.ziele.length) falsch.push(hand[0] || 'Attack');
+      }
+      r[k] = falsch;
+    }
+    return r;
+  },
+  // Nr. 69: aktive Effekte von Ausrüstung, Areas und Handkarten
+  async brett() {
+    const r = [];
+    for (const [n, wo] of [['Cloak of Edge', 'sup'], ['Pocket Catapult', 'sup'], ['Excavator Bucket', 'sup'], ['Light Brigade Conference', 'area'], ['Inconspicuous Lawn Gnome', 'hand'], ['Luna Kiai', 'hand']]) {
+      saat(11);
+      const g = await spiel([{ hand: wo === 'hand' ? [n] : [], area: wo === 'area' ? n : undefined, heroes: [{ hp: 200, maxHp: 400, abil: [x3('Summoning Magic')], sup: [wo === 'sup' ? n : ''] }, {}, {}] }, gegner([400, 400, 400], { area: n === 'Excavator Bucket' ? 'Blood Rock' : undefined }), gegner()]);
+      let da = false; const log = g.e.log.bind(g.e);
+      g.e.log = (t, d) => { if (!g.e._inMctsSim && /effect_activated|gnome_level|luna_kiai/.test(t)) da = true; return log(t, d); };
+      await bot.takeTurn(g.room, 0, g.host); if (!da) r.push(n);
+    }
+    return r;   // nie benutzt
+  },
 };
 (async () => {
   const nur = process.argv[2], E = {};

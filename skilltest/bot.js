@@ -132,7 +132,8 @@ function shapeReaction(engine, seat, promptData, r, ask) {
   }
   if (promptData.type === 'chainTargetPick') return require('../cards/effects/_cpu-eigenschaden').kettenWahl(engine, seat, promptData) || r;
   if (promptData.type !== 'confirm') {
-    if (r != null || !zugesagt(engine, seat, promptData.cpuDispatch || promptData.title || promptData.source)) return r;
+    const frage = promptData.cpuDispatch || promptData.title || promptData.source;
+    if (r != null || !(zugesagt(engine, seat, frage) || zugesagt(engine, seat, String(frage || '').split(' — ')[0]))) return r;   // „Tea — <Ziel>"
     const a = require('./prompts').folgeAntwort(engine, seat, promptData, (q) => ask(q, seat));
     return a === undefined ? r : a;
   }
@@ -185,7 +186,7 @@ async function takeTurn(room, seat, host, opts = {}) {
       if (geschuetzt) {
         const q = await probe(a);
         if (!dran()) return true;
-        if (q.verliert || (q.gewinn != null && q.gewinn < FREI_MINDESTGEWINN)) continue;
+        if (q.verliert || (q.gewinn != null && q.gewinn < (a.mindestGewinn ?? FREI_MINDESTGEWINN))) continue;
       }
       const v0 = measure ? p.stateValue(engine, seat) : 0;
       let ok = false;

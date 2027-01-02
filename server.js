@@ -23801,6 +23801,8 @@ const skillTestHost = {
   get doPlayAbility() { return doPlayAbility; },
   get doActivateAbility() { return doActivateAbility; },
   get doActivateFreeAbility() { return doActivateFreeAbility; },
+  get doActivateEquipEffect() { return doActivateEquipEffect; },
+  get doActivateAreaEffect() { return doActivateAreaEffect; },
   destroyRoom: (id) => destroyRoom(id),
   onHumanWon: (userId) => onHumanWonGame(userId),   // 31.10.-Skin: ein Mensch hat die Skill-Test-Partie gewonnen
   scheduleBotTurn: (room, seat, opts) => skillTest.scheduleBotTurn(room, seat, skillTestHost, opts),
@@ -26423,4 +26425,4 @@ initDatabase().then(async () => {
 });
 
 // Für die Headless-Simulation des Skill-Test-Modus (skilltest/sim-bridge.js; PP_ST_SIM=1).
-module.exports = { runHeadlessTrainingGame, loadSampleDecks, skillTestHandlers: { doPlaySpell, doPlayCreature, doPlayArtifact, doUseArtifactEffect, doPlaySurprise, doActivateCreatureEffect, doActivateHeroEffect, doActivateEquipEffect, doUsePotion, doConfirmPotion, doPlayAbility, doActivateAbility, doActivateFreeAbility, doActivatePermanent, doActivateDiscardEffect, doTriggerTreacherousCrystal, setupGameState, effectPromptFuer, sendGameState, sendGameStateErzwungen, sendSpectatorGameState, mulliganKarteZurueck } };
+module.exports = { runHeadlessTrainingGame, loadSampleDecks, skillTestHandlers: { doPlaySpell, doPlayCreature, doPlayArtifact, doUseArtifactEffect, doPlaySurprise, doActivateCreatureEffect, doActivateHeroEffect, doActivateEquipEffect, doActivateAreaEffect, doUsePotion, doConfirmPotion, doPlayAbility, doActivateAbility, doActivateFreeAbility, doActivatePermanent, doActivateDiscardEffect, doTriggerTreacherousCrystal, setupGameState, effectPromptFuer, sendGameState, sendGameStateErzwungen, sendSpectatorGameState, mulliganKarteZurueck } };

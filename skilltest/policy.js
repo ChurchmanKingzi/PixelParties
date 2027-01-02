@@ -285,6 +285,22 @@ function isCurse(c) {
     || /attach this card to (?:a Hero your opponent controls|1 of your opponent's Heroes)/i.test(t) || /that Hero takes \d+ damage/i.test(t));
 }
 
+/**
+ * Nähme dieses Ziel den Schaden gar nicht (übernommen, versteinert, abgetaucht, „cannot take any damage" …)? Dieselben Auskünfte wie der Schadenspfad der Engine; nur sicherer
+ * Schutz, keine Reactions des Gegners.
+ */
+function nimmtKeinenSchaden(engine, seat, t, config, cardName) {
+  const a = (engine.gs.skillTest || {}).acting, hi = a && a.seat === seat && a.hi != null ? a.hi : -1;
+  const cd = getCardDB()[cardName], hart = !!(scriptOf(cardName) || {}).damageCannotBeReducedOrNegated;
+  const quelle = { name: cardName || 'Attack', owner: seat, controller: seat, heroIdx: hi };
+  const typ = config.damageType || (!cd || cd.cardType === 'Attack' ? 'attack' : cd.cardType === 'Spell' ? 'destruction_spell' : cd.cardType === 'Creature' ? 'creature' : 'other');
+  return attempt(() => {
+    if (t.type === 'hero') return engine.heroTakesNoDamageFromSource(t.owner, t.heroIdx, quelle, typ, hart ? { cannotBeNegated: true, cannotBeReduced: true } : {});
+    const inst = t.cardInstance || engine.zielKreatur(t);
+    return !!inst && require('../cards/effects/_kreaturen-bilanz').schutzAnteil(engine, quelle, inst, 'damage', { amount: config.baseDamage || 1, damageType: typ, sourceOwner: seat, gerichtet: true, nurSicher: true, trueDamage: hart }).faktor === 0;
+  });
+}
+
 /** Zielwahl: Gegner (Seiten ≥ 0 außer dem eigenen Sitz), niedrige HP, tödliche Treffer; Heil-/Buff-Karten wählen eigene Ziele. */
 function chooseTargets(engine, seat, validTargets, config, base) {
   if (!validTargets || !validTargets.length) return [];
@@ -322,6 +338,16 @@ function chooseTargets(engine, seat, validTargets, config, base) {
   const st = engine.gs.skillTest;
   const focus = engine._stFocus && engine._stFocus.by === seat ? engine._stFocus : null;
   if (engine._stActing === seat && validTargets.some(t => (t.owner != null ? t.owner : seat) !== seat)) engine._stTargetPrompts = (engine._stTargetPrompts || 0) + 1;   // Zielwahl unter Gegnern kam vor
+  // Schadenswahl: gegen Schaden immune Gegner nur, wenn nichts anderes bleibt; eine abbrechbare Wahl lässt er dann liegen.
+  const schaden = !bene && (config.baseDamage > 0 || config.damage > 0 || (!!config.damageType && !['status', 'none'].includes(config.damageType)) || estimateDamage(engine, cardName) > 0);
+  if (schaden) {
+    const gegner = validTargets.filter(t => !t.ineligible && (t.owner != null ? t.owner : seat) !== seat);
+    const immun = new Set(gegner.filter(t => (t.type === 'hero' || t.type === 'equip' || t.type === 'creature') && nimmtKeinenSchaden(engine, seat, t, config, cardName)));
+    if (immun.size) {
+      if (immun.size < gegner.length) validTargets = validTargets.filter(t => !immun.has(t));
+      else if (config.cancellable) return [];
+    }
+  }
   const strength = (i) => (engine.gs.players[i].heroes || []).reduce((a, h) => a + (h && h.name && h.hp > 0 ? h.hp + w.sAtk * (h.atk || 0) : 0), 0);
   const scored = validTargets.filter(t => !t.ineligible).map(t => {
     const ownerSeat = t.owner != null ? t.owner : seat;
@@ -433,8 +459,12 @@ function mitZusage(engine, seat, aktionen) {
   return aktionen;
 }
 
+/** Die Aktionslisten lesen nur (der Spielstand steht still): dieselbe Frage rechnet die Engine darin nur einmal (`leseFenster`). */
+const gelesen = (fn) => (room, seat, host) => (room.engine.leseFenster ? room.engine.leseFenster(() => fn(room, seat, host)) : fn(room, seat, host));
+const rankActions = gelesen(rankActionsRoh), freeActions = gelesen(freeActionsRoh);
+
 /** Verbrauchende Aktionen: Basisangriff, Effekte, Handzauber, Beschwörungen — beste zuerst. */
-function rankActions(room, seat, host) {
+function rankActionsRoh(room, seat, host) {
   const engine = room.engine, gs = room.gameState, ps = gs.players[seat];
   const w = weightsOf(room, seat);
   const prof = profile(room, seat);
@@ -529,23 +559,33 @@ function anyHeroHurt(ps) {
   return (ps.heroes || []).some(h => h && h.name && h.hp > 0 && h.maxHp && h.hp < h.maxHp);
 }
 
+/**
+ * Die Zielwahl (`gs.potionTargeting`) beantworten, die ein Trank oder Artifact eröffnet hat. Der Server meldet auch dann „bestätigt", wenn die Karte danach abbricht und er die
+ * Zielwahl WIEDER öffnet (Tea, Beer, Sword in a Bottle): sie muss zu, sonst nimmt er von diesem Sitz nichts mehr an, und der Bot verliert seine ganze Round.
+ */
+async function zielwahlBeantworten(room, seat, host, name) {
+  const gs = room.gameState, engine = room.engine;
+  const offen = () => { const pt = gs.potionTargeting; return pt && pt.ownerIdx === seat && !pt.isEffectPrompt ? pt : null; };
+  const pt = offen();
+  if (!pt) return true;
+  const ids = chooseTargets(engine, seat, pt.validTargets || [], { ...(pt.config || {}), source: pt.potionName || name }, null);
+  let done = false;
+  if (ids.length) {
+    rounds.setPhaseFor(room, seat, 'confirm_potion', {});
+    done = await host.doConfirmPotion(room, seat, { selectedIds: ids });
+  }
+  if (done && !offen()) return true;
+  if (offen()) { if (host.zielwahlAbbrechen && !engine._inMctsSim) host.zielwahlAbbrechen(room); else { gs.potionTargeting = null; engine.sync(); } }
+  return false;
+}
+
 /** Trank trinken: bei Zielsitzung (`gs.potionTargeting`) Ziele wählen und bestätigen, sonst abbrechen. */
 async function usePotion(room, seat, host, params) {
   const gs = room.gameState, engine = room.engine;
   rounds.setPhaseFor(room, seat, 'use_potion', params);
   const ok = await host.doUsePotion(room, seat, params);
   if (!ok) return false;
-  const pt = gs.potionTargeting;
-  if (pt && pt.ownerIdx === seat && !pt.isEffectPrompt) {
-    const ids = chooseTargets(engine, seat, pt.validTargets || [], { ...(pt.config || {}), source: pt.potionName }, null);
-    let done = false;
-    if (ids.length) {
-      rounds.setPhaseFor(room, seat, 'confirm_potion', {});
-      done = await host.doConfirmPotion(room, seat, { selectedIds: ids });
-    }
-    if (!done) { gs.potionTargeting = null; engine.sync(); return false; }
-  }
-  return true;
+  return zielwahlBeantworten(room, seat, host, params.cardName);
 }
 
 /**
@@ -558,17 +598,7 @@ async function useArtifactEffect(room, seat, host, params) {
   rounds.setPhaseFor(room, seat, 'play_artifact', params);
   const ok = await host.doUseArtifactEffect(room, seat, params);
   if (!ok) return false;
-  const pt = gs.potionTargeting;
-  if (pt && pt.ownerIdx === seat && !pt.isEffectPrompt) {
-    const ids = chooseTargets(engine, seat, pt.validTargets || [], { ...(pt.config || {}), source: pt.potionName || params.cardName }, null);
-    let done = false;
-    if (ids.length) {
-      rounds.setPhaseFor(room, seat, 'confirm_potion', {});
-      done = await host.doConfirmPotion(room, seat, { selectedIds: ids });
-    }
-    if (!done) { gs.potionTargeting = null; engine.sync(); return false; }
-  }
-  return true;
+  return zielwahlBeantworten(room, seat, host, params.cardName);
 }
 
 /**
@@ -576,7 +606,7 @@ async function useArtifactEffect(room, seat, host, params) {
  * Tränke trinken, Abilities von der Hand an Helden legen.
  * Der Bot führt sie vor der eigentlichen Aktion aus. Jede Karte kommt nur einmal vor (einmalig im Spiel).
  */
-function freeActions(room, seat, host) {
+function freeActionsRoh(room, seat, host) {
   const engine = room.engine, gs = room.gameState, ps = gs.players[seat];
   const w = weightsOf(room, seat);
   const prof = profile(room, seat);
@@ -668,7 +698,39 @@ function freeActions(room, seat, host) {
     }
   });
   for (const a of freeAbilityActions(room, seat, host, w, prof)) out.push(a);
+  for (const a of freeBoardActions(room, seat, host, w, prof)) out.push(a);
   return mitZusage(engine, seat, out.sort((a, b) => b.score - a.score));
+}
+
+/**
+ * Aktive Effekte von Ausrüstung (Cloak of Edge, Pocket Catapult …), Areas (Deepsea Castle …) und Handkarten (Luna Kiai …): dieselben Listen, aus denen dem Menschen die Karten
+ * leuchten. Ob sie sich lohnen, zeigt der Probelauf; wer dafür etwas hergibt, muss es wieder hereinholen (`mindestGewinn`).
+ */
+function freeBoardActions(room, seat, host, w, prof) {
+  const engine = room.engine, out = [];
+  const jetzt = (script) => !script || !script.cpuMeta || typeof script.cpuMeta.shouldActivateNow !== 'function' || attempt(() => script.cpuMeta.shouldActivateNow(engine, seat), true);
+  const dazu = (name, id, event, params, lauf) => {
+    if (!jetzt(scriptOf(name))) return;
+    const key = cardKey('boardEffect', name);
+    out.push({ score: 3 + learnedBonus(prof, w, key) + Math.random(), key: 'free:effect:' + name + ':' + id, learnKey: key, mindestGewinn: -10,
+      run: () => { rounds.setPhaseFor(room, seat, event, params); return lauf(); } });
+  };
+  if (host.doActivateEquipEffect) for (const e of attempt(() => engine.getActivatableEquips(seat), []) || []) {
+    if (!e.canActivate || e.exhausted) continue;
+    const params = { heroIdx: e.heroIdx, zoneSlot: e.zoneSlot, heroOwner: e.owner, instId: e.instId };
+    dazu(e.cardName, e.instId, 'activate_equip_effect', params, () => host.doActivateEquipEffect(room, seat, params));
+  }
+  if (host.doActivateAreaEffect) for (const e of attempt(() => engine.getActivatableAreas(seat), []) || []) {
+    if (!e.canActivate || e.exhausted) continue;
+    const params = { areaOwner: e.areaOwner, areaName: e.areaName };
+    dazu(e.areaName, e.instId, 'activate_area_effect', params, () => host.doActivateAreaEffect(room, seat, params));
+  }
+  for (const e of attempt(() => engine.getHandActivatableCards(seat), []) || []) {
+    const script = scriptOf(e.cardName);
+    if (script && typeof script.cpuShouldHandActivate === 'function' && !attempt(() => script.cpuShouldHandActivate(engine, seat, e.handIndex), true)) continue;
+    dazu(e.cardName, 'hand' + e.handIndex, 'activate_hand_card', {}, () => rounds.freieAktion(room, seat, () => engine.doHandActivate(seat, e.cardName, e.handIndex, !!e.fromCreation), host));
+  }
+  return out;
 }
 
 /**

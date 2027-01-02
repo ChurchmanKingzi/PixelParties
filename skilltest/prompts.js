@@ -93,13 +93,14 @@ function answer(engine, seat, pd) {
 // Eine abbrechbare Folgefrage („Pick which Hero casts …“, „Choose a Creature from your discard pile …“) abzulehnen hieße, die eigene Zusage
 // zurückzunehmen: nichts passiert, die Karte bleibt tot. Der Bot wählt darum wie bei einer Pflichtfrage. Ob der Einsatz sich lohnt, prüft er vorher
 // (`mcts.probe`, Lookahead). Die Antwortformen sind die der Engine (`_getCpuGenericResponse` mit `cancellable: false`); hier nur, WELCHE Karte.
-const FOLGE_TYPEN = new Set(['cardGallery', 'cardGalleryMulti', 'cardNamePicker', 'optionPicker', 'zonePick', 'handPick', 'pickHandCard', 'blindHandPick', 'forceDiscard', 'forceDiscardCancellable']);
+const FOLGE_TYPEN = new Set(['statusSelect', 'cardGallery', 'cardGalleryMulti', 'cardNamePicker', 'optionPicker', 'zonePick', 'handPick', 'pickHandCard', 'blindHandPick', 'forceDiscard', 'forceDiscardCancellable']);
 const WEG = /\b(discard|delete|shuffle|send|give|pay|cost|sacrifice)\b/i;      // die gewählte Handkarte geht verloren → die wertloseste
 const profilVon = (engine, seat) => { try { const st = engine.gs.skillTest; return st && st.noProfile && st.noProfile.includes(seat) ? null : require('./learn/profile').get(); } catch { return null; } };
 
 /** `ask(frage)` ist die Standardantwort der Engine. Gibt `undefined` zurück, wenn die Frage nicht hierher gehört. */
 function folgeAntwort(engine, seat, pd, ask) {
   if (!pd || pd.cancellable !== true || !FOLGE_TYPEN.has(pd.type) || pd.alternatingChain) return undefined;
+  if (pd.type === 'statusSelect') return { selectedStatuses: (pd.statuses || []).map(s => (s && s.key !== undefined ? s.key : s)) };   // Tea, Beer: alle auf einmal
   const pflicht = (q) => ask({ ...q, cancellable: false });
   const prof = profilVon(engine, seat), hand = engine.gs.players[seat].hand || [];
   if (pd.type === 'cardNamePicker') return nameAnsagen(engine, seat, pd);
