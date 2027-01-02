@@ -111,6 +111,16 @@ const RAMM_LADEN_MS = process.env.PP_RAMM_LADEN_MS != null && process.env.PP_RAM
 const RAMM_FOLGE_MS = 1800;
 const EINGABE_RUHEFRIST_MS = 3000;   // `eingabeBelegtFuer`: eine laufende eigene Aktion sperrt ohne offene Abfrage nur, solange die Engine vor hoechstens so langer Zeit noch arbeitete (`_aktivBis`)
 const AUFTRITT_HALTE_MAX_MS = 4000;   // Fail-safe: so lange hält eine Vormerkung den Zustand höchstens zurück, wenn der Besitzer keine Frage offen hat (siehe `_auftrittWaechterStellen`)
+/**
+ * Karte wechselt verdeckt von Hand zu Hand (Diebstahl, Tausch, Geschenk): nur die beiden Beteiligten sehen, welche. Fassung eines Ereignisses oder einer Protokollzeile für alle anderen (Mitspieler im Skill Test,
+ * Zuschauer) ohne Kartennamen und Rarity; Flüge zeigen dort die Rückseite (`faceDown`). Aufruf: `_broadcastEvent(ereignis, daten, { nurFuer: [sitz, sitz] })` bzw. `log(art, { …, _nurFuer: [sitz, sitz] })`.
+ */
+function verdecktFuerAndere(event, data) {
+  const { cardName, cardNames, card, stolen, taken, given, aGot, bGot, rarity, rarities, ...rest } = data;
+  if (Array.isArray(rest.flights)) rest.flights = rest.flights.map(({ name, rarity: _r, ...f }) => f);
+  if (event === 'play_pile_transfer') rest.faceDown = true;
+  return rest;
+}
 const AUFTRITT_HALTE_EREIGNISSE = new Set(['action_log', 'hand_to_board_fly', 'ability_activated', 'potion_resolved']);   // `potion_resolved`: der Server sendet es beim START der Auflösung — also VOR den abbrechbaren Fragen der Karte
 
 // Aufstiegs-Erlasse (Perilous Journey): `true` weitete das Fenster zum
@@ -4316,19 +4326,20 @@ class GameEngine {
     // ★ W83a (Al 27.10.2026 — Cool Rescuer Monia): Haben BEIDE Spieler eine solche Reaktion, wird IMMER ZUERST der Gegner des Zugspielers (= wer NICHT am Zug ist) gefragt, dann erst der
     // Zugspieler; nimmt der Zuerst-Gefragte an, entfaellt die zweite Frage (die Buchfuehrung des Skripts kennt das Ergebnis). Kartenvertrag `hookGegnerZuerst: { [hookName]: true }`:
     // NUR die Zuhoerer mit dieser Marke tauschen untereinander ihre Plaetze (stabil); alle anderen Zuhoerer behalten ihre Reihenfolge (Zugspieler zuerst) und ihre Plaetze.
-    {
+    // `hookBetroffenerZuerst` (nur Skill Test, Bubbles): dasselbe, aber immer der Betroffene zuerst, auch wenn er selbst am Zug ist.
+    for (const marke of (this.gs.skillTest ? ['hookGegnerZuerst', 'hookBetroffenerZuerst'] : ['hookGegnerZuerst'])) {
       const plaetze = [];
       for (let i = 0; i < listeners.length; i++) {
         let sc = null;
         try { const ov = listeners[i].counters?._effectOverride; sc = ov ? loadCardEffect(ov) : listeners[i].loadScript(); } catch { sc = null; }
-        if (sc?.hookGegnerZuerst?.[hookName]) plaetze.push(i);
+        if (sc?.[marke]?.[hookName]) plaetze.push(i);
       }
       if (plaetze.length > 1) {
         const ktrl = (c) => { try { return this.effektiveSeiten(c).controller; } catch { return c.controller ?? c.owner; } };
         const gruppe = plaetze.map(i => listeners[i]);
         // Mehr als zwei Spieler: der Betroffene zuerst, dann reihum (Spielgestalter 2.1.2027); ist es der Zugspieler (oder niemand Bestimmtes), ab dem nächsten.
         const betroffen = [hookCtx.creature, hookCtx.target, hookCtx.entries?.[0]?.inst].find(x => x && Number.isInteger(x.controller ?? x.owner));
-        const wer = betroffen ? ktrl(betroffen) : activePlayer, ab = wer === activePlayer ? (activePlayer + 1) % _sitze : wer;
+        const wer = betroffen ? ktrl(betroffen) : activePlayer, ab = wer === activePlayer && marke === 'hookGegnerZuerst' ? (activePlayer + 1) % _sitze : wer;
         gruppe.sort((a, b) => platzAb(ktrl(a), ab) - platzAb(ktrl(b), ab));
         plaetze.forEach((i, k) => { listeners[i] = gruppe[k]; });
       }
@@ -7869,6 +7880,7 @@ class GameEngine {
     {
       const _pf = this.gs._pfeilFenster;
       if (_pf && !_pf.geoeffnet && source && source.name === _pf.cardName && (source.owner ?? source.controller) === _pf.owner && source.heroIdx === _pf.heroIdx) {
+        _pf.betroffen = [this._findHeroOwner(target)];
         await this._pfeilFensterNachZielwahl();
       }
     }
@@ -39058,7 +39070,7 @@ this._deathWatch = (this._deathWatchStack || []).length
         { from: pa, fromIdx: idxA, to: pb, toIdx: platzB, toTotal: platzB + 1, name: eB.name },
       ],
       duration: flugMs,
-    });
+    }, { nurFuer: [pa, pb] });
     this.sync();
     await this._delay(flugMs + 40);
 
@@ -39078,7 +39090,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     };
     const lA = einfuegen(A, pa, eA);
     const lB = einfuegen(B, pb, eB);
-    this.log('hand_trade', { a: gs.players[pa].username, b: gs.players[pb].username, aGot: eA.name, bGot: eB.name, by: opts.sourceName || 'Hand Trade' });
+    this.log('hand_trade', { a: gs.players[pa].username, b: gs.players[pb].username, aGot: eA.name, bGot: eB.name, by: opts.sourceName || 'Hand Trade', _nurFuer: [pa, pb] });
     this.sync();
     const gaben = [
       { fromPi: pa, toPi: pb, e: eB, l: lB, fromHandIdx: idxA },
@@ -39172,7 +39184,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       // Karten, die in der Hand des Diebs BLEIBEN: ohne die gerade aufgelöste Karte (sie liegt bis zum Ende der Auflösung noch in der Hand, verlässt sie aber vor dem Eintreffen der
       // gestohlenen) — daran rechnet der Client die Landeplätze der Flugkarten.
       toBaseCount: this._handIndizesOhneAufloesende(ps).length,
-    });
+    }, { nurFuer: [pi, oppIdx] });
     // Die Karten wandern EINZELN, jede im Moment ihrer Landung beim Client (Abflug nach `highlightMs`, 100 ms Versatz je Karte, `flightMs` Flug): je Karte ein Zustand, die Hände
     // rücken je Karte, nicht alle am Ende. Aufsteigend nach Quellplatz — die Karten behalten ihre Reihenfolge (die linkste gewählte Gegnerkarte liegt links unter den genommenen);
     // nach `bisher` genommenen Karten sitzt der ursprüngliche Platz `j` auf `j − bisher`.
@@ -39217,7 +39229,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       this.log('hand_steal', {
         player: ps.username, from: oppPs.username,
         by: opts.sourceName || 'Hand Steal',
-        stolen,
+        stolen, count: stolen.length, _nurFuer: [pi, oppIdx],
       });
       // Fire the universal "card taken from opponent" hook ONCE PER
       // stolen card so passive listeners (Lilly, the Charming
@@ -39972,7 +39984,7 @@ this._deathWatch = (this._deathWatchStack || []).length
 
     this.log('hand_transfer', {
       from: fromPs.username, to: toPs.username, card: cardName,
-      by: opts.source || null,
+      by: opts.source || null, _nurFuer: [fromPi, toPi],
     });
 
     // Cross-side flight animation — same channel Sparkfly Queen /
@@ -39988,7 +40000,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       // W77 (The Root of all Presents): Flugstil (`lichterkette`) und Klang der verschenkten Karte
       ...(opts.flightStyle ? { flightStyle: opts.flightStyle } : null),
       ...(opts.flightSfx ? { sfx: opts.flightSfx } : null),
-    });
+    }, { nurFuer: [fromPi, toPi] });
 
     await this.runHooks(HOOKS.ON_CARD_TRANSFERRED_TO_OPP_HAND, {
       fromPi, toPi, cardName,
@@ -44878,6 +44890,7 @@ this._deathWatch = (this._deathWatchStack || []).length
         const _ids = new Set(Array.isArray(_pickedIds) ? _pickedIds : (_pickedIds ? [_pickedIds] : []));
         if ((validTargets || []).some(t => _ids.has(t.id) && (this.istTarget(t) || loadCardEffect(_pf.cardName)?.dealsNoAttackDamage))) {
           _pf.wahl = [..._ids];   // Golden Arrow: „exactly 1 target" (`attackTrifftMehrere`)
+          _pf.betroffen = validTargets.filter(t => _ids.has(t.id)).map(t => t.owner);   // wer zuerst gefragt wird (`_kettenBetroffene`)
           await this._pfeilFensterNachZielwahl();
         }
       }
@@ -60484,7 +60497,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     try {
     const chain = initialLink ? [initialLink] : [];
     const ap = this.gs.activePlayer;
-    const checkOrder = this._reactionCheckOrder(ap);
+    const checkOrder = this._reactionCheckOrder(ap, this._kettenBetroffene(initialLink, hookName, hookCtx));
 
     // Check for first reaction
     const found = await this._promptReactionsForChain(chain, checkOrder, eventDesc, hookName, hookCtx);
@@ -60512,16 +60525,28 @@ this._deathWatch = (this._deathWatchStack || []).length
   /**
    * Reihenfolge, in der Spieler auf eine Kette reagieren dürfen: erst die Nicht-Aktiven, zuletzt der Aktive.
    * Normalspiel: [Gegner, Aktiver]. Skill Test (2–8 Spieler): alle übrigen, noch nicht ausgeschiedenen Sitze in
-   * Sitzreihenfolge nach dem aktiven Sitz, zuletzt der aktive.
+   * Sitzreihenfolge nach dem aktiven Sitz, zuletzt der aktive; gibt es einen Betroffenen (`_kettenBetroffene`), er zuerst, dann reihum (Spielgestalter 2.1.2027).
    */
-  _reactionCheckOrder(ap) {
+  _reactionCheckOrder(ap, betroffen = []) {
     const st = this.gs.skillTest;
     if (!st) return [this.opponentOf(ap), ap];
+    if (betroffen.length) return this.reihumAb(betroffen).filter(s => s === ap || !st.eliminated.includes(s));
     const n = this.gs.players.length;
     const out = [];
     for (let k = 1; k < n; k++) { const s = (ap + k) % n; if (!st.eliminated.includes(s)) out.push(s); }
     out.push(ap);
     return out;
+  }
+
+  /** Skill Test: wen trifft das Ereignis dieses Kettenfensters? Besitzer der Ziele einer Attack (Pfeil-Fenster), des beim Spielen gewählten Heroes, der besiegten, verletzten oder mit einem Status belegten Ziele. → Sitze ([]: niemand Bestimmtes) */
+  _kettenBetroffene(link, hookName, hookCtx) {
+    if (!this.gs.skillTest) return [];
+    const sitz = (x) => (!x ? -1 : Number.isInteger(x.controller ?? x.owner) ? (x.controller ?? x.owner) : this._findHeroOwner(x));
+    const liste = link?._nurPfeile ? (this.gs._pfeilFenster?.betroffen || [])
+      : link?.chosenHeroes?.length || link?.chosenHero ? [...(link.chosenHeroes || []), link.chosenHero].filter(Boolean).map(h => h.owner).filter(s => s !== link.owner)
+        : hookName === HOOKS.ON_HERO_KO ? [sitz(hookCtx?.hero)]
+          : [...(hookCtx?.targets || []).map(t => t?.target), ...(hookCtx?.entries || []).map(e => e?.inst), hookCtx?.target, hookCtx?.creature].map(sitz);
+    return [...new Set(liste.filter(s => isSeat(this, s)))];
   }
 
   /**
@@ -73785,7 +73810,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     const gs = this.gs;
     const pi = cardInst.controller;
     // Skill Test: ein Flächenschlag gegen „den Gegner" trifft EINEN gewählten Spieler (Fokus des Wirkers).
-    if (gs.skillTest && this._stChooseAoePlayer && (config.side === undefined || config.side === 'enemy')) {
+    if (gs.skillTest && this._stChooseAoePlayer && !config.spielerGewaehlt && (config.side === undefined || config.side === 'enemy')) {
       await this._stChooseAoePlayer(pi, config, cardInst);
     }
     const oppIdx = this.opponentOf(pi);
@@ -78355,20 +78380,22 @@ this._deathWatch = (this._deathWatchStack || []).length
     // ★ W63d — AUFTRITTS-PUFFER: Solange die Karte des aktiven Spielers noch nicht committed ist (`gs._pendingCardReveal`),
     // gehen Ereignisse NUR an ihn; Gegner und Zuschauer bekommen sie erst mit dem Auftritt (oder nie, wenn abgebrochen wird).
     const _puffer = this._auftrittEntscheide(event);
+    const fuerAndere = Array.isArray(opts?.nurFuer) ? verdecktFuerAndere(event, outData) : outData;   // siehe `verdecktFuerAndere`
     for (let i = 0; i < this.playerCount(); i++) {
       if (onlyPlayers && !onlyPlayers.includes(i)) continue;
-      if (_puffer && i !== _puffer.ownerIdx) { (_puffer.outbox || (_puffer.outbox = [])).push({ seat: i, event, data: outData }); continue; }
+      const fassung = fuerAndere === outData || opts.nurFuer.includes(i) ? outData : fuerAndere;
+      if (_puffer && i !== _puffer.ownerIdx) { (_puffer.outbox || (_puffer.outbox = [])).push({ seat: i, event, data: fassung }); continue; }
       const sid = this.gs.players[i]?.socketId;
-      if (sid) this.io.to(sid).emit(event, outData);
+      if (sid) this.io.to(sid).emit(event, fassung);
     }
     // `opts.toSpectators: false` fuer Ereignisse, die den Zuschauern auf
     // einem ANDEREN Weg schon zugestellt werden — sonst saehen sie sie
     // doppelt (Beispiel: der eigene card_reveal des Aktivierenden
     // die Gegner-Seite schickt denselben Reveal bereits an sie mit).
     if (opts?.toSpectators !== false && this.room?.spectators) {
-      if (_puffer) (_puffer.outbox || (_puffer.outbox = [])).push({ spec: true, event, data: outData });
+      if (_puffer) (_puffer.outbox || (_puffer.outbox = [])).push({ spec: true, event, data: fuerAndere });
       else for (const spec of this.room.spectators) {
-        if (spec.socketId) this.io.to(spec.socketId).emit(event, outData);
+        if (spec.socketId) this.io.to(spec.socketId).emit(event, fuerAndere);
       }
     }
   }
@@ -78551,12 +78578,15 @@ this._deathWatch = (this._deathWatchStack || []).length
     if (this._fastMode) return; // Skip logging during simulations — huge perf win.
     // `_geheim: ['card', …]`: diese Felder behält nur das serverseitige Protokoll — die Zeile geht an BEIDE Spieler (Karten aus dem Gegnerdeck, gezogene Potions …).
     let geheim = null;
+    let nurFuer = null;   // `_nurFuer: [sitz, …]`: den Kartennamen sehen nur diese Sitze (siehe `verdecktFuerAndere`)
+    if (data?._nurFuer) { const { _nurFuer, ...rest } = data; nurFuer = _nurFuer; data = rest; }
     if (data?._geheim) { const { _geheim, ...rest } = data; geheim = _geheim; data = rest; }
     const entry = { id: ++this.eventId, type, turn: this.gs.turn, phase: PHASE_NAMES[this.gs.currentPhase || 0], ...data };
     this.actionLog.push(entry);
     // Der Name einer GEZOGENEN Karte ist geheim: das serverseitige Protokoll behält ihn (Demos, Diagnose), auf die Leitung geht er nicht — sonst läse der Gegner (Netzwerkkonsole) die ganze Hand mit. Der Client zeigt
     // ohnehin nur die Anzahl („drew 2 cards").
     if (type === 'draw' && entry.card !== undefined) { const { card, ...ohneKarte } = entry; this._broadcastEvent('action_log', ohneKarte); return; }
+    if (nurFuer) { this._broadcastEvent('action_log', entry, { nurFuer }); return; }
     this._broadcastEvent('action_log', geheim ? Object.fromEntries(Object.entries(entry).filter(([k]) => !geheim.includes(k))) : entry);
   }
 

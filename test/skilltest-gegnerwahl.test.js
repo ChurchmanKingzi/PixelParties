@@ -27,3 +27,13 @@ gleich('Die äußere Karte behält ihren Gegner; ein Abbruch der Wahl führt zur
 gleich('Aufgeben lässt dauerhaft abgegebene Heroes stehen und gibt übernommene heil zurück [ausgeschieden, HP des Aufgebenden, HP und Kontrolle des heimgekehrten]', 'aufgeben', [[2], [0, 900, 0], 900, null]);
 gleich('Wer nur noch durch einen übernommenen Hero lebt, wird für jede Reaction gefragt [nicht gefragt]', 'nurUebernommen', []);
 gleich('Light Brigade Conference: geht der Spieler mittendrin, verteilt die CPU nach ihrem Plan [höchstens 6 Schritte, keiner auf 1 HP, Summe bleibt]', 'konferenz', Array(3).fill([true, true, 1700]));
+
+// ── Testrunde 8 (2.1.2027) ──
+gleich('Censpartan War Counselor besiegt nur Creatures des angesagten Gegners [Sitze der Ziele, Creatures je Sitz]', 'censpartan', [[2], [1, 3, 1, 3]]);
+const frei = (gegen) => [[true, false], [true, true, gegen]];
+gleich('„counts as an additional Action, if your opponent …" gilt, wenn irgendein Gegner es erfüllt; mit erschöpftem Hero wird nur nach diesen gefragt [frisch: gespielt, danach erschöpft; erschöpft: in der Liste, gespielt, zur Wahl]', 'zusatzBedingung', {
+  Polymorph: frei(null), 'Hole in the Sky': frei(null), 'Secret Entrance': frei([2, 3]), 'I Found You!': frei([2, 3]), Kidnapping: frei([2, 3]), 'Market Crash': frei(null) });
+gleich('Divine Gift of Fire fragt einmal, ohne Ausgeschiedene ohne Ziele; Powder Keg fragt den Getroffenen nicht', 'eineFrage', { feuer: [[[0, 1, 2, 3]], [0, 0, 3, 0, 0]], fass: [['0:Powder Keg'], [2]] });
+gleich('Mehrere Halter: der Betroffene zuerst, dann reihum', 'reihenfolge', Object.fromEntries(['Loot the Leftovers', 'Hydra Blood Arrow', 'Bubbles, the Bouncy Bunny', 'Cool Rescuer Monia'].map(k => [k, [2, 3, 0, 1]])));
+const beide = [true, false, true, false];
+gleich('Blind gestohlene, getauschte und verschenkte Handkarten: den Namen sehen nur die beiden Beteiligten [Sitze 0–3]', 'handDieb', { 'Secret Entrance': [beide, true], 'Thieving Strike': [beide, true], tausch: [beide, beide], geschenk: [true, false, false, true] });

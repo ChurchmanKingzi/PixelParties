@@ -102,7 +102,9 @@ module.exports = {
         type: 'playerPicker',
         title: 'Divine Gift of Fire',
         description: 'Choose a player. All targets they control are Burned.',
-        allowedPlayers: engine.gs.skillTest ? engine.gs.players.map((_, i) => i) : undefined,
+        // Skill Test: jeder, der noch Ziele kontrolliert (Ausgeschiedene nur mit Creatures)
+        allowedPlayers: gs.skillTest ? gs.players.map((_, i) => i).filter(i => gs.players[i].heroes.some(h => h?.name && h.hp > 0)
+          || engine.cardInstances.some(c => c.zone === 'support' && !c.faceDown && (c.controller ?? c.owner) === i && engine.istTarget(c))) : undefined,
         // Man waehlt fast immer den GEGNER: er steht oben, man selbst unten (Tester-Rueckmeldung).
         opponentFirst: true,
         cancellable: true,
@@ -119,7 +121,7 @@ module.exports = {
       // Use aoeHit with damage: 0 to collect targets and play animations
       const side = targetPlayerIdx === pi ? 'own' : 'enemy';
       const result = await ctx.aoeHit({
-        side,
+        side, spielerGewaehlt: true,   // Skill Test: nicht noch einmal nach dem Spieler fragen
         types: ['hero', 'creature'],
         damage: 0,
         sourceName: 'Divine Gift of Fire',

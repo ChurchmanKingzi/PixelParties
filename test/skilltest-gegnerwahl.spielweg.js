@@ -119,6 +119,62 @@ const SZENEN = {
     }
     return r;
   },
+  // ── Testrunde 8 (2.1.2027) ──
+  // Censpartan: S0 führt 1 Creature, die anderen je 3; gewählt ist S2, nur dessen Creatures stehen zur Wahl [Sitze der Ziele, Creatures je Sitz danach]
+  censpartan: async () => {
+    const g = await st([0, 1, 2, 3].map(s => ({ gold: 60, hand: ['Bird'], heroes: [0, 1, 2].map(h => ({ hp: 900, sup: s ? ['Haressassin'] : h ? [] : ['Censpartan War Counselor'] })) })), { starter: 0, startregel: () => ({ cancelled: true }) }); for (const i of g.e.cardInstances) i.turnPlayed = -5;
+    let sitze; await g.creature(0, 0, 0, {}, q => { if (q.art === 'playerPicker') return { playerIdx: 2 }; if (q.art === 'ziel') { sitze = [...new Set(q.pt.validTargets.map(t => t.owner))]; return q.pt.validTargets.slice(0, 2).map(t => t.id); } });
+    const r = [sitze, g.ps.map((_, s) => g.e.cardInstances.filter(c => c.zone === 'support' && g.e.physicalSide(c) === s).length)]; g.zu(); return r;
+  },
+  // „counts as an additional Action, if your opponent …": erfüllt nur der übernächste Gegner. Frischer Hero bleibt frisch; mit erschöpftem Hero steht die Karte in der Liste, und gefragt wird nur nach Gegnern, gegen die sie noch geht
+  zusatzBedingung: async () => {
+    const r = {}, A = [['Decay Magic', 'Magic Arts', 'Destruction Magic'], ['Support Magic', 'Magic Arts', 'Summoning Magic'], ['Fighting', 'Support Magic', 'Decay Magic']].map(a => a.map(x3)), voll = ['Bird', 'Heal', 'Beer', 'Icebolt', 'Bird', 'Beer', 'Heal', 'Bird', 'Heal'];
+    for (const [k, h, da, ziel] of [['Polymorph', 1, { sup: ['Bird'] }, 0], ['Hole in the Sky', 0, { sup: ['Bird'] }], ['Secret Entrance', 0, { hand: voll }], ['I Found You!', 2, { hand: voll }], ['Kidnapping', 2, { sup: ['Bird', 'Haressassin'] }], ['Market Crash', 1, { arm: true }]]) {
+      r[k] = [];
+      for (const erschoepft of [false, true]) {
+        const ja = s => s === 2 || (erschoepft && s === 3);   // mit erschöpftem Hero erfüllen es S2 und S3
+        const g = await st([0, 1, 2, 3].map(s => ({ gold: ja(s) && da.arm ? 0 : s ? 90 : 60, hand: s ? (ja(s) && da.hand) || ['Bird'] : [k, 'Bird', 'Beer', 'Heal'], heroes: A.map((abil, q) => ({ hp: 900, abil, sup: s === 0 ? ['Cute Dog'] : ja(s) && !q ? da.sup || [] : [] })) })), { starter: 0, startregel: () => ({ cancelled: true }) }); for (const i of g.e.cardInstances) i.turnPlayed = -5;
+        let hi = h; if (k === 'Market Crash') hi = [0, 1, 2].find(x => (g.e.getHeroPlayableCards(0).own[x] || []).includes(k)) ?? h;
+        if (erschoepft) { g.stt.exhaustedHeroes['0:' + hi] = true; g.stt.heroEco['0:' + hi] = { played: 1, playedTurn: 1 }; g.ps[0].heroesActedThisTurn = [hi]; }
+        let gegen = null; const liste = (g.e.getHeroPlayableCards(0).own[hi] || []).includes(k);
+        await g.play(0, k, { heroIdx: hi }, q => { if (q.art === 'playerPicker') { gegen = q.ep.allowedPlayers; return { playerIdx: 2 }; } return q.art === 'ziel' ? g.zielwahl(q.pt, ziel ?? 2) : q.pi !== 0 && q.art === 'confirm' ? { cancelled: true } : undefined; });
+        r[k].push(erschoepft ? [liste, !g.ps[0].hand.includes(k), gegen] : [!g.ps[0].hand.includes(k), !!g.stt.exhaustedHeroes['0:' + hi]]); g.zu();
+      }
+    }
+    return r;
+  },
+  // Divine Gift of Fire: eine Frage, ohne Ausgeschiedene ohne Ziele; Powder Keg: nur der Spieler wird gefragt
+  eineFrage: async () => {
+    const g = await st([0, 1, 2, 3, 4].map(s => ({ gold: 0, hand: s ? [] : ['Divine Gift of Fire'], heroes: [0, 1, 2].map(() => ({ hp: 300, abil: [x3('Destruction Magic')] })) })), { starter: 0, startregel: () => ({ cancelled: true }) }), fragen = [];
+    for (const h of g.ps[4].heroes) h.hp = 0; await g.run(g.e.checkAllHeroesDead());
+    await g.play(0, 'Divine Gift of Fire', { heroIdx: 0 }, q => { if (q.art === 'playerPicker') { fragen.push(q.ep.allowedPlayers); return { playerIdx: 2 }; } }); const brennt = g.ps.map(p => p.heroes.filter(h => h.statuses.burned).length); g.zu();
+    const k = await tisch({ hand: ['Powder Keg'] }), x = regel(''); x.g = k; await k.play(0, 'Powder Keg', {}, x); const liegt = k.e.cardInstances.filter(c => c.name === 'Powder Keg' && c.zone === 'support').map(c => c.controller ?? c.owner); k.zu();
+    return { feuer: [fragen, brennt], fass: [x.fragen, liegt] };
+  },
+  // Mehrere Halter: der Betroffene (S2) zuerst, dann reihum 3, 0, 1; am Zug ist S0
+  reihenfolge: async () => {
+    const r = {}, tue = async (k, aufbau, tat) => { const g = await st([0, 1, 2, 3].map(s => ({ gold: 90, hand: ['Bird', 'Beer', 'Heal', ...(aufbau.hand ? [k] : []), ...(s ? [] : ['Fireball'])], heroes: [0, 1, 2].map(h => ({ hp: s === 2 && !h && aufbau.tot ? 50 : 900, abil: [x3('Destruction Magic'), x3('Decay Magic'), x3('Fighting')], sup: s === 2 && !h ? ['Haressassin'] : [], ...(aufbau.held && h === 2 ? { name: k } : {}) })) })), { starter: 0, startregel: () => ({ cancelled: true }) }); for (const i of g.e.cardInstances) i.turnPlayed = -5;
+      const wer = []; await tat(g, q => { const t = JSON.stringify([q.ep?.title, q.ep?.message, q.ep?.cards?.map(c => c.name)]); if (q.art !== 'ziel' && t.includes(k)) { wer.push(q.pi); return { cancelled: true }; } return q.art === 'ziel' ? [aufbau.ziel] : q.pi ? { cancelled: true } : undefined; }); r[k] = [...new Set(wer)]; g.zu(); };
+    const feuer = (g, f) => g.play(0, 'Fireball', { heroIdx: 0 }, f);
+    await tue('Loot the Leftovers', { hand: true, tot: true, ziel: 'hero-2-0' }, feuer);
+    await tue('Hydra Blood Arrow', { hand: true, ziel: 'hero-2-0' }, async (g, f) => { g.ps[0].hand.push('Strong Ox Headbutt'); g.e._trackCard('Strong Ox Headbutt', 0, 'hand', -1, -1); return g.play(0, 'Strong Ox Headbutt', { heroIdx: 0 }, f); });
+    await tue('Bubbles, the Bouncy Bunny', { held: true, ziel: 'equip-2-0-0' }, feuer); await tue('Cool Rescuer Monia', { held: true, ziel: 'equip-2-0-0' }, feuer);
+    return r;
+  },
+  // Verdeckt von Hand zu Hand: den Namen sehen Dieb und Bestohlener, der dritte Spieler nur die Rückseite (Flug und Protokoll) [nennt der Strom der Sitze 0–3 die Karte?]
+  handDieb: async () => {
+    const r = {};
+    const nennt = (g, von, karte) => g.events.map((ev, i) => ev.slice(von[i]).some(x => /steal|trade|transfer|flight|action_log/.test(x[0]) && JSON.stringify(x[1]).includes(karte)));
+    for (const [k, h] of [['Secret Entrance', 2], ['Thieving Strike', 1]]) {
+      const g = await tisch({ hand: [k] }, { hand: ['Bamboo Shield'] }); const von = g.events.map(e => e.length);
+      await g.play(0, k, { heroIdx: h }, q => (q.art === 'playerPicker' ? { playerIdx: 2 } : q.art === 'ziel' ? g.zielwahl(q.pt, 2) : q.art === 'blindHandPick' ? { selectedIndices: [0] } : q.pi ? { cancelled: true } : undefined));
+      r[k] = [nennt(g, von, 'Bamboo Shield'), g.ps[0].hand.includes('Bamboo Shield')]; g.zu();
+    }
+    const g = await tisch({ hand: ['Icebolt'] }, { hand: ['Bamboo Shield'] }); let von = g.events.map(e => e.length);
+    await g.run(g.e.actionTradeHandCards(0, 0, 2, 0, { sourceName: 'Test' })); r.tausch = [nennt(g, von, 'Bamboo Shield'), nennt(g, von, 'Icebolt')];
+    g.gs.stFocus = { 0: 3 }; von = g.events.map(e => e.length); await g.run(g.e.actionTransferCardToOppHand(0, g.ps[0].hand.indexOf('Bamboo Shield'), { source: 'Test' })); r.geschenk = nennt(g, von, 'Bamboo Shield'); g.zu();
+    return r;
+  },
 };
 
 (async () => {

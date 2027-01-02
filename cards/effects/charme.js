@@ -594,7 +594,7 @@ async function _activateLv2(engine, gs, pi, heroIdx, hero, oi, ops) {
       fromPlayer: oi, toPlayer: pi,
       indices: [stealHandIdx], cardNames: [cardName], count: 1,
       duration: flightMs, highlightMs,
-    });
+    }, { nurFuer: [pi, oi] });
     // Wait long enough for the client's phase-3 cleanup to run
     // (`highlightMs + flightMs + 200` = 1250 ms) so `stealSkipDrawRef`
     // is set and `stealInProgressRef` is cleared by the time the
@@ -626,7 +626,7 @@ async function _activateLv2(engine, gs, pi, heroIdx, hero, oi, ops) {
     if (charmerSid && engine.io) {
       engine.io.to(charmerSid).emit('card_reveal', { cardName });
     }
-    engine.log('charme_steal', { player: gs.players[pi].username, card: cardName, from: ops.username });
+    engine.log('charme_steal', { player: gs.players[pi].username, card: cardName, from: ops.username, _nurFuer: [pi, oi] });
     // Fire the universal "card taken from opponent" hook so passive
     // listeners (Lilly, the Charming Infiltrator, future similar
     // heroes) can react. One emit per stolen card — Charme Lv2
