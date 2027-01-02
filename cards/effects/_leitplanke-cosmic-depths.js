@@ -142,7 +142,7 @@ function smNutzen(engine, pi) {
   // Der zweite Beschwörer: dringend, sobald Argos' Zonen knapp werden — sonst bleiben Creatures auf der Hand liegen.
   if ((ps.heroes || []).some((h, i) => lebt(h) && i !== A && h.name !== COOLDIN && abilityStufe(engine, pi, i, SM) < 1)) return A >= 0 && lebt(ps.heroes[A]) && freieZonen(engine, pi, A) > 1 ? 65 : 96;
   const C = heldIdx(engine, pi, COOLDIN);
-  if (V.has('csm') && C >= 0 && lebt(ps.heroes[C]) && abilityStufe(engine, pi, C, SM) < 1 && engine.canAttachAbilityToHero(pi, SM, C)) return 74;   // dritter Beschwörer: sonst liegen seine drei Zonen brach
+  if (!V.has('ocsm') && C >= 0 && lebt(ps.heroes[C]) && abilityStufe(engine, pi, C, SM) < 1 && engine.canAttachAbilityToHero(pi, SM, C)) return 74;   // dritter Beschwörer: sonst liegen seine drei Zonen brach
   return 30;
 }
 /** Wohin gehören Infiltration (eine Stufe genügt) und Terror (Blackstache auf 3)? -1 = nirgends */
@@ -196,6 +196,7 @@ function veto(engine, pi, a) {
   }
   if (a.art === 'heldEffekt' && n === COOLDIN && engine.gs.areaZones) {   // liegt schon die passende Area, bleibt sie liegen
     const da = engine.gs.areaZones?.[pi] || [], gut = friedhofLohnt(engine, pi) && [...hand(engine, pi), ...(ps.mainDeck || [])].includes(GRAVEYARD);
+    if (V.has('noarea') && !gut) return true;
     if (da.includes(AREA) && !gut) return true;
     if (da.includes(GRAVEYARD) && friedhofLohnt(engine, pi)) return true;
   }
@@ -207,8 +208,8 @@ function veto(engine, pi, a) {
   }
   if (a.art === 'faehigkeitAnlegen' && n === ALCHEMY) return a.heroIdx !== heldIdx(engine, pi, COOLDIN);   // die Plätze der anderen gehören Summoning Magic und Toughness
   if (a.art === 'faehigkeitAnlegen' && n === ZAEH) {                                                       // Toughness verbraucht das Anlegen dieses Zuges: erst Summoning Magic, das die Main Phase 1 vielleicht noch zieht
-    const A = heldIdx(engine, pi, ARGOS), C = heldIdx(engine, pi, COOLDIN), st = abilityStufe(engine, pi, a.heroIdx, SM), soll = a.heroIdx === A ? 2 : a.heroIdx === C ? (V.has('csm') ? 1 : 0) : 1;
-    return st < soll && (hand(engine, pi).includes(SM) || (a.heroIdx === C && V.has('csm')) || engine.gs.currentPhase === MAIN1);
+    const A = heldIdx(engine, pi, ARGOS), C = heldIdx(engine, pi, COOLDIN), st = abilityStufe(engine, pi, a.heroIdx, SM), soll = a.heroIdx === A ? 2 : a.heroIdx === C ? (!V.has('ocsm') ? 1 : 0) : 1;
+    return st < soll && (hand(engine, pi).includes(SM) || (a.heroIdx === C && !V.has('ocsm')) || engine.gs.currentPhase === MAIN1);
   }
   if (a.art === 'kreaturEffekt' && n === ANALYZER && aktionsZone(engine, pi).length && freiGesamt(engine) <= 1) return true;   // erst die Creature aus der Hand, der Token kommt in Main Phase 2
   if (a.art === 'faehigkeitAnlegen' && (n === INFIL || n === TERROR)) { const h = abilityHeld(engine, pi, n); return n === INFIL ? h >= 0 && a.heroIdx !== h : h !== a.heroIdx; }
