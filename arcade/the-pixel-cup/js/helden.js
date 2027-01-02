@@ -15,11 +15,11 @@ export const HELDEN = {
   },
   bartas: {
     name: 'Bartas', voll: 'Bomb Berserker Bartas', lp: 150, musik: 'bartas', passiv: ['Explosive Touch', 'His punch makes the target explode. Too close, and Bartas blows up, too!'],
-    beruehrung: { radius: 25, schaden: 9 },      // Explosive Touch: Die Explosion sitzt auf dem getroffenen Ziel; wer näher als `radius` dran ist, auch Bartas selbst, explodiert mit
+    beruehrung: { radius: 25, weit: 30, schaden: 8 },      // Explosive Touch: Die Explosion sitzt auf dem getroffenen Ziel; wer näher als `weit` dran ist, explodiert mit, Bartas selbst erst näher als `radius`
     faehig: {
-      w: { name: 'X Marks the Spot', vor: .08, nach: .34, schaden: 20, text: 'Blows up after one second. Hits Bartas, too!' },
-      a: { name: 'Big Bang', vor: 1, nach: .7, schaden: 30, text: 'Charges up and blasts all around him. Easy to interrupt!' },
-      s: { name: 'Triple X', vor: .2, nach: .5, schaden: 14, text: 'Three marks, one after another. They hit Bartas, too!' },
+      w: { name: 'X Marks the Spot', vor: .08, nach: .34, schaden: 15, text: 'Blows up after one second. Hits Bartas, too!' },
+      a: { name: 'Big Bang', vor: 1, nach: .7, schaden: 26, text: 'Charges up and blasts all around him. Easy to interrupt!' },
+      s: { name: 'Triple X', vor: .2, nach: .5, schaden: 10, text: 'Three marks, one after another. They hit Bartas, too!' },
       d: { name: 'Punch', vor: .14, nach: .5, treff: .16, schaden: 3, text: 'A heavy straight punch.' },
     },
   },
@@ -44,9 +44,9 @@ export const HELDEN = {
   ida: {                                               // Paare [kalt, glühend]: je mehr Leben sie verloren hat, desto weiter rechts (ida.js)
     name: 'Ida', voll: 'Ida, the Adept of Destruction', lp: 160, musik: 'lunapele', passiv: ['Burning Rage', 'Starts weak, but every wound makes her hotter and stronger!'],
     faehig: {
-      w: { name: 'Wildfire', vor: [.6, .42], nach: [1.05, .7], treff: .5, schaden: [2, 7], dauer: [.45, .75], tempo: [270, 380], r: [0, 5], brand: [1, 1.6], brennt: [1.6, 3.5], fleck: [5, 9], text: 'Zigzags ahead as a flame and sets the ground on fire.' },
-      a: { name: 'Crossfire', vor: [.4, .2], nach: [.55, .34], schaden: [2, 4], anzahl: [1, 2], tempo: [180, 250], leben: [.3, .6], r: [4, 9], frisst: [1, 2], text: 'Flames shoot out in an X, but never straight ahead!' },
-      s: { name: 'Flame Avalanche', vor: [1.2, .9], nach: [1, .65], schaden: [12, 26], breit: [16, 50], tief: [7, 15], tempo: [52, 74], leben: [3, 7], text: 'A huge wall of fire rolls ahead. Easy to interrupt!' },
+      w: { name: 'Wildfire', vor: [.6, .42], nach: [1.05, .7], treff: .5, schaden: [2, 6], dauer: [.45, .75], tempo: [270, 380], r: [0, 5], brand: [1, 1.6], brennt: [1.6, 3.5], fleck: [5, 9], text: 'Zigzags ahead as a flame and sets the ground on fire.' },
+      a: { name: 'Crossfire', vor: [.4, .2], nach: [.55, .34], schaden: [1.75, 3.5], anzahl: [1, 2], tempo: [180, 250], leben: [.3, .6], r: [4, 9], frisst: [1, 2], text: 'Flames shoot out in an X, but never straight ahead!' },
+      s: { name: 'Flame Avalanche', vor: [1.2, .9], nach: [1, .65], schaden: [12, 25], breit: [16, 50], tief: [7, 15], tempo: [52, 74], leben: [3, 7], text: 'A huge wall of fire rolls ahead. Easy to interrupt!' },
       d: { name: 'Burning Fist', vor: [.16, .1], nach: [.52, .36], treff: .14, schaden: [2, 7], weite: [16, 21], stoss: [130, 230], text: 'A simple punch with a fist on fire.' },
     },
   },

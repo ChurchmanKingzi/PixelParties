@@ -3,7 +3,7 @@
 // einem Treffer kurz, um sich zu fangen. Er drückt dieselben Tasten und hat dieselben Startup- und End-Lags. Reihenfolge: ausweichen → stören, wenn Bartas auflädt → angreifen, wenn etwas treffen würde → sich in eine gute Lage bringen.
 // WEN er angreift und wie mutig er ist (Profil, Aggro), steht in ziele.js, wie GUT er spielt (Easy, Medium, Hard), in stufen.js; hier geht es nur darum, WIE. Ausgewichen wird vor allen Gegnern, nicht nur vor dem Ziel.
 import { ACHT, richtung } from './figur.js';
-import { abstand } from './kampf.js';
+import { abstand, KNALL, GROSSER_KNALL } from './kampf.js';
 import { innen, mitteVon } from './arenen.js';
 import { aufStacheln, deckung, dingBei, trittauf } from './objekte.js';
 import { HIEB, WIRBEL } from './karian.js';
@@ -44,9 +44,10 @@ export class Cpu {
   /** Weg von allem, was gleich wehtut; null = nichts los. */
   gefahr() {
     const { k, ich } = this, feinde = k.andere(ich); let x = 0, y = 0; const flieh = (px, py, r) => { const d = abstand(ich, px, py); if (d >= r) return; const s = (r - d) / r + .4, l = Math.hypot(ich.x - px, ich.y - py) || 1; x += (ich.x - px) / l * s || this.seite; y += (ich.y - py) / l * s; };
-    for (const q of k.kreuze) if (q.t > this.reaktion && !this.harmlos(q) && this.geahnt(q, .7)) flieh(q.x, q.y, this.weite(q, 42));
+    for (const q of k.kreuze) if (q.t > this.reaktion && !this.harmlos(q) && this.geahnt(q, .7)) flieh(q.x, q.y, this.weite(q, KNALL + 10));
+    for (const q of k.knaelle) if (!this.harmlos(q) && abstand(ich, q.x, q.y) >= q.r) flieh(q.x, q.y, this.weite(q, q.r + 8));      // nicht in den Feuerball laufen
     for (const f of feinde) {
-      if (f.id === 'bartas' && f.anim === 'a' && f.seit > this.reaktion) flieh(f.x, f.y, this.weite(f, 94, f.seit));
+      if (f.id === 'bartas' && f.anim === 'a' && f.seit > this.reaktion) flieh(f.x, f.y, this.weite(f, GROSSER_KNALL + 18, f.seit));
       if (f.id === 'monia' && f.anim === 'a' && f.teil !== 'aus' && f.seit > this.reaktion * .8) flieh(f.x, f.y, this.weite(f, 60, f.seit));
       if (f.id === 'karian' && f.anim === 's' && !f.vorbei && f.teil !== 'aus' && f.seit > this.reaktion) flieh(f.x, f.y, this.weite(f, WIRBEL + 20, f.seit));
     }
@@ -90,7 +91,7 @@ export class Cpu {
     if (ich.abbruch) return z < .5 ? ['s', r] : ['w', r];      // mit langem Arm getroffen: gleich eine Bombe hinterher
     if (d < 37 && this.nah > this.zoegern && (d > 25 || (z < .4 && ich.lp > 20))) return ['d', r];      // am liebsten mit ausgestreckter Faust, sonst explodiert er mit
     if (d < 40 && ich.panzer > 1.1 && this.nah > this.zoegern && z > .55) return ['a', r];      // taumelfest und bedrängt: Haken stoppen ihn jetzt nicht
-    if (d < 76 && (f.anim === 'schleudern' ? z < .25 : z < .015)) return ['a', r];
+    if (d < GROSSER_KNALL - 2 && (f.anim === 'schleudern' ? z < .25 : z < .015)) return ['a', r];
     const [x, y] = innen(k.arena, f.x + f.vx * .55, f.y + f.vy * .55), e = abstand(ich, x, y), [q, neben] = this.besteRichtung(x, y);      // Kreuze brauchen Zeit: dorthin, wo der Feind gleich ist
     if (k.kreuze.length < 4) {
       if (Math.abs(e - 46) < 28 && neben < 20 && z < (laedt || offen ? .9 : .5)) return ['w', q];
@@ -165,7 +166,7 @@ export class Cpu {
     if (f.gejagt) { const weit = abstand(ich, f.x, f.y), rang = k.figuren.filter(q => q.zielt === this.gegner && q !== ich && abstand(q, f.x, f.y) < weit).length, [x, y] = innen(k.arena, f.x + f.vx * VORAUS[rang] * Math.min(1, weit / 60), f.y + f.vy * VORAUS[rang] * Math.min(1, weit / 60)); if (weit > 34) return [x, y]; }      // eine Treibjagd: Der Nächste läuft ihm nach, die anderen schneiden ihm den Weg ab
     const nah = f.anim === 'falter' ? 95 : this.offen(f) || (f.id === 'ida' && this.S.stoert && this.laedt(f)) ? { bartas: 30, monia: 16, beato: f.id === 'karian' ? 92 : 45, karian: 44, ida: 24 }[ich.id] : this.naehe;
     if (ich.id === 'karian' && f.anim !== 'falter' && !(this.deckungAus > this.zeit)) { const q = k.dinge.find(q => q.von === ich && abstand(q, f.x, f.y) < HIEB - 12 && abstand(q, ich.x, ich.y) < 70); if (q) { const l = Math.hypot(q.x - f.x, q.y - f.y) || 1; return innen(k.arena, q.x + (q.x - f.x) / l * 21, q.y + (q.y - f.y) / l * 17); } }      // Deckung: der Fels zwischen ihm und dem Feind
-    const w = Math.atan2((ich.y - f.y) / .8, ich.x - f.x), frei = (x, y) => !k.kreuze.some(q => !this.harmlos(q) && abstand(q, x, y) < this.weite(q, 40)) && !dingBei(k, x, y, 7) && !(trittauf(ich) && aufStacheln(k, x, y, undefined, ich)), ort = (dreh) => { const r = Math.round((w + this.seite * .25) / (Math.PI / 4) + dreh) * Math.PI / 4; return innen(k.arena, f.x + Math.cos(r) * nah, f.y + Math.sin(r) * nah * .8); };
+    const w = Math.atan2((ich.y - f.y) / .8, ich.x - f.x), frei = (x, y) => !k.kreuze.some(q => !this.harmlos(q) && abstand(q, x, y) < this.weite(q, KNALL + 8)) && !dingBei(k, x, y, 7) && !(trittauf(ich) && aufStacheln(k, x, y, undefined, ich)), ort = (dreh) => { const r = Math.round((w + this.seite * .25) / (Math.PI / 4) + dreh) * Math.PI / 4; return innen(k.arena, f.x + Math.cos(r) * nah, f.y + Math.sin(r) * nah * .8); };
     let [x, y] = ort(0); if (!frei(x, y)) { const a = [1, -1, 2, -2, 3, -3, 4].map(ort).find(q => frei(...q)); if (!a) return null; [x, y] = a; }      // dort liegt eine Bombe: von einer anderen Seite heran
     if (abstand(f, x, y) < nah * .6) [x, y] = mitteVon(k.arena);      // in die Ecke gedrängt: zurück zur Mitte
     return [x, y];

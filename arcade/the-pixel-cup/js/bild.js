@@ -66,6 +66,7 @@ export class Bild {
     const px = x + h[0], py = y + h[1], P = [], tief = SCHLAGHOEHE; let lang = 7, w = Math.atan2(ZIEL[reihe][1], ZIEL[reihe][0]), ausschlag = 0, bogen = 0, tempo = 5;
     if (f.anim === 'idle') { const [l, welle] = m.klinge[f.bild]; if (!l) return []; lang = l / .8 * Math.min(1, f.seit / .12); if (reihe === 2) w = Math.PI / 2; ausschlag = welle ? 2 : 0; tempo = 12; }
     if (f.anim === 'sieg') { lang = 16; w = -Math.PI / 2; ausschlag = .6; }
+    if (f.anim === 'd' && f.richt && f.hilfe && kampf) w = Math.atan2(f.richt[1], f.richt[0]);      // die Zielhilfe des Spielers führt die Klinge genau aufs Ziel
     if (f.anim === 'd' || f.anim === 's') {
       tempo = 26; const voll = f.anim === 'd' ? Math.max(10, (f.klinge || 72) - 8) : WIRBEL - 5;
       if (f.teil === 'aktiv' || (f.anim === 's' && f.teil === 'an' && f.i === 3)) { const p = f.teil === 'an' ? f.t / f.bildDauer * 2 : (f.seit - this.seitSchlag(f)) / .05; lang = voll * Math.min(1, .35 + p * .65); ausschlag = Math.max(0, 3.4 * (1 - p * .45)); }
