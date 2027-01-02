@@ -47,7 +47,7 @@ function StUnknownTile() {
   );
 }
 
-function SkillTestLobby({ lobby, user, leaveRoom, playerJoined, setPlayerJoined }) {
+function SkillTestLobby({ lobby, user, leaveRoom, playerJoined, setPlayerJoined, anDenTisch }) {
   const isHost = lobby.host === user.username;
   const seats = lobby.seats || [];
   const filled = seats.filter(Boolean).length;
@@ -140,7 +140,7 @@ function SkillTestLobby({ lobby, user, leaveRoom, playerJoined, setPlayerJoined 
             )}
             {isSpectator && filled < ST_MAX_SEATS && (
               <button className="btn btn-accent2" style={{ fontSize: 10 }}
-                onClick={() => socket.emit('swap_to_player', { roomId: lobby.id, deckId: null })}>
+                onClick={anDenTisch}>
                 ⚔ JOIN SEAT
               </button>
             )}

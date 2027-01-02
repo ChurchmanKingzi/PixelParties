@@ -147,6 +147,8 @@ function registerLobbyHandlers(socket, deps) {
   socket.on('st_start', async ({ roomId }) => {
     const room = hostRoom(roomId);
     if (!room) return;
+    const weg = deps.lobbyWartet?.(room);   // ein Mitspieler ist gerade getrennt (kurze Frist)
+    if (weg) return socket.emit('join_error', weg);
     if (room.players.length < CONFIG.MIN_PLAYERS) return socket.emit('join_error', 'Mindestens 2 Spieler nötig.');
     room.skillTest.phase = 'prep';
     room.status = 'playing';

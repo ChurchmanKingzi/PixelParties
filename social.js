@@ -300,6 +300,7 @@ function createSocial({ db, io, uuidv4, isInGame, startChallengeGame, roomInvite
   // ── Socket-Ereignisse ─────────────────────────────────────────────
   function onConnection(socket) {
     const me = () => socketUser.get(socket.id) || null;
+    const alsText = (v) => (typeof v === 'string' || typeof v === 'number' ? String(v) : '');
     const reply = (ack, payload) => { if (typeof ack === 'function') ack(payload); };
 
     socket.on('presence_activity', () => {
@@ -318,7 +319,7 @@ function createSocial({ db, io, uuidv4, isInGame, startChallengeGame, roomInvite
 
     socket.on('dm_history', async (data, ack) => {
       const uid = me(); if (!uid) return reply(ack, { error: 'Not signed in.' });
-      const peer = String(data?.peer || '');
+      const peer = alsText(data?.peer);
       try {
         const rows = await db.all(
           `SELECT * FROM dm_messages WHERE (from_id = ? AND to_id = ?) OR (from_id = ? AND to_id = ?)
@@ -329,7 +330,7 @@ function createSocial({ db, io, uuidv4, isInGame, startChallengeGame, roomInvite
 
     socket.on('dm_read', async (data) => {
       const uid = me(); if (!uid) return;
-      const peer = String(data?.peer || '');
+      const peer = alsText(data?.peer);
       try {
         const r = await db.run('UPDATE dm_messages SET is_read = 1 WHERE to_id = ? AND from_id = ? AND is_read = 0', [uid, peer]);
         if (r.rowsAffected) pushState(uid);
@@ -344,9 +345,9 @@ function createSocial({ db, io, uuidv4, isInGame, startChallengeGame, roomInvite
     socket.on('dm_send', async (data, ack) => {
       const uid = me(); if (!uid) return reply(ack, { error: 'Not signed in.' });
       try {
-        const text = String(data?.text ?? '').replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, '').trim().slice(0, MAX_TEXT);
+        const text = alsText(data?.text).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, '').trim().slice(0, MAX_TEXT);
         if (!text) return reply(ack, { error: 'Empty message.' });
-        const peer = await loadPeer(String(data?.to || ''));
+        const peer = await loadPeer(alsText(data?.to));
         if (!peer || peer.id === uid) return reply(ack, { error: 'Player not found.' });
         if (await isBlockedEitherWay(uid, peer.id)) return reply(ack, { error: "You can't chat with this player." });
         const now = Date.now();
@@ -370,7 +371,7 @@ function createSocial({ db, io, uuidv4, isInGame, startChallengeGame, roomInvite
     socket.on('challenge_send', async (data, ack) => {
       const uid = me(); if (!uid) return reply(ack, { error: 'Not signed in.' });
       try {
-        const peer = await loadPeer(String(data?.to || ''));
+        const peer = await loadPeer(alsText(data?.to));
         if (!peer || peer.id === uid) return reply(ack, { error: 'Player not found.' });
         if (await isBlockedEitherWay(uid, peer.id)) return reply(ack, { error: "You can't challenge this player." });
         const pu = presence.get(peer.id);
@@ -397,7 +398,7 @@ function createSocial({ db, io, uuidv4, isInGame, startChallengeGame, roomInvite
     socket.on('challenge_respond', async (data, ack) => {
       const uid = me(); if (!uid) return reply(ack, { error: 'Not signed in.' });
       try {
-        const row = await db.get("SELECT * FROM dm_messages WHERE id = ? AND kind = 'challenge'", [String(data?.id || '')]);
+        const row = await db.get("SELECT * FROM dm_messages WHERE id = ? AND kind = 'challenge'", [alsText(data?.id)]);
         if (!row || row.to_id !== uid) return reply(ack, { error: 'Challenge not found.' });
         if (row.cstatus !== 'open') return reply(ack, { error: 'This challenge is no longer open.' });
         if (await isBlockedEitherWay(uid, row.from_id)) return reply(ack, { error: "You can't challenge this player." });
@@ -442,13 +443,13 @@ function createSocial({ db, io, uuidv4, isInGame, startChallengeGame, roomInvite
     socket.on('room_invite_send', async (data, ack) => {
       const uid = me(); if (!uid) return reply(ack, { error: 'Not signed in.' });
       try {
-        const info = roomInviteInfo ? roomInviteInfo(String(data?.roomId || '')) : null;
+        const info = roomInviteInfo ? roomInviteInfo(alsText(data?.roomId)) : null;
         if (!info) return reply(ack, { error: 'Room not found.' });
         // Einladen darf der Besitzer — und wer er in der Lobby befördert hat (Cube Draft: `inviterIds`).
         if (!(info.inviterIds || [info.hostId]).includes(uid)) return reply(ack, { error: 'Only the room owner can invite players.' });
         if (!info.open) return reply(ack, { error: 'This room is no longer open for invitations.' });
         if (info.full) return reply(ack, { error: 'The room is full.' });
-        const peer = await loadPeer(String(data?.to || ''));
+        const peer = await loadPeer(alsText(data?.to));
         if (!peer || peer.id === uid) return reply(ack, { error: 'Player not found.' });
         if (await isBlockedEitherWay(uid, peer.id)) return reply(ack, { error: "You can't invite this player." });
         const pu = presence.get(peer.id);
@@ -479,7 +480,7 @@ function createSocial({ db, io, uuidv4, isInGame, startChallengeGame, roomInvite
     socket.on('room_invite_decline', (data) => {
       const uid = me(); if (!uid) return;
       for (const [k, inv] of invites) {
-        if (inv.to !== uid || inv.id !== String(data?.id || '')) continue;
+        if (inv.to !== uid || inv.id !== alsText(data?.id)) continue;
         invites.delete(k);
         inviteDeclined.set(k, Date.now());
         // Der Einladende (Besitzer oder befoerderter Spieler) sieht die Absage in seiner Liste.
@@ -491,7 +492,7 @@ function createSocial({ db, io, uuidv4, isInGame, startChallengeGame, roomInvite
     socket.on('room_invite_check', (data, ack) => {
       const uid = me(); if (!uid) return reply(ack, { ok: false });
       for (const [k, inv] of invites) {
-        if (inv.to !== uid || inv.id !== String(data?.id || '')) continue;
+        if (inv.to !== uid || inv.id !== alsText(data?.id)) continue;
         const info = roomInviteInfo ? roomInviteInfo(inv.roomId) : null;
         const alive = !!info && info.open && !info.full && !info.memberIds.includes(uid) && Date.now() - inv.at <= INVITE_TTL_MS;
         if (!alive) invites.delete(k);
@@ -503,7 +504,7 @@ function createSocial({ db, io, uuidv4, isInGame, startChallengeGame, roomInvite
     socket.on('block_set', async (data, ack) => {
       const uid = me(); if (!uid) return reply(ack, { error: 'Not signed in.' });
       try {
-        const peer = await loadPeer(String(data?.user || ''));
+        const peer = await loadPeer(alsText(data?.user));
         if (!peer || peer.id === uid) return reply(ack, { error: 'Player not found.' });
         if (data?.blocked) {
           await db.run('INSERT OR IGNORE INTO user_blocks (blocker_id, blocked_id, created_at) VALUES (?, ?, ?)', [uid, peer.id, Date.now()]);
