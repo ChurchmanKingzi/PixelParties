@@ -5,12 +5,12 @@
 //   nachsetzen. schaden = Lebenspunkte. D ist bei jedem ein einfacher Nahkampfangriff; Besonderheiten sind Passiven. musik = bgm_<name> des Hauptspiels, läuft, wenn man gegen ihn antritt.
 export const HELDEN = {
   monia: {
-    name: 'Monia', voll: 'Cool Rescuer Monia', lp: 110, musik: 'monia', passiv: ['Hover', 'Flies over anything on the ground.'],
+    name: 'Monia', voll: 'Cool Rescuer Monia', lp: 120, musik: 'monia', passiv: ['Hover', 'Flies over anything on the ground.'],
     faehig: {
       w: { name: 'Air Star', vor: .05, nach: .38, schaden: 2, text: 'Punches a fast star of compressed air.' },
-      a: { name: 'Rocket Slam', vor: .4, nach: .5, treff: .2, schaden: 6, text: 'Crashes down. The quake stuns everybody nearby.' },
-      s: { name: 'Jet Dash', vor: .14, nach: .88, treff: .42, schaden: 5, text: 'Dashes ahead and hurls away whoever is in the way.' },
-      d: { name: 'Hook', vor: .07, nach: .38, treff: .12, schaden: 5, text: 'A quick punch with a little knockback.' },
+      a: { name: 'Rocket Slam', vor: .4, nach: .6, treff: .2, schaden: 6, text: 'Crashes down. The quake stuns everybody nearby.' },
+      s: { name: 'Jet Dash', vor: .14, nach: .96, treff: .42, schaden: 5, text: 'Dashes ahead and hurls away whoever is in the way.' },
+      d: { name: 'Hook', vor: .07, nach: .43, treff: .14, schaden: 5, text: 'A quick punch with a little knockback.' },
     },
   },
   bartas: {

@@ -31,7 +31,7 @@ export const MOS = {
   'S dann D': { was: (b) => (b.ich.abbruch || b.ich.taste === 's' ? b.treffbar('d') || b.treffbar('s') : b.treffbar('s') || b.treffbar('d')), nah: (b) => b.platzFuer('d') },
   'A dann D': { was: (b, f) => (f.hilflos ? b.treffbar('d') : b.treffbar('a')), nah: () => 24 },
   'Rein und raus': { was: (b) => (b.zeit > (b.flucht || 0) ? b.treffbar('s') || b.treffbar('d') || b.treffbar('w') : null), nah: (b) => (b.zeit > (b.flucht || 0) ? b.platzFuer('d') : 130), danach: (b) => { b.flucht = b.zeit + 1.3; } },
-  'Abstand halten': { was: (b, f, d) => (b.ich.id === 'karian' ? (d < 62 ? b.treffbar('d') : b.treffbar('a') || (b.k.dinge.length < 2 ? b.treffbar('w') : null)) : d < 32 ? b.treffbar('d') : b.treffbar('w') || (b.ich.id === 'bartas' ? b.treffbar('s') : null)), nah: (b) => (b.ich.id === 'karian' ? 58 : 110) },
+  'Abstand halten': { was: (b, f, d) => (b.ich.id === 'karian' ? (d < 72 ? b.treffbar('d') : b.treffbar('a') || (b.k.dinge.length < 2 ? b.treffbar('w') : null)) : d < 32 ? b.treffbar('d') : b.treffbar('w') || (b.ich.id === 'bartas' ? b.treffbar('s') : null)), nah: (b) => (b.ich.id === 'karian' ? 67 : 110) },
   'Wegstoßen': { was: (b, f, d) => (b.ich.id === 'karian' ? (d < 44 ? b.treffbar('s') : b.treffbar('d') || b.treffbar('a')) : d < 60 ? b.treffbar(b.ich.id === 'bartas' ? 'd' : 'a') : b.treffbar('w')), nah: (b) => (b.ich.id === 'karian' ? 52 : 90) },
   'Lauern': { was: (b, f, d) => (d < 38 && (b.offen(f) || b.nah > .35) ? b.treffbar('d') : b.offen(f) ? b.treffbar('s') : null), nah: (b, f) => (b.offen(f) ? 24 : 62) },
 };

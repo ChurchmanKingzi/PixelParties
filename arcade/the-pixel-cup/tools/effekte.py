@@ -74,10 +74,11 @@ def backe(name):
     return bilder
 
 
-def kleine_explosion(k=.72):
-    """fx-explosion-klein: die Explosion von Bartas' Passive, auf den Anteil k verkleinert und neu in die Palette gerastet. So groß, wie sie trifft (EXPLOSIVE_TOUCH in js/helden.js)."""
-    m = json.load(open(os.path.join(ZIEL, 'fx-explosion.json'), encoding='utf-8'))
-    a, w, h = np.array(Image.open(os.path.join(ZIEL, 'fx-explosion.png'))).astype(float), m['frameWidth'], m['frameHeight']
+def kleiner(alt='explosion', neu='explosion-klein', k=.72, ms=45):
+    """Ein fertiges Blatt auf den Anteil k verkleinert und neu in die Palette gerastet, damit man sieht, wie weit es trifft: die Explosion von Bartas' Passive (EXPLOSIVE_TOUCH in
+    js/helden.js) und Monias Beben (Rocket Slam, 46 Pixel in js/kampf.js)."""
+    m = json.load(open(os.path.join(ZIEL, f'fx-{alt}.json'), encoding='utf-8'))
+    a, w, h = np.array(Image.open(os.path.join(ZIEL, f'fx-{alt}.png'))).astype(float), m['frameWidth'], m['frameHeight']
     W, H, bilder = round(w * k / 2) * 2, round(h * k / 2) * 2, []
     for i in range(m['frames']):
         f = a[:, i * w:(i + 1) * w].copy()
@@ -89,9 +90,9 @@ def kleine_explosion(k=.72):
             o[da, :3] = PAL[((lab(g[da][:, :3] / (g[da][:, 3:] / 255))[:, None] - lab(PAL)) ** 2).sum(-1).argmin(-1)]
             o[da, 3] = 255
         bilder.append(o)
-    Image.fromarray(np.concatenate(bilder, 1)).save(os.path.join(ZIEL, 'fx-explosion-klein.png'), optimize=True)
-    m.update(sheet='fx-explosion-klein.png', frameWidth=W, frameHeight=H, frameMs=45, reihen=['explosion-klein'], anker=[round(v * k) for v in m['anker']])
-    json.dump(m, open(os.path.join(ZIEL, 'fx-explosion-klein.json'), 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
+    Image.fromarray(np.concatenate(bilder, 1)).save(os.path.join(ZIEL, f'fx-{neu}.png'), optimize=True)
+    m.update(sheet=f'fx-{neu}.png', frameWidth=W, frameHeight=H, frameMs=ms, reihen=[neu], anker=[round(v * k) for v in m['anker']])
+    json.dump(m, open(os.path.join(ZIEL, f'fx-{neu}.json'), 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
 
 
 def nah(h):
@@ -171,4 +172,5 @@ if __name__ == '__main__':
     os.makedirs(ZIEL, exist_ok=True)
     for name in FX:
         backe(name)
-    kleine_explosion()
+    kleiner()
+    kleiner('beben', 'beben', .76, 75)

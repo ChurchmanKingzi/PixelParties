@@ -33,7 +33,7 @@ export class Cpu {
     const { k, ich } = this, f = this.feind; let x = 0, y = 0; const flieh = (px, py, r) => { const d = abstand(ich, px, py); if (d >= r) return; const s = (r - d) / r + .4, l = Math.hypot(ich.x - px, ich.y - py) || 1; x += (ich.x - px) / l * s || this.seite; y += (ich.y - py) / l * s; };
     for (const q of k.kreuze) if (q.t > this.reaktion && this.geahnt(q, .7)) flieh(q.x, q.y, 42);
     if (f && f.id === 'bartas' && f.anim === 'a' && f.seit > this.reaktion) flieh(f.x, f.y, 94);
-    if (f && f.id === 'monia' && f.anim === 'a' && f.teil !== 'aus' && f.seit > this.reaktion * .8) flieh(f.x, f.y, 72);
+    if (f && f.id === 'monia' && f.anim === 'a' && f.teil !== 'aus' && f.seit > this.reaktion * .8) flieh(f.x, f.y, 60);
     if (f && f.id === 'karian' && f.anim === 's' && !f.vorbei && f.teil !== 'aus' && f.seit > this.reaktion) flieh(f.x, f.y, WIRBEL + 20);
     for (const s of k.sterne) if (s.von !== ich && s.t > .1 && this.geahnt(s, .3)) { const [l, q] = [(ich.x - s.x) * s.dx + (ich.y - s.y) * s.dy, Math.abs((ich.x - s.x) * s.dy * .8 - (ich.y - s.y) * s.dx)]; if (l > 0 && q < 14) { x += -s.dy * this.seite; y += s.dx * this.seite; } }
     this.sanft = !x && !y;      // nur Falter in der Nähe: ausweichen, aber dabei ruhig weiter angreifen
@@ -116,7 +116,7 @@ export class Cpu {
   }
   /** Wohin? Die Laune (`naehe`) wechselt alle ein bis zwei Sekunden: meistens rangehen, manchmal auf Abstand. */
   platz(f) {
-    const { ich, k } = this; if (this.zeit > (this.launeBis || 0)) { this.launeBis = this.zeit + 1 + this.zufall() * 1.4; const L = { bartas: [30, 30, 30, 50], monia: f.id === 'beato' ? [16, 16, 16, 16, 60] : f.id === 'karian' ? [14, 14, 16, 16] : [18, 18, 18, 60, 95], beato: f.id === 'bartas' ? [16, 16, 16, 110] : f.id === 'karian' ? [100, 110, 122] : [16, 16, 60, 80, 100], karian: f.id === 'bartas' ? [60, 64, 68] : f.id === 'beato' ? [30, 40, 50] : [50, 50, 54, 40, 90] }[ich.id]; this.naehe = L[Math.floor(this.zufall() * L.length)]; }
+    const { ich, k } = this; if (this.zeit > (this.launeBis || 0)) { this.launeBis = this.zeit + 1 + this.zufall() * 1.4; const L = { bartas: [30, 30, 30, 50], monia: f.id === 'beato' ? [16, 16, 16, 16, 60] : f.id === 'karian' ? [14, 14, 16, 16] : [18, 18, 18, 60, 95], beato: f.id === 'bartas' ? [16, 16, 16, 110] : f.id === 'karian' ? [100, 110, 122] : [16, 16, 60, 80, 100], karian: f.id === 'bartas' ? [60, 64, 68] : f.id === 'monia' ? [50, 56, 66] : f.id === 'beato' ? [30, 40, 50] : [50, 50, 54, 40, 90] }[ich.id]; this.naehe = L[Math.floor(this.zufall() * L.length)]; }
     const nah = f.anim === 'falter' ? 95 : this.offen(f) ? { bartas: 30, monia: 16, beato: 45, karian: 44 }[ich.id] : this.naehe;
     if (ich.id === 'karian' && f.anim !== 'falter') { const q = k.dinge.find(q => q.von === ich && abstand(q, f.x, f.y) < HIEB - 12 && abstand(q, ich.x, ich.y) < 70); if (q) { const l = Math.hypot(q.x - f.x, q.y - f.y) || 1; return innen(k.arena, q.x + (q.x - f.x) / l * 21, q.y + (q.y - f.y) / l * 17); } }      // Deckung: der Fels zwischen ihm und dem Feind
     const w = Math.atan2((ich.y - f.y) / .8, ich.x - f.x), frei = (x, y) => !k.kreuze.some(q => abstand(q, x, y) < 40) && !dingBei(k, x, y, 7) && !(trittauf(ich) && aufStacheln(k, x, y)), ort = (dreh) => { const r = Math.round((w + this.seite * .25) / (Math.PI / 4) + dreh) * Math.PI / 4; return innen(k.arena, f.x + Math.cos(r) * nah, f.y + Math.sin(r) * nah * .8); };

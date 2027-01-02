@@ -78,7 +78,7 @@ export class Kampf {
   schlag(f) {
     const [dx, dy] = ACHT[f.blick], T = (k) => HELDEN[f.id].faehig[k].schaden, W = { monia: {
       w: () => { this.sterne.push({ x: f.x + dx * 16, y: f.y + dy * 12, z: f.hoehe + 12, dx, dy, t: 0, von: f }); this.zeige('ring', f.x + dx * 15, f.y + dy * 11, { z: f.hoehe + 12, ebene: 2, blick: f.blick }); this.klang('stern', f.x); },
-      a: () => { this.zeige('beben', f.x, f.y + 1, { ebene: 0 }); this.zeige('brocken', f.x, f.y, { ebene: 1 }); this.ruckeln = 8; this.klang('einschlag', f.x); treffDinge(this, f.x, f.y, 62, T('a')); for (const a of this.andere(f)) if (abstand(a, f.x, f.y) < 62 && this.trifft(a, T('a'), [0, 0], 'wackeln', .8)) f.traf = f.seit; },
+      a: () => { this.zeige('beben', f.x, f.y + 1, { ebene: 0 }); this.zeige('brocken', f.x, f.y, { ebene: 1 }); this.ruckeln = 8; this.klang('einschlag', f.x); treffDinge(this, f.x, f.y, 46, T('a')); for (const a of this.andere(f)) if (abstand(a, f.x, f.y) < 46 && this.trifft(a, T('a'), [0, 0], 'wackeln', .8)) f.traf = f.seit; },
       s: () => { f.vx = dx * 380; f.vy = dy * 300; f.beute = f.rammt = null; this.klang('dash', f.x); },
       d: () => { this.klang('schwung', f.x); treffDinge(this, f.x + dx * 15, f.y + dy * 11, 12, T('d')); for (const a of this.erreichbar(f, f.x + dx * 15, f.y + dy * 11, 17)) this.haken(f, a, this.trifft(a, T('d'), [dx * 190, dy * 150], 'treffer', .12)); },
     }, bartas: {
