@@ -82,6 +82,27 @@ function stoerer(engine, pi) {
   const cc = require('./_cosmic-shared').getChangeCounters;
   return engine.cardInstances.filter(c => c.zone === 'support' && !c.faceDown && (c.controller ?? c.owner) === engine.opponentOf(pi) && ([ANALYZER, GATHERER].includes(c.name) || cc(c) > 0));
 }
+/**
+ * Reihenfolge im Zug (Beobachtung 2.1.2027: Crystal Well lief vor der neuen Creature, das Jewel nach den Tokens — beide Counter verfielen). Jeder Zieher des Gegners gibt JEDEM Analyzer und Gatherer einen Counter,
+ * darum: Argos und die Creature der Action Phase → Crystal Well → Jewel (danach ziehen wir nicht mehr) → Tokens. Alles ab Crystal Well gehört in die Main Phase 2.
+ */
+const motoren = (engine, pi) => eigene(engine, pi, ANALYZER) + eigene(engine, pi, GATHERER);
+function motorKommt(engine, pi) {
+  return engine.gs.currentPhase === MAIN1 && [ANALYZER, GATHERER].some(n => hand(engine, pi).includes(n) && wirte(engine, pi, n).length);
+}
+function wellOffen(engine, pi) {
+  try { return (engine.getActivatableAreas(pi) || []).some(a => a.areaName === WELL && a.canActivate) && !!wellGabe(engine, pi); } catch { return false; }
+}
+function jewelOffen(engine, pi) {
+  const ps = spieler(engine, pi);
+  if (!hand(engine, pi).includes(JEWEL) || ps.drawLocked || ps.handLocked || engine.gs.currentPhase === MAIN1 || motoren(engine, pi) < (tokens(engine) ? 1 : 2)) return false;
+  try { return !(engine.getUnactivatableArtifacts(pi) || []).includes(JEWEL); } catch { return false; }
+}
+/** Darf das Jewel jetzt? In Main Phase 2, sobald kein eigener Ziehen-Effekt mehr offen ist. */
+function jewelDarf(engine, pi) {
+  const gift = (spieler(engine, pi).permanents || []).some(x => x.name === BALANCE) && hand(engine, pi).length < hand(engine, engine.opponentOf(pi)).length;
+  return jewelOffen(engine, pi) && !wellOffen(engine, pi) && !gift;
+}
 /** Größter HP-Verlust eines eigenen lebenden Heroes */
 const fehltHp = (engine, pi) => Math.max(0, ...(spieler(engine, pi).heroes || []).filter(lebt).map(h => (h.maxHp || h.hp) - h.hp));
 /** Lohnt Graveyard of Limited Power mehr als The Cosmic Depths? Jeder Token trifft dann für 50 mehr, solange der Gegner die größere Ablage hat; außerdem verliert er The Cosmic Depths. */
@@ -239,6 +260,11 @@ function veto(engine, pi, a) {
     const o = spieler(engine, engine.opponentOf(pi));
     return [...(o.hand || []), ...(o.mainDeck || [])].includes(GEAR);
   }
+  if (!V.has('altfolge')) {
+    if (a.art === 'kreaturEffekt' && (n === ANALYZER || n === GATHERER) && (engine.gs.currentPhase === MAIN1 || wellOffen(engine, pi) || jewelDarf(engine, pi))) return true;
+    if (a.art === 'areaEffekt' && n === WELL) return !wellGabe(engine, pi) || motorKommt(engine, pi);
+    if (a.art === 'artefakt' && n === JEWEL && jewelDarf(engine, pi)) return false;
+  }
   if (a.art === 'kreaturEffekt' && n === ANALYZER && aktionsZone(engine, pi).length && freiGesamt(engine) <= 1) return true;   // erst die Creature aus der Hand, der Token kommt in Main Phase 2
   if (a.art === 'faehigkeitAnlegen' && (n === INFIL || n === TERROR)) { const h = abilityHeld(engine, pi, n); return n === INFIL ? h >= 0 && a.heroIdx !== h : h !== a.heroIdx; }
   if (a.art === 'faehigkeit' && n === 'Leadership') return !hand(engine, pi).some(c => behalten(engine, pi, c) < 40);
@@ -249,6 +275,7 @@ function vorrang(engine, pi, a) {
   const n = a?.cardName;
   if (a?.art === 'karte') return LEGBAR.includes(n) ? 1 + Math.max(0, rang(engine, pi, n)) / 50 : 0;   // Reihenfolge wie beim Boss, aber nie ein Zug ohne Beschwörung
   if (a?.art === 'areaEffekt') return n === AREA || (n === WELL && wellGabe(engine, pi)) ? 1 : 0;
+  if (a?.art === 'artefakt' && n === JEWEL && !V.has('altfolge') && jewelDarf(engine, pi)) return 5;
   if (a?.art === 'artefakt') return n === GEAR && stoerer(engine, pi).length ? 6 : n === CHEESE ? 3 : n === PRESENT ? 2 : n === GLOVE ? 1 : Observer.vorrang(engine, pi, a);
   if (a?.art === 'faehigkeit') return n === INFIL ? 4 : n === 'Leadership' ? 1 : 0;                                 // das Veto oben hat schon „lohnt nicht" gesagt
   return Observer.vorrang(engine, pi, a);
