@@ -63117,6 +63117,9 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
             // / fizzle / expire by Giga Steroids' hooks.
             if (me.onSteroids) debuffs.push({ key: 'steroids-me', icon: '💪', text: 'On Steroids — You can use a second Action for an active effect this Action Phase!', color: '#fa6bed' });
             if (opp.onSteroids) debuffs.push({ key: 'steroids-opp', icon: '💪', text: `On Steroids — Your opponent can use a second Action for an active effect this Action Phase!`, color: '#fc69c6' });
+            // Overflowing Chalice: bis zum ersten Spell der Action Phase
+            if (me.chaliceReady) debuffs.push({ key: 'chalice-me', icon: '🏆', text: 'Overflowing Chalice — after your first Spell this Action Phase, you may use a Spell of a different Spell School!', color: '#fad54a' });
+            if (opp.chaliceReady) debuffs.push({ key: 'chalice-opp', icon: '🏆', text: `Overflowing Chalice — after their first Spell this Action Phase, ${anzeigeName(opp)} may use a Spell of a different Spell School!`, color: '#c79e05' });
             // ★ v1004: „Mission of the Light Brigade" — die offenen
             // Ladungen stehen in derselben Leiste. Sie sind Segen und
             // Fluch zugleich: zwei Zusatzaktionen, aber KEINE anderen.

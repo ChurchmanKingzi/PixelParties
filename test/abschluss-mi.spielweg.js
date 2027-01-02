@@ -73,11 +73,11 @@ const SZENEN = {
     for (const schule of [SU, DE]) { const g = await game({ hand: ['Mana Beacon', "Medusa's Curse"], heroes: [{ abil: [['Support Magic'], schule] }] }, {}, { phase: 3 }); r.push([leuchtet(g, 'Mana Beacon'), await g.play(0, 'Mana Beacon', { hero: 0 }), g.gs.currentPhase]); }
     return r;
   },
-  // Triumphant Return wird nur angeboten und Overflowing Chalice ist nur spielbar, wenn die geschenkte Action möglich ist
+  // Triumphant Return wird nur angeboten, wenn die geschenkte Action möglich ist
   geschenkteAction: async () => {
     const r = [], T = ['Toughness'];
     for (const schule of [KF, T]) { const a = await game({ hand: ['Hymn of Rebirth', 'Triumphant Return'], heroes: [{ abil: [MA, ['Singing', 'Singing', 'Singing']] }, { hp: 0, maxHp: 400, abil: [schule] }] }, {}, { phase: 3 }); await a.play(0, 'Hymn of Rebirth', { hero: 0 });
-      const b = await game({ hand: ['Overflowing Chalice'], heroes: [{ abil: [schule] }, { hp: 0 }, { hp: 0 }] }, {}, { phase: 2 }); r.push([zahl(a, /Triumphant Return/) > 0, await b.play(0, 'Overflowing Chalice')]); }
+      r.push(zahl(a, /Triumphant Return/) > 0); }
     return r;
   },
   // [B] und [W] gehören nicht zum Namen: True Form (auch beim Zurückverwandeln), Brainstorming, Layn und Terror behandeln beide Farben als denselben Namen

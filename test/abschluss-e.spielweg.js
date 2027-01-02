@@ -63,7 +63,7 @@ const SZENEN = {
       await g.play(0, k, { hero: 0 }); r.push([k, zahl(g, /Race Boat/), g.log(/immediate_action/).length, [0, 1, 2].map(i => g.hp(1, i)), g.ps[0].damageLocked]); }
     return r;
   },
-  // Grave Worm und Cute Dog kommen „as an additional Action": unter Aktionssperren (Overflowing Chalice, Duigno, Mission ohne Ladung) keine Frage; Grave Worms Beschwörung zählt als Aktion
+  // Grave Worm und Cute Dog kommen „as an additional Action": unter Aktionssperren (Kent, Duigno, Mission ohne Ladung) keine Frage; Grave Worms Beschwörung zählt als Aktion
   wurmUndHund: async () => {
     const r = [];
     for (const k of ['Grave Worm', 'Cute Dog']) for (const m of ['frei', 'aktion', 'duigno', 'mission']) {
@@ -102,13 +102,13 @@ const SZENEN = {
       const n = g.prompts.length; r.push([k, !!zu, stab, pyr ? await g.area(0, 0, k) : await g.creature(0, 0, 0), g.prompts.length - n]); }
     return r;
   },
-  // Grinning Cat auf der Hand: auch Sofortaktionen (Overflowing Chalice, Loving Puppet Pavi) bieten nur noch Grinning Cat an
+  // Grinning Cat auf der Hand: auch Sofortaktionen (Coffee, Loving Puppet Pavi) bieten nur noch Grinning Cat an
   grinsen: async () => {
     const r = [];
-    for (const m of ['Overflowing Chalice', 'Loving Puppet Pavi']) for (const cat of [[], ['Grinning Cat']]) {
-      const g = await game({ hand: [BIRD, 'Skeleton Archer', ...cat, ...(m[0] === 'O' ? [m] : [])], gold: 30, heroes: [{ abil: [SM], sup: m[0] === 'L' ? [m] : [] }] }, {}, { phase: 2 }); let z = null;
+    for (const m of ['Coffee', 'Loving Puppet Pavi']) for (const cat of [[], ['Grinning Cat']]) {
+      const g = await game({ hand: [BIRD, 'Skeleton Archer', ...cat, ...(m[0] === 'C' ? [m] : [])], gold: 30, heroes: [{ abil: [SM], sup: m[0] === 'L' ? [m] : [], ...(m[0] === 'C' ? { st: { burned: { appliedTurn: 3, appliedBy: 1 } } } : {}) }] }, {}, { phase: 2 }); let z = null;
       g.on(/./, (ep) => { z = z || [...ep.eligibleCards].filter(n => n !== 'Quick Attack').sort(); return { cancelled: true }; }, { kind: 'heroAction', always: true });
-      if (m[0] === 'O') await g.play(0, m); else await g.creature(0, 0, 0); r.push([m, cat.length, z]); }
+      if (m[0] === 'C') { g.on(/Coffee/, ['hero-0-0'], { kind: 'target' }); await g.play(0, m); } else await g.creature(0, 0, 0); r.push([m, cat.length, z]); }
     return r;
   },
   // Calamitusk: gebunden (Skeleton Death Knight) kann er nicht „with this Hero" beschwören — der Effekt ist grau

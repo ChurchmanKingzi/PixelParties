@@ -178,10 +178,10 @@ const SZENEN = {
     { const g = await game({ hand: ['True Form', T], heroes: [{ abil: [MA] }] }, {}, { phase: 2 }), h = g.ps[0].heroes[0]; g.on(/^True Form/, T); await g.play(0, 'True Form', { hero: 0 }); r.push([h.name, g.sup(0)[0], h.hp]); await g.run(g.e.performTrueFormRevert(0, 0, 0)); await g.settle(); r.push([h.name, g.sup(0)[0], h.hp]); }
     return r;
   },
-  // Cooldin (34): solange er keine Action ausführen darf (Bound, Plant Golem, Divine Gift of Skill, Backpack, Overflowing Chalice), ist sein Effekt ausgegraut und der Server lehnt ab; sonst spielt er die Area
+  // Cooldin (34): solange er keine Action ausführen darf (Bound, Plant Golem, Divine Gift of Skill, Backpack, spielerweite Aktionssperre), ist sein Effekt ausgegraut und der Server lehnt ab; sonst spielt er die Area
   cooldin: async () => {
     const r = [], C = 'Cooldin, King of Coolness', A = 'Deepsea Castle';
-    for (const [n, w] of [['frei', {}], ['Bound', { st: { bound: { duration: 1 } } }], ['Plant Golem', { sup: ['Plant Golem'] }], ['Gift of Skill', { mut: (g, h) => { h._skillLockTurn = g.gs.turn; } }], ['Backpack', { mut: (g, h) => { h._actionLockedTurn = g.gs.turn; } }], ['Chalice', { play: 'Overflowing Chalice' }]]) {
+    for (const [n, w] of [['frei', {}], ['Bound', { st: { bound: { duration: 1 } } }], ['Plant Golem', { sup: ['Plant Golem'] }], ['Gift of Skill', { mut: (g, h) => { h._skillLockTurn = g.gs.turn; } }], ['Backpack', { mut: (g, h) => { h._actionLockedTurn = g.gs.turn; } }], ['Spielersperre', { mut: (g) => { g.ps[0].actionLocked = true; } }]]) {
       const g = await game({ hand: [A, w.play].filter(Boolean), gold: 40, heroes: [{ name: C, st: w.st, sup: w.sup, abil: [x3('Charme')] }, { abil: [MA, x3('Fighting')] }] }, {}, { phase: 2 }), h = g.ps[0].heroes[0];
       if (w.mut) w.mut(g, h);
       const ok = w.play ? await g.play(0, w.play) : null;

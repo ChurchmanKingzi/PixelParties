@@ -4500,7 +4500,7 @@
 },
 "Overflowing Chalice": {
 "name": "Überfließender Kelch",
-"effect": "Dein Gegner wählt einen Helden, den du kontrollierst. Dieser Held darf sofort eine zusätzliche Aktion ausführen. Du kannst danach für den Rest des Zuges keine Aktionen ausführen."
+"effect": "Wenn in dieser Aktionsphase zum ersten Mal ein Held, den du kontrollierst, einen Zauber verwendet, darfst du danach sofort einen Zauber einer anderen Zauberschule mit ihm als zusätzliche Aktion verwenden."
 },
 "Overheal Shock": {
 "name": "Überheilungsschock",
