@@ -102,7 +102,7 @@ def falterform():
             if r in (0, 4):
                 l, re = max(l, .55), max(re, .55)
             b[r * Z:(r + 1) * Z, k * Z:(k + 1) * Z] = zelle(um_mitte(q, *c, l * f, re * f, Z), 33 + [0, 0, 1, 1, 0, -1, -1, 0][k], Z, Z)
-    F.schreibe('beato', 'falter', b, [f'r{i}' for i in range(8)], dict(dauer=[55] * 8, teile={'schleife': [0, 8]}), {})
+    F.schreibe('beato', 'falter', b, [f'r{i}' for i in range(8)], dict(dauer=[55] * 8, teile={'schleife': [0, 8]}), {}, F.farben(vorn, hinten))      # eine eigene Figur mit eigener Palette: die seiner beiden Falter
 
 
 def fluegel():

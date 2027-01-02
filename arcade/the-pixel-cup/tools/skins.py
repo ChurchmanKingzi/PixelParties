@@ -838,7 +838,7 @@ def ohne_funkeln(o, skin, k):
 def backe(skin, bew):
     figur = SKINS[skin]
     if bew == 'idle':
-        Image.fromarray(idle_alien() if figur == 'bartas' else idle_gold() if figur == 'beato' else idle_mega() if figur == 'karian' else idle_prinz() if figur == 'ida' else idle_dunk() if figur == 'sett' else idle_monia(skin)).save(os.path.join(ZIEL, f'{skin}-idle.png'), optimize=True)
+        Image.fromarray(F.figurentreu(idle_alien() if figur == 'bartas' else idle_gold() if figur == 'beato' else idle_mega() if figur == 'karian' else idle_prinz() if figur == 'ida' else idle_dunk() if figur == 'sett' else idle_monia(skin), skin)).save(os.path.join(ZIEL, f'{skin}-idle.png'), optimize=True)
         return
     m = json.load(open(os.path.join(ZIEL, f'{figur}-{bew}.json'), encoding='utf-8'))
     A = AUSWAHL[figur][bew]
@@ -849,7 +849,7 @@ def backe(skin, bew):
         for k in range(n):
             a = einzelbild(skin, bew, s, k, bool(sp))
             blatt[r * Z:(r + 1) * Z, k * Z:(k + 1) * Z] = F.spiegeln(a, figur) if sp else a
-    Image.fromarray(blatt).save(os.path.join(ZIEL, f'{skin}-{bew}.png'), optimize=True)
+    Image.fromarray(F.figurentreu(blatt, skin)).save(os.path.join(ZIEL, f'{skin}-{bew}.png'), optimize=True)
 
 
 if __name__ == '__main__':

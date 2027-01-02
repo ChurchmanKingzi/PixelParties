@@ -228,6 +228,34 @@ def palette(figur):
     return np.array([c for c in l if not (c[0] > 190 and c[1] < 140 and c[2] < 90)] + [(150, 40, 40), (90, 10, 16)])      # dazu Mund und Zunge beim Schrei
 
 
+def farben(*bilder):
+    return np.unique(np.concatenate([a[a[..., 3] > 0][:, :3] for a in bilder]), axis=0)
+
+
+def figurenpalette(held, ordner='hero-animations'):
+    """Die Figuren-Palette: alle Farben der Idle aus Pixel Parties, sonst nichts."""
+    return farben(np.array(Image.open(os.path.join(ROOT, 'data', ordner, held + '.png')).convert('RGBA')))
+
+
+# Wo die nächste Farbe die falsche wäre (eigene Ebenen, Flammen), von Hand
+TREU = {'grand-inquisitor-karian': {'9e6bff': '864aff', 'b08cff': '864aff'}}      # sonst das Violett der Klinge
+
+
+def figurentreu(blatt, held, pal=None):
+    """Letzter Schritt vor dem Speichern (Spielgestalter 2.1.2027: generierte Animationen halten sich strikt an die Figuren-Palette): Was PixelLab, ein altes Sheet oder der Code an fremden
+    Tönen mitbringt, rastet auf die nächste Farbe der Hero-Idle. So haben auch alle Ansichten dieselben Töne."""
+    pal, o, da = figurenpalette(held) if pal is None else pal, blatt.copy(), blatt[..., 3] > 0
+    u, k = np.unique(blatt[da][:, :3], axis=0, return_inverse=True)
+    neu = pal[((lab(u)[:, None] - lab(pal)) ** 2).sum(-1).argmin(-1)]
+    for i, c in enumerate(u):
+        h = TREU.get(held, {}).get('%02x%02x%02x' % tuple(int(v) for v in c))
+        if h:
+            neu[i] = rgb(h)
+            assert (pal == neu[i]).all(1).any(), (held, h)
+    o[da, :3] = neu[k.reshape(-1)]
+    return o
+
+
 def rasten(a, pal, schwelle=120):
     o = np.zeros_like(a)
     o[..., :3] = pal[((lab(a[..., :3])[..., None, :] - lab(pal)) ** 2).sum(-1).argmin(-1)]
@@ -897,8 +925,8 @@ def spiegeln(a, figur):
     return o
 
 
-def schreibe(figur, bew, blatt, reihen, A, mehr):
-    Image.fromarray(blatt).save(os.path.join(ZIEL, f'{figur}-{bew}.png'), optimize=True)
+def schreibe(figur, bew, blatt, reihen, A, mehr, pal=None):
+    Image.fromarray(figurentreu(blatt, ORIGINAL[figur], pal)).save(os.path.join(ZIEL, f'{figur}-{bew}.png'), optimize=True)
     m = {'sheet': f'{figur}-{bew}.png', 'frameWidth': Z, 'frameHeight': Z, 'frames': blatt.shape[1] // Z, 'frameMs': A['dauer'][0], 'loop': 'schleife' in A['teile'], 'layout': 'horizontal',
          'reihen': reihen, 'richtungen': len(reihen), 'fuss': FUSS, 'dauer': A['dauer'], 'teile': A['teile'], 'marken': A.get('marken', {}), **mehr}
     with open(os.path.join(ZIEL, f'{figur}-{bew}.json'), 'w', encoding='utf-8') as f:

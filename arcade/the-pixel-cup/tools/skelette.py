@@ -15,6 +15,7 @@ import os
 import numpy as np
 from PIL import Image
 
+from figuren import farben, figurentreu
 from sett_vorlagen import Q, frei, zelle
 
 HIER = os.path.dirname(os.path.abspath(__file__))
@@ -202,6 +203,8 @@ def schreibe(wer, bew, zeilen, dauer, teile, schlag=None, reihen=None, **mehr):
     blatt = np.concatenate([np.concatenate(l, 1) for l in L], 0)
     n = blatt.shape[1] // Z
     assert n == len(dauer) == sum(k for _, k in teile.values()), (wer, bew, n)
+    if wer == 'archer':                                # die umgefärbten Handschuhe in den Grüntönen seiner Idle (Figuren-Palette; der grüne Hieb des Death Knights ist ein Effekt)
+        blatt = figurentreu(blatt, wer, farben(frei('archer-geht'), frei('archer-schiesst'), np.array(Image.open(os.path.join(DATEN, 'skeleton-archer.png')).convert('RGBA'))))
     Image.fromarray(blatt).save(os.path.join(ZIEL, f'{wer}-{bew}.png'), optimize=True)
     m = {'sheet': f'{wer}-{bew}.png', 'frameWidth': Z, 'frameHeight': Z, 'frames': n, 'frameMs': dauer[0], 'loop': 'schleife' in teile, 'layout': 'horizontal', 'reihen': reihen, 'richtungen': len(reihen), 'fuss': list(FUSS),
          'dauer': dauer, 'teile': teile, 'marken': {} if schlag is None else {'schlag': schlag}, **mehr}
