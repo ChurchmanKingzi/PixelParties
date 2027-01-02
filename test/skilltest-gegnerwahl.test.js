@@ -37,3 +37,4 @@ gleich('Divine Gift of Fire fragt einmal, ohne Ausgeschiedene ohne Ziele; Powder
 gleich('Mehrere Halter: der Betroffene zuerst, dann reihum', 'reihenfolge', Object.fromEntries(['Loot the Leftovers', 'Hydra Blood Arrow', 'Bubbles, the Bouncy Bunny', 'Cool Rescuer Monia'].map(k => [k, [2, 3, 0, 1]])));
 const beide = [true, false, true, false];
 gleich('Blind gestohlene, getauschte und verschenkte Handkarten: den Namen sehen nur die beiden Beteiligten [Sitze 0–3]', 'handDieb', { 'Secret Entrance': [beide, true], 'Thieving Strike': [beide, true], tausch: [beide, beide], geschenk: [true, false, false, true] });
+gleich("Off with His Head!: nur Heroes von Gegnern mit mehr unbesiegten Heroes [angebotene Sitze, HP danach]", 'kopfAb', [[1, 3], 0]);

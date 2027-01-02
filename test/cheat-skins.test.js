@@ -63,9 +63,11 @@ test('4444: Gäste nicht, sonst alle Skins (auch die freischaltbaren); nochmal �
   assert.strictEqual((await api('POST', '/cheat/unlock-skins')).data.newSkins, 0);
 });
 
-test('der Shop zeigt Skins mit Kunst, aber nie die freischaltbaren', async () => {
+test('der Shop zeigt jeden Skin aus data/skins.json außer den freischaltbaren; jeder Held dort ist eine Karte', async () => {
+  const zuordnung = JSON.parse(fs.readFileSync(path.join(root, 'data', 'skins.json'), 'utf8'));
+  const karten = new Set(JSON.parse(fs.readFileSync(path.join(root, 'data', 'cards.json'), 'utf8')).map(c => c.name));
+  assert.deepStrictEqual(Object.keys(zuordnung).filter(h => !karten.has(h)), []);
   const lock = require('../unlockable-skins').unlockableSkinNames();
   const shop = (await (await fetch(B + '/shop/catalog')).json()).skins.map(s => s.skinName);
-  assert.ok(shop.includes('Casting Medea'));
-  assert.deepStrictEqual(shop.filter(n => lock.has(n) || !SKINS.includes(n)), []);
+  assert.deepStrictEqual(shop.sort(), SKINS.filter(n => !lock.has(n)).sort());
 });

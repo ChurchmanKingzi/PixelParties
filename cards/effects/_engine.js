@@ -16007,7 +16007,7 @@ class GameEngine {
   searchLockLevel(playerIdx, stapelBesitzer = playerIdx, opts = {}) {
     const ps = this.gs.players[playerIdx];
     if (!ps) return { deck: false, discard: false };
-    let deck = stapelBesitzer === playerIdx ? !!ps.searchLocked : ps.searchLocked === true;   // 'deck' (Jenny) = nur das eigene Deck; Cats of the Pharaoh sperrt jedes Hinzufügen
+    let deck = stapelBesitzer === playerIdx && !opts.kommtSpaeter ? !!ps.searchLocked : ps.searchLocked === true;   // `kommtSpaeter` (Teleportal): die Karte kommt erst nach Jennys Sperre auf die Hand; 'deck' (Jenny) = nur das eigene Deck; Cats of the Pharaoh sperrt jedes Hinzufügen
     let discard = !!(ps.searchLocked && ps.searchLockedIncludesDiscard);
     if (deck && discard) return { deck, discard };
     const sperrer = this._scoped('suchSperrer', '', () => this.cardInstances.filter(inst => !inst.faceDown && inst.isActiveIn()
@@ -16028,7 +16028,7 @@ class GameEngine {
   _isSearchBlocked(playerIdx, opts = {}, quelle = 'deck') {
     const ps = this.gs.players[playerIdx];
     if (!ps) return false;
-    if (ps.handLocked && !opts._bypassHandLock) return true;
+    if (ps.handLocked && !opts._bypassHandLock && !opts.kommtSpaeter) return true;
     if (opts._bypassHandLock) return false;
     if (quelle === 'potionDeck' || quelle === 'sideDeck') return ps.searchLocked === true;   // „their deck" ist nur das Main Deck (Entscheidung 182, Spielgestalter 26.12.2026): Siege und Jenny sperren hier nicht, Cats of the Pharaoh („cannot search or add") schon
     if (quelle === 'deleted') return false;   // Spielgestalter 23.12.2026 (Siege): Karten aus dem Gelöscht-Stapel sperrt keine Such-Sperre, nur die Hand-Sperre
@@ -16203,14 +16203,14 @@ class GameEngine {
     // ihn zaehlen nur die Flaggen.
     const pi = (typeof playerIdx === 'number')
       ? playerIdx : this.gs.players.indexOf(ps);
-    const stufe = (pi >= 0) ? this.searchLockLevel(pi, script.suchtImGegnerdeck ? this.opponentOf(pi) : pi) : {
+    const stufe = (pi >= 0) ? this.searchLockLevel(pi, script.suchtImGegnerdeck ? this.opponentOf(pi) : pi, { kommtSpaeter: !!script.sucheKommtSpaeter }) : {
       deck: !!ps.searchLocked,
       discard: !!(ps.searchLocked && ps.searchLockedIncludesDiscard),
     };
     // Z6 (S03-26, A01-37): die Hand-Sperre ist die STAERKSTE Stufe ("cannot draw or add cards") und sperrt jede
     // Suche (`_isSearchBlocked` tut es laengst) - eine reine Such-Karte ist darunter ebenso wirkungslos; und die harte
     // Stab-Sperre (Ablage-Ausgang) macht reine ABLAGE-Sucher wirkungslos.
-    if ((script.blockedBySearchLock || script.blockedBySearchLockDiscard) && ps.handLocked) return true;
+    if ((script.blockedBySearchLock || script.blockedBySearchLockDiscard) && ps.handLocked && !script.sucheKommtSpaeter) return true;   // Teleportal: auf die Hand erst im nächsten Zug (Spielgestalter 2.1.2027)
     if (script.blockedBySearchLockDiscard && this.isDiscardOutHardLocked?.(pi)) return true;
     const imMainDeck = !script.suchtIn;   // `suchtIn: 'potionDeck' | 'sideDeck'` (Philosopher's Stone, Divine Gift of Edge): nur allgemeine Such-Sperren gelten (`_isSearchBlocked`)
     if (script.blockedBySearchLock && (imMainDeck ? stufe.deck : ps.searchLocked === true)) return true;
@@ -48063,7 +48063,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       const sp = this._suchQuelleDerAbfrage(promptData);
       // Siege sperrt nur die eigenen Stapel: Einträge aus denen des Gegners (`pileSide`/`labelSide: 'opp'`) bleiben wählbar
       const quelle = promptData?.title;   // „except via the effect of „Ancestral" cards" (Asar)
-      let gesperrt = !!sp && this._isSearchBlocked(playerIdx, { source: quelle }, sp);
+      let gesperrt = !!sp && this._isSearchBlocked(playerIdx, { source: quelle, kommtSpaeter: !!promptData.kommtSpaeter }, sp);
       if (gesperrt && Array.isArray(promptData.cards) && !this._isSearchBlocked(playerIdx, { source: quelle, stapelBesitzer: this.opponentOf(playerIdx) }, sp)) {
         const frei = promptData.cards.filter(c => c?.pileSide === 'opp' || c?.labelSide === 'opp');
         if (frei.length) { promptData = { ...promptData, cards: frei }; gesperrt = false; }

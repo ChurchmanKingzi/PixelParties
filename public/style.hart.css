@@ -1,4 +1,4 @@
-/* PP-HART-GEBACKEN e587ce53eafcfaff — ERZEUGT von scripts/hart/build-css.js aus style.css (pixel-hart.js vorab angewandt) — nicht von Hand ändern. */
+/* PP-HART-GEBACKEN ce5d1ec4694b1316 — ERZEUGT von scripts/hart/build-css.js aus style.css (pixel-hart.js vorab angewandt) — nicht von Hand ändern. */
 .pp-hart-gebacken { --pp-hart: 1; }
 @import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Rajdhani:wght@400;500;600;700&family=Orbitron:wght@400;500;600;700;800;900&display=swap');
 
@@ -12858,10 +12858,20 @@ body:has(.modal-overlay) { --pz-tooltip-z: 10086; }
   text-overflow: ellipsis;
 }
 
-/* Skin-Wahl im Bearbeiten-Fenster des Puzzle-Editors: schmale Kacheln, lange Namen brechen um */
-.pz-skin-wahl { gap: 8px; margin-bottom: 14px; }
-.pz-skin-wahl .skin-gallery-item { width: 80px; padding: 0; font: inherit; }
-.pz-skin-wahl .skin-gallery-label { white-space: normal; padding: 4px 2px; }
+/* Bearbeiten-Fenster des Puzzle-Editors: rechts daneben die Karte des Helden, ein Klick darauf öffnet die Skin-Galerie */
+.pz-edit-overlay { gap: 18px; }
+.pz-edit-karte { display: block; flex: none; padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
+.pz-edit-karte:disabled { cursor: default; opacity: 1; }
+.pz-edit-karte img { display: block; width: auto; height: min(364px, calc(70dvh / var(--ui-scale, 1))); aspect-ratio: 5 / 7; box-shadow: 6px 6px 0 rgba(0,0,0,.6); }
+.pz-edit-karte:not(:disabled):hover img, .pz-edit-karte:focus-visible img { box-shadow: 0 0 0 3px var(--accent), 9px 9px 0 rgba(0,0,0,.6); }
+.pz-edit-karte:focus-visible { outline: none; }
+.pz-edit-karte-hinweis { display: block; margin-top: 12px; font-size: 12px; text-align: center; color: var(--accent); }
+@media (max-width: 700px) {
+  .pz-edit-overlay { flex-direction: column; gap: 10px; }
+  .pz-edit-karte { order: -1; }
+  .pz-edit-karte img { height: 140px; }
+  .pz-edit-karte-hinweis { margin-top: 8px; }
+}
 
 /* ===== SET SCORE DISPLAY ===== */
 

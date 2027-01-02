@@ -27,6 +27,9 @@
 // ═══════════════════════════════════════════
 
 module.exports = {
+  /** „the turn you ACTIVATE this card": auch negiert gilt das Schadensverbot (Spielgestalter 2.1.2027, wie Eraser Beam, Knife Throw, die Trials). */
+  onFizzledPlay: ({ gs, pi }) => { const ps = gs.players[pi]; if (ps) ps.damageLocked = true; },
+
   // ★ Welle 12 (B-06, Al: „Eine Karte, deren Effekt komplett nutzlos wäre, ist nicht spielbar."): trifft NUR den Gegner — gegen den durch die
   // Erste-Runden-Immunität geschützten Spieler unspielbar (Karte bleibt auf der Hand, keine Aktion/Kosten; `engine.ersterZugGeschuetzt`).
   blockedByFirstTurnProtection: true,

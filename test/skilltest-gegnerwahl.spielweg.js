@@ -161,6 +161,12 @@ const SZENEN = {
     await tue('Bubbles, the Bouncy Bunny', { held: true, ziel: 'equip-2-0-0' }, feuer); await tue('Cool Rescuer Monia', { held: true, ziel: 'equip-2-0-0' }, feuer);
     return r;
   },
+  // Off with His Head!: wählbar nur Heroes von Gegnern mit mehr unbesiegten Heroes [angebotene Sitze]
+  kopfAb: async () => {
+    const O = 'Off with His Head!', g = await tisch({ hand: [O], heroes: [{ abil: [x3('Fighting')] }, {}, {}] });
+    for (const [s, hi] of [[0, 1], [0, 2], [2, 1], [2, 2], [3, 1]]) g.ps[s].heroes[hi].hp = 0;
+    let z = null; await g.play(0, O, { heroIdx: 0 }, q => { if (q.art === 'ziel') { z = [...new Set(q.pt.validTargets.filter(t => !t.ineligible).map(t => t.owner))].sort(); return ['hero-3-0']; } }); const r = [z, g.ps[3].heroes[0].hp]; g.zu(); return r;
+  },
   // Verdeckt von Hand zu Hand: den Namen sehen Dieb und Bestohlener, der dritte Spieler nur die Rückseite (Flug und Protokoll) [nennt der Strom der Sitze 0–3 die Karte?]
   handDieb: async () => {
     const r = {};

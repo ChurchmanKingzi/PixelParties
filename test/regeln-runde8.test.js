@@ -32,3 +32,5 @@ gleich('Hammer Throw: jedes gespielte Artifact kostet eine Handkarte', 'itemLock
 gleich('Anti Intruder System geht auch unter Hand-Spielsperre ins Deck zurück', 'intruder', [false, true]);
 gleich('Jennys Zieh-Sperre meint nur das eigene Deck', 'jenny', { 'Cell Escape deck': true, 'Finders Keepers deck': true, 'Cell Escape true': false, 'Finders Keepers true': false });
 gleich('Off with His Head! negiert: keine weitere Action in diesem Zug', 'kopfNegiert', [0, 400, true]);
+gleich('Flame Avalanche und Last Resort: das Schadensverbot gilt auch nach einer Negation [negiert, gesperrt]', 'schadenNegiert', Object.fromEntries(['Flame Avalanche', 'Last Resort'].flatMap(k => ['MOE Shield', "The Master's Plan"].map(n => [`${k} ${n}`, [true, true]]))));
+gleich('Teleportal: nach Kazena und Jenny spielbar, nicht unter Cats of the Pharaoh und Siege', 'teleportal', { frei: [true, true], Kazena: [true, true], Jenny: [true, true], Cats: [false, false], Siege: [false, false] });

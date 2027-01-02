@@ -152,7 +152,7 @@ module.exports = {
         // ★ v1118: JA, eine Hand-Suche — die Karte landet zwar erst am
         // naechsten Rundenbeginn auf der Hand, aber der Ertrag IST eine
         // Deck-Suche auf die Hand (siehe `blockedBySearchLock` oben).
-        searchToHand: true,
+        searchToHand: true, kommtSpaeter: true,
         searchPile: 'deck',
         title: CARD_NAME,
         description: 'Choose a card from your deck. It is placed openly in front of you and joins your hand at the start of your next turn.',
@@ -226,4 +226,8 @@ module.exports = {
 // Der Ertrag der Karte ist aber genau eine Deck-Suche auf die Hand.
 // Unter der Such-Sperre waere sie wirkungslos, also ist sie dort nicht
 // spielbar (Als Ruling 14.9., Gruppe A).
+//
+// ★ Spielgestalter 2.1.2027: Sperren, die nur DIESEN Zug „to your hand" verbieten (Kazena, Jenny …), halten sie nicht auf — die Karte kommt erst
+// im nächsten Zug auf die Hand (wie Ladder to the Sky). „Cannot search" (Cats of the Pharaoh) und Sperren vom Brett (Siege) gelten weiter.
 module.exports.blockedBySearchLock = true;
+module.exports.sucheKommtSpaeter = true;

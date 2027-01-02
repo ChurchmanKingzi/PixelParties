@@ -5173,20 +5173,13 @@ async function onHumanWonGame(userId) {
   } catch (err) { console.error('[unlockable skin] Siegespruefung fehlgeschlagen:', err.message); }
 }
 
+/** Karten mit Bild, nach Kartenname (dieselbe Zuordnung wie im Deck-Editor: kennt Sonderzeichen und die Farbvarianten „[B]“/„[W]“). */
+function heroesWithImage() { return new Set(Object.keys(require('./card-images').availableImageMap(getCardArray()))); }
+
 // Build flat list of all skin IDs from skins.json that have images on disk
 function getAvailableSkins() {
   const skinFiles = shopSkinNames();
-  // Only include skins for heroes whose card images exist in ./cards
-  const cardsDir = path.join(__dirname, 'cards');
-  let heroFiles = [];
-  heroFiles = require('./card-images').cardFileList(cardsDir);
-  const heroSet = new Set(heroFiles.map(f => {
-    const stem = path.basename(f, path.extname(f));
-    // ★ 28.8.: hier stand `nameByStripped[stem]` — der ROHE Stamm gegen
-    // eine gestrippte Tabelle. Bei jedem Helden mit Sonderzeichen im
-    // Namen ging der Treffer verloren und seine Skins fehlten im Shop.
-    return nameByStripped[strippedKey(stem)] || stem;
-  }));
+  const heroSet = heroesWithImage();
   const result = [];
   for (const [heroName, skinNames] of Object.entries(SKINS_DATA)) {
     if (!heroSet.has(heroName)) continue;
@@ -5211,18 +5204,8 @@ app.get('/api/shop/catalog', (req, res) => {
   }).filter(s => !cpuSleeves.isCpuSleeve(s.id)).sort((a, b) => a.name.localeCompare(b.name));
   const boards = scanShopDir('boards').filter(f => /^board\d+\./i.test(f)).map(f => ({ id: path.basename(f, path.extname(f)), file: f }));
 
-  // Skins: only for heroes whose cards exist in ./cards
-  const cardsDir = path.join(__dirname, 'cards');
-  let heroFiles = [];
-  heroFiles = require('./card-images').cardFileList(cardsDir);
-  const heroSet = new Set(heroFiles.map(f => {
-    const stem = path.basename(f, path.extname(f));
-    // ★ 28.8.: hier stand `nameByStripped[stem]` — der ROHE Stamm gegen
-    // eine gestrippte Tabelle. Bei jedem Helden mit Sonderzeichen im
-    // Namen ging der Treffer verloren und seine Skins fehlten im Shop.
-    return nameByStripped[strippedKey(stem)] || stem;
-  }));
-
+  // Skins: nur für Helden, deren Karte ein Bild hat
+  const heroSet = heroesWithImage();
   const skinFiles = shopSkinNames();
   const skins = [];
   for (const [heroName, skinNames] of Object.entries(SKINS_DATA)) {
@@ -17121,7 +17104,7 @@ async function cubeFinalizeTournament(room, io) {
       // Gezählt wird nur gegen Mitspieler, gegen die er werten darf (Elo-Schutz, `eloTisch`); hat er keinen, bleibt seine Elo stehen.
       const gewertet = standings.filter(o => o.seat !== s.seat && gegner.get(player.userId)?.has(room.players[o.seat].userId));
       if (!gewertet.length) continue;
-      let delta = placementDelta(1 + gewertet.filter(o => o.placement < s.placement).length, 1 + gewertet.length);
+      let delta = placementDelta(1 + gewertet.filter(o => o.placement < s.placement).length + gewertet.filter(o => o.placement === s.placement).length / 2, 1 + gewertet.length);   // geteilte Plätze zählen als Durchschnitt (5–8 = 6,5; Spielgestalter 2.1.2027)
       // Vote-kicked players take a flat -K loss regardless of placement.
       if (player.cubeKickLoss) delta = -ELO_K;
       try {

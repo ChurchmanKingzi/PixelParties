@@ -106,6 +106,27 @@ const zufall = Math.random; Math.random = () => 0.999;   // mischen ändert die 
     for (const skip of [false, true]) { const g = await sz('gideon', {}, {}, { phase: 2, turns: [4, 3], active: 1 }); if (skip) g.ps[0]._skipNextTurn = true; const z = []; for (let i = 0; i < 4; i++) { await g.end(); z.push(`${g.gs.activePlayer}:${g.gs.academySkill.turns[1]}`); } r[skip] = z.join(' '); }
     return r;
   },
+  // Cold Open: alle Ziele der ersten Freeze-Karte, eine zweite nicht mehr [Dauer je Hero]
+  coldOpen: async () => {
+    const r = {}, dauer = g => g.ps[1].heroes.map(h => (h.statuses.frozen ? h.statuses.frozen.duration ?? 1 : 0));
+    for (const id of ['freya', 'sunny']) { const g = await sz(id, { hand: ['Iceage'] }); g.on(/Iceage/, 'no', { kind: 'confirm' }); await g.play(0, 'Iceage', { hero: 0 }); r[id] = dauer(g); }
+    const g = await sz('freya', { hand: ['Icebolt', 'Icebolt'] }); let z = 0; g.on(/Icebolt/, () => [`hero-1-${z}`], { kind: 'target', always: true }); r.nacheinander = [];
+    for (; z < 2; z++) { await g.play(0, 'Icebolt', { hero: 0 }); r.nacheinander.push(dauer(g)[z]); await g.end(); await naechster(g); }
+    return r;
+  },
+  // Denied: auch ein als Surprise ausgelöster Spell [Hero des Auslösers eingefroren?, verbraucht, Ablage; danach ein zweiter: negiert?]
+  denied: async () => {
+    const g = await sz('sammy', { hand: ['Rockfall'] }, { heroes: [{ abil: [x3('Decay Magic')], sur: 'Frost Rune' }, {}, {}] }); g.on(/Rockfall/, 'hero-1-0', { kind: 'target' }); g.on(/Frost Rune/, 'yes', { kind: 'confirm' });
+    await g.play(0, 'Rockfall', { hero: 0 }); await g.settle(); return [!!g.ps[0].heroes[0].statuses.frozen, g.k.sammy, g.ps[1].discardPile.includes('Frost Rune'), (g.ps[1].surpriseZones[0] || []).length];
+  },
+  // Hop Wide: „summoned": nur bei einem Hero, der die Kopie selbst beschwören könnte
+  hopWide: async () => {
+    const r = {}, SM = { abil: [['Summoning Magic']] }, voll = { ...SM, sup: [null, 'Pollution Piranha', 'Pollution Piranha'] };
+    for (const [k, h] of Object.entries({ frei: [SM, {}, {}], 'voll, anderer ohne Stufe': [voll, {}, {}], 'voll, anderer mit Stufe': [voll, {}, SM] })) {
+      const g = await sz('inya', { heroes: h, hand: ['Burning Skeleton'], deck: ['Juice', 'Burning Skeleton'] }); await g.play(0, 'Burning Skeleton', { hero: 0, slot: 0 }); await g.settle(); r[k] = brett(g, 0).filter(x => /Burning/.test(x)).map(x => x.split(' ')[1]);
+    }
+    return r;
+  },
 };
 
 (async () => {

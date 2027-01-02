@@ -177,6 +177,12 @@ const sz = {
     const paar = t => t.us.map(u => u.id).sort().join('|');
     return { frei: await spiel(() => {}), ip: await spiel(t => t.us.forEach(u => P._userIp.set(u.id, 'gleich'))), gast: await spiel(t => P.db.run('UPDATE users SET is_guest = 1 WHERE id = ?', [t.us[1].id])), fuenfmal: await spiel(t => P._eloPaare.set(paar(t), Array(5).fill(Date.now()))) };
   },
+  // Geteilte Plätze zählen als Durchschnitt: die Verlierer des Halbfinales teilen Platz 3,5 [Elo-Änderung, sortiert]
+  eloGeteilt: async () => {
+    const t = await turnier(4, { type: 'ranked' }); t.us.forEach(u => P._userIp.set(u.id, 'ip' + u.id)); await t.fertig(); for (const k of t.kinder()) await gewinnt(t, k);
+    await gewinnt(t, await until(() => t.kinder()[0])); await until(() => t.room.cubeDraft.finalStandings); await sleep(150);
+    const r = []; for (const u of t.us) r.push((await P.db.get('SELECT elo FROM users WHERE id = ?', [u.id])).elo - 1000); return r.sort((a, b) => b - a);
+  },
 };
 
 (async () => {

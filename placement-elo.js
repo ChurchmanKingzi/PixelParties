@@ -11,7 +11,7 @@
 
 const K = 24;
 
-/** Elo-Änderung für `rank` (1-basiert) unter `n` Menschen. Gleicher Rang → gleiche Änderung. */
+/** Elo-Änderung für `rank` (1-basiert, auch 6,5 für einen geteilten Platz) unter `n` Menschen. Gleicher Rang → gleiche Änderung. */
 function placementDelta(rank, n) {
   const norm = Math.max(0, Math.min(1, (n - rank) / Math.max(1, n - 1)));   // 1.0 für Platz 1, 0.0 für den Letzten
   return Math.round(K * (norm - 0.5) * 2);                                  // −K … +K

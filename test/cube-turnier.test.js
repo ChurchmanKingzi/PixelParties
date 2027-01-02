@@ -36,3 +36,4 @@ gleich('wer als Zuschauer zu einem laufenden Draft oder Turnier kommt, sieht den
 gleich('READY doppelt speichert ein Deck; ein gelöschter Cube lässt die Lobby offen und meldet den Grund', 'start', [1, 1, 'lobby', 'waiting', 2, true]);
 const ohne = [[0, 0], [0, 0]];
 gleich('Ranked Cube Draft: derselbe Elo-Schutz wie im Duell [Elo, Ranked-Partien]', 'elo', { frei: [[24, 1], [-24, 1]], ip: ohne, gast: ohne, fuenfmal: ohne });
+gleich('Ranked Cube Draft: geteilte Plätze zählen als Durchschnitt, die Summe bleibt bei null [Elo-Änderung]', 'eloGeteilt', [24, 8, -16, -16]);
