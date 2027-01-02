@@ -101,7 +101,7 @@ function spielweg(engine, pi, name, o = {}) {
   // Item Lock: jedes Artifact kostet das Löschen einer Handkarte — ohne Handkarte kein Spiel.
   if (ps.itemLocked && (ps.hand || []).length < 1) return null;
   // Die Karte verlässt das Deck.
-  if (stapelVon(o) === 'deck' && !engine.pileOutAllowed(pi, 'deck', {})) return null;
+  if (stapelVon(o) === 'deck' && !engine.pileOutAllowed(pi, 'deck', { sourceOwner: pi })) return null;
   if (engine.einmalProSpielVerbraucht(pi, name)) return null;   // „You can only play 1 … per game" gilt auch gratis (Smug Coin, Perfect Disguise …)
 
   const script = loadCardEffect(name);
@@ -137,7 +137,7 @@ function spielweg(engine, pi, name, o = {}) {
     }
     if (!irgendwo) return null;
   }
-  if (script.blockedByDrawLock && ps.drawLocked) return null;
+  if (engine.ziehSperreTrifft(script, ps)) return null;
   if (engine._cardBlockedBySearchLock?.(script, cd, ps, pi)) return null;
   if (script.blockedByHandLock && ps.handLocked) return null;
   if (script.blockedByPileLock && engine.isPileLockedFor(pi)) return null;
@@ -287,10 +287,13 @@ async function spieleKreatur(engine, pi, name, key, source, o) {
 }
 
 /** Item Lock: „delete 1 card from your hand to use an Artifact" — wie beim Handspiel (`doUseArtifactEffect`). */
-async function itemLockZahlen(engine, pi) {
+/** `ohne`: diese Karte wartet selbst auf der Hand und zahlt nicht für sich (Deepsea Treasure). */
+async function itemLockZahlen(engine, pi, { ohne = null } = {}) {
   const ps = engine.gs.players[pi];
   if (!ps.itemLocked || !(ps.hand || []).length) return;
-  await engine.actionPromptForceDiscard(pi, 1, engine.itemLockAbgabe(pi));
+  const frei = () => { const weg = ohne ? ps.hand.lastIndexOf(ohne) : -1; return ps.hand.map((_, i) => i).filter(i => i !== weg && !engine._istAufloesendeHandkarte(ps, i, false)); };
+  if (!frei().length) return;
+  await engine.actionPromptForceDiscard(pi, 1, { ...engine.itemLockAbgabe(pi), eligibleIndices: frei });
 }
 
 /** Equipment: Platz wählen (Karte liegt in der Mitte), Flug aus der Mitte auf den Platz, anlegen. */

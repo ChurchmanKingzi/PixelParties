@@ -280,7 +280,7 @@ function collectHandAndDeck(engine, pi, filter, opts = {}) {
   };
   // ★ 12.11. (Al: „Effekte, die Karten aus der Hand benutzen, auch aus der Extra-Hand“): Hand + Crestinas Vorrat.
   if (opts.hand !== false) for (const n of engine.handUndVorratListe(pi)) take(n, 'hand');
-  if (opts.deck !== false && (typeof engine.pileOutAllowed !== 'function' || engine.pileOutAllowed(pi, 'deck'))) {
+  if (opts.deck !== false && (typeof engine.pileOutAllowed !== 'function' || engine.pileOutAllowed(pi, 'deck', { sourceOwner: pi }))) {   // Knight of Kings [B]: auch in einem Fenster des Gegners bewegt `pi`
     for (const n of (ps.mainDeck || [])) take(n, 'deck');
   }
   return out;

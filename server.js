@@ -6996,7 +6996,7 @@ function sendGameState(room, playerIdx, extra) {
         const dlDB = getCardDB();
         for (const cn of eigeneKarten(ps)) {
           const scr = loadCardEffect(cn);
-          if (!scr?.blockedByDrawLock) continue;
+          if (!room.engine?.ziehSperreTrifft(scr, ps)) continue;
           const cd = dlDB[cn];
           if (cd?.cardType === 'Ability' || cd?.cardType === 'Creature') continue;
           blocked.add(cn);
@@ -9785,7 +9785,7 @@ async function doPlayArtifact(room, pi, { cardName, handIndex, heroIdx, zoneSlot
   {
     const _scr = loadCardEffect(cardName);
     const _me = gs.players[pi];
-    if (_scr?.blockedByDrawLock && _me?.drawLocked && cardData.cardType !== 'Creature') return false;
+    if (room.engine.ziehSperreTrifft(_scr, _me) && cardData.cardType !== 'Creature') return false;
     if (room.engine?._cardBlockedBySearchLock?.(_scr, cardData, _me, pi)) return false;   // v1069
     if (_scr?.blockedByHandLock && _me?.handLocked && cardData.cardType !== 'Creature') return false;
     if (_scr?.blockedByPileLock && cardData.cardType !== 'Creature' && room.engine.isPileLockedFor(pi)) return false;   // v826
@@ -12205,7 +12205,7 @@ async function doActivateFreeAbility(room, pi, { heroIdx, zoneIdx, zoneKind, cha
   {
     const _me = gs.players[pi];
     if (script.blockedByHandLock && _me?.handLocked) return false;
-    if (script.blockedByDrawLock && _me?.drawLocked) return false;
+    if (room.engine.ziehSperreTrifft(script, _me)) return false;
     if (room.engine._cardBlockedBySearchLock?.(script, null, _me, pi)) return false;
     if (script.blockedByPileLock && room.engine.isPileLockedFor(pi)) return false;
     if (script.blockedBySummonLock && _me?.summonLocked) return false;
@@ -15094,7 +15094,7 @@ async function doUsePotion(room, pi, { cardName, handIndex, fromCreation }) {
   if (script.canActivate && !(fromCreation ? spielfrageNichtAusHand(ps, () => script.canActivate(gs, pi, room.engine)) : script.canActivate(gs, pi, room.engine))) return false;
   if (script.blockedByHandLock && ps.handLocked) return false;
   // Z6 (M01-24, M02-17): Zieh- und Such-Sperre auch auf dem Server-Trankweg (wie validateActionPlay / doUseArtifactEffect); vorher hing der Schutz allein am Client-Ausgrauen.
-  if (script.blockedByDrawLock && ps.drawLocked) return false;
+  if (room.engine.ziehSperreTrifft(script, ps)) return false;
   if (room.engine._cardBlockedBySearchLock?.(script, cardData, ps, pi)) return false;
   if (script.blockedByPileLock && room.engine.isPileLockedFor(pi)) return false;   // v826: „nur Stapel-Bewegung" unter Knight of Kings [B]
   if (script.blockedBySummonLock && ps.summonLocked) return false;   // v834: „nur Beschwoerung" unter Summon-Lock
@@ -15354,7 +15354,7 @@ async function doUseArtifactEffect(room, pi, { cardName, handIndex, fromCreation
   {
     const _scr = loadCardEffect(cardName);
     const _me = gs.players[pi];
-    if (_scr?.blockedByDrawLock && _me?.drawLocked && cardData.cardType !== 'Creature') return false;
+    if (room.engine.ziehSperreTrifft(_scr, _me) && cardData.cardType !== 'Creature') return false;
     if (room.engine?._cardBlockedBySearchLock?.(_scr, cardData, _me, pi)) return false;   // v1069
     if (_scr?.blockedByHandLock && _me?.handLocked && cardData.cardType !== 'Creature') return false;
     if (_scr?.blockedByPileLock && cardData.cardType !== 'Creature' && room.engine.isPileLockedFor(pi)) return false;   // v826

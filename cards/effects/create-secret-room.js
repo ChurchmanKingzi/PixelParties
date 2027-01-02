@@ -69,7 +69,7 @@ function heldTauglich(engine, pi, heroIdx) {
   const hero = gs.players[seite]?.heroes?.[heroIdx];
   if (!hero?.name || hero.hp <= 0) return false;
   if (((gs.players[seite]?.surpriseZones || [])[heroIdx] || []).length > 0) return false;   // die Surprise Zone — auch bei Bakhm nur sie
-  return (gs.players[pi]?.mainDeck || []).length > 0;
+  return (gs.players[pi]?.mainDeck || []).some(n => !engine.namenGesperrt(pi, n));
 }
 
 module.exports = {
@@ -117,7 +117,7 @@ module.exports = {
       if (!heldTauglich(engine, pi, heroIdx)) { gs._spellCancelled = true; return; }
 
       // ── Wahl: jede Karte des Hauptdecks ──
-      const namen = [...new Set(ps.mainDeck || [])].sort((a, b) => a.localeCompare(b));
+      const namen = [...new Set(ps.mainDeck || [])].filter(n => !engine.namenGesperrt(pi, n)).sort((a, b) => a.localeCompare(b));
       const wahl = await engine.promptGeneric(pi, {
         type: 'cardGallery',
         cards: namen.map(name => ({ name, source: 'deck' })),

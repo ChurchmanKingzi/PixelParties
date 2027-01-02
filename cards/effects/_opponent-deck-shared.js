@@ -162,7 +162,7 @@ async function zieheAusGegnerDeck(engine, pi, count, opts = {}) {
   const ops = gs.players[oi];
   const gezogen = [];
   if (!ps || !ops || !(count > 0)) return gezogen;
-  if (ps.handLocked || ps.drawLocked) return gezogen;                       // wie `actionDrawCards`
+  if (ps.handLocked || ps.drawLocked === true) return gezogen;              // 'deck' (Jenny: „from your deck") meint nicht das Deck des Gegners
   if (engine.ersterZugGeschuetzt(oi, pi)) return gezogen;                   // Nicht-Schadens-Effekt gegen den geschuetzten Gegner
   if ((ops.mainDeck || []).length === 0) return gezogen;
   if (engine.borisHidesOpponentSide(pi)) {                                  // Boris: kein Zug, also auch kein Vor-Zieh-Fenster (s. `takeTopFromOpponentDeck`)

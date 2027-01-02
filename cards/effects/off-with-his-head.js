@@ -50,6 +50,9 @@ function gegnerHatMehr(engine, pi) {
 }
 
 module.exports = {
+  /** Negiert ist auch gespielt: sie bleibt die einzige Action des Zuges (wie Knife Throw, Eraser Beam, die Trials). */
+  onFizzledPlay: ({ gs, pi }) => { const ps = gs.players[pi]; if (ps) ps._einzigeActionTurn = gs.turn; },
+
   oncePerGame: true,                 // „You can only play 1 per game"
   neverMultiTarget: true,            // „This Attack can never hit more than 1 target"
   dealsNoAttackDamage: true,         // besiegt statt Schaden (Schadens-Pfeile/Topaz nicht ankettbar)

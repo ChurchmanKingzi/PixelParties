@@ -60,7 +60,7 @@ module.exports = {
     const top = engine.getCoolnessStackTop(pi);
     if (!top) return false;
     EINMAL.stempeln(ctx);   // W13 (Al, Rueckfrage 9): geliehen = Stempel bleibt (und Abbruch loescht keinen fremden Stempel)
-    if (await spieleKostenlos(engine, pi, top, STACK_SPIEL)) return;
+    if (await spieleKostenlos(engine, pi, top, STACK_SPIEL)) { engine.notePlayedFromHand(pi); return; }   // „as if it was part of your hand" (Ancestral)
     // ★ Z7 (A04-05): Abbruch/Fehlschlag verbraucht die Einmal-Nutzung NICHT (Regel 23.9), auch ein Abbruch in der eigenen Auswahl des Artifacts (die Karte liegt dann wieder
     // oben auf dem Stack) — der Zählerstempel geht zurück, und `false` hält auch die Engine-Rundensperre offen (ein blankes `return;` gilt dort als Erfolg).
     EINMAL.loesen(ctx);

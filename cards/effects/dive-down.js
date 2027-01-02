@@ -97,10 +97,8 @@ function andereWaehlbareZiele(engine, info, kontrolleur = info.heroOwner) {
       if (engine.heroWaehlbarFuer(physOwner, hi, info)) return true;
       continue;
     }
-    if (h.statuses?.untargetable || h.statuses?.invisible) continue;
-    // Ein zweiter getauchter Held zaehlt nicht — sonst schuetzten sich
-    // zwei gegenseitig ins Nichts (Stealth-Lehre).
-    if (istGetaucht(gs, h)) continue;
+    // Treffer (Fläche): Butterfly Cloud, Invisibility und Jack verbieten nur die Wahl. Wer auch nicht GETROFFEN werden kann (Jetpack, ein zweiter Getauchter), zählt nicht.
+    if (engine.heroBlocksTargeting(physOwner, hi, { ...info, _weich: true })) continue;
     if (liste && !liste.some(t => t.type === 'hero' && t.owner === physOwner && t.heroIdx === hi)) continue;
     return true;
   }
@@ -158,6 +156,7 @@ module.exports = {
     const kontrolleur = engine.heroSideOf(info.heroOwner, hero);   // Als Vorgabe 29.9.
     if (!gedeckteQuelle(info, kontrolleur)) return false;
     if (info._weich) return true;
+    if (info.hit && engine.schutzWahlOffen(info.source, info.heroOwner, info.heroIdx)) return false;   // gewählt, als die Karte kein anderes Ziel hatte
     return andereWaehlbareZiele(engine, info, kontrolleur);
   },
 

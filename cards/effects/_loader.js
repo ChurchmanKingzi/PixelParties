@@ -505,7 +505,7 @@ function loadCardEffect(cardName) {
         if (typeof mod.resolve === 'function' || handOnly) {
           const src = quelltext();
           if (src) {
-            if (!hatEigenes('blockedByPileLock') && detectPileOnly(src)) mod.blockedByPileLock = true;
+            if (!hatEigenes('blockedByPileLock') && !mod.suchtIn && detectPileOnly(src)) mod.blockedByPileLock = true;
             if (!hatEigenes('blockedBySummonLock') && detectSummonOnly(src)) mod.blockedBySummonLock = true;
           }
         }

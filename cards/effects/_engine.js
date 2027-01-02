@@ -6765,6 +6765,7 @@ class GameEngine {
           return null;
         }
         let selected = filteredTargets.find(t => t.id === selectedIds[0]) || null;
+        if (selected) engine._schutzWahlMerken(pi, [selected], targets, config.attackerSourceOverride || cardInstance, config.damageType);
         // Spell target tracking (for Bartas, etc.) — records at selection time,
         // not damage time, so protected/shielded targets still count as "hit"
         if (selected && imGuss && gs._spellDamageLog && !config._skipDamageLog) {
@@ -7438,6 +7439,7 @@ class GameEngine {
 
         // Map IDs to target objects and record for spell tracking
         const result = _gewaehlt.map(id => targets.find(t => t.id === id)).filter(Boolean);
+        engine._schutzWahlMerken(pi, result, targets, config.attackerSourceOverride || cardInstance, config.damageType);
         if (imGuss && gs._spellDamageLog) {
           for (const t of result) gs._spellDamageLog.push({ ...t });
           if (result.length > 0) engine._merkeZielSonde('multi', config, ctx);   // W75b
@@ -11022,13 +11024,15 @@ class GameEngine {
    */
   isSubmergedProtected(owner, hero, opts = {}) {
     if (opts.festesZiel) return false;
+    const _q = opts.source && typeof opts.source === 'object' ? opts.source : null, _hi = (this.gs.players[owner]?.heroes || []).indexOf(hero);
+    if (_q && !opts.wahl && this.schutzWahlOffen(_q, owner, _hi)) return false;   // gewählt, als kein anderes Ziel zu haben war
     if (!hero?.buffs?.submerged || !hero.name || !(hero.hp > 0)) return false;
     if (!this.gs.players[owner]) return false;
     // Als Vorgabe 29.9. (Runde 3): „you control" = der KONTROLLEUR des
     // Helden (dauerhaft uebernommen) — seine Helden und Kreaturen.
     const kontrolleur = this.heroSideOf(owner, hero);
-    if (this.heroesControlledBy(kontrolleur).some(({ hero: h }) => h && h !== hero && h.name && h.hp > 0 && !h.buffs?.submerged
-      && !this._isHeroSpellProtected(h, opts.source?.name))) return true;   // Anti Magic: gegen diesen Spell unberührt
+    if (this.heroesControlledBy(kontrolleur).some(({ hero: h, physOwner, heroIdx }) => h && h !== hero && h.name && h.hp > 0 && !h.buffs?.submerged
+      && !this._isHeroSpellProtected(h, opts.source?.name) && this._ausweichHero(physOwner, heroIdx, _q, opts.wahl))) return true;   // Anti Magic: gegen diesen Spell unberührt
     const cardDB = this._getCardDB();
     return this.cardInstances.some(inst => {
       if (inst.zone !== 'support' || inst.faceDown || inst.counters?.treatAsEquip) return false;
@@ -11038,6 +11042,38 @@ class GameEngine {
       const q = opts.source ?? null;   // Schaden: Sparkflys „except damage" beachten
       return !this.isOmniImmune(inst, q) && !(opts.schaden ? this.isOppDamageImmuneFrom(inst, q?.controller ?? q?.owner, q) : this.isOppEffectImmuneFrom(inst, q));
     });
+  }
+
+  /** Kann die Quelle diesen anderen Hero erreichen (Jump in the River: „other targets that can be affected by them")? `wahl`: Angaben der laufenden Zielwahl; sonst zählt, ob ein Treffer ihn erreicht (Jetpack nein, Stealth ja). */
+  _ausweichHero(seite, heroIdx, quelle, wahl) {
+    if (wahl) return this.heroWaehlbarFuer(seite, heroIdx, wahl);
+    if (!quelle?.name) return true;
+    try {
+      return !this.heroBlocksTargeting(seite, heroIdx, { sourceData: this._getCardDB()[quelle.name], cardName: quelle.name, source: quelle, chooserIdx: quelle.controller ?? quelle.owner ?? null, hit: true, _weich: true });
+    } catch { return true; }
+  }
+
+  /**
+   * „cannot be chosen or hit / unaffected WHILE you control other targets that can be …" (Dive Down, Jump in the River): bricht der Schutz bei der ZIELWAHL zusammen, weil die Karte nichts anderes wählen
+   * kann (Stealth, Jetpack, Jack … daneben), trifft sie den gewählten Hero auch. Gerufen nach jeder Zielwahl; der Treffer fragt `schutzWahlOffen` (dieselbe Karte, derselbe Spieler, derselbe Zug).
+   */
+  _schutzWahlMerken(pi, gewaehlt, validTargets, quelle, damageType) {
+    const name = quelle?.name;
+    for (const t of gewaehlt || []) {
+      const h = t?.type === 'hero' ? this.gs.players[t.owner]?.heroes?.[t.heroIdx] : null;
+      if (!h?.name || !(h.buffs?.submerged || h._targetBlockers?.length) || this.heroSideOf(t.owner, h) === pi) continue;
+      const key = `${t.owner}:${t.heroIdx}`, merk = this.gs._schutzWahl || (this.gs._schutzWahl = {});
+      delete merk[key];
+      if (!name) continue;
+      const info = { sourceData: this._getCardDB()[name] || null, cardName: name, damageType, source: quelle, chooserIdx: pi, chooserHeroIdx: quelle.heroIdx ?? -1, chooserHeroOwner: quelle.heroOwner, allTargets: validTargets };
+      let offen = false;
+      try { offen = !this.heroBlocksTargeting(t.owner, t.heroIdx, info) && !(h.buffs?.submerged && this.isSubmergedProtected(t.owner, h, { source: quelle, wahl: { ...info, allTargets: undefined } })); } catch { offen = false; }
+      if (offen) merk[key] = { turn: this.gs.turn, pi, name };
+    }
+  }
+  schutzWahlOffen(source, owner, heroIdx) {
+    const m = this.gs._schutzWahl?.[`${owner}:${heroIdx}`];
+    return !!m && m.turn === this.gs.turn && !!source && m.name === source.name && m.pi === (source.controller ?? source.owner);
   }
 
   /**
@@ -16129,6 +16165,11 @@ class GameEngine {
   /** Wie viele Ziele der letzten Wahl mit diesem Titel hat die Erste-Runden-Immunität abgezogen? Sie sind gewählt: „Place the same number of Pollution Tokens" (Pyroblast, Sun Beam) zählt sie mit. */
   verpuffteZiele(titel) { return titel && this._verpuffteZiele?.titel === titel ? this._verpuffteZiele.n : 0; }
 
+  /** Sperrt die Zieh-Sperre diese Karte? `drawLocked === 'deck'` (Jenny: „from your deck") nicht, wenn sie aus dem Deck des GEGNERS zieht (`ziehtGegnerDeck`: Cell Escape, Finders Keepers). */
+  ziehSperreTrifft(script, ps) {
+    return !!script?.blockedByDrawLock && !!ps?.drawLocked && !(ps.drawLocked === 'deck' && script.ziehtGegnerDeck);
+  }
+
   _cardBlockedBySearchLock(script, cardData, ps, playerIdx) {
     if (!script || !ps) return false;
     // Welle 11 (Q66): derselbe Sperr-Stutzen (Server-Wege, Ausgrau-Liste, Sofort-Wege) trägt die Erste-Runden-Sperre — vor der Kreaturen-Ausnahme.
@@ -18963,7 +19004,7 @@ class GameEngine {
       const ps = this.gs.players[p];
       const liste = ps?._kreaturenSchild;
       if (!Array.isArray(liste) || liste.length === 0) continue;
-      const live = liste.filter(s => !(this.gs.turn > s.turn && this.gs.activePlayer === p));
+      const live = liste.filter(s => !(this.gs.turn > s.turn && this.gs.activePlayer === p && !this.gs._vorStatusSchaden));
       if (live.length !== liste.length) { if (live.length) ps._kreaturenSchild = live; else delete ps._kreaturenSchild; }
       for (const s of live.slice()) {
         // Nur ein Treffer, den die Kreatur wirklich nähme und der sich senken lässt.
@@ -27481,9 +27522,9 @@ this._deathWatch = (this._deathWatchStack || []).length
       }
     }
 
-    // ★ W25b (N2-05): Divine Gift of the Guardian endet zum Beginn des naechsten eigenen Zuges, VOR dem Statusschaden.
+    // ★ W25b (N2-05): Divine Gift of the Guardian endet zum Beginn des naechsten eigenen Zuges, NACH dem Statusschaden („until the beginning of your next turn", wie Cloud Pillow).
     // W68a: ein übersprungener Zug hat keinen Beginn — „until the beginning of your next turn" läuft bis zum nächsten echten Zugbeginn.
-    if (filterEarly !== false && !opts.uebersprungen && this._guardianShieldAblauf(activePlayer)) expired = true;
+    if (filterEarly !== true && !opts.uebersprungen && this._guardianShieldAblauf(activePlayer)) expired = true;
 
     // Hero buffs
     for (let pi = 0; pi < this.playerCount(); pi++) {
@@ -27498,7 +27539,7 @@ this._deathWatch = (this._deathWatchStack || []).length
           expired = true;
         }
         // Buff mit mehreren Gewährungen (`grants: [{ ownerIdx, expiresAtTurn }]`, Guardian Beast Gou: „until the beginning of your next turn"): jede läuft für sich ab.
-        if (!opts.uebersprungen) for (const [buffName, buffData] of Object.entries(hero.buffs)) {
+        if (!opts.uebersprungen && filterEarly !== true) for (const [buffName, buffData] of Object.entries(hero.buffs)) {
           if (this._grantsAblaufen(buffData)) { await this.actionRemoveBuff(hero, pi, hi, buffName, { ablauf: true }); expired = true; }
         }
       }
@@ -27543,7 +27584,7 @@ this._deathWatch = (this._deathWatchStack || []).length
         expired = true;
       }
       for (const [buffName, buffData] of Object.entries(inst.counters.buffs)) {
-        if (!opts.uebersprungen && this._grantsAblaufen(buffData)) {
+        if (!opts.uebersprungen && filterEarly !== true && this._grantsAblaufen(buffData)) {
           await this.actionRemoveCreatureBuff(inst, buffName, { ablauf: true });
           expired = true;
           continue;
@@ -31380,7 +31421,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     if (istZauber && ps._destructionSpellLockTurn === gs.turn && hasSpellSchool(cd, 'Destruction Magic')) return true;   // Rubin: „cannot perform other Destruction Magic Spells this turn"
     if (script?.requiresTargetKind && !this.hasRequiredTargetKind(playerIdx, script.requiresTargetKind, cd.name)) return true;
     if (script?.blockedByHandLock && ps.handLocked) return true;
-    if (script?.blockedByDrawLock && ps.drawLocked) return true;
+    if (this.ziehSperreTrifft(script, ps)) return true;
     if (this._cardBlockedBySearchLock(script, cd, ps, playerIdx)) return true;
     if (script?.blockedByPileLock && this.isPileLockedFor(playerIdx)) return true;
     // Heldenstatus, die Spells/Attacks verbieten (wie `validateActionPlay`, mit derselben Ausnahme `canPlayDespiteStatuses`).
@@ -32760,7 +32801,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     if (cardData.cardType !== 'Artifact' && this.freeArtifactArmed(pi)) return null;
 
     // Divine Gift of Creation lock — cards with locked names can't be played this turn
-    if (ps._creationLockedNames?.has(baseCardName(cardName))) return null;   // v876: Basisname
+    if (this.namenGesperrt(pi, cardName)) return null;   // auch You are the Chosen One!!! („cannot play other cards"), egal woher die Karte kommt
 
     // Hero validation — charmed heroes are on the opponent's side
     const heroOwner = opts.charmedOwner != null ? opts.charmedOwner : pi;
@@ -33082,7 +33123,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     // beyond its draw effect, and the summon itself is the action; the
     // activated effect is a separate, already-gated step.
     if (script?.blockedByHandLock && ps.handLocked && cardData.cardType !== 'Creature') return null;
-    if (script?.blockedByDrawLock && ps.drawLocked && cardData.cardType !== 'Creature') return null;
+    if (this.ziehSperreTrifft(script, ps) && cardData.cardType !== 'Creature') return null;
     if (this._cardBlockedBySearchLock(script, cardData, ps, pi)) return null;   // v1069
     if (script?.blockedByPileLock && cardData.cardType !== 'Creature' && this.isPileLockedFor(pi)) return null;   // v826
 
@@ -35907,9 +35948,8 @@ this._deathWatch = (this._deathWatchStack || []).length
     }
 
     // ── Einmal-Schadensschilde verfallen (v697): „until the start of
-    // your next turn" — zu Beginn des Zuges ihres BESITZERS, VOR den
-    // Status-Ticks (die Ticks des neuen Zuges sind nicht mehr gedeckt).
-    this._einmalSchildeVerfallen();
+    // your next turn" — zu Beginn des Zuges ihres BESITZERS, NACH den
+    // Status-Ticks (siehe unten bei `_vorStatusSchaden`).
     this._schutzAufhebungVerfallen();   // Neurotoxic Mut-Ant: „until the start of your next turn"
     await require('./_talisman-shared').wecken(this);   // Crown of The Emperor: gestempelte Boni kommen zurück
 
@@ -35933,6 +35973,7 @@ this._deathWatch = (this._deathWatchStack || []).length
 
     // Early buff expiry: remove buffs flagged with expiresBeforeStatusDamage BEFORE
     // burn/poison fires (e.g. Ghuanjun's Immortal should not protect through opponent's burn tick)
+    this.gs._vorStatusSchaden = true;   // „until the beginning of your next turn" hält noch gegen Burn/Poison dieses Zugbeginns
     await this._processBuffExpiry({ beforeStatusDamage: true });
 
     // Burn/poison damage BEFORE regular buff expiry — so buffs like Cloudy still
@@ -35945,6 +35986,8 @@ this._deathWatch = (this._deathWatchStack || []).length
     await this.runHooks(HOOKS.AFTER_ALL_STATUS_DAMAGE, { _skipReactionCheck: true });
 
     // Process regular buff expiry (Cloudy, etc.) AFTER status damage
+    delete this.gs._vorStatusSchaden;
+    this._einmalSchildeVerfallen();   // Aquatic Shield: „until the start of your next turn"
     await this._processBuffExpiry({ beforeStatusDamage: false });
 
     // v1444 Torchure: „During your NEXT turn" — der erste eigene Zug nach
@@ -37082,12 +37125,12 @@ this._deathWatch = (this._deathWatchStack || []).length
         //  * temporaere Kontrolle endet (Golden Apple, Charme Lv3, Styx,
         //    gestohlene Kreaturen) — der Besitzer hat seinen Helden
         //    zurueck, bevor er brennt, samt seiner Effekte (Kents Kredit);
-        //  * Einmal-Schadensschilde des Gegners verfallen;
         //  * Status/Buffs, die zu seinem Zugbeginn VOR dem Statusschaden
-        //    enden (shielded, Ghuanjuns Immortal, Divine Gift of the
-        //    Guardian).
+        //    enden (shielded, Ghuanjuns Immortal). „Until the beginning of
+        //    your next turn" (Aquatic Shield, Divine Gift of the Guardian,
+        //    Guardian Beast Gou …) hält gegen diese Ticks noch.
         await this._temporaereKontrolleZurueck();
-        this._einmalSchildeVerfallen();
+        this.gs._vorStatusSchaden = true;
         await this.processStatusExpiry('START');
         await this._processBuffExpiry({ beforeStatusDamage: true });
         await this.processBurnDamage();
@@ -38507,6 +38550,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     // deshalb steht er hier VOR dem Heldenlauf: der findet nur lebende
     // Helden, ein toter Kent haette die Sperre sonst aufgehoben.
     if (ps._playerActionLockedTurn === (this.gs?.turn || 0)) return true;
+    if (ps._einzigeActionTurn === (this.gs?.turn || 0) && this._ersatzhandlung !== playerIdx) return true;   // Off with His Head! negiert: nur die Ersatz-Action (The Master's Plan) bleibt
     // ── RUNDENWEITER RIEGEL (Overflowing Chalice) ──────────────────
     // ★ 28.8.: `ps.actionLocked` war ein ZWEITES Sperrsystem neben
     // diesem hier — dieselbe Bedeutung, aber an disjunkten Stellen
@@ -40787,8 +40831,8 @@ this._deathWatch = (this._deathWatchStack || []).length
 
   /**
    * Einmal-Schadensschilde (v697, „until the start of your next turn") des
-   * aktiven Spielers verfallen — zu Beginn seines Zuges, VOR den Status-
-   * Ticks. Aufrufer: `startTurn` und die Puzzle-Statusphase in `switchTurn`.
+   * aktiven Spielers verfallen — zu Beginn seines Zuges, NACH den Status-
+   * Ticks. Aufrufer: `startTurn`.
    */
   _einmalSchildeVerfallen() {
     const _ap = this.gs.activePlayer;
@@ -44120,6 +44164,10 @@ this._deathWatch = (this._deathWatchStack || []).length
       ? (typeof config.trefferWahl === 'function' ? config.trefferWahl : (t) => t) : null;
     if (trefferWahl) validTargets = this._ohneSchonGetroffene(validTargets, trefferWahl);
     const ergebnis = await this._promptEffectTargetKern(playerIdx, validTargets, config);
+    if (Array.isArray(ergebnis) && ergebnis.length && Array.isArray(validTargets) && !config?._sondeListe && !config?._waehlbarProbe) {
+      const qn = [config?.source?.name || config?.source, String(config?.title || '').split(' — ')[0], this._currentResolvingPlayName?.()].find(n => typeof n === 'string' && this._getCardDB()[n]);
+      if (qn) this._schutzWahlMerken(playerIdx, validTargets.filter(t => t && ergebnis.includes(t.id)), validTargets, { name: qn, owner: playerIdx, controller: playerIdx }, config?.damageType);
+    }
     if (Array.isArray(ergebnis) && Array.isArray(validTargets) && !config?._sondeListe) for (const t of validTargets) if (t && (t.type === 'hero' || t.cardInstance) && ergebnis.includes(t.id)) t.seiteBeiWahl = this.zielSeite(t);   // `zielSeiteBeiWahl`
     if (trefferWahl && Array.isArray(ergebnis) && Array.isArray(this.gs._spellDamageLog)) {
       for (const id of ergebnis) {
@@ -60210,7 +60258,8 @@ this._deathWatch = (this._deathWatchStack || []).length
     if (a && this._sourceHasTruthSeeingEye({ name: cardName, owner: casterPi, controller: casterPi, heroIdx: a.heroIdx, heroOwner: a.owner })) return false;
     // sind ALLE wählbaren Helden dieser Seite geschützt, fällt der Schutz zusammen
     const gruppe = (targets || []).filter(x => x && x.type === 'hero' && !x.ineligible && this.zielSeite(x, x.owner) === seite);   // W41a: vom Effekt Ausgeschlossene sind keine möglichen Ziele
-    const info = { sourceData: _quellDaten, cardName, damageType: 'attack', chooserIdx: casterPi, chooserHeroIdx: a?.heroIdx ?? -1, chooserHeroOwner: a?.owner, allTargets: targets };
+    const info = { sourceData: _quellDaten, cardName, damageType: 'attack', chooserIdx: casterPi, chooserHeroIdx: a?.heroIdx ?? -1, chooserHeroOwner: a?.owner, allTargets: targets,
+      source: a ? { name: cardName, owner: casterPi, controller: casterPi, heroIdx: a.heroIdx, heroOwner: a.owner } : undefined };   // Quellstufe = Fighting-Level dieses Angreifers
     return gruppe.some(x => this.heroWaehlbarFuer(x.owner, x.heroIdx, info));
   }
 
@@ -61249,9 +61298,15 @@ this._deathWatch = (this._deathWatchStack || []).length
         // Die Hand kann sich während der Frage geändert haben (Hook, Zeitablauf): die Karte muss noch da sein.
         if (_kListe()[actualHandIdx] !== chosenName && _kListe().indexOf(chosenName) < 0) continue;
       }
-      const actualHandIdxNachWahl = _kListe()[actualHandIdx] === chosenName ? actualHandIdx : _kPlatz();
+      let actualHandIdxNachWahl = _kListe()[actualHandIdx] === chosenName ? actualHandIdx : _kPlatz();
+      const _kInst = this._findHandInstanceAt(pi, actualHandIdxNachWahl, _kAusVorrat);   // die Zahlung (Item Lock) kann Karten links davon löschen: danach ihren Platz neu bestimmen
 
       await this._rxPay(ps, cost, { cardName: chosenName, inHandIdx: _kAusVorrat ? undefined : actualHandIdxNachWahl });   // inHandIdx: die Karte liegt hier noch in der Hand (Item-Lock-Kosten duerfen sie nicht treffen)
+
+      {
+        const plaetze = _kListe().map((n, i) => (n === chosenName ? i : -1)).filter(i => i >= 0);
+        actualHandIdxNachWahl = plaetze.find(i => _kInst && this._findHandInstanceAt(pi, i, _kAusVorrat) === _kInst) ?? plaetze[0] ?? actualHandIdxNachWahl;
+      }
 
       // KEIN Eintrag und KEIN Flug an dieser Stelle.
       // v202 hat hier den Flug abgeschickt, v204 zusaetzlich den
@@ -66524,7 +66579,7 @@ this._deathWatch = (this._deathWatchStack || []).length
 
         // Generic draw/search lock
         if (script.blockedByHandLock && ps.handLocked) continue;
-        if (script.blockedByDrawLock && ps.drawLocked) continue;
+        if (this.ziehSperreTrifft(script, ps)) continue;
         // Abilities: kein `cd` im Umlauf und auch keins noetig — die
         // Kreatur-Ausnahme betrifft sie ohnehin nicht.
         if (this._cardBlockedBySearchLock(script, null, ps, playerIdx)) continue;   // v1069
@@ -74541,7 +74596,7 @@ this._deathWatch = (this._deathWatchStack || []).length
         // (`e.ignoreUnaffected`, siehe Ida) — nur „unaffected by ALL cards and effects" (Cardinal Beasts …) bleibt immun.
         e._immuneCreature = true;
       } else if (inst?.counters?._monkeeShieldUntilTurn != null
-                 && this.gs.turn < inst.counters._monkeeShieldUntilTurn
+                 && (this.gs.turn < inst.counters._monkeeShieldUntilTurn || (this.gs.turn === inst.counters._monkeeShieldUntilTurn && this.gs._vorStatusSchaden))
                  && e.canBeNegated !== false) {
         // Resilient Monkee (v343): Schadensschild bis zum Beginn des
         // naechsten eigenen Zuges. SELBST ABLAUFEND — der Marker traegt
@@ -77289,6 +77344,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     if (beschwoerung && require('./_summon-eligibility').eligibleSummonZones(this, playerIdx, cardName, { nachKontrolle: true, quelle: 'coolnessStack' }).length === 0) return 'no_legal_target';
     const typ = this._getCardDB()[cardName]?.cardType;
     if (typ === 'Artifact' && ps._artifactLockTurn === this.gs.turn) return 'artifacts_locked';   // „You cannot play any Artifacts for the rest of this turn" (Boomerang)
+    if (typ === 'Artifact' && require('./_coolness-shared').artefaktGesperrt(this, playerIdx)) return 'item_lock';   // Hammer Throw: keine Handkarte für den Preis
     if (typ === 'Artifact' && script.isEquip === true && require('./_coolness-shared').ausruestPlaetze(this, playerIdx, cardName).length === 0) return 'no_legal_target';
     if (typeof script.stackSpielBedingung === 'function' && !script.stackSpielBedingung(this, playerIdx)) return 'condition';
     if (typ === 'Spell' && this.stackSpellWirker(playerIdx, cardName).length === 0) return 'no_caster';

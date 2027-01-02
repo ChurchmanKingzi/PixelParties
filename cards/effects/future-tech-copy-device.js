@@ -279,7 +279,7 @@ function pruefeKandidat(engine, gs, ps, pi, cardDB, n) {
     // derzeit keine.)
     if (sk.manualGoldCost) return false;
     // Dieselben Sperren wie beim Ausspielen der kopierten Karte selbst (Siege, Hand-, Zieh- und Stapelsperre): ihr Preis fiele an, ohne dass etwas kommt
-    if ((sk.blockedByHandLock && ps.handLocked) || (sk.blockedByDrawLock && ps.drawLocked) || (sk.blockedByPileLock && engine.isPileLockedFor(pi))
+    if ((sk.blockedByHandLock && ps.handLocked) || engine.ziehSperreTrifft(sk, ps) || (sk.blockedByPileLock && engine.isPileLockedFor(pi))
         || engine._cardBlockedBySearchLock(sk, cd, ps, pi) || engine.zurueckmischAktivierungGesperrt(pi, sub === 'equipment' ? null : sk)) return false;
     if (!engine.canAffordGold(pi, kopierKosten(engine, pi, n), n)) return false;
 

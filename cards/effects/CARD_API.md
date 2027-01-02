@@ -30212,3 +30212,10 @@ Entscheidungen des Spielgestalters; sie gehen allen früheren Stellen dieser Dat
 * **Wirkt ein Effekt eine Karte aus der Hand**, ruft er `engine.notePlayedFromHand(pi)` (Ancestral Spells), außer sie hat sich selbst abgelegt.
 * **Jede Liste mit Kartennamen für den Client** (Plätze, Ziele, Sperren) geht über `engine.handNamen(pi)` (Hand + Vorrat), nie über `ps.hand` allein. **Preise:** Rabatte hängen am Handplatz; für eine Vorratskarte ist der Platz `-1` (`preisPlatz(ps)` in `_hand-resolve.js` während der Auflösung), der Client liest `creationCostReductions`/`creationEquipHeroReductions`.
 * **Namenslisten fürs Ausgrauen** laufen über `engine.gesperrteKartennamen(pi, (name, ausVorrat) => …)` bzw. `eigeneKarten(ps)` in `server.js`: der Client graut Hand und Vorrat nach denselben Listen aus.
+
+## Fristen, Sperren und Schutz nach der Wahl (Testrunde 8, 2.1.2027)
+
+* **„Until the beginning/start of your next turn"** hält noch gegen Burn und Poison dieses Zugbeginns: Buff mit `fristBeginn: true` bzw. `grants`; wer seine Frist selbst liest, beachtet `gs._vorStatusSchaden` (gesetzt von Zugbeginn bis nach den Ticks).
+* **Schutz „while you control other targets …"** (Dive Down, Jump in the River): bricht er bei der Zielwahl zusammen, merkt sich die Engine das (`_schutzWahlMerken`), und der Treffer derselben Karte fragt `schutzWahlOffen` — nie im Trefferpfad neu entscheiden.
+* **Zieh-Sperre prüfen:** `engine.ziehSperreTrifft(script, ps)` statt `script.blockedByDrawLock && ps.drawLocked`; Karten, die aus dem Deck des Gegners ziehen, tragen `ziehtGegnerDeck: true` (Jennys `'deck'` sperrt sie nicht).
+* **Hammer Throw (`ps.itemLocked`):** jedes GESPIELTE Artifact kostet eine Handkarte, auch aus Deck oder Coolness Stack: `itemLockZahlen` (`_free-artifact-shared.js`) bzw. `_rxPay` bei Reactions; ohne Handkarte nicht anbieten. Nach der Zahlung Handplätze neu bestimmen.

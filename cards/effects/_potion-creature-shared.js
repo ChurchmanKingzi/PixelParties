@@ -61,7 +61,7 @@ function potionSpielbar(engine, pi, name) {
     if ((script.oncePerGame || script.oncePerGameKey) && ps._oncePerGameUsed?.has(script.oncePerGameKey || name)) return false;
     if (script.canActivate && !script.canActivate(gs, pi, engine)) return false;
     if (script.blockedByHandLock && ps.handLocked) return false;
-    if (script.blockedByDrawLock && ps.drawLocked) return false;
+    if (engine.ziehSperreTrifft(script, ps)) return false;
     if (engine._cardBlockedBySearchLock?.(script, cd, ps, pi)) return false;
     if (script.blockedByPileLock && engine.isPileLockedFor(pi)) return false;
     if (script.blockedBySummonLock && ps.summonLocked) return false;
