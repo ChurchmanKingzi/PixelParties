@@ -3,7 +3,7 @@
 const { game, out, errs } = require('./partie.spielweg.js');
 const D3 = (n) => Array(3).fill(n), KF = D3('Fighting'), DE = D3('Destruction Magic'), DC = D3('Decay Magic'), SU = D3('Support Magic');
 const K = 'Grand Inquisitor Karian', GON = 'Lord Mithuru, the Rotten Mastermind';
-const traegt = (h) => ['frozen', 'stunned', 'negated', 'bound', 'webbed', 'blinded', 'nulled', 'burned', 'poisoned'].filter(s => h.statuses?.[s] || h._ruhendeStatus?.[s]);
+const traegt = (h) => ['frozen', 'stunned', 'negated', 'bound', 'webbed', 'blinded', 'nulled', 'burned', 'poisoned', 'bleeding'].filter(s => h.statuses?.[s] || h._ruhendeStatus?.[s]);
 
 const SZENEN = {
   // Snow Cannon (Freeze), Icebolt (Schaden + Freeze) und Heavy Hit (Schaden + Stun): an Karian kommt nur der Schaden an
@@ -16,11 +16,22 @@ const SZENEN = {
     return r;
   },
   // Jeder negative Status einzeln über die Engine
-  alle: async () => { const g = await game({ heroes: [{ name: K }, {}, {}] }, {}, { phase: 2 }); for (const s of ['frozen', 'stunned', 'negated', 'bound', 'webbed', 'blinded', 'nulled', 'burned', 'poisoned']) await g.run(g.e.addHeroStatus(0, 0, s, { duration: 2, appliedBy: 1, stacks: 1, source: 'x' })); return traegt(g.ps[0].heroes[0]); },
+  alle: async () => { const g = await game({ heroes: [{ name: K }, {}, {}] }, {}, { phase: 2 }); for (const s of ['frozen', 'stunned', 'negated', 'bound', 'webbed', 'blinded', 'nulled', 'burned', 'poisoned', 'bleeding']) await g.run(g.e.addHeroStatus(0, 0, s, { duration: 2, appliedBy: 1, stacks: 1, source: 'x' })); return traegt(g.ps[0].heroes[0]); },
   // Poison und Burn heilen ihn zu Beginn seines Zuges
   heilt: async () => {
     const r = [];
     for (const name of [K, GON]) { const g = await game({ heroes: [{ name, hp: 300, maxHp: 500, st: { poisoned: { stacks: 2, appliedBy: 1, appliedTurn: 3 }, burned: { appliedBy: 1, appliedTurn: 3 } } }, {}, {}] }, {}, { active: 1, phase: 4 }); await g.end(); await g.settle(); r.push(g.hp(0, 0)); }
+    return r;
+  },
+  // Bleed: nach jeder Action heilt Karian 50 (nie über das Maximum), jeder andere verliert 50; „takes Bleed damage" löst bei ihm nichts aus
+  blutet: async () => {
+    const r = [];
+    for (const [name, hp] of [[K, 300], [K, 480], [GON, 300]]) {
+      const g = await game({ hand: ['Quick Attack', 'Heavy Hit'], heroes: [{ name, hp, maxHp: 500, abil: [KF] }, {}, {}] }, { heroes: [{ hp: 900, maxHp: 900 }, {}, {}] }, { phase: 2 });
+      let gemeldet = 0; const rh = g.e.runHooks; g.e.runHooks = function (h, c) { if (h === 'afterBleedDamage') gemeldet++; return rh.apply(this, arguments); };
+      await g.run(g.e.addHeroStatus(0, 0, 'bleeding', { appliedBy: 1, source: 'x' })); g.on(/./, ['hero-1-0'], { kind: 'target', always: true });
+      await g.play(0, 'Quick Attack', { hero: 0 }); await g.settle(); const nach1 = g.hp(0, 0); await g.phase(3); await g.play(0, 'Heavy Hit', { hero: 0 }); await g.settle(); r.push([name === K ? 'Karian' : 'anderer', hp, nach1, g.hp(0, 0), gemeldet]);
+    }
     return r;
   },
   // Lag Frozen schon (z. B. bevor der Hero zu Karian wurde), ruht es: er handelt ganz normal, aber ohne zweite Action
