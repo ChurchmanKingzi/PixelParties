@@ -11012,6 +11012,9 @@ entgegen** (Standard bleibt `deep_sea_bubbles`): der Weg ist längst
 nicht mehr nur Deepsea, und der Falter steigt ins Mondlicht statt in
 Blasen.
 
+**Deepsea-Effekte** geben dort `schleim: true` (Platz wird leer) oder `schleim: 'halten'` (eine neue Gestalt folgt in dieselbe Zone) mit: die Figur zerfließt zu einem Schleim, aus dem die
+nächste aufsteht (Zonen-Animation `deepsea_ooze` mit `phase`, app-fx-156). Kommt doch nichts nach, `schleimBild(engine, seite, heroIdx, zoneSlot, 'weg')` senden.
+
 ## Neue Animation: `moonlight_beam` (v966, Als Vorgabe 12.9.)
 
 Bläuliches Mondlicht, das von oben auf das Ziel fällt: eine kalte

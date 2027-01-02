@@ -23149,6 +23149,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     delete this._summonKostenBezahlt;
     delete this._tauschPlatz;
     delete this.gs?._spiderSummonFlourishPending;   // Auftritt einer Spinne, die nicht landet
+    if (k.data?.kind === 'swap' && k.data.bouncedName) this._broadcastEvent('play_zone_animation', { type: 'deepsea_ooze', owner: k.data.seite, heroIdx: k.data.heroIdx, zoneSlot: k.data.slotIdx, phase: 'weg' });   // Deepsea-Tausch: der wartende Schleim versickert
     // Infected Squirrel: die Rückgabe auf die Hand ist bezahlt, also gilt auch ihr Preis („you cannot summon or place other Creatures …"), obwohl die Beschwörung negiert wurde.
     if (k.data?.lockSummonsAfter && this.gs?.players?.[k.playerIdx]) this.gs.players[k.playerIdx].summonLocked = true;
     this._tributStempelVerwerfen(k.cardName, k.playerIdx);

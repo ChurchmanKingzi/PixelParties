@@ -37,7 +37,7 @@
 // ═══════════════════════════════════════════
 
 const { isSummonablePileCreature, hasCardType, baseCardName, isArtifactCreature } = require('./_hooks');
-const { returnSupportCreatureToHand, ersatzErlaubt } = require('./_deepsea-shared');
+const { returnSupportCreatureToHand, ersatzErlaubt, schleimBild } = require('./_deepsea-shared');
 const { deckAusgangGesperrt } = require('./_pfad-shared');
 
 function getOwnControlledCreatureInsts(engine, pi) {
@@ -186,7 +186,7 @@ module.exports = {
 
       // ── Step 2: bounce ──
       const bounceRes = await returnSupportCreatureToHand(
-        engine, bouncedInst, 'Divine Gift of the Deepsea', { sourceOwner: pi }
+        engine, bouncedInst, 'Divine Gift of the Deepsea', { sourceOwner: pi, schleim: 'halten' }   // der Schleim wartet auf die neue Gestalt
       );
       if (!bounceRes?.aufHand) {   // „If you do": auch gelöscht statt zurückgekehrt (Ankhota, Bottomless Sand Hole, Vampire on Fire)
         // Geschützt oder im Schutzfenster negiert: gespielt und wirkungslos, kein Abbruch (die Karte ist verbraucht).
@@ -197,7 +197,7 @@ module.exports = {
       // v1360 (Audit „same Support Zone"): Austritts-Listener koennen den
       // Platz sofort fuellen → sichtbar fizzeln, keine Galerie.
       if (engine.supportSlotBelegt(feld, bouncedHeroIdx, bouncedSlot)) {
-        engine.log('deepsea_no_replacement', { player: ps.username, reason: 'zone_taken' });
+        schleimBild(engine, feld, bouncedHeroIdx, bouncedSlot, 'weg'); engine.log('deepsea_no_replacement', { player: ps.username, reason: 'zone_taken' });
         await engine.zeigeFizzle('Divine Gift of the Deepsea', { playerIdx: pi, grund: 'zone_taken' });
         return;
       }
@@ -208,7 +208,7 @@ module.exports = {
       if (gallery.length === 0) {
         // Defensive — `getValidBounceTargets` should have filtered this
         // case out. Bounce already committed, fizzle silently.
-        engine.log('deepsea_no_replacement', { player: ps.username });
+        schleimBild(engine, feld, bouncedHeroIdx, bouncedSlot, 'weg'); engine.log('deepsea_no_replacement', { player: ps.username });
         await engine.zeigeFizzle('Divine Gift of the Deepsea', { playerIdx: pi, grund: 'no_target' });   // v1360
         return;
       }
@@ -261,7 +261,7 @@ module.exports = {
         engine.handZugangSync(ps, repName, { von: 'rueckgabe' });
       };
       if (engine.supportSlotBelegt(feld, bouncedHeroIdx, bouncedSlot)) {   // v1360
-        zurueck();
+        zurueck(); schleimBild(engine, feld, bouncedHeroIdx, bouncedSlot, 'weg');
         await engine.zeigeFizzle('Divine Gift of the Deepsea', { playerIdx: pi, grund: 'zone_taken' });
         return;
       }
@@ -273,7 +273,7 @@ module.exports = {
       );
       if (!summonRes?.inst) {
         // Placement fizzled (beforeSummon refused etc.) — refund the card to hand.
-        zurueck();
+        zurueck(); schleimBild(engine, feld, bouncedHeroIdx, bouncedSlot, 'weg');
         await engine.zeigeFizzle('Divine Gift of the Deepsea', { playerIdx: pi, grund: 'place_refused' });   // v1360
         return;
       }

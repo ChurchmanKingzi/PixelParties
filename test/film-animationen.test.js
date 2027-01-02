@@ -166,6 +166,26 @@ test('Bild-Marke der Betäubung an Creatures: verschwindet mit der nächsten fre
   assert.match(lies('cards/effects/_engine.js'), /if \(statusName === 'stunned'\) \{ if \(opts\.optik\) inst\.counters\.stunOptik = opts\.optik; else delete inst\.counters\.stunOptik; \}/);
 });
 
+// ── Deepsea-Tausch: der Schleim (app-fx-156) ──
+test('app-fx-156: gebaut, verdrahtet, Blatt vorhanden; ohne Schleim bleiben die Blasen', () => {
+  const brett = lies('public/app-board.jsx'), c = lies('public/app-fx-156.jsx');
+  assert.ok(lies('scripts/build.js').includes("'app-fx-156'") && lies('public/index.html').includes('/dist/app-fx-156.js'));
+  assert.match(brett, /type === 'deepsea_ooze'/); assert.match(brett, /window\.ppFx156Ooze\(\{ zoneEl, phase: rest\.phase \}\)/); assert.match(brett, /type = 'deep_sea_bubbles';/);
+  const b = require('fs').readFileSync(require('path').join(__dirname, '..', 'public', 'anim', 'deepsea-ooze.png')), zahlen = /BB = (\d+), BH = (\d+), FUSS = \d+, AUF = \d+, LEER = (\d+)/.exec(c).slice(1).map(Number);
+  assert.equal(b.readUInt32BE(16), zahlen[0] * zahlen[2], 'Breite des Blatts'); assert.equal(b.readUInt32BE(20), zahlen[1] * 2 + 1, 'Höhe des Blatts');
+});
+
+test('Deepsea-Effekte senden den Schleim, fremde Rücknahmen behalten ihr Bild', async () => {
+  const { returnSupportCreatureToHand } = require('../cards/effects/_deepsea-shared');
+  for (const [opts, erwartet] of [[{ schleim: true }, ['deepsea_ooze', 'ab']], [{ schleim: 'halten' }, ['deepsea_ooze', 'halten']], [{}, ['deep_sea_bubbles', undefined]], [{ animationType: 'summon' }, ['summon', undefined]]]) {
+    const inst = { id: 1, name: 'Deepsea Mummy', zone: 'support', owner: 0, heroIdx: 1, zoneSlot: 2, counters: {} }, ps = { username: 'A', hand: [], supportZones: [[], [[], [], ['Deepsea Mummy']]] }, bild = [];
+    const e = new Proxy({ gs: { turn: 3, players: [ps, {}] }, cardInstances: [inst], physicalSide: () => 0, kontrolleurVon: () => 0, kartenBesitzerVon: () => 0, _broadcastEvent: (n, d) => { if (n === 'play_zone_animation') bild.push([d.type, d.phase, d.owner, d.heroIdx, d.zoneSlot]); }, _getCardDB: () => ({}), runHooks: async () => {} }, { get: (o, k) => (k in o ? o[k] : () => false) });
+    const r = await returnSupportCreatureToHand(e, inst, 'X', { kosten: true, ...opts }); assert.ok(r.returned); assert.deepEqual(bild, [[...erwartet, 0, 1, 2]]);
+  }
+  for (const [d, s] of [['deepsea-monstrosity', /schleim: true/], ['dark-deepsea-god', /schleim: 'halten'/], ['deepsea-encounter', /schleim: 'halten'/], ['divine-gift-of-the-deepsea', /schleim: 'halten'/]]) assert.match(lies(`cards/effects/${d}.js`), s);
+  assert.match(lies('cards/effects/_engine.js'), /kind === 'swap' && k\.data\.bouncedName\) this\._broadcastEvent\('play_zone_animation', \{ type: 'deepsea_ooze'[^\n]*phase: 'weg' \}/, 'negierte Beschwörung: er versickert');
+});
+
 // ── Weihnachtsduell (app-fx-147) ──
 test('app-fx-147: Feuersäulen und Münzfontäne gebaut und verdrahtet; der Schaden fällt erst, wenn die mittlere Säule steht', async () => {
   const c = 'public/app-fx-147.jsx', brett = lies('public/app-board.jsx');

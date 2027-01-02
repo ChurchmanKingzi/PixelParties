@@ -47321,6 +47321,11 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
       if (type === 'alchemy_kraftstrom') return;   // nur ein Kraftstrom-Ereignis, kein eigener Animationstyp
       // ★ Rain of Arrows (app-fx-139): alle Ziele eines Schlags teilen sich einen dichten Pfeilregen; false = der bisherige Regen je Zone.
       if (type === 'arrow_rain' && window.ppFx139Pfeil) { const zoneEl = filmZone({ owner, heroIdx, zoneSlot }); if (zoneEl && window.ppFx139Pfeil({ zoneEl })) { filmKamera(zoneEl); return; } }
+      // ★ Deepsea-Tausch (app-fx-156): die Figur zerfließt zu Schleim, aus dem die nächste aufsteht; false = die bisherigen Blasen.
+      if (type === 'deepsea_ooze') {
+        const zoneEl = filmZone({ owner, heroIdx, zoneSlot }); if (rest.phase === 'weg' || (zoneEl && window.ppFx156Ooze && window.ppFx156Ooze({ zoneEl, phase: rest.phase }))) { if (rest.phase === 'weg' && zoneEl && window.ppFx156Ooze) window.ppFx156Ooze({ zoneEl, phase: 'weg' }); return; }
+        type = 'deep_sea_bubbles';
+      }
       // ★ Critical Strike (app-fx-146): der große goldene Kreuzhieb; false = der bisherige Schnitt.
       if (type === 'critical_slash' && rest.wucht && window.ppFx146Kreuzhieb) { const zoneEl = filmZone({ owner, heroIdx, zoneSlot }); if (zoneEl && window.ppFx146Kreuzhieb({ zoneEl })) return; }
       // ★ Dance of the Flame Pillars (app-fx-147): drei Feuersäulen je Ziel; false = der bisherige Strahl.

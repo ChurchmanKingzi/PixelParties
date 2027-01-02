@@ -23,7 +23,7 @@
 // ═══════════════════════════════════════════
 
 const { isSummonablePileCreature, hasCardType, baseCardName, isArtifactCreature } = require('./_hooks');
-const { returnSupportCreatureToHand, ersatzErlaubt } = require('./_deepsea-shared');
+const { returnSupportCreatureToHand, ersatzErlaubt, schleimBild } = require('./_deepsea-shared');
 const { canSummonInvaderViaSource, invaderLimitAllows } = require('./_cosmic-shared');
 
 // ★ W16b (A02-deepsea-19): die Ersatz-Kreatur wird zwar „platziert", das ist aber eine Unterform der Beschwörung (Al, Welle 9 Q10) —
@@ -166,13 +166,14 @@ module.exports = {
     );
 
     // Bounce the target.
-    const bounceRes = await returnSupportCreatureToHand(engine, bouncedInst, CARD_NAME, { sourceOwner: pi });
+    const bounceRes = await returnSupportCreatureToHand(engine, bouncedInst, CARD_NAME, { sourceOwner: pi, schleim: 'halten' });   // der Schleim wartet auf die neue Gestalt
+    const versickern = () => schleimBild(engine, seite, bouncedHeroIdx, bouncedSlotIdx, 'weg');
     if (!bounceRes?.returned) return null;   // W71b: ein Schutzfenster (Cool Rescuer Monia & Co.) hat das Zurücknehmen negiert — die Kreatur bleibt, es wird nichts platziert
 
     // v1360 (Audit „same Support Zone"): Austritts-Listener (Rider Warg →
     // „als geopfert" → Corpse Cannibal) koennen den Platz sofort fuellen.
     if (engine.supportSlotBelegt(seite, bouncedHeroIdx, bouncedSlotIdx)) {
-      await engine.zeigeFizzle(CARD_NAME, { playerIdx: pi, grund: 'zone_taken' });
+      versickern(); await engine.zeigeFizzle(CARD_NAME, { playerIdx: pi, grund: 'zone_taken' });
       return null;
     }
     // Prompt replacement. ★ Spielgestalter 22.12.2026: „alle Kosten und Bedingungen müssen normal bezahlt/erfüllt werden!" — die Pflicht-Kosten der gewählten Creature (Dark Deepsea
@@ -182,7 +183,7 @@ module.exports = {
     while (!hookExtras) {
       const replacements = _ersatzListe(engine, pi, bouncedName, null, maxLevel).filter(r => !abgelehnt.has(r.name));
       if (replacements.length === 0) {
-        await engine.zeigeFizzle(CARD_NAME, { playerIdx: pi, grund: 'no_target' });
+        versickern(); await engine.zeigeFizzle(CARD_NAME, { playerIdx: pi, grund: 'no_target' });
         return null;
       }
       const picked = await promptCtx.promptCardGallery(replacements, {
@@ -198,17 +199,17 @@ module.exports = {
     if (!engine._rxQuelleFuer(ps, newName)) return null;   // Hand zuerst, dann nutzbarer Vorrat
 
     if (engine.supportSlotBelegt(seite, bouncedHeroIdx, bouncedSlotIdx)) {   // v1360
-      await engine.zeigeFizzle(CARD_NAME, { playerIdx: pi, grund: 'zone_taken' });
+      versickern(); await engine.zeigeFizzle(CARD_NAME, { playerIdx: pi, grund: 'zone_taken' });
       return null;
     }
     const result = await engine.actionPlaceCreature(newName, pi, bouncedHeroIdx, bouncedSlotIdx, {
       source: 'hand', skipPileTransfer: true,   // die Karte verlässt die Hand erst, wenn die Platzierung feststeht (abgelehnt: sie bleibt dort)
       sourceName: CARD_NAME, ...(seite !== pi ? { heldSeite: seite } : {}),
-      animationType: 'deep_sea_bubbles',
+      animationType: 'deepsea_ooze',
       fireHooks: true,
       hookExtras: { ...hookExtras, _festeZone: true },   // „into the same Support Zone" (CARD_API „Feste Zone")
     });
-    if (!result) return null;
+    if (!result) { versickern(); return null; }
 
     // Redirect: new target is the replacement creature. Patch gs._spellDamageLog
     // so downstream damage/effect code refers to the new creature. The engine's

@@ -246,6 +246,14 @@ function hasBounceableDeepsea(gs, playerIdx) {
   return getBounceableDeepseaCreatures(eng, playerIdx).length > 0;
 }
 
+/**
+ * Bild des Deepsea-Tauschs (Spielgestalter 2.1.2027: die Deepseas sind EIN Organismus, der sich ausbreitet und Gestalten annimmt): die Figur zerfließt zu einem Schleim, aus dem die nächste Gestalt
+ * aufsteht (app-fx-156). `phase`: 'ab' (Platz wird leer) · 'halten' (Tausch bezahlt, die neue Gestalt folgt nach dem Reaktionsfenster) · 'auf' (sie landet) · 'tausch' (beides) · 'weg' (sie kommt nicht).
+ */
+function schleimBild(engine, owner, heroIdx, zoneSlot, phase) {
+  engine._broadcastEvent('play_zone_animation', { type: 'deepsea_ooze', owner, heroIdx, zoneSlot, phase });
+}
+
 // ─── Return a Support-Zone Creature to its owner's hand ───
 
 /**
@@ -256,7 +264,7 @@ function hasBounceableDeepsea(gs, playerIdx) {
  * placed, a fresh instance is created.
  *
  * @param {object} [opts] - { animationType } ueberschreibt das Bild
- *   der Ruecknahme (Standard: `deep_sea_bubbles`); `flugStil` setzt den Client-Flugstil des Rueckflugs.
+ *   der Ruecknahme (Standard: `deep_sea_bubbles`); `schleim` (true | 'halten') = Deepsea-Effekt: die Figur zerfließt (`schleimBild`); `flugStil` setzt den Client-Flugstil des Rueckflugs.
  * @returns {Promise<{ returned: boolean, aufHand?: boolean }>} `aufHand` = sie kam wirklich auf die Hand (false: gelöscht statt zurückgegeben — Ankhota, Bottomless Sand Hole, Vampire on Fire —
  *   oder ein Token): daran hängt „If you do, …".
  */
@@ -297,7 +305,8 @@ async function returnSupportCreatureToHand(engine, inst, sourceName, opts = {}) 
   // `opts.animationType` laesst fremde Karten ihr eigenes Bild setzen
   // (Moonlight Butterfly steigt ins Mondlicht statt in Blasen). Ohne
   // Angabe bleibt alles wie bisher.
-  engine._broadcastEvent('play_zone_animation', {
+  // `opts.schleim` (Deepsea-Effekte): statt der Blasen zerfließt die Figur zum Schleim, und zwar erst, wenn sie wirklich geht (unten, vor dem Kartenflug).
+  if (!opts.schleim) engine._broadcastEvent('play_zone_animation', {
     type: opts.animationType || 'deep_sea_bubbles', owner: seite, heroIdx, zoneSlot: slotIdx,
   });
 
@@ -349,6 +358,7 @@ async function returnSupportCreatureToHand(engine, inst, sourceName, opts = {}) 
   const toHandIdx = (ps.hand || []).length;
   // Ankhota / Bottomless Sand Hole: „deleted instead" — die Karte fliegt in den GELÖSCHT-Stapel ihres Besitzers (`handZugangSync` bucht sie dort ein), nicht auf die Hand.
   // Vampire on Fire: das Tor VOR dem Flug fragen (die Kreatur steht noch an ihrem Platz); ersetzt, fliegt sie in den Gelöscht-Stapel (Entscheidung gilt für den späteren `handZugangFenster`).
+  if (opts.schleim) schleimBild(engine, seite, heroIdx, slotIdx, opts.schleim === true ? 'ab' : opts.schleim);
   const _vampir = !engine.ankhotaLoeschtVomBrett(inst) && !engine.isTokenCard?.(inst) && await engine.zugangVorab(ownerIdx, cardName, { inst, source: sourceName });
   if (_vampir || engine.ankhotaLoeschtVomBrett(inst)) {
     const _bes = engine.kartenBesitzerVon(inst);
@@ -675,8 +685,8 @@ async function tryBouncePlace(ctx) {
   //     visually CROSS — bounced creature flies support→hand at the
   //     same moment the new creature flies hand→support. The landing
   //     hand slot is hidden via `bounceReturnHidden`; the landing
-  //     support slot is hidden via `bounceOutgoingHidden`. A
-  //     lightweight `deep_sea_bubbles` glow fires on the vacated slot.
+  //     support slot is hidden via `bounceOutgoingHidden`. In the slot
+  //     the old shape melts into ooze and the new one rises from it (`schleimBild`).
   // Styx 28.9.: geliehene Helden der Gegenspalte — Hand bleibt `pi`,
   // das Brett ist `seite` (fromOwner/toOwner nur bei fremder Seite).
   engine._broadcastEvent('play_pile_transfer', {
@@ -691,9 +701,7 @@ async function tryBouncePlace(ctx) {
     toHeroIdx: bouncedHeroIdx, toSlotIdx: bouncedSlotIdx,
     ...(seite !== pi ? { fromOwner: pi, toOwner: seite } : {}),
   });
-  engine._broadcastEvent('play_zone_animation', {
-    type: 'deep_sea_bubbles', owner: seite, heroIdx: bouncedHeroIdx, zoneSlot: bouncedSlotIdx,
-  });
+  schleimBild(engine, seite, bouncedHeroIdx, bouncedSlotIdx, 'tausch');
   engine._broadcastEvent('summon_effect', {
     owner: seite, heroIdx: bouncedHeroIdx, zoneSlot: bouncedSlotIdx, cardName,
   });
@@ -855,9 +863,7 @@ async function payBouncePlace(ctx) {
     fromHeroIdx: heroIdx, fromSlotIdx: slotIdx,
     toHandIdx,
   });
-  engine._broadcastEvent('play_zone_animation', {
-    type: 'deep_sea_bubbles', owner: seite, heroIdx, zoneSlot: slotIdx,
-  });
+  schleimBild(engine, seite, heroIdx, slotIdx, 'halten');   // die neue Gestalt steht erst nach dem Reaktionsfenster daraus auf
   engine.log('deepsea_return_to_hand', {
     player: ps.username, card: bouncedName, by: `${cardName} (Bounce-Place)`,
     heroIdx, slotIdx,
@@ -897,7 +903,7 @@ async function landeNachBounce(ctx, data) {
   // Im Fenster belegt worden: das Platzieren entfällt („into the same Support Zone", Spielgestalter 25.12.2026). ★ Al 18.12.2026 (Alice-Teilung): hält der gehaltene Platz
   // nur GLEICHNAMIGE Creatures, ist er Landeplatz — und die Karte stapelt sich dort (`zoneEintragen`).
   const slotIdx = require('./_alice-shared').ausweichPlatz(engine, seite, heroIdx, data.slotIdx, cardName, pi, true);
-  if (slotIdx < 0) { if (lockSummonsAfter) ps.summonLocked = true; return false; }
+  if (slotIdx < 0) { schleimBild(engine, seite, heroIdx, data.slotIdx, 'weg'); if (lockSummonsAfter) ps.summonLocked = true; return false; }
 
   // (B) neue Kreatur in den Platz, frische Instanz.
   engine.zoneEintragen(seite, heroIdx, slotIdx, cardName, pi);
@@ -919,9 +925,7 @@ async function landeNachBounce(ctx, data) {
     toHeroIdx: heroIdx, toSlotIdx: slotIdx,
     ...(seite !== pi ? { fromOwner: pi, toOwner: seite } : {}),
   });
-  engine._broadcastEvent('play_zone_animation', {
-    type: 'deep_sea_bubbles', owner: seite, heroIdx, zoneSlot: slotIdx,
-  });
+  schleimBild(engine, seite, heroIdx, slotIdx, 'auf');
   engine._broadcastEvent('summon_effect', {
     owner: seite, heroIdx, zoneSlot: slotIdx, cardName,
   });
@@ -1382,7 +1386,10 @@ async function atomicSwap(engine, pi, bouncedInst, newCardName, sourceName, kopi
     toHeroIdx: bouncedHeroIdx, toSlotIdx: bouncedSlotIdx,
     ...(seite !== pi ? { fromOwner: pi, toOwner: seite } : {}),   // Styx 28.9.
   });
-  engine._broadcastEvent('play_zone_animation', {
+  // Deepsea gegen Deepsea (Deepsea Castle, Shapeshift): dieselbe Verwandlung wie beim Tausch aus der Hand; sonst die Blasen.
+  const beideDeepsea = [bouncedName, newCardName].every(n => engine._getCardDB()[n]?.archetype === DEEPSEA_ARCHETYPE);
+  if (beideDeepsea) schleimBild(engine, seite, bouncedHeroIdx, bouncedSlotIdx, 'tausch');
+  else engine._broadcastEvent('play_zone_animation', {
     type: 'deep_sea_bubbles', owner: seite, heroIdx: bouncedHeroIdx, zoneSlot: bouncedSlotIdx,
   });
   engine._broadcastEvent('summon_effect', {
@@ -1532,6 +1539,7 @@ module.exports = {
   getBounceableDeepseaCreatures,
   hasBounceableDeepsea,
   returnSupportCreatureToHand,
+  schleimBild,
   fireReturnedBatch,
   tryBouncePlace,
   addDeepseaCounters,

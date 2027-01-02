@@ -21,7 +21,7 @@ module.exports = {
     async 3(z) { await z.FA(RO, 0, 'Pillage'); await z.CR(LO, 0, CRIM); await z.CR(LO, 1, NIM); await z.N(TRUHE); await z.N(BAN); await z.PH(3); await z.H(GU, 'Güldefaber'); await z.PH(4); await z.H(LO, 'Logan', [alles(7)]); },
     async 4(z) { await z.A(SM, TE, 0); await z.FA(TE, 1, 'Necromancy', [hol(PI, 'discard'), platz(TE, 0)]); await z.PH(3); await z.S(PR, TE, 1, [ja, H(0, LO)]); await z.S(WW, BA, 2, [H(0, GU), H(0, RO)]); await z.S(MO, BA, 0, [ja, platz(BA, 2), H(0, GU), H(0, RO)]); await z.S(WI, BA, 2, [ja, hol(GOTT)]); await z.H(SI, 'Siphem', [wahl('n-4'), H(0, LO)]); },
     async 5(z) { await z.FA(RO, 0, 'Pillage'); await z.N(TRUHE); await z.PH(3); await z.H(GU, 'Güldefaber'); },
-    async 6(z) { await z.S(PR, TE, 1, [ja, H(0, GU)]); await z.S(WW, TE, 0, [H(0, GU), H(0, GU)]); await z.S(MO, TE, 2, [ja, platz(TE, 0), H(0, GU), H(0, RO)]); await z.H(SI, 'Siphem', [wahl('n-3'), H(0, RO)]); await z.PH(3); await z.S(GOTT, BA, 0, [[E(1, BA, 0), E(1, BA, 2)], platz(BA, 0)]); },
+    async 6(z) { await z.S(PR, TE, 0, [ja, H(0, GU)]); await z.S(WW, TE, 1, [H(0, GU), H(0, GU)]); await z.S(MO, TE, 2, [ja, platz(TE, 1), H(0, GU), H(0, RO)]); await z.H(SI, 'Siphem', [wahl('n-3'), H(0, RO)]); await z.PH(3); await z.S(GOTT, BA, 0, [[E(1, BA, 0), E(1, BA, 2)], platz(BA, 0)]); },
   },
   frage: (gs, pi, d, art) => { const t = d?.title || '', N = gs.turn;
     if (/^Barker/.test(t)) return { antwort: d.type === 'confirm' ? ja : d.type === 'cardGallery' ? hol(PR) : platz(BA, 0) };
