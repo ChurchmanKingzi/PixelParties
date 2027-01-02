@@ -8,6 +8,27 @@
 const path = require('path');
 const fs = require('fs');
 
+// ───────────────────────────────────────────────────────────────────
+//  `require('./…')` MITTEN IN FUNKTIONEN
+// ───────────────────────────────────────────────────────────────────
+// Die Bausteine laden einander oft erst beim Aufruf (Zirkelbezüge). Hat ein anderes Verzeichnis das Modul zuerst geladen (server.js, skilltest/), sucht Node seinen Pfad bei JEDEM
+// Aufruf neu auf der Platte (4–5 µs): bei einer Zustandssendung an acht Spieler über zehntausendmal. Darum merkt sich dieser Aufsatz das Modul je Verzeichnis und Name; neu geladene oder
+// ersetzte Module (`require.cache`) gelten wie sonst.
+{
+  const Module = require('module');
+  if (!Module._ppMerkzettel) {
+    const laden = Module.prototype.require, merk = Module._ppMerkzettel = new Map();
+    Module.prototype.require = function (id) {
+      if (typeof id !== 'string' || id.charCodeAt(0) !== 46) return laden.call(this, id);
+      const k = this.path + '\0' + id, m = merk.get(k);
+      if (m && m.loaded && Module._cache[m.filename] === m) return m.exports;
+      const r = laden.call(this, id);
+      try { const neu = Module._cache[Module._resolveFilename(id, this)]; if (neu) merk.set(k, neu); } catch { /* eingebautes Modul */ }
+      return r;
+    };
+  }
+}
+
 const EFFECTS_DIR = path.join(__dirname);
 const cache = new Map(); // normalizedName -> module | null
 

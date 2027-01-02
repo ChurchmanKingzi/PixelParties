@@ -73,6 +73,7 @@ const CONFIG = {
     MAX_PARALLEL: 2,       // höchstens so viele Suchen zugleich im Prozess (viele Räume); weitere Entscheidungen fallen nach der Heuristik (0 = unbegrenzt)
     ROUNDS: 1,             // so oft kommt der Sitz in der Simulation wieder an die Reihe, bevor bewertet wird
     MAX_SIM_TURNS: 60,     // Sicherheitsgrenze: simulierte Züge je Rollout
+    SIM_GEGNER: 4,         // höchstens so viele fremde Züge spielt ein Rollout nach der eigenen Aktion durch: er läuft am Stück, und solange steht der ganze Server (0 = alle bis zum nächsten eigenen Zug)
     WIN_BONUS: 2500, LOSS_PENALTY: 2500, ELIM_BONUS: 450,   // Endwerte in Einheiten der Stellungsbewertung (policy.sideValue)
     LEADER_BLEND: 0.35,    // Anteil des stärksten Gegners an der Bewertung der Gegner (Rest: Mittel) — wer führt, ist die Gefahr
     FAIL_PENALTY: 60,      // eine Aktion, die gar nicht zählt (Zug nicht verbraucht), wird abgewertet
