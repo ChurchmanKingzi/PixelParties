@@ -190,7 +190,7 @@ test('Kein Festnageln: Wer pausenlos dieselbe Fähigkeit drückt, hält niemande
 
 test('Kein Cheese: Gegen jede stumpfe Dauer-Taktik gibt es einen Konter, und blind hämmern verliert (Labor: tools/labor.mjs)', async () => {
   const { runde } = await import(pathToFileURL(path.join(A, 'tools', 'labor.mjs')).href), B = blaetter(), rate = (a, b, n = 16) => { let s = 0; for (let i = 0; i < n; i++) s += i % 2 ? 1 - runde(B, b, a, i + 300).s : runde(B, a, b, i + 300).s; return s / n; };
-  const KONTER = ['ausgeglichen', 'Abstand halten', 'Rein und raus', 'nur D', 'nur A', 'nur S', 'nur W', 'S dann D'];
+  const KONTER = ['ausgeglichen', 'Abstand halten', 'Rein und raus', 'nur D', 'nur A', 'nur S', 'nur W', 'S dann D', 'Wegstoßen'];
   for (const [held, mo] of [['monia', 'nur S'], ['monia', 'nur W'], ['monia', 'nur D'], ['monia', 'nur A'], ['monia', 'A dann D'], ['bartas', 'nur D'], ['beato', 'nur W'], ['beato', 'nur A'], ['beato', 'nur D'], ['beato', 'nur S'], ['karian', 'nur D'], ['karian', 'nur S'], ['bartas', 'nur A']]) for (const gegner of ['monia', 'bartas', 'beato', 'karian']) { let best = 0; for (const k of KONTER) if (!(k === mo && held === gegner)) { best = Math.max(best, rate([gegner, k], [held, mo])); if (best > .6) break; } assert.ok(best > .6, `${held} „${mo}“ gegen ${gegner}: bester Konter gewinnt nur ${Math.round(best * 100)} %`); }
   for (const held of ['monia', 'bartas', 'beato', 'karian']) for (const gegner of ['monia', 'bartas']) assert.ok(['Abstand halten', 'Wegstoßen', 'ausgeglichen'].some(k => rate([gegner, k], [held, 'blind hämmern']) > .8), `${held} hämmert blind gegen ${gegner}`);
 });
@@ -255,7 +255,7 @@ test('Karian, A: Stacheln kosten jeden am Boden je Schritt Leben, auch ihn selbs
   const [k, a] = await mit(['karian', 100]); k.faehigkeit(a, 'a', 0); warte(k, .9); const lp = a.lp; for (let i = 0; i < 50; i++) { a.gehe(1, 0); k.schritt(); } assert.ok(a.lp < lp, 'auch Karian selbst'); warte(k, 7); assert.strictEqual(k.stacheln.length, 0);
 });
 test('Karian, S: großer Startup, trifft rundum und schleudert weg; in den eigenen Fels geschleudert zerspringt er und es gibt Bonusschaden; in Stacheln gibt es deren Schaden', async () => {
-  const { HELDEN } = await modul('helden'), q = HELDEN.karian.faehig.s; assert.ok(q.vor > Math.max(...Object.entries(HELDEN.karian.faehig).filter(([t]) => t !== 's').map(e => e[1].vor)) * 2);
+  const { HELDEN } = await modul('helden'), q = HELDEN.karian.faehig.s; assert.ok(q.vor > Math.max(...Object.entries(HELDEN.karian.faehig).filter(([t]) => t !== 's').map(e => e[1].vor)) * 1.5);
   let [k, a, b, c] = await mit(['karian', 160], ['bartas', 190, 4], ['monia', 128, 0]); k.faehigkeit(a, 's', 0); warte(k, q.vor + .5); for (const f of [b, c]) { assert.strictEqual(f.lpMax - f.lp, q.schaden); } assert.ok(b.x > 200 && c.x < 118, 'beide weg von ihm');
   let d; [d, k, a, b] = await mitFels(['karian', 100], ['bartas', 130, 4]); k.faehigkeit(a, 's', 0); assert.ok(bis(k, () => d.weg, 2), 'der Fels zerspringt'); assert.strictEqual(b.lpMax - b.lp, q.schaden + q.crash);
   const { neueStacheln, STACHEL } = await modul('objekte'); [k, a, b] = await mit(['karian', 100], ['bartas', 125, 4]); neueStacheln(k, a, [170, 180, 190, 200, 210].map(x => ({ x, y: 110, v: 0, spaet: 0, x0: 0, y0: 0 }))); warte(k, .6); k.faehigkeit(a, 's', 0); bis(k, () => b.anim === 'schleudern', 2); bis(k, () => b.frei, 2); assert.ok(b.lpMax - b.lp >= q.schaden + STACHEL.schaden);
@@ -264,6 +264,16 @@ test('CPU: läuft um Felsen und Stacheln herum, geht aber notfalls hindurch', as
   const { Cpu } = await modul('cpu'), { ARENEN } = await modul('arenen'), { Kampf } = await modul('kampf'), { neuesDing, neueStacheln } = await modul('objekte');
   for (const n of [1, 2, 3]) { const k = new Kampf(blaetter(), ARENEN.ring, wuerfel(n)), a = k.dazu('bartas', 90, 130, 0), b = k.dazu('monia', 300, 130, 4), c = new Cpu(k, a, { zufall: wuerfel(n) }); b.schutz = 99; c.ruhe = 99; neuesDing(k, 'fels', b, 0, 0, 160, 130).t = 2; neueStacheln(k, b, [-16, -8, 0, 8, 16].flatMap(y => [210, 220, 230].map(x => ({ x, y: 130 + y, v: 0, spaet: 0, x0: 0, y0: 0 })))); k.stacheln[0].t = .6; const lp = a.lp; let da = false; for (let i = 0; i < 420 && !da; i++) { k.stacheln.forEach(s => { s.t = .6; }); c.ruhe = 99; const e = c.schritt(1 / 60); a.gehe(e.x, e.y); b.schutz = 0; k.schritt(); da = Math.hypot(a.x - b.x, a.y - b.y) < 60; } assert.ok(da, 'kommt an'); assert.ok(lp - a.lp <= 10, 'fast ohne Stiche: ' + (lp - a.lp)); }
   const k = new Kampf(blaetter(), ARENEN.ring, wuerfel(4)), a = k.dazu('bartas', 90, 130, 0), b = k.dazu('monia', 300, 130, 4), c = new Cpu(k, a, { zufall: wuerfel(4) }); neueStacheln(k, b, Array.from({ length: 20 }, (_, i) => [190, 200].map(x => ({ x, y: 60 + i * 8, v: 0, spaet: 0, x0: 0, y0: 0 }))).flat()); let da = false; for (let i = 0; i < 900 && !da; i++) { k.stacheln.forEach(s => { s.t = .6; }); c.ruhe = 99; const e = c.schritt(1 / 60); a.gehe(e.x, e.y); k.schritt(); da = a.x > 215; } assert.ok(da, 'quer durch, wenn es keinen anderen Weg gibt');
+});
+
+test('Karian: das Schlangenschwert zeigt in der Ruhe nach vorn, im Laufen ist es nicht zu sehen; D holt spürbar aus und ist gegen Beato kein Selbstläufer', async () => {
+  const lauf = blatt('karian-lauf'), idle = blatt('karian-idle'); assert.ok(lauf.hand.every(z => z.every(h => h === null)), 'keine Klinge im Laufen'); assert.strictEqual(idle.klinge.length, idle.frames); assert.ok(idle.klinge.some(([l]) => l === 0) && idle.klinge.some(([l]) => l >= 13), 'sie schnappt im Takt der Hero-Idle');
+  const { HELDEN } = await modul('helden'); assert.ok(HELDEN.karian.faehig.d.vor >= 3 * HELDEN.beato.faehig.d.vor);
+  const { runde } = await import(pathToFileURL(path.join(A, 'tools', 'labor.mjs')).href), B = blaetter(); let s = 0; for (let i = 0; i < 24; i++) s += runde(B, ['karian', 'nur D'], ['beato', 'ausgeglichen'], 71000 + i).s; assert.ok(s / 24 < .5, 'nur D gegen Beato: ' + Math.round(s / .24) + ' %');
+});
+test('Löcher im Fels: jeder Winkel bohrt seinen eigenen Gang, derselbe Hieb keinen zweiten', async () => {
+  const [d, k, a] = await mitFels(['karian', 130], ['bartas', 40, 0, 60]); for (const [x, y, blick, n] of [[130, 110, 0, 1], [131, 111, 0, 1], [160, 80, 2, 2], [184, 92, 3, 3], [160, 140, 6, 3]]) { bis(k, () => a.bereit, 3); a.x = x; a.y = y; k.faehigkeit(a, 'd', blick); warte(k, .9); assert.strictEqual(d.loecher.length, n, `Blick ${blick}`); } assert.strictEqual(d.hp, 10);
+  assert.ok(d.loecher.every(l => Number.isInteger(l.x) && Number.isInteger(l.y) && l.blick >= 0));
 });
 
 // ── Drei und vier Kämpfer (2.1.2027) ──

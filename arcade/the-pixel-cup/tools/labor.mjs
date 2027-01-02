@@ -17,7 +17,7 @@ export const wuerfel = (a) => () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(
 export function blaetter() { const B = {}; for (const d of fs.readdirSync(SPRITES)) { const m = /^(monia|bartas|beato|karian)-(\w+)\.json$/.exec(d); if (m) (B[m[1]] = B[m[1]] || {})[m[2]] = JSON.parse(fs.readFileSync(path.join(SPRITES, d), 'utf8')); } return B; }
 
 // Reichweite, in der eine Fähigkeit treffen kann: [von, bis, erlaubter Abstand quer zur Schlagrichtung]
-const WEITE = { monia: { w: [0, 160, 9], a: [0, 54, 99], s: [0, 92, 14], d: [0, 30, 99] }, bartas: { w: [18, 74, 24], a: [0, 80, 99], s: [40, 110, 34], d: [0, 36, 99] }, beato: { w: [0, 165, 99], a: [0, 80, 14], s: [0, 120, 99], d: [0, 30, 99] }, karian: { w: [30, 130, 30], a: [20, 90, 26], s: [0, 46, 99], d: [0, 72, 9] } };
+const WEITE = { monia: { w: [0, 160, 9], a: [0, 54, 99], s: [0, 92, 14], d: [0, 30, 99] }, bartas: { w: [18, 74, 24], a: [0, 80, 99], s: [40, 110, 34], d: [0, 36, 99] }, beato: { w: [0, 165, 99], a: [0, 80, 14], s: [0, 120, 99], d: [0, 30, 99] }, karian: { w: [30, 130, 30], a: [20, 76, 24], s: [0, 53, 99], d: [0, 72, 9] } };
 const PLATZ = { monia: { w: 90, a: 26, s: 60, d: 18 }, bartas: { w: 46, a: 30, s: 78, d: 30 }, beato: { w: 100, a: 45, s: 60, d: 18 }, karian: { w: 60, a: 55, s: 30, d: 56 } };
 /** Eine Spielweise. was(bot, f, d) → Taste oder null; nah(bot, f) → Wunschabstand; stur: ohne Ausweichen und ohne auf Unverwundbare zu achten. */
 export const MOS = {
@@ -32,7 +32,7 @@ export const MOS = {
   'A dann D': { was: (b, f) => (f.hilflos ? b.treffbar('d') : b.treffbar('a')), nah: () => 24 },
   'Rein und raus': { was: (b) => (b.zeit > (b.flucht || 0) ? b.treffbar('s') || b.treffbar('d') || b.treffbar('w') : null), nah: (b) => (b.zeit > (b.flucht || 0) ? b.platzFuer('d') : 130), danach: (b) => { b.flucht = b.zeit + 1.3; } },
   'Abstand halten': { was: (b, f, d) => (b.ich.id === 'karian' ? (d < 72 ? b.treffbar('d') : b.treffbar('a') || (b.k.dinge.length < 2 ? b.treffbar('w') : null)) : d < 32 ? b.treffbar('d') : b.treffbar('w') || (b.ich.id === 'bartas' ? b.treffbar('s') : null)), nah: (b) => (b.ich.id === 'karian' ? 67 : 110) },
-  'Wegstoßen': { was: (b, f, d) => (b.ich.id === 'karian' ? (d < 44 ? b.treffbar('s') : b.treffbar('d') || b.treffbar('a')) : d < 60 ? b.treffbar(b.ich.id === 'bartas' ? 'd' : 'a') : b.treffbar('w')), nah: (b) => (b.ich.id === 'karian' ? 52 : 90) },
+  'Wegstoßen': { was: (b, f, d) => (b.ich.id === 'karian' ? (d < 50 ? b.treffbar('s') : b.treffbar('d') || b.treffbar('a')) : d < 60 ? b.treffbar(b.ich.id === 'bartas' ? 'd' : 'a') : b.treffbar('w')), nah: (b) => (b.ich.id === 'karian' ? 52 : 90) },
   'Lauern': { was: (b, f, d) => (d < 38 && (b.offen(f) || b.nah > .35) ? b.treffbar('d') : b.offen(f) ? b.treffbar('s') : null), nah: (b, f) => (b.offen(f) ? 24 : 62) },
 };
 export class Bot extends Cpu {

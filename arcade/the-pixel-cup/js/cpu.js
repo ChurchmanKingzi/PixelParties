@@ -45,7 +45,7 @@ export class Cpu {
     }
     for (const s of k.sterne) if (!this.harmlos(s) && s.t > .1 && this.geahnt(s, .3)) { const [l, q] = [(ich.x - s.x) * s.dx + (ich.y - s.y) * s.dy, Math.abs((ich.x - s.x) * s.dy * .8 - (ich.y - s.y) * s.dx)]; if (l > 0 && q < 14) { x += -s.dy * this.seite; y += s.dx * this.seite; } }
     this.sanft = !x && !y;      // nur Falter in der Nähe: ausweichen, aber dabei ruhig weiter angreifen
-    for (const q of k.falter) if (!this.harmlos(q) && !(ich.katze > 0) && q.t > this.reaktion && q.art !== 'schwarm' && this.geahnt(q, q.art === 'passiv' ? .85 : .3)) flieh(q.x, q.y, 26);
+    for (const q of k.falter) if (!this.harmlos(q) && !(ich.katze > 0) && q.t > this.reaktion && q.art !== 'schwarm' && !(ich.id === 'karian' && q.art === 'wolke') && this.geahnt(q, q.art === 'passiv' ? .85 : .3)) flieh(q.x, q.y, 26);
     for (const f of feinde) if (f.anim === 'falter' && f.seit > this.reaktion) flieh(f.x, f.y, 52);
     for (const b of k.boeen) if (!this.harmlos(b) && b.t > .12 && this.geahnt(b, .4) && abstand(ich, b.x, b.y) < 70) { x += -b.dy * this.seite; y += b.dx * this.seite; }
     if (ich.katze > 0) for (const f of feinde) flieh(f.x, f.y, f.id === 'beato' && ich.id === 'karian' ? 45 : 90);      // als Kätzchen bleibt nur Weglaufen
@@ -58,8 +58,10 @@ export class Cpu {
   harmlos(q) { return !!q.von && (q.von === this.ich ? q.zuender === undefined : q.von.team === this.ich.team); }
   /** Steht der Feind gerade offen da (mitten in einer Aktion, deren Schlag vorbei ist, oder wehrlos)? Das bestraft er am liebsten; wer sich drückt (`gejagt`, ziele.js), auf den geht er genauso entschlossen los. */
   offen(f) { return f.gejagt || f.katze > 0 || f.hilflos || (f.aktiv && f.vorbei); }
+  /** Holt der Feind lange zu etwas Großem aus (Big Bang, Wirbelattacke)? Dann stören, was das Zeug hält. */
+  laedt(f) { return (f.id === 'bartas' && f.anim === 'a') || (this.ich.id !== 'bartas' && f.id === 'karian' && f.anim === 's' && f.teil === 'an' && f.seit < .5); }
   monia(f) {
-    const { ich, k } = this, d = abstand(ich, f.x, f.y), [r, quer] = this.besteRichtung(f.x, f.y), laedt = f.id === 'bartas' && f.anim === 'a', offen = this.offen(f), z = this.zufall();
+    const { ich, k } = this, d = abstand(ich, f.x, f.y), [r, quer] = this.besteRichtung(f.x, f.y), laedt = this.laedt(f), offen = this.offen(f), z = this.zufall();
     if (ich.abbruch) return d < 30 && z < .7 ? ['d', r] : d < 92 && quer < 14 && z < .5 ? ['s', r] : null;      // getroffen: nachsetzen
     if (d < 28 && this.nah > this.zoegern) return z < .85 ? ['d', r] : ['a', r];
     if (d > 26 && d < 92 && quer < 10 && (laedt || offen || z < .22)) return ['s', r];
@@ -84,14 +86,14 @@ export class Cpu {
   }
   /** Beato hält Abstand: Wolken aus der Ferne, der Windstoß gegen Aufdringliche (am liebsten Richtung Wand), die Gestalt im richtigen Moment, und Kätzchen werden nachgesetzt. */
   beato(f) {
-    const { ich, k } = this, d = abstand(ich, f.x, f.y), [r, quer] = this.besteRichtung(f.x, f.y), laedt = f.id === 'bartas' && f.anim === 'a', offen = this.offen(f), z = this.zufall(), fern = f.anim === 'falter';
+    const { ich, k } = this, d = abstand(ich, f.x, f.y), [r, quer] = this.besteRichtung(f.x, f.y), laedt = this.laedt(f), offen = this.offen(f), z = this.zufall(), fern = f.anim === 'falter';
     if (ich.abbruch) return f.id === 'bartas' ? (z < .25 ? ['a', r] : d < 32 ? ['d', r] : null) : z < .45 ? ['a', r] : ['w', r];
     const [dx, dy] = ACHT[r], [wx, wy] = innen(k.arena, f.x + dx * 75, f.y + dy * 60), wand = Math.hypot(f.x + dx * 75 - wx, f.y + dy * 60 - wy) > 12;
     if (d < 29 && this.nah > this.zoegern) return z < (f.id === 'bartas' ? .85 : .6) ? ['d', r] : ['a', r];
     if (quer < 13 && d < 95 && !f.hilflos && z < (laedt ? .7 : f.id === 'bartas' ? .05 : wand ? .5 : d < 50 ? .35 : .08)) return ['a', r];
     const eigene = k.falter.filter(q => q.von === ich && q.art === 'wolke').length;
-    if (d > (f.id === 'bartas' ? 48 : 30) && d < 150 && eigene < 4 && z < (f.id === 'bartas' ? (laedt ? .6 : .1) : offen || fern ? .8 : .45)) return ['w', r];      // Bartas ist aus der Nähe harmloser als auf Bombenweite: an ihn heran
-    if (!laedt && d > 60 && d < 130 && z > (f.id === 'bartas' ? .84 : .95)) { this.halten = 1.6 + this.zufall() * 1.8; return ['s', r]; }
+    if (d > (f.id === 'bartas' ? 48 : 30) && d < 150 && eigene < (f.id === 'karian' ? 8 : 4) && z < (f.id === 'karian' ? .75 : f.id === 'bartas' ? (laedt ? .6 : .1) : offen || fern ? .8 : .45)) return ['w', r];      // Bartas ist aus der Nähe harmloser als auf Bombenweite: an ihn heran
+    if (!laedt && d > (f.id === 'karian' ? 95 : 60) && d < 130 && z > (f.id === 'bartas' ? .84 : .95)) { this.halten = 1.6 + this.zufall() * 1.8; return ['s', r]; }
     return null;
   }
   /** Karian: hinter dem eigenen Fels stehen und hindurchstechen; Stacheln vor Anstürmende; der Wirbel, wenn einer zwischen ihm und Fels oder Stacheln steht oder ihm zu nahe kommt. */
@@ -102,15 +104,15 @@ export class Cpu {
     if (laedt) return d < HIEB && quer < 11 && !(f.panzer > 0) && f.seit < .6 && d > 40 ? ['d', r] : d > 60 && f.seit < .4 && z < .3 ? ['w', r] : null;      // stören, solange er sich stören lässt; sonst weg oder einen Fels dazwischen
     const schwarm = k.falter.filter(q => !this.harmlos(q) && q.t > .2 && abstand(ich, q.x, q.y) < 40); if (schwarm.length > 3 && d > HIEB) { const [e] = this.besteRichtung(schwarm[0].x, schwarm[0].y); if (z < .2) return ['d', e]; }      // Falter zerschneiden, aber nicht darüber das Näherkommen vergessen
     if (ich.abbruch) return d < WIRBEL && z < .3 ? ['s', r] : z < .7 ? ['d', r] : null;
-    if (d < WIRBEL - 4 && !laedt && z < (crash ? .55 : offen || ich.taumel > 1 ? .4 : .07)) return ['s', r];      // taumelfest: jetzt stört ihn beim Ausholen kein Haken
-    if (d > 22 && d < 95 && quer < 26 && trittauf(f) && !k.stacheln.some(s => s.von === ich && s.t < 4) && z < .5) return ['a', r];
-    if (d < HIEB && quer < 11 && (d > 26 || this.nah > this.zoegern)) return z < (f.id === 'bartas' ? .6 : .8) ? ['d', r] : null;
-    if (d > 44 && d < 130 && quer < 22 && !fels.some(q => abstand(q, ich.x, ich.y) < 60) && z < (fels.length < 2 ? .3 : .08)) return ['w', r];
+    if (d < WIRBEL - 4 && !laedt && z < (crash ? .55 : f.id === 'beato' ? .6 : offen || ich.taumel > 1 ? (f.id === 'monia' ? .3 : .4) : f.id === 'bartas' ? .35 : .06)) return ['s', r];      // taumelfest: jetzt stört ihn beim Ausholen kein Haken
+    if (d > 22 && d < 95 && quer < 26 && trittauf(f) && !k.stacheln.some(s => s.von === ich && s.t < 4) && z < (f.id === 'beato' ? .005 : .5)) return ['a', r];
+    if (d < HIEB && quer < 11 && (d > 26 || this.nah > this.zoegern)) return z < (f.id === 'bartas' ? .6 : f.id === 'beato' ? .95 : .8) ? ['d', r] : null;
+    if (d > 44 && d < 130 && quer < 22 && !fels.some(q => abstand(q, ich.x, ich.y) < 60) && z < (f.id === 'beato' ? .05 : fels.length < 2 ? .3 : .08)) return ['w', r];
     return null;
   }
   /** Der Weg zum Ziel, um Felsen und Stacheln herum: aus 16 Richtungen die beste. Stacheln kosten viel, sind aber nicht verboten: Ist der Feind offen, geht es nicht weiter oder ist er auf der Flucht (eilig), geht er durch. */
   umweg(x, y, f, eilig = false) {
-    const { ich, k } = this; if (!k.dinge.length && !k.stacheln.length) return [x, y]; const l = Math.hypot(x, y); if (l < 1) return [x, y]; const auf = trittauf(ich), drauf = auf && aufStacheln(k, ich.x, ich.y, undefined, ich), teuer = eilig ? .25 : drauf ? .5 : this.offen(f) ? .7 : this.stockt > 1.2 ? .4 : 1.6; let best = null;
+    const { ich, k } = this; if (!k.dinge.length && !k.stacheln.length) return [x, y]; const l = Math.hypot(x, y); if (l < 1) return [x, y]; const auf = trittauf(ich), drauf = auf && aufStacheln(k, ich.x, ich.y, undefined, ich), teuer = eilig ? .25 : drauf ? .5 : this.offen(f) ? .7 : this.stockt > 1.2 ? .4 : ich.id === 'karian' ? 2.6 : 1.6; let best = null;
     for (let i = 0; i < 16; i++) {
       const w = i * Math.PI / 8, ux = Math.cos(w), uy = Math.sin(w); let p = 1 - (ux * x + uy * y) / l - (this.weg === i ? .12 : 0);
       for (const weit of [10, 20, 30]) { if (weit > l + 8) break; const px = ich.x + ux * weit, py = ich.y + uy * weit * .8, [ix, iy] = innen(k.arena, px, py); if (Math.hypot(ix - px, iy - py) > 2) p += .5; if (dingBei(k, px, py, 7)) p += weit < 20 ? 3 : 1.2; if (auf && aufStacheln(k, px, py, undefined, ich)) p += teuer * (weit < 20 ? 1 : .5); }
@@ -132,9 +134,9 @@ export class Cpu {
   }
   /** Wohin? Die Laune (`naehe`) wechselt alle ein bis zwei Sekunden: meistens rangehen, manchmal auf Abstand. */
   platz(f) {
-    const { ich, k } = this; if (this.zeit > (this.launeBis || 0)) { this.launeBis = this.zeit + 1 + this.zufall() * 1.4; const L = { bartas: [30, 30, 30, 50], monia: f.id === 'beato' ? [16, 16, 16, 16, 60] : f.id === 'karian' ? [14, 14, 16, 16] : [18, 18, 18, 60, 95], beato: f.id === 'bartas' ? [16, 16, 16, 110] : f.id === 'karian' ? [100, 110, 122] : [16, 16, 60, 80, 100], karian: f.id === 'bartas' ? [60, 64, 68] : f.id === 'monia' ? [50, 56, 66] : f.id === 'beato' ? [30, 40, 50] : [50, 50, 54, 40, 90] }[ich.id]; this.naehe = this.laune(L); }
+    const { ich, k } = this; if (this.zeit > (this.launeBis || 0)) { this.launeBis = this.zeit + 1 + this.zufall() * 1.4; const L = { bartas: [30, 30, 30, 50], monia: f.id === 'beato' ? [16, 16, 16, 16, 60] : f.id === 'karian' ? [14, 14, 16, 16] : [18, 18, 18, 60, 95], beato: f.id === 'bartas' ? [16, 16, 16, 110] : f.id === 'karian' ? [88, 92, 98] : [16, 16, 60, 80, 100], karian: f.id === 'bartas' ? [44, 50, 64] : f.id === 'monia' ? [50, 56, 66] : f.id === 'beato' ? [22, 26, 30] : [50, 50, 54, 40, 90] }[ich.id]; this.naehe = this.laune(L); }
     if (f.gejagt) { const weit = abstand(ich, f.x, f.y), rang = k.figuren.filter(q => q.zielt === this.gegner && q !== ich && abstand(q, f.x, f.y) < weit).length, [x, y] = innen(k.arena, f.x + f.vx * VORAUS[rang] * Math.min(1, weit / 60), f.y + f.vy * VORAUS[rang] * Math.min(1, weit / 60)); if (weit > 34) return [x, y]; }      // eine Treibjagd: Der Nächste läuft ihm nach, die anderen schneiden ihm den Weg ab
-    const nah = f.anim === 'falter' ? 95 : this.offen(f) ? { bartas: 30, monia: 16, beato: 45, karian: 44 }[ich.id] : this.naehe;
+    const nah = f.anim === 'falter' ? 95 : this.offen(f) ? { bartas: 30, monia: 16, beato: f.id === 'karian' ? 92 : 45, karian: 44 }[ich.id] : this.naehe;
     if (ich.id === 'karian' && f.anim !== 'falter') { const q = k.dinge.find(q => q.von === ich && abstand(q, f.x, f.y) < HIEB - 12 && abstand(q, ich.x, ich.y) < 70); if (q) { const l = Math.hypot(q.x - f.x, q.y - f.y) || 1; return innen(k.arena, q.x + (q.x - f.x) / l * 21, q.y + (q.y - f.y) / l * 17); } }      // Deckung: der Fels zwischen ihm und dem Feind
     const w = Math.atan2((ich.y - f.y) / .8, ich.x - f.x), frei = (x, y) => !k.kreuze.some(q => !this.harmlos(q) && abstand(q, x, y) < 40) && !dingBei(k, x, y, 7) && !(trittauf(ich) && aufStacheln(k, x, y, undefined, ich)), ort = (dreh) => { const r = Math.round((w + this.seite * .25) / (Math.PI / 4) + dreh) * Math.PI / 4; return innen(k.arena, f.x + Math.cos(r) * nah, f.y + Math.sin(r) * nah * .8); };
     let [x, y] = ort(0); if (!frei(x, y)) { const a = [1, -1, 2, -2, 3, -3, 4].map(ort).find(q => frei(...q)); if (!a) return null; [x, y] = a; }      // dort liegt eine Bombe: von einer anderen Seite heran
@@ -149,10 +151,10 @@ export class Cpu {
     if (ich.hilflos) { this.ruhe = Math.max(this.ruhe, this.fang = this.fang || .08 + this.zufall() * .2); } else this.fang = 0;      // getroffen: erst einmal fangen
     if (abstand(ich, f.x, f.y) < (ich.id === 'bartas' ? 37 : 30)) this.nah += dt; else { this.nah = 0; this.zoegern = .06 + this.zufall() * .24; }
     if (ich.schutz > 0 && !this.steht) { this.steht = true; if (this.zufall() < .55) { this.ruhe = 0; this.nah = Math.max(this.nah, this.zoegern + .01); } } else if (!(ich.schutz > 0)) this.steht = false;      // aufgestanden und noch geschützt: gern gleich kontern
-    const g = this.gefahr(), laedt = f.id === 'bartas' && f.anim === 'a';
+    const g = this.gefahr(), laedt = this.laedt(f);
     if (this.denk <= 0) {
       this.denk = .1 + this.zufall() * .1; if (this.zufall() < .06) this.seite = -this.seite; if (this.zufall() < .1) this.mut = this.zufall();
-      if (ich.bereit && (this.ruhe <= 0 || laedt || ich.abbruch) && (!g || laedt || this.sanft) && !(f.schutz > .1)) { const t = this.raeume(f) || this[ich.id](f); if (t) { [aus.taste, aus.blick] = t; this.ruhe = this.pause * (.6 + this.zufall() * .8); } }
+      if (ich.bereit && (this.ruhe <= 0 || laedt || ich.abbruch) && (!g || laedt || this.sanft) && !(f.schutz > .1)) { const t = this.raeume(f) || this[ich.id](f); if (t) { [aus.taste, aus.blick] = t; this.ruhe = (ich.id === 'karian' && f.id === 'beato' ? .25 : 1) * this.pause * (.6 + this.zufall() * .8); } }
       this.ziel = this.platz(f);
     }
     if (g) { aus.x = g[0]; aus.y = g[1] / .8; } else if (this.ziel) { const x = this.ziel[0] - ich.x, y = (this.ziel[1] - ich.y) / .8; if (Math.hypot(x, y) > (ich.frei && ich.anim !== 'idle' ? 4 : 10)) { aus.x = x; aus.y = y; } }

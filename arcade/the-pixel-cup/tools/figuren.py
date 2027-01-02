@@ -685,7 +685,12 @@ def idle_karian():
             x, y = HAND[s]
             zeile.append(None if s == 's' else [Z - 1 - x if sp else x, y + h])
         hand.append(zeile)
-    return blatt, dict(dauer=[90] * n, teile={'schleife': [0, n]}), {'hand': hand}
+    # Im Original ragt die Klinge nach VORN (zum Betrachter) und schnappt dabei im Takt zurück und wieder vor: je Bild ihre Länge und ob sie gerade schlängelt
+    klinge = []
+    for k in range(n):
+        ys, xs = np.nonzero((bild(k) != bild(k, 1)).any(-1))
+        klinge.append([int(ys.max() - ys.min() + 1), int(xs.max() - xs.min() > 1)] if len(ys) else [0, 0])
+    return blatt, dict(dauer=[90] * n, teile={'schleife': [0, n]}), {'hand': hand, 'klinge': klinge}
 
 
 HAND = {'s': (38, 39), 'sw': (38, 39), 'w': (33, 39), 'nw': (26, 39), 'n': (25, 39)}      # wo er das Schwert in der Grundhaltung hält
@@ -696,7 +701,7 @@ def handpunkt(a, k, seite, bew, bild, eintrag):
     """Wo er in diesem Bild das Schwert hält. Beim Schlag die Hand am gestreckten Arm: das Stück Haut außerhalb des Kopfes, das am weitesten in Schlagrichtung liegt (beim Ausholen am weitesten
     dagegen); sonst die Hand der Grundhaltung, mit dem Kopf mitbewegt."""
     v, d, dy, dx, _ = eintrag
-    if d or bew in ('schleudern', 'ko', 'wackeln', 'treffer', 'w', 'a'):
+    if d or bew in ('schleudern', 'ko', 'wackeln', 'treffer', 'w', 'a', 'lauf'):      # im Laufen ist das Schwert nicht zu sehen (Spielgestalter 2.1.2027)
         return None
     x0, y0 = HAND[seite]
     if bew not in ('d', 's', 'sieg') or not bild:
