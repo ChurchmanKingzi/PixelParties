@@ -27,6 +27,10 @@ def lade(n):
     return np.array(Image.open(os.path.join(Q, n + '.png')).convert('RGBA'))
 
 
+# Selbst gepixelt, also streng in der Palette des Spiels. Kätzchen, Falter und Flügel sind Originale des Spielgestalters und behalten seine Farben.
+GEPIXELT = {'fx-platzen', 'fx-glitzer', 'fx-verwandlung', 'fx-verwandlung-gross', 'fx-boe'}
+
+
 def schreibe(name, reihen, namen, ms, anker, **mehr):
     """reihen: Liste (je Reihe) von Listen gleich großer Bilder."""
     h, w = reihen[0][0].shape[:2]
@@ -35,6 +39,10 @@ def schreibe(name, reihen, namen, ms, anker, **mehr):
     for r, l in enumerate(reihen):
         for k in range(n):
             o[r * h:(r + 1) * h, k * w:(k + 1) * w] = l[k % len(l)]
+    if name in GEPIXELT:
+        da = o[..., 3] > 0
+        u, k = np.unique(o[da][:, :3], axis=0, return_inverse=True)
+        o[da, :3] = PAL[((F.lab(u)[:, None] - F.lab(PAL)) ** 2).sum(-1).argmin(-1)][k.reshape(-1)]
     Image.fromarray(o).save(os.path.join(ZIEL, name + '.png'), optimize=True)
     with open(os.path.join(ZIEL, name + '.json'), 'w', encoding='utf-8') as f:
         json.dump({'sheet': name + '.png', 'frameWidth': w, 'frameHeight': h, 'frames': n, 'frameMs': ms, 'loop': True, 'layout': 'horizontal', 'reihen': namen, 'anker': anker, **mehr}, f, ensure_ascii=False, separators=(',', ':'))

@@ -52,6 +52,50 @@ def rauch(a):
     return o
 
 
+# Glut von kalt nach heiß, alles Palettenfarben. Mehr Töne hat keine Explosion (PixelLab lieferte über 50, dazu große einfarbige Flächen in Grellrot; Spielgestalter 2.1.2027: sah aus wie nicht aus Pixel Parties).
+GLUT = [tuple(int(h[i:i + 2], 16) for i in (0, 2, 4)) for h in ('3a0000', '780000', 'be0e0e', 'cc2b00', 'ee6428', 'ff8b1a', 'f9ac20', 'fad54a', 'ffe469', 'fff196', 'ffffff')]
+assert all((PAL == c).all(1).any() for c in GLUT)
+STUFE = [0, 1, 1, 1, 2, 2, 2, 3, 3, 3, 4]      # was zusammen eine Fläche bildet: Umriss, Rot, Orange, Gelb, Weiß
+
+
+# Der goldene Wirbel des Big Bang: gleiche Helligkeiten, aber warmes Gold statt Zitrone und Schlamm, damit er zum Feuer passt
+GOLD = {'f8f8bd': 'fff196', 'feff66': 'ffe469', 'd1a148': 'f9ac20', '886c44': 'cf5f00', '72541d': 'be680e', '6b4a2a': 'aa5300', '393123': '7d3911'}
+
+
+def gold(a):
+    o = a.copy()
+    for von, nach in GOLD.items():
+        v, n = ([int(h[i:i + 2], 16) for i in (0, 2, 4)] for h in (von, nach))
+        assert (PAL == n).all(1).any()
+        o[(a[..., :3] == v).all(-1) & (a[..., 3] > 0), :3] = n
+    return o
+
+
+def glut(a):
+    """Feuer auf die Glutrampe rasten und jeder Fläche Körper geben: Licht von oben links, Schatten unten rechts, dazwischen gerastert. Graues und Schwarzes bleibt (das macht `rauch`)."""
+    da = a[..., 3] > 0
+    c = a[..., :3].astype(int)
+    warm = da & (c.max(-1) - c.min(-1) > 40) | da & (c.min(-1) > 200)
+    if not warm.any():
+        return a
+    h, w = da.shape
+    i = np.full((h, w), -1)
+    i[warm] = ((lab(c[warm])[:, None] - lab(np.array(GLUT))) ** 2).sum(-1).argmin(-1)
+    gr = np.where(i >= 0, np.array(STUFE)[i], -1)
+    o = a.copy()
+    for y, x in zip(*np.nonzero(warm)):
+        g = gr[y, x]
+        drin = lambda v, u: 0 <= v < h and 0 <= u < w and gr[v, u] == g
+        lo = next((n for n in range(1, 14) if not drin(y - n, x - n)), 14)
+        ru = next((n for n in range(1, 14) if not drin(y + n, x + n)), 14)
+        voll = min(1, max(0, lo + ru - 4) / 9)                     # dünne Linien und Funken bleiben, wie sie sind
+        v = i[y, x] + voll * ((ru - lo) / (lo + ru) * 1.9 - (.7 if g == 4 else .1))
+        k = int(math.floor(v))
+        k += 1 if v - k > (BAYER[y & 3, x & 3] + .5) / 16 else 0
+        o[y, x] = (*GLUT[max(0, min(len(GLUT) - 1, k))], 255)
+    return o
+
+
 def backe(name):
     (w, h), n, ms, schleife, anker = FX[name]
     im = np.array(Image.open(os.path.join(Q, name + '.png')).convert('RGBA'))
@@ -64,7 +108,7 @@ def backe(name):
             u, k = np.unique(a[da][:, :3], axis=0, return_inverse=True)
             o[da, :3] = PAL[((lab(u)[:, None] - lab(PAL)) ** 2).sum(-1).argmin(-1)][k.reshape(-1)]
             o[da, 3] = 255
-        bilder.append(rauch(o) if name == 'explosion-gross' and i > 5 else o)
+        bilder.append(glut(rauch(o) if i > 5 else o) if name.startswith('explosion') else gold(o) if name == 'wirbel' else o)
     while not schleife and (bilder[-1][..., 3] > 0).sum() < 6:
         bilder.pop()
     Image.fromarray(np.concatenate(bilder, 1)).save(os.path.join(ZIEL, f'fx-{name}.png'), optimize=True)
@@ -78,6 +122,8 @@ def kleiner(alt='explosion', neu='explosion-klein', k=.72, ms=45):
     """Ein fertiges Blatt auf den Anteil k verkleinert und neu in die Palette gerastet, damit man sieht, wie weit es trifft: die Explosion von Bartas' Passive (EXPLOSIVE_TOUCH in
     js/helden.js) und Monias Beben (Rocket Slam, 46 Pixel in js/kampf.js)."""
     m = json.load(open(os.path.join(ZIEL, f'fx-{alt}.json'), encoding='utf-8'))
+    b = np.array(Image.open(os.path.join(ZIEL, f'fx-{alt}.png')))
+    toene = np.unique(b[b[..., 3] > 0][:, :3], axis=0)      # nur die Farben des großen Blatts, keine Mischfarben dazu
     a, w, h = np.array(Image.open(os.path.join(ZIEL, f'fx-{alt}.png'))).astype(float), m['frameWidth'], m['frameHeight']
     W, H, bilder = round(w * k / 2) * 2, round(h * k / 2) * 2, []
     for i in range(m['frames']):
@@ -87,7 +133,7 @@ def kleiner(alt='explosion', neu='explosion-klein', k=.72, ms=45):
         da = g[..., 3] >= 120
         o = np.zeros((H, W, 4), np.uint8)
         if da.any():
-            o[da, :3] = PAL[((lab(g[da][:, :3] / (g[da][:, 3:] / 255))[:, None] - lab(PAL)) ** 2).sum(-1).argmin(-1)]
+            o[da, :3] = toene[((lab(g[da][:, :3] / (g[da][:, 3:] / 255))[:, None] - lab(toene)) ** 2).sum(-1).argmin(-1)]
             o[da, 3] = 255
         bilder.append(o)
     Image.fromarray(np.concatenate(bilder, 1)).save(os.path.join(ZIEL, f'fx-{neu}.png'), optimize=True)

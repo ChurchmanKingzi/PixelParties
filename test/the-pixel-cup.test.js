@@ -196,6 +196,16 @@ test('Kein Cheese: Gegen jede stumpfe Dauer-Taktik gibt es einen Konter, und bli
   for (const held of ['monia', 'bartas', 'beato', 'karian']) for (const gegner of ['monia', 'bartas']) assert.ok(['Abstand halten', 'Wegstoßen', 'ausgeglichen'].some(k => rate([gegner, k], [held, 'blind hämmern']) > .8), `${held} hämmert blind gegen ${gegner}`);
 });
 
+test('Farben: Alle selbst gemachten Effekte und alle Farben im Code stehen in der Palette des Spiels; Explosionen haben wenige Töne und keine großen einfarbigen Flächen', () => {
+  const palette = new Set(JSON.parse(fs.readFileSync(path.join(WURZEL, 'data/palette.json'), 'utf8')).farben.map(f => parseInt(f.hex.slice(1), 16))), hex = (f) => '#' + f.toString(16).padStart(6, '0'), ORIGINAL = ['fx-falter.png', 'fx-kaetzchen.png'];      // seine Sprites behalten ihre Farben, ebenso alle Figuren und Kartenbilder
+  for (const n of fs.readdirSync(S).filter(n => /^(fx-|pokal).*\.png$/.test(n) && !ORIGINAL.includes(n))) {
+    const { w, h, px } = png(path.join(S, n)), toene = new Set(); let platt = 0, rot = 0; for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+      const f = px(x, y); if (f < 0) continue; assert.ok(palette.has(f), `${n}: ${hex(f)} ist keine Palettenfarbe`); toene.add(f);
+      if (f >> 16 < 0xb0 || (f >> 8 & 255) > 0x60 || x < 3 || y < 3 || x > w - 4 || y > h - 4) continue; rot++; if ([1, 2, 3].every(i => px(x + i, y) === f && px(x - i, y) === f && px(x, y + i) === f && px(x, y - i) === f)) platt++;
+    } if (n.startsWith('fx-explosion')) { assert.ok(toene.size <= 32, n + ': ' + toene.size + ' Töne'); assert.ok(platt < rot * .03, `${n}: ${platt} von ${rot} roten Pixeln in platten Flächen`); }
+  }
+  for (const d of fs.readdirSync(path.join(A, 'js'))) for (const [f] of lies('js/' + d).matchAll(/#[0-9a-f]{6}\b/gi)) assert.ok(palette.has(parseInt(f.slice(1), 16)), `${d}: ${f} ist keine Palettenfarbe`);
+});
 test('Porträts: jedes Aussehen hat eins, und es ist ein unveränderter Ausschnitt seines Kartenbilds', async () => {
   const { KOEPFE, looks } = await modul('helden'), werkzeug = lies('tools/portraets.py');
   for (const look of KOEPFE.flatMap(looks)) { const z = new RegExp(`'${look}': \\('(\\w+)', (\\d+), (\\d+)\\)`).exec(werkzeug); assert.ok(z, 'Ausschnitt fehlt in tools/portraets.py: ' + look); const b = fs.readFileSync(path.join(S, `portraet-${look}.png`)); assert.deepStrictEqual([b.readUInt32BE(16), b.readUInt32BE(20)], [28, 28]); assert.ok(fs.existsSync(path.join(WURZEL, 'data/card-art/native', z[1] + '.png')), z[1]); }
