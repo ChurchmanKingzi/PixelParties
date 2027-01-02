@@ -15,12 +15,18 @@
 'use strict';
 
 const Observer = require('./_leitplanke-cosmic-observer');
+const Treffer = require('./_treffer-plan');
+const V = new Set((process.env.PP_COSM || '').split(','));   // MESSUNG
 
 const ARGOS = 'Argos, the Eye of the Cosmos', ALICE = 'Alice, the Puppeteer Girl', COOLDIN = 'Cooldin, King of Coolness';
 const ANALYZER = 'Analyzer from the Cosmic Depths', GATHERER = 'Gatherer from the Cosmic Depths', LIFE = 'Life-Searcher from the Cosmic Depths', INVADER = 'Invader from the Cosmic Depths';
 const GERRY = 'Gerrymander', TOKEN = 'Invader Token', AREA = 'The Cosmic Depths', MALF = 'Cosmic Malfunction', DIVINE = 'Divine Gift of the Guardian', IDOL = 'Deepsea Idol';
 const SM = 'Summoning Magic', ALCHEMY = 'Alchemy', GLOVE = 'Magnetic Glove', MAGPOTION = 'Magnetic Potion', GEAR = 'Dark Gear', COFFEE = 'Coffee', RESUS = 'Resuscitation Potion';
-const LEGBAR = [ANALYZER, GATHERER, GERRY];   // aus der Hand beschwören wir nur diese (Life-Searcher nie, Boss-Regel 4; Invader nur über Argos und Life-Searcher)
+const ANGLER = 'Angler Angel', ELEPHANT = 'Taunting Elephant', DEMON = 'Skeleton Demon', SMUGGLER = 'Dirty Smuggler', JEWEL = 'The Sacred Jewel', CHEESE = 'Cute Cheese', PRESENT = 'Birthday Present', LAMP = 'Magic Lamp', TEARS = 'Tears of Creation', GRAVEYARD = 'Graveyard of Limited Power';
+const INFIL = 'Infiltration', TERROR = 'Terror', BLACKSTACHE = 'Blackstache, Scourge of the Pixel Seas';
+const SLIME = 'Hardy Slime', SEAGULLS = 'Crying Seagulls', DUMMY = 'Test Dummy', MANIPULATION = 'Cosmic Manipulation';
+const VERSTAERKER = [ANGLER, ELEPHANT, DEMON, SMUGGLER, SLIME, SEAGULLS, DUMMY], STUFE0 = [ANGLER, SLIME, SEAGULLS, DUMMY];
+const LEGBAR = [ANALYZER, GATHERER, GERRY, ...VERSTAERKER];   // aus der Hand beschwören wir nur diese (Life-Searcher nie, Boss-Regel 4; Invader nur über Argos und Life-Searcher)
 
 const spieler = (engine, pi) => engine.gs.players[pi];
 const hand = (engine, pi) => spieler(engine, pi).hand || [];
@@ -45,7 +51,25 @@ function kannBeschwoeren(engine, pi, hi, name) {
 }
 const wirte = (engine, pi, name) => (spieler(engine, pi).heroes || []).map((_, i) => i).filter(i => kannBeschwoeren(engine, pi, i, name));
 
-const rang = (engine, pi, name) => Observer.rangVon(engine, pi, name);
+/** Wie gut ist diese Creature jetzt? Cosmic-Depths-Karten nach der Rangliste des Bosses; Angler Angel (+50 je Token) und Taunting Elephant (40 je Creature ohne aktiven Effekt) wachsen mit den Tokens. */
+function rang(engine, pi, n) {
+  const T = tokens(engine), da = eigene(engine, pi, n), motor = eigene(engine, pi, ANALYZER) + eigene(engine, pi, GATHERER);
+  if (n === ANALYZER) return [150, 108, 86, 60][Math.min(3, da)];                                     // jeder Motor mehr bringt jede Runde Tokens: zuerst und mehrfach
+  if (n === GATHERER) return [motor ? 100 : 84, 70, 45, 30][Math.min(3, da)];
+  if (n === GERRY) return (T >= 2 ? 78 : 42) - 60 * da;
+  if (n === ANGLER) return 40 + 28 * Math.min(6, T) - 25 * da;
+  if (n === ELEPHANT) return Math.min(150, 26 * (T + eigene(engine, pi, GERRY) + eigene(engine, pi, ANGLER))) - 30 * da;
+  if (n === DEMON) return motor ? 78 - 25 * da : 50;
+  if (n === SMUGGLER) return motor && (spieler(engine, pi).gold || 0) < 12 ? 76 - 60 * da : 20;
+  if (n === SLIME) return motor >= 2 || T >= 2 ? 70 : 45;
+  if (n === SEAGULLS || n === DUMMY) return motor >= 1 ? 66 - 20 * da : 40;
+  return Observer.rangVon(engine, pi, n);
+}
+/** Creatures ohne eigene Zahl der Beschwörungsstufe (Level 0) stören Argos nicht: zum Hero mit den meisten HP, der nicht Argos ist (bei einem besiegten Hero wirken sie nicht). */
+function nebenWirt(engine, pi, n) {
+  const A = heldIdx(engine, pi, ARGOS), H = spieler(engine, pi).heroes;
+  return wirte(engine, pi, n).sort((a, b) => (a === A) - (b === A) || H[b].hp - H[a].hp)[0] ?? -1;
+}
 
 /** Kann der Gegner beliebige eigene Creatures opfern? Nur offen Sichtbares: Heroes, Abilities, Brett, Ablage- und Löschstapel. */
 const OPFERT = /sacrific\w*\s+(?:(?:a|an|another|one or more|\d+(?: or more)?|up to \d+)\s+)?(?:other\s+)?(?:Creatures?|targets?)\b/i;
@@ -69,6 +93,8 @@ function behalten(engine, pi, n) {
     case AREA: return areaLiegt(engine, pi) || (C >= 0 && lebt(ps.heroes[C])) ? 3 : 60;           // Cooldin holt sie selbst
     case ANALYZER: return 95 - 8 * (da - 1);
     case GATHERER: return 85 - 12 * (da - 1);
+    case ANGLER: return 88 - 10 * (da - 1); case ELEPHANT: return 76 - 20 * (da - 1); case DEMON: case SMUGGLER: return 70 - 20 * (da - 1); case SLIME: case SEAGULLS: case DUMMY: return 52 - 16 * (da - 1); case MANIPULATION: return 66 - 30 * (da - 1);
+    case JEWEL: return 80; case CHEESE: case PRESENT: return 74; case LAMP: case TEARS: return 82; case INFIL: return abilityHeld(engine, pi, INFIL) >= 0 ? 84 : 12; case TERROR: return abilityHeld(engine, pi, TERROR) >= 0 ? 60 : 8; case GRAVEYARD: return 4;
     case GERRY: return (eigene(engine, pi, GERRY) ? 20 : 90) - 60 * (da - 1);
     case SM: return smNutzen(engine, pi) - 15 * (da - 1);
     case ALCHEMY: return (C >= 0 && lebt(ps.heroes[C]) && abilityStufe(engine, pi, C, ALCHEMY) < 3 ? 55 : 10) - 12 * (da - 1);
@@ -87,17 +113,40 @@ function smNutzen(engine, pi) {
   if ((ps.heroes || []).some((h, i) => lebt(h) && i !== A && h.name !== COOLDIN && abilityStufe(engine, pi, i, SM) < 1)) return A >= 0 && lebt(ps.heroes[A]) && freieZonen(engine, pi, A) > 1 ? 65 : 96;
   return 30;
 }
+/** Wohin gehören Infiltration (eine Stufe genügt) und Terror (Blackstache auf 3)? -1 = nirgends */
+function abilityHeld(engine, pi, n) {
+  const ps = spieler(engine, pi), geht = (i) => { try { return lebt(ps.heroes[i]) && !ps.abilityGivenThisTurn?.[i] && !!engine.canAttachAbilityToHero(pi, n, i); } catch { return false; } };
+  if (n === TERROR) { const b = heldIdx(engine, pi, BLACKSTACHE); return b >= 0 && abilityStufe(engine, pi, b, TERROR) < 3 && geht(b) ? b : -1; }
+  if (ps.heroes.some((h, i) => lebt(h) && abilityStufe(engine, pi, i, INFIL))) return -1;
+  return ps.heroes.map((_, i) => i).filter(geht).sort((a, b) => ps.heroes[b].hp - ps.heroes[a].hp)[0] ?? -1;
+}
 const nachWert = (engine, pi, idx) => (idx || hand(engine, pi).map((_, i) => i)).map(i => ({ i, n: hand(engine, pi)[i] })).filter(x => x.n != null).map(x => ({ ...x, w: behalten(engine, pi, x.n) })).sort((a, b) => a.w - b.w);
 
 /** Wie dringend auf die Hand (Magnetic Glove, Magnetic Potion, Life-Searcher)? Nur, was von dort gespielt werden kann. */
 function bedarf(engine, pi, n) {
   const H = hand(engine, pi), db = engine._getCardDB();
   if (LEGBAR.includes(n)) return H.includes(n) ? 20 : rang(engine, pi, n) * (wirte(engine, pi, n).length || (n === GATHERER && H.includes(SM)) ? 1 : 0.3);
+  if (n === JEWEL || n === PRESENT) return H.includes(n) ? 20 : 44;
+  if (n === INFIL) return H.includes(n) || abilityHeld(engine, pi, n) < 0 ? 4 : 86;
   if (n === SM) return H.includes(SM) ? 10 : smNutzen(engine, pi) - (H.some(c => c === ANALYZER || c === GERRY) ? 5 : 35);
   if (n === MALF) return eigene(engine, pi, INVADER) && !H.includes(MALF) ? 45 : 15;
   if (n === LIFE || n === INVADER || n === AREA) return 1;
   if (n === IDOL) return !H.includes(IDOL) && tokens(engine) >= 2 ? 50 : 12;
   return db[n] ? 14 : 0;
+}
+
+/** Welche Stufe legt Argos? 0 = keine. Der Invader bringt gleich zwei Tokens mit. */
+function argosWahl(engine, pi, stufen) {
+  const vorrat = [...hand(engine, pi), ...(spieler(engine, pi).mainDeck || [])], T = tokens(engine), D = { 1: ANALYZER, 2: GATHERER, 3: LIFE, 4: INVADER };
+  const gesamt = Observer.eigeneCounter(engine, pi);
+  let best = null;
+  for (const l of stufen) {
+    const n = D[l];
+    if (!n || !vorrat.includes(n) || (n === INVADER && eigene(engine, pi, INVADER))) continue;
+    const w = (n === INVADER ? (V.has('inv') ? 170 : 104) : n === LIFE ? 10 : rang(engine, pi, n)) - (gesamt - l < 1 ? 14 * (T + (n === INVADER ? 2 : 0)) : 0);
+    if (w > 0 && (!best || w > best.w)) best = { l, w };
+  }
+  return best?.l || 0;
 }
 
 // ── Vertrag ──────────────────────────────────────────────────────────────────
@@ -107,6 +156,7 @@ function veto(engine, pi, a) {
   if (!ps) return false;
   if (a.art === 'karte') {
     if (n === AREA) return heldIdx(engine, pi, COOLDIN) >= 0 && lebt(ps.heroes[heldIdx(engine, pi, COOLDIN)]);   // keine Aktion dafür: Cooldin legt sie gratis
+    if (STUFE0.includes(n)) { const w = nebenWirt(engine, pi, n); return w >= 0 && a.heroIdx !== w; }
     // Argos' letzte freie Zone gehört seiner eigenen Platzierung, solange ein anderer Hero beschwören kann.
     if (LEGBAR.includes(n) && a.heroIdx === heldIdx(engine, pi, ARGOS) && freieZonen(engine, pi, a.heroIdx) <= 1) return wirte(engine, pi, n).some(i => i !== a.heroIdx);
     return Observer.veto(engine, pi, a);
@@ -117,25 +167,27 @@ function veto(engine, pi, a) {
     if (a.heroIdx === heldIdx(engine, pi, COOLDIN)) return smNutzen(engine, pi) > 30;
     return Observer.veto(engine, pi, a);                                                          // nie Stufe 3 (Boss-Regel 4)
   }
+  if (a.art === 'faehigkeitAnlegen' && (n === INFIL || n === TERROR)) { const h = abilityHeld(engine, pi, n); return n === INFIL ? h >= 0 && a.heroIdx !== h : h !== a.heroIdx; }
   if (a.art === 'faehigkeit' && n === 'Leadership') return !hand(engine, pi).some(c => behalten(engine, pi, c) < 40);
   return Observer.veto(engine, pi, a);
 }
 
 function vorrang(engine, pi, a) {
   const n = a?.cardName;
-  if (a?.art === 'karte') return LEGBAR.includes(n) ? Observer.vorrang(engine, pi, a) || 1 : 0;   // Reihenfolge wie beim Boss, aber nie ein Zug ohne Beschwörung
+  if (a?.art === 'karte') return LEGBAR.includes(n) ? 1 + Math.max(0, rang(engine, pi, n)) / 50 : 0;   // Reihenfolge wie beim Boss, aber nie ein Zug ohne Beschwörung
   if (a?.art === 'areaEffekt') return n === AREA ? 1 : 0;
-  if (a?.art === 'artefakt') return n === GLOVE ? 1 : 0;
-  if (a?.art === 'faehigkeit') return n === 'Leadership' ? 1 : 0;                                 // das Veto oben hat schon „lohnt nicht" gesagt
+  if (a?.art === 'artefakt') return n === CHEESE ? 3 : n === PRESENT ? 2 : n === GLOVE ? 1 : Observer.vorrang(engine, pi, a);
+  if (a?.art === 'faehigkeit') return n === INFIL ? 4 : n === 'Leadership' ? 1 : 0;                                 // das Veto oben hat schon „lohnt nicht" gesagt
   return Observer.vorrang(engine, pi, a);
 }
 
 function antwort(engine, pi, pd) {
   const t = pd?.type, titel = pd?.title || '';
-  if (t === 'confirm' && (titel === IDOL || titel === MALF || titel === DIVINE || titel === LIFE)) {
+  if (t === 'confirm' && (titel === IDOL || titel === MALF || titel === DIVINE || titel === LIFE || titel === MANIPULATION)) {
     if (titel === LIFE && !hand(engine, pi).some(c => behalten(engine, pi, c) < 40)) return { confirmed: false };
     return { confirmed: true };
   }
+  if (t === 'handPick' && titel === MANIPULATION) { const l = nachWert(engine, pi, pd.eligibleIndices).slice(0, pd.maxSelect || pd.minSelect || 1); return l.length ? { selectedCards: l.map(x => ({ cardName: x.n, handIndex: x.i })) } : undefined; }
   if (t === 'handPick' && (titel === AREA || /^Leadership Lv/.test(titel))) {
     const l = nachWert(engine, pi, pd.eligibleIndices), weg = titel === AREA ? l.slice(0, 1) : l.filter(x => x.w < 40).slice(0, pd.maxSelect || 1);
     return weg.length ? { selectedCards: weg.map(x => ({ cardName: x.n, handIndex: x.i })) } : null;
@@ -150,6 +202,19 @@ function antwort(engine, pi, pd) {
     const x = l.filter(y => st(y) > 0 && (y.w < 72 || engine.gs.players[engine.opponentOf(pi)].heroes.some(h => lebt(h) && h.hp <= 80 * st(y))))   // die letzte Schutzkarte nur für einen Kill
       .sort((a, b) => st(b) - st(a) || a.w - b.w)[0];
     return x ? { cardName: x.n, handIndex: x.i } : null;
+  }
+  if (t === 'cardGallery' && titel === CHEESE) return galerie(engine, pi, pd, n => bedarf(engine, pi, n));
+  if (t === 'cardGalleryMulti' && titel === LAMP) {                                                  // der Gegner behält eine davon: drei etwa gleich gute
+    const l = [...new Set((pd.cards || []).map(c => c.name))].sort((a, b) => bedarf(engine, pi, b) - bedarf(engine, pi, a)).slice(0, 3);
+    return l.length === 3 ? { selectedCards: l } : undefined;
+  }
+  if (t === 'optionPicker' && titel === ARGOS) {
+    const w = argosWahl(engine, pi, (pd.options || []).map(o => Number(o.id)).filter(Number.isInteger));
+    return w ? { optionId: String(w) } : { cancelled: true };
+  }
+  if (t === 'cardGallery' && titel === COOLDIN && (pd.cards || []).some(c => c.name === GRAVEYARD)) {
+    const geg = spieler(engine, engine.opponentOf(pi)).discardPile || [], wir = spieler(engine, pi).discardPile || [];
+    return galerie(engine, pi, pd, n => (n === GRAVEYARD ? (tokens(engine) >= 3 && geg.length > wir.length + 1 ? 100 : 0) : n === AREA ? 50 : 10));
   }
   if (t === 'cardGallery' && titel === AREA) return galerie(engine, pi, pd, n => rang(engine, pi, n) ?? 10);
   if (t === 'cardGallery' && (titel === GLOVE || titel === MAGPOTION || (titel === LIFE && pd.searchToHand))) return galerie(engine, pi, pd, n => bedarf(engine, pi, n));
@@ -175,6 +240,10 @@ function galerie(engine, pi, pd, wert) {
 }
 
 function ziel(engine, pi, { validTargets, config } = {}) {
+  if (config?.title === ELEPHANT || config?.title === DEMON) {
+    const l = Treffer.stand(engine, pi).filter(z => (validTargets || []).some(t => Treffer.passt(t, z))), b = Treffer.einzel(l, config.baseDamage || 50), t = b && validTargets.find(x => Treffer.passt(x, l[b.i]));
+    return t ? [t.id] : undefined;
+  }
   // Ein Gegner mit eigenen Change Countern (gestohlener Analyzer/Gatherer) ist gegen unsere Tokens immun: erst diese Karte zurückholen oder zerstören.
   if (config?.title === INVADER || /opponent's Creature to take control/.test(config?.description || '')) {
     const dmg = config.title === INVADER ? +(/Deal (\d+)/.exec(config.description || '')?.[1] || 0) : Infinity;

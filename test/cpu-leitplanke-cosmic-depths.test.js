@@ -39,8 +39,8 @@ test('Gilt für Argos ohne Alice; der Kampagnen-Boss behält sein Regelwerk und 
 });
 
 test('Die Regeln des Bosses gelten: Rangliste, Mulligan, Life-Searcher nie aus der Hand, Token-Schaden auf den schwächsten Hero', () => {
-  const e = neu({ hand: [AN, LI] }), B = { [AN]: 100, Gerrymander: 100, [GA]: 80, [IN]: 70, [LI]: 10 };
-  for (const [n, w] of Object.entries(B)) assert.equal(LP.rang(e, 0, n), w, n);
+  const e = neu({ hand: [AN, LI] }), R = [AN, GA, 'Gerrymander', LI].map(n => LP.rang(e, 0, n));
+  assert.deepEqual(R, [...R].sort((a, b) => b - a), 'Analyzer vor Gatherer vor Gerrymander vor Life-Searcher');
   assert.equal(LP.veto(neu({ hand: [LI], sm: [0, 3, 0] }), 0, { art: 'karte', cardName: LI, heroIdx: 1 }), true);
   assert.equal(LP.mulligan(e, 0, [AN, 'Coffee']), 'keep');
   assert.equal(LP.mulligan(e, 0, [LI, 'Coffee']), 'mulligan');
