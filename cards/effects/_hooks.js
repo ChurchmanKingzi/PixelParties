@@ -522,11 +522,11 @@ function getTargetingBlockingStatuses() {
 /** Engine `actionDealDamage` source-name strings for every status that
  *  ticks damage. Cards intercepting "damage from a negative status"
  *  (Karian's redirect-to-heal) consume this set so adding a new
- *  damaging status only requires `dealsTickDamage: true` +
- *  `damageSourceName: '<EngineSourceName>'` in STATUS_EFFECTS. */
+ *  damaging status only requires `damageSourceName: '<EngineSourceName>'` in STATUS_EFFECTS
+ *  (Burn, Poison, and Bleed, which has no tick but hits after each Action). */
 function getStatusDamageSourceNames() {
   return Object.entries(STATUS_EFFECTS)
-    .filter(([, v]) => v.negative && v.dealsTickDamage && v.damageSourceName)
+    .filter(([, v]) => v.negative && v.damageSourceName)
     .map(([, v]) => v.damageSourceName);
 }
 
