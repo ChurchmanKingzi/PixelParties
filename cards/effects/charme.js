@@ -24,6 +24,8 @@ const { gegnerHandGesperrt } = require('./_gegnerhand-sperre');   // Slow, Sprea
 const luck = require('./luck');
 
 module.exports = {
+  // CPU: was ein übernommener Hero (Stufe 3) bringt, zeigt erst der Rest des Zuges.
+  cpuMeta: { freeAbilityThroughTurnEnd: (stufe) => stufe >= 3 },
   // Spielgestalter-Entscheidung 16.11.2026: trifft nur die Gegnerseite. Der Erste-Runden-Schutz des Gegners sperrt die Karte NICHT mehr (aktivierbar, die Wirkung verpufft) — die Markierung dient nur noch der CPU (`engine.nutzlosErsteRunde`: sie aktiviert sie nicht gegen den Geschuetzten).
   blockedByFirstTurnProtection: true,
   // BORIS-SPERRE (Klausel 1): holt Karten des Gegners auf die eigene Seite

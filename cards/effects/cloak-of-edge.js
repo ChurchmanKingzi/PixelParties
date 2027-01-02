@@ -73,6 +73,7 @@ module.exports = {
   // schon mit (`equip-effect:<instId>` in hoptUsed) — genau das, was
   // der Kartentext verlangt. Keine Aktions- oder Goldkosten.
   equipEffect: true,
+  cpuMeta: { alwaysCommit: true },   // CPU: dauerhafte 20 ATK gratis — ohne Attack auf der Hand sieht die Bewertung sie nicht
 
   /**
    * HARTE Einmal-pro-Runde-Sperre PRO NAME UND SPIELER (Als Reminder

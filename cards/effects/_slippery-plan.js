@@ -83,7 +83,7 @@ function abbild(engine, pi, opts = {}) {
   }
   if (opts.dazu) { c.push({ id: 'neu', n: opts.dazu.name, h: opts.dazu.heroIdx, stumm: false, fest: false, s: false, i: true, k: true, p: true }); frei[opts.dazu.heroIdx]--; }
   const w = heldGewichte(engine, gi), geschuetzt = gs.firstTurnProtectedPlayer === gi;
-  const g = [0, 1, 2].map(i => { const h = gp.heroes?.[i]; return { hp: lebt(h) ? h.hp : 0, w: w[i] || 0, zu: geschuetzt || !!h?.statuses?.immune, kalt: !!(h?.statuses?.immune || h?.statuses?.freeze_immune || h?.statuses?.frozen) }; });
+  const g = [0, 1, 2].map(i => { const h = gp.heroes?.[i]; return { hp: lebt(h) ? h.hp : 0, w: w[i] || 0, zu: geschuetzt, kalt: !!(h?.statuses?.immune || h?.statuses?.freeze_immune || h?.statuses?.frozen) }; });
   const H = ps.hand || [], ruf = beschwoerer(engine, pi);
   return {
     phase, c, oc, frei, g, skates, ice: phase === 'ice' ? false : opts.ohneIce ? false : ice,

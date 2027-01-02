@@ -37,6 +37,7 @@ const Ertragsbuch = require('./_ertragsbuch');
 const EigenSchaden = require('./_cpu-eigenschaden');
 const ZusatzaktionKosten = require('./_zusatzaktion-kosten-shared');
 const { wasWaereWenn } = require('./_was-waere-wenn');
+const { spielfrageNichtAusHand } = require('./_hand-resolve');
 const { unbekanntesAuswuerfeln } = require('./_cpu-unbekannt');
 /** Grundzahl einer Entscheidung für `unbekanntesAuswuerfeln`: der k-te Probelauf JEDER Alternative bekommt dieselbe Verteilung (`wurf + k`). */
 const neuerWurf = () => Math.floor(Math.random() * 4294967296);
@@ -273,7 +274,8 @@ function exploreRoll(engine) {
  * die Alternativen), in simulierten Zügen bekam die Karte −∞. `cardsPlayedFromHand` zählt jeder Spielweg (`notePlayedFromHand`), nie zurückgesetzt.
  */
 function handStand(engine, pi) {
-  return { laenge: (engine.gs.players[pi]?.hand || []).length, gespielt: engine.gs._scTracking?.[pi]?.cardsPlayedFromHand || 0 };
+  const ps = engine.gs.players[pi];   // Crestinas Vorrat zählt mit: eine Karte von dort verkleinert die Hand nicht
+  return { laenge: (ps?.hand || []).length + (ps?.creationZone || []).length, gespielt: engine.gs._scTracking?.[pi]?.cardsPlayedFromHand || 0 };
 }
 function handGespielt(engine, pi, vorher) {
   const jetzt = handStand(engine, pi);
@@ -1014,6 +1016,8 @@ async function runActionPhase(engine, helpers) {
     { liste: ps.hand || [], ausVorrat: false },
     { liste: engine.isCreationZoneUsable(cpuIdx) ? (ps.creationZone || []) : [], ausVorrat: true },
   ];
+  // Gegnerische Heroes, die die CPU gerade kontrolliert (Charme Stufe 3, Golden Apple, Styx …): sie dürfen ihre Attacks und Spells wirken, wie beim Menschen.
+  const fremdeHelden = (engine.heroesControlledBy?.(cpuIdx) || []).filter(x => x.physOwner !== cpuIdx && x.hero.hp > 0);
   let _sperreCache = null;
   const _beschwoerSperre = () => _sperreCache || (_sperreCache = new Set(engine.getSummonBlocked(cpuIdx) || []));
   for (const { liste: _liste, ausVorrat } of _quellen) {
@@ -1047,6 +1051,12 @@ async function runActionPhase(engine, helpers) {
     // assignment as a decision dimension instead of collapsing to the
     // heuristic-picked hero. If no hero is eligible, skip the card.
     const eligible = listEligibleHeroesForActionCard(engine, cpuIdx, cd, ausVorrat ? undefined : handIdx);   // Als Ruling (Al 26.10.): je Handkopie
+    if (cd.cardType !== 'Creature') for (const { physOwner, heroIdx: hi, hero } of fremdeHelden) {
+      const v = engine.validateActionPlay(cpuIdx, cardName, handIdx, hi, [cd.cardType], { fromCreation: ausVorrat, charmedOwner: physOwner });
+      if (!v?.isActionPhase || (v.isInherentAction && !script?.cpuMeta?.optionalInherent)) continue;
+      if (Leitplanken.veto(engine, cpuIdx, { art: 'karte', cardName, cardType: cd.cardType, heroIdx: hi, zusatz: false, charmedOwner: physOwner })) continue;
+      candidates.push({ cardName, handIdx, heroIdx: hi, fromCreation: ausVorrat, charmedOwner: physOwner, cardType: cd.cardType, level: engine.aktuelleStufe(cd, cpuIdx, ausVorrat ? {} : { handIdx }), typeScore: typePriority[cd.cardType], casterAtk: hero.atk || 0 });
+    }
     if (!eligible.length) { if (_trace) cpuLog(`[trace] ${cardName}: FILTER keine eligible Heroes`); continue; }
     if (_trace) cpuLog(`[trace] ${cardName}: KANDIDAT (heroes=${eligible.map(e=>e.hi).join(',')})`);
 
@@ -1371,7 +1381,7 @@ async function runActionPhase(engine, helpers) {
     const forced = [];
     const rest = [];
     for (const c of candidates) {
-      const prio = (c.cardType === 'Spell' || c.cardType === 'Attack' || c.cardType === 'Creature')
+      const prio = c.charmedOwner == null && (c.cardType === 'Spell' || c.cardType === 'Attack' || c.cardType === 'Creature')
         ? await cpuForcePlay(engine, cpuIdx, c.cardName, c.heroIdx)
         : c.cardType === 'HeroEffectAction' ? Leitplanken.vorrang(engine, cpuIdx, { art: 'heldAktion', cardName: c.cardName, heroIdx: c.heroIdx })
           : c.cardType === 'KreaturEffektAktion' ? c.vorrang : 0;
@@ -1473,6 +1483,7 @@ async function runActionPhase(engine, helpers) {
           // der Hand auf (Gratiskopie-Fehlerklasse).
           fromCreation: pick.fromCreation || undefined,
           heroIdx: pick.heroIdx,
+          charmedOwner: pick.charmedOwner,
         });
       }
     };
@@ -1573,6 +1584,47 @@ async function verliertDamit(engine, aktion) {
   } catch { return false; }   // Schnappschuss-Deckel: ohne Probe spielen wie bisher
 }
 
+// Ab diesem Verlust (Maßstab `leafScore`, eine Handkarte zählt rund 25) lässt die CPU eine freie Karte auch ohne Suche liegen.
+const KURZ_MINDESTGEWINN = -40;
+const KURZ_VARIANTEN = 4;
+
+/**
+ * Ersatz für das Wert-Gate, wenn es nicht rechnen darf (späte Partie, Zugbudget verbraucht, Speicherwächter): Probelauf ohne und mit der Aktion auf derselben
+ * Auslosung des Unbekannten, dazu höchstens `KURZ_VARIANTEN` andere Zielwahlen, wenn die erste schadet und noch Zeit ist. Gespielt wird, was nicht klar schadet;
+ * `jedenfalls` (alwaysCommit & Co.): nur der Schutz vor der Selbstniederlage.
+ * @returns {Promise<{ok: boolean, verliert?: boolean, gewinn?: number, plan?: Array}>}
+ */
+async function kurzPruefung(engine, aktion, desc, { jedenfalls = false } = {}) {
+  if (jedenfalls) { const verliert = await verliertDamit(engine, aktion); return { ok: !verliert, verliert }; }
+  const pi = engine._cpuPlayerIdx, wurf = neuerWurf();
+  const probe = (tu, plan) => cpuDryRun(engine, async () => {
+    unbekanntesAuswuerfeln(engine, pi, wurf);
+    if (plan) engine._mctsTargetPlan = [...plan];
+    try { if (tu) await tu(); } finally { delete engine._mctsTargetPlan; }
+    const fragen = engine._mctsTargetRecord || [];
+    const wert = leafScore(engine, pi, 'gate');
+    return { wert, fragen, verlust: await verlustStufe(engine, pi) };
+  });
+  try {
+    const ohne = await probe(null), mit = await probe(aktion);
+    if (!ohne || !mit) return { ok: true };   // Probe nicht möglich: wie bisher spielen
+    const bewerte = (q) => ({ verliert: q.verlust === 1 || (q.verlust === 2 && ohne.verlust === 0), gewinn: q.wert - ohne.wert });
+    const grenze = KURZ_MINDESTGEWINN - gateBonus(engine, desc);
+    const gut = (b) => !b.verliert && b.gewinn >= grenze;
+    let best = { ...bewerte(mit), plan: null };
+    if (!gut(best) && !engine._mctsKilledThisTurn && !cpuPastDeadline(engine)) {
+      for (const v of mctsBuildVariationsFromRecord(mit.fragen, undefined, engine).slice(0, KURZ_VARIANTEN)) {
+        await maybeYieldEventLoop(engine);
+        if (engine.gs?.result) return { ok: false, verliert: false, gewinn: best.gewinn };
+        const q = await probe(aktion, v.plan);
+        const b = q && { ...bewerte(q), plan: v.plan };
+        if (b && (!b.verliert - !best.verliert || b.gewinn - best.gewinn) > 0) best = b;
+      }
+    }
+    return { ...best, ok: gut(best) };
+  } catch { return { ok: true }; }   // Schnappschuss-Deckel: ohne Probe spielen wie bisher
+}
+
 /** Dasselbe für einen Kandidaten der Action Phase samt Zielplan. */
 function verliertMitKandidat(engine, helpers, pick) {
   return verliertDamit(engine, async () => {
@@ -1599,7 +1651,7 @@ function diagnoseFailedPlay(engine, cpuIdx, pick) {
     const ps = gs.players[cpuIdx];
     const stamped = gs._cpuPlayFailReason;
     if (stamped) return stamped;
-    if (pick.handIdx != null && ps?.hand?.[pick.handIdx] !== pick.cardName) {
+    if (pick.handIdx != null && !pick.fromCreation && ps?.hand?.[pick.handIdx] !== pick.cardName) {
       return `Hand-Index ${pick.handIdx} zeigt auf "${ps?.hand?.[pick.handIdx] ?? '—'}" statt auf die Karte`;
     }
     const script = loadCardEffect(pick.cardName);
@@ -1699,14 +1751,13 @@ async function tryAscend(engine, helpers, opts = {}) {
       // burning its Ascension attempt on a form it cannot afford —
       // `performAscension` would reject it and the turn would end with
       // nothing done.
-      if (typeof aScript?.ascensionCondition === 'function') {
-        if (!aScript.ascensionCondition(gs, cpuIdx, hi, engine)) continue;
-      } else if (!hero.ascensionReady) {
-        continue;
-      }
+      const normal = typeof aScript?.ascensionCondition === 'function' ? !!aScript.ascensionCondition(gs, cpuIdx, hi, engine) : !!hero.ascensionReady;
+      // Auch ohne erfüllte Bedingung (Divine Awakening; Perilous Journey je Handkopie): derselbe Trockenlauf wie `performAscension`.
+      if (!engine._aufstiegMoeglich(cpuIdx, cpuIdx, hi, cardName, ausVorrat ? null : handIdx, cd.cardType === 'Hero' && !!aScript?.plainHeroForm)) continue;
       if (Leitplanken.veto(engine, cpuIdx, { art: 'aufstieg', cardName, heroIdx: hi })) continue;
-      candidates.push({ cardName, handIdx, fromCreation: ausVorrat, heroIdx: hi });
+      candidates.push({ cardName, handIdx, fromCreation: ausVorrat, heroIdx: hi, erlass: !normal });
     }
+  }
   }
   if (!candidates.length) return { ascended: false, endsTurn: false };
 
@@ -1766,7 +1817,8 @@ async function tryAscend(engine, helpers, opts = {}) {
     if (ascResult?.success) engine._trackTerrorResolvedEffect(cpuIdx, pick.cardName);   // Terror zählt den ausgespielten Ascended Hero (wie `ascend_hero` im Server)
   };
   const committed = await mctsGatedActivation(engine, helpers, `ascend ${pick.cardName}`, actionFn,
-    { alwaysCommit: opts.firstOfTurn !== false });
+    // Ein Erlass mit Preis (Perilous Journey: alle eigenen Ziele brennen für immer) geht durchs normale Gate.
+    { alwaysCommit: opts.firstOfTurn !== false && !(pick.erlass && !engine._heroHasAscensionSkip(cpuIdx, pick.heroIdx)) });
   if (!committed) {
     cpuLog(`  ← ascension skipped by MCTS gate`);
     return { ascended: false, endsTurn: false };
@@ -1781,7 +1833,6 @@ async function tryAscend(engine, helpers, opts = {}) {
   swapDiag(engine, endsTurn ? 'asc:endet-zug' : 'asc:zug-laeuft-weiter');
   return { ascended: true, endsTurn };
 }
-}   // Ende des zweiten Quellen-Durchgangs
 
 async function runMainPhase(engine, helpers) {
   if (istAbgebrochen(engine)) return marke(engine, `aus:runMainPhase#1:abbruch@zug${engine.gs.turn}p${engine.gs.activePlayer}ph${engine.gs.currentPhase}`);
@@ -1879,6 +1930,13 @@ async function runMainPhase(engine, helpers) {
     cpuLog('    → fireHandActivations');
     await fireHandActivations(engine, helpers);
     cpuLog('    ← fireHandActivations');
+    if (!stillCpuTurn(engine, engine._cpuPlayerIdx)) return;
+    if (cpuPastDeadline(engine)) return;
+
+    // Vor allem, was neue Karten auf den Stapel legen und die oberste verdecken könnte.
+    cpuLog('    → spieleVomCoolnessStack');
+    await spieleVomCoolnessStack(engine, helpers);
+    cpuLog('    ← spieleVomCoolnessStack');
     if (!stillCpuTurn(engine, engine._cpuPlayerIdx)) return;
     if (cpuPastDeadline(engine)) return;
 
@@ -1982,6 +2040,31 @@ async function formAuflegen(engine, helpers) {
   }
 }
 
+/**
+ * Die oberste Karte des eigenen Coolness Stacks spielen (Bifab, String of Fine, Modnir, Swellpnir, Hipdall, Swagdri, Wildur), solange das geht — derselbe Weg wie der
+ * Klick des Spielers (`play_from_coolness_stack`). Es kostet weder Aktion noch Gold und wirkt (Modnir & Co.) nur von dort: nie ein Wert-Gate, die Suche wählt nur die Ziele.
+ */
+async function spieleVomCoolnessStack(engine, helpers) {
+  const cpuIdx = engine._cpuPlayerIdx, ps = engine.gs.players[cpuIdx];
+  for (let k = 0; k < 8 && ps?.coolnessStack?.length; k++) {
+    if (!stillCpuTurn(engine, cpuIdx) || cpuPastDeadline(engine)) return;
+    if (engine.coolnessStackSperre(cpuIdx) !== null) return;
+    const cardName = ps.coolnessStack[ps.coolnessStack.length - 1];
+    if (Leitplanken.veto(engine, cpuIdx, { art: 'coolnessStack', cardName })) return;
+    cpuLog(`      → vom Coolness Stack: "${cardName}"`);
+    let erg = null;
+    const gespielt = await mctsGatedActivation(engine, helpers, `coolness-stack ${cardName}`, async () => {
+      erg = await engine.actionPlayTopOfCoolnessStack(cpuIdx);
+      await engine._runPostChainActions?.();
+    }, { alwaysCommit: true });
+    const ok = gespielt && !!erg && !erg.aborted;
+    cpuLog(`      ← vom Coolness Stack: "${cardName}" ${ok ? 'OK' : `SKIPPED/FAILED (${erg?.reason || 'abgelehnt'})`}`);
+    if (!ok) return;
+    broadcast(helpers);
+    await pauseAction(engine);
+  }
+}
+
 // ─── 2h: Active board effects ─────────────────────────────────────────
 // Per user spec: CPU activates every free active effect it can (Main Phase
 // only for 2h). Covers free-activation Abilities (script.freeActivation +
@@ -2065,7 +2148,7 @@ async function fireHandActivations(engine, helpers) {
 
     let fired = false;
     const actionFn = async () => {
-      fired = !!(await engine.doHandActivate(cpuIdx, pick.cardName, pick.handIndex));
+      fired = !!(await engine.doHandActivate(cpuIdx, pick.cardName, pick.handIndex, !!pick.fromCreation));
     };
     const committed = await mctsGatedActivation(engine, helpers,
       `hand-activate ${pick.cardName}`, actionFn, { alwaysCommit, diagKey: 'handact', diagCard: pick.cardName });
@@ -2826,9 +2909,11 @@ async function activateFreeAbilities(engine, helpers) {
       // blockedByHandLock markiert Draw-/Tutor-Abilities generisch — am
       // kleinen Deck sollen genau die durchs reguläre Gate.
       !!pickAbilityScript?.blockedByHandLock || !!pickAbilityScript?.cpuMeta?.activationDraws);
+    // Kostenlose Abilities, deren Nutzen erst im weiteren Zug entsteht (Charme Stufe 3: der übernommene Hero): Vergleich am Zugende, aber mit der gewöhnlichen Schwelle.
+    const bisZugende = pickAbilityScript?.cpuMeta?.freeAbilityThroughTurnEnd?.(pick.level);   // stufe-ok: Ability-Stapelhöhe (kein Spell)
     const committed = await mctsGatedActivation(engine, helpers, `free-ability ${pick.abilityName}`,
       () => helpers.doActivateFreeAbility(helpers.room, cpuIdx, abilityNutzlast(pick)),
-      { alwaysCommit: pickAbilityAlwaysCommit || Leitplanken.vorrang(engine, cpuIdx, { art: 'faehigkeit', cardName: pick.abilityName, heroIdx: pick.heroIdx }) > 0 });   // Deck-Leitplanke: „jetzt unbedingt"
+      { ...(bisZugende ? { evaluateThroughTurnEnd: true, vergleichOhneSie: true, overrideThreshold: MCTS_ACTIVATION_GATE_THRESHOLD } : {}), alwaysCommit: pickAbilityAlwaysCommit || Leitplanken.vorrang(engine, cpuIdx, { art: 'faehigkeit', cardName: pick.abilityName, heroIdx: pick.heroIdx }) > 0 });   // Deck-Leitplanke: „jetzt unbedingt"
     const nowClaimed = gs.hoptUsed?.[hoptKey] === gs.turn;
     // Karten, die den Engine-Schlüssel nach erfolgreicher Auflösung
     // wieder freigeben, weil sie mehrere Nutzungen pro Runde haben
@@ -3021,7 +3106,7 @@ function snapshotProgress(engine) {
   // Deck, Ablage und verbrauchte Einmal-Sperren zählen mit: Choir legen, dafür suchen und sie wieder opfern lässt Hand, Gold und belegte Zonen gleich —
   // ohne sie galt der Durchgang als Stillstand, und die gesuchte Karte blieb für die Action Phase ungenutzt liegen (28.12.2026).
   const sperren = Object.values(engine.gs.hoptUsed || {}).filter(t => t === engine.gs.turn).length;
-  return ps.hand.length + '|' + ps.gold + '|' + supportCount + '|' + ps.abilityGivenThisTurn.filter(Boolean).length
+  return ps.hand.length + '|' + (ps.creationZone || []).length + '|' + (ps.coolnessStack || []).length + '|' + ps.gold + '|' + supportCount + '|' + ps.abilityGivenThisTurn.filter(Boolean).length
     + '|' + (ps.mainDeck || []).length + '|' + (ps.discardPile || []).length + '|' + (ps.deletedPile || []).length + '|' + sperren;
 }
 
@@ -3096,6 +3181,7 @@ async function playDiscardSensitiveCreatures(engine, helpers) {
   if (!ps) return;
   const cardDB = engine._getCardDB();
   const tried = new Set();
+  const triedSchluessel = (name, idx, ausVorrat) => `${name}|${ausVorrat ? 'v' : ''}${idx}`;
 
   for (let safety = 0; safety < 12; safety++) {
     if (!stillCpuTurn(engine, cpuIdx)) return marke(engine, `aus:playDiscardSensitiveCreatures#1:still@zug${engine.gs.turn}p${engine.gs.activePlayer}ph${engine.gs.currentPhase}`);
@@ -3108,8 +3194,7 @@ async function playDiscardSensitiveCreatures(engine, helpers) {
       const cd = cardDB[cardName];
       if (!cd || cd.cardType !== 'Creature') continue;
       if ((cd.subtype || '').toLowerCase() === 'surprise') continue;
-      const triedKey = cardName + '|' + handIdx;
-      if (tried.has(triedKey)) continue;
+      if (tried.has(triedSchluessel(cardName, handIdx, ausVorrat))) continue;
       const script = loadCardEffect(cardName);
       if (!script) continue;
       if (script.cpuSkipProactive) continue;
@@ -3140,8 +3225,10 @@ async function playDiscardSensitiveCreatures(engine, helpers) {
       }
       // Leitplanken wie im Gratis-Pfad (z. B. kein Tausch, der Dark Deepsea God die Tribute nimmt).
       if (Leitplanken.veto(engine, cpuIdx, { art: 'karte', cardName, cardType: cd.cardType, heroIdx, zusatz: true, zoneSlot })) continue;
-      pick = { cardName, handIdx, heroIdx, zoneSlot };
+      pick = { cardName, handIdx, heroIdx, zoneSlot, fromCreation: ausVorrat };
       break;
+    }
+    if (pick) break;
     }
     if (!pick) return;
 
@@ -3187,10 +3274,9 @@ async function playDiscardSensitiveCreatures(engine, helpers) {
       } catch {}
     }
     cpuLog(`      ← discard-sensitive "${pick.cardName}" ${committed && placed ? 'OK' : 'SKIPPED/FAILED'}`);
-    if (!committed || !placed) tried.add(pick.cardName + '|' + pick.handIdx);
+    if (!committed || !placed) tried.add(triedSchluessel(pick.cardName, pick.handIdx, pick.fromCreation));
     await pauseAction(engine);
   }
-  }   // Ende des zweiten Quellen-Durchgangs
 }
 
 // ─── Artifacts ──────────────────────────────────────────────────────────
@@ -3242,14 +3328,14 @@ async function playArtifacts(engine, helpers, opts = {}) {
         // Probe: scharf stellen, planen, ggf. wieder zuruecknehmen.
         engine.armFreeArtifact(cpuIdx, hi, hero.name);
         let best = null;
-        for (let handIdx = 0; handIdx < (ps.hand || []).length; handIdx++) {
-          const cardName = ps.hand[handIdx];
+        for (const { liste, ausVorrat } of cpuQuellen(engine, ps, cpuIdx)) for (let handIdx = 0; handIdx < liste.length; handIdx++) {
+          const cardName = liste[handIdx];
           if (tried.has(cardName)) continue;
           const cd = cardDB[cardName];
           if (!cd || cd.cardType !== 'Artifact' || (cd.cost || 0) <= 0) continue;
           if (!engine.hatFestenPreis(cardName)) continue;
           if (Leitplanken.veto(engine, cpuIdx, { art: 'artefakt', cardName })) continue;
-          const plan = planArtifactPlay(engine, cpuIdx, cardName, handIdx, cd);
+          const plan = planArtifactPlay(engine, cpuIdx, cardName, handIdx, cd, ausVorrat);
           if (plan && (!best || (cd.cost || 0) > best.cost)) best = { plan, cost: cd.cost || 0 };
         }
         if (!best) { engine.disarmFreeArtifact(cpuIdx); continue; }
@@ -3261,32 +3347,33 @@ async function playArtifacts(engine, helpers, opts = {}) {
     }
 
     let pick = null;
-    for (const { liste: _liste, ausVorrat } of cpuQuellen(engine, ps, cpuIdx)) {
+    // Hand, dann Crestinas Vorrat (der Handindex zählt je Quelle).
+    const _alle = cpuQuellen(engine, ps, cpuIdx).flatMap(q => q.liste.map((name, idx) => ({ name, idx, ausVorrat: q.ausVorrat })));
     // v657: bei scharfem Gratis-Kauf das TEUERSTE planbare Artefakt
     // zuerst (Handreihenfolge sonst wie gehabt).
-    const _reihenfolge = [..._liste.keys()];
+    const _reihenfolge = [..._alle.keys()];
     if (engine.freeArtifactArmed?.(cpuIdx)) {
-      _reihenfolge.sort((a, b) => ((cardDB[_liste[b]]?.cost || 0) - (cardDB[_liste[a]]?.cost || 0)) || (a - b));
+      _reihenfolge.sort((a, b) => ((cardDB[_alle[b].name]?.cost || 0) - (cardDB[_alle[a].name]?.cost || 0)) || (a - b));
     }
     // Deck-Leitplanke mit `vorrang` 'artefakt' (Debt-O-Tron: erst teure Käufe mit Kents Kredit, dann Damage Fees):
     // höherer Vorrang zuerst, sonst bleibt die Reihenfolge (stabil). Ohne Vorrang ändert sich nichts.
     const _artVorrang = new Map();
     for (const i of _reihenfolge) {
-      const n = _liste[i];
+      const n = _alle[i].name;
       if (!_artVorrang.has(n) && cardDB[n]?.cardType === 'Artifact') _artVorrang.set(n, Leitplanken.vorrang(engine, cpuIdx, { art: 'artefakt', cardName: n }));
     }
     if ([..._artVorrang.values()].some(v => v > 0)) {
-      _reihenfolge.sort((a, b) => ((_artVorrang.get(_liste[b]) || 0) - (_artVorrang.get(_liste[a]) || 0)));
+      _reihenfolge.sort((a, b) => ((_artVorrang.get(_alle[b].name) || 0) - (_artVorrang.get(_alle[a].name) || 0)));
     }
-    for (const handIdx of _reihenfolge) {
-      const cardName = _liste[handIdx];
+    for (const _platz of _reihenfolge) {
+      const { name: cardName, idx: handIdx, ausVorrat } = _alle[_platz];
       if (tried.has(cardName)) continue;
       const cd = cardDB[cardName];
       if (!cd || cd.cardType !== 'Artifact') continue;
       if (opts.nurZugschluss && !(Leitplanken.vorrang(engine, cpuIdx, { art: 'artefaktZugschluss', cardName }) > 0)) continue;
       const _lpVeto = Leitplanken.veto(engine, cpuIdx, { art: 'artefakt', cardName });
       if (_lpVeto) { if (!engine._inMctsSim) cpuLog(`      ⏸ artifact "${cardName}" — Leitplanke ${_lpVeto}: jetzt nicht`); continue; }
-      const plan = planArtifactPlay(engine, cpuIdx, cardName, handIdx, cd);
+      const plan = planArtifactPlay(engine, cpuIdx, cardName, handIdx, cd, ausVorrat);
       if (plan) { pick = plan; break; }
     }
     if (!pick) { _entschaerfen(); return; }
@@ -3297,7 +3384,7 @@ async function playArtifacts(engine, helpers, opts = {}) {
     // discards itself (-1 from hand) AND tutors a new card (+1 to hand),
     // leaving the hand size unchanged. The per-name count drops 1→0
     // when Glove resolves regardless of what tutored card was added.
-    const myCardCountBefore = ps.hand.filter(n => n === pick.cardName).length;
+    const myCardCountBefore = kopienZahl(ps, pick.cardName);
     cpuLog(`      → play artifact "${pick.cardName}" (${pick.kind}) hero=${pick.heroIdx}`);
     const actionFn = async () => {
       if (pick.kind === 'equipment' || pick.kind === 'artifactCreature') {
@@ -3382,7 +3469,7 @@ async function playArtifacts(engine, helpers, opts = {}) {
           || healDecision === 'play',
         evaluateThroughTurnEnd: pickEvalThroughTurnEnd,
       });
-    const myCardCountAfter = ps.hand.filter(n => n === pick.cardName).length;
+    const myCardCountAfter = kopienZahl(ps, pick.cardName);
     // Magic Gems können per keepInHand in der Hand BLEIBEN (discard einer
     // anderen Karte) — der Per-Name-Zähler meldet dann fälschlich FAILED
     // und `tried` sperrte die Karte. Der HOPT-Claim ist das verlässliche
@@ -3403,7 +3490,6 @@ async function playArtifacts(engine, helpers, opts = {}) {
     if (!committed || !consumed) { tried.add(pick.cardName); _entschaerfen(); }
     await pauseAction(engine);
   }
-  }   // Ende des zweiten Quellen-Durchgangs
   _entschaerfen();
 }
 
@@ -3436,7 +3522,13 @@ function cpuArtifactCost(engine, pi, cardName, handIdx, opts) {
   }
 }
 
-function planArtifactPlay(engine, pi, cardName, handIdx, cardData) {
+function planArtifactPlay(engine, pi, cardName, handIdx, cardData, ausVorrat = false) {
+  if (!ausVorrat) return _planArtifactPlay(engine, pi, cardName, handIdx, cardData);
+  // Crestinas Vorrat: Rabatte und Kopien hängen an Handplätzen (-1), die Karte zählt nicht zur Hand — wie der Server.
+  const plan = spielfrageNichtAusHand(engine.gs.players[pi], () => _planArtifactPlay(engine, pi, cardName, -1, cardData));
+  return plan && { ...plan, handIdx, fromCreation: true };
+}
+function _planArtifactPlay(engine, pi, cardName, handIdx, cardData) {
   const gs = engine.gs;
   const ps = gs.players[pi];
 
@@ -3756,15 +3848,15 @@ async function playPotions(engine, helpers, { nurKartenvorteil = false } = {}) {
       if (nurKartenvorteil && !(loadCardEffect(cardName)?.cpuMeta?.handValueAsCardDraw > 1)) continue;
       // Deck-Leitplanke: „jetzt nicht" (z. B. Zieh-Tränke, wenn das eigene Deck schon dünn ist). Nicht in `tried`.
       if (Leitplanken.veto(engine, cpuIdx, { art: 'trank', cardName })) continue;
-      if (!isPotionPlayable(engine, cpuIdx, cardName)) continue;
+      if (!quellenFrage(ps, ausVorrat, () => isPotionPlayable(engine, cpuIdx, cardName))) continue;
       // Deck-Leitplanke: `vorrang` > 0 sortiert (nach zwei Potions ist für den Zug Schluss) und hebt das Wert-Gate auf; ohne Vorrang gilt die Reihenfolge der Hand.
       const rang = Leitplanken.vorrang(engine, cpuIdx, { art: 'trank', cardName });
-      if (!pick || rang > pick.rang) pick = { cardName, handIdx, rang };
+      if (!pick || rang > pick.rang) pick = { cardName, handIdx, rang, fromCreation: ausVorrat };
+    }
     }
     if (!pick) return;
 
-    const handLenBefore = ps.hand.length;
-    const potCountBefore = ps.hand.filter(n => n === pick.cardName).length;
+    const potCountBefore = kopienZahl(ps, pick.cardName);
     cpuLog(`      → use potion "${pick.cardName}"`);
     const actionFn = async () => {
       await helpers.doUsePotion(helpers.room, cpuIdx, {
@@ -3796,13 +3888,12 @@ async function playPotions(engine, helpers, { nurKartenvorteil = false } = {}) {
     // Draw-Potions (Elixir of Quickness: −1 Potion, +3 Karten) lassen
     // die Hand NETTO WACHSEN; das alte shrank-Kriterium loggte dann
     // fälschlich SKIPPED/FAILED und sperrte weitere Kopien via tried.
-    const potCountAfter = ps.hand.filter(n => n === pick.cardName).length;
+    const potCountAfter = kopienZahl(ps, pick.cardName);
     const consumed = potCountAfter < potCountBefore;
     cpuLog(`      ← potion "${pick.cardName}" ${committed && consumed ? 'OK' : 'SKIPPED/FAILED'}`);
     if (!committed || !consumed) tried.add(pick.cardName);
     await pauseAction(engine);
   }
-  }   // Ende des zweiten Quellen-Durchgangs
 }
 
 // Spielgestalter-Entscheidung 17.11.2026 (Warnungsprinzip): Ziele, auf die ein Status nicht wirken wird (freeze_immune …), bleiben fuer den MENSCHEN waehlbar (der Picker warnt, `wirkungslos` am Ziel,
@@ -3862,8 +3953,10 @@ async function placeSurprises(engine, helpers) {
       if (!script?.isSurprise) continue;
       const placement = pickSurprisePlacement(engine, cpuIdx, cd);
       if (!placement) continue;
-      pick = { cardName, handIdx, ...placement };
+      pick = { cardName, handIdx, ...placement, fromCreation: ausVorrat };
       break;
+    }
+    if (pick) break;
     }
     if (!pick) return;
 
@@ -3881,7 +3974,6 @@ async function placeSurprises(engine, helpers) {
     if (!shrank) tried.add(pick.cardName);
     await pauseAction(engine);
   }
-  }   // Ende des zweiten Quellen-Durchgangs
 }
 
 /** Verdeckte eigene Surprises, die entbehrlichste zuerst: erst die, die ihr Hero gerade nicht aktivieren kann, sonst nach gelerntem Kartenwert. */
@@ -4027,7 +4119,8 @@ function cardHasAnyViableEnemyTarget(engine, cpuIdx, cardName, cardData) {
   if (targets.some(t => t.owner === cpuIdx || t.owner == null)) return true;
   // All remaining targets are enemy-side. At least one must be non-immune.
   const _td = cardDealsTrueDamage(cardName);
-  return targets.some(t => !isTargetImmune(engine, t, _td));
+  const _lz = nurLaehmend(cardData, null);
+  return targets.some(t => !isTargetImmune(engine, t, _td, _lz));
 }
 
 // ─── Ascension / virtual-school helpers ─────────────────────────────────
@@ -4113,7 +4206,7 @@ function cardIsAscensionCriticalForAnyHero(engine, pi, cardName, cardData) {
 // this check, but the same per-hero rule applies.
 function candidateProgressesAscension(engine, pi, candidate, cardDB) {
   if (!candidate || candidate.cardType === 'AbilityAction'
-      || candidate.cardType === 'HeroEffectAction' || candidate.cardType === 'KreaturEffektAktion') return false;
+      || candidate.cardType === 'HeroEffectAction' || candidate.cardType === 'KreaturEffektAktion' || candidate.charmedOwner != null) return false;
   const hi = candidate.heroIdx;
   if (hi == null) return false;
   const cd = cardDB[candidate.cardName];
@@ -4399,6 +4492,8 @@ async function fireAdditionalActions(engine, helpers) {
     // CPU exhausts all other plays before committing to the
     // turn-ending one.
     const handOrder = [];
+    // Hand, dann Crestinas Vorrat; `handOrder` zeigt in diese Liste, der Handindex zählt je Quelle.
+    const alle = cpuQuellen(engine, ps, cpuIdx).flatMap(q => q.liste.map((name, idx) => ({ name, idx, ausVorrat: q.ausVorrat })));
     // ── Opfer-Bedingung erfüllt → Karte vorziehen (gelernt) ──────────
     // Als Ruling: sind die Voraussetzungen für eine Opfer-Beschwörung
     // gerade erfüllt (bei Deepsea "2 Lv-2-Kreaturen bounce-bar" = "DDG
@@ -4412,13 +4507,13 @@ async function fireAdditionalActions(engine, helpers) {
     // wie bisher, und der Trainer kann die Regel auch widerlegen.
     const _specFirst = [];
     if (deckProfile.specReadyPrior(engine, cpuIdx) > 0) {
-      for (let i = 0; i < ps.hand.length; i++) {
+      for (let i = 0; i < alle.length; i++) {
         try {
-          if (deckProfile.sacrificeSpecReady(engine, cpuIdx, ps.hand[i])) _specFirst.push(i);
+          if (deckProfile.sacrificeSpecReady(engine, cpuIdx, alle[i].name)) _specFirst.push(i);
         } catch { /* defensiv */ }
       }
       if (_specFirst.length) {
-        cpuLog(`  fireAdditionalActions: Opfer-Bedingung erfüllt → ${_specFirst.map(i => ps.hand[i]).join(', ')} vorgezogen`);
+        cpuLog(`  fireAdditionalActions: Opfer-Bedingung erfüllt → ${_specFirst.map(i => alle[i].name).join(', ')} vorgezogen`);
         handOrder.push(..._specFirst);
       }
     }
@@ -4437,7 +4532,7 @@ async function fireAdditionalActions(engine, helpers) {
     // Handreihenfolge exakt wie bisher. `cpuDeferUntilLast` bleibt
     // die harte Nachhut und wird von der Sortierung nicht angetastet.
     const _orderScore = (i) => {
-      const nm = ps.hand[i];
+      const nm = alle[i].name;
       let s = 0;
       try {
         const v = deckProfile.learnedCardValue(engine, cpuIdx, nm);
@@ -4466,9 +4561,9 @@ async function fireAdditionalActions(engine, helpers) {
     // Karte, die er finanziert.
     // Ohne den Vertrag ändert sich nichts (Liste bleibt leer).
     const _vanguard = [];
-    for (let i = 0; i < ps.hand.length; i++) {
+    for (let i = 0; i < alle.length; i++) {
       if (_specFirst.includes(i)) continue;
-      const pr = loadCardEffect(ps.hand[i])?.cpuMeta?.playOrderPriority;
+      const pr = loadCardEffect(alle[i].name)?.cpuMeta?.playOrderPriority;
       if (typeof pr === 'number') _vanguard.push({ i, pr });
     }
     // Gleichstand innerhalb der Vorhut entscheidet das GELERNTE Ranking,
@@ -4481,14 +4576,14 @@ async function fireAdditionalActions(engine, helpers) {
       || (a.i - b.i));
     const _vanIdx = _vanguard.map(o => o.i);
     const _mainIdx = [], _lastIdx = [];
-    for (let i = 0; i < ps.hand.length; i++) {
+    for (let i = 0; i < alle.length; i++) {
       if (_specFirst.includes(i) || _vanIdx.includes(i)) continue;   // schon vorgezogen
-      const s = loadCardEffect(ps.hand[i]);
+      const s = loadCardEffect(alle[i].name);
       (s?.cpuMeta?.cpuDeferUntilLast ? _lastIdx : _mainIdx).push(i);
     }
     handOrder.push(..._vanIdx, ..._rank(_mainIdx), ..._rank(_lastIdx));
-    for (const handIdx of handOrder) {
-      const cardName = ps.hand[handIdx];
+    for (const _platz of handOrder) {
+      const { name: cardName, idx: handIdx, ausVorrat } = alle[_platz];
       const cd = cardDB[cardName];
       if (!cd) continue;
       const ct = cd.cardType;
@@ -4528,10 +4623,10 @@ async function fireAdditionalActions(engine, helpers) {
       // und z. B. Friendships Frei-Zauber verfiel jede Runde. Jetzt:
       // Heuristik-Held zuerst (bester Caster gewinnt bei Deckung),
       // danach alle übrigen legalen Helden auf Deckung prüfen.
-      const prefHero = pickHeroForActionCard(engine, cpuIdx, cd, cardName, handIdx);   // Als Ruling (Al 26.10.): je Handkopie
+      const prefHero = pickHeroForActionCard(engine, cpuIdx, cd, cardName, ausVorrat ? undefined : handIdx);   // Als Ruling (Al 26.10.): je Handkopie
       if (prefHero < 0) { swapDiag(engine, `summon:kein-held:${cardName}`); continue; }
       const heroOrder = [prefHero];
-      for (const e of listEligibleHeroesForActionCard(engine, cpuIdx, cd, handIdx)) {
+      for (const e of listEligibleHeroesForActionCard(engine, cpuIdx, cd, ausVorrat ? undefined : handIdx)) {
         if (e.hi !== prefHero) heroOrder.push(e.hi);
       }
       let heroIdx = -1;
@@ -4559,7 +4654,7 @@ async function fireAdditionalActions(engine, helpers) {
           ? pickCreatureZoneSlot(engine, cpuIdx, hi, cardName) : -1;
         if (ct === 'Creature' && trySlot < 0) { swapDiag(engine, `summon:kein-slot:${cardName}`); continue; }
         const v = engine.validateActionPlay(cpuIdx, cardName, handIdx, hi, [ct],
-          ct === 'Creature' ? { zoneSlot: trySlot } : undefined);
+          { fromCreation: ausVorrat, ...(ct === 'Creature' ? { zoneSlot: trySlot } : {}) });
         if (!v) { swapDiag(engine, `summon:illegal:${cardName}`); continue; }
         if (!v.isMainPhase) { swapDiag(engine, `summon:falsche-phase:${cardName}`); continue; }
         // Dasselbe `canSummon`-Gate wie der Server (siehe cpuCanSummonHere).
@@ -4609,7 +4704,7 @@ async function fireAdditionalActions(engine, helpers) {
         break;
       }
       if (heroIdx < 0) { swapDiag(engine, `summon:kein-held-uebrig:${cardName}`); continue; }
-      pick = { cardName, handIdx, heroIdx, cardType: ct, presetSlot: _presetSlot, inherent: _presetInherent };
+      pick = { cardName, handIdx, fromCreation: ausVorrat, heroIdx, cardType: ct, presetSlot: _presetSlot, inherent: _presetInherent };
       break;
     }
     if (!pick) {
@@ -6416,6 +6511,7 @@ async function attachAbilities(engine, helpers) {
         }
       }
     }
+    }
 
     let pick = null;
     let tierLabel = '';
@@ -6455,7 +6551,6 @@ async function attachAbilities(engine, helpers) {
     cpuLog(`      ← ability "${pick.cardName}" done`);
     await pauseAction(engine);
   }
-  }   // Ende des zweiten Quellen-Durchgangs
 }
 
 /**
@@ -8470,8 +8565,7 @@ function cpuPickTargets(engine, validTargets, config, promptedPlayerIdx) {
   // Als Heilkarte gelesen, fand die Heil-Wahl kein Ziel und die CPU brach die
   // abbrechbare Zielwahl ab — die Attacke verpuffte (Ghuanjuns Combo-Folge-
   // Attacken laufen ohne MCTS-Zielplan genau durch diesen Pfad).
-  const isHealCard = looksLikeHeal(cd, config)
-    && !(config?.isHeal !== true && cd?.cardType === 'Attack' && damageAmount > 0);
+  const isHealCard = looksLikeHeal(cd, config);   // kennt den Schaden der Zielwahl
   const isBuffCard = !isHealCard && looksLikeBuff(cd, config);
 
   // Multi-select bound: promptMultiTarget passes `maxTotal`, simpler callers
@@ -8523,13 +8617,14 @@ function cpuPickTargets(engine, validTargets, config, promptedPlayerIdx) {
       damageType: config.damageType || (cd?.cardType === 'Attack' ? 'attack' : 'destruction_spell'),
       cancellable: config.cancellable !== false,
       trueDamage: _trueDmg,
+      laehmend: nurLaehmend(cd, config),
     };
     const picks = pickEnemyTargets(engine, enemyTargets, damage, maxSelect, heldZusatz, _aoeOpts);
     if (picks.length) return picks.map(p => p.id);
     // All enemy targets are immune. If the prompt is cancellable, decline
     // to avoid wasting the Attack/Spell/effect; the card stays in hand.
     // If it's not cancellable, fall through so we still pick SOMETHING.
-    const allEnemyImmune = enemyTargets.every(t => isTargetImmune(engine, t, _trueDmg));
+    const allEnemyImmune = enemyTargets.every(t => isTargetImmune(engine, t, _trueDmg, _aoeOpts.laehmend));
     if (allEnemyImmune && config.cancellable !== false) return [];
     // Nicht abbrechbar (Pflicht-Wirken: Chaos-Diamond, Friedhelm …) und kein Gegner angreifbar: ein SCHÄDLICHER Effekt verpufft an einem
     // geschützten Gegner, statt über den Rückfall unten (Verbündete bzw. erstes Listenziel der Engine) die eigene Seite zu treffen.
@@ -8867,6 +8962,15 @@ function cpuQuellen(engine, ps, cpuIdx) {
       ausVorrat: true,
     },
   ];
+}
+
+/** Kopien einer Karte auf der Hand und in Crestinas Vorrat (Erfolgsprüfung nach dem Ausspielen). */
+function kopienZahl(ps, cardName) {
+  return [...(ps.hand || []), ...(ps.creationZone || [])].filter(n => n === cardName).length;
+}
+/** Spielbarkeitsfrage wie der Server: eine Karte aus dem Vorrat zählt nicht zur Hand. */
+function quellenFrage(ps, ausVorrat, fn) {
+  return ausVorrat ? spielfrageNichtAusHand(ps, fn) : fn();
 }
 
 function cpuGenericChoice(engine, promptData, promptedPlayerIdx) {
@@ -10249,7 +10353,10 @@ function isLikelyNegation(cd) {
 
 function looksLikeHeal(cd, config) {
   if (!cd && !config) return false;
-  if (config?.isHeal === true) return true;
+  if (config?.isHeal === true || config?.isHealing === true) return true;
+  // Was die Zielwahl selbst sagt, geht vor dem Kartentext: Schaden oder eine Lähmung ist keine Heilung, auch wenn die Karte nebenbei „heal" sagt
+  // (Frost Breaker, Mischief Militia - Thaw Blader, Fruit Bat, Petrifying Potion).
+  if (config && (inferDamage(config) > 0 || LAEHMUNG.has(config.appliesStatus))) return false;
   // „cannot be healed" (Cold Coffin, Forbidden Curse of Aging, Stinky Stables …) sperrt Heilung, es heilt nicht
   const effect = (cd?.effect || '').toLowerCase().replace(/\bcan(?:not|'t| not| no longer)\b[^.]*?\bhealed\b/g, '');
   // "heal", "restore N HP", "recover"
@@ -10262,8 +10369,10 @@ function looksLikeHeal(cd, config) {
 function looksLikeBuff(cd, config) {
   if (!cd) return false;
   if (config?.isBuff === true) return true;
+  if (config && inferDamage(config) > 0) return false;
   const effect = (cd.effect || '').toLowerCase();
   if (/\bincreas(e|es|ed) (the )?(attack|hp|max hp)/.test(effect)) return true;
+  if (/\bchoose (?:a|any|another) (?:target|hero|creature)[^.]*\bincrease its (?:current and )?(?:max )?(?:attack|hp)\b/.test(effect)) return true;   // Life Serum, Future Tech Doping
   if (/gain(s)? (\d+|an?) /.test(effect) && /attack|hp/.test(effect)) return true;
   return false;
 }
@@ -10395,7 +10504,7 @@ function simulateDamageTargetScore(engine, target, damage, ownerIdx) {
 // Check whether a target is fully immune — damage / targeting effects
 // against it will fizzle entirely. Returns true for:
 //   • first-turn grace shield on the target's owner
-//   • hero-level generic `immune` status (CC immune)
+//   • `immune` (Nachschutz nach Freeze/Stun) NUR für reine Freeze-/Stun-/Negate-Effekte (`nurLaehmend`) — Schaden, Burn und Poison kommen durch
 //   • hero petrified via Baihu (stunned + _baihuPetrify)
 //   • hero charmed by someone other than its owner (Charme Lv3 damage-immune)
 //   • creature that's face-down (surprise), targeting_immune, control_immune,
@@ -10412,7 +10521,17 @@ function cardDealsTrueDamage(cardName) {
   try { return !!loadCardEffect(cardName)?.damageCannotBeReducedOrNegated; } catch { return false; }
 }
 
-function isTargetImmune(engine, target, trueDamage = false) {
+const LAEHMUNG = new Set(['frozen', 'stunned', 'negated', 'bound']);   // was der Nachschutz `immune` abhält (`CC_STATUSES` der Engine)
+/** Bewirkt diese Karte/Zielwahl NUR eine Lähmung (kein Schaden, kein Burn/Poison)? Nur dann ist ein Hero mit `immune` ein vergebliches Ziel. */
+function nurLaehmend(cd, config) {
+  if (config && inferDamage(config) > 0) return false;
+  const text = String(cd?.effect || '');
+  if (/\bdamage\b/i.test(text)) return false;
+  if (typeof config?.appliesStatus === 'string') return LAEHMUNG.has(config.appliesStatus);
+  return /\b(?:freez|frozen|stun|negat)/i.test(text) && !/\b(?:burn|poison|defeat|control|steal)/i.test(text);
+}
+
+function isTargetImmune(engine, target, trueDamage = false, laehmend = false) {
   const gs = engine.gs;
   if (!target) return false;
   if (target.owner != null && gs.firstTurnProtectedPlayer === target.owner) return true;
@@ -10420,7 +10539,7 @@ function isTargetImmune(engine, target, trueDamage = false) {
   if (target.type === 'hero') {
     const hero = gs.players[target.owner]?.heroes?.[target.heroIdx];
     if (!hero || hero.hp <= 0) return true;
-    if (hero.statuses?.immune) return true;
+    if (laehmend && hero.statuses?.immune) return true;
     if (!trueDamage && (hero.statuses?.stunned?._petrified || hero.statuses?.stunned?._baihuPetrify)) return true;   // v1085 (True Damage durchschlaegt, s. cardDealsTrueDamage)
     if (hero.charmedBy != null && hero.charmedBy !== target.owner) return true;
     // Submerged (Als Demo-Befund, damage_blocked reason 'submerged'):
@@ -10575,7 +10694,7 @@ function pickEnemyTargets(engine, enemyTargets, damage, maxSelect, heldZusatz = 
   // and the user explicitly wants to avoid wasting effects on them. If this
   // empties the pool, the caller (cpuPickTargets) will decline cancellable
   // prompts, which cancels the spell and leaves the card in hand.
-  let viable = enemyTargets.filter(t => !isTargetImmune(engine, t, !!aoeOpts?.trueDamage));
+  let viable = enemyTargets.filter(t => !isTargetImmune(engine, t, !!aoeOpts?.trueDamage, !!aoeOpts?.laehmend));
   if (viable.length === 0) return [];
   // ★ W83a (Al 27.10.2026: "Geschuetzte, die bereits zum Zeitpunkt der Evaluation geschuetzt sind, sollen ueberall nicht einbezogen werden"): Kreaturen, die die Wirkung nachweislich nicht
   // nehmen (SICHERER Schutz laut `engine.kreaturGeschuetztVor`: Schadensimmunitaet, Anti Magic, Erstrunden-Schutz, Zielschutz …), fallen als Ziel heraus; WEICH Geschuetzte (bereite
@@ -11006,8 +11125,13 @@ function pickBuffTarget(engine, ownTargets, cardName) {
   // alive & functional. Fall through to the regular random pick only when
   // no Ascended candidate is in the pool.
   const ascended = final.filter(t => targetIsAscendedOrAscendableHero(engine, t));
-  if (ascended.length) return randomOf(ascended);
-  return randomOf(final);
+  const wahl = ascended.length ? ascended : final;
+  // Mehr aktuelle HP (Life Serum) helfen dem Hero am meisten, der am wenigsten hat.
+  if (heroes.length && /increase its current and max hp/i.test(engine._getCardDB()[cardName]?.effect || '')) {
+    const hp = (t) => engine.gs.players[t.owner]?.heroes?.[t.heroIdx]?.hp ?? Infinity;
+    return wahl.reduce((a, b) => (hp(b) < hp(a) ? b : a));
+  }
+  return randomOf(wahl);
 }
 
 // ─── Helpers for targeting ────────────────────────────────────────────
@@ -14201,7 +14325,7 @@ function evaluateStateRoh(engine, cpuIdx) {
   let oppMaxAtk = 0;
   for (const h of (opp.heroes || [])) {
     if (!h?.name || h.hp <= 0) continue;
-    if (h.statuses?.frozen || h.statuses?.stunned || h.statuses?.negated) continue;
+    if (h.statuses?.frozen || h.statuses?.stunned || h.statuses?.negated || h.statuses?.bound) continue;   // bound: keine Actions in seinem nächsten Zug (Skeleton Death Knight)
     const a = h.atk || 0;
     if (a > oppMaxAtk) oppMaxAtk = a;
   }
@@ -14393,12 +14517,12 @@ async function applyActionCandidate(engine, helpers, candidate) {
     if (zoneSlot < 0) return false;
     maybeSetCrossSideHint(engine, cpuIdx, cardName);
         await helpers.doPlayCreature(helpers.room, cpuIdx, {
-      cardName, handIndex: handIdx, heroIdx, zoneSlot,
+      cardName, handIndex: handIdx, heroIdx, zoneSlot, fromCreation: candidate.fromCreation || undefined,
     });
   } else if (cardType === 'Spell' || cardType === 'Attack') {
     noteDamageImpact(engine, cpuIdx, cardName);
     await helpers.doPlaySpell(helpers.room, cpuIdx, {
-      cardName, handIndex: handIdx, heroIdx,
+      cardName, handIndex: handIdx, heroIdx, fromCreation: candidate.fromCreation || undefined, charmedOwner: candidate.charmedOwner,
       // Kreatur-Wirker-Kandidat (Wolflesia): die Kreatur wirkt, ihre Gewährung zahlt.
       ...(candidate.viaCreatureInstId != null ? { viaCreatureInstId: candidate.viaCreatureInstId } : {}),
     });
@@ -14955,6 +15079,23 @@ function mctsBuildVariationsFromRecord(record, { maxBranches = MCTS_MAX_BRANCHES
   return variations;
 }
 
+/** Kartenskript zur Beschreibung einer Gate-Aktivierung (null: kein Kartenname darin). */
+function gateSkript(desc) {
+  let m = /^(?:artifact|potion|spell|attack|free-ability|creature-effect|equip-effect|area|permanent|ascend|hand-activate|coolness-stack) (.+)$/.exec(desc);   // hand-activate: Hand-Aktivierungen (Luna Kiai) — ohne den Eintrag kam ihr cpuMeta nie an
+  if (!m) m = /^additional (?:Spell|Attack|Creature) (.+)$/.exec(desc);
+  return m ? loadCardEffect(m[1]) : null;
+}
+
+/** Aufschlag der Karte (`cpuMeta.activationScoreBonus`) und der Aktions-Cheats auf das Ergebnis einer Gate-Aktivierung. */
+function gateBonus(engine, desc) {
+  let bonus = 0;
+  const f = gateSkript(desc)?.cpuMeta?.activationScoreBonus, pi = engine._cpuPlayerIdx ?? engine.gs?.activePlayer;
+  if (typeof f === 'function' && typeof pi === 'number') {
+    try { const v = f(engine, pi, CPU_META_HELPERS); bonus = Number.isFinite(v) ? v : 0; } catch { bonus = 0; }
+  }
+  return bonus + heroEffectGateCheatBonus(engine, desc);
+}
+
 async function mctsGatedActivation(engine, helpers, desc, actionFn, options = {}) {
   if (istAbgebrochen(engine)) return false;
   // `alwaysCommit` — run the recon + variations to pick the best target plan,
@@ -15007,12 +15148,18 @@ async function mctsGatedActivation(engine, helpers, desc, actionFn, options = {}
     // outer LIVE call's deadline and Promise.race here would needlessly
     // arm a second timer per nested activation.
     if (engine._inMctsSim) {
+      if (engine._gateAusgelassen === desc) return false;
       try { await actionFn(); return true; }
       catch { return false; }
     }
-    if (await verliertDamit(engine, actionFn)) { cpuLog(`      [gate] ${desc}: die CPU verlöre damit → SKIP`); return false; }
+    // Ohne Suche trotzdem ein billiger Wertvergleich: was der CPU schadet, bleibt liegen (Runde 8, Nr. 18 — spät in der Partie spielte sie jede freie Karte blind).
+    const kurz = await kurzPruefung(engine, actionFn, desc, { jedenfalls: alwaysCommit || !!options.commitWithoutRecon });
+    if (!kurz.ok) { cpuLog(`      [gate] ${desc}: ${kurz.verliert ? 'die CPU verlöre damit' : `schadet (${kurz.gewinn.toFixed(1)})`} → SKIP`); return false; }
+    if (kurz.gewinn != null) cpuLog(`      [gate] ${desc}: kurz geprüft (${kurz.gewinn.toFixed(1)}) → COMMIT`);
+    if (kurz.plan) engine._mctsTargetPlan = [...kurz.plan];
     try { await _runWithCardHardcap(engine, desc, actionFn); return true; }
     catch { return false; }
+    finally { if (kurz.plan) delete engine._mctsTargetPlan; }
   }
 
   // Wrap the entire MCTS body in an overload-catch. If any of the
@@ -15061,7 +15208,11 @@ async function mctsGatedActivation(engine, helpers, desc, actionFn, options = {}
     _cpuLogSilent = true;
     try {
       unbekanntesAuswuerfeln(engine, cpuIdx, wurf);
-      if (evaluateThroughTurnEnd) { try { await rolloutRestOfTurn(engine, helpers); } catch {} }
+      if (evaluateThroughTurnEnd) {
+        // `vergleichOhneSie`: der Rest des Zuges holte eine kostenlose Aktivierung im Vergleichslauf sonst selbst nach, und der Unterschied wäre immer 0.
+        if (options.vergleichOhneSie) engine._gateAusgelassen = desc;
+        try { await rolloutRestOfTurn(engine, helpers); } catch {} finally { delete engine._gateAusgelassen; }
+      }
       skipScore = leafScore(engine, cpuIdx, 'gate');
       ohnehinVerloren = (await verlustStufe(engine, cpuIdx)) > 0;
     } finally {
@@ -15190,11 +15341,7 @@ async function mctsGatedActivation(engine, helpers, desc, actionFn, options = {}
   // effect, equip-effect, area, permanent, ascend, additional X).
   // `additional` and `hero-effect h<idx>` are non-name patterns and
   // resolve to null (falling through to the default threshold).
-  const cardScript = (() => {
-    let m = /^(?:artifact|potion|spell|attack|free-ability|creature-effect|equip-effect|area|permanent|ascend|hand-activate) (.+)$/.exec(desc);   // hand-activate: Hand-Aktivierungen (Luna Kiai) — ohne den Eintrag kam ihr cpuMeta nie an
-    if (!m) m = /^additional (?:Spell|Attack|Creature) (.+)$/.exec(desc);
-    return m ? loadCardEffect(m[1]) : null;
-  })();
+  const cardScript = gateSkript(desc);
   // Schwellen-Override: Aufrufer-seitig (options.overrideThreshold, für
   // situative Fälle wie die Rafflesia-Chain) VOR karten-seitig
   // (cpuMeta.activationGateThreshold). Der Aufrufer-Wert wurde bislang
@@ -15249,21 +15396,7 @@ async function mctsGatedActivation(engine, helpers, desc, actionFn, options = {}
   // als Senkung der Schwelle umgesetzt — entscheidungsgleich zu einem
   // Aufschlag auf best.score, lässt aber den geloggten Recon-Score
   // unverfälscht.
-  let scoreBonus = 0;
-  if (typeof cardScript?.cpuMeta?.activationScoreBonus === 'function') {
-    const gatePi = engine._cpuPlayerIdx ?? engine.gs?.activePlayer;
-    if (typeof gatePi === 'number') {
-      try {
-        const v = cardScript.cpuMeta.activationScoreBonus(engine, gatePi, CPU_META_HELPERS);
-        scoreBonus = Number.isFinite(v) ? v : 0;
-      } catch { scoreBonus = 0; }
-    }
-  }
-  // Aktions-Cheat-Bonus (Als Auftrag 5.10.): freie Hero-Effekte, die Aktionen herausschummeln (Yukana),
-  // senken die Schwelle um den Bonus — der Effekt feuert, solange er den Stand nicht um
-  // mehr als den Bonus verschlechtert. Die aktionskostenden (Zi, Chaos-Diamond, Friedhelm) laufen
-  // ueber das Ranking der Action Phase, nicht ueber dieses Gate.
-  scoreBonus += heroEffectGateCheatBonus(engine, desc);
+  const scoreBonus = gateBonus(engine, desc);   // samt Aktions-Cheat-Bonus (Als Auftrag 5.10.): freie Hero-Effekte, die Aktionen herausschummeln (Yukana)
   const threshold = ((typeof overrideThreshold === 'number')
     ? overrideThreshold
     : (evaluateThroughTurnEnd ? 30 : MCTS_ACTIVATION_GATE_THRESHOLD)) + lockDelta - heroFxDelta - scoreBonus;

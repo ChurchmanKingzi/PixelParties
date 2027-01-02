@@ -61,8 +61,8 @@ test('Sleeping Beauty nur, wenn der zweite Schlag etwas bringt und Arthor ihren 
   const w = (o) => LP.beautyWert(neu({ hand: [MOTHER], ...o }), 0);
   assert.ok(w({}) > 0, 'zweiter Kill an 400er-Heroes');
   assert.equal(w({ hp: [400, 300, 300] }), 0);
-  const immun = { immune: { duration: 1 } };
-  assert.equal(w({ gstat: [{}, immun, immun] }), 0, 'nur ein treffbares Ziel');
+  const immun = { immune: { duration: 1 } };   // Nachschutz nach Freeze/Stun: hält keinen Schaden ab (Runde 8, Nr. 20)
+  assert.equal(w({ gstat: [{}, immun, immun] }), w({}));
 });
 
 test('Jenny lässt Arthor Summoning Magic und Fighting und gräbt tief, solange ein Teil fehlt', () => {

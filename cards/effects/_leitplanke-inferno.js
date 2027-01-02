@@ -81,7 +81,7 @@ const danceZahl = (engine, pi) => new Set((spieler(engine, pi).discardPile || []
  */
 function gewinnt(engine, pi, n) {
   const gs = engine.gs, G = [], E = [];
-  gs.players.forEach((ps, s) => (ps.heroes || []).forEach(h => { if (lebt(h)) (engine.heroSideOf(s, h) === pi ? E : G).push({ h, tabu: gs.firstTurnProtectedPlayer === s || !!h.statuses?.immune || !!h.statuses?.shielded }); }));
+  gs.players.forEach((ps, s) => (ps.heroes || []).forEach(h => { if (lebt(h)) (engine.heroSideOf(s, h) === pi ? E : G).push({ h, tabu: gs.firstTurnProtectedPlayer === s || !!h.statuses?.shielded }); }));
   if (!G.length || spieler(engine, pi).damageLocked) return false;
   const alle = (d, dazu = () => true) => G.every(({ h, tabu }) => !tabu && h.hp <= d && dazu(h));
   if (n === HEAT) return alle(150, h => !!h.statuses?.burned);

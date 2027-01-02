@@ -69,11 +69,9 @@ function blindImpact(engine, pi, helpers) {
     if (!hero?.name || hero.hp <= 0) continue;
     alive++;
     const already = !!hero.statuses?.blinded;
-    // Ohne Helfer (Aufrufer ohne Bündel) nur der billige Immun-Check —
-    // die Heuristik bleibt dann konservativ statt falsch optimistisch.
     const blocked = immune
       ? immune(engine, { type: 'hero', owner: oi, heroIdx: hi })
-      : !!hero.statuses?.immune;
+      : false;
     if (already) { covered++; continue; }
     if (blocked) continue;
     covered++;

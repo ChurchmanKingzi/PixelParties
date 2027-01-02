@@ -62,7 +62,8 @@ module.exports = {
     return ziele(engine, pi, ctx._infighting, ctx.card?.id).length > 0;
   },
 
-  cpuMeta: { dealsDamage: false },
+  // CPU: gratis und ohne Nachteil; welche Creature sich lohnt, zeigt erst der Rest des Zuges (dort benutzt sie den geliehenen Effekt).
+  cpuMeta: { dealsDamage: false, alwaysCommit: true, evaluateThroughTurnEnd: true },
 
   async onCreatureEffect(ctx) {
     const engine = ctx._engine;

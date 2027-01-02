@@ -45,6 +45,9 @@ module.exports = {
   creatureEffect: true,
   requiresTarget: true,
 
+  // CPU: gratis und ohne Nachteil; „kann nicht handeln" sieht die Sofortbewertung kaum. Das Ziel sucht weiter die Zielwahl aus.
+  cpuMeta: { alwaysCommit: true },
+
   canActivateCreatureEffect(ctx) {
     const engine = ctx._engine;
     const pi = ctx.cardOwner;

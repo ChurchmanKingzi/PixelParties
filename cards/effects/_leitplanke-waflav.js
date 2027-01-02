@@ -169,7 +169,7 @@ function ziel(engine, pi, { validTargets, config } = {}) {
   if (titel === P.S) { const t = V.find(x => x.owner === pi && x.heroIdx === P.waflavIdx(engine, pi)); return t ? [t.id] : undefined; }
   if (titel === P.D) {   // Deep-Drowneds Schlag: der Hero, den genau diese Counter fällen, sonst der mit den wenigsten HP
     const d = 100 * (+(/(\d) times? to one target/.exec(config.description || '')?.[1]) || 1);
-    const w = (t) => { const x = engine.gs.players[t.owner]?.heroes?.[t.heroIdx]; return t.type !== 'hero' || !lebt(x) || engine.heroSideOf(t.owner, x) === pi || x.statuses?.immune ? -1 : x.statuses?.shielded ? 1 : x.hp <= d ? 2000 + x.hp : 1500 - x.hp / 10; };
+    const w = (t) => { const x = engine.gs.players[t.owner]?.heroes?.[t.heroIdx]; return t.type !== 'hero' || !lebt(x) || engine.heroSideOf(t.owner, x) === pi ? -1 : x.statuses?.shielded ? 1 : x.hp <= d ? 2000 + x.hp : 1500 - x.hp / 10; };
     const b = V.map(t => ({ t, w: w(t) })).filter(x => x.w >= 0).sort((x, y) => y.w - x.w)[0];
     return b ? [b.t.id] : undefined;
   }
@@ -180,7 +180,7 @@ function ziel(engine, pi, { validTargets, config } = {}) {
   const wert = (t) => {
     if (t.type === 'hero') {
       const x = engine.gs.players[t.owner]?.heroes?.[t.heroIdx];
-      if (!lebt(x) || engine.heroSideOf(t.owner, x) === pi || x.statuses?.immune) return -1;
+      if (!lebt(x) || engine.heroSideOf(t.owner, x) === pi) return -1;
       return x.statuses?.shielded ? 6 : x.hp <= d ? 260 + x.hp * 0.2 + (zaehlt ? 32 : 0) : d * (0.2 + 0.1 * d / x.hp) + (titel === P.HEAVY && !x.statuses?.stunned ? Math.min(12, (x.atk || 0) / 10) : 0);
     }
     const c = t.cardInstance || engine.cardInstances.find(y => y.zone === 'support' && y.owner === t.owner && y.heroIdx === t.heroIdx && y.zoneSlot === t.slotIdx);
