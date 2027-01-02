@@ -89,7 +89,7 @@ function lage(engine, pi) {
   return {
     cr, vorrat: zaehle(hand(engine, pi)), dk: zaehle(deck(engine, pi)), fbAblage: anzahl(ps.discardPile, FIREBALL), opfer: ps._creaturesSacrificedThisTurn || 0, arrived, occ,
     cala: heldFrei(engine, pi, CALA) ? idx(engine, pi, CALA) : -1, sm: [0, 1, 2].map(i => (handelt(ps.heroes?.[i]) && !ps.heroes[i].statuses?.bound ? stufe(engine, pi, i, SM) : -1)), frei: [0, 1, 2].map(i => freie(engine, pi, i)),
-    temple: templeLiegt(engine, pi), akt: aktionFrei(engine, pi), hps: engine.heroesControlledBy(engine.opponentOf(pi)).map(x => (geschuetzt || !lebt(x.hero) || x.hero.statuses?.immune ? 0 : x.hero.hp)), v: 0, erst: null,
+    temple: templeLiegt(engine, pi), akt: aktionFrei(engine, pi), hps: engine.heroesControlledBy(engine.opponentOf(pi)).map(x => (geschuetzt || !lebt(x.hero) ? 0 : x.hero.hp)), v: 0, erst: null,
   };
 }
 /** Restliche Schüsse eines Ruin Mourners in diesem Zug (höchstens vier). */

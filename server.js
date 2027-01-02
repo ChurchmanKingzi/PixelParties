@@ -280,13 +280,6 @@ function buildSupportStacks(room) {
   return out;
 }
 
-// Karten, deren Text die Kopienzahl im Deck freigibt („Your deck may
-// contain any number of …"). SPIEGEL von `UNLIMITED_COPY_CARDS` in
-// public/app-shared.jsx — laufen die beiden Listen auseinander, baut
-// der serverseitige Deckgenerator Decks, die der Deckbuilder nicht
-// zulaesst (oder umgekehrt).
-const UNLIMITED_COPY_CARDS = new Set(['Infinitely Reproducing Slime', 'Ritual Animal']);
-
 // ===== DAILY CHALLENGE =====
 // The most recent 12:00 Europe/Berlin (CET/CEST), as Unix-seconds ≤ nowSec.
 function mostRecentNoonCETSec(nowSec = Math.floor(Date.now() / 1000)) {
@@ -3528,19 +3521,12 @@ function campaignDeckLegal(deck) {
 // ── PIXEL ACADEMY (public/academy/) ──
 // Die Academy führt Sammlung und Deck im Browser (Spielstand des Story-Modus) und schickt zum Duell
 // ihr aktuelles Deck mit: { name, heroes: [3 Namen], main: { Karte: n }, potions: { Karte: n } }.
-// Hier wird es in ein Spieldeck übersetzt und streng geprüft (nur bekannte Karten, höchstens so viele
-// Kopien, wie der Deckbau erlaubt: `academyKopienMax`, Helden-Startfähigkeiten aus der Kartendatenbank). Das Gegnerdeck
+// Hier wird es nur übersetzt (Helden-Startfähigkeiten aus der Kartendatenbank; nichts wird still weggelassen), `academyDeckProbleme`
+// prüft es nach denselben Regeln wie jedes andere Deck (public/deck-rules.js, auch in cards-ui.js der Academy). Das Gegnerdeck
 // kommt aus public/campaign/decks/academy_<figur>.txt (erzeugt aus der Bibel der Academy).
-// Kopien je Karte im Main Deck der Academy — Gegenstück zu `getCardMax` in app-shared.jsx (Kartentext, `maxCopies`, The Sacred Jewel, The Sacred Blade, Cecilia).
-function academyKopienMax(card, heroNames, anzahl) {
-  if (UNLIMITED_COPY_CARDS.has(card.name)) return Infinity;
-  if (card.maxCopies != null) return card.maxCopies;
-  const ct = card.cardType;
-  if (ct === 'Ability') return Infinity;
-  if (ct === 'Artifact' && anzahl('The Sacred Jewel') >= 4) return 5;
-  if (['Attack', 'Spell', 'Creature'].includes(ct) && anzahl('The Sacred Blade') >= 4) return 5;
-  if (['Attack', 'Spell', 'Artifact'].includes(ct) && heroNames.includes('Cecilia, the Harrowing Crusader')) return 5;
-  return 4;
+/** Warum darf mit diesem Academy-Deck nicht gespielt werden (leer = spielbar)? `raw.drafted`: gedraftet (Friday Night Draft, Rallye-Draft) — drei Heroes, die Kopien begrenzt allein der Pool. */
+function academyDeckProbleme(deck, raw) {
+  return raw && raw.drafted === true ? DeckRules.deckProblems({ ...deck, mode: 'drafted' }, { heroCount: 3 }).all : DeckRules.deckProblems({ ...deck, mode: 'standard' }).all;
 }
 function academyDeckFromClient(raw) {
   if (!raw || typeof raw !== 'object') return null;
@@ -3552,20 +3538,17 @@ function academyDeckFromClient(raw) {
     if (!card || card.cardType !== 'Hero') return { hero: null, ability1: null, ability2: null };
     return { hero: name, ability1: card.startingAbility1 || null, ability2: card.startingAbility2 || null };
   });
-  const expand = (obj, max) => {
+  const expand = (obj) => {   // höchstens 100 Karten: mehr ist in jedem Fall zu viel
     const out = [];
-    if (!obj || typeof obj !== 'object') return out;
-    for (const [name, n] of Object.entries(obj)) {
-      const card = db[name];
-      if (!card || card.cardType === 'Hero') continue;
-      const cap = Math.min(max, academyKopienMax(card, heroNames, (n) => Math.floor(Number((raw.main || {})[n]) || 0)));
-      const k = Math.max(0, Math.min(cap, Math.floor(Number(n) || 0)));
-      for (let j = 0; j < k && out.length < max; j++) out.push(name);
+    for (const [name, n] of Object.entries(obj && typeof obj === 'object' ? obj : {})) {
+      if (!Object.hasOwn(db, name)) continue;
+      const k = Math.min(100, Math.floor(Number(n) || 0));
+      for (let j = 0; j < k && out.length < 100; j++) out.push(name);
     }
     return out;
   };
-  const mainDeck = expand(raw.main, Math.floor(Number((raw.main || {})['The Sacred Mirror']) || 0) >= 4 ? 80 : 60);
-  const potionDeck = expand(raw.potions, 15);
+  const mainDeck = expand(raw.main);
+  const potionDeck = expand(raw.potions);
   const deck = { name: String(raw.name || 'Academy deck').slice(0, 60), coverCard: heroes[0].hero || '', heroes, mainDeck, potionDeck, sideDeck: [] };
   // Seltenheiten aus dem Kampagnen-Deck-Builder (raw.rar = { main|potions: { Karte: { Seltenheit: n } }, heroes: [{ hero, ability1, ability2 }] }).
   // Besitz liegt im Kampagnen-Spielstand (Client), nicht im Konto — darum rarityTemp (keine Abwertung auf Konto-Besitz). Nur Optik.
@@ -6196,7 +6179,30 @@ function destroyRoom(roomId) {
 }
 const activeGames = new Map(); // userId -> roomId
 const _eloPaare = new Map(); // "userA|userB" (sortiert) -> Zeitstempel gewerteter Ranked-Saetze (Elo-Schutz gegen Win-Trading)
-const disconnectTimers = new Map(); // userId -> timeout handle
+/**
+ * Elo-Schutz gegen Win-Trading, EINE Regel für Duell, Ranked Cube Draft und Ranked Skill Test: Zwei Konten werten nicht gegeneinander, wenn (a) beide dieselbe IP haben, (b) eines ein Gastkonto ist,
+ * (c) sie in 24 h schon 5x gegeneinander gewertet haben. `spieler`: [{ userId, ip, gast }]. → Map userId → Set der Gegner, gegen die er gewertet wird (und bucht diese Paare).
+ */
+function eloGegnerBuchen(spieler) {
+  const gegner = new Map(spieler.map(s => [s.userId, new Set()])), jetzt = Date.now();
+  spieler.forEach((a, i) => spieler.slice(i + 1).forEach((b) => {
+    const key = [a.userId, b.userId].sort().join('|');
+    const paar = (_eloPaare.get(key) || []).filter(t => jetzt - t < 24 * 3600 * 1000);
+    if (a.gast || b.gast || (a.ip && a.ip !== 'unknown' && a.ip === b.ip) || paar.length >= 5) return;
+    paar.push(jetzt); _eloPaare.set(key, paar);
+    gegner.get(a.userId).add(b.userId); gegner.get(b.userId).add(a.userId);
+  }));
+  return gegner;
+}
+/** Dasselbe für einen ganzen Tisch (Turnier, Skill Test): jeder zählt nur gegen die, gegen die er werten darf; wer niemanden hat, wird nicht gewertet. Ein gelöschtes Konto (Gast abgemeldet) zählt wie ein Gast. */
+async function eloTisch(userIds) {
+  const spieler = [];
+  for (const userId of userIds) { const u = await db.get('SELECT is_guest FROM users WHERE id = ?', [userId]); spieler.push({ userId, ip: _userIp.get(userId), gast: !u || !!u.is_guest }); }
+  return eloGegnerBuchen(spieler);
+}
+const disconnectTimers = new Map(); // userId -> timeout handle (Solo-Partien)
+const trennungsFristen = new Map(); // "userId|roomId" -> timeout handle (Partien zweier Menschen): je Raum, damit ein Turniergegner nicht hängen bleibt, wenn der Gegangene inzwischen woanders spielt
+function fristEnde(userId, roomId) { const k = userId + '|' + roomId; clearTimeout(trennungsFristen.get(k)); trennungsFristen.delete(k); }
 
 /**
  * Partie zweier Menschen: Platz `pi` ist ohne Verbindung. Wer nach 60 s nicht zurück ist, verliert den ganzen SATZ — auch zwischen zwei Spielen (Ergebnisbild, Side-Deck-Phase, Startspieler-Wahl).
@@ -6206,9 +6212,9 @@ function trennungsFrist(room, pi) {
   const userId = room.players[pi].userId, oi = pi === 0 ? 1 : 0;
   room.gameState.players[pi].disconnected = true;
   if (room.engine) { sendGameState(room, oi); sendSpectatorGameState(room); }
-  clearTimeout(disconnectTimers.get(userId));
-  disconnectTimers.set(userId, setTimeout(async () => {
-    disconnectTimers.delete(userId);
+  fristEnde(userId, room.id);
+  trennungsFristen.set(userId + '|' + room.id, setTimeout(async () => {
+    fristEnde(userId, room.id);
     if (rooms.get(room.id) !== room || !room.gameState) return;
     try {
       if (satzOffen(room)) await endGame(room, oi, 'disconnect_timeout', { nurSatzende: true });
@@ -6264,7 +6270,7 @@ function roomInviteInfo(roomId) {
  *  (der Beitritt zu einem anderen Raum würde ihn mitten aus dem laufenden herausreißen). → Text oder `null`. */
 function busyInRoom(userId) {
   for (const room of rooms.values()) {
-    if (!room.players.some(p => p.userId === userId) && !room.spectators.some(s => s.userId === userId)) continue;
+    if (!room.players.some(p => p.userId === userId && !p.gegangen) && !room.spectators.some(s => s.userId === userId)) continue;
     if (room.type !== 'ranked' && room.type !== 'unranked') continue;
     if (!room.skillTest && !room.cubeDraft && room.gameState?.players?.some(ps => ps.userId === userId && ps.left)) continue;   // hat das Ergebnis schon verlassen
     if (!roomIsOpenLobby(room)) return room.cubeDraft ? 'in a draft' : (room.skillTest ? 'in a Skill Test' : 'in a game');
@@ -6336,7 +6342,7 @@ async function startChallengeGame({ challengerId, challengeeId, ranked, challeng
   for (const [u, sock] of [[uA, sockA], [uB, sockB]]) {
     for (const r of [...rooms.values()]) {
       if (r.type === 'singleplayer' || r.type === 'puzzle') continue;
-      const seated = r.players.some(p => p.userId === u.id) || r.spectators.some(sp => sp.userId === u.id);
+      const seated = r.players.some(p => p.userId === u.id && !p.gegangen) || r.spectators.some(sp => sp.userId === u.id);
       if (!seated) continue;
       if (r.cubeDraft) return { error: (u.id === challengeeId ? 'Leave your Cube Draft first.' : u.username + ' is in a Cube Draft.') };
       handleLeaveRoom(sock, r.id, { userId: u.id, username: u.username });
@@ -7026,7 +7032,7 @@ function sendGameState(room, playerIdx, extra) {
         const dlDB = getCardDB();
         for (const cn of eigeneKarten(ps)) {
           const scr = loadCardEffect(cn);
-          if (!scr?.blockedByDrawLock) continue;
+          if (!room.engine?.ziehSperreTrifft(scr, ps)) continue;
           const cd = dlDB[cn];
           if (cd?.cardType === 'Ability' || cd?.cardType === 'Creature') continue;
           blocked.add(cn);
@@ -7218,7 +7224,7 @@ function sendGameState(room, playerIdx, extra) {
           const cd = cardDB[ps.creationZone[i]];
           if (!cd || typeof cd.level !== 'number' || cd.level <= 0 && cd.cardType !== 'Spell') continue;
           try {
-            const eff = room.engine.effectiveCardLevel(cd, pi, {});
+            const eff = room.engine.effectiveCardLevel(cd, pi, room.engine.kopieOrt(i, true));
             if (Number.isFinite(eff) && eff !== cd.level) out[i] = eff;
           } catch { /* ohne Anzeige weiter */ }
         }
@@ -7375,6 +7381,7 @@ function sendGameState(room, playerIdx, extra) {
     academyTutorial: playerIdx === 0 ? academyTutorial.view(room) : null,   // Tutorial-Duell: laufender Schritt (app-academy-tutorial.jsx)
     campaignTurns: gs._goalTurns ? (gs._goalTurns[0] || 0) : null,
     isCpuBattle: room.type === 'singleplayer',
+    ...(room.parentCubeRoomId ? { cubeMatch: { parentRoomId: room.parentCubeRoomId, childRoomId: room.id } } : null),   // Cube-Turnier (auch nach einem Neuladen: Aufgabe gilt dem Match, keine Revanche)
     // Gegnerspezifisches Battle-Theme (Slug ohne 'bgm_'-Präfix und
     // Endung). null → der Client nimmt das generische Kampfthema.
     cpuBgm: cpuBgmForRoom(room),
@@ -8270,6 +8277,7 @@ function sendSpectatorGameState(room) {
     campaignGoal: gs.campaignGoal || null,   // Academy (Town Rally): { winBy } / { survive } — Anzeige an der Rundenanzeige (app-board.jsx)
     campaignTurns: gs._goalTurns ? (gs._goalTurns[0] || 0) : null,
     isCpuBattle: room.type === 'singleplayer',
+    ...(room.parentCubeRoomId ? { cubeMatch: { parentRoomId: room.parentCubeRoomId, childRoomId: room.id } } : null),   // Cube-Turnier (auch nach einem Neuladen: Aufgabe gilt dem Match, keine Revanche)
     // Gegnerspezifisches Battle-Theme (Slug ohne 'bgm_'-Präfix und
     // Endung). null → der Client nimmt das generische Kampfthema.
     cpuBgm: cpuBgmForRoom(room),
@@ -8482,17 +8490,12 @@ async function endGame(room, winnerIdx, reason, opts = {}) {
   // Elo only changes when the full set is decided
   let eloChanges = null;
   // Elo-Schutz gegen Win-Trading (Sicherheitsaudit 25.11.: zwei Gaeste auf derselben IP, einer gibt sofort auf → Elo 1000 → 1044 ueber drei Runden,
-  // beliebig wiederholbar mit frischen Konten). Keine Elo-Buchung, wenn (a) beide Seiten dieselbe IP haben, (b) ein Gastkonto beteiligt ist,
-  // (c) dieselben zwei Konten sich in 24 h schon 5x gewertet haben. Aufgeben zaehlt weiter normal (sonst koennte man Elo-Verluste per Abbruch umgehen).
+  // beliebig wiederholbar mit frischen Konten): Regel in `eloGegnerBuchen`. Aufgeben zaehlt weiter normal (sonst koennte man Elo-Verluste per Abbruch umgehen).
   if (setOver && isRanked) {
     const wUser = await db.get('SELECT * FROM users WHERE id = ?', [winner.userId]);
     const lUser = await db.get('SELECT * FROM users WHERE id = ?', [loser.userId]);
     const ips = gs._playerIPs || [];
-    const gleicheIp = ips[0] && ips[1] && ips[0] !== 'unknown' && ips[0] === ips[1];
-    const paarKey = [winner.userId, loser.userId].sort().join('|');
-    const paarListe = (_eloPaare.get(paarKey) || []).filter(t => Date.now() - t < 24 * 3600 * 1000);
-    const eloSperre = gleicheIp || wUser?.is_guest || lUser?.is_guest || paarListe.length >= 5;
-    if (!eloSperre) { paarListe.push(Date.now()); _eloPaare.set(paarKey, paarListe); }
+    const eloSperre = !eloGegnerBuchen([{ userId: winner.userId, ip: ips[winnerIdx], gast: wUser?.is_guest }, { userId: loser.userId, ip: ips[loserIdx], gast: lUser?.is_guest }]).get(winner.userId).size;
     if (!eloSperre) {
     const wElo = wUser?.elo || 1000; const lElo = lUser?.elo || 1000;
     const K = 32;
@@ -8718,6 +8721,17 @@ function zielwahlVeraltet(room, pi, params) {
   sendGameStateErzwungen(room, pi);
   return true;
 }
+/**
+ * Zielwahl-Antwort eines Menschen: nur Ziele aus der Liste, und bei einer Pflichtwahl mindestens eines (der Client kann anderes gar nicht abschicken). Obergrenzen, Mindestzahl und gesperrte Ziele prüft `doConfirmPotion`.
+ */
+function zielAntwortOk(room, pi, ids) {
+  const pt = room.gameState.potionTargeting;
+  if (!pt || pt.ownerIdx !== pi) return true;
+  const ziele = pt.validTargets || [], c = pt.config || {};
+  if (!Array.isArray(ids)) return false;
+  if (ids.length) return ids.every(id => ziele.some(t => t?.id === id));
+  return !!c.alwaysConfirmable || !(c.cancellable === false || (c.minRequired ?? c.minSelect ?? 0) > 0) || !ziele.some(t => t && !t.ineligible);
+}
 /** Die offene Zielwahl abbrechen (`cancel_potion`; im Skill Test auch, wenn der Gefragte aufgibt oder geht). */
 function zielwahlAbbrechen(room) {
   room.gameState.potionTargeting = null;
@@ -8760,7 +8774,7 @@ function nachErgebnisGegangen(room, pi) {
   ps.left = true;
   if (activeGames.get(ps.userId) === room.id) activeGames.delete(ps.userId);
   gs.rematchRequests = (gs.rematchRequests || []).filter(u => u !== ps.userId);
-  if (gs.players.every(p => p.left)) { cleanupRoom(room.id); return; }
+  if (gs.players.every(p => p.left)) { if (!room.parentCubeRoomId) cleanupRoom(room.id); return; }   // ein Turniermatch baut `cubeMatchEnd` ab
   gs.players.forEach((p, i) => { if (!p.left) sendGameState(room, i); });
   sendSpectatorGameState(room);
 }
@@ -9322,6 +9336,8 @@ function cleanupRoom(roomId) {
   const room = rooms.get(roomId);
   if (!room) return;
   for (const p of room.players) {
+    fristEnde(p.userId, roomId);
+    if (activeGames.has(p.userId) && activeGames.get(p.userId) !== roomId) continue;   // spielt schon woanders
     activeGames.delete(p.userId);
     const t = disconnectTimers.get(p.userId);
     if (t) { clearTimeout(t); disconnectTimers.delete(p.userId); }
@@ -9815,7 +9831,7 @@ async function doPlayArtifact(room, pi, { cardName, handIndex, heroIdx, zoneSlot
   {
     const _scr = loadCardEffect(cardName);
     const _me = gs.players[pi];
-    if (_scr?.blockedByDrawLock && _me?.drawLocked && cardData.cardType !== 'Creature') return false;
+    if (room.engine.ziehSperreTrifft(_scr, _me) && cardData.cardType !== 'Creature') return false;
     if (room.engine?._cardBlockedBySearchLock?.(_scr, cardData, _me, pi)) return false;   // v1069
     if (_scr?.blockedByHandLock && _me?.handLocked && cardData.cardType !== 'Creature') return false;
     if (_scr?.blockedByPileLock && cardData.cardType !== 'Creature' && room.engine.isPileLockedFor(pi)) return false;   // v826
@@ -10440,10 +10456,11 @@ async function doPlaySpell(room, pi, { cardName, handIndex, heroIdx, charmedOwne
   const heroOwner = charmedOwner != null ? charmedOwner : pi;
   // ★ Atta: „Spells this Hero uses that would be sent to the discard pile are deleted instead" — beim Wirken festgestellt (der Held kann waehrend der Aufloesung fallen).
   const _attaLoescht = cardData.cardType === 'Spell' && room.engine.spellGoesToDeletedInstead(heroOwner, heroIdx);
-  // ★ W15b (C2): Wisdom-Kosten der konkreten Handkarte (Rabatt „nur die eine Kopie"); geliehener Held/Vorrat: namensweit.
+  // ★ W15b (C2): Wisdom-Kosten der konkreten Hand- bzw. Vorratskarte (Rabatt „nur die eine Kopie").
+  const _ort = room.engine.kopieOrt(handIndex, fromCreation);
   // ★ W16a (Al, Frage 6): auch beim geliehenen/gecharmten Helden zählt die konkrete Handkopie des Kontrolleurs `pi` (Hand und Rabatt des Kontrolleurs, nicht des Helden-Besitzers).
   // Wirkt eine KREATUR (Wolflesia „as if this Creature were a Hero"), zahlt nicht der Held ihrer Zone mit seiner Wisdom.
-  const wisdomDiscardCost = _viaCreature ? 0 : room.engine.getWisdomDiscardCost(heroOwner, heroIdx, cardData, !fromCreation ? handIndex : undefined, heroOwner !== pi ? pi : undefined);
+  const wisdomDiscardCost = _viaCreature ? 0 : room.engine.getWisdomDiscardCost(heroOwner, heroIdx, cardData, _ort.handIdx, heroOwner !== pi ? pi : undefined, _ort);
 
   const hasBonusAction = isActionPhase && !script?.nurEigeneZusatzaktion && room.engine.bonusPlatzFuer(pi, heroIdx, charmedOwner ?? pi);   // ★ Spielgestalter 14.12.2026: Bonus-Platz nur als zweite Aktion nach der bezahlten Hauptaktion (`zweiteAktionOffen`), gesperrt unter Duigno/Mission; „never used as an additional Action" (Tiered Spells)
   const actionAlreadyUsed = isActionPhase && room.engine.mainActionSpent(pi, heroIdx, charmedOwner ?? pi) && !hasBonusAction;
@@ -10503,7 +10520,7 @@ async function doPlaySpell(room, pi, { cardName, handIndex, heroIdx, charmedOwne
   const matchedAddlType = isReactionSubtype
     ? null
     : _engeGewaehrung ? _engeGewaehrung.typeId
-    : room.engine.findAdditionalActionForCard(pi, cardName, heroIdx, charmedOwner ?? pi, { ..._kreaturGeber, handIdx: !fromCreation ? handIndex : undefined });
+    : room.engine.findAdditionalActionForCard(pi, cardName, heroIdx, charmedOwner ?? pi, { ..._kreaturGeber, ..._ort });
   // ★ Al 29.10. (Friendship + Overheal Shock mit Support Magic Lv 2): eine Karte, die INHAERENT eine Zusatzaktion ist, kostet ohnehin keine Aktion —
   // ein bevorzugter Geber (Friendship, Idej Muras) darf dann NICHT verbraucht werden (und sein Rider, z. B. Friendships Ziehen, feuert nicht).
   const matchedPrefersAddl = !!_engeGewaehrung || (!!matchedAddlType && !isInherentAction && !_hauptOffen
@@ -10657,8 +10674,8 @@ async function doPlaySpell(room, pi, { cardName, handIndex, heroIdx, charmedOwne
     gs._gewirkteStufe = {
       cardName, turn: gs.turn, pi,
       fighting: require('./cards/effects/_hooks').heroFightingLevel(room.engine, heroOwner, heroIdx),   // Gobbo: Stand beim Spielen
-      level: room.engine._mitWirker(pi, heroIdx, heroOwner, () => room.engine.effectiveCardLevel(cardData, pi, { heroIdx, handIdx: fromCreation ? undefined : handIndex })),   // Brettseite des Wirkers: Stufe je Nutzer (Thieving Strike, Hymn of Rebirth)
-      divinityNoetig: room.engine.divinityNoetig(pi, heroOwner, heroIdx, cardData, { handIdx: fromCreation ? undefined : handIndex }),   // Pharaoh
+      level: room.engine._mitWirker(pi, heroIdx, heroOwner, () => room.engine.effectiveCardLevel(cardData, pi, { heroIdx, ..._ort })),   // Brettseite des Wirkers: Stufe je Nutzer (Thieving Strike, Hymn of Rebirth)
+      divinityNoetig: room.engine.divinityNoetig(pi, heroOwner, heroIdx, cardData, _ort),   // Pharaoh
     };
   } catch { delete gs._gewirkteStufe; }
   const _rabattBeleg = room.engine.verbrauchNaechsterSpellRabatt(pi, cardData);   // W74c (Wendy): der naechste Spell des Zuges hat den Rabatt verbraucht (Abbruch gibt ihn unten zurueck)
@@ -12235,7 +12252,7 @@ async function doActivateFreeAbility(room, pi, { heroIdx, zoneIdx, zoneKind, cha
   {
     const _me = gs.players[pi];
     if (script.blockedByHandLock && _me?.handLocked) return false;
-    if (script.blockedByDrawLock && _me?.drawLocked) return false;
+    if (room.engine.ziehSperreTrifft(script, _me)) return false;
     if (room.engine._cardBlockedBySearchLock?.(script, null, _me, pi)) return false;
     if (script.blockedByPileLock && room.engine.isPileLockedFor(pi)) return false;
     if (script.blockedBySummonLock && _me?.summonLocked) return false;
@@ -12555,7 +12572,7 @@ async function doPlayCreature(room, pi, { cardName, handIndex, heroIdx, zoneSlot
   const isInherentAction = !!v.isInherentAction && !_hauptOffen;
   // Ist es schon durch den EIGENEN Text der Karte eine Zusatzaktion (Dragonegg auf leerem Brett, White Dragoneer mit Opfer …), verbraucht es keine Gewährung des Heros (Maho).
   let _eigeneZusatzaktion = isInherentAction && room.engine.cardHasInherentAction(pi, heroIdx, cardData, {
-    ohneHeld: true, zoneSlot, ...(!fromCreation && Number.isInteger(handIndex) ? { handIndex } : {}), ...(charmedOwner != null && charmedOwner !== pi ? { charmedOwner, heroOwner: charmedOwner } : {}) });
+    ohneHeld: true, zoneSlot, ...(fromCreation ? { fromCreation: true, vorratIdx: handIndex } : Number.isInteger(handIndex) ? { handIndex } : {}), ...(charmedOwner != null && charmedOwner !== pi ? { charmedOwner, heroOwner: charmedOwner } : {}) });
   // Schenkt der HERO die Aktion (Maho, Baaliel), ist es keine Beschwörung über die eigene Klausel der Karte: kein Opfer/Preis, `ctx.isInherentAction` bleibt für sie falsch.
   const _heldZahlt = isInherentAction && !_eigeneZusatzaktion;
 
@@ -12760,7 +12777,7 @@ async function doPlayCreature(room, pi, { cardName, handIndex, heroIdx, zoneSlot
     // bezahlt (`paySummonCost` der Kreatur, Engine `_payCreatureSummonCost`); wird die Beschwörung danach komplett
     // negiert (Off Duty …), bleiben die Opfer tot. Bricht der Spieler die Kostenwahl ab (`false`), ist nichts bezahlt:
     // Rückabwicklung wie bei einem abgelehnten `beforeSummon` unten (Karte bleibt auf der Hand).
-    room.engine.divinityMerken(pi, heroOwner, heroIdx, cardName, { handIdx: fromCreation ? undefined : handIndex });   // Pharaoh: vor Kosten und Landung
+    room.engine.divinityMerken(pi, heroOwner, heroIdx, cardName, room.engine.kopieOrt(handIndex, fromCreation));   // Pharaoh: vor Kosten und Landung
     const _kostenOk = await room.engine._payCreatureSummonCost(cardName, pi, heroIdx,
       { isInherentAction: isInherentAction && !_heldZahlt, viaDragDrop: !!viaDragDrop, _isNormalSummon: true, ...(heroOwner !== pi ? { heldSeite: heroOwner } : {}) }, zoneSlot);
     // Die Karte wird doch als eigene Zusatzaktion gespielt („Special"-Wahl): die zu Beginn eingezogene Aktion zurück — nach dem Landen und ebenso, wenn die bezahlte Beschwörung negiert wird.
@@ -15124,7 +15141,7 @@ async function doUsePotion(room, pi, { cardName, handIndex, fromCreation }) {
   if (script.canActivate && !(fromCreation ? spielfrageNichtAusHand(ps, () => script.canActivate(gs, pi, room.engine)) : script.canActivate(gs, pi, room.engine))) return false;
   if (script.blockedByHandLock && ps.handLocked) return false;
   // Z6 (M01-24, M02-17): Zieh- und Such-Sperre auch auf dem Server-Trankweg (wie validateActionPlay / doUseArtifactEffect); vorher hing der Schutz allein am Client-Ausgrauen.
-  if (script.blockedByDrawLock && ps.drawLocked) return false;
+  if (room.engine.ziehSperreTrifft(script, ps)) return false;
   if (room.engine._cardBlockedBySearchLock?.(script, cardData, ps, pi)) return false;
   if (script.blockedByPileLock && room.engine.isPileLockedFor(pi)) return false;   // v826: „nur Stapel-Bewegung" unter Knight of Kings [B]
   if (script.blockedBySummonLock && ps.summonLocked) return false;   // v834: „nur Beschwoerung" unter Summon-Lock
@@ -15384,7 +15401,7 @@ async function doUseArtifactEffect(room, pi, { cardName, handIndex, fromCreation
   {
     const _scr = loadCardEffect(cardName);
     const _me = gs.players[pi];
-    if (_scr?.blockedByDrawLock && _me?.drawLocked && cardData.cardType !== 'Creature') return false;
+    if (room.engine.ziehSperreTrifft(_scr, _me) && cardData.cardType !== 'Creature') return false;
     if (room.engine?._cardBlockedBySearchLock?.(_scr, cardData, _me, pi)) return false;   // v1069
     if (_scr?.blockedByHandLock && _me?.handLocked && cardData.cardType !== 'Creature') return false;
     if (_scr?.blockedByPileLock && cardData.cardType !== 'Creature' && room.engine.isPileLockedFor(pi)) return false;   // v826
@@ -16248,6 +16265,17 @@ function cubeDraftResume(room, db, parseDeck, io) {
   cubeDraftScheduleTimeout(room, db, parseDeck, io);
 }
 
+/** Ein pausierter Draft geht erst weiter, wenn KEIN Mensch mehr fehlt (zurück oder per Vote-Kick ersetzt); sonst nennt die Pause den Nächsten, der fehlt. → true = läuft wieder */
+function cubeDraftFortsetzen(room) {
+  const draft = room.cubeDraft?.draftState;
+  if (!draft?.suspended) return false;
+  if (draft.voteKick && room.players[draft.voteKick.targetSeat]?.socketId) draft.voteKick = null;
+  const fehlt = room.players.find(p => !p.isBot && !p.socketId);
+  if (fehlt) { draft.suspendReason = `${fehlt.username} disconnected`; return false; }
+  cubeDraftResume(room, db, parseDeck, io);
+  return true;
+}
+
 // ═══════════════════════════════════════════
 //  CUBE DRAFT — BUILD PHASE
 // ═══════════════════════════════════════════
@@ -16394,7 +16422,7 @@ function validateDraftedDeck(deck, pool, cardDB) {
 /** Transitions from the build phase to the tournament phase. */
 function cubeStartTournament(room, io) {
   const cd = room.cubeDraft;
-  if (!cd) return;
+  if (!cd || cd.phase !== 'building') return;
   cd.phase = 'tournament';
   // Die Clients ziehen ihren Bildschirm aus `lobby.cubeDraft.phase`. Ohne diese Meldung blieb dort
   // 'building' stehen: sobald KEIN Spiel angezeigt wurde (zwischen zwei Runden, nach dem Ausscheiden,
@@ -16536,6 +16564,7 @@ async function cubeTournamentBuild(room, io) {
  *  vorbei, bis er per F5 neu einstieg. Lebt die gemerkte Socket-ID noch, bleibt
  *  sie unangetastet (ein zweiter Tab desselben Nutzers klaut nichts). */
 function cubeLiveSocketId(member) {
+  if (member?.gegangen) return null;   // hat das Turnier mit LEAVE verlassen: nichts mehr an ihn, seine Matches laufen über die 60-s-Frist
   if (!member || member.isBot || !member.userId) return member?.socketId || null;
   const sockets = io.sockets.sockets;
   if (member.socketId && sockets.has(member.socketId)) return member.socketId;
@@ -16556,22 +16585,112 @@ function cubeRefreshSockets(room) {
   }
 }
 
-/** Ein Nutzer hat sich (neu) angemeldet — z.B. nach einem Verbindungsabriss, den der Client mit
- *  einem neuen Socket und erneutem `auth` beantwortet. Steckt er in einem laufenden Cube-Turnier,
- *  wird sein Eintrag im Turnierraum auf den neuen Socket umgestellt (lebende Eintraege bleiben:
- *  zweiter Tab). Ein Zuschauerplatz in einem laufenden Match ist beim Abriss schon weg
- *  (`handleLeaveRoom` im Trennungs-Handler) — ein Ausgeschiedener ohne Match wird deshalb wieder
- *  an ein laufendes Match angebunden. Die Spielerplaetze in Kindraeumen kennt der `auth`-Handler selbst. */
-function cubeRebindUser(userId, socket) {
-  for (const room of rooms.values()) {
-    if (!room.cubeDraft || room.cubeDraft.phase !== 'tournament' || !room.cubeDraft.bracket) continue;
-    if (![...room.players, ...room.spectators].some(m => m.userId === userId)) continue;
-    cubeRefreshSockets(room);
-    for (const child of rooms.values()) {
-      if (child.parentCubeRoomId === room.id && child.gameState && !child.gameState.result) cubeAutoSpectate(room, child);
-    }
+// ── WIEDERKEHR NACH EINER TRENNUNG (Warteraum, Draft, Deckbau, Turnier) ──
+// Eine laufende Partie stellt der `auth`-Handler selbst wieder her (`partieZurueck`); alles andere, wo der Nutzer einen Sitz hat, hier.
+
+/** Der Sitz `sitz` gehört ab jetzt der Verbindung `socket`. */
+function sitzZurueck(room, sitz, socket) {
+  if (sitz.socketId && sitz.socketId !== socket.id) io.sockets.sockets.get(sitz.socketId)?.leave('room:' + room.id);
+  sitz.socketId = socket.id;
+  delete sitz.getrennt; delete sitz.gegangen;
+  socket.join('room:' + room.id);
+}
+
+/** Läuft im Turnier `room` gerade ein Match dieses Nutzers (Satz noch nicht entschieden)? */
+function cubeEigenesMatch(room, userId) {
+  return [...rooms.values()].find(k => k.parentCubeRoomId === room.id && k.players.some(p => p.userId === userId) && !k.gameState?.result?.setOver) || null;
+}
+
+/** Stand des Cube-Raums nach einer Rückkehr oder einem neuen Zuschauer: Draft (geht weiter, wenn alle da sind), Deckbau bzw. Turnierbaum samt laufender Matches zum Zuschauen. */
+function cubeStand(room) {
+  const phase = room.cubeDraft?.phase;
+  if (phase === 'drafting') { if (!cubeDraftFortsetzen(room)) cubeDraftBroadcast(room, io); }
+  else if (phase === 'building') { cubeBuildCheckBackup(room, io); cubeBuildBroadcast(room, io); }
+  else if (phase === 'tournament') {
+    for (const child of rooms.values()) if (child.parentCubeRoomId === room.id && child.gameState && !child.gameState.result) cubeAutoSpectate(room, child);
     cubeTournamentBroadcast(room, io);
   }
+}
+
+/** Die Partie `room` an eine neue Verbindung ihres Spielers `pi` binden: Frist aufheben, alte Verbindung ablösen, Stand samt Chat schicken, den anderen Bescheid geben. */
+function partieZurueck(room, pi, user, socket) {
+  const roomId = room.id;
+  const oldSocketId = room.players[pi]?.socketId;
+  if (room.players[pi]) room.players[pi].socketId = socket.id;
+  room.gameState.players[pi].socketId = socket.id;
+  // Disconnect previous socket for this user (prevents dual-tab issues). Erst NACH dem Umstellen: sonst hielte ihr Trennungs-Handler den Spieler für weg und startete die Frist.
+  if (oldSocketId && oldSocketId !== socket.id) {
+    const oldSocket = io.sockets.sockets.get(oldSocketId);
+    if (oldSocket) {
+      oldSocket.leave('room:' + roomId);
+      oldSocket.emit('superseded', { reason: 'This session was opened in another tab.' });
+      oldSocket.disconnect(true);
+    }
+  }
+  fristEnde(user.userId, roomId);
+  room.gameState.players[pi].disconnected = false;
+  socket.join('room:' + roomId);
+  sendGameState(room, pi, { reconnected: true, kette: room.engine?._ketteAnzeige || null });
+  // Send chat history on reconnect
+  if (room.chatHistory?.length || Object.keys(room.privateChatHistory || {}).length) {
+    socket.emit('chat_history', { main: room.chatHistory || [], private: eigenePrivatChats(room, user.username) });
+  }
+  if (room.skillTest) {
+    // Skill Test: der Mensch spielt seinen Sitz wieder selbst (die CPU hatte ihn übernommen).
+    skillTest.onRejoin(room, { userId: user.userId, username: user.username }, socket, skillTestHost);
+  } else {
+    sendGameState(room, pi === 0 ? 1 : 0);
+  }
+  sendSpectatorGameState(room);
+}
+
+/** Zurück im Turnier, während das eigene Match wartet (es begann ohne ihn, oder er hatte den Raum verlassen): gleich hinein, die Frist endet. */
+function cubeMatchZurueck(room, user, socket) {
+  const kind = cubeEigenesMatch(room, user.userId);
+  if (!kind) return;
+  const pi = kind.players.findIndex(p => p.userId === user.userId);
+  if (kind.players[pi].socketId === socket.id) return;
+  activeGames.set(user.userId, kind.id);
+  if (!kind.gameState?.players) { kind.players[pi].socketId = socket.id; socket.join('room:' + kind.id); return; }   // wird gerade aufgebaut
+  partieZurueck(kind, pi, user, socket);
+}
+
+/**
+ * Neue Verbindung eines Nutzers (`auth`) oder der Client meldet sich mit seinem Raum (`raum`, Ereignis `room_sync`): jeden Sitz in Warteraum, Draft, Deckbau und Turnier auf diese Verbindung umstellen und
+ * den aktuellen Stand schicken. `room_joined` mit `wieder` holt den Client nach einem Neuladen aus dem Hauptmenü zurück (app-main.jsx). Ein Sitz mit lebender Verbindung bleibt dort (zweiter Tab), und wer
+ * das Turnier mit LEAVE verlassen hat, kommt nur von selbst zurück, wenn sein Match schon auf ihn wartet.
+ */
+function sitzeBinden(user, socket, raum = null) {
+  for (const room of [...rooms.values()]) {
+    if (raum && room.id !== raum) continue;
+    if (room.parentCubeRoomId || room.gameState || (room.type !== 'ranked' && room.type !== 'unranked')) continue;
+    if (room.skillTest && !skillTest.isLobbyPhase(room)) continue;   // Vorbereitung und Kampf: `auth`-Handler
+    const sitz = room.players.find(p => p.userId === user.userId && !p.isBot);
+    if (!sitz) continue;
+    if (!raum) {
+      if (sitz.gegangen && !(activeGames.has(user.userId) && activeGames.get(user.userId) === cubeEigenesMatch(room, user.userId)?.id)) continue;
+      if (sitz.socketId && sitz.socketId !== socket.id && io.sockets.sockets.get(sitz.socketId)?.connected) continue;
+    }
+    sitzZurueck(room, sitz, socket);
+    socket.emit('room_joined', { ...sanitizeRoom(room, user.username), wieder: true });
+    cubeStand(room);
+    if (raum) cubeMatchZurueck(room, user, socket);
+  }
+}
+
+const LOBBY_FRIST_MS = 30 * 1000;
+/** Verbindung im WARTERAUM verloren (Handy: App-Wechsel, Netzwechsel): der Platz bleibt kurz frei gehalten, `sitzeBinden` gibt ihn zurück. Wer in der Frist nicht kommt, hat den Raum verlassen. */
+function lobbyFrist(room, sitz, user) {
+  const marke = {};
+  sitz.socketId = null; sitz.getrennt = marke;
+  setTimeout(() => {
+    if (rooms.get(room.id) === room && sitz.getrennt === marke && room.players.includes(sitz)) handleLeaveRoom({ id: null, leave() {} }, room.id, user);
+  }, LOBBY_FRIST_MS);
+}
+/** Start gesperrt, solange jemand am Tisch gerade getrennt ist (höchstens `LOBBY_FRIST_MS`). → Text oder null */
+function lobbyWartet(room) {
+  const weg = room.players.find(p => p.getrennt && !p.socketId);
+  return weg ? `${weg.username} lost the connection. Give them a moment to come back.` : null;
 }
 
 function cubeTournamentBroadcast(room, io) {
@@ -16756,8 +16875,8 @@ async function cubeStartMatch(room, match, io) {
   const activePlayer = Math.random() < 0.5 ? 0 : 1;
   try {
     await setupGameState(childRoom);
-    // Wer schon vor dem Match weg ist (zwischen zwei Matches, beim Deckbau), bekommt dieselbe Frist wie bei einer Trennung im Match; kommt er zurück, hebt `auth` sie auf.
-    childRoom.players.forEach((p, i) => { if (!io.sockets.sockets.has(p.socketId)) { p.socketId = null; childRoom.gameState.players[i].socketId = null; trennungsFrist(childRoom, i); } });
+    // Wer schon vor dem Match weg ist (zwischen zwei Matches, beim Deckbau; Verbindung verloren oder LEAVE), bekommt dieselbe Frist wie bei einer Trennung im Match; kommt er zurück, hebt `auth` sie auf.
+    childRoom.players.forEach((p, i) => { if (room.players[[match.p1Seat, match.p2Seat][i]].gegangen || !io.sockets.sockets.has(p.socketId)) { p.socketId = null; childRoom.gameState.players[i].socketId = null; trennungsFrist(childRoom, i); } else childRoom.gameState.players[i].socketId = p.socketId; });
     // `startGameEngine` kehrt erst zurueck, wenn alle Abfragen „zu Spielbeginn" (Bill, Hel,
     // Sid, Idej, ...) beantwortet sind. Zuschauer und Tab-Leiste duerfen nicht so lange
     // warten: Vorher blieb der Ausgeschiedene waehrend einer offenen Startabfrage ohne
@@ -16848,6 +16967,7 @@ async function cubeMatchEnd(room, match, winnerSeat, io) {
       // „is currently in a game"), und ein ausstehender Trennungs-Timer wuerde nach
       // dem Abbau noch ein Spiel in einem toten Raum beenden.
       for (const p of childRoom.players) {
+        fristEnde(p.userId, match.childRoomId);
         if (!p.userId || activeGames.get(p.userId) !== match.childRoomId) continue;
         activeGames.delete(p.userId);
         const t = disconnectTimers.get(p.userId);
@@ -16975,6 +17095,7 @@ async function cubeFinalizeTournament(room, io) {
   // der Erstplatz-Bonus abholen (Cube-Test).
   const unumkaempft = humanCount < 2;
   let eloGeaendert = false;
+  const gegner = isRanked && !unumkaempft ? await eloTisch([...humansBuilt.map(e => e.player), ...room.players.filter(p => p.cubeKickLoss && p.userId)].map(p => p.userId)) : null;
   for (const s of (unumkaempft ? [] : standings)) {
     const player = room.players[s.seat];
     let scAward = 0;
@@ -16995,7 +17116,10 @@ async function cubeFinalizeTournament(room, io) {
     // Higher placement = bigger gain; lowest = biggest loss.
     if (isRanked) {
       // Placement 1 → +K, 2 → +K/2, etc. Last → -K (geteilt mit dem Skill Test: placement-elo.js).
-      let delta = placementDelta(s.placement, humanCount);
+      // Gezählt wird nur gegen Mitspieler, gegen die er werten darf (Elo-Schutz, `eloTisch`); hat er keinen, bleibt seine Elo stehen.
+      const gewertet = standings.filter(o => o.seat !== s.seat && gegner.get(player.userId)?.has(room.players[o.seat].userId));
+      if (!gewertet.length) continue;
+      let delta = placementDelta(1 + gewertet.filter(o => o.placement < s.placement).length, 1 + gewertet.length);
       // Vote-kicked players take a flat -K loss regardless of placement.
       if (player.cubeKickLoss) delta = -ELO_K;
       try {
@@ -17011,6 +17135,7 @@ async function cubeFinalizeTournament(room, io) {
   if (isRanked && !unumkaempft) {
     for (const p of room.players) {
       if (!p.cubeKickLoss || !p.userId || String(p.userId).startsWith('bot:')) continue;
+      if (!standings.some(s => gegner.get(p.userId)?.has(room.players[s.seat].userId))) continue;
       try { await db.run('UPDATE users SET elo = MAX(0, elo + ?), ranked_games = ranked_games + 1 WHERE id = ?', [-ELO_K, p.userId]); eloGeaendert = true; }
       catch (err) { console.error('[cubeFinalize] Kick-ELO error:', err.message); }
     }
@@ -17140,14 +17265,10 @@ async function cubeBuildAutoFillNonReady(room, io) {
     const pool = cd.draftedPools?.[seatIdx]?.pool || [];
     const deckName = `${p.username}'s ${cd.cubeName} Draft (auto)`;
     const deck = cubeAutoBuildDeck(pool, cardDB, deckName);
-    try {
-      await cubeSaveDraftedDeck(p.userId, deck, cd.cubeName, room.id, cd.draftRarities);
-    } catch (err) {
-      console.error('[cubeBuildAutoFillNonReady] save error:', err.message);
-      continue;
-    }
-    cd.builtDecks[seatIdx] = deck;
+    cd.builtDecks[seatIdx] = deck;   // VOR dem Speichern: ein READY in genau diesem Moment ändert nichts mehr (gespielt wird aus `builtDecks`, die Deckliste ist nur die Kopie des Spielers)
     cd.readySeats[seatIdx] = true;
+    try { await cubeSaveDraftedDeck(p.userId, deck, cd.cubeName, room.id, cd.draftRarities); }
+    catch (err) { console.error('[cubeBuildAutoFillNonReady] save error:', err.message); }
     cd.autoFilledSeats = cd.autoFilledSeats || {};
     cd.autoFilledSeats[seatIdx] = true;
     anyAutoFilled = true;
@@ -17392,7 +17513,8 @@ async function setupGameState(room) {
   };
   RarityTrack.reconcile(room.gameState);   // Rarity je Kartenkopie: Ausgangszuordnung (Helden, Faehigkeiten, Deck) vor dem ersten Ziehen festlegen
   room.status = 'playing';
-  room.players.forEach(p => activeGames.set(p.userId, room.id));
+  // (wer das Turnier verlassen hat und inzwischen etwas anderes spielt, bleibt dort angemeldet: sein Match läuft nur über die Frist)
+  room.players.forEach(p => { if (!(room.parentCubeRoomId && !p.socketId && rooms.has(activeGames.get(p.userId)))) activeGames.set(p.userId, room.id); });
 }
 
 /**
@@ -17578,6 +17700,7 @@ function aktionsTorGrund(user, ereignis, nutzlast) {
   if (!room?.gameState || !room.engine) return null;
   const pi = room.gameState.players.findIndex(ps => ps.userId === user.userId);
   if (pi < 0) return null;
+  if (room.gameState.result) return { room, pi, warum: 'over' };   // das Spiel ist entschieden
   const eng = room.engine;
   const warum = typeof eng.eingabeBelegtFuer === 'function' ? eng.eingabeBelegtFuer(pi, ereignis) : (eng.eingabeGesperrt?.() ? 'busy' : null);
   return warum ? { room, pi, warum } : null;
@@ -17869,6 +17992,15 @@ const EREIGNIS_LIMITS = {
   start_puzzle: [30000, 8], start_campaign_duel: [30000, 8], start_campaign_skilltest: [30000, 8], export_puzzle: [30000, 6], get_puzzles: [10000, 10], get_tutorials: [10000, 10],
   ping_card: [5000, 20], refresh_identity: [10000, 10],
 };
+/** Jedes Ereignis außer `auth` (Token) trägt ein Objekt (oder nichts, oder nur die Rückruf-Funktion); die Plätze eines Spielzugs (heroIdx, handIndex, zoneSlot …) sind Zahlen. Alles andere verfällt, bevor ein Handler es sieht. */
+function nutzlastOk(paket) {
+  const [ereignis, d] = paket;
+  if (ereignis === 'auth' || typeof d === 'function') return true;
+  if (d === undefined) { paket[1] = {}; return true; }
+  if (typeof d !== 'object' || Array.isArray(d)) return false;
+  if (!AKTIONS_EREIGNISSE.has(ereignis) && ereignis !== 'status_click_option') return true;
+  return !Object.keys(d).some(k => d[k] != null && (/(Idx|Index|Slot|Phase)$/.test(k) ? !Number.isInteger(d[k]) : k === 'cardName' && typeof d[k] !== 'string'));
+}
 const EREIGNIS_ALLGEMEIN = [2000, 200];   // je Socket 100 Ereignisse/s im Schnitt — weit ueber jedem normalen Spiel
 // Solo-Partien (CPU/Tutorial/Puzzle/Kampagne) je IP und insgesamt begrenzen — das CPU-Limit (30) galt nur fuer `singleplayer`,
 // Tutorial-/Puzzle-/Kampagnenraeume waren frei (Audit: 100 Gast-Sockets = 100 Raeume, bleiben nach dem Trennen 3 min im Speicher).
@@ -17880,7 +18012,8 @@ const _userIp = new Map();            // userId -> IP (im 'auth'-Handler gesetzt
 const soloStarts = new Set();
 async function soloStartEinmal(userId, fn) {
   const offen = rooms.get(activeGames.get(userId));
-  if (soloStarts.has(userId) || (offen?.gameState && !offen.gameState.result)) return;
+  const verlassen = offen?.parentCubeRoomId && rooms.get(offen.parentCubeRoomId)?.players.some(p => p.userId === userId && p.gegangen);   // das Turnier hat er verlassen, sein Match läuft über die Frist
+  if (soloStarts.has(userId) || (offen?.gameState && !offen.gameState.result && !verlassen)) return;
   soloStarts.add(userId);
   try { return await fn(); } finally { soloStarts.delete(userId); }
 }
@@ -17911,8 +18044,10 @@ io.on('connection', (socket) => {
       if (!e || e.bis <= jetzt) { e = { n: 0, bis: jetzt + fenster }; zaehler.set(name, e); }
       return ++e.n <= max;
     };
-    socket.use(([ereignis, nutzlast], next) => {
+    socket.use((paket, next) => {
+      const [ereignis, nutzlast] = paket;
       if (nutzlast === null) return;   // `null` als Nutzlast liess die zerlegenden Handler (`({ roomId }) => …`) mit TypeError abbrechen (Audit) — kein legitimer Client sendet es
+      if (!nutzlastOk(paket)) return;
       const eng = EREIGNIS_LIMITS[ereignis];
       if (treffer('*', EREIGNIS_ALLGEMEIN) && (!eng || treffer(ereignis, eng))) return next();
       if (++verstoesse >= 50) { console.warn(`[socket] ${getSocketIP(socket)} trennt wegen Ereignis-Flut (${ereignis})`); socket.disconnect(true); }
@@ -17976,6 +18111,7 @@ io.on('connection', (socket) => {
   socket.use(([ereignis, nutzlast], next) => {
     const grund = aktionsTorGrund(currentUser, ereignis, nutzlast);
     if (!grund) return next();
+    if (grund.warum === 'over') return;
     socket.emit('action_rejected', { action: ereignis, grund: 'busy', warum: grund.warum });
     sendGameStateErzwungen(grund.room, grund.pi);
   });
@@ -18025,7 +18161,7 @@ io.on('connection', (socket) => {
       socket.emit('auth_ok', session);
       grantTutorialSkinIfDone(session.userId, 4000);   // wer das Tutorial schon geschafft hat, bekommt den Skin nachtraeglich
       social.onAuth(socket, session);
-      try { cubeRebindUser(session.userId, socket); } catch (err) { console.error('[auth] cubeRebindUser:', err.message); }
+      try { sitzeBinden(session, socket); } catch (err) { console.error('[auth] sitzeBinden:', err.message); }
       // Reconnect to active game
       const activeRoomId = activeGames.get(session.userId);
       if (activeRoomId) {
@@ -18040,39 +18176,23 @@ io.on('connection', (socket) => {
           const t = disconnectTimers.get(session.userId);
           if (t) { clearTimeout(t); disconnectTimers.delete(session.userId); }
           const pi = room.gameState.players.findIndex(ps => ps.userId === session.userId);
-          if (pi >= 0) {
-            // Disconnect previous socket for this user (prevents dual-tab issues)
-            const oldSocketId = room.players[pi]?.socketId;
-            if (oldSocketId && oldSocketId !== socket.id) {
-              const oldSocket = io.sockets.sockets.get(oldSocketId);
-              if (oldSocket) {
-                oldSocket.leave('room:' + activeRoomId);
-                oldSocket.emit('superseded', { reason: 'This session was opened in another tab.' });
-                oldSocket.disconnect(true);
-              }
-            }
-            if (room.players[pi]) room.players[pi].socketId = socket.id;
-            room.gameState.players[pi].socketId = socket.id;
-            room.gameState.players[pi].disconnected = false;
-            socket.join('room:' + activeRoomId);
-            sendGameState(room, pi, { reconnected: true, kette: room.engine?._ketteAnzeige || null });
-            // Send chat history on reconnect
-            if (room.chatHistory?.length || Object.keys(room.privateChatHistory || {}).length) {
-              socket.emit('chat_history', { main: room.chatHistory || [], private: eigenePrivatChats(room, currentUser.username) });
-            }
-            if (room.skillTest) {
-              // Skill Test: der Mensch spielt seinen Sitz wieder selbst (die CPU hatte ihn übernommen).
-              skillTest.onRejoin(room, { userId: session.userId, username: session.username }, socket, skillTestHost);
-            } else {
-              const oi = pi === 0 ? 1 : 0;
-              sendGameState(room, oi);
-            }
-            sendSpectatorGameState(room);
-          }
+          if (pi >= 0) partieZurueck(room, pi, session, socket);
         }
       }
     } else { socket.emit('auth_fail'); }
   });
+
+  // Der Client meldet nach einer Wiederverbindung (oder nach einem Neuladen, sobald der Online-Bildschirm zuhört) den Raum, den er zeigt: aktueller Stand, oder `room_gone`, wenn es den Raum oder seinen Platz nicht mehr gibt.
+  socket.on('room_sync', ({ roomId } = {}) => {
+    if (!currentUser) return;
+    const room = rooms.get(roomId), sitz = room?.gameState?.players?.find(ps => ps.userId === currentUser.userId);
+    const da = room && [...room.players, ...room.spectators].some(m => m.userId === currentUser.userId && !m.isBot) && !sitz?.left;
+    if (!da) return socket.emit('room_gone', { roomId, reason: !room ? 'This room no longer exists.' : sitz?.left ? 'You were disconnected for too long. The match is over.' : 'You were disconnected for too long. Your seat in this room is gone.' });
+    sitzeBinden(currentUser, socket, roomId);
+  });
+
+  /** Derselbe Bildschirm wechselt in einen anderen Raum: sein Draft/Turnier gilt als verlassen (wie LEAVE). */
+  const turnierVerlassen = (neu) => { for (const r of [...rooms.values()]) if (r.cubeDraft && r.cubeDraft.phase !== 'lobby' && r.id !== neu && r.players.some(p => p.userId === currentUser.userId && p.socketId === socket.id)) handleLeaveRoom(socket, r.id, currentUser); };
 
   socket.on('get_rooms', () => socket.emit('rooms', getRoomList()));
 
@@ -18080,6 +18200,7 @@ io.on('connection', (socket) => {
   skillTest.registerLobbyHandlers(socket, {
     io, rooms, getUser: () => currentUser, sanitizeRoom, getRoomList,
     host: skillTestHost,
+    lobbyWartet,
     startPrep: (room) => skillTest.startPrep(room, skillTestHost),
   });
 
@@ -18103,6 +18224,7 @@ io.on('connection', (socket) => {
     const roomId = uuidv4().substring(0, 8);
     // Hoechstens 3 gleichzeitig offene Raeume je Gastgeber (Audit: ein Client erzeugte 500 Raeume in 3 s — jeder Raum loest einen Broadcast der ganzen Liste an alle aus).
     if ([...rooms.values()].filter(r => r.hostId === currentUser.userId && r.status !== 'playing').length >= 3) return socket.emit('join_error', 'You already have open rooms. Close one first.');
+    turnierVerlassen(roomId);
 
     // Cube Draft branch: 8-seat room, host's cube is the source pool, no
     // per-player deck yet (decks are built post-draft). The host is
@@ -18186,12 +18308,23 @@ io.on('connection', (socket) => {
     raumlisteSenden();
   });
 
+  /** Darf der Nutzer an den Tisch von `room` (Spieler-Passwort)? Ohne Angabe fragt `room_password` beim Client nach, falsch gibt `join_error`. */
+  const spielerPwOk = (room, password) => {
+    if (!room.playerPw || room.hostId === currentUser.userId || room.pwBekannt?.has(currentUser.userId)) return true;
+    if (password === room.playerPw || social.hasRoomInvite(currentUser.userId, room.id)) { (room.pwBekannt ||= new Set()).add(currentUser.userId); return true; }
+    if (password) socket.emit('join_error', 'Wrong password'); else socket.emit('room_password', { roomId: room.id });
+    return false;
+  };
+
   socket.on('join_room', ({ roomId, password, asSpectator, deckId } = {}) => {
     if (!currentUser) return;
     const room = rooms.get(roomId);
     if (!room) return socket.emit('join_error', 'Room not found');
     const isPlayer = room.players.some(p => p.username === currentUser.username);
     const isSpec = room.spectators.some(s => s.username === currentUser.username);
+    // Turniermatch: nur über das Turnier (dort gilt dessen Zuschauer-Passwort)
+    if (room.parentCubeRoomId && !isPlayer && !isSpec && !nutzerImRaum(rooms.get(room.parentCubeRoomId), currentUser.userId)) return socket.emit('join_error', 'Join the tournament to watch its matches.');
+    if (!room.parentCubeRoomId) turnierVerlassen(roomId);
     if (isPlayer || isSpec) {
       // Update the player's socketId so subsequent emits land on the
       // fresh socket. Critical for cube-draft reconnect (see disconnect
@@ -18199,7 +18332,7 @@ io.on('connection', (socket) => {
       // detect the seat). Mirrors the existing spec-side behaviour.
       if (isPlayer) {
         const playerEntry = room.players.find(p => p.username === currentUser.username);
-        if (playerEntry) playerEntry.socketId = socket.id;
+        if (playerEntry) sitzZurueck(room, playerEntry, socket);
       } else if (!room.gameState) {   // Zuschauer vor dem Spiel (Lobby, Vorbereitung im Skill Test); im Spiel: siehe unten
         const s = room.spectators.find(x => x.username === currentUser.username);
         if (s) s.socketId = socket.id;
@@ -18214,20 +18347,8 @@ io.on('connection', (socket) => {
           if (spi >= 0) sendGameState(room, spi, { reconnected: true, kette: room.engine?._ketteAnzeige || null });
         }
       }
-      // Cube Draft: if the draft was suspended waiting on this seat
-      // and ALL human seats now have a live socketId, resume.
-      if (room.cubeDraft?.draftState?.suspended && isPlayer) {
-        const allHumansBack = room.players.every(p => p.isBot || p.socketId);
-        if (allHumansBack) cubeDraftResume(room, db, parseDeck, io);
-        else cubeDraftBroadcast(room, io); // re-emit so the rejoiner sees current state
-      }
-      // Cube Draft: re-send the appropriate phase-specific state to the
-      // rejoiner so the client can render the right screen.
-      if (room.cubeDraft) {
-        if (room.cubeDraft.phase === 'drafting') cubeDraftBroadcast(room, io);
-        else if (room.cubeDraft.phase === 'building') { cubeBuildCheckBackup(room, io); cubeBuildBroadcast(room, io); }
-        else if (room.cubeDraft.phase === 'tournament') cubeTournamentBroadcast(room, io);
-      }
+      // Cube Draft: Stand der laufenden Phase (ein pausierter Draft geht weiter, sobald alle da sind); wartet im Turnier das eigene Match, gleich hinein.
+      if (room.cubeDraft) { cubeStand(room); if (isPlayer) cubeMatchZurueck(room, currentUser, socket); }
       // If spectator re-joins during a game, send them the current game state
       if (isSpec && room.status !== 'waiting' && room.gameState) {
         // Update the spectator's socketId (they may have reconnected)
@@ -18258,6 +18379,8 @@ io.on('connection', (socket) => {
       if (room.specPw && password !== room.specPw && !room.zuschauerGewesen?.has(currentUser.userId)) return socket.emit('join_error', 'Wrong spectator password');
       room.spectators.push({ username: currentUser.username, userId: currentUser.userId, socketId: socket.id, color: currentUser.color || '#888', avatar: currentUser.avatar || null });
     } else {
+      // Das Spieler-Passwort gilt einmal je Nutzer und Raum (`pwBekannt`): richtig angegeben oder eingeladen. Auch wer jetzt nur zuschaut, weil kein Platz frei ist, wird beim Wechsel an den Tisch nicht noch einmal gefragt.
+      if (room.playerPw && (password === room.playerPw || social.hasRoomInvite(currentUser.userId, roomId))) (room.pwBekannt ||= new Set()).add(currentUser.userId);
       // Cube Draft rooms seat up to 8 humans (`room.maxPlayers`); standard
       // rooms cap at 2. Joiners past the cap fall through to spectator.
       const maxSeats = room.maxPlayers || 2;
@@ -18266,7 +18389,7 @@ io.on('connection', (socket) => {
         room.spectators.push({ username: currentUser.username, userId: currentUser.userId, socketId: socket.id, color: currentUser.color || '#888', avatar: currentUser.avatar || null });
       } else {
         // Eine Einladung des Raumbesitzers ersetzt das Spieler-Passwort (social.js `room_invite_send`).
-        if (room.playerPw && password !== room.playerPw && !social.hasRoomInvite(currentUser.userId, roomId)) return socket.emit('join_error', 'Wrong password');
+        if (!spielerPwOk(room, password)) return;
         // Cube Draft players don't bring their own deck — they draft
         // one from the host's cube, so deckId is intentionally null.
         const isCubeDraftRoom = !!room.cubeDraft || !!room.skillTest;
@@ -18280,6 +18403,7 @@ io.on('connection', (socket) => {
         }
       }
     }
+    if (room.playerPw && social.hasRoomInvite(currentUser.userId, roomId)) (room.pwBekannt ||= new Set()).add(currentUser.userId);   // eingeladen, erst einmal als Zuschauer
     social.consumeRoomInvite(currentUser.userId, roomId);
     socket.join('room:' + roomId);
     socket.emit('room_joined', sanitizeRoom(room, currentUser.username));
@@ -18289,6 +18413,7 @@ io.on('connection', (socket) => {
     if (room.status !== 'waiting' && room.gameState && room.spectators.some(s => s.userId === currentUser.userId)) {
       sendSpectatorGameState(room);
     }
+    if (room.cubeDraft && room.cubeDraft.phase !== 'lobby') cubeStand(room);   // läuft der Draft/das Turnier schon: Stand samt laufendem Match zum Zuschauen
   });
 
   // Who's Online: Klick auf einen Spieler in einem laufenden Duell -> Zuschauen anbieten.
@@ -18297,7 +18422,7 @@ io.on('connection', (socket) => {
   socket.on('spectate_lookup', (data, ack) => {
     const reply = typeof ack === 'function' ? ack : () => {};
     if (!currentUser) return reply({ error: 'Log in to spectate.' });
-    const targetId = String(data?.userId ?? '');
+    const targetId = typeof data?.userId === 'object' ? '' : String(data?.userId ?? '');
     if (!targetId) return reply({ error: 'Unknown player.' });
     if (targetId === String(currentUser.userId)) return reply({ error: "That's you." });
     let room = null;
@@ -18321,15 +18446,18 @@ io.on('connection', (socket) => {
     if (!currentUser) return;
     const room = rooms.get(roomId); if (!room) return;
     if (!roomIsOpenLobby(room)) return;   // Sitze werden nur in der Lobby getauscht (mitten im Spiel verlöre der Gegner seinen Spielzustand)
+    if (!room.players.some(p => p.userId === currentUser.userId)) return;   // Doppelklick
+    if (room.playerPw) (room.pwBekannt ||= new Set()).add(currentUser.userId);   // saß schon am Tisch
     room.players = room.players.filter(p => p.username !== currentUser.username);
     room.spectators.push({ username: currentUser.username, userId: currentUser.userId, socketId: socket.id, color: currentUser.color || '#888', avatar: currentUser.avatar || null });
     io.to('room:' + roomId).emit('room_update', sanitizeRoom(room));
     raumlisteSenden();
   });
 
-  socket.on('swap_to_player', ({ roomId, deckId } = {}) => {
+  socket.on('swap_to_player', ({ roomId, deckId, password } = {}) => {
     if (!currentUser) return;
     const room = rooms.get(roomId); if (!room) return;
+    if (!room.spectators.some(s => s.userId === currentUser.userId)) return;   // sitzt schon (Doppelklick) oder ist gar nicht im Raum
     const cap = room.maxPlayers || 2;
     if (room.players.length >= cap) return socket.emit('join_error', 'No player slot');
     if (room.status === 'playing') return socket.emit('join_error', 'Game in progress');
@@ -18337,6 +18465,7 @@ io.on('connection', (socket) => {
     // seat joiners. Once drafting starts, the seat list is locked.
     if (room.cubeDraft && room.cubeDraft.phase !== 'lobby') return socket.emit('join_error', 'Draft already started');
     if (room.skillTest && !skillTest.isLobbyPhase(room)) return socket.emit('join_error', 'Skill Test already started');
+    if (!spielerPwOk(room, password)) return;
     room.spectators = room.spectators.filter(s => s.username !== currentUser.username);
     const isCubeDraftRoom = !!room.cubeDraft || !!room.skillTest;
     room.players.push({ username: currentUser.username, userId: currentUser.userId, socketId: socket.id, deckId: isCubeDraftRoom ? null : (deckId || null), isBot: false });
@@ -18379,6 +18508,7 @@ io.on('connection', (socket) => {
     if (!room || room.hostId !== currentUser.userId || room.players.length < 2) return;
     if (room.cubeDraft) return; // Cube Draft rooms use start_cube_draft
     if (room.skillTest) return; // Skill Test rooms use st_start
+    if (lobbyWartet(room)) return socket.emit('join_error', lobbyWartet(room));
     if (room._startLaeuft || room.gameState) return;   // Doppelklick auf „Start" (beide bekamen 10 Karten) bzw. eine schon laufende Partie
     room._startLaeuft = true;
     const activePlayer = Math.random() < 0.5 ? 0 : 1;
@@ -18405,6 +18535,7 @@ io.on('connection', (socket) => {
     if (room.hostId !== currentUser.userId) return;
     if (room.cubeDraft.phase !== 'lobby') return;
     if (room.players.length < 2) return socket.emit('join_error', 'Need at least one challenger.');
+    if (lobbyWartet(room)) return socket.emit('join_error', lobbyWartet(room));
 
     const cap = room.maxPlayers || 8;
     const humanCount = room.players.filter(p => !p.isBot).length;
@@ -18436,6 +18567,13 @@ io.on('connection', (socket) => {
     // Kick off the actual draft engine (loads cube, builds packs, opens
     // round 1, starts bot pick + timeout schedulers).
     await cubeDraftStart(room, db, parseDeck, io);
+    if (!room.cubeDraft.draftState) {   // der Cube ist inzwischen gelöscht oder geändert: zurück in die offene Lobby, und alle erfahren warum
+      room.players = room.players.filter(p => !p.isBot);
+      room.status = 'waiting';
+      io.to('room:' + roomId).emit('join_error', 'The draft could not start: the Cube was deleted or no longer has exactly 512 cards.');
+      io.to('room:' + roomId).emit('room_update', sanitizeRoom(room));
+      raumlisteSenden();
+    }
   });
 
   // Host-only: einen Mitspieler in der Draft-Lobby befoerdern (Co-Host) bzw. wieder abstufen.
@@ -18495,7 +18633,7 @@ io.on('connection', (socket) => {
   socket.on('cube_spectate_match', ({ parentRoomId, childRoomId } = {}) => {
     if (!currentUser) return;
     const parent = rooms.get(parentRoomId);
-    if (!parent || parent.cubeDraft?.phase !== 'tournament') return;
+    if (!parent || parent.cubeDraft?.phase !== 'tournament' || !nutzerImRaum(parent, currentUser.userId)) return;
     const target = childRoomId ? rooms.get(childRoomId) : null;
     if (childRoomId && (!target || target.parentCubeRoomId !== parentRoomId)) return;
 
@@ -18565,6 +18703,9 @@ io.on('connection', (socket) => {
     if (!v.ok) return socket.emit('join_error', 'Deck invalid: ' + v.reason);
     deck = { ...deck, heroes: mitStartAbilities(deck.heroes) };
 
+    // Vor dem Speichern (await): ein zweiter Klick im selben Moment speicherte das Deck sonst noch einmal und loste den Turnierbaum neu aus.
+    room.cubeDraft.builtDecks[seatIdx] = deck;
+    room.cubeDraft.readySeats[seatIdx] = true;
     // Save the deck to the user's deck list under "Drafted Decks".
     try {
       const newDeckId = await cubeSaveDraftedDeck(
@@ -18573,11 +18714,9 @@ io.on('connection', (socket) => {
       console.log(`[cube_draft] seat ${seatIdx} (${currentUser.username}) saved drafted deck ${newDeckId}`);
     } catch (err) {
       console.error('[cube_draft_ready] save error:', err.message);
+      if (room.cubeDraft.phase === 'building') { delete room.cubeDraft.builtDecks[seatIdx]; delete room.cubeDraft.readySeats[seatIdx]; }
       return socket.emit('join_error', 'Failed to save drafted deck.');
     }
-
-    room.cubeDraft.builtDecks[seatIdx] = deck;
-    room.cubeDraft.readySeats[seatIdx] = true;
 
     // Start the auto-ready countdown (Raum-Einstellung, Standard 5 min) on the FIRST player's
     // Ready submission. Stragglers get their decks auto-completed when
@@ -18646,7 +18785,7 @@ io.on('connection', (socket) => {
       target.socketId = null;
       target.cubeKickLoss = true; // M5 reads this for ELO penalty
       draft.voteKick = null;
-      cubeDraftResume(room, db, parseDeck, io);
+      if (!cubeDraftFortsetzen(room)) cubeDraftBroadcast(room, io);   // fehlt noch einer, bleibt der Draft pausiert (und auch er lässt sich entfernen)
       io.to('room:' + roomId).emit('room_update', sanitizeRoom(room));
     } else {
       cubeDraftBroadcast(room, io);
@@ -18751,6 +18890,7 @@ io.on('connection', (socket) => {
     if (!currentUser) return;
     const room = rooms.get(roomId); if (!room) return;
     const hadResult = !!room.gameState?.result;
+    if (room.gameState && !room.gameState.players.some(ps => ps.userId === currentUser.userId)) { socket.leave('room:' + roomId); return; }   // Zuschauer und Fremde beenden nichts
 
     // ★ Skill Test: Verlassen = Aufgeben (falls das Spiel läuft); der Raum lebt für die übrigen Spieler weiter
     // und wird erst abgebaut, wenn kein Mensch mehr da ist.
@@ -18791,7 +18931,8 @@ io.on('connection', (socket) => {
           // sets gs.result and sends a final game_state; the room stays alive
           // until the user explicitly rematches (rematch_cpu_battle) or
           // leaves (post-result leave_game, handled below).
-          endCpuBattle(room, winnerIdx, 'surrender');
+          if (room._campaign) endCampaignBattle(room, winnerIdx, 'surrender');   // Kampagne: keine Statistik, kein SC; die Szene bekommt `campaign_duel_result`
+          else endCpuBattle(room, winnerIdx, 'surrender');
         }
         else await endGame(room, winnerIdx, 'surrender');
       }
@@ -18821,14 +18962,7 @@ io.on('connection', (socket) => {
     // If game already had a result, this is a post-result LEAVE
     if (hadResult && room.gameState) {
       socket.leave('room:' + roomId);
-      activeGames.delete(currentUser.userId);
-      const pi = room.gameState.players.findIndex(ps => ps.userId === currentUser.userId);
-      if (pi >= 0) room.gameState.players[pi].left = true;
-      room.gameState.rematchRequests = room.gameState.rematchRequests.filter(u => u !== currentUser.userId);
-      const oi = room.gameState.players.findIndex(ps => ps.userId !== currentUser.userId);
-      if (oi >= 0) sendGameState(room, oi);
-      sendSpectatorGameState(room);
-      if (room.gameState.players.every(ps => ps.left)) cleanupRoom(roomId);
+      nachErgebnisGegangen(room, room.gameState.players.findIndex(ps => ps.userId === currentUser.userId));
     } else {
       socket.leave('room:' + roomId);
       activeGames.delete(currentUser.userId);
@@ -18853,6 +18987,7 @@ io.on('connection', (socket) => {
     if (!room?.gameState) return;
     const pi = room.gameState.players.findIndex(ps => ps.userId === currentUser.userId);
     if (pi < 0) return;
+    if (AntwortPruefung.fragtNachHandplatz(room.gameState.effectPrompt, pi)) { sendGameStateErzwungen(room, pi); return; }   // die offene Frage trägt Vorratsplätze in sich (wie `reorder_hand`)
     const ps = room.gameState.players[pi];
     const current = ps.creationZone || [];
     if (!Array.isArray(creationZone) || creationZone.length !== current.length) return;
@@ -18861,7 +18996,7 @@ io.on('connection', (socket) => {
     const a = [...creationZone].sort();
     const b = [...current].sort();
     if (a.some((c, i) => c !== b[i])) return;
-    ps.creationZone = creationZone;
+    current.splice(0, current.length, ...creationZone);   // an Ort und Stelle: laufende Effekte halten diese Liste
     for (let i = 0; i < roomPlayerCount(room); i++) sendGameState(room, i);
     sendSpectatorGameState(room);
   });
@@ -18878,7 +19013,7 @@ io.on('connection', (socket) => {
     // Validate: same cards, just reordered.
     const ps = room.gameState.players[pi];
     const current = ps.hand;
-    if (hand.length !== current.length) return;
+    if (!Array.isArray(hand) || hand.length !== current.length) return;
     const sorted1 = [...hand].sort();
     const sorted2 = [...current].sort();
     if (sorted1.some((c, i) => c !== sorted2[i])) return;
@@ -19461,6 +19596,7 @@ io.on('connection', (socket) => {
     const pi = room.gameState.players.findIndex(ps => ps.userId === currentUser.userId);
     if (pi < 0) return;
     if (zielwahlVeraltet(room, pi, params)) return;
+    if (!zielAntwortOk(room, pi, params.selectedIds)) { sendGameStateErzwungen(room, pi); return; }
     doConfirmPotion(room, pi, params).catch(err => console.error('[confirm_potion] error:', err.message)).finally(() => room.engine?._runPostChainActions?.());   // W72a: Trank mit Zielwahl, der Karten aus Deck/Ablage holt (Control Monitors)
   });
 
@@ -19529,7 +19665,7 @@ io.on('connection', (socket) => {
     if (!currentUser) return;
     const room = rooms.get(roomId);
     if (!room) return;
-    const msg = (text || '').slice(0, 500).trim();
+    const msg = typeof text === 'string' ? text.slice(0, 500).trim() : '';
     if (!msg) return;
     const isPlayer = room.players.some(p => p.userId === currentUser.userId);
     const isSpec = room.spectators.some(s => s.userId === currentUser.userId);
@@ -20034,7 +20170,8 @@ io.on('connection', (socket) => {
   socket.on('request_rematch', async ({ roomId } = {}) => {
     if (!currentUser) return;
     const room = rooms.get(roomId);
-    if (!room?.gameState?.result) return;
+    if (!room?.gameState?.result?.setOver || room.skillTest || room.parentCubeRoomId) return;   // nur nach einem entschiedenen Satz; Skill Test und Turnier kennen keine Revanche
+    if (!room.gameState.players.some(ps => ps.userId === currentUser.userId && !ps.left)) return;   // nur die beiden Spieler stimmen ab
     if (!room.gameState.rematchRequests.includes(currentUser.userId))
       room.gameState.rematchRequests.push(currentUser.userId);
     // v1263: nur ein Rematch, wenn BEIDE noch da sind (siehe sendGameState).
@@ -21346,8 +21483,9 @@ io.on('connection', (socket) => {
       if (campaign.academy) {
         // Pixel Academy: Deck kommt mit der Anfrage (siehe academyDeckFromClient).
         playerDeck = academyDeckFromClient(campaign.academyDeck);
-        if (!campaignDeckLegal(playerDeck)) {
-          socket.emit('cpu_battle_error', 'Your Academy deck is not legal (3 different Heroes, 60 cards).');
+        const gruende = playerDeck ? academyDeckProbleme(playerDeck, campaign.academyDeck) : ['No deck'];
+        if (gruende.length) {
+          socket.emit('cpu_battle_error', 'Your deck is not legal: ' + gruende.slice(0, 3).join('; ') + '.');
           return;
         }
       } else {
@@ -21363,7 +21501,10 @@ io.on('connection', (socket) => {
       }
       }
       cpuDeck = campaign.academy && campaign.academyOpponentDeck ? academyDeckFromClient(campaign.academyOpponentDeck) : loadCampaignDeck(campaign.opponent);
-      if (!campaignDeckLegal(cpuDeck)) {
+      if (campaign.academy && campaign.academyOpponentDeck) {
+        const gruende = cpuDeck ? academyDeckProbleme(cpuDeck, campaign.academyOpponentDeck) : ['No deck'];
+        if (gruende.length) { socket.emit('cpu_battle_error', "Your opponent's deck is not legal: " + gruende.slice(0, 3).join('; ') + '.'); return; }
+      } else if (!campaignDeckLegal(cpuDeck)) {
         socket.emit('cpu_battle_error', 'Campaign deck "' + campaign.opponent + '" is missing or incomplete.');
         return;
       }
@@ -21788,6 +21929,20 @@ io.on('connection', (socket) => {
     console.log(`[Academy] Duell '${room._campaign.duelId}' nach Neuladen verworfen (${currentUser.username}, Raum ${roomId})`);
     socket.leave('room:' + roomId);
     cleanupRoom(roomId);
+  });
+
+  // Pixel Academy, nach jeder Wiederverbindung (app-academy.jsx): gibt es den Raum des laufenden Duells, Puzzles oder Skill Tests noch (Frist 3 min, Neustart des Servers)? Lebt er, kommt
+  // der Zustand noch einmal; sonst sagt die Academy der wartenden Szene Bescheid, statt ein totes Brett stehen zu lassen. `roomId` fehlt, wenn die Verbindung schon beim Start abriss.
+  socket.on('academy_room_check', ({ roomId } = {}) => {
+    if (!currentUser) return;
+    const room = rooms.get(activeGames.get(currentUser.userId)), pi = room ? room.players.findIndex(p => p.userId === currentUser.userId) : -1;
+    const alive = pi >= 0 && (roomId == null || room.id === roomId);
+    if (alive && room.players[pi].socketId !== socket.id) {   // erst nach der Anmeldung dieser Verbindung entstanden
+      room.players[pi].socketId = socket.id; if (room.gameState?.players?.[pi]) room.gameState.players[pi].socketId = socket.id;
+      socket.join('room:' + room.id);
+    }
+    if (alive && room.gameState) sendGameStateErzwungen(room, pi);
+    socket.emit('academy_room_state', { roomId: roomId ?? null, alive, starting: !alive && roomId == null && soloStarts.has(currentUser.userId) });
   });
 
   // ── PIXEL ACADEMY: SKILL-TEST-RUNDE IM KARTENCLUB (academy/src/96-church.js, io.skillTest in academy/src/game-bridge.js) ──
@@ -23598,8 +23753,10 @@ io.on('connection', (socket) => {
   socket.on('leave_room', ({ roomId } = {}) => handleLeaveRoom(socket, roomId, currentUser));
 
   // Debug: add a card to a player's hand
-  socket.on('disconnect', () => {
+  socket.on('disconnect', (grund) => {
     if (!currentUser) return;
+    // Erst die Zeitüberschreitung meldet die alte Verbindung ab, die neue ist längst da: ihr gehören die Sitze (ihr `auth` fand sie noch belegt).
+    if (grund === 'ping timeout') setImmediate(() => { const neu = [...io.sockets.sockets.values()].filter(k => k.connected && k.data?.userId === currentUser.userId).pop(); if (neu) sitzeBinden(currentUser, neu); });
     // Cube Draft rooms: when a player's socket goes down mid-draft,
     // suspend the engine until they reconnect or the table vote-kicks
     // them. Mark socketId null so reconnect via join_room can pick the
@@ -23609,7 +23766,7 @@ io.on('connection', (socket) => {
       if (!room.cubeDraft || room.cubeDraft.phase !== 'drafting') continue;
       const seatIdx = room.players.findIndex(p => p.socketId === socket.id && !p.isBot);
       if (seatIdx < 0) continue;
-      room.players[seatIdx].socketId = null;
+      room.players[seatIdx].socketId = null;   // (zurück gibt ihn `sitzeBinden`)
       if (room.cubeDraft.draftState && !room.cubeDraft.draftState.suspended) {
         cubeDraftSuspend(room, `${room.players[seatIdx].username} disconnected`, io);
       }
@@ -23685,12 +23842,15 @@ io.on('connection', (socket) => {
     for (const [rid, room] of rooms) {
       const sitz = room.players.find(p => p.username === currentUser.username) || room.spectators.find(s => s.username === currentUser.username);
       // Nur ein zweiter Tab ging zu: der Sitz gehört einer anderen, noch stehenden Verbindung (sonst löschte er den eigenen Warteraum).
-      if (sitz && !(sitz.socketId && sitz.socketId !== socket.id && io.sockets.sockets.get(sitz.socketId)?.connected)) handleLeaveRoom(socket, rid, currentUser);
+      if (!sitz || (sitz.socketId && sitz.socketId !== socket.id && io.sockets.sockets.get(sitz.socketId)?.connected)) continue;
+      if (roomIsOpenLobby(room) && room.players.includes(sitz)) { if (!sitz.getrennt) lobbyFrist(room, sitz, currentUser); }
+      else handleLeaveRoom(socket, rid, currentUser, { trennung: true });
     }
   });
 });
 
-function handleLeaveRoom(socket, roomId, user) {
+/** Ein Nutzer verlässt einen Raum (Knopf) oder hat die Verbindung verloren (`trennung`: sein Sitz im Draft/Turnier wartet auf ihn). */
+function handleLeaveRoom(socket, roomId, user, { trennung = false } = {}) {
   if (!user) return;
   const room = rooms.get(roomId);
   if (!room) return;
@@ -23718,8 +23878,19 @@ function handleLeaveRoom(socket, roomId, user) {
   // dort); waehrend des Drafts pausiert der Draft.
   if (room.cubeDraft && room.cubeDraft.phase !== 'lobby') {
     const sitz = room.players.findIndex(p => p.userId === user.userId && !p.isBot);
+    if (!trennung) for (const k of rooms.values()) if (k.parentCubeRoomId === roomId && k.spectators.some(s => s.userId === user.userId)) { k.spectators = k.spectators.filter(s => s.userId !== user.userId); socket.leave('room:' + k.id); }   // schaut auch kein Match mehr
     if (sitz >= 0) {
-      if (room.players[sitz].socketId === socket.id) room.players[sitz].socketId = null;
+      if (room.players[sitz].socketId === socket.id || !trennung) room.players[sitz].socketId = null;
+      if (!trennung) {
+        // LEAVE: gegangen, bis er den Raum wieder betritt. Ein laufendes oder späteres Match wartet auf ihn nur die 60 s einer Trennung.
+        room.players[sitz].gegangen = true;
+        const kind = cubeEigenesMatch(room, user.userId), pi = kind ? kind.players.findIndex(p => p.userId === user.userId) : -1;
+        if (kind?.gameState?.players?.[pi] && !kind.gameState.players[pi].disconnected) {
+          socket.leave('room:' + kind.id);
+          kind.players[pi].socketId = null; kind.gameState.players[pi].socketId = null;
+          trennungsFrist(kind, pi);
+        }
+      }
       if (room.cubeDraft.phase === 'drafting' && room.cubeDraft.draftState && !room.cubeDraft.draftState.suspended) {
         cubeDraftSuspend(room, `${room.players[sitz].username} disconnected`, io);
       }
@@ -23831,7 +24002,10 @@ const skillTestHost = {
   get doPlayAbility() { return doPlayAbility; },
   get doActivateAbility() { return doActivateAbility; },
   get doActivateFreeAbility() { return doActivateFreeAbility; },
+  get doActivateEquipEffect() { return doActivateEquipEffect; },
+  get doActivateAreaEffect() { return doActivateAreaEffect; },
   destroyRoom: (id) => destroyRoom(id),
+  eloTisch: (userIds) => eloTisch(userIds),   // Elo-Schutz wie im Duell
   onHumanWon: (userId) => onHumanWonGame(userId),   // 31.10.-Skin: ein Mensch hat die Skill-Test-Partie gewonnen
   scheduleBotTurn: (room, seat, opts) => skillTest.scheduleBotTurn(room, seat, skillTestHost, opts),
 };
@@ -26453,4 +26627,4 @@ initDatabase().then(async () => {
 });
 
 // Für die Headless-Simulation des Skill-Test-Modus (skilltest/sim-bridge.js; PP_ST_SIM=1).
-module.exports = { runHeadlessTrainingGame, loadSampleDecks, skillTestHandlers: { doPlaySpell, doPlayCreature, doPlayArtifact, doUseArtifactEffect, doPlaySurprise, doActivateCreatureEffect, doActivateHeroEffect, doActivateEquipEffect, doUsePotion, doConfirmPotion, doPlayAbility, doActivateAbility, doActivateFreeAbility, doActivatePermanent, doActivateDiscardEffect, doTriggerTreacherousCrystal, setupGameState, effectPromptFuer, sendGameState, sendGameStateErzwungen, sendSpectatorGameState, mulliganKarteZurueck } };
+module.exports = { runHeadlessTrainingGame, loadSampleDecks, skillTestHandlers: { doPlaySpell, doPlayCreature, doPlayArtifact, doUseArtifactEffect, doPlaySurprise, doActivateCreatureEffect, doActivateHeroEffect, doActivateEquipEffect, doActivateAreaEffect, doUsePotion, doConfirmPotion, doPlayAbility, doActivateAbility, doActivateFreeAbility, doActivatePermanent, doActivateDiscardEffect, doTriggerTreacherousCrystal, setupGameState, effectPromptFuer, sendGameState, sendGameStateErzwungen, sendSpectatorGameState, mulliganKarteZurueck } };

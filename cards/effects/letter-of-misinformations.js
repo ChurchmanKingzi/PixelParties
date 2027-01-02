@@ -192,9 +192,9 @@ module.exports = {
           fromOwner: oi, toOwner: pi, cardName,
           from: 'hand', to: 'hand',
           toHandIdx: newHandIdx, finalHandSize: ps.hand.length,
-        });
+        }, { nurFuer: [pi, oi] });
         genommen.push(cardName);
-        engine.log('letter_take', { player: ps.username, card: cardName });
+        engine.log('letter_take', { player: ps.username, card: cardName, _nurFuer: [pi, oi] });
         await engine.runHooks('onCardAddedToHand', {
           playerIdx: pi, card: inst, cardName, vonStapel: 'gegnerHand',
           source: CARD_NAME, _skipReactionCheck: true,

@@ -240,6 +240,7 @@ module.exports = {
     if (kind !== 'effectTarget') return undefined;
     const { validTargets, config, playerIdx } = promptData || {};
     if (config?.title !== CARD_NAME || !Array.isArray(validTargets)) return undefined;
+    if (config.baseDamage || validTargets.some(t => t.type === 'hero')) return undefined;   // die Schadenswahl trägt denselben Titel: Standardgehirn
     const fremd = (t) => !t.ineligible && t.owner !== playerIdx;
     const equips = validTargets.filter(t => t.type === 'equip' && fremd(t));
     const areas = validTargets.filter(t => t.type === 'area' && !t.ineligible);

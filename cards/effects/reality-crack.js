@@ -51,7 +51,7 @@ function areaKandidaten(engine, pi, seite, heroIdx, vorher) {
   }
   return ['hand', 'deck'].flatMap(source => Object.entries(source === 'hand' ? ausHand : ausDeck).map(([name, count]) => {
     const k = source === 'hand' ? engine.handOderVorratKopie(pi, name, { maxStufe: 3 }) : null;
-    const opts = source === 'deck' ? { pileSide: 'deck' } : k && !k.ausVorrat ? { handIdx: k.idx } : {};   // die Kopie mit der niedrigsten Stufe
+    const opts = source === 'deck' ? { pileSide: 'deck' } : k ? engine.kopieOrt(k.idx, k.ausVorrat) : {};   // die Kopie mit der niedrigsten Stufe
     return { name, source, count, level: engine.effectiveCardLevel(cardDB[name], pi, opts), tokens: Math.max(0, engine.effectiveCardLevel(cardDB[name], pi, { ...opts, heroIdx }) - magicArts) };   // Stufen-Regel 16.12.: aktuelle Stufe (Castle of the Light Brigade & Co.)
   })).sort((a, b) => (a.level - b.level) || a.name.localeCompare(b.name));   // stufe-ok: Galerie-Eintrag trägt schon die aktuelle Stufe
 }

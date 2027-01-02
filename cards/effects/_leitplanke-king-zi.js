@@ -76,7 +76,7 @@ const zweiteFolgt = (engine, pi) => !!spieler(engine, pi).onSteroids && (engine.
 function gegnerLage(engine, pi) {
   const oi = engine.opponentOf(pi), D = db(engine);
   const helden = engine.heroesControlledBy(oi).filter(x => lebt(x.hero)).map(({ physOwner, heroIdx, hero }) => ({
-    id: `hero-${physOwner}-${heroIdx}`, owner: physOwner, heroIdx, hp: hero.hp, mal: hero.buffs?.disrupted ? 2 : 1, immun: !!hero.statuses?.shielded || !!hero.statuses?.immune, hero,
+    id: `hero-${physOwner}-${heroIdx}`, owner: physOwner, heroIdx, hp: hero.hp, mal: hero.buffs?.disrupted ? 2 : 1, immun: !!hero.statuses?.shielded, hero,
   }));
   const T = helden.find(t => t.hero.name === TEMPESTE && !t.hero.statuses?.negated);
   for (const t of helden) t.ab = T && t !== T ? 100 : 0;

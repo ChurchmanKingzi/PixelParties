@@ -1395,6 +1395,7 @@ function PlayScreen() {
   const [specPw, setSpecPw] = useState('');
   const [joinPw, setJoinPw] = useState('');
   const [joinTarget, setJoinTarget] = useState(null);
+  const [sitzPw, setSitzPw] = useState(null);   // Warteraum: „an den Tisch" braucht das Spieler-Passwort (null = keine Frage offen, sonst das Eingegebene)
   const [lobby, setLobby] = useState(() => _pendingLobby);
   const [playerJoined, setPlayerJoined] = useState(null);
   const roomMemberCountRef = useRef({ id: null, n: 0 });
@@ -1425,6 +1426,7 @@ function PlayScreen() {
   });
   const lobbyRef = useRef(null); lobbyRef.current = lobby;
   const gameStateRef = useRef(null); gameStateRef.current = gameState;
+  const beitrittRef = useRef(null);          // Raum des letzten Beitrittsversuchs als Spieler (`room_password` fragt dafür nach dem Passwort)
   const wiederbeitrittRef = useRef(false);   // als Zuschauer nach einem Verbindungsabbruch wieder beigetreten, Antwort steht aus
 
   // Sync battle music state. Puzzle / tutorial games use bgm_puzzle.
@@ -1539,14 +1541,25 @@ function PlayScreen() {
       if (wiederbeitrittRef.current) { wiederbeitrittRef.current = false; setLobby(null); setGameState(null); }
       notify(msg, 'error');
     };
-    // Zuschauer stellt der Server nach einem Verbindungsabbruch nicht selbst wieder her (`auth` kennt nur Spieler): dem Raum erneut beitreten, der Server
-    // schickt dann den aktuellen Stand. Zuschauer eines Turnierspiels (Kindraum) hängt der Server selbst wieder an.
+    // Verbindung wieder da. Seinen SITZ gibt der Server selbst zurück (Warteraum, Draft, Turnier, Partie); `room_sync` holt den aktuellen Stand und meldet `room_gone`, wenn es den Raum oder den Platz
+    // nicht mehr gibt. Zuschauer kennt `auth` nicht: sie treten dem Raum erneut bei (im Turnier dem Turnierraum, der Server hängt sie an das laufende Match).
     const onAuthOk = () => {
-      const l = lobbyRef.current, g = gameStateRef.current;
-      if (!l || l.cubeDraft || (g && g.roomId && g.roomId !== l.id)) return;
-      if (!(g ? g.isSpectator : (l.spectators || []).includes(user.username))) return;
+      const l = lobbyRef.current, g = gameStateRef.current, id = l?.id || g?.roomId;
+      if (!id) return;
+      const zuschauer = l?.cubeDraft ? !(l.players || []).includes(user.username) : (g ? g.isSpectator : (l.spectators || []).includes(user.username));
+      if (!zuschauer) { socket.emit('room_sync', { roomId: id }); return; }
       wiederbeitrittRef.current = true;
-      socket.emit('join_room', { roomId: l.id, asSpectator: true });
+      socket.emit('join_room', { roomId: id, asSpectator: true });
+    };
+    const onRoomGone = ({ roomId, reason } = {}) => {
+      const l = lobbyRef.current, g = gameStateRef.current;
+      if (roomId !== (l?.id || g?.roomId) || g?.result?.setOver || (g?.result && g.skillTest)) return;   // ein fertiges Ergebnis bleibt stehen
+      setLobby(null); setGameState(null); setCubeDraftState(null); setCubeBuildState(null); setCubeTournamentStateLocal(null); setCubeMatchInfo(null);
+      notify(reason || 'This room no longer exists.', 'error');
+    };
+    const onRoomPassword = ({ roomId } = {}) => {
+      if (lobbyRef.current?.id === roomId) setSitzPw('');
+      else if (beitrittRef.current?.id === roomId) setJoinTarget({ room: beitrittRef.current, asSpectator: false });
     };
     const onPlayerJoined = (data) => setPlayerJoined(data.username);
     // Ein Cube-Match (Kindraum) darf den Turnierraum nicht als `lobby` ablösen — sonst fällt
@@ -1592,6 +1605,10 @@ function PlayScreen() {
     socket.on('cube_match_ended', onCubeMatchEnded);
     socket.on('cube_spectate_left', onCubeSpectateLeft);
     socket.on('auth_ok', onAuthOk);
+    socket.on('room_gone', onRoomGone);
+    socket.on('room_password', onRoomPassword);
+    // Nach einem Neuladen zurück im Draft oder Turnier: der Stand kam, bevor dieser Bildschirm zuhörte, also noch einmal holen.
+    if (_pendingLobby?.cubeDraft) socket.emit('room_sync', { roomId: _pendingLobby.id });
     // Ab hier kommt jeder Zustand hier an: den letzten zwischengelegten (er kann neuer sein als der beim ersten Zeichnen) übernehmen.
     _playScreenHoert = true;
     if (_pendingGameState) setGameState(_pendingGameState);
@@ -1615,6 +1632,8 @@ function PlayScreen() {
       socket.off('cube_match_ended', onCubeMatchEnded);
       socket.off('cube_spectate_left', onCubeSpectateLeft);
       socket.off('auth_ok', onAuthOk);
+      socket.off('room_gone', onRoomGone);
+      socket.off('room_password', onRoomPassword);
       _playScreenHoert = false;
       clearInterval(poll);
     };
@@ -1691,7 +1710,7 @@ function PlayScreen() {
       if (!v.legal) { notify('Deck not legal: ' + v.reasons.join(', '), 'error'); return; }
       if (room.singleHero) { const verboten = window.SingleHero ? window.SingleHero.bannedInDeck(currentDeckObj) : []; if (verboten.length) { notify(window.SingleHero.bannedMessage(verboten), 'error'); return; } }
     }
-    if (!asSpectator && room.hasPlayerPw && !pw) { setJoinTarget({ room, asSpectator: false }); return; }
+    if (!asSpectator) beitrittRef.current = room;   // das Spieler-Passwort fragt der Server an (`room_password`): wer es schon einmal angegeben hat oder eingeladen ist, kommt ohne hinein
     if (asSpectator && room.hasSpecPw && !pw) { setJoinTarget({ room, asSpectator: true }); return; }
     socket.emit('join_room', { roomId: room.id, password: pw || '', asSpectator, deckId: selectedDeck });
     setJoinTarget(null); setJoinPw('');
@@ -1722,6 +1741,9 @@ function PlayScreen() {
 
   const leaveRoom = () => {
     if (lobby) socket.emit('leave_room', { roomId: lobby.id });
+    const t = cubeTournamentStateLocal;
+    if (lobby?.cubeDraft?.phase === 'tournament' && t && !t.complete && t.mySeat >= 0 && !t.standings?.[t.mySeat]) notify('You left the tournament. Your next match starts without you: rejoin from "In Progress" within 60 seconds or you lose it.');
+    setSitzPw(null);
     setLobby(null);
     setGameState(null);
     setCubeDraftState(null);
@@ -1730,21 +1752,53 @@ function PlayScreen() {
     setCubeMatchInfo(null);
   };
 
+  // Turnier: LEAVE auf dem Brett (Ergebnisbild, Zuschauen) führt zurück zum Turnierbaum; das Turnier verlässt man nur dort.
+  const zumTurnierbaum = () => {
+    if (gameState?.isSpectator) socket.emit('cube_spectate_match', { parentRoomId: lobby.id, childRoomId: null });
+    setGameState(null);
+    setCubeMatchInfo(null);
+  };
+
+  // „An den Tisch" in den drei Warteräumen; verlangt der Raum ein Passwort, fragt das Fenster danach (`room_password`).
+  const anDenTisch = (password) => {
+    setSitzPw(null);
+    if (!lobby.cubeDraft && !lobby.skillTest) {
+      if (!currentDeckObj) { notify('Select a deck first', 'error'); return; }
+      const v = isDeckLegal(currentDeckObj);
+      if (!v.legal) { notify('Deck not legal: ' + v.reasons.join(', '), 'error'); return; }
+    }
+    socket.emit('swap_to_player', { roomId: lobby.id, deckId: lobby.cubeDraft || lobby.skillTest ? null : selectedDeck, password });
+  };
+  const sitzPwFenster = lobby && sitzPw != null && (
+    <div className="modal-overlay" onClick={() => setSitzPw(null)}>
+      <div className="modal animate-in" onClick={e => e.stopPropagation()}>
+        <h3 className="orbit-font" style={{ marginBottom: 16, color: 'var(--accent)' }}>PASSWORD REQUIRED</h3>
+        <input className="input" type="text" autoComplete="off" data-1p-ignore placeholder="Enter password..." value={sitzPw} autoFocus
+          onChange={e => setSitzPw(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') anDenTisch(sitzPw); }} />
+        <div style={{ display: 'flex', gap: 8, marginTop: 12 }}>
+          <button className="btn" style={{ flex: 1 }} onClick={() => setSitzPw(null)}>CANCEL</button>
+          <button className="btn btn-success" style={{ flex: 1 }} onClick={() => anDenTisch(sitzPw)}>JOIN</button>
+        </div>
+      </div>
+    </div>
+  );
+
   // Intercept Escape: close lobby/game/create-modal/join-modal, or return to menu from room list
   useEffect(() => {
     const handleEsc = (e) => {
       if (e.key === 'Escape') {
         if (gameState) return; // Let GameBoard handle Escape during active game
         e.stopImmediatePropagation();
-        if (joinTarget) { setJoinTarget(null); }
+        if (sitzPw != null) { setSitzPw(null); }
+        else if (joinTarget) { setJoinTarget(null); }
         else if (creating) { setCreating(false); }
-        else if (lobby) { leaveRoom(); }
+        else if (lobby) { if (!lobby.cubeDraft || lobby.cubeDraft.phase === 'lobby' || cubeTournamentStateLocal?.complete) leaveRoom(); }   // ein laufender Draft oder ein Turnier wird nicht mit einer Taste verlassen, nur mit LEAVE
         else { setScreen('menu'); } // Room list → back to main menu
       }
     };
     window.addEventListener('keydown', handleEsc, true);
     return () => window.removeEventListener('keydown', handleEsc, true);
-  }, [lobby, gameState, creating, joinTarget]);
+  }, [lobby, gameState, creating, joinTarget, sitzPw, cubeTournamentStateLocal]);
 
   // === GAME BOARD VIEW ===
   // ★ v1263 (Als Befund 21.9., Rematch im Online-PvP: „can't access
@@ -1756,7 +1810,7 @@ function PlayScreen() {
   const spielbereit = !!(gameState && Array.isArray(gameState.players)
     && gameState.players.length >= 2 && gameState.players[0] && gameState.players[1]);
   if (gameState && spielbereit) {
-    return <GameBoard gameState={gameState} lobby={lobby} onLeave={leaveRoom} decks={decks} sampleDecks={sampleDecks} selectedDeck={selectedDeck} setSelectedDeck={setSelectedDeck} cubeMatchInfo={cubeMatchInfo} />;
+    return <GameBoard gameState={gameState} lobby={lobby} onLeave={lobby?.cubeDraft && gameState.roomId !== lobby.id ? zumTurnierbaum : leaveRoom} decks={decks} sampleDecks={sampleDecks} selectedDeck={selectedDeck} setSelectedDeck={setSelectedDeck} cubeMatchInfo={cubeMatchInfo} />;
   }
 
   // === CUBE DRAFT — DRAFTING PHASE ===
@@ -1776,7 +1830,7 @@ function PlayScreen() {
 
   // === SKILL TEST LOBBY ===
   if (lobby && lobby.skillTest && lobby.skillTest.phase === 'lobby') {
-    return <SkillTestLobby lobby={lobby} user={user} leaveRoom={leaveRoom} playerJoined={playerJoined} setPlayerJoined={setPlayerJoined} />;
+    return <><SkillTestLobby lobby={lobby} user={user} leaveRoom={leaveRoom} playerJoined={playerJoined} setPlayerJoined={setPlayerJoined} anDenTisch={() => anDenTisch()} />{sitzPwFenster}</>;
   }
 
   // === SKILL TEST — VORBEREITUNG (Basis, Recycler, Ready) ===
@@ -1910,7 +1964,7 @@ function PlayScreen() {
               )}
               {!isHost && !lobby.players.includes(user.username) && (lobby.spectators || []).includes(user.username) && filledSeats < 8 && (
                 <button className="btn btn-accent2" style={{ fontSize: 10 }}
-                  onClick={() => socket.emit('swap_to_player', { roomId: lobby.id, deckId: null })}>
+                  onClick={() => anDenTisch()}>
                   ⚔ JOIN SEAT
                 </button>
               )}
@@ -1918,6 +1972,7 @@ function PlayScreen() {
           </div>
           </div>
         </div>
+        {sitzPwFenster}
         {playerJoined && (
           <div className="modal-overlay" onClick={() => setPlayerJoined(null)}>
             <div className="modal animate-in" onClick={e => e.stopPropagation()} style={{ textAlign: 'center' }}>
@@ -1993,12 +2048,7 @@ function PlayScreen() {
             )}
             {!lobby.players.includes(user.username) && (lobby.spectators || []).includes(user.username) && lobby.players.length < 2 && lobby.status !== 'playing' && (
               <button className="btn btn-accent2" style={{ fontSize: 10, marginTop: 8 }}
-                onClick={() => {
-                  if (!currentDeckObj) { notify('Select a deck first', 'error'); return; }
-                  const v = isDeckLegal(currentDeckObj);
-                  if (!v.legal) { notify('Deck not legal: ' + v.reasons.join(', '), 'error'); return; }
-                  socket.emit('swap_to_player', { roomId: lobby.id, deckId: selectedDeck });
-                }}>
+                onClick={() => anDenTisch()}>
                 ⚔ SWITCH TO PLAYER
               </button>
             )}
@@ -2011,6 +2061,7 @@ function PlayScreen() {
           </div>
         </div>
         {/* Player joined pop-up */}
+        {sitzPwFenster}
         {playerJoined && (
           <div className="modal-overlay" onClick={() => setPlayerJoined(null)}>
             <div className="modal animate-in" onClick={e => e.stopPropagation()} style={{ textAlign: 'center' }}>

@@ -14,15 +14,16 @@ console.log = console.warn = () => {}; console.error = (...a) => errs.push(a.map
 process.on('unhandledRejection', e => errs.push('UNHANDLED ' + (e && e.stack)));
 const org = Module._extensions['.js'];
 Module._extensions['.js'] = (m, f) => (f === R + 'server.js'
-  ? m._compile(fs.readFileSync(f, 'utf8') + '\n;global.__PP={rooms,activeGames,sessions,db,io,skillTestHost,cubeDraftFinalize,cubeAutoBuildDeck,validateDraftedDeck,getCardDB};', f) : org(m, f));
+  ? m._compile(fs.readFileSync(f, 'utf8') + '\n;global.__PP={rooms,activeGames,sessions,db,io,skillTestHost,cubeDraftFinalize,cubeAutoBuildDeck,validateDraftedDeck,getCardDB,_userIp,_eloPaare};', f) : org(m, f));
 const until = async (f, ms = 8000) => { const t = Date.now(); while (Date.now() - t < ms) { let v; try { v = f(); } catch { v = null; } if (v) return v; await sleep(10); } return null; };
 
 let P, n = 0;
+const alle = [];   // nach jeder Szene trennen: der Server begrenzt die Verbindungen je IP
 async function user() {
   const id = 'u-' + (++n), name = 'Spieler' + n, token = 'tok-' + n;
   await P.db.run('INSERT INTO users (id, username, password_hash, color, email, email_verified) VALUES (?,?,?,?,?,1)', [id, name, 'x', '#00f0ff', name + '@t.x']);
   P.sessions.set(token, { userId: id, username: name });
-  const u = { id, name, token, ev: [], st: null };
+  const u = { id, name, token, ev: [], st: null }; alle.push(u);
   // schmaler Socket.IO-Client (Engine.IO 4 über WebSocket)
   u.connect = async () => {
     const ws = new WebSocket(`ws://127.0.0.1:${PORT}/socket.io/?EIO=4&transport=websocket`); u.ws = ws; u.st = null;
@@ -48,10 +49,11 @@ async function turnier(n, o = {}) {
   const us = []; for (let i = 0; i < n; i++) us.push(await user());
   const cube = Array.from({ length: 512 }, (_, i) => KARTEN.filter(c => /Spell|Creature/.test(c.cardType))[i].name);
   await P.db.run('INSERT INTO decks (id,user_id,name,mode,main_deck,heroes,potion_deck,side_deck) VALUES (?,?,?,?,?,?,?,?)', ['CUBE' + us[0].id, us[0].id, 'Cube', 'cube', JSON.stringify(cube), '[]', '[]', '[]']);
-  us[0].emit('create_room', { type: 'unranked', cubeDraft: { cubeId: 'CUBE' + us[0].id, packTimerSec: 30, pickTimerSec: 0, prelimsBo: 1, finaleBo: 1, buildTimerSec: 0, ...o } }); await until(() => us[0].rj);
+  us[0].emit('create_room', { type: o.type || 'unranked', cubeDraft: { cubeId: 'CUBE' + us[0].id, packTimerSec: 30, pickTimerSec: 0, prelimsBo: 1, finaleBo: 1, buildTimerSec: 0, ...o } }); await until(() => us[0].rj);
   const id = us[0].rj.id, room = P.rooms.get(id), zeiten = [room.cubeDraft.pickTimerSec, room.cubeDraft.packTimerSec];
   for (const u of us.slice(1)) u.emit('join_room', { roomId: id });
   await until(() => room.players.length === n); us[0].emit('start_cube_draft', { roomId: id }); await until(() => room.cubeDraft.draftState?.pools);
+  if (o.nurDraft) return { us, id, room, sitz: u => room.players.findIndex(p => p.userId === u.id) };
   room.cubeDraft.draftState.pools = room.players.map(() => POOL.slice()); P.cubeDraftFinalize(room, P.io);
   const abgabe = { name: 'Draft', heroes: HELDEN.map(hero => ({ hero, ability1: 'Wealth', ability2: null })), mainDeck: [...Array(59).fill(FUELL), 'Fireball'], potionDeck: [], sideDeck: ['Heal'] };
   const kinder = () => [...P.rooms.values()].filter(r => r.parentCubeRoomId === id && r.engine && r.gameState?.players?.length === 2);
@@ -115,12 +117,72 @@ const sz = {
     b.emit('surrender_match', { roomId: id }); b.emit('surrender_match', { roomId: id }); await until(() => room.status === 'finished'); await sleep(250);
     return (await P.db.all('SELECT elo, ranked_games FROM users WHERE id IN (?,?) ORDER BY elo', [a.id, b.id])).map(x => [x.elo, x.ranked_games]);
   },
+  // ── Testrunde 8 (2.1.2027) ──
+  // Kurzer Verbindungsabbruch: ein neues `auth` genügt, der Stand kommt von selbst [Draft: pausiert, danach, Draft-Stand, Raum mit `wieder`; Deckbau: Sitz, Stand, Raum]
+  wiederkehr: async () => {
+    const neu = async (u) => { await u.off(); const v = u.ev.length; await u.connect(); await sleep(150); return u.ev.slice(v); };
+    const t = await turnier(2, { nurDraft: true }), d = t.room.cubeDraft.draftState, u = t.us[1]; await u.off(); const weg = d.suspended; let v = u.ev.length; await u.connect(); await sleep(150);
+    const r = { draft: [weg, d.suspended, u.has('cube_draft_state', v), !!u.rj.wieder] };
+    const b = await turnier(2), w = b.us[1], ev = await neu(w); r.bau = [!!b.room.players[1].socketId, ev.some(e => e[0] === 'cube_build_state'), ev.some(e => e[0] === 'room_joined' && e[1].wieder)];
+    // wer den Draft mit LEAVE verlassen hat, wird nicht zurückgeholt
+    u.emit('leave_room', { roomId: t.id }); await sleep(60); v = u.ev.length; await u.off(); await u.connect(); await sleep(100); r.verlassen = [d.suspended, u.has('room_joined', v)]; return r;
+  },
+  // Ohne Draft-Timer fehlen zwei; der erste wird entfernt: der Draft wartet auf den zweiten, auch er lässt sich entfernen, dann geht es weiter
+  voteKick: async () => {
+    const t = await turnier(4, { nurDraft: true, timerDisabled: true }), d = t.room.cubeDraft.draftState, kick = async (i) => { for (const u of t.us.slice(0, 2)) u.emit('cube_draft_vote_kick', { roomId: t.id, targetSeat: t.sitz(t.us[i]) }); await sleep(80); };
+    await t.us[2].off(); await t.us[3].off(); await kick(2); const r = [d.suspended, d.suspendReason === t.us[3].name + ' disconnected']; await kick(3); return [...r, d.suspended, t.room.players.filter(p => /^Bot \(was/.test(p.username)).length];
+  },
+  // LEAVE nach dem Halbfinale: im Finale läuft die 60-s-Frist. Rückkehr über die Raumliste oder mit neuem `auth` bindet das wartende Match; wer inzwischen etwas anderes spielt, bleibt dort
+  // [Finale hält ihn für weg, danach noch weg, Match steht, Spielzustand kam] bzw. [weg, der andere gewinnt, das CPU-Duell läuft weiter]
+  verlassen: async () => {
+    const r = {};
+    for (const wie of ['liste', 'neu', 'cpu', 'match']) {
+      const t = await turnier(4); await t.fertig(); const [x, y] = t.kinder(), a = await gewinnt(t, x); let cpu;
+      if (wie !== 'match') a.emit('leave_room', { roomId: t.id });
+      if (wie === 'cpu') { const s = await fetch(`http://127.0.0.1:${PORT}/api/sample-decks`).then(q => q.json()), ids = (s.decks || s).filter(q => !q.isStructure).map(q => q.id); await sleep(30); a.emit('start_cpu_battle', { playerDeckId: ids[0], cpuDeckId: ids[1] }); await until(() => a.st?.isCpuBattle); cpu = a.st.roomId; }
+      await sleep(40); await gewinnt(t, y); const f = await until(() => t.kinder()[0]); if (wie === 'match') { a.emit('leave_room', { roomId: t.id }); await sleep(40); }
+      const i = f.players.findIndex(p => p.userId === a.id), weg = f.gameState.players[i].disconnected, v = a.ev.length;
+      if (wie === 'liste') a.emit('join_room', { roomId: t.id, asSpectator: true }); if (wie === 'neu') { await a.off(); await a.connect(); }
+      if (wie === 'liste' || wie === 'neu') { await sleep(1600); r[wie] = [weg, f.gameState.players[i].disconnected, P.rooms.has(f.id), a.has('game_state', v)]; continue; }
+      await until(() => !P.rooms.has(f.id), 6000); const m = t.room.cubeDraft.bracket.rounds.at(-1)[0]; r[wie] = [weg, m.resolved && t.room.players[m.winnerSeat].userId !== a.id, cpu ? P.activeGames.get(a.id) === cpu && P.rooms.has(cpu) : null];
+    }
+    return r;
+  },
+  // Ergebnisbild eines Matches: keine Revanche; verlassen es beide, steht das Match bis zum Umbau (die Zuschauer warten darauf), und beide bleiben im Turnier [Revanche-Stimmen, Match steht, Sitze verbunden]
+  ergebnis: async () => {
+    const t = await turnier(4); await t.fertig(); const k = t.kinder()[0], [a, b] = k.players.map(t.von); await until(() => k.gameState.mulliganPending); b.emit('surrender_game', { roomId: k.id }); await until(() => k.gameState.result?.setOver && a.st?.result);
+    for (const u of [a, b]) u.emit('request_rematch', { roomId: k.id }); await sleep(20); const r = [!!k.gameState.result && k.gameState.rematchRequests.length]; let steht = true;   // gemessen in dem Moment, in dem der Zweite geht: später baut `cubeMatchEnd` das Match ohnehin ab
+    const ps = k.gameState.players, [x, y] = ps; for (const p of [x, y]) { let weg = p.left; Object.defineProperty(p, 'left', { configurable: true, enumerable: true, get: () => weg, set: v => { weg = v; if (ps.every(q => q.left)) setImmediate(() => { steht = P.rooms.has(k.id); }); } }); }
+    for (const u of [a, b]) u.emit('leave_game', { roomId: k.id }); await until(() => ps.every(p => p.left)); await sleep(20);
+    return [...r, steht, [a, b].every(u => t.room.players.find(p => p.userId === u.id).socketId)];
+  },
+  // Neu dazukommender Zuschauer: Stand der Phase und das laufende Match; ohne Platz im Turnier kein Weg in ein Match [Draft, Turnierbaum, Match, direkt ins Match]
+  zuschauer: async () => {
+    const t = await turnier(2, { nurDraft: true }), c = await user(); c.emit('join_room', { roomId: t.id, asSpectator: true }); await sleep(100);
+    const q = await turnier(2); await q.fertig(); const k = q.kinder()[0], d = await user(), x = await user(); d.emit('join_room', { roomId: q.id, asSpectator: true }); await until(() => d.st);
+    x.emit('join_room', { roomId: k.id, asSpectator: true }); x.emit('cube_spectate_match', { parentRoomId: q.id, childRoomId: k.id }); await sleep(100); return [c.has('cube_draft_state'), d.has('cube_tournament_state'), !!d.st?.isSpectator, !!x.st];
+  },
+  // READY doppelt im selben Moment: ein Deck, ein Baum; gelöschter Cube: die Lobby bleibt offen, alle erfahren warum
+  start: async () => {
+    const t = await turnier(2), [a, b] = t.us, ab = { name: 'x', heroes: HELDEN.map(hero => ({ hero })), mainDeck: Array(60).fill(FUELL), potionDeck: [], sideDeck: [] };
+    a.emit('cube_draft_ready', { roomId: t.id, deck: ab }); for (let i = 0; i < 2; i++) b.emit('cube_draft_ready', { roomId: t.id, deck: ab }); await until(() => t.kinder().length); await sleep(200);
+    const r = [(await P.db.all("SELECT id FROM decks WHERE user_id = ? AND mode = 'drafted'", [b.id])).length, t.kinder().length];
+    const c = await user(), e = await user(); await P.db.run('INSERT INTO decks (id,user_id,name,mode,main_deck,heroes,potion_deck,side_deck) VALUES (?,?,?,?,?,?,?,?)', ['CUBEX', c.id, 'Cube', 'cube', JSON.stringify(Array(512).fill('Fireball')), '[]', '[]', '[]']);
+    c.emit('create_room', { type: 'unranked', cubeDraft: { cubeId: 'CUBEX' } }); await until(() => c.rj); const room = P.rooms.get(c.rj.id); e.emit('join_room', { roomId: room.id }); await until(() => room.players.length === 2); await P.db.run("DELETE FROM decks WHERE id = 'CUBEX'");
+    c.emit('start_cube_draft', { roomId: room.id }); await until(() => e.has('join_error')); errs.length = 0; return [...r, room.cubeDraft.phase, room.status, room.players.length, e.has('join_error')];
+  },
+  // Elo-Schutz wie im Duell: gleiche IP, Gast oder das sechste Mal in 24 h zählen nicht gegeneinander; die anderen werten nach ihrem Platz unter den Zählenden [Elo-Änderung nach Platz]
+  elo: async () => {
+    const spiel = async (vorher) => { const t = await turnier(2, { type: 'ranked' }); t.us.forEach(u => P._userIp.set(u.id, 'ip' + u.id)); await vorher(t); await t.fertig(); const s = await gewinnt(t, t.kinder()[0]); await until(() => t.room.cubeDraft.finalStandings); await sleep(150); const e = async u => { const z = await P.db.get('SELECT elo, ranked_games FROM users WHERE id = ?', [u.id]); return [z.elo - 1000, z.ranked_games]; }; return [await e(s), await e(t.us.find(u => u !== s))]; };
+    const paar = t => t.us.map(u => u.id).sort().join('|');
+    return { frei: await spiel(() => {}), ip: await spiel(t => t.us.forEach(u => P._userIp.set(u.id, 'gleich'))), gast: await spiel(t => P.db.run('UPDATE users SET is_guest = 1 WHERE id = ?', [t.us[1].id])), fuenfmal: await spiel(t => P._eloPaare.set(paar(t), Array(5).fill(Date.now()))) };
+  },
 };
 
 (async () => {
   require(R + 'server.js'); P = global.__PP; await until(() => P.io.engine, 30000); P.io.engine.opts.pingTimeout = 1e8;
   for (let i = 0; i < 300; i++) { try { if (await fetch(`http://127.0.0.1:${PORT}/api/version`)) break; } catch { await sleep(100); } }
   const nur = process.env.NUR && new RegExp(process.env.NUR), E = {};
-  for (const [k, f] of Object.entries(sz)) { if (nur && !nur.test(k)) continue; errs.length = 0; try { E[k] = await f(); } catch (e) { E[k] = { fehler: String(e && e.stack).slice(0, 800) }; } if (errs.length) E[k] = { fehler: errs[0].slice(0, 800), wert: E[k] }; }
+  for (const [k, f] of Object.entries(sz)) { if (nur && !nur.test(k)) continue; errs.length = 0; try { E[k] = await f(); } catch (e) { E[k] = { fehler: String(e && e.stack).slice(0, 800) }; } if (errs.length) E[k] = { fehler: errs[0].slice(0, 800), wert: E[k] }; alle.splice(0).forEach(u => u.ws.close()); await sleep(50); }
   out('ERGEBNIS ' + JSON.stringify(E)); process.exit(0);
 })();

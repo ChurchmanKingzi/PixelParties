@@ -377,7 +377,8 @@ module.exports = {
         // hier die passenden Vorratsplaetze (`creationEligibleIndices`, Klick auf die Karte im Vorrat).
         const vorratIndices = [];
         if (engine.isCreationZoneUsable(pi)) {
-          (ps.creationZone || []).forEach((n, i) => { if (eligibleNames.has(n)) vorratIndices.push(i); });
+          const proPlatz = playableMap.kopien?.vorrat?.[heroSeite === pi ? 'own' : 'charmed'];
+          (ps.creationZone || []).forEach((n, i) => { if (eligibleNames.has(n) && (!Array.isArray(proPlatz?.[i]) || proPlatz[i].includes(sel.heroIdx))) vorratIndices.push(i); });
         }
 
         if (eligibleIndices.length === 0 && vorratIndices.length === 0) {
@@ -422,7 +423,7 @@ module.exports = {
         // und Ermäßigungen vom KONTROLLEUR (`pi`, `levelSourcePi`) und der konkreten Kopie (`handIndex`). Gerechnet VOR dem Entnehmen der Karte
         // (danach fehlt die rabattierte Kopie in der Hand); bezahlt wird wie bisher erst nach dem Guss.
         let wisdomCostVorab = chosenCd.cardType === 'Spell'
-          ? engine.getWisdomDiscardCost(heroSeite, sel.heroIdx, chosenCd, ausVorrat ? undefined : handIndex, heroSeite !== pi ? pi : undefined)
+          ? engine.getWisdomDiscardCost(heroSeite, sel.heroIdx, chosenCd, ausVorrat ? -1 : handIndex, heroSeite !== pi ? pi : undefined, engine.kopieOrt(handIndex, ausVorrat))
           : 0;
 
         // ── Resolve the inner cast (charmedOwner semantics) ──

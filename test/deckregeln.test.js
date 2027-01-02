@@ -51,8 +51,7 @@ test('alle mitgelieferten Decks sind spielbar', () => {
   const lauf = (ordner) => { for (const e of fs.readdirSync(path.join(R, ordner), { withFileTypes: true })) { const p = ordner + '/' + e.name; if (e.isDirectory()) lauf(p); else if (e.name.endsWith('.txt') && fs.readFileSync(path.join(R, p), 'utf8').includes('PIXEL PARTIES DECK')) { gelesen++; const r = Regeln.isDeckLegal(lies(path.join(R, p))); if (!r.legal) schlecht.push(p + ': ' + r.reasons.join('; ')); } } };
   for (const o of ['data/SampleDecks', 'public/campaign/decks', 'academy/data/decks']) lauf(o);
   assert.ok(gelesen > 300, `nur ${gelesen} Decks gelesen`);
-  // Rafas Gegnerdeck (Nicolas, 19 Potions) ist seit jeher keins für Spieler; die Kampagne prüft ihre Decks selbst (`campaignDeckLegal`)
-  assert.deepEqual(schlecht, ['public/campaign/decks/academy_rafa.txt: Combined Potions in Main + Potion Deck cannot exceed 15 (19/15)']);
+  assert.deepEqual(schlecht, []);   // auch die Figurendecks der Academy: sie stehen als Buddy Decks im Laden
 });
 
 const laeufe = new Promise((fertig) => {

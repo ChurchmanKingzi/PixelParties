@@ -35,7 +35,8 @@ const CARD_NAME = BASE_LOLEK;
 const ASCENSION_ITEMS = [TRIDENT_NAME, HELMET_NAME];
 
 function discardEntries(engine, pi) {
-  return equippableEntries(engine, pi, ['deck', 'hand']);
+  // Abwerfen ist kein Benutzen: Crestinas Vorrat zählt hier nicht als Hand.
+  return equippableEntries(engine, pi, ['deck', 'hand'], (name, _cd, quelle) => quelle !== 'hand' || (engine.gs.players[pi].hand || []).includes(name));
 }
 
 function equipEntries(engine, pi) {

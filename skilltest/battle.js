@@ -392,9 +392,12 @@ async function applyRankedElo(room, gs, place, host) {
   const deserters = new Set(gs.skillTest.deserters || []);
   const finishers = humans.filter(h => !deserters.has(h.seat));
   const changes = [];
+  const gegner = await host.eloTisch(humans.map(h => h.p.userId));   // Elo-Schutz wie im Duell: gezählt wird nur gegen Mitspieler, gegen die er werten darf
   for (const h of humans) {
-    const rank = 1 + finishers.filter(o => place[o.seat] < place[h.seat]).length;   // gleiche Platzierung → gleicher Rang
-    const delta = deserters.has(h.seat) ? -ELO_K : placementDelta(rank, humans.length);
+    const zaehlt = (o) => gegner.get(h.p.userId).has(o.p.userId), n = humans.filter(zaehlt).length;
+    if (!n) continue;
+    const rank = 1 + finishers.filter(o => zaehlt(o) && place[o.seat] < place[h.seat]).length;   // gleiche Platzierung → gleicher Rang
+    const delta = deserters.has(h.seat) ? -ELO_K : placementDelta(rank, 1 + n);
     const before = await host.db.get('SELECT elo FROM users WHERE id = ?', [h.p.userId]);
     await host.db.run('UPDATE users SET elo = MAX(0, elo + ?), ranked_games = ranked_games + 1 WHERE id = ?', [delta, h.p.userId]);
     const after = await host.db.get('SELECT elo FROM users WHERE id = ?', [h.p.userId]);
@@ -404,6 +407,7 @@ async function applyRankedElo(room, gs, place, host) {
     // Auch an einen, der den Raum schon verlassen hat (`socketId` ist dann null): jede lebende Verbindung des Nutzers.
     for (const sock of host.io.sockets.sockets.values()) if (sock.data && sock.data.userId === h.p.userId) sock.emit('user_stats_updated', { elo: newElo });
   }
+  if (!changes.length) return null;
   host.io.emit('leaderboard_updated');
   return changes;
 }

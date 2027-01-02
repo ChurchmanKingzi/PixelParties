@@ -17,7 +17,7 @@
 const { equipDestinations } = require('./_orchestra-shared');
 const { loadCardEffect } = require('./_loader');
 
-const artefaktGesperrt = (engine, pi) => engine.gs.players[pi]?._artifactLockTurn === engine.gs.turn;
+const artefaktGesperrt = (engine, pi) => { const ps = engine.gs.players[pi]; return ps?._artifactLockTurn === engine.gs.turn || (!!ps?.itemLocked && !(ps.hand || []).length); };   // Hammer Throw: ohne Handkarte kein Artifact
 
 /** „one of your Heroes" (Modnir, Swellpnir): ein übernommener Held, der durch die Kontrolle immun gegen eigene Karten ist (Charme Lv3, Golden Apple), zählt nicht (W31a). */
 function ausruestPlaetze(engine, pi, name) {
@@ -95,7 +95,7 @@ async function waehleUndRuesteAus(engine, pi, name, o = {}) {
   const platz = { seite: sel.owner, heroIdx: sel.heroIdx, slotIdx: sel.type === 'hero' ? sel._autoSlot : sel.slotIdx };
   const source = o.source || name;
 
-  if (o.alsHand) await require('./_free-artifact-shared').itemLockZahlen(engine, pi);
+  await require('./_free-artifact-shared').itemLockZahlen(engine, pi);
   // Die Karte verlässt ihren Stapel VOR der Kette (eine Reaktion wie Ragnarock bezahlt mit der Karte darunter, nicht mit ihr).
   const genommen = o.ausDeck
     ? (await engine.takeFromPile(ps, 'deck', name, { source })) && { inst: null }

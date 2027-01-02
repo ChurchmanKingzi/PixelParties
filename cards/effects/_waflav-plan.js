@@ -45,7 +45,7 @@ function stand(engine, pi) {
     lampe: schutz ? 0 : Math.min(zaehle(hand, LAMPE), Math.floor((ps.gold || 0) / 6)), vial: schutz ? 0 : zaehle(hand, VIAL),
     qa: kampf && hand.includes(QA) && !(ps.attacksPlayedThisTurn || 0), heavy: kampf && hand.includes(HEAVY) && gs.currentPhase <= ACTION && !(ps.heroesActedThisTurn || []).length,
     bonus: Math.max(0, (h.atk || 0) - (h.baseAtk ?? ATK[h.name] ?? 80)), phase: gs.currentPhase, gross: hand.length,
-    hG: schutz ? [] : gs.players.flatMap((p, s) => (p.heroes || []).filter(x => x?.name && x.hp > 0 && engine.heroSideOf(s, x) !== pi && !x.statuses?.immune).map(x => [x.hp, x.statuses?.shielded ? 1 : 0, x.statuses?.burned ? 1 : 0])),
+    hG: schutz ? [] : gs.players.flatMap((p, s) => (p.heroes || []).filter(x => x?.name && x.hp > 0 && engine.heroSideOf(s, x) !== pi).map(x => [x.hp, x.statuses?.shielded ? 1 : 0, x.statuses?.burned ? 1 : 0])),
     cG: schutz ? [] : cr.filter(c => (c.controller ?? c.owner) !== pi).map(c => [rest(c), Math.round(wert(c)), c.counters?.burned ? 1 : 0]),
     cE: cr.filter(c => (c.controller ?? c.owner) === pi).map(c => [rest(c), Math.round(wert(c))]).sort((a, b) => a[1] - b[1]).slice(0, 2),
   };

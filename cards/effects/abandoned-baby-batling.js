@@ -125,7 +125,7 @@ async function reagiere(ctx) {
   engine.rxNimm(ps, q);
   const res = await engine.summonCreatureWithHooks(
     CARD_NAME, feld, dest.heroIdx, dest.slotIdx,
-    { source: CARD_NAME, alsReaction: true, ...(q.ausVorrat ? {} : { fromHandIdx: handIdx }), summonWindow: true, ...(feld !== pi ? { controller: pi } : {}) },
+    { source: CARD_NAME, alsReaction: true, ...(q.ausVorrat ? { fromHand: true } : { fromHandIdx: handIdx }), summonWindow: true, ...(feld !== pi ? { controller: pi } : {}) },
   );
   // Negiert (Off Duty & Co.): die Karte ist schon geroutet, der Schaden steigt trotzdem — negiert ist nur die Beschwörung (Spielgestalter 23.12.2026)
   if (res?.negated) { ctx.modifyAmount(ZUSCHLAG); engine.sync(); return; }

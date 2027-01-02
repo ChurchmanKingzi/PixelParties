@@ -73,6 +73,7 @@ module.exports = {
   // Der Zug ist der einzige Nutzen (Praezedenz Haste): unter Hand-/Zieh-Sperre gar nicht spielbar.
   blockedByHandLock: true,
   blockedByDrawLock: true,
+  ziehtGegnerDeck: true,   // Jennys Zieh-Sperre meint nur das eigene Deck (`engine.ziehSperreTrifft`)
   // Nicht-Schadens-Effekt gegen den Gegner (Deck-Zug): unspielbar gegen die Erste-Runden-Immunitaet (Welle 11, Q66).
   blockedByFirstTurnProtection: true,
   // Boris: „cannot add any cards originally owned by you to their hand" — die gezogenen Karten gehoeren dem Gegner.

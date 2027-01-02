@@ -99,11 +99,13 @@ function _hasChoosableOtherHero(engine, pi, invisibilityHeroIdx, seite) {
     if (h.hp <= 0) continue;
     living.push({ selbst: physOwner === seite && hi === invisibilityHeroIdx, h });
   }
+  // Jack nach einem Hero-Kill: von gar nichts wählbar.
+  const unwaehlbar = (h) => (h._targetBlockers || []).some(b => b.alle && (b.untilTurn == null || engine.gs.turn <= b.untilTurn));
   const nonTagged = living.filter(({ h }) =>
-    !h.statuses?.untargetable && !h.statuses?.invisible);
+    !h.statuses?.untargetable && !h.statuses?.invisible && !unwaehlbar(h));
   if (nonTagged.length === 0) {
     // All-tagged → pool collapses → every living hero is choosable.
-    return living.some(({ selbst }) => !selbst);
+    return living.some(({ selbst, h }) => !selbst && !unwaehlbar(h));
   }
   return nonTagged.some(({ selbst }) => !selbst);
 }

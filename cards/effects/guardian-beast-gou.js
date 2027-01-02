@@ -116,7 +116,7 @@ function isStillProtected(engine, target) {
   const live = [];
   for (const entry of buff.grants) {
     // Expired? The activator's next turn has begun.
-    if (gs.turn >= entry.expiresAtTurn && gs.activePlayer === entry.ownerIdx) continue;
+    if (gs.turn >= entry.expiresAtTurn && gs.activePlayer === entry.ownerIdx && !gs._vorStatusSchaden) continue;
     // Source Gou still on the board?
     const gou = engine.cardInstances.find(c => c.id === entry.gouInstId);
     if (!gou || gou.zone !== 'support') continue;

@@ -120,6 +120,8 @@ module.exports = {
       sourceCard: ctx.card,   // Quelle -> Post-Target-Fenster (Castling, Invisibility Cloak) oeffnet (A06-33)
       description: `Choose a Frozen target. Deal ${DAMAGE} damage to it and free it from Freeze.`,
       confirmLabel: `🗡️ ${DAMAGE} Damage!`,
+      baseDamage: DAMAGE,
+      damageType: 'creature',
       confirmClass: 'btn-danger',
       cancellable: true,
       maxTotal: 1,

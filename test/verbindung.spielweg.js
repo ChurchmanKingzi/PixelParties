@@ -14,15 +14,16 @@ console.log = console.warn = () => {}; console.error = (...a) => errs.push(a.map
 process.on('unhandledRejection', e => errs.push('UNHANDLED ' + (e && e.stack)));
 const org = Module._extensions['.js'];
 Module._extensions['.js'] = (m, f) => (f === R + 'server.js'
-  ? m._compile(fs.readFileSync(f, 'utf8') + '\n;global.__PP={rooms,activeGames,sessions,db,io,skillTestHost,loadSampleDecks};', f) : org(m, f));
+  ? m._compile(fs.readFileSync(f, 'utf8') + '\n;global.__PP={rooms,activeGames,sessions,db,io,skillTestHost,loadSampleDecks,_userIp};', f) : org(m, f));
 const until = async (f, ms = 8000) => { const t = Date.now(); while (Date.now() - t < ms) { let v; try { v = f(); } catch { v = null; } if (v) return v; await sleep(10); } return null; };
 
 let P, n = 0;
+const alle = [];   // nach jeder Szene trennen: der Server begrenzt die Verbindungen je IP
 async function user() {
   const id = 'u-' + (++n), name = 'Spieler' + n, token = 'tok-' + n;
   await P.db.run('INSERT INTO users (id, username, password_hash, color, email, email_verified) VALUES (?,?,?,?,?,1)', [id, name, 'x', '#00f0ff', name + '@t.x']);
   P.sessions.set(token, { userId: id, username: name });
-  const u = { id, name, ev: [], st: null };
+  const u = { id, name, ev: [], st: null }; alle.push(u);
   // schmaler Socket.IO-Client (Engine.IO 4 über WebSocket)
   u.connect = async () => {
     const ws = new WebSocket(`ws://127.0.0.1:${PORT}/socket.io/?EIO=4&transport=websocket`); u.ws = ws; u.st = null;
@@ -215,7 +216,9 @@ const sz = {
       g.us[0].emit('effect_prompt_response', { roomId: g.id, promptId: f?.promptId, response: { playerIdx: 2 } }); await until(() => g.gs.players[2].heroes[0].statuses?.blinded);
       // Nach der freien Karte sieht der Spieler weiter die Ruhephase und seine Spells; nach einer abgebrochenen Karte ist die Aktion auch im Bild vorbei (END MY ROUND) [Phase beim Spieler, Fireball spielbar, offen, danach frei]
       const u = g.us[0], frei = () => u.st?.currentPhase === 3 && (u.st.heroPlayableCards?.own?.[0] || []).includes('Fireball'); await until(() => !g.e._aktionsTiefe && !g.st.busy && !g.st.frei && !u.st.skillTest.busy && frei()); r.danach = [u.st.currentPhase, frei()];
-      u.emit('play_spell', { roomId: g.id, cardName: 'Fireball', handIndex: u.st.players.find(p => p.userId === u.id || p.username === u.name).hand.indexOf('Fireball'), heroIdx: 0 }); r.danach.push(!!(await until(() => u.st?.potionTargeting && u.st.skillTest.busy)));
+      let offen = false;   // unter Last laufen die Bilder der Smoke Vial noch: dann verfällt der Klick, und der Spieler klickt noch einmal
+      for (let i = 0; i < 4 && !offen; i++) { u.emit('play_spell', { roomId: g.id, cardName: 'Fireball', handIndex: u.st.players.find(p => p.userId === u.id || p.username === u.name).hand.indexOf('Fireball'), heroIdx: 0 }); offen = !!(await until(() => u.st?.potionTargeting && u.st.skillTest.busy, 2000)); }
+      r.danach.push(offen);
       u.emit('cancel_potion', { roomId: g.id }); r.danach.push(!!(await until(() => !u.st?.potionTargeting && !u.st.skillTest.busy && frei(), 3000)));
       r.gegnerwahl = [f?.type, ...g.gs.players.map(p => p.heroes.filter(h => h.statuses?.blinded).length)]; zu(g); }
     // Dauer-Auslöser („your opponent" ohne Zielwahl): der Besitzer wählt bei jedem Auslösen, hier den, der nicht der nächste Sitz ist [Auswahl, Gold aller]
@@ -243,6 +246,48 @@ const sz = {
     r.ausgeschieden = [g.st.eliminated, g.st.botSeats, !!(await until(() => g.gs.activePlayer === 2, 6000))]; zu(g);
     return r;
   },
+  // ── Testrunde 8 (2.1.2027) ──
+  // Warteraum: eine kurze Trennung kostet weder Raum noch Platz noch Gastgeberrolle; ein Start wartet so lange; wer wegbleibt, verliert den Platz, der Gastgeber den Raum, und wer danach zurückkommt, erfährt es
+  warteraum: async () => {
+    const r = {}, raum = async (o = {}) => { const a = await user(), b = await user(); a.emit('create_room', { type: 'unranked', ...o }); await until(() => a.rj); const id = a.rj.id, room = P.rooms.get(id); b.emit('join_room', { roomId: id }); await until(() => room.players.length === 2); return { a, b, id, room, sitzt: () => room.players.map(p => p.userId) }; };
+    for (const [art, o] of [['duell', {}], ['skilltest', { skillTest: {} }]]) {
+      const g = await raum(o); await g.a.off(); await g.b.off(); const halten = g.room.players.length; for (const u of [g.a, g.b]) await u.connect(); await sleep(900);
+      r[art] = [halten, g.room.players.length, g.room.hostId === g.a.id, g.room.players.every(p => p.socketId), [g.a, g.b].every(u => u.rj.wieder)];
+    }
+    let g = await raum(); await g.b.off(); g.a.emit('start_game', { roomId: g.id }); await until(() => g.a.has('join_error')); const gesperrt = !g.room.gameState; await until(() => g.room.players.length === 1, 3000); let v = g.b.ev.length; await g.b.connect(); g.b.emit('room_sync', { roomId: g.id }); await sleep(80); r.platzWeg = [gesperrt, g.room.players.length, g.b.has('room_gone', v)];
+    g = await raum(); await g.a.off(); await until(() => !P.rooms.has(g.id), 3000); v = g.a.ev.length; await g.a.connect(); g.a.emit('room_sync', { roomId: g.id }); await sleep(80); r.raumWeg = [P.rooms.has(g.id), g.b.has('room_closed'), g.a.has('room_gone', v)];
+    return r;
+  },
+  // Spieler-Passwort: auch beim Wechsel vom Zuschauerplatz; einmal richtig angegeben, nie wieder gefragt. „Switch to player" doppelt: ein Sitz. [gefragt, sitzt, falsch gemeldet, sitzt, sitzt mit Passwort, Sitze nach Doppelklick, danach ohne Passwort wieder]
+  passwort: async () => {
+    const a = await user(), b = await user(); a.emit('create_room', { type: 'unranked', playerPw: 'geheim', skillTest: {} }); await until(() => a.rj); const id = a.rj.id, room = P.rooms.get(id), da = () => room.players.filter(p => p.userId === b.id).length, r = [];
+    b.emit('join_room', { roomId: id, asSpectator: true }); await sleep(60); b.emit('swap_to_player', { roomId: id }); await sleep(60); r.push(b.has('room_password'), da()); b.emit('swap_to_player', { roomId: id, password: 'falsch' }); await sleep(60); r.push(b.has('join_error'), da());
+    b.emit('swap_to_player', { roomId: id, password: 'geheim' }); b.emit('swap_to_player', { roomId: id, password: 'geheim' }); await sleep(60); r.push(da()); b.emit('swap_to_spectator', { roomId: id }); b.emit('swap_to_spectator', { roomId: id }); await sleep(60); r.push(room.spectators.length); b.emit('swap_to_player', { roomId: id }); await sleep(60); r.push(da()); b.emit('leave_room', { roomId: id }); await sleep(40); b.emit('join_room', { roomId: id }); await sleep(60); return [...r, da()];
+  },
+  // Revanche: nur die beiden Spieler stimmen ab, und nur nach einem entschiedenen Satz; `leave_game` eines Zuschauers beendet nichts [Stimmen des Zuschauers, Stand im laufenden Satz, Raum steht]
+  revancheSitz: async () => {
+    const g = await partie(3), c = await user(); c.emit('join_room', { roomId: g.id, asSpectator: true }); await sleep(60); g.b.emit('surrender_game', { roomId: g.id }); await until(() => g.gs().result); for (const u of [c, g.b, g.a]) u.emit('request_rematch', { roomId: g.id }); await sleep(20); const stand = [...g.room.setScore];
+    g.b.emit('surrender_match', { roomId: g.id }); await until(() => g.gs().result?.setOver); c.emit('request_rematch', { roomId: g.id }); c.emit('leave_game', { roomId: g.id }); await sleep(40); return [g.gs().rematchRequests.length, stand, P.rooms.has(g.id)];
+  },
+  // Ranked Skill Test: derselbe Elo-Schutz wie im Duell. Plätze 1–4; frei; 1 und 2 mit gleicher IP zählen nur gegen 3 und 4; Platz 4 ist ein Gast; alle dieselbe IP [Elo-Änderung je Platz, null = nicht gewertet]
+  eloSkilltest: async () => {
+    const r = {}, battle = require(R + 'skilltest/battle.js');
+    for (const [k, ips, gast] of [['frei', 'abcd'], ['ip', 'aacd'], ['gast', 'abcd', 3], ['alle', 'aaaa']]) {
+      const us = [await user(), await user(), await user(), await user()]; us.forEach((u, i) => P._userIp.set(u.id, ips[i])); if (gast) await P.db.run('UPDATE users SET is_guest = 1 WHERE id = ?', [us[gast].id]);
+      const room = { id: 'elo-' + k, type: 'ranked', skillTest: {}, spectators: [], players: us.map(u => ({ userId: u.id, username: u.name })), gameState: { players: us.map(u => ({ userId: u.id, username: u.name })), skillTest: { round: 1, eliminated: [3, 2, 1], eliminatedRound: {}, eliminatedGroup: {} } } };
+      await battle.finishGame(room, 0, 'test', { ...P.skillTestHost, eloTisch: P.skillTestHost.eloTisch, sendGameState() {}, sendSpectatorGameState() {}, sanitizeRoom: () => ({}), getRoomList: () => [] });
+      r[k] = us.map(u => { const e = (room.gameState.result.eloChanges || []).find(x => x.username === u.name); return e ? e.newElo - e.oldElo : null; });
+    }
+    return r;
+  },
+  // Kaputte Nachrichten: kein Handler wirft; nach Spielende und mit Text statt Zahl geschieht nichts; eine Pflicht-Zielwahl nimmt weder nichts noch erfundene Ziele an
+  nachrichten: async () => {
+    const g = await partie(1), e = g.room.engine, pi = g.gs().activePlayer, u = [g.a, g.b].find(x => x.id === g.gs().players[pi].userId); g.gs().firstTurnProtectedPlayer = null; errs.length = 0;
+    for (const [ev, d] of [['reorder_hand', { roomId: g.id }], ['chat_message', { roomId: g.id, text: 5 }], ['play_creature', []], ['emote'], ['st_add_cpu'], ['st_start', 'x'], ['dm_history', { peer: { toString: 1 } }], ['play_creature', { roomId: g.id, cardName: 1, heroIdx: 0 }]]) u.emit(ev, d); await sleep(100);
+    let v = 'offen'; e.promptEffectTarget(pi, e.getControlledHeroTargets(1 - pi), { title: 'X', maxTotal: 1, minRequired: 1, cancellable: false, _skipRedirectCheck: true, _skipSurpriseCheck: true, _skipPostTargetReactions: true }).then(y => { v = y; }); await until(() => g.gs().potionTargeting);
+    for (const selectedIds of [[], ['gibts-nicht'], null]) u.emit('confirm_potion', { roomId: g.id, selectedIds }); await sleep(80); const offen = v; u.emit('confirm_potion', { roomId: g.id, selectedIds: [`hero-${1 - pi}-0`] }); await until(() => v !== 'offen');
+    const geworfen = errs.splice(0); g.b.emit('surrender_game', { roomId: g.id }); await until(() => g.gs().result); const ph = g.gs().currentPhase; u.emit('advance_phase', { roomId: g.id, targetPhase: 5 }); await sleep(80); return [geworfen.map(x => x.slice(0, 200)), offen, v[0] === `hero-${1 - pi}-0`, g.gs().currentPhase === ph];
+  },
 };
 
 (async () => {
@@ -253,6 +298,7 @@ const sz = {
   for (const k of Object.keys(sz)) {
     if (nur && !nur.test(k)) continue; errs.length = 0;
     try { erg[k] = await sz[k](); if (errs.length) erg[k] = { fehler: errs.slice(0, 3).join(' | ').slice(0, 900), erg: erg[k] }; } catch (e) { erg[k] = { fehler: String(e && e.stack).slice(0, 900) }; }
+    alle.splice(0).forEach(u => u.ws.close()); await sleep(50);
   }
   out('ERGEBNIS ' + JSON.stringify(erg)); process.exit(0);
 })();

@@ -133,13 +133,14 @@ async function rollout(room, seat, host, cand, cfg, seed, focus) {
     const consumed = (st.turnsTaken[seat] || 0) > before.turns || !!gs.result;
     // Die übrigen Sitze spielen (Standard-Policy), bis der Sitz wieder an der Reihe ist.
     const bots = bot();
-    let returns = 0, guard = 0;
+    let returns = 0, guard = 0, fremde = 0;
     while (!gs.result && guard++ < cfg.MAX_SIM_TURNS) {
       if (gs.activePlayer === seat) {
         if (++returns >= cfg.ROUNDS) break;
       }
       const who = gs.activePlayer;
       if (st.eliminated.includes(who)) break;
+      if (who !== seat && cfg.SIM_GEGNER > 0 && ++fremde > cfg.SIM_GEGNER) break;
       await bots.takeTurn(room, who, host, { sim: true });
     }
     return evaluate(engine, seat, cfg, before) - (consumed ? 0 : cfg.FAIL_PENALTY);

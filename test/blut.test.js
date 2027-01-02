@@ -48,7 +48,7 @@ test('Kartendaten: vier Karten, deutsche Texte, Academy, Platzhalterbild, Skript
     assert.ok(academy.some(c => c.n === n), n);
     assert.ok(loadCardEffect(n), n);
   }
-  for (const f of ['public/deck-rules.js', 'server.js']) assert.match(fs.readFileSync(path.join(R, f), { encoding: 'utf8' }), /UNLIMITED_COPY_CARDS = new Set\(\[[^\]]*'Ritual Animal'/, f);
+  assert.match(fs.readFileSync(path.join(R, 'public/deck-rules.js'), { encoding: 'utf8' }), /UNLIMITED_COPY_CARDS = new Set\(\[[^\]]*'Ritual Animal'/);
 });
 
 test('Gwen: opfert eine alte Creature vor der Attack, +20 je blutendem Ziel — dauerhaft', async () => {

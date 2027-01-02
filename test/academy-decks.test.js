@@ -84,3 +84,16 @@ test('Academy-Decks: Kopiengrenzen und Deckgrößen', () => {
   for (const [id, d] of Object.entries(JSON.parse(fs.readFileSync(path.join(A, 'pa-data.json'), 'utf8')).decks.DECKS)) bad.push(...pruefe('Bibel ' + id, d.heroes, d.main.map(([k, n]) => [n, k]), (d.potions || []).map(([k, n]) => [n, k])));
   assert.deepEqual(bad, []);
 });
+
+// Decks, die Rowan in Szenen leiht oder bekommt (`deckOverride`: Swap Night, Decktausch-Quests, Rallye): der Server prüft sie nach public/deck-rules.js wie jedes eigene Deck.
+test('Academy-Decks: jedes Leihdeck einer Szene ist nach den Regeln des Deck-Builders spielbar', () => {
+  const DB = Object.fromEntries(require('../data/cards.json').map(c => [c.name, c])), Regeln = require('../public/deck-rules.js').create(() => DB);
+  const liste = (z) => Object.entries(z || {}).flatMap(([n, k]) => Array(k).fill(n)), gesehen = new Set(), bad = []; let n = 0;
+  const lauf = (o) => {
+    if (!o || typeof o !== 'object' || gesehen.has(o)) return; gesehen.add(o);
+    if (Array.isArray(o.heroes) && o.main && typeof o.main === 'object' && !Array.isArray(o.main)) { n++; const g = Regeln.deckProblems({ heroes: o.heroes.map(hero => ({ hero })), mainDeck: liste(o.main), potionDeck: liste(o.potions), sideDeck: [] }).all; if (g.length) bad.push(o.name + ': ' + g.join('; ')); }
+    for (const k of Object.keys(o)) { let v; try { v = o[k]; } catch (e) { continue; } lauf(v); }
+  };
+  lauf(load(path.join(A, 'src')));
+  assert.ok(n >= 7, `nur ${n} Leihdecks gefunden`); assert.deepEqual(bad, []);
+});

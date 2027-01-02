@@ -44,7 +44,7 @@ function istZiel(engine, pi, inst) {
 
 /** Findet dieser Held (Brettseite `hs`) zwei wählbare Ziele? Wahlsperren wie im Zielfenster (Thicket, Board of Kings, Perfect Disguise), außer der Wirker darf jedes Ziel wählen (Truth-Seeing Eye). */
 function hatZweiZiele(engine, pi, heroIdx, hs) {
-  let zs = engine.cardInstances.filter(c => istZiel(engine, pi, c));
+  let zs = engine.cardInstances.filter(c => c.zone === 'support' && (engine._evalScope ? engine._scoped('feindMeinesFeindes', pi + '|' + c.id, () => istZiel(engine, pi, c)) : istZiel(engine, pi, c)));
   if (!engine._sourceIgnoresTargetingRestrictions({ name: CARD_NAME, owner: pi, controller: pi, heroIdx, heroOwner: hs })) {
     zs = zs.filter(c => !engine.kreaturWahlGesperrt(c, pi));
     const offen = zs.filter(c => !(c.counters?.softUntargetable_by_opponent && c.counters.softUntargetable_by_opponent_pi === pi && !engine.nieUnzielbar(c)));

@@ -26,7 +26,7 @@ const { isSeat } = require('./_opp');   // N-Spieler: gültiger Sitzindex
 //    [W] nur, solange ein Board of Kings liegt. Das gilt fuer die
 //    Zaehlungen dieser Familie (Als Ruling 6.9., Frage 18).
 // ═══════════════════════════════════════════════════════════════════
-const { hasCardType, isArtifactCreature, kreaturZonenZahl } = require('./_hooks');
+const { hasCardType, isArtifactCreature, kreaturZonenZahl, selbstsenkungZaehlt } = require('./_hooks');
 
 const OF_KINGS = 'of Kings';
 const BOARD  = 'Board of Kings';
@@ -226,12 +226,7 @@ function reduceLevelByOfKingsFactory(cardName) {
   return function reduceCardLevel(cardData, engine, ownerIdx, inst, _heroIdx, evalOpts) {
     if (!cardData || cardData.name !== cardName) return 0;
     if (evalOpts?.pileSide || (evalOpts?.inst && !['hand', 'creationZone'].includes(evalOpts.inst.zone))) return 0;   // nur „in your hand": nicht im Stapel, nicht für eine Karte auf dem Brett
-    const owned = (engine.cardInstances || []).filter(c =>
-      c.name === cardName && c.zone === 'hand'
-      && (c.controller ?? c.owner) === ownerIdx && !c.faceDown);
-    if (owned.length === 0) return 0;
-    const lowestId = owned.map(c => c.id).sort()[0];
-    if (inst?.id !== lowestId) return 0;
+    if (!selbstsenkungZaehlt(engine, inst, cardName, ownerIdx, { zone: 'hand' })) return 0;   // Hand und Crestinas Vorrat
     return zahlOfKings(engine, ownerIdx);
   };
 }
@@ -280,7 +275,7 @@ function collectHandAndDeck(engine, pi, filter, opts = {}) {
   };
   // ★ 12.11. (Al: „Effekte, die Karten aus der Hand benutzen, auch aus der Extra-Hand“): Hand + Crestinas Vorrat.
   if (opts.hand !== false) for (const n of engine.handUndVorratListe(pi)) take(n, 'hand');
-  if (opts.deck !== false && (typeof engine.pileOutAllowed !== 'function' || engine.pileOutAllowed(pi, 'deck'))) {
+  if (opts.deck !== false && (typeof engine.pileOutAllowed !== 'function' || engine.pileOutAllowed(pi, 'deck', { sourceOwner: pi }))) {   // Knight of Kings [B]: auch in einem Fenster des Gegners bewegt `pi`
     for (const n of (ps.mainDeck || [])) take(n, 'deck');
   }
   return out;

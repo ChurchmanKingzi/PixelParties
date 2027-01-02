@@ -25,3 +25,14 @@ gleich('„Bonus per Pick" 0 bleibt 0; zu klein wird zur Grenze, Unsinn zum Stan
 gleich('Zufallsdeck nach Ablauf der Deckbau-Zeit ist immer erlaubt; Gabby, the Pirate Zombie nur mit ihrer Partnerin, Potions nicht ohne Nicolas, Balta nicht ohne Asar; ein Pool mit zwei Heroes verlangt zwei', 'auto',
   [[], false, true, false, '"Balta, the Ancestral Student" needs "Asar, the Ancestral Mentor" as one of your Starting Heroes.', true]);
 gleich('zwei Aufgaben des Satzes im selben Moment werten ihn einmal [Elo, Ranked-Partien]', 'doppelt', [[984, 1], [1016, 1]]);
+
+// ── Testrunde 8 (2.1.2027) ──
+gleich('kurzer Verbindungsabbruch im Draft und beim Deckbau: der Sitz kommt von selbst zurück, der Draft geht weiter; nach LEAVE nicht [pausiert, danach, Stand, `wieder`]', 'wiederkehr', { draft: [true, false, true, true], bau: [true, true, true], verlassen: [true, false] });
+gleich('Draft ohne Timer: fehlen zwei und einer wird entfernt, bleibt er pausiert, bis auch der zweite weg oder zurück ist', 'voteKick', [true, true, false, 2]);
+gleich('LEAVE im Turnier: das nächste Match gibt ihm die 60-s-Frist; Raumliste und neue Verbindung führen ins wartende Match, ein anderes Spiel bleibt ungestört', 'verlassen',
+  { liste: [true, false, true, true], neu: [true, false, true, true], cpu: [true, true, true], match: [true, true, null] });
+gleich('Ergebnisbild eines Turniermatches: keine Revanche, LEAVE führt nur in den Turnierbaum', 'ergebnis', [0, true, true]);
+gleich('wer als Zuschauer zu einem laufenden Draft oder Turnier kommt, sieht den Stand und das laufende Match; ein Match allein lässt sich nicht betreten', 'zuschauer', [true, true, true, false]);
+gleich('READY doppelt speichert ein Deck; ein gelöschter Cube lässt die Lobby offen und meldet den Grund', 'start', [1, 1, 'lobby', 'waiting', 2, true]);
+const ohne = [[0, 0], [0, 0]];
+gleich('Ranked Cube Draft: derselbe Elo-Schutz wie im Duell [Elo, Ranked-Partien]', 'elo', { frei: [[24, 1], [-24, 1]], ip: ohne, gast: ohne, fuenfmal: ohne });

@@ -13,7 +13,7 @@
 //  ohne Karte) lösen nicht aus. Aktivierbar nur, wenn die Hand des Auslösers eine LEGALE Kreatur dieser aktuellen Stufe hält und sie irgendwo hin darf (s. u.).
 //
 //  ── Legale Kreatur (`kandidaten`) ──
-//  Karte vom Typ Creature in der Hand (eine Artifact Creature ist dort ein Artifact), AKTUELLE Stufe der Handkopie (Handrabatte, Castle … zählen) = Quellstufe, und ihre EIGENEN Bedingungen
+//  Karte vom Typ Creature in der Hand oder in Crestinas Vorrat (eine Artifact Creature ist dort ein Artifact), AKTUELLE Stufe der Handkopie (Handrabatte, Castle … zählen) = Quellstufe, und ihre EIGENEN Bedingungen
 //  sind erfüllt: `engine.platzierbar` (Skript-`canSummon`: Opfer müssen zahlbar sein, Limits wie „You can only control 1", Zusatznamen), „You can only control 1" / Spiel-Limit
 //  des Platzierers UND des Zonenbesitzers (`nurEinerSchonKontrolliert`), Beschwörungssperre. Da es ein PLACE-Effekt ist (kein Summon, keine Aktion), zählen NICHT:
 //  Ability-Stufen/Schulen des Helden und seine Aktionsfähigkeit. Die Helden-Ausrüstung der Spirits zählt (Platzier-Regel, Spielgestalter 22.12.2026: `engine.platzierbar`). Pflichtkosten der Karte („Sacrifice … to summon this Creature") werden
@@ -73,20 +73,20 @@ function freieZonen(engine, pi, name, angreifer) {
   return geteiltZuerst(out);
 }
 
-/** Handplätze mit einer legalen Kreatur der aktuellen Stufe `stufe` (siehe Kopfkommentar). `ausser`: Namen, die diese Auflösung schon verworfen hat (Kosten abgebrochen). */
+/** Plätze (Hand und Crestinas Vorrat: `{ name, idx, ausVorrat, ort }`) mit einer legalen Kreatur der aktuellen Stufe `stufe` (siehe Kopfkommentar). `ausser`: Namen, die diese Auflösung schon verworfen hat (Kosten abgebrochen). */
 function kandidaten(engine, pi, stufe, angreifer, ausser = null) {
   const ps = engine.gs.players[pi];
   if (!ps || ps.summonLocked || stufe == null) return [];
   const db = engine._getCardDB();
   const out = [];
-  (ps.hand || []).forEach((name, i) => {
-    if (engine.handEinsatzGesperrt(pi, name)) return;   // Hand-Spielsperre (Knight of Kings [W], You are the Chosen One!!!)
+  engine.handUndVorratPlaetze(pi).forEach((k) => {   // ohne Karten unter der Hand-Spielsperre (Knight of Kings [W], You are the Chosen One!!!)
+    const { name, ort } = k;
     const cd = db[name];
     if (!cd || cd.cardType !== 'Creature') return;                    // eine Artifact Creature ist in der Hand ein Artifact
     if (ausser && ausser.has(name)) return;
-    if (engine.aktuelleStufe(cd, pi, { handIdx: i }) !== stufe) return;
+    if (engine.aktuelleStufe(cd, pi, ort) !== stufe) return;
     if (freieZonen(engine, pi, name, angreifer).length === 0) return;            // Zone frei UND alle eigenen Bedingungen der Kreatur dort erfüllt (`platzierbar`: Opfer zahlbar, Limits, Helden-Ausrüstung der Spirits)
-    out.push(i);
+    out.push(k);
   });
   return out;
 }
@@ -133,22 +133,23 @@ module.exports = {
     // ── Wahl: Kreatur und freie Zone — bei der Auflösung, nicht bei der Aktivierung ──
     let wahl = null;
     while (!wahl) {
-      const idxListe = kandidaten(engine, pi, stufe, angreifer, verworfen);
-      if (idxListe.length === 0) {
+      const plaetze = kandidaten(engine, pi, stufe, angreifer, verworfen);
+      if (plaetze.length === 0) {
         engine.log('creepy_clown_fizzle', { player: ps?.username, source: sourceInfo?.cardName || null, level: stufe });
         return null;   // Fizzle: nichts negiert, der ursprüngliche Effekt läuft normal durch
       }
-      let handIdx = idxListe[0];
-      if (idxListe.length > 1) {
+      let kopie = plaetze[0];
+      if (plaetze.length > 1) {
+        const angebot = (vorrat) => plaetze.filter(k => k.ausVorrat === vorrat).map(k => k.idx);
         const r = await engine.promptGeneric(pi, {
           type: 'handPick', title: CARD_NAME,
           description: `Choose a Level ${stufe} Creature from your hand to place into the Support Zone of a Hero your opponent controls.`,
-          eligibleIndices: idxListe, minSelect: 1, maxSelect: 1, cancellable: false, confirmLabel: '🤡 Place!',
+          eligibleIndices: angebot(false), creationEligibleIndices: angebot(true), minSelect: 1, maxSelect: 1, cancellable: false, confirmLabel: '🤡 Place!',
         });
         const pick = r?.selectedCards?.[0];
-        handIdx = (pick && idxListe.includes(pick.handIndex) && ps.hand[pick.handIndex] === pick.cardName) ? pick.handIndex : idxListe[0];
+        kopie = (pick && plaetze.find(k => k.idx === pick.handIndex && k.ausVorrat === !!pick.fromCreation && k.name === pick.cardName)) || plaetze[0];
       }
-      const name = ps.hand[handIdx];
+      const name = kopie.name;
       const zonen = freieZonen(engine, pi, name, angreifer);
       if (zonen.length === 0) { verworfen.add(name); continue; }
       let zone = zonen[0];
@@ -166,7 +167,7 @@ module.exports = {
         kosten = await engine.zahleEffektBeschwoerKosten(name, zone.owner, zone.heroIdx, zone.slotIdx, { source: CARD_NAME, controller: pi, hookExtras: { _summonedFromPile: 'hand' } });
         if (!kosten.ok && !kosten.selbstGelegt) { verworfen.add(name); continue; }   // abgebrochen / nicht zahlbar: andere Kreatur wählen
       }
-      wahl = { name, zone, kosten, stufe: engine.aktuelleStufe(cd, pi, { handIdx }) };
+      wahl = { name, zone, kosten, ausVorrat: kopie.ausVorrat };
     }
 
     // ── Bild: die Kiste ruckelt, der Clown schießt in den Angreifer ──
@@ -178,18 +179,18 @@ module.exports = {
     // ── Platzieren: aus der Hand in die Zone des Gegners; ER führt die Kreatur ──
     if (wahl.kosten.selbstGelegt) {
       // 500 Piranhas legt sich in `beforeSummon` selbst: nur die Handkarte abrechnen
-      const i = ps.hand.indexOf(wahl.name);
-      if (i >= 0) engine.takeFromPileSync(ps, 'hand', i);
+      const k = engine.handUndVorratPlaetze(pi).find(p => p.name === wahl.name && p.ausVorrat === wahl.ausVorrat);
+      if (k) engine.rxNimm(ps, { liste: k.ausVorrat ? ps.creationZone : ps.hand, ausVorrat: k.ausVorrat, idx: k.idx });
       engine.sync();
       return { effectNegated: true, ohneZauberBilder: true };
     }
     // Handplatz nach den Kosten neu bestimmen (Abwurf-Kosten verschieben die Hand): gleiche Karte, gleiche aktuelle Stufe
     const cdW = engine._getCardDB()[wahl.name];
-    let sourceIdx = -1;
-    (ps.hand || []).forEach((n, i) => { if (sourceIdx < 0 && n === wahl.name && engine.aktuelleStufe(cdW, pi, { handIdx: i }) === stufe) sourceIdx = i; });
-    if (sourceIdx < 0) return { effectNegated: true, ohneZauberBilder: true };   // die Karte ist weg (Kosten): der Effekt ist trotzdem negiert
+    const jetzt = engine.handUndVorratPlaetze(pi).find(k => k.name === wahl.name && k.ausVorrat === wahl.ausVorrat && engine.aktuelleStufe(cdW, pi, k.ort) === stufe);
+    if (!jetzt) return { effectNegated: true, ohneZauberBilder: true };   // die Karte ist weg (Kosten): der Effekt ist trotzdem negiert
+    const platz = jetzt.ausVorrat ? { ausVorrat: true } : { sourceIdx: jetzt.idx };
     await engine.actionPlaceCreature(wahl.name, pi, wahl.zone.heroIdx, wahl.zone.slotIdx, {
-      source: 'hand', sourceIdx, sourceName: CARD_NAME, heldSeite: wahl.zone.owner, wirtFuehrt: true,
+      source: 'hand', ...platz, sourceName: CARD_NAME, heldSeite: wahl.zone.owner, wirtFuehrt: true,
       hookExtras: wahl.kosten.extras || {},
     });
     engine.sync();

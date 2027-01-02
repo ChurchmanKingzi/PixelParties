@@ -164,7 +164,8 @@ function kopierKosten(engine, pi, name) {
   if (!cd) return 0;
   const sk = loadCardEffect(name);
   let kosten = rustingVerdopplung(engine, pi, name, cd.cost || 0);
-  if (typeof sk?.selfCostReduction !== 'function') return Math.max(0, kosten);
+  const endpreis = (k) => Math.max(0, k) - (engine._artefaktDauerRabatt?.(pi, name, Math.max(0, k)) || 0);   // Academy-Skill Old Money / On the Beat
+  if (typeof sk?.selfCostReduction !== 'function') return endpreis(kosten);
 
   const ps = engine.gs.players[pi];
   const idx = (ps?.discardPile || []).lastIndexOf(name);
@@ -174,7 +175,7 @@ function kopierKosten(engine, pi, name) {
   } catch { /* eine defekte Rabattrechnung darf die Karte nicht sperren */ } finally {
     if (_probe) engine.returnToPile(ps, 'discard', name, idx);   // v820: Stapel-Schicht
   }
-  return Math.max(0, kosten);
+  return endpreis(kosten);
 }
 
 /**
@@ -279,7 +280,7 @@ function pruefeKandidat(engine, gs, ps, pi, cardDB, n) {
     // derzeit keine.)
     if (sk.manualGoldCost) return false;
     // Dieselben Sperren wie beim Ausspielen der kopierten Karte selbst (Siege, Hand-, Zieh- und Stapelsperre): ihr Preis fiele an, ohne dass etwas kommt
-    if ((sk.blockedByHandLock && ps.handLocked) || (sk.blockedByDrawLock && ps.drawLocked) || (sk.blockedByPileLock && engine.isPileLockedFor(pi))
+    if ((sk.blockedByHandLock && ps.handLocked) || engine.ziehSperreTrifft(sk, ps) || (sk.blockedByPileLock && engine.isPileLockedFor(pi))
         || engine._cardBlockedBySearchLock(sk, cd, ps, pi) || engine.zurueckmischAktivierungGesperrt(pi, sub === 'equipment' ? null : sk)) return false;
     if (!engine.canAffordGold(pi, kopierKosten(engine, pi, n), n)) return false;
 
