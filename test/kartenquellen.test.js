@@ -33,3 +33,7 @@ gleich('Effekte „from your hand" nehmen auch aus Crestinas Vorrat', 'vorrat', 
 gleich('Hammer Throw: eine Handkarte zahlt für ein Artifact aus dem Vorrat', 'hammer', [['B0', 'L0'], ['V0', '']]);
 gleich('Bad Birthday Girl Cecilia holt meine Karte vom gegnerischen Coolness Stack: sie ist wieder meine', 'cecilia', ['A1', 'A0']);
 gleich("Spells, die Demon's Gate, Chaorc Friendly Fireballer und Skeleton Wizard aus der Hand wirken, zählen als gespielte Handkarten", 'zaehlen', { "Demon's Gate": [false, 1], 'Chaorc Friendly Fireballer': [false, 1], 'Skeleton Wizard': [false, 1] });
+gleich('Plätze, Ziele und Beschwörungssperren nennt der Server für Vorratskarten wie für Handkarten', 'listen', [[], [], true]);
+gleich('Greatmaw Remora und Grinning Cat sperren auch Creatures aus dem Vorrat', 'vorratSperre', [true, false, false]);
+gleich('Rabatte einer Handkarte gelten nicht für die Vorratskarte mit derselben Platznummer', 'vorratPreis', { Warhorse: [5, 8], Wheels: [7, 10], 'Cool Presents': [1, 'hand-0-1', 4, 'hand-0-0,hand-0-1'] });
+gleich('Possessed Blade aus dem Vorrat: gratis an einen gegnerischen Hero ohne Abilities', 'klinge', [{ 0: -8, 1: -8, 2: -8, g0: -8, g1: 4, g2: -8 }, true, true]);

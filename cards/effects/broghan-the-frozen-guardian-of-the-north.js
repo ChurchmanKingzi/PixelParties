@@ -81,7 +81,7 @@ module.exports = {
     const heroIdx = ctx.cardHeroIdx;
     const ps = engine.gs.players[pi];
     const deckSize = ps?.mainDeck?.length || 0;
-    const damage = computeDamage(deckSize);
+    let damage = computeDamage(deckSize);
 
     // ★ W36a (Al, 22.10.2026): „Negierter Treffer: ja, definitiv" — wird der Treffer im Zielfenster NEGIERT (Invisibility Cloak, Schutzkarten …), ist der Effekt für die Runde verbraucht (Einmal-Stempel bleibt, Rückgabe `true`) und zählt als gespielte Attack (Muster Alice); ein Abbruch des Spielers bleibt ein Abbruch.
     const { target, negiert } = await engine.heldenEffektZielwahl(ctx, {
@@ -125,6 +125,7 @@ module.exports = {
 
     // W32a (Al, 22.10.2026): der Treffer zählt als Attack — Reaktionen auf Attacks (Magic Topaz, Arrows …) greifen über die virtuelle Attack-Kette (Muster Arthor).
     await engine.alsAttackKette({ name: CARD_NAME, pi, heroIdx, heroOwner: ctx.cardHeroOwner ?? pi, ziele: [target], wiederhole: () => module.exports.onHeroEffect(ctx, true), resolve: async () => {
+    damage = computeDamage(ps?.mainDeck?.length || 0);   // Deckgröße beim Treffer, nach den Pfeilen (Spielgestalter 2.1.2027)
     if (target.type === 'hero') {
       const targetHero = engine.gs.players[target.owner]?.heroes?.[target.heroIdx];
       if (targetHero && targetHero.hp > 0) {

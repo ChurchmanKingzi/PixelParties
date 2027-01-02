@@ -84,7 +84,7 @@ module.exports = {
     if (!selectedIds || selectedIds.length === 0) return; // 0 targets — nothing happens
 
     // Preis wie im Zielwaehler angezeigt: Grundpreis je Ziel (Rusting Crystal), Rabatte einmal auf die Summe.
-    const totalCost = engine.stufenArtefaktPreis(pi, CARD_NAME, selectedIds.length, require('./_hand-resolve').getResolvingHandIndex(engine.gs.players[pi]));
+    const totalCost = engine.stufenArtefaktPreis(pi, CARD_NAME, selectedIds.length, require('./_hand-resolve').preisPlatz(engine.gs.players[pi]));
     const ps = engine.gs.players[pi];
 
     // Check gold

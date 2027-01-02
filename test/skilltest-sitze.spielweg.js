@@ -131,6 +131,17 @@ const SZENEN = {
     }
     return r;
   },
+  // Runde 7, Regelfrage 3: mehrere Halter — der Betroffene (S2) zuerst, dann reihum, nie nach Sitznummer [gefragte Sitze]
+  reihenfolge: async () => {
+    const r = {};
+    for (const [n, karte, je, ziel] of [
+      ['Looting', 'Fireball', { hand: ['Looting'], discard: ['Cute Crown'], heroes: [{ hp: 50, abil: [SU, DC, MA] }, { abil: [SU, DC, MA] }, {}] }, 'hero-2-0'],
+      ['Cool Rescuer Monia', 'Fireball', { hand: ['Bird', 'Bird', 'Bird'], heroes: [{ sup: ['Haressassin'] }, { name: 'Cool Rescuer Monia' }, {}] }, 'equip-2-0-0']]) {
+      const g = await tisch(4, { 0: { hand: [karte], heroes: [{ abil: [DE] }, {}, {}] }, 1: je, 2: je, 3: je }), gefragt = [];
+      await g.play(0, karte, { heroIdx: 0 }, f => { if (f.ep && (f.ep.title || '').startsWith(n)) { if (gefragt[gefragt.length - 1] !== f.pi) gefragt.push(f.pi); return { cancelled: true }; } return regel(0, [ziel], 2)(f); }); r[n] = gefragt;
+    }
+    return r;
+  },
   // Regelfrage 13: Looting nimmt aus jeder Ablage am Tisch
   looting: async () => {
     const g = await tisch(4, { 0: { hand: ['Fireball'], heroes: [{ abil: [DE] }, {}, {}] }, 1: { hand: ['Looting'], heroes: [{ abil: [SU, DC, MA] }, {}, {}], discard: ['Cute Crown'] }, 2: { heroes: [{ hp: 50 }, {}, {}] }, 3: { discard: ['Cloak of Edge'] } }); let liste = null;

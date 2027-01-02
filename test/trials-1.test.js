@@ -48,4 +48,4 @@ gleich('Swagdri: ein gratis gespieltes Powder Keg liegt auf dem Brett und nicht 
 gleich('Trident Spirit - Hammer Absorbed: beim Descend kommt die überbaute Karte zurück', 'trident', ["Layn, Master of Deri's Relic", ["Zamorin, the Spice Rajah"]]);
 gleich('Uncool Malfunction: der Gesperrte kann die Ability auch nicht leihen; wer sie gespielt hat, darf es', 'uncool', [0, 0, true]);
 gleich('Vom Brett zurückgenommene Creatures reagieren wieder aus der Hand (Ellie nach einem Double Spell)', 'ellie', 1);
-gleich('You are the Chosen One!!!: danach ist jede Handkarte gesperrt und ausgegraut', 'chosen', [true, "all", true, [false, false, false, false, false]]);
+gleich('You are the Chosen One!!!: danach ist jede Handkarte gesperrt und ausgegraut', 'chosen', [true, "alles", true, [false, false, false, false, false]]);

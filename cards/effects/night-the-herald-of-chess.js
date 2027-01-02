@@ -148,7 +148,7 @@ module.exports = {
         // Hel: ihr eigenes Artifact wandert mit. Dessen max-HP-Bonus hängt danach an Night, darum zählt für die Summe Hels Wert OHNE es.
         if (await loadCardEffect(a.effekt)?.vorLoeschenMitnehmen?.(engine, { seite, von: a.idx, nach: heroIdx, durch: CARD_NAME })) a.maxHp = h.maxHp;   // engine-direkt-ok: Merkzettel der Auswahl, kein Hero
         const alt = { ...h }, altInst = engine.cardInstances.find(c => c.zone === 'hero' && c.owner === seite && c.heroIdx === a.idx);
-        a.erstzugOffen = !!altInst && !!loadCardEffect(a.effekt)?.erstzugOffen?.(altInst);   // engine-direkt-ok: Merkzettel der Auswahl, kein Hero
+        a.erstzugOffen = !!altInst && !!loadCardEffect(a.effekt)?.hooks?.onTurnStart && altInst._zugbeginnLief !== `${gs.turn}:${pi}`;   // engine-direkt-ok: Merkzettel der Auswahl, kein Hero
         const ok = await engine.deleteHero(seite, a.idx, CARD_NAME, { skipAllDeadCheck: true });
         if (!ok) continue;
         // Puppet-Helden (Tri Fecta, Tri Ad): ihre Puppets gehören zum gelöschten Helden und verlassen das Brett (sonst stünden sie verwaist da, und der gewonnene Effekt legte einen ZWEITEN Satz an,
@@ -191,7 +191,7 @@ module.exports = {
         await benennenUm(engine, seite, heroIdx, neuerName);
       }
       await engine.finishGainedHeroEffects(seite, heroIdx);
-      // Spielgestalter 1.1.2027: Night links von Barker löscht ihn, bevor sein „At the start of your first turn" dran war — sie holt es noch im selben Zugbeginn nach.
+      // Spielgestalter 1./2.1.2027: Night links von Barker, Locke, Little Lyta … löscht sie, bevor ihr Zugbeginn-Effekt dran war — sie holt ihn noch im selben Zugbeginn nach.
       for (const a of effekte.filter(x => x.erstzugOffen)) {
         const traeger = engine.cardInstances.find(c => c.owner === seite && c.heroIdx === heroIdx && c.name === a.effekt && (c.zone === 'hero' || c.counters?._gainedEffectOnly));
         if (traeger) await engine.runHooks('onTurnStart', { _onlyCard: traeger, activePlayer: pi, _skipReactionCheck: true });

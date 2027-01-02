@@ -14,7 +14,6 @@ module.exports = {
   activeIn: ['hero'],
 
   /** War „At the start of your first turn" an dieser Instanz noch nicht dran? Night, the Herald of Chess holt es dann nach. */
-  erstzugOffen: (inst) => !inst?.counters?.barkerUsed,
 
   // CPU valuation hook. Once Barker's free turn-1 Lv ≤ 1 summon has
   // fired, his on-the-board contribution is done — the abilities he

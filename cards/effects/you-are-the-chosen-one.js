@@ -18,7 +18,7 @@
 //  ── ABLAUF ───────────────────────────────────────────────────────────
 //  1. Die goldene Aura (`chosen_one_aura`, Pixelart) hüllt den Nutzer ein.
 //  2. `performImmediateAction` (Attack/Spell, nicht abbrechbar — bricht ein Antwortweg trotzdem ab, wird neu gefragt): die gewählte Karte läuft als Zusatzaktion des Nutzers.
-//  3. Danach gilt die Handspielsperre (`ps._handPlayLock`, „You cannot play any more cards from your hand this turn!") bis zum Zugende. Auch wenn KEINE passende Karte mehr da ist (der
+//  3. Danach sind bis zum Zugende ALLE Karten gesperrt, egal woher (Spielgestalter 2.1.2027; `ps._handPlayLock` mit `allow: 'all'` → `engine.alleKartenGesperrt`). Auch wenn KEINE passende Karte mehr da ist (der
 //     Gegner hat sie zwischen Aktivierung und Auslösung abgeworfen), verpufft der Zauber, die Sperre bleibt.
 //
 //  ── ZUSATZAKTION ─────────────────────────────────────────────────────
