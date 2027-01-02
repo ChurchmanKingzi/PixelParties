@@ -1,7 +1,7 @@
 // THE PIXEL CUP: Balancing-Labor (Idee des Spielgestalters, 2.1.2027). Lässt Spielweisen („MOs“) gegeneinander antreten und zeigt, welche verdächtig oft gewinnt: Das spricht für
 // einen Fehler im Entwurf (Endlos-Combo, fehlender End-Lag, fehlende Unverwundbarkeit). Alle nehmen wie die CPU wahr (Reaktionszeit, Ausweichen vor Bomben), nur die Wahl der
 // Fähigkeiten und der Abstand unterscheiden sich.
-// Aufruf: node arcade/the-pixel-cup/tools/labor.mjs [Runden je Paarung, 40] [json-Datei für alle Zahlen]      (nutzt alle Prozessorkerne, rund eine Minute)
+// Aufruf: node arcade/the-pixel-cup/tools/labor.mjs [Runden je Paarung, 40] [json-Datei für alle Zahlen oder ''] [nur Paarungen mit diesem Kämpfer]      (nutzt alle Prozessorkerne; alle gegen alle mit 8 Runden rund zehn Minuten, mit `'' ida` ein Drittel davon)
 import fs from 'fs';
 import os from 'os';
 import path from 'path';
@@ -14,11 +14,11 @@ import { ARENEN, plaetze, innen, mitteVon } from '../js/arenen.js';
 
 const SPRITES = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'sprites'), GRENZE = 90;      // GRENZE: nach so vielen Sekunden zählt, wer mehr Anteil an Lebenspunkten hat
 export const wuerfel = (a) => () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
-export function blaetter() { const B = {}; for (const d of fs.readdirSync(SPRITES)) { const m = /^(monia|bartas|beato|karian)-(\w+)\.json$/.exec(d); if (m) (B[m[1]] = B[m[1]] || {})[m[2]] = JSON.parse(fs.readFileSync(path.join(SPRITES, d), 'utf8')); } return B; }
+export function blaetter() { const B = {}; for (const d of fs.readdirSync(SPRITES)) { const m = /^(monia|bartas|beato|karian|ida)-(\w+)\.json$/.exec(d); if (m) (B[m[1]] = B[m[1]] || {})[m[2]] = JSON.parse(fs.readFileSync(path.join(SPRITES, d), 'utf8')); } return B; }
 
 // Reichweite, in der eine Fähigkeit treffen kann: [von, bis, erlaubter Abstand quer zur Schlagrichtung]
-const WEITE = { monia: { w: [0, 160, 9], a: [0, 54, 99], s: [0, 92, 14], d: [0, 30, 99] }, bartas: { w: [18, 74, 24], a: [0, 80, 99], s: [40, 110, 34], d: [0, 36, 99] }, beato: { w: [0, 165, 99], a: [0, 80, 14], s: [0, 120, 99], d: [0, 30, 99] }, karian: { w: [30, 130, 30], a: [20, 76, 24], s: [0, 53, 99], d: [0, 72, 9] } };
-const PLATZ = { monia: { w: 90, a: 26, s: 60, d: 18 }, bartas: { w: 46, a: 30, s: 78, d: 30 }, beato: { w: 100, a: 45, s: 60, d: 18 }, karian: { w: 60, a: 55, s: 30, d: 56 } };
+const WEITE = { monia: { w: [0, 160, 9], a: [0, 54, 99], s: [0, 92, 14], d: [0, 30, 99] }, bartas: { w: [18, 74, 24], a: [0, 80, 99], s: [40, 110, 34], d: [0, 36, 99] }, beato: { w: [0, 165, 99], a: [0, 80, 14], s: [0, 120, 99], d: [0, 30, 99] }, ida: { w: [20, 140, 26], a: [0, 95, 14], s: [40, 220, 30], d: [0, 29, 99] }, karian: { w: [30, 130, 30], a: [20, 76, 24], s: [0, 53, 99], d: [0, 72, 9] } };
+const PLATZ = { ida: { w: 80, a: 55, s: 130, d: 18 }, monia: { w: 90, a: 26, s: 60, d: 18 }, bartas: { w: 46, a: 30, s: 78, d: 30 }, beato: { w: 100, a: 45, s: 60, d: 18 }, karian: { w: 60, a: 55, s: 30, d: 56 } };
 /** Eine Spielweise. was(bot, f, d) → Taste oder null; nah(bot, f) → Wunschabstand; stur: ohne Ausweichen und ohne auf Unverwundbare zu achten. */
 export const MOS = {
   ausgeglichen: null,                                  // die CPU des Spiels
@@ -39,7 +39,7 @@ export class Bot extends Cpu {
   constructor(k, ich, name, zufall) { super(k, ich, { zufall }); this.mo = MOS[name]; if (this.mo) { this[ich.id] = (f) => this.waehle(f); this.platz = (f) => this.ort(f); } }
   treffbar(t) { const { ich, f } = this, [von, bis, quer] = WEITE[ich.id][t], d = abstand(ich, f.x, f.y), [, q] = this.besteRichtung(f.x, f.y); return d >= von && d <= bis && q <= quer ? t : null; }
   platzFuer(t) { return PLATZ[this.ich.id][t]; }
-  waehle(f) { this.f = f; const t = this.mo.was(this, f, abstand(this.ich, f.x, f.y)); return t ? [t, this.besteRichtung(f.x, f.y)[0]] : null; }
+  waehle(f) { this.f = f; const t = this.mo.was(this, f, abstand(this.ich, f.x, f.y)); return t ? [t, (this.besteRichtung(f.x, f.y)[0] + (t === 'a' && this.ich.id === 'ida' ? 1 : 0)) % 8] : null; }      // Idas X geht nie geradeaus
   ort(f) {
     this.f = f; const { ich, k } = this, nah = this.mo.nah(this, f), w = Math.atan2((ich.y - f.y) / .8, ich.x - f.x), r = Math.round((w + this.seite * .2) / (Math.PI / 4)) * Math.PI / 4; let [x, y] = innen(k.arena, f.x + Math.cos(r) * nah, f.y + Math.sin(r) * nah * .8);
     if (abstand(f, x, y) < nah * .6) [x, y] = mitteVon(k.arena); return [x, y];
@@ -58,16 +58,16 @@ export function runde(B, [h1, mo1], [h2, mo2], saat) {
 if (!isMainThread && Array.isArray(workerData)) {
   const B = blaetter(); for (const [nr, a, b, n] of workerData) { let s = 0, t = 0; for (let i = 0; i < n; i++) { const tausch = i % 2, r = tausch ? runde(B, b, a, nr * 1000 + i) : runde(B, a, b, nr * 1000 + i); s += tausch ? 1 - r.s : r.s; t += r.t; } parentPort.postMessage([nr, s / n, t / n]); }
 } else if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.argv[1])) {
-  const n = +process.argv[2] || 40, N = Object.keys(MOS), K = Object.keys(WEITE), arbeit = []; K.forEach((p, a) => K.forEach((q, b) => { if (b >= a) N.forEach((x, i) => N.forEach((y, j) => { if (p !== q || j > i) arbeit.push([arbeit.length, [p, x], [q, y], n]); })); }));
+  const n = +process.argv[2] || 40, N = Object.keys(MOS), K = Object.keys(WEITE), arbeit = []; const nur = process.argv[4]; K.forEach((p, a) => K.forEach((q, b) => { if (b >= a && (!nur || p === nur || q === nur)) N.forEach((x, i) => N.forEach((y, j) => { if (p !== q || j > i) arbeit.push([arbeit.length, [p, x], [q, y], n]); })); }));
   const kerne = Math.max(1, os.cpus().length), erg = []; await Promise.all(Array.from({ length: kerne }, (_, c) => new Promise((ok, f) => { const w = new Worker(fileURLToPath(import.meta.url), { workerData: arbeit.filter((_, i) => i % kerne === c) }); w.on('message', ([nr, s, t]) => { erg[nr] = { a: arbeit[nr][1], b: arbeit[nr][2], s, t }; }); w.on('error', f); w.on('exit', ok); })));
   const wert = new Map(); for (const e of erg) { wert.set([...e.a, ...e.b].join(), e.s); wert.set([...e.b, ...e.a].join(), 1 - e.s); } const gegen = (h, mo, g, mo2) => wert.get([h, mo, g, mo2].join()), mittel = (l) => l.reduce((a, b) => a + b, 0) / l.length, pz = (x) => (x * 100).toFixed(0) + ' %';
   const rate = (h, mo, g) => mittel(N.map(x => gegen(h, mo, g, x)).filter(x => x !== undefined));
   // Cheese ist, wogegen nichts hilft: je Gegner die beste Antwort auf diese Spielweise
   for (const h of K) {
     console.log(`\n${h}`.padEnd(20), K.map(g => ('gegen ' + g).padStart(13)).join(''), 'gesamt'.padStart(9), '   bester Konter (Siegchance; unter 50 % = CHEESE, es hilft nichts dagegen)');
-    for (const mo of N) { const z = K.map(g => rate(h, mo, g)), t = K.map(g => { const [m, v] = N.map(x => [x, gegen(g, x, h, mo)]).filter(q => q[1] !== undefined).sort((x, y) => y[1] - x[1])[0]; return `${g}: ${m} ${pz(v)}${v < .5 ? ' << CHEESE' : ''}`.padEnd(32); }); console.log(mo.padEnd(19), z.map(x => pz(x).padStart(13)).join(''), pz(mittel(z)).padStart(9), '  ', t.join(' ')); }
+    for (const mo of N) { const z = K.map(g => rate(h, mo, g)), t = K.map(g => { if (nur && h !== nur && g !== nur) return ''; const [m, v] = N.map(x => [x, gegen(g, x, h, mo)]).filter(q => q[1] !== undefined).sort((x, y) => y[1] - x[1])[0]; return `${g}: ${m} ${pz(v)}${v < .5 ? ' << CHEESE' : ''}`.padEnd(32); }); console.log(mo.padEnd(19), z.map(x => pz(x).padStart(13)).join(''), pz(mittel(z.filter(x => x === x))).padStart(9), '  ', t.join(' ')); }
   }
-  console.log('\nKämpfer gegeneinander (alle Spielweisen / ausgeglichen gegen ausgeglichen):'); for (let a = 0; a < K.length; a++) for (let b = a + 1; b < K.length; b++) console.log(`  ${K[a]} gegen ${K[b]}: ${pz(mittel(N.map(mo => rate(K[a], mo, K[b]))))} / ${pz(gegen(K[a], 'ausgeglichen', K[b], 'ausgeglichen'))}`);
+  console.log('\nKämpfer gegeneinander (alle Spielweisen / ausgeglichen gegen ausgeglichen):'); for (let a = 0; a < K.length; a++) for (let b = a + 1; b < K.length; b++) if (!nur || K[a] === nur || K[b] === nur) console.log(`  ${K[a]} gegen ${K[b]}: ${pz(mittel(N.map(mo => rate(K[a], mo, K[b]))))} / ${pz(gegen(K[a], 'ausgeglichen', K[b], 'ausgeglichen'))}`);
   console.log(`${arbeit.length * n} Runden, im Schnitt ${mittel(erg.map(e => e.t)).toFixed(0)} s`);
   if (process.argv[3]) fs.writeFileSync(process.argv[3], JSON.stringify({ namen: N, ergebnisse: erg }), 'utf8');
 }

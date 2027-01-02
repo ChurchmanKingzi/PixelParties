@@ -35,8 +35,8 @@ export function verwandle(k, a, dauer) {
   if (a.anim === 'ko' || a.katze > 0 || a.katzenfrei > 0 || a.schutz > 0) return false; if (a.anim === 'falter') zerstreuen(k, a);
   a.katze = a.katzenzeit = dauer; a.taumel = Math.max(a.taumel || 0, TAUMEL); if (a.aktiv) { a.vx = a.vy = 0; a.starte('idle'); } k.zeige('verwandlung', a.x, a.y, { z: 8, ebene: 2 }); k.klang('katze', a.x); k.klang('miau', a.x); return true;
 }
-/** Ein Stich: 1 Schaden, kein Rückstoß, keine Unverwundbarkeit, unterbricht nichts. */
-function stich(k, a, von) { if (a.anim === 'ko' || a.schutz > 0) return false; k.zieheAb(a, 1, von); a.blitz = Math.max(a.blitz || 0, .05); return true; }
+/** Ein Stich: 1 Schaden, kein Rückstoß, keine Unverwundbarkeit, unterbricht nichts (außer Ida, die ihre Lawine auflädt). */
+function stich(k, a, von) { if (a.anim === 'ko' || a.schutz > 0) return false; k.zieheAb(a, 1, von); a.blitz = Math.max(a.blitz || 0, .05); if (a.wehrlosBeimLaden) { a.treffe([0, 0], 'treffer', .5); k.klang('verpufft', a.x); } return true; }
 
 export function falterSchritt(k, dt) {
   for (const a of k.figuren) { a.katzenfrei = Math.max(0, (a.katzenfrei || 0) - dt); if (a.katze > 0) { a.katze -= dt; if (a.katze <= 0 || a.anim === 'ko') { a.katze = 0; a.katzenfrei = KATZENFREI(a.katzenzeit); if (a.anim !== 'ko') { k.zeige('verwandlung', a.x, a.y, { z: 8, ebene: 2 }); k.klang('zurueck', a.x); } } } }

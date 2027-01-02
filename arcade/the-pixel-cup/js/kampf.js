@@ -7,6 +7,7 @@ import { innen, draussen } from './arenen.js';
 import { aufsteigen, wolke, schwarm, zerstreuen, zerstoere, verwandle, windstoss, falterSchritt, boenSchritt, KATZE } from './falter.js';
 import { dingeSchritt, stossAnDinge, treffDinge, dingBei, beschaedige, deckung } from './objekte.js';
 import { neueUhren, verbuche, uhrenSchritt } from './ziele.js';
+import { glut, werte, zuender, zickzack, kreuzfeuer, lawine, brandfaust, idaSchritt } from './ida.js';
 import { werfeFels, streue, hieb, wirbel, DREHUNG } from './karian.js';
 const PROBE = { rand: [20, 42, 300, 170] };
 export const abstand = (a, x, y) => Math.hypot(a.x - x, (a.y - y) / .72);     // Kreise am Boden sind durch den Blickwinkel flach
@@ -19,12 +20,12 @@ const SCHUTZ = .35, FEST = 2, NACHTRITT = .6, KETTENZEIT = .6, REICHWEITE = .36;
 // handelt aber weiter, und wer nur so trifft (`trifft` meldet 'steckt'), darf seinen End-Lag nicht abbrechen: Ein Haken öffnet eine Kombo, er ist nie selbst eine Endlosschleife.
 
 export class Kampf {
-  constructor(blaetter, arena = PROBE, zufall = Math.random) { Object.assign(this, { blaetter, arena, figuren: [], fx: [], kreuze: [], sterne: [], falter: [], boeen: [], dinge: [], stacheln: [], zufall, klaenge: [], ruckeln: 0, zeit: 0, stopp: 0, ewig: false, wer: null }); }      // ewig: niemand verliert Lebenspunkte (Vorschau)
+  constructor(blaetter, arena = PROBE, zufall = Math.random) { Object.assign(this, { blaetter, arena, figuren: [], fx: [], kreuze: [], sterne: [], falter: [], boeen: [], dinge: [], stacheln: [], flammen: [], feuer: [], lawinen: [], zufall, klaenge: [], ruckeln: 0, zeit: 0, stopp: 0, ewig: false, wer: null }); }      // ewig: niemand verliert Lebenspunkte (Vorschau)
   /** team: Wer dieselbe Nummer hat, kämpft zusammen und kann sich gegenseitig nichts tun; ohne Angabe ist jeder sein eigenes Team. */
   dazu(id, x, y, blick, look = id, team = null) { const f = new Figur(id, this.blaetter[id], x, y, blick); f.lp = f.lpMax = HELDEN[id].lp; f.look = look; f.team = team === null ? 'allein' + this.figuren.length : team; neueUhren(f); this.figuren.push(f); return f; }
   zeige(art, x, y, o = {}) { const e = Object.assign({ art, x, y, z: 0, t: 0, ebene: 1 }, o); this.fx.push(e); return e; }
   ausserhalb(x, y) { return draussen(this.arena, x, y, 2); }
-  schadenVon(f) { return HELDEN[f.id].faehig[f.anim].schaden; }
+  schadenVon(f) { return werte(f.id, f.anim, glut(f)).schaden; }
   /** Gegner, an die f von hier aus herankommt: im Umkreis r um (x, y) und nicht hinter einem Ding. */
   erreichbar(f, x, y, r) { return this.andere(f).filter(a => abstand(a, x, y) < r && !deckung(this, f.x, f.y, a.x, a.y)); }
   klang(name, x) { this.klaenge.push([name, x]); }
@@ -35,14 +36,15 @@ export class Kampf {
   /** Taste w, a, s oder d; blick = Richtung, in die sie gehen soll (sonst die, in die er schaut). Nach einem Treffer bricht nur eine ANDERE Fähigkeit den End-Lag ab (oder der
    *  nächste Haken), sonst ließe sich jemand mit demselben Dash festnageln. */
   faehigkeit(f, k, blick = null) {
-    if (!f.bereit || (f.abbruch && !f.frei && k === f.taste && k !== 'd')) return false; if (blick != null) f.blick = blick; const zeit = HELDEN[f.id].faehig[k];
-    const ok = f.aktion(k, k === 's' && f.id === 'monia' ? .2 : k === 'a' && f.id === 'bartas' ? zeit.vor - .25 : k === 's' && f.id === 'karian' ? DREHUNG : 0, zeit);      // .25: die Bilder vor und nach der Ladeschleife; der Nahangriff macht einen kleinen Ausfallschritt
-    if (ok) { f.schutz = Math.min(f.schutz, .12); f.taste = k; if (k === 'd') { const v = { monia: 130, bartas: 45, beato: 80, karian: 80 }[f.id]; f.vx = ACHT[f.blick][0] * v; f.vy = ACHT[f.blick][1] * v * .8; } if (k === 'a') this.klang({ monia: 'abheben', bartas: 'aufladen', beato: 'fluegel', karian: 'griff' }[f.id], f.x); if (k === 's' && f.id === 'karian') { f.erwischt = null; this.klang('ausholen', f.x); } if (k === 's' && f.id === 'beato') this.klang('verpuppen', f.x); } return ok;
+    if (!f.bereit || (f.abbruch && !f.frei && k === f.taste && k !== 'd')) return false; if (blick != null) f.blick = blick; const zeit = werte(f.id, k, glut(f));
+    const ok = f.aktion(k, k === 's' && f.id === 'monia' ? .2 : k === 'a' && f.id === 'bartas' ? zeit.vor - .25 : k === 's' && f.id === 'karian' ? DREHUNG : k === 'w' && f.id === 'ida' ? zeit.dauer : 0, zeit);      // .25: die Bilder vor und nach der Ladeschleife; der Nahangriff macht einen kleinen Ausfallschritt
+    if (ok) { f.schutz = Math.min(f.schutz, .12); f.taste = k; f.tat = {}; if (k === 'd') { const v = { monia: 130, bartas: 45, beato: 80, karian: 15, ida: 110 }[f.id]; f.vx = ACHT[f.blick][0] * v; f.vy = ACHT[f.blick][1] * v * .8; } if (k === 'a') this.klang({ monia: 'abheben', bartas: 'aufladen', beato: 'fluegel', karian: 'griff', ida: 'funken' }[f.id], f.x); if (f.id === 'ida' && (k === 'w' || k === 's')) this.klang(k === 'w' ? 'entflammt' : 'glimmt', f.x); if (k === 's' && f.id === 'karian') { f.erwischt = null; this.klang('ausholen', f.x); } if (k === 's' && f.id === 'beato') this.klang('verpuppen', f.x); } return ok;
   }
   /** Lebenspunkte abziehen, sonst nichts: Zahl anzeigen, Beatos Falter, K.O. Rückgabe: lebt er noch?
    *  von = wer das angerichtet hat (für Groll und Aggro der CPU, ziele.js). Vorgabe ist `wer`: Das ist während des Schritts einer Figur und ihres Schlags sie selbst; Geschosse, Falter, Bomben … setzen es auf ihren Werfer. */
   zieheAb(a, n, von = this.wer) {
     if (a.anim === 'ko') return false; verbuche(a, Math.min(n, a.lp), von); if (!this.ewig) { a.lp = Math.max(0, a.lp - n); this.zeige('zahl', a.x + (n < 2 ? this.zufall() * 16 - 8 : 0), a.y, { z: a.hoehe + a.z + 44, ebene: 2, n, gross: n >= 15 }); }
+    if (a.id === 'ida' && a.lp > 0) { const s = Math.floor(glut(a) * 4); if (s > (a.stufe || 0)) { a.stufe = s; this.zeige('lohe', a.x, a.y, { ebene: 1, r: 7 + s * 3 }); this.klang('entflammt', a.x); } }      // wieder ein Viertel heißer: eine Stichflamme
     if (a.id === 'beato') aufsteigen(this, a, n); if (a.lp > 0) return true;
     if (a.anim === 'falter') zerstreuen(this, a); const [x, y] = [a.vx, a.vy]; a.katze = 0; a.starte('ko', Infinity); a.vx = x; a.vy = y; this.klang('ko', a.x); return false;
   }
@@ -54,9 +56,10 @@ export class Kampf {
     if (a.nachgesetzt && anim !== 'schleudern') { a.blitz = .09; a.vx += stoss[0] * .5; a.vy += stoss[1] * .5; this.klang('verletzt', a.x); return true; }      // im Flug getroffen: er fliegt weiter, sonst finge die Kette von vorn an
     if (a.anim === 'wackeln' && anim === 'wackeln') { a.blitz = .09; return true; }      // schon betäubt: die Uhr beginnt nicht von vorn
     if (a.fest > 0 && anim !== 'treffer') {
-      if (a.aktiv && a.anim === 'a') { anim = 'treffer'; dauer = .1; stoss = [stoss[0] * .6, stoss[1] * .6]; }      // beim Aufladen stoppt ihn ein Wurf immer
+      if ((a.aktiv && a.anim === 'a') || a.wehrlosBeimLaden) { anim = 'treffer'; dauer = .1; stoss = [stoss[0] * .6, stoss[1] * .6]; }      // beim Aufladen stoppt ihn ein Wurf immer
       else { a.blitz = .09; a.drift = [stoss[0] * .5, stoss[1] * .5]; this.klang('verletzt', a.x); return 'steckt'; }      // steht fest: nur ein Stück geschoben
     }
+    if (a.wehrlosBeimLaden) { dauer = Math.max(dauer, .5); this.zeige('lohe', a.x, a.y, { ebene: 2, z: 6, r: 6 }); this.klang('verpufft', a.x); }      // Idas gesammeltes Feuer verpufft: Sie taumelt länger
     if (anim === 'treffer') a.taumel = a.panzer = TAUMELPAUSE;
     if (a.anim === 'falter') zerstreuen(this, a);      // Rückstoß holt Beato aus der Falter-Gestalt
     a.treffe(stoss, anim, dauer); a.blitz = .09; a.schutz = 0; this.klang('verletzt', a.x); return true;
@@ -65,6 +68,7 @@ export class Kampf {
    *  Dauerfeuer keiner mehr zum Zug (Labor: 96 % Siege). Mitten in einer Aktion hält er aus, solange die Wucht, zusammengezählt über KETTENZEIT, sein `halt` nicht übersteigt: Ein
    *  Schwerer schlägt durch den ersten Haken hindurch, der zweite stoppt ihn. Als großer Falter steckt Beato einen leichten Treffer weg. Beim Aufladen (A) hält niemand etwas aus, der nicht gerade taumelfest ist; Schleudern und Betäuben wirken immer. */
   haelt(a, wucht) {
+    if (a.wehrlosBeimLaden) return false;
     a.wucht = (this.zeit - (a.wuchtzeit || -9) < KETTENZEIT ? a.wucht : 0) + wucht; a.wuchtzeit = this.zeit;
     if (a.aktiv && a.anim === 'a' ? a.panzer > 0 : a.taumel > 0 || a.fest > 0) return true;      // nach einem echten Haken (nicht nach Wurf oder Verwandlung) auch beim Aufladen: So hat Bartas eine Antwort auf jemanden, der direkt an ihm D hämmert
     return a.aktiv ? a.anim !== 'a' && a.wucht <= (a.anim === 'falter' ? 2 : a.art.halt) : wucht < 2 && !a.hilflos;
@@ -102,7 +106,7 @@ export class Kampf {
       d: () => { this.klang('schwung', f.x); treffDinge(this, f.x + dx * 15, f.y + dy * 11, 12, T('d')); for (const a of this.erreichbar(f, f.x + dx * 15, f.y + dy * 11, 17)) { const sicher = a.taumel > 0 || a.fest > 0; if (this.haken(f, a, this.trifft(a, T('d'), [dx * 120, dy * 96], 'treffer', .12)) && !sicher) verwandle(this, a, KATZE.d); } },
     }, karian: {
       w: () => werfeFels(this, f), a: () => streue(this, f), d: () => hieb(this, f), s: () => this.klang('wirbelklinge', f.x),
-    } }[f.id][f.anim]; if (W) W();
+    }, ida: { w: () => zuender(this, f), a: () => kreuzfeuer(this, f), s: () => lawine(this, f), d: () => brandfaust(this, f) } }[f.id][f.anim]; if (W) W();
   }
   /** Ein leichter Schlag hat getroffen (wie = Rückgabe von `trifft`): Nur wer den anderen wirklich aus dem Tritt bringt, darf nachsetzen. */
   haken(f, a, wie) { if (wie) this.faust(a, f); if (wie && wie !== 'steckt') f.traf = f.seit; return wie; }
@@ -125,6 +129,7 @@ export class Kampf {
       }
       if (f.anim === 'falter' && f.gedrueckt !== 's' && f.seit > .12) { zerstreuen(this, f); f.vx = f.vy = 0; f.starte('idle'); this.zeige('verwandlung-gross', f.x, f.y, { z: 14, ebene: 2 }); this.klang('zurueck', f.x); }      // losgelassen: sofort wieder sie selbst, ohne End-Lag
       if (f.id === 'karian' && f.anim === 's' && f.teil === 'schleife') wirbel(this, f);
+      if (f.id === 'ida' && f.anim === 'w') { if (f.teil === 'schleife') zickzack(this, f); else if (f.teil === 'aus') { f.vx *= .8; f.vy *= .8; if (f.traf === null && f.erwischt && f.erwischt.size) f.traf = f.seit; } }
       if (f.id === 'monia' && f.anim === 's') {
         if (f.teil === 'schleife') {
           if (!(f._geist > f.uhr - .035)) { f._geist = f.uhr; this.zeige('geist', f.x, f.y, { ebene: 1, f, bild: f.bild, reihe: f.reihe, hoehe: f.hoehe + f.z }); }
@@ -134,7 +139,7 @@ export class Kampf {
       if (f.anim === 'lauf' && f.teil === 'schleife') { const h = f.i % Math.ceil(f.k / 2); if (h === 0 && f._tritt !== f.i) { this.zeige('staub', f.x - ACHT[f.blick][0] * 5, f.y - ACHT[f.blick][1] * 3 + 1, { ebene: 0 }); this.klang('schritt', f.x); } f._tritt = f.i; }
       if (f.anim === 'schleudern' && f.teil === 'aus' && !f.gelandet) { f.gelandet = true; f.schutz = SCHUTZ + .2; f.fest = FEST; if (f.id === 'bartas') { this.zeige('staub', f.x, f.y, { ebene: 0, gross: true }); this.klang('aufprall', f.x); } } else if (f.anim !== 'schleudern') f.gelandet = false;
     }
-    this.wer = null; this._trenne(dt); dingeSchritt(this, dt); falterSchritt(this, dt); boenSchritt(this, dt, HELDEN.beato.faehig.a.schaden);
+    this.wer = null; this._trenne(dt); dingeSchritt(this, dt); falterSchritt(this, dt); boenSchritt(this, dt, HELDEN.beato.faehig.a.schaden); idaSchritt(this, dt);
     for (const s of this.sterne) {
       this.wer = s.von; s.t += dt; s.x += s.dx * 460 * dt; s.y += s.dy * 368 * dt;
       if (!(s.spur > s.t - .03)) { s.spur = s.t; this.zeige('ring', s.x - s.dx * 7, s.y - s.dy * 6, { z: s.z, ebene: 1, blick: ACHT.findIndex(a => a[0] === s.dx && a[1] === s.dy) }); }

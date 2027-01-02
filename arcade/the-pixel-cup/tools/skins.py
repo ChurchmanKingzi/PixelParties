@@ -14,6 +14,7 @@ Originalkopf einsetzt: `_kopf`). Kein Pixel des Körpers liegt außerhalb des Um
 * Alien Bartas braucht kein PixelLab: Sein Oberkörper ist der des Originals; `alien_koerper` macht aus der Hose die kurze schwarze Hose und nackte Beine.
 * Beato the Golden Witch braucht auch keins: Hut und Gesicht sind die aus dem alten Sheet des Spielgestalters (`goldkopf`), das Kleid bekommt `goldkleid` in den Farben ihrer Hero-Idle.
   Ihre Flügel malt die Anzeige (beato-fluegel, `Bild.fluegel`); nur in der Idle von vorn sind sie wie im Original schon im Bild. Die Falterform ist dieselbe (kein eigenes Blatt).
+* Mega-Warrior Karian und Ida the Fire Princess: ein Stempel aus einer einzigen Drehung (quellen/skins/<skin>-ansichten.png) auf dem umgefärbten Körper, Erklärung bei `megabild` und `prinzbild`.
 * Farben: ausschließlich die der Hero-Idle des Skins aus Pixel Parties (`PAL`, `hero`). Nachbessern immer hier im Code, nicht mit PixelLab.
 """
 import json
@@ -28,7 +29,7 @@ import figuren as F
 from figuren import Z, SEITEN, REIHEN, ROOT, ZIEL, AUSWAHL, rgb, lab, ist, inseln
 
 QS = os.path.join(F.HIER, 'quellen', 'skins')
-SKINS = {'delusional-monia': 'monia', 'lightning-fast-monia': 'monia', 'alien-invader-bartas': 'bartas', 'beato-the-golden-witch': 'beato', 'mega-warrior-karian': 'karian'}
+SKINS = {'delusional-monia': 'monia', 'lightning-fast-monia': 'monia', 'alien-invader-bartas': 'bartas', 'beato-the-golden-witch': 'beato', 'mega-warrior-karian': 'karian', 'ida-the-fire-princess': 'ida'}
 ANSICHTEN = ['s', 'sw', 'w', 'nw', 'n', 'ne', 'e', 'se']
 RECHTS = {'sw': 'se', 'w': 'e', 'nw': 'ne'}
 # Kleiderfarben, die im übertragenen Bild schwanken, auf die der Idle festgelegt (nur am Körper, nie am Kopf)
@@ -510,6 +511,89 @@ def idle_mega():
     return blatt
 
 
+# ---- Ida the Fire Princess --------------------------------------------------------------------------------------------------------------------------------
+# In ihrer Hero-Idle hockt sie in einem Flammenbett, zu sehen sind nur Kopf und Ärmel. Der Kopf von vorn ist der Originalkopf (Motiv L1545), Seite und Rücken aus einer Drehung davon
+# (quellen/skins/ida-the-fire-princess-ansichten.png, PixelLab, eine Drehung, Saat 2); darunter Idas Körper in ihren Farben. Das Feuer malt wie bei Ida die Anzeige, es wächst mit dem Schaden.
+PRINZ, PSPALTE = 'ida-the-fire-princess', {'s': 0, 'sw': 0, 'w': 6, 'nw': 5, 'n': 4}
+PKLEID = {'0f0404': '040405', '170606': '141215', '1f0304': '3b0503', '2b0c0c': '3b0503', '390508': '4c0a0b', '441313': '600000', '590f13': '600000', '6d1213': '751a15', '762121': '751a15', '952328': 'a72c27', '972a2a': 'a72c27', 'ac1c1e': 'a72c27', 'af3232': 'a1362e', 'bd5a39': '974e2b', 'cb4848': 'e30000',
+          '292929': '141215', '383838': '1c2029', '525252': '222931', '6a6a6a': '384651', '7b7b7b': '384651', 'f6cd8b': 'f4ba8a', 'd5a462': 'd2a077', 'b47b31': '8c3f21', 'f6bd7b': 'de9b55', 'c17c42': '974e2b', '996132': '702913'}
+
+
+def prinzkopf(seite, aus=''):
+    k = ('prinz', seite, aus)
+    if k in _lager:
+        return _lager[k]
+    i = PSPALTE[seite]
+    a = np.array(Image.open(os.path.join(QS, PRINZ + '-ansichten.png')).convert('RGBA'))[:, i * Z:i * Z + Z]
+    y, x = np.mgrid[:Z, :Z]
+    p = a[..., :3].astype(int)
+    rot, haut = (p[..., 0] > 70) & (p[..., 1] < 60), (p[..., 0] > 150) & (p[..., 1] > 110)
+    m = (a[..., 3] > 0) & (y <= 32) & (x >= 23) & (x <= 40) if i == 0 else (a[..., 3] > 0) & ((y <= 31) | ((y <= 36) & ~rot & ~haut & (p.max(-1) < 90)))
+    if i == 0:
+        m &= ~((y >= 31) & ((x < 26) | (x > 37)))
+    o = max(F.inseln(m), key=lambda t: t.sum())[..., None] * a
+    if i == 0 and aus == 'zu':
+        for q in (29, 30, 33, 34):
+            o[29, q], o[30, q] = (*rgb('d2a077'), 255), (*rgb('000000'), 255)
+    if i == 0 and aus == 'schrei':
+        for yy, xx, h in ((31, 31, '600000'), (31, 32, '600000')):
+            o[yy, xx] = (*rgb(h), 255)
+    if seite == 'w' and aus == 'zu':
+        for yy, xx in zip(*np.nonzero(ist(o, [rgb('acd5ff'), rgb('f6ffff'), rgb('ff292d')]))):
+            o[yy, xx] = (*rgb('000000' if yy == 30 else 'd2a077'), 255)
+    _lager[k] = np.roll(o, -1, 1) if seite == 'sw' else o
+    return _lager[k]
+
+
+def prinzbild(a, v, d, dy, dx, aus, kopf_da):
+    """a = Idas fertiges Bild, kopf_da = ihr Kopf darin. Ihr Haar weg, schwarzes Haar bis auf die Schultern, Kopf der Prinzessin darauf."""
+    um = F.kopf('ida', v, '', 0)
+    if d:
+        um = F.straehnen(um)
+    y, x = np.mgrid[:Z, :Z]
+    lage = lambda t: np.roll(wende(t, d, um), (dy, dx), (0, 1))
+    o = tausche(a, PKLEID)
+    o[kopf_da] = 0
+    nacken = np.zeros((Z, Z, 4), np.uint8)
+    nacken[(um[..., 3] > 0) & (y >= 31) & (np.abs(x - 31.5) < 6.5)] = (*rgb('141215'), 255)
+    for t in (lage(nacken), lage(prinzkopf(v, aus))):
+        o = np.where(t[..., 3:] > 0, t, o)
+    k = lage(prinzkopf(v, aus))[..., 3] > 0
+    for _ in range(7):                                 # lose Strähnen von Idas Haar neben dem neuen Kopf
+        q = np.pad(o[..., 3] > 0, 1).astype(int)
+        o[(q[:-2, 1:-1] + q[2:, 1:-1] + q[1:-1, :-2] + q[1:-1, 2:] <= 1) & F.dicker(k, 6) & ~k] = 0
+    feuer = ist(o, [rgb(h) for h in F.FLAMME[:4]])      # im Aufgehen in Flammen (W)
+    return F.kruemel(np.where(feuer[..., None], o, F.rasten(o, PAL[PRINZ])), 9)
+
+
+def prinz(bew, seite, k):
+    i = AUSWAHL['ida'][bew]['b'][seite][1]
+    i = i[min(k, len(i) - 1)]
+    if isinstance(i, str) and i.startswith('alt:'):    # sie geht in Flammen auf; das reine Feuer bleibt, wie es ist
+        y, x = (int(q) for q in i.split(':')[1:])
+        a = F.ALT['ida'][y * Z:y * Z + Z, x * Z:x * Z + Z]
+        return a if x == 6 else prinzbild(a, 's', 0, 0, 0, '' if x == 3 else 'schrei', (F.kopf('ida', 's', '', 0)[..., 3] > 0) & ~ist(a, [rgb(h) for h in F.FLAMME[:4]]))
+    sch, i = bildnr('ida', bew, seite, k)
+    a = F.streifen('ida', *sch)[0][i]
+    v, d, dy, dx, aus = F._kopf[('ida', *sch)][i]
+    um = F.kopf('ida', v, aus, i)
+    return prinzbild(a, v, d, dy, dx, aus, np.roll(F.drehkopf(F.straehnen(um) if d else um, d), (dy, dx), (0, 1))[..., 3] > 0)
+
+
+def idle_prinz():
+    blatt = np.array(Image.open(os.path.join(ZIEL, 'ida-idle.png')).convert('RGBA'))
+    for r, (s, sp) in enumerate(REIHEN):
+        g = F.vorlage('ida', 'grund')[:, SEITEN.index(s) * Z:SEITEN.index(s) * Z + Z]
+        for k in range(48):
+            z = np.s_[r * Z:(r + 1) * Z, k * Z:(k + 1) * Z]
+            a = blatt[z][:, ::-1] if sp else blatt[z]
+            dy = int(np.nonzero(a[..., 3].any(1))[0].min() - np.nonzero(g[..., 3].any(1))[0].min())
+            zu = s == 's' and not ist(a[20:34, 26:38], [rgb('acd5ff'), rgb('f6ffff')]).any()
+            o = prinzbild(a, s, 0, dy, 0, 'zu' if zu else '', np.roll(F.kopf('ida', s, '', 0), dy, 0)[..., 3] > 0)
+            blatt[z] = o[:, ::-1] if sp else o
+    return blatt
+
+
 def bildnr(figur, bew, seite, k):
     """(Bewegung, Seite, Saat, Bild) hinter Spalte k des Blatts."""
     saat, l = AUSWAHL[figur][bew]['b'][seite]
@@ -525,6 +609,8 @@ def einzelbild(skin, bew, seite, k, rechts):
         return goldbild(bew, seite, k)
     if skin == MEGA:
         return mega(bew, seite, k)
+    if skin == PRINZ:
+        return prinz(bew, seite, k)
     figur = SKINS[skin]
     sch, i = bildnr(figur, bew, seite, k)
     a = F.streifen(figur, *sch)[0][i]
@@ -704,7 +790,7 @@ def ohne_funkeln(o, skin, k):
 def backe(skin, bew):
     figur = SKINS[skin]
     if bew == 'idle':
-        Image.fromarray(idle_alien() if figur == 'bartas' else idle_gold() if figur == 'beato' else idle_mega() if figur == 'karian' else idle_monia(skin)).save(os.path.join(ZIEL, f'{skin}-idle.png'), optimize=True)
+        Image.fromarray(idle_alien() if figur == 'bartas' else idle_gold() if figur == 'beato' else idle_mega() if figur == 'karian' else idle_prinz() if figur == 'ida' else idle_monia(skin)).save(os.path.join(ZIEL, f'{skin}-idle.png'), optimize=True)
         return
     m = json.load(open(os.path.join(ZIEL, f'{figur}-{bew}.json'), encoding='utf-8'))
     A = AUSWAHL[figur][bew]

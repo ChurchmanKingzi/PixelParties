@@ -2,6 +2,7 @@
 import { text } from '../../shared/schrift.js';
 import { DING, STACHEL, wuchs } from './objekte.js';
 import { DREHUNG, WIRBEL } from './karian.js';
+import { Lohe } from './lohe.js';
 import { grund } from './recolor.js';
 const B4 = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
 const SCHLAGHOEHE = 18;      // so hoch über dem Boden fährt die Klinge durch einen Fels: auf dem Schirm genau auf ihrer Bahn, im Raum durch seine vordere Hälfte, damit man Ein- und Ausstich sieht
@@ -9,7 +10,7 @@ const ZIEL = [[1, 0], [.7, .7], [.12, 1], [-.7, .7], [-1, 0], [-.7, -.7], [0, -1
 const dicht = (x, y, n) => B4[(y & 3) * 4 + (x & 3)] < n;
 /** blaetter: Name → {bild, m} (monia-w, fx-stern …). */
 export class Bild {
-  constructor(g, blaetter) { this.g = g; this.b = blaetter; this.tonlager = {}; this.feuer = new Map(); this.glut = null; }
+  constructor(g, blaetter) { this.g = g; this.b = blaetter; this.tonlager = {}; this.feuer = new Map(); this.glut = null; this.lohe = new Lohe(blaetter); }
   zelle(q, r, k, x, y, bild = q.bild) { const { frameWidth: w, frameHeight: h } = q.m; this.g.drawImage(bild, k * w, r * h, w, h, Math.round(x), Math.round(y), w, h); }
   /** Gerasterte einfarbige Fassung eines Blatts (Nachbilder des Dashs). */
   ton(name, farbe, n) {
@@ -140,7 +141,8 @@ export class Bild {
     const aura = f.id === 'bartas' && f.anim === 'a' && f.teil === 'schleife';
     if (aura) { const a = this.b['fx-aura'], k = Math.floor(f.uhr * 14) % a.m.frames; this.zelle(a, 0, k, f.x - a.m.anker[0], f.y - a.m.anker[1] + 4); }
     const dreht = f.id === 'karian' && f.anim === 's' && f.teil === 'schleife', reihe = dreht ? (f.blick + Math.floor(f.imTeil / DREHUNG * 8)) % 8 : f.reihe;      // Wirbelattacke: seine Schlagpose durch alle acht Richtungen
-    if (f.id === 'karian') this.klinge(f, x, y, reihe, false, kampf); this.flammen(f, x, y, f.bild); this.fluegel(f, x, y, false); this.zelle(q, reihe, f.bild, x, y); if (hinten) this.flammen(f, x, y, f.bild, true); this.fluegel(f, x, y, true); if (f.id === 'karian') this.klinge(f, x, y, reihe, true, kampf);
+    if (f.id === 'ida') this.lohe.aura(this.g, f, x, y, reihe); if (f.id === 'karian') this.klinge(f, x, y, reihe, false, kampf); this.flammen(f, x, y, f.bild); this.fluegel(f, x, y, false); this.zelle(q, reihe, f.bild, x, y); if (hinten) this.flammen(f, x, y, f.bild, true); this.fluegel(f, x, y, true); if (f.id === 'karian') this.klinge(f, x, y, reihe, true, kampf);
+    if (f.id === 'ida') this.lohe.haende(this.g, f, x, y, reihe);
     if (f.id === 'beato' && f.anim === 's') this.zelle(q, f.reihe, f.bild, x, y, this.ton(blatt, f.bild % 2 ? '#ffe874' : '#ffff87', Math.min(16, 3 * f.bild + 1)));      // sie wird immer goldener, bis sie ein Falter ist
     if (f.blitz > 0) this.zelle(q, reihe, f.bild, x, y, this.ton(blatt, '#ffffff', 16)); else if (f.schutz > 0 && Math.floor(f.uhr * 15) % 2) this.zelle(q, f.reihe, f.bild, x, y, this.ton(blatt, '#ffffff', 7));      // Treffer; kurz geschützt nach dem Aufstehen
     if (f.anim === 'wackeln') this.sternchen(f, x + 32, y + 14);
@@ -154,6 +156,7 @@ export class Bild {
     const g = this.g, q = this.b['fx-' + e.art];
     if (q) { const k = Math.floor(e.t * 1000 / q.m.frameMs); if (k >= q.m.frames) { e.weg = true; return; } this.zelle(q, 0, k, e.x - q.m.anker[0], e.y - e.z - q.m.anker[1]); return; }
     if (e.art === 'geist') { if (e.t > .2) { e.weg = true; return; } const n = e.f.look + '-s', b = this.b[n], [fx, fy] = b.m.fuss; this.zelle(b, e.reihe, e.bild, e.x - fx, e.y - e.hoehe - fy, this.ton(n, e.t < .09 ? '#7fd4ff' : '#3b6fd6', e.t < .09 ? 8 : 4)); }
+    if (e.art === 'lohe') { const d = .2 + e.r * .012, p = e.t / d; if (p > 1) { e.weg = true; return; } this.lohe.ball(g, e.x, e.y - e.z - 6 - p * 5, Math.max(1, e.r * (p < .3 ? .5 + p * 1.7 : 1.3 - p)), e.t, Math.floor(e.x) % 48, .5 + e.r * .06); return; }      // Stichflamme
     if (e.art === 'brand') { if (e.t > 4) { e.weg = true; return; } const n = Math.round((1 - e.t / 4) * 9); this.ellipse(e.x, e.y, e.r, e.r * .5, '#1a1a2e', n); this.ellipse(e.x, e.y, e.r * .62, e.r * .3, '#08060c', n + 2); }
     if (e.art === 'staub') { const d = e.gross ? .4 : .26; if (e.t > d) { e.weg = true; return; } const p = e.t / d, n = Math.round((1 - p) * 14); for (const s of e.gross ? [-1, 0, 1] : [0]) { const r = (e.gross ? 4 : 2) + p * 2; this.ellipse(e.x + s * (5 + p * 9), e.y - p * 3, r, r * .7, '#8a7f74', n); this.ellipse(e.x + s * (5 + p * 9) - 1, e.y - p * 3 - 1, r * .6, r * .4, '#c9bda9', n); } }
     if (e.art === 'ring') {                            // Luftringe in der Spur des Sterns, quer zur Flugrichtung
@@ -174,10 +177,11 @@ export class Bild {
     const boden = k.fx.filter(e => e.ebene === 0), mitte = k.fx.filter(e => e.ebene === 1), oben = k.fx.filter(e => e.ebene === 2);
     boden.forEach(e => this.effekt(e));
     for (const x of k.kreuze) { const q = this.b['fx-kreuz'], rest = x.zuender - x.t, tempo = rest < .35 ? 30 : 11; if (x.t < .1) { this.ellipse(x.x, x.y, 12 - x.t * 60, 6 - x.t * 30, '#ffffff', 12); continue; } this.zelle(q, 0, Math.floor(x.t * tempo) % q.m.frames, x.x - 16, x.y - 12); }
+    for (const q of k.feuer) this.ellipse(q.x, q.y, q.r + 2, (q.r + 2) * .45, '#1a1a2e', 6); for (const s of k.flammen) if (s.t > 0) this.ellipse(s.x, s.y, s.r, s.r * .4, '#08060c', 7);
     for (const d of k.dinge) if (d.t > DING[d.art].flug) this.ellipse(d.x + 1, d.y + 1, 17 * (.35 + .65 * wuchs(d)), 7 * (.35 + .65 * wuchs(d)), '#08060c', 11);
     k.figuren.forEach((f, i) => { this.schatten(f); if (k.ringe && f.anim !== 'ko') this.ring(f, k.ringe[i]); }); for (const s of k.sterne) this.ellipse(s.x, s.y, 5, 2, '#08060c', 8); for (const s of k.falter) this.ellipse(s.x, s.y, 2.4, 1.2, '#08060c', 9);
     const L = [...mitte.map(e => [e.art === 'geist' || e.art === 'ring' ? e.y - 2 : e.y, () => this.effekt(e)]), ...k.figuren.map(f => [f.y, () => this.figur(f, k)]), ...k.sterne.map(s => [s.y, () => { const q = this.b['fx-stern']; this.zelle(q, 0, Math.floor(s.t * 22) % q.m.frames, s.x - 10, s.y - s.z - 10); }]),
-      ...k.dinge.map(d => [d.y, () => this.ding(d, k)]), ...k.stacheln.flatMap(s => s.punkte.map(p => [p.y, () => this.stachel(s, p)])), ...k.falter.map(s => [s.y, () => this.falter(s)]), ...k.boeen.map(s => [s.y, () => { const q = this.b['fx-boe']; if (s.t > .3 && Math.floor(s.t * 30) % 2) return; this.zelle(q, s.blick, Math.floor(s.t * 20) % q.m.frames, s.x - q.m.anker[0], s.y - 12 - q.m.anker[1]); }])];
+      ...k.dinge.map(d => [d.y, () => this.ding(d, k)]), ...k.stacheln.flatMap(s => s.punkte.map(p => [p.y, () => this.stachel(s, p)])), ...k.falter.map(s => [s.y, () => this.falter(s)]), ...k.feuer.map(q => [q.y - 1, () => this.lohe.boden(this.g, q)]), ...k.flammen.filter(s => s.t > 0).map(s => [s.y, () => this.lohe.ball(this.g, s.x, s.y - 9, s.r * .62, s.t, s.phase)]), ...k.lawinen.flatMap(l => this.lohe.lawine(this.g, l)), ...k.boeen.map(s => [s.y, () => { const q = this.b['fx-boe']; if (s.t > .3 && Math.floor(s.t * 30) % 2) return; this.zelle(q, s.blick, Math.floor(s.t * 20) % q.m.frames, s.x - q.m.anker[0], s.y - 12 - q.m.anker[1]); }])];
     L.sort((a, b) => a[0] - b[0]).forEach(l => l[1]()); oben.forEach(e => this.effekt(e)); k.fx = k.fx.filter(e => !e.weg);
   }
 }

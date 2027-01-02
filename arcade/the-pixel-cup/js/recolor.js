@@ -19,12 +19,14 @@ const TEILE = {
   bartas: { was: 'grau', ohne: ['silver'] }, 'alien-invader-bartas': { was: 'haut', ohne: ['ember', 'gold'] },
   beato: { was: [338, 372], ohne: ['crimson'] }, 'beato-the-golden-witch': { was: [338, 372], ohne: ['crimson'] },
   karian: { was: [340, 371], ohne: ['crimson', 'violet'] }, 'mega-warrior-karian': { was: [340, 372], ohne: ['crimson'] },      // Karian: nur die Schärpe; das Violett der Robe hat auch seine Klinge
+  ida: { was: [338, 372], ohne: ['crimson'] }, 'ida-the-fire-princess': { was: [338, 372], ohne: ['crimson'] },
 };
 
 const hsl = (r, g, b) => { r /= 255; g /= 255; b /= 255; const M = Math.max(r, g, b), m = Math.min(r, g, b), c = M - m; let h = 0; if (c) h = M === r ? ((g - b) / c + 6) % 6 : M === g ? (b - r) / c + 2 : (r - g) / c + 4; return [h * 60, M ? c / M : 0, r * .3 + g * .59 + b * .11, c]; };      // Farbton, Sättigung, Helligkeit, Buntheit
 const zahl = (h) => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
 const haut = (h, s, l) => h >= 12 && h <= 42 && l > .5 && s > .1 && s < .72;
 const im = (h, [a, b]) => (h >= a && h <= b) || (h + 360 >= a && h + 360 <= b);
+const FEUER = new Set([0xca2c29, 0xf47b22, 0xf6e70e, 0xf7f5b8, 0xff292d]);      // Flammen (Monia, Ida) und rote Augen behalten immer ihre Farbe
 const passt = (art, [h, s, l, c]) => l > .035 && (art === 'haut' ? h >= 12 && h <= 42 && l > .22 && s > .3 : haut(h, s, l) ? false : art === 'grau' ? c < .1 && l < .62 : c > .07 && s > .22 && im(h, art));
 
 /** Was lässt sich an diesem Aussehen umfärben? farben: Map Farbe (0xRRGGBB) → Zahl der Pixel, aus seiner Grundhaltung. Rückgabe { art, von, bis }: welche Farben, und ihre Helligkeit. */
@@ -38,7 +40,7 @@ export function teile(look, farben) {
 }
 /** Die umgerechnete Farbe (0xRRGGBB) oder dieselbe, wenn sie bleibt. T = Ergebnis von `teile`. Gleiche Helligkeitsstufen wie im Original, nur etwas gespreizt, damit dunkle Kleider Farbe zeigen. */
 export function umgefaerbt(f, { art, von, bis }, farbe) {
-  const q = hsl(f >> 16, f >> 8 & 255, f & 255); if (!passt(art, q)) return f; const p = Math.max(0, Math.min(1, (q[2] - von) / (bis - von || 1))), ziel = .4 * q[2] + .6 * (.14 + p ** .75 * .7) + (art === 'grau' ? .06 : .05);
+  if (FEUER.has(f)) return f; const q = hsl(f >> 16, f >> 8 & 255, f & 255); if (!passt(art, q)) return f; const p = Math.max(0, Math.min(1, (q[2] - von) / (bis - von || 1))), ziel = .4 * q[2] + .6 * (.14 + p ** .75 * .7) + (art === 'grau' ? .06 : .05);
   const z = FARBEN[farbe].rampe.map(zahl).reduce((x, y) => (Math.abs(hsl(...y)[2] - ziel) < Math.abs(hsl(...x)[2] - ziel) ? y : x)); return z[0] << 16 | z[1] << 8 | z[2];
 }
 

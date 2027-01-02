@@ -13,6 +13,7 @@ export const ART = {
   bartas: { gewicht: 'schwer', schwebt: 0, gang: 'lauf' },
   beato: { gewicht: 'mittel', schwebt: 0, gang: 'lauf' },
   karian: { gewicht: 'mittel', schwebt: 0, gang: 'lauf' },
+  ida: { gewicht: 'mittel', schwebt: 0, gang: 'lauf' },
 };
 /** Kätzchen laufen alle gleich schnell, egal wer darin steckt. Als großer Falter fliegt Beato schneller als zu Fuß. */
 export const KATZENTEMPO = 88, FALTERTEMPO = 122, FALTERHOEHE = 12;
@@ -29,6 +30,8 @@ export class Figur {
   get frei() { return this.anim === 'idle' || this.anim === this.art.gang; }
   get hilflos() { return HILFLOS.has(this.anim) && !this.steigtAuf; }
   get aktiv() { return AKTION.has(this.anim); }
+  /** Lädt er gerade etwas auf, das JEDER Treffer abbricht? Bei A hält nur, wer taumelfest ist (`haelt` in kampf.js); Idas Lawine hält nie. */
+  get wehrlosBeimLaden() { return this.id === 'ida' && this.anim === 's' && !this.zugeschlagen; }
   /** In der Luft ist Monia immer, am Boden nur, wenn sie aufschlägt oder liegt. */
   get fliegt() { return this.hoehe + this.z > 4 && this.anim !== 'schleudern' && !(this.anim === 'a' && this.teil === 'einschlag'); }
 
@@ -61,7 +64,7 @@ export class Figur {
   get tempo() { return this.katze > 0 ? KATZENTEMPO : this.anim === 'falter' ? FALTERTEMPO : this.art.tempo; }
   /** zeit: { vor, nach, treff } aus helden.js. Die Bilder vor dem Schlag dauern zusammen `vor`, die danach `nach` Sekunden (eine Schleife dazwischen kommt dazu). */
   aktion(anim, dauer = 0, zeit = null) {
-    if (!this.bereit) return false; this.vx = this.vy = 0; this.starte(anim, dauer); this.seitDruck = 0; this.treff = zeit && zeit.treff != null ? zeit.treff : Infinity; this.gesamt = zeit ? zeit.vor + zeit.nach + (anim === 's' && this.blatt.teile.schleife ? dauer : 0) : 1; if (zeit) this.dehne(zeit); return true;
+    if (!this.bereit) return false; this.vx = this.vy = 0; this.starte(anim, dauer); this.seitDruck = 0; this.treff = zeit && zeit.treff != null ? zeit.treff : Infinity; this.gesamt = zeit ? zeit.vor + zeit.nach + ((anim === 's' || this.id === 'ida') && this.blatt.teile.schleife ? dauer : 0) : 1; if (zeit) this.dehne(zeit); return true;
   }
   dehne({ vor, nach }) {
     const { dauer, teile, marken, frames } = this.blatt, n = marken.schlag; if (n === undefined) return; const summe = (a, b) => { let s = 0; for (let i = a; i < b; i++) if (!(teile.schleife && i >= teile.schleife[0] && i < teile.schleife[0] + teile.schleife[1])) s += dauer[i] / 1000; return s; };
@@ -98,6 +101,7 @@ export class Figur {
       const ziel = this.blatt.liegt[this.reihe] - this.blatt.fuss[1] - 3 - this.hoehe, auf = .42, t = this.seit; if (!this.aufprall && t >= auf) { this.aufprall = true; this.ereignisse.push('aufprall'); }
       return t < auf ? ziel * (t / auf) ** 2 : ziel + (t < auf + .2 ? Math.sin((t - auf) / .2 * Math.PI) * 3 : 0);
     }
+    if (this.id === 'ida' && anim === 'w' && teil === 'schleife') return 6;      // als Flamme fliegt sie über alles am Boden hinweg
     if (this.id !== 'monia') return 0;
     if (anim === 'a') return teil === 'steigen' ? 24 * (1 - (1 - p) ** 2) : teil === 'sturz' ? 24 * (1 - p * p) : 0;
     return 0;                                          // das Auf und Ab steckt schon in ihrer Idle

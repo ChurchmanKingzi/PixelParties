@@ -106,6 +106,23 @@ KARIAN = {
 }
 # Mega-Warrior Karian: nur eine Drehung (Saat 3) aus dem Kartenbild der Hero-Idle; die Bewegungen baut tools/skins.py aus Karians Blättern
 MEGA_WER = 'chibi armored holy warrior with a big head, red horned helmet with a white top, face with red war paint, huge red shoulder plates with golden edges, white armor, long dark red cape, white boots'
+# Ida (2.1.2027): Drehung aus der Hero-Idle (Saat 4; Seite und Rücken aus dem alten Sheet als Vorgabe), alles ohne Feuer: Das malt js/lohe.js. W kommt ganz aus dem alten Sheet.
+IDA_WER = 'chibi fire mage woman with a big head, wild spiky dark red shoulder-long hair, dark gray headband, short dark red robe with beige trim open at the front, dark red gloves, gray trousers, brown shoes'
+IDA_POSE = {'s':'standing proudly, facing the viewer, both arms held out low to her sides','sw':'standing, facing the viewer and a little to the left, both arms held out low to her sides','w':'standing, side view facing left, one arm bent in front of her','nw':'standing, seen diagonally from behind, facing away to the upper left, arms held out low to her sides','n':'standing, seen exactly from behind, no face visible, both arms held out low to her sides'}
+IDA_REIN = ' Only the character moves: no fire, no flames, no glow, no magic, no flashes, no smears, no particles, no weapon. Hands keep their small normal size.'
+IDA = {
+ 'lauf':(16,0,'She walks {v} with quick, confident steps, arms at her sides and swinging, her hair and short robe swaying. A full walking cycle that keeps going, walking on the spot.'),
+ 'a':(12,1,'She crosses both arms tightly in front of her chest and ducks her head, then suddenly flings both arms wide open to the left and the right, fully stretched, and holds this for a moment, then returns to the starting pose.'),
+ 's':(12,1,'She swings both arms wide open, then claps both hands together once {s} with stretched arms in front of her chest, leaning into it, holds her hands pressed together for a while, then returns to the starting pose.'),
+ 'd':(8,1,'She pulls one fist back, then throws a fast straight punch {s} with the arm fully stretched, body leaning into it, holds this for a moment, then returns to the starting pose.'),
+ 'treffer':(8,1,'She is hit: her body jerks back {k}, her eyes are squeezed shut, her arms fly up. She stays like this for a moment, then returns to the starting pose.'),
+ 'schleudern':(12,1,'She is thrown backwards through the air {f}. She flies like this helplessly with eyes squeezed shut, lands, then quickly gets back up into the starting pose.'),
+ 'wackeln':(8,1,'She is stunned and dizzy: eyes squeezed shut, arms hanging, her whole body wobbles and sways helplessly from side to side, feet staying in place.'),
+ 'ko':(12,0,'She is knocked out: her knees give in, she falls over and ends lying flat on the ground on her back, arms spread, eyes closed, not moving.'),
+ 'sieg':(12,1,'She throws her head back and raises both fists to the sky in triumph, holds them high for a while, then lowers them and returns to the starting pose.'),
+}
+# Ida the Fire Princess: nur eine Drehung (Saat 2) ihres Originalkopfes auf Idas umgefärbtem Körper; die Bewegungen baut tools/skins.py (`prinzbild`)
+PRINZ_WER = 'chibi fire princess with a big head, straight black hair down to her shoulders, a round black topknot bun on top of her head tied with a brown and golden band, dark red robe with long dark red sleeves, black trousers, dark shoes'
 EFFEKTE = {
     'beben': 'One-shot ground effect seen from a low top-down camera, 10 frames, canvas about 144x96: a heavy slam cracks the stone ground. A flat elliptical shockwave ring of dust expands over the ground, dark jagged cracks spread from the center, small gray rock chunks hop up and fall, brown dust fades out at the end.',
     'aura': 'Looping energy aura around a standing man like an anime power-up, 8 frames, canvas about 64x80: tall pointed flame tongues of yellow, orange and red energy rise around an empty human-sized space in the middle and flicker upward, small pebbles and sparks float up, jagged energy arcs near the ground.',
