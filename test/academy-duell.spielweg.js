@@ -76,7 +76,9 @@ const sz = {
   // Kurz getrennt: der Zustand kommt noch einmal. Raum weg (Frist, Neustart) oder nie entstanden: klare Antwort
   raumWeg: async () => {
     const u = await user(), frage = async (roomId) => { const von = u.ev.length; u.st = null; u.emit('academy_room_check', { roomId }); await until(() => u.get('academy_room_state', von).length); return [u.get('academy_room_state', von)[0].alive, !!u.st]; };
-    await start(u); const id = u.st.roomId, r = [await frage(id), await frage('anderer'), await frage(null)];
+    /** Erst fragen, wenn vom Spielstart nichts mehr nachkommt (sonst zählt dessen Zustand als Antwort). */
+    const ruhe = async () => { for (let n = -1; n !== u.ev.length;) { n = u.ev.length; await sleep(400); } };
+    await start(u); await ruhe(); const id = u.st.roomId, r = [await frage(id), await frage('anderer'), await frage(null)];
     await u.off(); await u.connect(); r.push(await frage(id));
     await u.off(); P.cleanupRoom(id); await u.connect(); r.push(await frage(id), await frage(null)); return r;
   },
