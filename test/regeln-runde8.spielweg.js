@@ -112,6 +112,12 @@ const SZENEN = {
     }
     return r;
   },
+  // Nr. 46: Create Secret Room bietet eine gesperrte Karte nicht an [angeboten]
+  geheimraum: async () => {
+    const g = await game({ hand: ['Create Secret Room'], rawDeck: ['Bird', 'Bird', 'Booby Trap', 'Heal', 'Heal', 'Heal'], heroes: [Z({ abil: [MA, DC, ['Trapping']] }), {}, {}] }, {}, { phase: 3 });
+    g.ps[0]._creationLockedNames = new Set(['Booby Trap']); let an = null; g.on(/Create Secret/, ep => { an = ep.cards.map(c => c.name); return { cardName: 'Heal', source: 'deck' }; }, { kind: 'cardGallery' }); await g.play(0, 'Create Secret Room', { hero: 0 });
+    return [an && karten(an), g.ps[0].surpriseZones[0].join()];
+  },
   // Nr. 47: Invisibility neben Jack nach einem Hero-Kill (von nichts wählbar) fällt ab
   unsichtbar: async () => {
     const r = [];

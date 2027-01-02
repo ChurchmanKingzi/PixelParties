@@ -25,6 +25,7 @@ gleich('The Hands of Big Gwen lässt sich unter Siege anlegen', 'gwen', 'The Han
 gleich('Knight of Kings [B]: Potion Deck und Side Deck offen, Pawn Chain nur mit Pawn auf der Hand', 'knight', { stone: true, edge: true, pawn0: false, pawn1: true });
 gleich('„until the beginning of your next turn" schützt noch vor Burn dieses Zugbeginns', 'fristBrand', { ...Object.fromEntries(['Gou', 'Monkee', 'Choir', 'Aquatic', 'Guardian'].map(n => [n, [0, 60]])), nichts: [60, 60] });
 gleich('Box Spider legt keine gesperrte Surprise', 'box', [1, 0, 0]);
+gleich('Create Secret Room bietet keine gesperrte Karte an', 'geheimraum', ['Bird,Heal', 'Heal']);
 gleich('Invisibility fällt ab, wenn der einzige andere Hero (Jack) nicht wählbar ist', 'unsichtbar', ['', 'Invisibility']);
 gleich('Swagdri: das Artifact vom Coolness Stack zählt als von der Hand gespielt', 'swagdri', [0, 1]);
 gleich('Hammer Throw: jedes gespielte Artifact kostet eine Handkarte', 'itemLock', { Deepsea: [1, 'Glass Sword'], Backpack3: [2, 'Glass Sword'], Backpack2: [0, ''], Modnir1: [1, 'Modnir, Hammer of Coolness'], Modnir0: [0, ''], Boots: [1, ''] });
