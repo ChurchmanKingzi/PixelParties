@@ -5,7 +5,7 @@ import { WELT } from './arenen.js';
 const TON = {
   stern: ['schuss_boss', 1, 1.3], sternknall: ['bluete', .8, 1.3], dash: ['anlauf', 1.1, 1.1], schwung: { spiel: 'slash', volume: .45, rate: 1.5 }, faust: { spiel: 'heavy_impact', volume: .9, rate: 1.35 },
   abheben: ['ramme', .9, 1.3], einschlag: ['explosion', 1.2, .6], kreuz: ['zuender', .8, 1.2], aufladen: ['aufladen', 1.1, 1.7], explosion: ['explosion', 1.2], grosseExplosion: { spiel: 'explosion_big', volume: 1, rate: 1.15 },
-  schritt: { spiel: 'footstep', volume: .5, rate: .7 }, verletzt: ['treffer', .8, .8], aufprall: ['aufprall', .9, .8], ko: { spiel: 'critical_strike', volume: 1, rate: .8 }, los: { spiel: 'war_horn', volume: .8, rate: 1.3 }, rundensieg: { spiel: 'turn_start', volume: .9 },
+  schritt: { spiel: 'footstep', volume: .5, rate: .7 }, verletzt: ['treffer', .8, .8], aufprall: ['aufprall', .9, .8], ko: { spiel: 'critical_strike', volume: 1, rate: .8 }, los: { spiel: 'war_horn', volume: .8, rate: 1.3 }, rundensieg: { spiel: 'turn_start', volume: .9 }, warnung: ['zuender', .9, 1.8],
   falter: ['federn', .7, 1.5], wolke: ['federn', 1.1, 1.1], platzt: ['bluete', .5, 1.9, .05], katze: ['verwandlung', 1, 1.25], miau: ['tod_katze_2', .9, 1.15], zurueck: ['verwandlung', .8, 1.6], fluegel: ['federn', 1, .7], windstoss: { spiel: 'elem_wind', volume: .9, rate: 1.25 }, verweht: ['anlauf', .8, 1.3],
   wand: { spiel: 'heavy_impact', volume: 1, rate: .9 }, verpuppen: ['licht', .8, 1.3], gestalt: ['verwandlung', 1.1, .9],
   griff: ['anlauf', .6, 1.6], wurf: { spiel: 'slash', volume: .4, rate: .8 }, felswaechst: ['aufprall', 1, .7], felstreffer: ['aufprall', .8, 1.5], felsbricht: ['zerschellt', 1, .7], streuen: ['bluete', .7, .8], stacheln: ['einschlag', 1, 1.3], pieks: ['treffer', .7, 1.4],

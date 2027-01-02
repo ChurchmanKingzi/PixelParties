@@ -2,6 +2,7 @@
 import { text } from '../../shared/schrift.js';
 import { DING, STACHEL, wuchs } from './objekte.js';
 import { DREHUNG } from './karian.js';
+import { grund } from './recolor.js';
 const B4 = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
 const ZIEL = [[1, 0], [.7, .7], [.12, 1], [-.7, .7], [-1, 0], [-.7, -.7], [0, -1], [.7, -.7]];      // Schlagrichtung je Ansicht (von vorn leicht schräg, damit man die Klinge neben ihm sieht)
 const dicht = (x, y, n) => B4[(y & 3) * 4 + (x & 3)] < n;
@@ -51,14 +52,14 @@ export class Bild {
   }
   /** Beatos Flügel sitzen im Nacken (`ruecken` des Blatts) und drehen sich mit, wenn sie liegt. Die Golden Witch trägt sie immer, die Butterfly Witch nur für den Windstoß. */
   fluegel(f, x, y, vorn) {
-    const m = f.blatt, immer = f.look === 'beato-the-golden-witch'; if (!m.ruecken || (immer ? f.anim === 'idle' && f.blick === 2 : f.anim !== 'a') || (f.blick >= 5) !== vorn) return; const [px, py, d] = m.ruecken[f.reihe][f.bild], q = this.b['beato-fluegel'];
+    const m = f.blatt, immer = grund(f.look) === 'beato-the-golden-witch'; if (!m.ruecken || (immer ? f.anim === 'idle' && f.blick === 2 : f.anim !== 'a') || (f.blick >= 5) !== vorn) return; const [px, py, d] = m.ruecken[f.reihe][f.bild], q = this.b['beato-fluegel'];
     const k = f.anim === 'a' ? [3, 4, 4, 0, 2, 0, 2, 3][f.bild] : f.hilflos ? 3 : Math.floor(f.uhr * (f.anim === 'lauf' ? 14 : 9)) % 8;
     this.zelle(q, d ? (d > 0 ? 8 : 9) : f.blick, k, x + px - 16 - d * 5 + (d ? 0 : [-5, -3, 0, 3, 5, 2, 0, -2][f.blick]), y + py - 16 - (d ? 0 : 5));
   }
   /** Karians Schlangenschwert, Glied für Glied: hängt in Ruhe herab, schnappt beim Schlag schlängelnd vor und zieht sich zusammen, biegt sich im Wirbel nach hinten durch. Durch seinen eigenen Fels
    *  geht es hindurch: Dort sieht man es nur im Loch. `hand` im Blatt sagt, wo er es hält (von vorn in der Idle ist es schon im Bild). */
   klinge(f, x, y, reihe, vorn, kampf) {
-    const h = (f.blatt.hand && f.blatt.hand[reihe] && f.blatt.hand[reihe][f.bild]) || (f.look === 'mega-warrior-karian' && f.anim === 'idle' ? [39, 38] : null);      // in der Hero-Idle des Mega-Warriors ist keine Klinge
+    const h = (f.blatt.hand && f.blatt.hand[reihe] && f.blatt.hand[reihe][f.bild]) || (grund(f.look) === 'mega-warrior-karian' && f.anim === 'idle' ? [39, 38] : null);      // in der Hero-Idle des Mega-Warriors ist keine Klinge
     if (!h || (reihe >= 5) === vorn) return; const g = this.g, px = x + h[0], py = y + h[1], hieb = f.anim === 'd' || f.anim === 's', t = f.imTeil;
     let lang = [0, 9, 8, 11, 9, 11, 8, 9][reihe] || 9, w = Math.PI / 2, ausschlag = .5, bogen = 0, tempo = 5;
     if (f.anim === 'sieg') { lang = 16; w = -Math.PI / 2; ausschlag = .6; }

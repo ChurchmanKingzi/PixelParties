@@ -28,7 +28,7 @@ export function schwarm(k, von, anzahl) { for (let i = 0; i < anzahl; i++) neuer
 export function zerstreuen(k, von) { for (const f of k.falter) if (f.von === von && f.art === 'schwarm') { f.weg = true; k.zeige('glitzer', f.x, f.y, { z: f.z, ebene: 2 }); } }
 export function platze(k, f) { if (f.weg) return; f.weg = true; k.zeige('platzen', f.x, f.y, { z: f.z, ebene: 2 }); k.klang('platzt', f.x); }
 /** Ein Geschoss von `wer` zerstört alle fremden Falter im Umkreis. */
-export function zerstoere(k, x, y, r, wer) { let n = 0; for (const f of k.falter) if (!f.weg && f.von !== wer && abstand(f, x, y) < r) { platze(k, f); n++; } return n; }
+export function zerstoere(k, x, y, r, wer) { let n = 0; for (const f of k.falter) if (!f.weg && (!wer || f.von.team !== wer.team) && abstand(f, x, y) < r) { platze(k, f); n++; } return n; }
 
 /** In ein Kätzchen verwandeln: laufen ja, Fähigkeiten nein, festes Kätzchen-Tempo für alle. */
 export function verwandle(k, a, dauer) {
@@ -36,7 +36,7 @@ export function verwandle(k, a, dauer) {
   a.katze = a.katzenzeit = dauer; a.taumel = Math.max(a.taumel || 0, TAUMEL); if (a.aktiv) { a.vx = a.vy = 0; a.starte('idle'); } k.zeige('verwandlung', a.x, a.y, { z: 8, ebene: 2 }); k.klang('katze', a.x); k.klang('miau', a.x); return true;
 }
 /** Ein Stich: 1 Schaden, kein Rückstoß, keine Unverwundbarkeit, unterbricht nichts. */
-function stich(k, a) { if (a.anim === 'ko' || a.schutz > 0) return false; k.zieheAb(a, 1); a.blitz = Math.max(a.blitz || 0, .05); return true; }
+function stich(k, a, von) { if (a.anim === 'ko' || a.schutz > 0) return false; k.zieheAb(a, 1, von); a.blitz = Math.max(a.blitz || 0, .05); return true; }
 
 export function falterSchritt(k, dt) {
   for (const a of k.figuren) { a.katzenfrei = Math.max(0, (a.katzenfrei || 0) - dt); if (a.katze > 0) { a.katze -= dt; if (a.katze <= 0 || a.anim === 'ko') { a.katze = 0; a.katzenfrei = KATZENFREI(a.katzenzeit); if (a.anim !== 'ko') { k.zeige('verwandlung', a.x, a.y, { z: 8, ebene: 2 }); k.klang('zurueck', a.x); } } } }
@@ -53,11 +53,11 @@ export function falterSchritt(k, dt) {
     }
     f.x += f.vx * dt; f.y += f.vy * dt; if (f.art !== 'schwarm') [f.x, f.y] = innen(k.arena, f.x, f.y);
     const ding = dingBei(k, f.x, f.y, 2); if (ding) { if (f.art === 'passiv') { f.x -= f.vx * dt * 1.5; f.y -= f.vy * dt * 1.5; f.vx += f.dreh * 60 * dt; f.vy += 60 * dt; } else if (f.t > .1) { platze(k, f); beschaedige(k, ding, 1); continue; } }      // die Falter der Passive beißen nicht, sie flattern außen herum
-    for (let j = 0; j < i; j++) { const g = L[j]; if (!g.weg && g.von !== f.von && Math.abs(g.x - f.x) < 7 && abstand(f, g.x, g.y) < 7) { platze(k, f); platze(k, g); break; } }      // fremde Falter löschen sich gegenseitig aus
+    for (let j = 0; j < i; j++) { const g = L[j]; if (!g.weg && g.von.team !== f.von.team && Math.abs(g.x - f.x) < 7 && abstand(f, g.x, g.y) < 7) { platze(k, f); platze(k, g); break; } }      // fremde Falter löschen sich gegenseitig aus
     if (f.weg || !ziel || nah > (f.art === 'schwarm' ? 11 : 9)) continue;
     if (f.t < SCHLUEPFEN && f.art === 'passiv') continue;
     if (f.art === 'passiv') { if (verwandle(k, ziel, KATZE.passiv)) platze(k, f); continue; }
-    if (!stich(k, ziel)) continue; platze(k, f);
+    if (!stich(k, ziel, f.von)) continue; platze(k, f);
     if (f.art === 'schwarm') verwandle(k, ziel, KATZE.schwarm);
     else { ziel.stiche = (ziel.stiche || []).filter(t => k.zeit - t < KURZ); ziel.stiche.push(k.zeit); if (ziel.stiche.length >= FUENF) { ziel.stiche = []; verwandle(k, ziel, KATZE.wolke); } }
   }
@@ -80,8 +80,8 @@ export function boenSchritt(k, dt, schaden) {
   k.boeen = k.boeen.filter(b => b.t < BOE.leben);
   for (const a of k.figuren) {
     if (!a.geweht) continue; const v = Math.hypot(a.vx, a.vy / .8); if (a.anim !== 'schleudern' && a.anim !== 'treffer' || v < 60) { a.geweht = null; continue; } if (v < WUCHT) continue;
-    const wand = a.prall && (a.prall[0] * a.vx + a.prall[1] * a.vy) / (Math.hypot(a.vx, a.vy) || 1) > .45, anderer = k.andere(a).find(q => q !== a.geweht.von && !(q.schutz > 0) && abstand(q, a.x, a.y) < 13); if (!wand && !anderer) continue;
+    const wand = a.prall && (a.prall[0] * a.vx + a.prall[1] * a.vy) / (Math.hypot(a.vx, a.vy) || 1) > .45, von = a.geweht.von, anderer = k.andere(von).find(q => q !== a && !(q.schutz > 0) && abstand(q, a.x, a.y) < 13); if (!wand && !anderer) continue;
     if (a.prallDing) beschaedige(k, a.prallDing, schaden); a.geweht = null; const n = Math.round(schaden * Math.min(1.25, v / 340 + .35)); k.zeige('faustknall', a.x, a.y, { z: 14, ebene: 2 }); k.zeige('staub', a.x, a.y, { ebene: 0, gross: true }); k.ruckeln = Math.max(k.ruckeln, 5); k.stopp = .05; k.klang('wand', a.x);
-    if (anderer) k.trifft(anderer, n, [a.vx * .4, a.vy * .4], 'treffer', .1); a.vx *= -.25; a.vy *= -.25; k.zieheAb(a, n); a.blitz = .09;
+    k.wer = von; if (anderer) k.trifft(anderer, n, [a.vx * .4, a.vy * .4], 'treffer', .1); a.vx *= -.25; a.vy *= -.25; k.zieheAb(a, n, von); k.wer = null; a.blitz = .09;
   }
 }

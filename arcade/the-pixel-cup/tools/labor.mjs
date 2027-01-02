@@ -55,7 +55,7 @@ export function runde(B, [h1, mo1], [h2, mo2], saat) {
   for (; t < GRENZE && a.anim !== 'ko' && b.anim !== 'ko'; t += DT) { const E = L.map(c => c.schritt(DT)); [a, b].forEach((f, i) => { const e = E[i]; f.gedrueckt = e.halt; if (e.taste) k.faehigkeit(f, e.taste, e.blick); f.gehe(e.x, e.y); }); k.schritt(DT); k.klaenge.length = 0; k.fx.length = 0; }
   const x = a.anim === 'ko' ? 0 : a.lp / a.lpMax, y = b.anim === 'ko' ? 0 : b.lp / b.lpMax; return { s: Math.abs(x - y) < .01 ? .5 : x > y ? 1 : 0, t };
 }
-if (!isMainThread) {
+if (!isMainThread && Array.isArray(workerData)) {
   const B = blaetter(); for (const [nr, a, b, n] of workerData) { let s = 0, t = 0; for (let i = 0; i < n; i++) { const tausch = i % 2, r = tausch ? runde(B, b, a, nr * 1000 + i) : runde(B, a, b, nr * 1000 + i); s += tausch ? 1 - r.s : r.s; t += r.t; } parentPort.postMessage([nr, s / n, t / n]); }
 } else if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.argv[1])) {
   const n = +process.argv[2] || 40, N = Object.keys(MOS), K = Object.keys(WEITE), arbeit = []; K.forEach((p, a) => K.forEach((q, b) => { if (b >= a) N.forEach((x, i) => N.forEach((y, j) => { if (p !== q || j > i) arbeit.push([arbeit.length, [p, x], [q, y], n]); })); }));

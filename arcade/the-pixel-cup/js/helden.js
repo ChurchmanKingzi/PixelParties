@@ -48,7 +48,7 @@ export const TASTEN = ['w', 'a', 's', 'd'];
 
 // AUSSEHEN („Look“): die Grundfigur und ihre Skins aus Pixel Parties (data/skins.json). Die Blätter eines Skins (tools/skins.py) haben dieselben Bilder, Zeiten und Düsen wie das
 // Original, nur das Aussehen ist anders; darum gibt es für sie keine eigene .json. Regeln (Spielgestalter 1.1.2027): Selbst spielen darf man einen Skin nur, wenn man ihn in Pixel
-// Parties freigeschaltet hat; der Gegner darf jeden tragen. Im Spiegelkampf trägt der Gegner immer ein anderes Aussehen als man selbst; hat der Kämpfer mehrere, wählt man es (vorgegeben ist das erste).
+// Parties freigeschaltet hat; der Gegner darf jeden tragen. Zwei Kämpfer sehen nie gleich aus; reichen die Skins nicht, tragen die übrigen Recolors (recolor.js, aufstellung.js).
 export const SKINS = { monia: { 'lightning-fast-monia': 'Lightning-Fast Monia', 'delusional-monia': 'Delusional Monia' }, bartas: { 'alien-invader-bartas': 'Alien Invader Bartas' }, beato: { 'beato-the-golden-witch': 'Beato the Golden Witch' }, karian: { 'mega-warrior-karian': 'Mega-Warrior Karian' } };
 export const looks = (id) => [id, ...Object.keys(SKINS[id] || {})];
 export const lookName = (id, look) => (SKINS[id] && SKINS[id][look]) || HELDEN[id].voll;

@@ -6,7 +6,9 @@ import { Bild } from './bild.js';
 import { Figur, ART } from './figur.js';
 import { Kampf } from './kampf.js';
 import { zerbrich } from './objekte.js';
-import { HELDEN, KOEPFE, TASTEN, GEWICHT_TEXT, lookName } from './helden.js';
+import { HELDEN, KOEPFE, TASTEN, GEWICHT_TEXT, looks, lookFrei } from './helden.js';
+import { grund, farbName, farbton, vollerName } from './recolor.js';
+import { MODI, ZUFALL, platzFarben, platzName } from './aufstellung.js';
 import { ARENEN } from './arenen.js';
 export const B = 640, H = 360, SPIELER = '#1ca9fd', CPU = '#e73b41';
 const GOLD = ['#fff196', '#fad54a', '#f9ac20', '#ee6428'], HELL = '#f7e0b5', MATT = '#a89370';
@@ -48,7 +50,7 @@ export class Schirme {
       const rechts = i === 1, x = rechts ? B - 12 - 62 : 12, farbe = rechts ? CPU : SPIELER, an = f.lp / f.lpMax; this.spur[i] = this.spur[i] < an ? an : Math.max(an, this.spur[i] - dt * .5);
       rahmen(g, x, 10, 62, 62, farbe); g.drawImage(this.portraet(f.look), x + 3, 13, 56, 56);
       const w = 200, bx = rechts ? x - 8 - w : x + 70; if (rechts) { g.save(); g.translate(2 * bx + w, 0); g.scale(-1, 1); } balken(g, bx, 26, w, 12, an, this.spur[i], GRUEN); if (rechts) g.restore();
-      text(g, lookName(f.id, f.look), bx + w / 2, 13, { an: 'm', farbe: '#ffffff' }); this.hp(f.lp, bx + w / 2, 43, 2); text(g, rechts ? 'CPU' : 'You', rechts ? bx : bx + w, 44, { an: rechts ? 'l' : 'r', farbe });
+      text(g, vollerName(f.id, f.look), bx + w / 2, 13, { an: 'm', farbe: '#ffffff' }); this.hp(f.lp, bx + w / 2, 43, 2); text(g, rechts ? 'CPU' : 'You', rechts ? bx : bx + w, 44, { an: rechts ? 'l' : 'r', farbe });
       for (let s = 0; s < 2; s++) this.pokal(rechts ? bx + w - 11 - s * 16 : bx + 2 + s * 16, 45, duell.siege[i] > s);
     });
     text(g, 'Round', B / 2, 14, { an: 'm', farbe: MATT }); text(g, String(duell.runde), B / 2, 26, { an: 'm', gross: 3, farbe: GOLD });
@@ -67,12 +69,12 @@ export class Schirme {
     });
   }
   /** Große Ansage in der Mitte; k = 0..1 wie weit sie schon da ist. */
-  ansage(t, y, gross, farben = GOLD, k = 1) { const g = this.g, h = 12 * gross + 10; g.fillStyle = raster(g, '#08060c', 9 * k); g.fillRect(0, y - 2 * gross - 2, B, h); g.fillStyle = farben[1]; g.fillRect(0, y - 2 * gross - 3, Math.round(B * k), 1); g.fillRect(B - Math.round(B * k), y - 2 * gross - 2 + h, Math.round(B * k), 1); text(g, t, B / 2, y, { an: 'm', gross, farbe: farben, kontur: '#270d0c' }); }
+  ansage(t, y, gross, farben = GOLD, k = 1) { while (gross > 2 && breite(t, gross) > B - 16) gross--; const g = this.g, h = 12 * gross + 10; g.fillStyle = raster(g, '#08060c', 9 * k); g.fillRect(0, y - 2 * gross - 2, B, h); g.fillStyle = farben[1]; g.fillRect(0, y - 2 * gross - 3, Math.round(B * k), 1); g.fillRect(B - Math.round(B * k), y - 2 * gross - 2 + h, Math.round(B * k), 1); text(g, t, B / 2, y, { an: 'm', gross, farbe: farben, kontur: '#270d0c' }); }
 
   // ── Auswahl ──
-  grund(t, unter) {
+  grund(t, unter, mitte = B / 2) {
     const g = this.g; if (!this.lager.grund) { const c = this.lager.grund = flaeche(B, H), q = c.getContext('2d'); q.imageSmoothingEnabled = false; q.drawImage(this.bilder.titel, 0, 0, 320, 180, 0, 0, B, H); q.fillStyle = raster(q, '#08060c', 11); q.fillRect(0, 0, B, H); q.fillStyle = raster(q, '#14285a', 5); q.fillRect(0, 0, B, H); }
-    g.drawImage(this.lager.grund, 0, 0); text(g, t, B / 2, 16, { an: 'm', gross: 3, farbe: GOLD, kontur: '#270d0c' }); if (unter) text(g, unter, B / 2, 344, { an: 'm', farbe: MATT });
+    g.drawImage(this.lager.grund, 0, 0); text(g, t, mitte, 16, { an: 'm', gross: 3, farbe: GOLD, kontur: '#270d0c' }); if (unter) text(g, unter, B / 2, 344, { an: 'm', farbe: MATT });
   }
   /** Vorführung: der gewählte Kämpfer und ein Trainingspartner, der alles abbekommt (niemand verliert Lebenspunkte). W A S D zeigen je eine Fähigkeit (`zeige`). */
   _probe(id, look, dt) {
@@ -96,29 +98,54 @@ export class Schirme {
   zeige(t) { if (this.probe) this.probe.wunsch = t; }
   /** Kleines Schloss (9×10) für ein Aussehen, das man noch nicht besitzt. */
   schloss(x, y) { const g = this.g, M = ['..kkkkk..', '.kshhsk..', '.ksk.ksk.', '.ksk.ksk.', 'kkkkkkkkk', 'khggggook', 'kggkkgook', 'kggkkgook', 'kgggoooek', 'kkkkkkkkk'], F = { k: '#08060c', s: '#929292', h: '#e5f5fa', g: '#fad54a', o: '#f9ac20', e: '#be680e' }; M.forEach((z, j) => [...z].forEach((c, i) => { if (F[c]) { g.fillStyle = F[c]; g.fillRect(x + i, y + j, 1, 1); } })); }
-  /** wer: 0 = der Spieler wählt sich, 1 = er wählt den Gegner. aussehen: { id: Look } für beide Kämpfer; auswahl: [{ look, frei }] = was der gezeigte tragen kann; gewarnt = seit wann (Sekunden) er vergeblich auf ein
-   *  gesperrtes gedrückt hat. */
-  kaempfer(wer, nr, ichId, zeit, dt, aussehen, auswahl, gewarnt) {
-    const g = this.g, id = KOEPFE[nr], h = HELDEN[id], look = aussehen[id], spiegel = wer === 1 && id === ichId, frei = auswahl.find(a => a.look === look).frei, p = this._probe(id, look, dt), farbe = wer ? CPU : SPIELER;
-    this.grund(wer ? 'Choose your opponent' : 'Choose your fighter', 'Left / Right: fighter     Up / Down: skin     W A S D: show skill     Enter: choose     Esc: back');
-    rahmen(g, 22, 48, 308, 224, farbe); g.drawImage(p.c, 26, 52, 300, 216);
-    const [art, wie] = GEWICHT_TEXT[ART[id].gewicht]; const namen = umbruch(lookName(id, look), 148); namen.forEach((z, i) => text(g, z, 176, namen.length > 1 ? 54 + i * 17 : 62, { an: 'm', gross: 2, farbe: '#ffffff', kontur: '#08060c' })); this.hp(h.lp, 176, 90, 2);      // feste Höhe für alle: frei über dem höchsten Kopf (Monia schwebt); lange Namen brauchen zwei Zeilen
-    text(g, art + ':', 34, 256, { farbe: '#fad54a' }); text(g, wie, 34 + breite(art + ':') + 5, 256, { farbe: '#ffffff' }); if (!frei) text(g, 'Locked! Unlock it in Pixel Parties first.', 34, 243, { farbe: gewarnt < 1 && Math.floor(gewarnt * 10) % 2 ? '#ffffff' : '#ff8566' }); else if (spiegel) text(g, 'Mirror match!', 34, 243, { farbe: '#fad54a' });
-    this.lookfelder = []; if (auswahl.length > 1) auswahl.forEach((a, i) => { const x = 32, y = 96 + i * 42, an = a.look === look; rahmen(g, x, y, 34, 34, an ? (Math.floor(zeit * 4) % 2 ? '#ffffff' : farbe) : MATT, '#14285a'); g.drawImage(this.portraet(a.look), x + 3, y + 3); if (!a.frei) { g.fillStyle = raster(g, '#08060c', 5); g.fillRect(x + 3, y + 3, 28, 28); this.schloss(x + 21, y + 20); } this.lookfelder.push([x, y, 34, 34]); });
-    rahmen(g, 340, 48, 278, 224, MATT);
-    this.felder = []; TASTEN.forEach((t, i) => { this.felder.push([344, 53 + i * 42, 270, 41]); const q = h.faehig[t], y = 56 + i * 42, an = p.taste === t; if (an) { g.fillStyle = raster(g, farbe, 6); g.fillRect(344, y - 3, 270, 41); } g.fillStyle = '#08060c'; g.fillRect(348, y - 1, 36, 36); g.drawImage(this.symbol(id, t, look), 349, y); text(g, t.toUpperCase(), 392, y, { farbe: '#fad54a' }); text(g, q.name, 404, y, { farbe: '#ffffff' }); umbruch(q.text, 212).slice(0, 2).forEach((z, j) => text(g, z, 392, y + 12 + j * 11, { farbe: HELL })); });
-    text(g, 'Passive:', 350, 230, { farbe: '#fad54a' }); text(g, h.passiv[0], 350 + breite('Passive: '), 230, { farbe: '#ffffff' }); umbruch(h.passiv[1], 250).slice(0, 2).forEach((z, j) => text(g, z, 350, 242 + j * 11, { farbe: HELL }));
-    this.knoepfe = []; const n = 6, S = 52, x0 = B / 2 - (n * S + (n - 1) * 8) / 2;
+  /** Farbfeld (12×12) eines Recolors: Licht oben links, gerasterte Übergänge; das Original zeigt den Kopf selbst. */
+  farbfeld(x, y, look, an, frei, farbe) {
+    const g = this.g, R = farbton(look); g.fillStyle = an ? farbe : '#08060c'; g.fillRect(x - 1, y - 1, 14, 14); g.fillStyle = '#08060c'; g.fillRect(x, y, 12, 12); if (!R) g.drawImage(this.portraet(look), 9, 6, 10, 10, x + 1, y + 1, 10, 10); else { g.fillStyle = R[3]; g.fillRect(x + 1, y + 1, 10, 10); g.fillStyle = raster(g, R[4], 9); g.fillRect(x + 1, y + 1, 10, 5); g.fillStyle = R[5]; g.fillRect(x + 1, y + 1, 9, 1); g.fillRect(x + 1, y + 1, 1, 9); g.fillStyle = raster(g, R[2], 9); g.fillRect(x + 1, y + 7, 10, 4); g.fillStyle = R[2]; g.fillRect(x + 2, y + 10, 9, 1); g.fillRect(x + 10, y + 2, 1, 9); }
+    if (!frei) { g.fillStyle = raster(g, '#08060c', 11); g.fillRect(x, y, 12, 12); }
+  }
+  /** Die schon besetzten Plätze, klein oben rechts. bis = so viele stehen fest. */
+  besetzt(A, bis) { const g = this.g, F = platzFarben(A.modus); if (A.n < 3) return; for (let i = 0; i < A.n; i++) { const x = B - 22 - (A.n - i) * 31, id = i < bis && A.held(i); rahmen(g, x, 8, 28, 28, i <= bis ? F[i] : '#3e3e51', i === bis ? '#2b457e' : '#14285a'); if (i >= bis) continue; if (id) g.drawImage(this.portraet(A.look(i)), 4, 1, 20, 20, x + 4, 12, 20, 20); else text(g, '?', x + 14, 18, { an: 'm', farbe: '#ffffff' }); } }
+  /** Wahl der Kampfart. */
+  modus(nr, zeit) {
+    const g = this.g, W = 144; this.grund('Choose your match', 'Left / Right: switch     Enter / Click: choose     Esc: back'); this.knoepfe = [];
+    MODI.forEach((m, i) => {
+      const x = 20 + i * 152, y = 92, an = i === nr, F = platzFarben(m); rahmen(g, x, y, W, 118, an ? (Math.floor(zeit * 4) % 2 ? '#ffffff' : '#fad54a') : MATT, an ? '#14285a' : '#12101f'); text(g, m.name, x + W / 2, y + 14, { an: 'm', gross: 2, farbe: an ? GOLD : MATT, kontur: '#270d0c' });
+      const P = m.teams ? [[34, 52], [34, 82], [94, 52], [94, 82]] : { 2: [[34, 67], [94, 67]], 3: [[34, 67], [94, 52], [94, 82]], 4: [[34, 52], [94, 52], [34, 82], [94, 82]] }[m.n]; P.forEach(([a, b], j) => this.platzhalter(x + a, y + b, F[j], j === 0, an)); text(g, 'VS', x + W / 2, y + 74, { an: 'm', farbe: an ? '#ff8566' : MATT, kontur: '#08060c' }); this.knoepfe.push([x, y, W, 118]);
+    });
+    umbruch(MODI[nr].text, 480).forEach((z, j) => text(g, z, B / 2, 232 + j * 13, { an: 'm', farbe: HELL })); text(g, 'The first to win two rounds takes the cup.', B / 2, 268, { an: 'm', farbe: MATT });
+  }
+  /** Ein Kopf mit Schultern (16×18) in der Farbe seines Platzes; der des Spielers trägt einen Stern. */
+  platzhalter(x, y, farbe, ich, an) {
+    const g = this.g, M = ['....kkkkkk....', '...kwwfffdk...', '..kwwffffddk..', '..kwfffffddk..', '..kffffffddk..', '..kfffffdddk..', '...kffffddk...', '....kkddkk....', '..kkwwfffdkk..', '.kwwwffffdddk.', 'kwwfffffffdddk', 'kwffffffffdddk', 'kwfffffffddddk', 'kkkkkkkkkkkkkk'];
+    M.forEach((z, j) => [...z].forEach((c, i) => { if (c === '.') return; g.fillStyle = c === 'k' ? '#08060c' : an ? farbe : '#59606e'; g.fillRect(x + i, y + j, 1, 1); if (c === 'w' || c === 'd') { g.fillStyle = raster(g, c === 'w' ? '#ffffff' : '#08060c', c === 'w' ? 8 : 7); g.fillRect(x + i, y + j, 1, 1); } })); if (ich) this.pokal(x + 2, y - 11, an);
+  }
+  /** A: Aufstellung; platz: für wen gerade gewählt wird (0 = der Spieler für sich); nr: Kachel (ZUFALL = Zufall); besitz: freigeschaltete Skins; gewarnt = seit wann (Sekunden) er vergeblich auf ein gesperrtes gedrückt hat. */
+  kaempfer(A, platz, nr, zeit, dt, besitz, gewarnt) {
+    const g = this.g, id = KOEPFE[nr], m = A.modus, farbe = platzFarben(m)[platz], partner = platzName(m, platz) === 'Partner', gegner = m.teams ? platz - 1 : platz, viele = m.n - 1 - (m.teams ? 1 : 0);
+    this.grund(!platz ? 'Choose your fighter' : partner ? 'Choose your partner' : viele > 1 ? `Choose opponent ${gegner} of ${viele}` : 'Choose your opponent', 'Left / Right: fighter   Up / Down: skin   Q / E: color   W A S D: show skill   Enter: choose   Esc: back', m.n > 2 ? 258 : B / 2); this.besetzt(A, platz);
+    this.knoepfe = []; this.lookfelder = []; this.farbfelder = []; this.felder = []; rahmen(g, 22, 48, 308, 224, farbe); rahmen(g, 340, 48, 278, 224, MATT);
+    if (id) this._vorstellung(A, platz, id, zeit, dt, besitz, gewarnt, farbe); else { text(g, '?', 176, 112, { an: 'm', gross: 9, farbe: GOLD, kontur: '#270d0c' }); text(g, 'Random', 176, 62, { an: 'm', gross: 2, farbe: '#ffffff', kontur: '#08060c' }); umbruch('Anybody might show up! A new fighter is drawn for every match, and again for every rematch.', 240).forEach((z, j) => text(g, z, 359, 66 + j * 13, { farbe: HELL })); }
+    const n = Math.max(6, KOEPFE.length) + (platz ? 1 : 0), S = Math.min(52, Math.floor((B - 20) / n) - 8), x0 = Math.round(B / 2 - (n * S + (n - 1) * 8) / 2);
     for (let i = 0; i < n; i++) {
-      const x = x0 + i * (S + 8), y = 286, da = KOEPFE[i], an = i === nr; rahmen(g, x, y, S, S, !da ? '#291f3d' : an ? (Math.floor(zeit * 4) % 2 ? '#ffffff' : farbe) : MATT, da ? '#14285a' : '#12101f'); if (!da) { text(g, '?', x + S / 2, y + 16, { an: 'm', gross: 2, farbe: '#3e3e51' }); continue; }
-      g.drawImage(this.portraet(aussehen[da]), 3, 1, 22, 22, x + 4, y + 4, 44, 44); this.knoepfe.push([x, y, S, S]); text(g, HELDEN[da].name, x + S / 2, y - 9, { an: 'm', farbe: an ? '#ffffff' : MATT }); if (wer === 1 && da === ichId) text(g, 'You', x + S / 2, y + S - 11, { an: 'm', farbe: SPIELER });
+      const x = x0 + i * (S + 8), y = 286, zufall = platz && i === n - 1, j = zufall ? ZUFALL : i, da = KOEPFE[i], an = j === nr; rahmen(g, x, y, S, S, !da && !zufall ? '#291f3d' : an ? (Math.floor(zeit * 4) % 2 ? '#ffffff' : farbe) : MATT, da || zufall ? '#14285a' : '#12101f'); if (!da || zufall) { text(g, '?', x + S / 2, y + 16, { an: 'm', gross: 2, farbe: zufall ? GOLD : '#3e3e51' }); if (zufall) { text(g, 'Random', x + S / 2, y - 9, { an: 'm', farbe: an ? '#ffffff' : MATT }); this.knoepfe[ZUFALL] = [x, y, S, S]; } continue; }
+      g.drawImage(this.portraet(A.look(platz, da)), 3, 1, 22, 22, x + 4, y + 4, S - 8, S - 8); this.knoepfe[i] = [x, y, S, S]; text(g, HELDEN[da].name, x + S / 2, y - 9, { an: 'm', farbe: an ? '#ffffff' : MATT }); if (platz && da === A.held(0)) text(g, 'You', x + S / 2, y + S - 11, { an: 'm', farbe: SPIELER });
     }
   }
-  arena(nr, ich, gegner, zeit, ichLook, gegnerLook) {
-    const g = this.g, K = Object.keys(ARENEN), W = 190; this.grund('Choose your arena', 'Arrows / Mouse: switch      Enter / Click: fight!      Esc: back'); this.knoepfe = [];
+  /** Der gewählte Kämpfer: Vorführung, Aussehen, Farben, Fähigkeiten. */
+  _vorstellung(A, platz, id, zeit, dt, besitz, gewarnt, farbe) {
+    const g = this.g, h = HELDEN[id], look = A.look(platz, id), skin = grund(look), frei = A.erlaubt(platz, id, besitz), p = this._probe(id, look, dt); g.drawImage(p.c, 26, 52, 300, 216);
+    const [art, wie] = GEWICHT_TEXT[ART[id].gewicht], namen = umbruch(vollerName(id, look), 124); namen.forEach((z, i) => text(g, z, 176, namen.length > 1 ? 54 + i * 17 : 62, { an: 'm', gross: 2, farbe: '#ffffff', kontur: '#08060c' })); this.hp(h.lp, 176, 90, 2);      // feste Höhe für alle: frei über dem höchsten Kopf (Monia schwebt); lange Namen brauchen zwei Zeilen
+    text(g, art + ':', 34, 256, { farbe: '#fad54a' }); text(g, wie, 34 + breite(art + ':') + 5, 256, { farbe: '#ffffff' }); if (!frei) text(g, 'Locked! Unlock it in Pixel Parties first.', 34, 243, { farbe: gewarnt < 1 && Math.floor(gewarnt * 10) % 2 ? '#ffffff' : '#ff8566' }); else if (platz && id === A.held(0)) text(g, 'Mirror match!', 34, 243, { farbe: '#fad54a' });
+    const L = looks(id); if (L.length > 1) L.forEach((a, i) => { const x = 32, y = 96 + i * 42, an = a === skin; rahmen(g, x, y, 34, 34, an ? (Math.floor(zeit * 4) % 2 ? '#ffffff' : farbe) : MATT, '#14285a'); g.drawImage(this.portraet(a), x + 3, y + 3); if (!platz && !lookFrei(id, a, besitz)) { g.fillStyle = raster(g, '#08060c', 5); g.fillRect(x + 3, y + 3, 28, 28); this.schloss(x + 21, y + 20); } this.lookfelder.push([x, y, 34, 34, a]); });
+    A.farben(platz, id).forEach((f, i) => { const x = 308, y = 62 + i * 17; this.farbfeld(x, y, f.look, f.look === look, f.frei, Math.floor(zeit * 4) % 2 ? '#ffffff' : farbe); this.farbfelder.push([x - 2, y - 2, 17, 17, f]); }); text(g, 'Q', 314, 52, { an: 'm', farbe: '#fad54a' }); text(g, 'E', 314, 62 + A.farben(platz, id).length * 17, { an: 'm', farbe: '#fad54a' }); text(g, farbName(look), 322, 256, { an: 'r', farbe: (farbton(look) || [])[4] || '#ffffff' });
+    TASTEN.forEach((t, i) => { this.felder.push([344, 53 + i * 42, 270, 41]); const q = h.faehig[t], y = 56 + i * 42, an = p.taste === t; if (an) { g.fillStyle = raster(g, farbe, 6); g.fillRect(344, y - 3, 270, 41); } g.fillStyle = '#08060c'; g.fillRect(348, y - 1, 36, 36); g.drawImage(this.symbol(id, t, look), 349, y); text(g, t.toUpperCase(), 392, y, { farbe: '#fad54a' }); text(g, q.name, 404, y, { farbe: '#ffffff' }); umbruch(q.text, 212).slice(0, 2).forEach((z, j) => text(g, z, 392, y + 12 + j * 11, { farbe: HELL })); });
+    text(g, 'Passive:', 350, 230, { farbe: '#fad54a' }); text(g, h.passiv[0], 350 + breite('Passive: '), 230, { farbe: '#ffffff' }); umbruch(h.passiv[1], 250).slice(0, 2).forEach((z, j) => text(g, z, 350, 242 + j * 11, { farbe: HELL }));
+  }
+  arena(nr, A, zeit) {
+    const g = this.g, K = Object.keys(ARENEN), W = 190, F = platzFarben(A.modus); this.grund('Choose your arena', 'Arrows / Mouse: switch      Enter / Click: fight!      Esc: back'); this.knoepfe = [];
     K.forEach((k, i) => { const a = ARENEN[k], x = 20 + i * 205, y = 56, an = i === nr; rahmen(g, x, y, W, 126, an ? (Math.floor(zeit * 4) % 2 ? '#ffffff' : '#fad54a') : MATT); g.drawImage(this.bilder[a.bild + '-klein'], x + 4, y + 4); if (!an) { g.fillStyle = raster(g, '#08060c', 7); g.fillRect(x + 4, y + 4, 182, 118); } text(g, a.name, x + W / 2, y + 136, { an: 'm', farbe: an ? '#ffffff' : MATT }); this.knoepfe.push([x, y, W, 126]); });
-    text(g, ARENEN[K[nr]].text, B / 2, 214, { an: 'm', farbe: HELL });
-    for (const [id, look, x, r, f, n] of [[ich, ichLook, B / 2 - 150, 0, SPIELER, 'You'], [gegner, gegnerLook, B / 2 + 94, 1, CPU, 'CPU']]) { rahmen(g, x, 256, 56, 56, f, '#14285a'); g.drawImage(this.portraet(look), 2, 1, 24, 24, x + 4, 260, 48, 48); text(g, HELDEN[id].name, x + 28, 244, { an: 'm', farbe: '#ffffff' }); text(g, n, x + 28, 318, { an: 'm', farbe: f }); }
-    text(g, 'VS', B / 2, 272, { an: 'm', gross: 3, farbe: ['#ff8566', '#e73b41', '#8b0d0d'], kontur: '#270d0c' });
+    text(g, ARENEN[K[nr]].text, B / 2, 214, { an: 'm', farbe: HELL }); const teams = !!A.modus.teams, X = A.n === 2 ? [170, 414] : teams ? [110, 190, 394, 474] : A.n === 3 ? [132, 292, 452] : [92, 226, 358, 492];
+    X.forEach((x, i) => { const id = A.held(i); rahmen(g, x, 256, 56, 56, F[i], '#14285a'); if (id) g.drawImage(this.portraet(A.look(i)), 2, 1, 24, 24, x + 4, 260, 48, 48); else text(g, '?', x + 28, 274, { an: 'm', gross: 3, farbe: GOLD, kontur: '#270d0c' }); text(g, id ? HELDEN[id].name : 'Random', x + 28, 244, { an: 'm', farbe: '#ffffff' }); text(g, platzName(A.modus, i), x + 28, 318, { an: 'm', farbe: F[i] }); });
+    const vs = (x) => text(g, 'VS', x, 274, { an: 'm', gross: A.n > 2 && !teams ? 2 : 3, farbe: ['#ff8566', '#e73b41', '#8b0d0d'], kontur: '#270d0c' }); if (A.n === 2 || teams) vs(B / 2); else X.slice(1).forEach((x, i) => vs(Math.round((X[i] + 56 + x) / 2)));
   }
 }

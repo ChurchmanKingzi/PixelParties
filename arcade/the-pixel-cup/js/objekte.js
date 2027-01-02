@@ -40,7 +40,7 @@ export function stossAnDinge(k, f) {
     if (!steht(d)) continue; const r = radius(d) + KOERPER; let dx = f.x - d.x, dy = (f.y - d.y) / F, l = Math.hypot(dx, dy); if (l >= r) continue; if (l < .5) { [dx, dy] = [f.von === d.von ? -1 : 1, 0]; l = 1; }
     const n = [-dx / l, -dy / l], v = (f.vx * n[0] + f.vy / .8 * n[1]);      // n zeigt in das Ding hinein, v = Tempo darauf zu
     if (f.anim === 'schleudern' && f.teil !== 'aus' && v > CRASH) {
-      if (f.wurf) { const s = f.wurf.schaden; f.wurf = null; zerbrich(k, d); k.zeige('faustknall', d.x, d.y, { z: 14, ebene: 2 }); k.stopp = .07; k.ruckeln = Math.max(k.ruckeln, 7); k.klang('wand', f.x); f.vx *= .25; f.vy *= .25; f.blitz = .09; k.zieheAb(f, s); continue; }
+      if (f.wurf) { const { schaden: s, von } = f.wurf; f.wurf = null; zerbrich(k, d); k.zeige('faustknall', d.x, d.y, { z: 14, ebene: 2 }); k.stopp = .07; k.ruckeln = Math.max(k.ruckeln, 7); k.klang('wand', f.x); f.vx *= .25; f.vy *= .25; f.blitz = .09; k.zieheAb(f, s, von); continue; }
       if (f.geweht) { f.prall = n; f.prallDing = d; } else { f.vx *= -.25; f.vy *= -.25; }
     }
     if (f.id === 'monia' && f.anim === 's' && f.teil === 'schleife' && f.rammt !== d) { f.rammt = d; f.vx = f.vy = 0; f.beute = d; k.zeige('faustknall', (f.x + d.x) / 2, (f.y + d.y) / 2, { z: 14, ebene: 2 }); beschaedige(k, d, k.schadenVon(f)); }      // der Dash endet am Fels
@@ -52,8 +52,10 @@ export function stossAnDinge(k, f) {
 export function neueStacheln(k, von, punkte) { k.stacheln.push({ von, punkte, t: 0, x: punkte.reduce((a, p) => a + p.x, 0) / punkte.length, y: punkte.reduce((a, p) => a + p.y, 0) / punkte.length }); k.klang('streuen', von.x); }
 export const spitz = (s) => s.t >= STACHEL.flug + STACHEL.ruhe && s.t < STACHEL.flug + STACHEL.ruhe + STACHEL.leben;
 const ab = (f) => !f.fliegt && !(f.art.schwebt > 0 && !(f.katze > 0));      // wer den Boden berührt: Monia nur als Kätzchen, Beato nicht als Schmetterling
-/** Liegt hier ein Stachelteppich (auch einer, der gleich aufgeht)? */
-export const aufStacheln = (k, x, y, nah = STACHEL.nah) => k.stacheln.some(s => s.t < STACHEL.flug + STACHEL.ruhe + STACHEL.leben && entfernung(s, x, y) < 70 && s.punkte.some(p => entfernung(p, x, y) < nah));
+/** Stacheln stechen jeden, auch den, der sie gestreut hat, nur nicht dessen Partner. */
+const trifft = (s, f) => s.von === f || s.von.team !== f.team;
+/** Liegt hier ein Stachelteppich (auch einer, der gleich aufgeht)? wen: nur solche, die diesem Kämpfer wehtun. */
+export const aufStacheln = (k, x, y, nah = STACHEL.nah, wen = null) => k.stacheln.some(s => (!wen || trifft(s, wen)) && s.t < STACHEL.flug + STACHEL.ruhe + STACHEL.leben && entfernung(s, x, y) < 70 && s.punkte.some(p => entfernung(p, x, y) < nah));
 export const trittauf = ab;
 
 export function dingeSchritt(k, dt) {
@@ -63,8 +65,8 @@ export function dingeSchritt(k, dt) {
   k.stacheln = k.stacheln.filter(s => s.t < STACHEL.flug + STACHEL.ruhe + STACHEL.leben + STACHEL.zerfall);
   for (const f of k.figuren) {                          // je Schritt ein Stich, und der erste sofort, sobald man einen Fuß hineinsetzt (oder die Stacheln unter einem aufgehen)
     const weg = f._ort ? Math.hypot(f.x - f._ort[0], (f.y - f._ort[1]) / .8) : 0; f._ort = [f.x, f.y]; f.stachelruhe = Math.max(0, (f.stachelruhe || 0) - dt);
-    if (f.anim === 'ko' || !ab(f) || !k.stacheln.some(s => spitz(s) && s.punkte.some(p => entfernung(p, f.x, f.y) < STACHEL.nah))) { if (!(f.stachelruhe > 0)) f.stachelweg = STACHEL.schritt; continue; }
+    const s = k.stacheln.find(s => spitz(s) && trifft(s, f) && s.punkte.some(p => entfernung(p, f.x, f.y) < STACHEL.nah)); if (f.anim === 'ko' || !ab(f) || !s) { if (!(f.stachelruhe > 0)) f.stachelweg = STACHEL.schritt; continue; }
     f.stachelweg = (f.stachelweg === undefined ? STACHEL.schritt : f.stachelweg) + weg * (f.anim === 'schleudern' ? .35 : 1);      // wer hindurchgeschleudert wird, streift sie nur
-    if (f.stachelweg < STACHEL.schritt || f.schutz > 0) continue; f.stachelweg = 0; f.stachelruhe = .5; f.blitz = Math.max(f.blitz || 0, .05); k.klang('pieks', f.x); k.zieheAb(f, STACHEL.schaden);
+    if (f.stachelweg < STACHEL.schritt || f.schutz > 0) continue; f.stachelweg = 0; f.stachelruhe = .5; f.blitz = Math.max(f.blitz || 0, .05); k.klang('pieks', f.x); k.zieheAb(f, STACHEL.schaden, s.von);
   }
 }

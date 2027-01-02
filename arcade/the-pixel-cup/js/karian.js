@@ -33,6 +33,6 @@ export function wirbel(k, f) {
   zerstoere(k, f.x + Math.cos(f.winkel) * 30, f.y + Math.sin(f.winkel) * 24, 20, f); for (const d of [...k.dinge]) if (fremd(d) && !f.erwischt.has(d) && nah(d, d.r * .6) && dran(d)) { f.erwischt.add(d); beschaedige(k, d, W().s.schaden); }
   for (const a of k.andere(f)) {
     if (f.erwischt.has(a) || a.schutz > 0 || !nah(a, 5) || !dran(a) || deckung(k, f.x, f.y, a.x, a.y, fremd)) continue; f.erwischt.add(a); let x = a.x - f.x, y = a.y - f.y; const l = Math.hypot(x, y) || 1; if (l < 2) [x, y] = ACHT[f.blick]; else { x /= l; y /= l; }
-    k.faust(a, f); const wie = k.trifft(a, W().s.schaden, [x * 270, y * 216], 'schleudern', .22); if (wie && wie !== 'steckt') { f.traf = f.seit; if (a.anim === 'schleudern') a.wurf = { schaden: W().s.crash }; }
+    k.faust(a, f); const wie = k.trifft(a, W().s.schaden, [x * 270, y * 216], 'schleudern', .22); if (wie && wie !== 'steckt') { f.traf = f.seit; if (a.anim === 'schleudern') a.wurf = { schaden: W().s.crash, von: f }; }
   }
 }
